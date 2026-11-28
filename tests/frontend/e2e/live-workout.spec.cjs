@@ -1,9 +1,11 @@
-// Test ownership: #365 (live workout execution, ADR-043).
+// Test ownership: #365 (live workout execution, ADR-043); reload/resume: #290.
 // Session page → Start → record against the real backend: complete a set with
 // changed values, skip one, add one and complete it, pause and resume, then
-// finish. The saved workout keeps each set's outcome and the time paused.
+// finish. Reloading mid-rest and while paused loses nothing, because the screen
+// is rebuilt from the server's session. The saved workout keeps each set's
+// outcome and the time paused.
 const { test, expect } = require("./fixtures.cjs");
-const { preparePage } = require("./server-helpers.cjs");
+const { preparePage, waitForApp } = require("./server-helpers.cjs");
 const {
   BASE_HOUR,
   DAY_MS,
@@ -23,6 +25,26 @@ test.use({ timezoneId: "UTC" });
 
 // A day no other planner spec schedules on, so this workout never overlaps theirs.
 const LIVE_DAY_OFFSET = 3;
+
+// Rest after each set. Long enough that the countdown is still running after a
+// reload on a slow runner, so the test can see it resume rather than restart.
+const REST_SEC = 120;
+
+/** Seconds shown by a `m:ss` or `h:mm:ss` clock (formatClock). */
+const clockSeconds = (text) =>
+  text
+    .trim()
+    .split(":")
+    .reduce((total, part) => total * 60 + Number(part), 0);
+
+/** Reloads the live workout and waits until the server's session is shown again. */
+async function reloadLiveWorkout(page, session) {
+  await page.reload();
+  await waitForApp(page);
+  await expect(page).toHaveURL(new RegExp(`/start/${session.id}$`));
+  // While loading, the heading reads "Live workout"; the workout's title means it loaded.
+  await expect(page.getByRole("heading", { level: 1, name: session.title })).toBeVisible();
+}
 
 const fill = (template, values) =>
   Object.entries(values).reduce(
@@ -53,8 +75,16 @@ test.describe("Live workout", () => {
             order: 1,
             exercise_id: exercise.id,
             sets: [
-              { order: 1, status: "planned", planned: { reps: 5, weight_kg: 60, rest_sec: 30 } },
-              { order: 2, status: "planned", planned: { reps: 5, weight_kg: 60, rest_sec: 30 } },
+              {
+                order: 1,
+                status: "planned",
+                planned: { reps: 5, weight_kg: 60, rest_sec: REST_SEC },
+              },
+              {
+                order: 2,
+                status: "planned",
+                planned: { reps: 5, weight_kg: 60, rest_sec: REST_SEC },
+              },
             ],
           },
         ],
@@ -79,7 +109,26 @@ test.describe("Live workout", () => {
     await expect(
       current.getByText(fill(liveWorkout.current.setOf, { number: 2, count: 2 })),
     ).toBeVisible();
-    await expect(page.getByText(liveWorkout.rest, { exact: true })).toBeVisible();
+    const restTimer = page
+      .getByText(liveWorkout.rest, { exact: true })
+      .locator("..")
+      .getByRole("timer");
+    await expect(restTimer).toBeVisible();
+    const restBeforeReload = clockSeconds(await restTimer.innerText());
+    expect(restBeforeReload).toBeLessThanOrEqual(REST_SEC);
+
+    // Reload mid-rest: the same set is current, its target is prefilled again, and
+    // the countdown continues from the recorded set's server timestamp.
+    await reloadLiveWorkout(page, session);
+    await expect(
+      current.getByText(fill(liveWorkout.current.setOf, { number: 2, count: 2 })),
+    ).toBeVisible();
+    await expect(current.getByLabel(workoutEditor.fields.repetitions)).toHaveValue("5");
+    await expect(restTimer).toBeVisible();
+    const restAfterReload = clockSeconds(await restTimer.innerText());
+    expect(restAfterReload).toBeGreaterThan(0);
+    expect(restAfterReload).toBeLessThanOrEqual(restBeforeReload);
+
     await current.getByRole("button", { name: liveWorkout.actions.skipSet }).click();
     await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
 
@@ -96,6 +145,11 @@ test.describe("Live workout", () => {
 
     await page.getByRole("button", { name: liveWorkout.actions.pause, exact: true }).click();
     await expect(page.getByText(liveWorkout.pausedNotice)).toBeVisible();
+
+    // Reload while paused: the workout is still paused, then resumes as normal.
+    await reloadLiveWorkout(page, session);
+    await expect(page.getByText(liveWorkout.pausedNotice)).toBeVisible();
+    await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
     await page.getByRole("button", { name: liveWorkout.actions.resume, exact: true }).click();
     await expect(page.getByText(liveWorkout.pausedNotice)).toHaveCount(0);
 
