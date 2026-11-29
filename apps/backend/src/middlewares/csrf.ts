@@ -23,8 +23,15 @@ function isBrowserCsrfRequest(req: Request): boolean {
   return Boolean(req.headers.origin || req.headers.referer || hasProtectedCookie);
 }
 
+/**
+ * Names of the cookie that holds the double-submit CSRF secret. The `__Host-` prefix
+ * requires the Secure flag, so it is only used when secure cookies are enabled.
+ */
+const CSRF_COOKIE_NAME_SECURE = "__Host-fitvibe-csrf";
+const CSRF_COOKIE_NAME_INSECURE = "fitvibe-csrf";
+
 function getCsrfCookieName(): string {
-  return env.COOKIE_SECURE ? "__Host-fitvibe-csrf" : "fitvibe-csrf";
+  return env.COOKIE_SECURE ? CSRF_COOKIE_NAME_SECURE : CSRF_COOKIE_NAME_INSECURE;
 }
 
 type CsrfRequest = Request & {
@@ -105,9 +112,20 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction) 
     return next();
   }
 
-  const secret = ensureSecret(csrfReq, res);
+  // Issues the secret cookie when the browser has none yet; such a request still fails below.
+  ensureSecret(csrfReq, res);
   const token = extractToken(req);
-  if (!token || !tokens.verify(secret, token)) {
+  // The secret is read by literal cookie names (equal to CSRF_COOKIE_NAME_SECURE and
+  // CSRF_COOKIE_NAME_INSECURE) and verified in this function, because CodeQL's
+  // js/missing-token-validation query only recognises custom CSRF middleware that reads
+  // a cookie whose literal name contains "csrf" and passes it to a verify call. Constants,
+  // `satisfies` or a helper hide the name from the query. If a literal drifts from its
+  // constant, tests/backend/csrf.full-app.test.ts (secure) and
+  // tests/backend/middlewares/csrf.test.ts (insecure) fail on valid tokens.
+  const csrfCookieSecret: unknown = env.COOKIE_SECURE
+    ? req.cookies?.["__Host-fitvibe-csrf"]
+    : req.cookies?.["fitvibe-csrf"];
+  if (!token || typeof csrfCookieSecret !== "string" || !tokens.verify(csrfCookieSecret, token)) {
     return next(new HttpError(403, "CSRF_TOKEN_INVALID", "Invalid CSRF token"));
   }
 

@@ -6,10 +6,9 @@ queries:
 
 # Query filters to suppress false positives
 query-filters:
-  # Suppress missing CSRF middleware false positives
-  # CSRF is applied globally in app.ts after cookieParser
-  - exclude:
-      id: js/missing-csrf-middleware
+  # js/missing-token-validation (missing CSRF middleware) stays enabled: the custom
+  # csrfProtection middleware is written so the query recognises it, and the query then
+  # catches any router mounted before it. See README.md.
 
   # Suppress missing rate limiting false positives
   # Global rate limiting is applied in app.ts line 83
