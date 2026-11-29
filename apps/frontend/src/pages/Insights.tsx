@@ -8,6 +8,7 @@ import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPan
 import { FormActions, FormFeedback } from "../components/composites/FormStack";
 import OptionSwitch from "../components/composites/OptionSwitch";
 import TrendBarChart, { type TrendBarDatum } from "../components/composites/TrendBarChart";
+import { VibeBalanceList } from "../components/domain/VibeBalanceList";
 import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
 import { useLoadUnit } from "../hooks/useLoadUnit";
 import { fromStoredKg, type LoadUnit } from "../lib/units/load";
@@ -25,6 +26,7 @@ import {
   getPointsBalance,
   getProgressSummary,
   getProgressTrends,
+  getVibeBalance,
   type PersonalRecord,
   type ProgressPeriod,
   type ProgressRangeQuery,
@@ -91,6 +93,12 @@ const Insights: React.FC = () => {
   const trends = useQuery({
     queryKey: progressQueryKeys.trends(range, grouping),
     queryFn: () => getProgressTrends(range, grouping),
+    enabled: rangeReady,
+    ...freshOnOpen,
+  });
+  const vibeBalance = useQuery({
+    queryKey: progressQueryKeys.vibeBalance(range),
+    queryFn: () => getVibeBalance(range),
     enabled: rangeReady,
     ...freshOnOpen,
   });
@@ -366,6 +374,28 @@ const Insights: React.FC = () => {
             showTableLabel={t("insightsSurface.chart.showTable")}
             hideTableLabel={t("insightsSurface.chart.hideTable")}
           />
+        )}
+      </TrainingPanel>
+
+      <TrainingPanel title={t("insightsSurface.sections.vibeBalance")}>
+        <p className="typography-supporting text-secondary">{t("vibeBalance.description")}</p>
+        {vibeBalance.isError ? (
+          <RetryErrorPanel
+            message={t("insightsSurface.errors.vibeBalance")}
+            retryLabel={t("actions.retry")}
+            onRetry={() => void vibeBalance.refetch()}
+            isRetrying={vibeBalance.isFetching}
+          />
+        ) : !vibeBalance.data ? (
+          <StatusPanel kind="loading">{t("insightsSurface.loading")}</StatusPanel>
+        ) : (
+          <>
+            {vibeBalance.data.sessions === 0 ? (
+              <div className="training-empty">{t("vibeBalance.empty")}</div>
+            ) : null}
+            <VibeBalanceList vibes={vibeBalance.data.vibes} />
+            <p className="typography-supporting text-secondary">{t("vibeBalance.formNote")}</p>
+          </>
         )}
       </TrainingPanel>
 

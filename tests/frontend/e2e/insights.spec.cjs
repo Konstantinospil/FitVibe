@@ -1,4 +1,5 @@
-// Test ownership: FR-007 (Analytics, MVP step 3: See progress).
+// Test ownership: FR-007 (Analytics, MVP step 3: See progress) and FR-015
+// (Vibe balance, MVP step 4).
 // Home → Insights against the real backend: a logged workout shows in the
 // totals, the trend and the personal records, and a heavier workout logged
 // afterwards shows the moment Insights is opened again.
@@ -14,7 +15,18 @@ const { DAY_MS, createExercise } = require("./schedule-helpers.cjs");
 const {
   insightsSurface,
   navigation,
+  vibeBalance,
+  vibes,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+
+const VIBE_ORDER = [
+  "strength",
+  "agility",
+  "endurance",
+  "explosivity",
+  "intelligence",
+  "regeneration",
+];
 
 test.use({ timezoneId: "UTC" });
 
@@ -132,5 +144,35 @@ test.describe("Insights", () => {
         "",
       ),
     );
+  });
+
+  test("shows the Vibe balance for the period, with form once a Vibe is trained", async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(60_000);
+    const exercise = await createExercise(page, `Balance squat ${testInfo.testId}`);
+    await logWorkout(page, {
+      exerciseId: exercise.id,
+      daysAgo: 2,
+      sets: [{ reps: 5, weight_kg: 90 }],
+    });
+
+    await page.goto("/insights");
+    await waitForApp(page);
+    await expect(
+      page.getByRole("heading", { name: insightsSurface.sections.vibeBalance, exact: true }),
+    ).toBeVisible();
+
+    const cards = page.locator('[data-component="vibe-balance-list"] > li');
+    await expect(cards).toHaveCount(VIBE_ORDER.length);
+    for (const [index, vibe] of VIBE_ORDER.entries()) {
+      await expect(cards.nth(index)).toContainText(vibes[vibe].name);
+    }
+    // A strength workout gives Strength a share and a form, both written out.
+    const strength = cards.first();
+    await expect(strength).toContainText(fill(vibeBalance.share, { value: "" }).trim());
+    await expect(strength).toContainText(fill(vibeBalance.form, { value: "" }).trim());
+    await expect(strength).not.toContainText(vibeBalance.formNone);
+    await expect(page.getByText(vibeBalance.formNote, { exact: true })).toBeVisible();
   });
 });
