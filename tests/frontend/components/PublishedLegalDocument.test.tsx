@@ -1,10 +1,7 @@
 import React from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PublishedLegalDocument from "../../src/components/PublishedLegalDocument";
-import { legalDocumentQueryKey } from "../../src/lib/legal/document";
-import { DEHYDRATED_STATE_ELEMENT_ID } from "../../src/ssr/dehydratedState";
 
 const { getPublishedLegalDocument, ensureLegalTranslationsLoaded, i18nState } = vi.hoisted(() => ({
   getPublishedLegalDocument: vi.fn(),
@@ -399,59 +396,5 @@ describe("PublishedLegalDocument", () => {
 
     await Promise.resolve();
     expect(screen.queryByText("Legacy content")).not.toBeInTheDocument();
-  });
-
-  describe("server-rendered document (LCP)", () => {
-    const serverDocument = {
-      publication: {
-        documentType: "terms",
-        language: "en",
-        version: "3.0",
-        effectiveAt: "2026-01-01T00:00:00.000Z",
-        legacyWithoutSnapshot: false,
-        content: { title: "Server terms", intro: "Rendered on the server." },
-      },
-      legacyContent: null,
-    };
-
-    it("renders a document from the query client at once, without fetching", () => {
-      i18nState.language = "en";
-      const queryClient = new QueryClient();
-      queryClient.setQueryData(legalDocumentQueryKey("terms", "en"), serverDocument);
-
-      render(
-        <QueryClientProvider client={queryClient}>
-          <PublishedLegalDocument documentType="terms" title="Fallback" />
-        </QueryClientProvider>,
-      );
-
-      expect(screen.getByRole("heading", { name: "Server terms" })).toBeInTheDocument();
-      expect(screen.getByText("Rendered on the server.")).toBeInTheDocument();
-      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
-      expect(getPublishedLegalDocument).not.toHaveBeenCalled();
-    });
-
-    it("reads the page's dehydrated state on public routes, which have no query client", () => {
-      i18nState.language = "en";
-      const script = document.createElement("script");
-      script.type = "application/json";
-      script.id = DEHYDRATED_STATE_ELEMENT_ID;
-      script.textContent = JSON.stringify({
-        mutations: [],
-        queries: [
-          {
-            queryKey: legalDocumentQueryKey("terms", "en"),
-            queryHash: "legal",
-            state: { status: "success", data: serverDocument },
-          },
-        ],
-      });
-      document.body.appendChild(script);
-
-      render(<PublishedLegalDocument documentType="terms" title="Fallback" />);
-
-      expect(screen.getByText("Rendered on the server.")).toBeInTheDocument();
-      expect(getPublishedLegalDocument).not.toHaveBeenCalled();
-    });
   });
 });

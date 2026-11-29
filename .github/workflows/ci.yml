@@ -2632,10 +2632,7 @@ jobs:
       - name: Start isolated production frontend container
         timeout-minutes: 3
         run: |
-          # SSR fetches public data (the legal documents) from the default
-          # http://backend:4000; point that name at the runner's real backend.
           docker run -d --name fitvibe-e2e-frontend \
-            --add-host=backend:host-gateway \
             --publish 127.0.0.1:4173:4173 \
             --env NODE_ENV=production \
             --env PORT=4173 \

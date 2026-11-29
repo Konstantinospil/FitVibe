@@ -6,7 +6,7 @@
 import React from "react";
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import type * as NodeFs from "node:fs";
-import { SSR_LEGAL_DOCUMENT_TIMEOUT_MS, renderPage } from "../../src/ssr/render.js";
+import { renderPage } from "../../src/ssr/render.js";
 
 // Mock dependencies
 const { prefetchQuery } = vi.hoisted(() => ({
@@ -100,7 +100,6 @@ describe("SSR render", () => {
 
   afterEach(() => {
     process.env.NODE_ENV = originalEnv;
-    vi.useRealTimers();
   });
 
   it("should render page for home route", async () => {
@@ -117,25 +116,6 @@ describe("SSR render", () => {
     );
     expect(mockI18n.t).toHaveBeenCalledWith("seo.title");
     expect(mockI18n.t).toHaveBeenCalledWith("seo.description");
-  });
-
-  it("renders a legal page's published document into the HTML", async () => {
-    prefetchQuery.mockClear();
-    await renderPage("/terms");
-
-    expect(prefetchQuery).toHaveBeenCalledWith(
-      expect.objectContaining({ queryKey: ["legal-document", "terms", "en"] }),
-    );
-  });
-
-  it("doesn't let a slow legal document hold up the HTML", async () => {
-    vi.useFakeTimers();
-    prefetchQuery.mockClear();
-    prefetchQuery.mockImplementationOnce(() => new Promise(() => undefined));
-    const rendering = renderPage("/privacy");
-    await vi.advanceTimersByTimeAsync(SSR_LEGAL_DOCUMENT_TIMEOUT_MS);
-
-    await expect(rendering).resolves.toContain("Rendered App");
   });
 
   it("should render page for sessions route", async () => {
