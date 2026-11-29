@@ -1,5 +1,6 @@
 import * as progressService from "../../../../apps/backend/src/modules/progress/progress.service.js";
 import * as progressRepository from "../../../../apps/backend/src/modules/progress/progress.repository.js";
+import { calculateCurrentStreak } from "../../../../apps/backend/src/modules/points/streaks.service.js";
 import type {
   ProgressSummary,
   TrendsPayload,
@@ -12,72 +13,98 @@ import type {
 
 // Mock dependencies
 jest.mock("../../../../apps/backend/src/modules/progress/progress.repository.js");
+jest.mock("../../../../apps/backend/src/modules/points/streaks.service.js", () => ({
+  calculateCurrentStreak: jest.fn(),
+}));
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js", () => ({
   insertAudit: jest.fn().mockResolvedValue(undefined),
 }));
-const mockCache = new Map<string, unknown>();
-
-jest.mock("node-cache", () => {
-  return jest.fn(() => ({
-    get: jest.fn((key: string) => mockCache.get(key)),
-    set: jest.fn((key: string, value: unknown) => {
-      mockCache.set(key, value);
-    }),
-    del: jest.fn((key: string) => mockCache.delete(key)),
-    flushAll: jest.fn(() => mockCache.clear()),
-  }));
-});
 
 const mockProgressRepo = jest.mocked(progressRepository);
+const mockStreak = jest.mocked(calculateCurrentStreak);
 
 describe("Progress Service", () => {
   const userId = "user-123";
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockCache.clear();
+    mockStreak.mockResolvedValue(0);
   });
 
   describe("getSummary", () => {
-    it("should return progress summary", async () => {
-      const mockSummary: ProgressSummary = {
-        period: 7,
-        sessions_completed: 5,
-        total_reps: 500,
-        total_volume: 10000,
-        total_duration_min: 300,
-        avg_volume_per_session: 2000,
-      };
+    const totals = {
+      period: 7,
+      sessions_completed: 5,
+      total_reps: 500,
+      total_volume: 10000,
+      total_duration_min: 300,
+      avg_volume_per_session: 2000,
+    };
 
-      mockProgressRepo.fetchSummary.mockResolvedValue(mockSummary);
+    it("returns the period totals with the current streak", async () => {
+      mockProgressRepo.fetchSummary.mockResolvedValue(totals);
+      mockStreak.mockResolvedValue(4);
 
       const result = await progressService.getSummary(userId, 7);
 
-      expect(result).toEqual(mockSummary);
+      const expected: ProgressSummary = { ...totals, current_streak_days: 4 };
+      expect(result).toEqual(expected);
       expect(mockProgressRepo.fetchSummary).toHaveBeenCalledWith(userId, 7);
     });
 
-    it("should return cached summary if available", async () => {
-      const mockSummary: ProgressSummary = {
-        period: 7,
-        sessions_completed: 5,
-        total_reps: 500,
-        total_volume: 10000,
-        total_duration_min: 300,
-        avg_volume_per_session: 2000,
-      };
+    it("reads the database on every call, so a new workout shows at once (FR-007)", async () => {
+      mockProgressRepo.fetchSummary
+        .mockResolvedValueOnce(totals)
+        .mockResolvedValueOnce({ ...totals, sessions_completed: 6 });
 
-      // First call - should fetch from repository
-      mockProgressRepo.fetchSummary.mockResolvedValue(mockSummary);
-      const result1 = await progressService.getSummary(userId, 7);
+      const first = await progressService.getSummary(userId, 7);
+      const second = await progressService.getSummary(userId, 7);
 
-      // Second call - should use cache
-      const result2 = await progressService.getSummary(userId, 7);
+      expect(first.sessions_completed).toBe(5);
+      expect(second.sessions_completed).toBe(6);
+      expect(mockProgressRepo.fetchSummary).toHaveBeenCalledTimes(2);
+    });
+  });
 
-      expect(result1).toEqual(mockSummary);
-      expect(result2).toEqual(mockSummary);
-      // Should only call fetchSummary once due to caching
-      expect(mockProgressRepo.fetchSummary).toHaveBeenCalledTimes(1);
+  describe("currentStreakDays", () => {
+    const now = new Date("2026-11-29T15:00:00.000Z");
+
+    it("counts the streak up to now when there is a workout today", async () => {
+      mockStreak.mockResolvedValueOnce(3);
+
+      await expect(progressService.currentStreakDays(userId, now)).resolves.toBe(3);
+      expect(mockStreak).toHaveBeenCalledTimes(1);
+      expect(mockStreak).toHaveBeenCalledWith(userId, now);
+    });
+
+    it("keeps a streak that ran until yesterday current, because today isn't over", async () => {
+      mockStreak.mockResolvedValueOnce(0).mockResolvedValueOnce(5);
+
+      await expect(progressService.currentStreakDays(userId, now)).resolves.toBe(5);
+      expect(mockStreak).toHaveBeenLastCalledWith(userId, new Date("2026-11-28T23:59:59.999Z"));
+    });
+
+    it("is zero once a whole day passed without a workout", async () => {
+      mockStreak.mockResolvedValue(0);
+
+      await expect(progressService.currentStreakDays(userId, now)).resolves.toBe(0);
+    });
+  });
+
+  describe("getPersonalRecords", () => {
+    it("returns the records the repository found", async () => {
+      const records = [
+        {
+          exercise_id: "ex-1",
+          exercise_name: "Back Squat",
+          heaviest: { weight_kg: 100, reps: 5, achieved_at: "2026-11-20T08:30:00.000Z" },
+          most_reps: null,
+        },
+      ];
+      mockProgressRepo.fetchPersonalRecords.mockResolvedValue(records);
+
+      await expect(progressService.getPersonalRecords(userId)).resolves.toEqual({ data: records });
+      expect(mockProgressRepo.fetchPersonalRecords).toHaveBeenCalledWith(userId);
     });
   });
 
@@ -101,14 +128,14 @@ describe("Progress Service", () => {
       expect(mockProgressRepo.fetchTrends).toHaveBeenCalledWith(userId, 30, "day");
     });
 
-    it("should return cached trends if available", async () => {
+    it("reads the trends again on every call", async () => {
       const mockTrends: TrendPoint[] = [];
 
       mockProgressRepo.fetchTrends.mockResolvedValue(mockTrends);
       await progressService.getTrends(userId, 30, "day");
       await progressService.getTrends(userId, 30, "day");
 
-      expect(mockProgressRepo.fetchTrends).toHaveBeenCalledTimes(1);
+      expect(mockProgressRepo.fetchTrends).toHaveBeenCalledTimes(2);
     });
   });
 

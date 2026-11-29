@@ -572,11 +572,116 @@
   color: var(--color-text-secondary);
 }
 
-/* Calendar view switch (CalendarViewSwitch). */
-.calendar-view-switch {
+/* One-of-a-few toggle group (OptionSwitch): calendar views, Insights periods. */
+.option-switch {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
+}
+
+/* Single-series bar chart over time (TrendBarChart). Thin primary bars on a
+ * recessive baseline; labels are HTML so they keep their size as it scales. */
+.trend-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.trend-chart__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.trend-chart__plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.trend-chart__max,
+.trend-chart__axis {
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+}
+
+.trend-chart__svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.trend-chart__grid {
+  stroke: var(--color-border);
+  stroke-dasharray: var(--control-strong-border-width) var(--control-strong-border-width);
+}
+
+.trend-chart__baseline {
+  stroke: var(--color-border-strong);
+}
+
+.trend-chart__bar {
+  fill: var(--color-primary);
+}
+
+.trend-chart__bar[data-active] {
+  fill: var(--color-primary-hover);
+}
+
+.trend-chart__hit {
+  fill: transparent;
+}
+
+.trend-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.trend-chart__tooltip {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: var(--control-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-e2);
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.trend-chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-supporting-size);
+}
+
+.trend-chart__table :is(th, td) {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: var(--control-border-width) solid var(--color-border);
+  text-align: start;
+}
+
+.trend-chart__table td {
+  text-align: end;
+}
+
+/* Insights: the choices sit in one row above the figures. */
+.insights-surface__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
 }
 
 /* Week and day views (ScheduleTimeGrid). Same structure as the month matrix:

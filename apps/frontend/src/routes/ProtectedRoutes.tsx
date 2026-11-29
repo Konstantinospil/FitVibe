@@ -24,6 +24,7 @@ import {
   loadCookie,
   loadDashboard,
   loadHome,
+  loadInsights,
   loadLibrary,
   loadPrivacy,
   loadSettings,
@@ -39,6 +40,7 @@ const Calendar = lazy(loadCalendar);
 const SessionDetail = lazy(loadSessionDetail);
 const Log = lazy(loadLog);
 const LiveWorkout = lazy(loadLiveWorkout);
+const Insights = lazy(loadInsights);
 const Library = lazy(loadLibrary);
 const Dashboard = lazy(loadDashboard);
 const Settings = lazy(loadSettings);
@@ -173,6 +175,7 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
             <Route path="sessions/:id" element={page(<SessionDetail />)} />
             <Route path="log" element={page(<Log />)} />
             <Route path="start/:id" element={page(<LiveWorkout />)} />
+            <Route path="insights" element={page(<Insights />)} />
             <Route path="library" element={page(<Library />)} />
             <Route path="dashboard" element={page(<Dashboard />)} />
             <Route path="settings" element={page(<Settings />)} />

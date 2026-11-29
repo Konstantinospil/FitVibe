@@ -1,5 +1,5 @@
 import type React from "react";
-import { Button } from "@fitvibe/ui";
+import OptionSwitch from "./OptionSwitch";
 
 export type CalendarView = "month" | "week" | "day";
 
@@ -14,31 +14,20 @@ export interface CalendarViewSwitchProps {
   viewLabel: (view: CalendarView) => string;
 }
 
-/**
- * Toggle-button group that switches between month, week and day views.
- * The active view is the pressed button (`aria-pressed`), so the state is
- * exposed without relying on the button's colour.
- */
+/** Switches between the month, week and day views (an OptionSwitch). */
 const CalendarViewSwitch: React.FC<CalendarViewSwitchProps> = ({
   view,
   onChange,
   label,
   viewLabel,
 }) => (
-  <div className="calendar-view-switch" role="group" aria-label={label}>
-    {CALENDAR_VIEWS.map((option) => (
-      <Button
-        key={option}
-        type="button"
-        size="sm"
-        variant={option === view ? "primary" : "secondary"}
-        aria-pressed={option === view}
-        onClick={() => onChange(option)}
-      >
-        {viewLabel(option)}
-      </Button>
-    ))}
-  </div>
+  <OptionSwitch
+    options={CALENDAR_VIEWS}
+    value={view}
+    onChange={onChange}
+    label={label}
+    optionLabel={viewLabel}
+  />
 );
 
 export default CalendarViewSwitch;

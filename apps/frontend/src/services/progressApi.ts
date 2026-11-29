@@ -1,68 +1,73 @@
 import { apiClient } from "./httpApi";
 
-// Progress API
+/*
+ * Progress API (FR-007). Shapes follow the backend's progress.types.ts; the
+ * server reads completed sets of completed workouts only (ADR-042).
+ */
+
+/** Periods the server accepts, in days. */
+export const PROGRESS_PERIODS = [7, 30, 90] as const;
+export type ProgressPeriod = (typeof PROGRESS_PERIODS)[number];
+
+export const TREND_GROUPINGS = ["day", "week"] as const;
+export type TrendGroupBy = (typeof TREND_GROUPINGS)[number];
+
 export interface ProgressSummary {
-  totalSessions: number;
-  totalVolume: number;
-  currentStreak: number;
-  personalRecords?: Array<{
-    exerciseName: string;
-    value: number;
-    unit: string;
-    achievedAt: string;
-    visibility: string;
-  }>;
-  streakChange?: number;
-  sessionsChange?: number;
-  volumeChange?: number;
-}
-
-export interface TrendDataPoint {
-  label: string;
-  date: string;
-  volume: number;
-  sessions: number;
-  avgIntensity: number;
-}
-
-export interface ExerciseStats {
-  exerciseId: string;
-  exerciseName: string;
-  totalSessions: number;
-  totalVolume: number;
-  avgVolume: number;
-  maxWeight: number;
-  trend: "up" | "down" | "stable";
-}
-
-export interface ExerciseBreakdown {
-  exercises: ExerciseStats[];
   period: number;
+  sessions_completed: number;
+  total_reps: number;
+  /** Repetitions × load, in kilograms. */
+  total_volume: number;
+  /** Workout time from start to finish, less pauses. */
+  total_duration_min: number;
+  avg_volume_per_session: number;
+  /** Days in a row with a completed workout; today counts once it is over or trained. */
+  current_streak_days: number;
 }
 
-export async function getProgressSummary(period: number = 30): Promise<ProgressSummary> {
+export interface TrendPoint {
+  /** Start of the day or week (ISO, UTC). */
+  date: string;
+  sessions: number;
+  volume: number;
+}
+
+export interface ProgressTrends {
+  period: number;
+  group_by: TrendGroupBy;
+  data: TrendPoint[];
+}
+
+export interface PersonalRecord {
+  exercise_id: string | null;
+  exercise_name: string | null;
+  heaviest: { weight_kg: number; reps: number | null; achieved_at: string } | null;
+  most_reps: { reps: number; weight_kg: number | null; achieved_at: string } | null;
+}
+
+export interface PersonalRecords {
+  data: PersonalRecord[];
+}
+
+export async function getProgressSummary(period: ProgressPeriod): Promise<ProgressSummary> {
   const res = await apiClient.get<ProgressSummary>("/api/v1/progress/summary", {
     params: { period },
   });
   return res.data;
 }
 
-export async function getProgressTrends(params: {
-  period?: number;
-  group_by?: "day" | "week";
-  from?: string; // ISO date string
-  to?: string; // ISO date string
-}): Promise<TrendDataPoint[]> {
-  const res = await apiClient.get<TrendDataPoint[]>("/api/v1/progress/trends", { params });
+export async function getProgressTrends(
+  period: ProgressPeriod,
+  groupBy: TrendGroupBy,
+): Promise<ProgressTrends> {
+  const res = await apiClient.get<ProgressTrends>("/api/v1/progress/trends", {
+    params: { period, group_by: groupBy },
+  });
   return res.data;
 }
 
-export async function getExerciseBreakdown(params: {
-  period?: number;
-  from?: string; // ISO date string
-  to?: string; // ISO date string
-}): Promise<ExerciseBreakdown> {
-  const res = await apiClient.get<ExerciseBreakdown>("/api/v1/progress/exercises", { params });
+export async function getPersonalRecords(): Promise<PersonalRecords> {
+  const res = await apiClient.get<PersonalRecords>("/api/v1/progress/records");
   return res.data;
 }
 
@@ -94,8 +99,10 @@ export async function getVibePoints(periodMonths: number = 12): Promise<VibePoin
   return res.data;
 }
 
-export async function exportProgress(): Promise<Blob> {
+/** The progress report for a period as a CSV file. */
+export async function exportProgress(period: ProgressPeriod, groupBy: TrendGroupBy): Promise<Blob> {
   const res = await apiClient.get<Blob>("/api/v1/progress/export", {
+    params: { format: "csv", period, group_by: groupBy },
     responseType: "blob",
   });
   return res.data;

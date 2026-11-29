@@ -250,6 +250,42 @@ describe("Progress Controller", () => {
     });
   });
 
+  describe("personalRecordsHandler", () => {
+    it("returns the athlete's personal records", async () => {
+      const payload = {
+        data: [
+          {
+            exercise_id: "ex-1",
+            exercise_name: "Back Squat",
+            heaviest: { weight_kg: 100, reps: 5, achieved_at: "2026-11-20T08:30:00.000Z" },
+            most_reps: null,
+          },
+        ],
+      };
+      mockProgressService.getPersonalRecords.mockResolvedValue(payload);
+
+      await progressController.personalRecordsHandler(
+        mockRequest as Request,
+        mockResponse as Response,
+      );
+
+      expect(mockResponse.json).toHaveBeenCalledWith(payload);
+      expect(mockProgressService.getPersonalRecords).toHaveBeenCalledWith(userId);
+    });
+
+    it("returns 401 when not authenticated", async () => {
+      mockRequest.user = undefined;
+
+      await progressController.personalRecordsHandler(
+        mockRequest as Request,
+        mockResponse as Response,
+      );
+
+      expect(mockResponse.status).toHaveBeenCalledWith(401);
+      expect(mockProgressService.getPersonalRecords).not.toHaveBeenCalled();
+    });
+  });
+
   describe("exportHandler", () => {
     it("should export progress report as JSON", async () => {
       const mockReport = {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   buildProgressReport,
   getExerciseBreakdown,
+  getPersonalRecords,
   getPlans,
   getSummary,
   getTrends,
@@ -87,6 +88,14 @@ export async function plansHandler(req: Request, res: Response): Promise<void> {
   }
   const result = await getPlans(userId);
   res.json(result);
+}
+
+export async function personalRecordsHandler(req: Request, res: Response): Promise<void> {
+  const userId = requireUserId(req, res);
+  if (!userId) {
+    return;
+  }
+  res.json(await getPersonalRecords(userId));
 }
 
 export async function vibePointsHandler(req: Request, res: Response): Promise<void> {

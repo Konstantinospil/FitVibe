@@ -53,4 +53,5 @@ export const TRAINING_TIME_UNITS = {
   millisecondsPerMinute: 60_000,
   minutesPerHour: 60,
   minutesPerDay: 1_440,
+  daysPerWeek: 7,
 } as const;

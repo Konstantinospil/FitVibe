@@ -1,7 +1,7 @@
-import NodeCache from "node-cache";
 import { insertAudit } from "../common/audit.util.js";
 import type {
   ExercisesPayload,
+  PersonalRecordsPayload,
   PlanProgress,
   ProgressReport,
   ProgressSummary,
@@ -11,23 +11,44 @@ import type {
 } from "./progress.types.js";
 import {
   fetchExerciseBreakdown,
+  fetchPersonalRecords,
   fetchPlansProgress,
   fetchSummary,
   fetchTrends,
   fetchVibePointsTrends,
 } from "./progress.repository.js";
+import { calculateCurrentStreak } from "../points/streaks.service.js";
 
-const cache = new NodeCache({ stdTTL: 60 });
+/*
+ * Analytics are read straight from the database. Every session write refreshes
+ * the summary views before it returns, so a cache here would only show the
+ * totals from before a workout for a while after it (FR-007: analytics update
+ * when new data is available), and a per-process cache can't be cleared on
+ * every instance anyway.
+ */
+
+/**
+ * Days in a row, up to today, with at least one completed workout. Today is
+ * not over, so a streak that ran until yesterday is still current: it breaks
+ * only once a whole day passes without a workout.
+ */
+export async function currentStreakDays(userId: string, now: Date = new Date()): Promise<number> {
+  const today = await calculateCurrentStreak(userId, now);
+  if (today > 0) {
+    return today;
+  }
+  const endOfYesterday = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - 1,
+  );
+  return calculateCurrentStreak(userId, endOfYesterday);
+}
 
 export async function getSummary(userId: string, period: number): Promise<ProgressSummary> {
-  const key = `summary:${userId}:${period}`;
-  const cached = cache.get<ProgressSummary>(key);
-  if (cached) {
-    return cached;
-  }
-
-  const res = await fetchSummary(userId, period);
-  cache.set(key, res);
+  const [totals, streak] = await Promise.all([
+    fetchSummary(userId, period),
+    currentStreakDays(userId),
+  ]);
+  const res: ProgressSummary = { ...totals, current_streak_days: streak };
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
@@ -43,15 +64,8 @@ export async function getTrends(
   period: number,
   groupBy: TrendGroupBy,
 ): Promise<TrendsPayload> {
-  const key = `trends:${userId}:${period}:${groupBy}`;
-  const cached = cache.get<TrendsPayload>(key);
-  if (cached) {
-    return cached;
-  }
-
   const data = await fetchTrends(userId, period, groupBy);
   const res = { period, group_by: groupBy, data };
-  cache.set(key, res);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
@@ -66,15 +80,8 @@ export async function getExerciseBreakdown(
   userId: string,
   period: number,
 ): Promise<ExercisesPayload> {
-  const key = `ex_bd:${userId}:${period}`;
-  const cached = cache.get<ExercisesPayload>(key);
-  if (cached) {
-    return cached;
-  }
-
   const data = await fetchExerciseBreakdown(userId, period);
   const res = { period, data };
-  cache.set(key, res);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
@@ -86,14 +93,7 @@ export async function getExerciseBreakdown(
 }
 
 export async function getPlans(userId: string): Promise<PlanProgress[]> {
-  const key = `plans:${userId}`;
-  const cached = cache.get<PlanProgress[]>(key);
-  if (cached) {
-    return cached;
-  }
-
   const data = await fetchPlansProgress(userId);
-  cache.set(key, data);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
@@ -101,6 +101,17 @@ export async function getPlans(userId: string): Promise<PlanProgress[]> {
     entityId: userId,
   });
   return data;
+}
+
+export async function getPersonalRecords(userId: string): Promise<PersonalRecordsPayload> {
+  const data = await fetchPersonalRecords(userId);
+  await insertAudit({
+    actorUserId: userId,
+    entityType: "progress",
+    action: "personal_records",
+    entityId: userId,
+  });
+  return { data };
 }
 
 function formatMonthKey(date: Date): string {
@@ -119,12 +130,6 @@ function buildMonthSeries(months: number): string[] {
 }
 
 export async function getVibePoints(userId: string, months: number): Promise<VibePointsPayload> {
-  const key = `vibe_points:${userId}:${months}`;
-  const cached = cache.get<VibePointsPayload>(key);
-  if (cached) {
-    return cached;
-  }
-
   const { vibeRows, overallRows } = await fetchVibePointsTrends(userId, months);
   const monthSeries = buildMonthSeries(months);
   const monthIndex = new Map(monthSeries.map((month, index) => [month, index]));
@@ -172,7 +177,6 @@ export async function getVibePoints(userId: string, months: number): Promise<Vib
     vibes,
   };
 
-  cache.set(key, result);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",

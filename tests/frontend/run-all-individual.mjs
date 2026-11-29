@@ -39,7 +39,6 @@ const testFiles = [
   "tests/frontend/contexts/AuthContext.test.tsx",
   "tests/frontend/contexts/ToastContext.test.tsx",
   "tests/frontend/hooks/useCountdown.test.ts",
-  "tests/frontend/hooks/useDashboardAnalytics.test.tsx",
   "tests/frontend/hooks/useHealthStatus.test.tsx",
   "tests/frontend/hooks/useRequiredFieldValidation.test.tsx",
   "tests/frontend/i18n/config.test.ts",

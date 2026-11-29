@@ -89,32 +89,30 @@ async function prefetchRouteData(queryClient: QueryClient, url: string): Promise
       normalizedPath.startsWith("/sessions") ||
       normalizedPath.startsWith("/planner") ||
       normalizedPath.startsWith("/insights") ||
-      normalizedPath.startsWith("/progress") ||
       normalizedPath.startsWith("/feed") ||
       normalizedPath.startsWith("/profile") ||
       normalizedPath.startsWith("/settings")
     ) {
       // Dynamically import API functions to avoid loading them on server if not needed
-      const { getProgressTrends, getExerciseBreakdown, getFeed } =
+      const { getProgressSummary, getProgressTrends, getPersonalRecords, getFeed } =
         await import("../services/api.js");
 
-      // Prefetch data for insights page
-      if (normalizedPath === "/insights" || normalizedPath === "/progress") {
+      // Prefetch the data Insights shows first, under the keys the page reads.
+      if (normalizedPath === "/insights") {
+        const { progressQueryKeys, INSIGHTS_DEFAULT_PERIOD, INSIGHTS_DEFAULT_GROUPING } =
+          await import("../lib/progress/queries.js");
         await Promise.allSettled([
           queryClient.prefetchQuery({
-            queryKey: ["progress-trends", { period: 30, group_by: "week" }, "week"],
-            queryFn: () =>
-              getProgressTrends({
-                period: 30,
-                group_by: "week",
-              }),
+            queryKey: progressQueryKeys.summary(INSIGHTS_DEFAULT_PERIOD),
+            queryFn: () => getProgressSummary(INSIGHTS_DEFAULT_PERIOD),
           }),
           queryClient.prefetchQuery({
-            queryKey: ["exercise-breakdown", { period: 30 }],
-            queryFn: () =>
-              getExerciseBreakdown({
-                period: 30,
-              }),
+            queryKey: progressQueryKeys.trends(INSIGHTS_DEFAULT_PERIOD, INSIGHTS_DEFAULT_GROUPING),
+            queryFn: () => getProgressTrends(INSIGHTS_DEFAULT_PERIOD, INSIGHTS_DEFAULT_GROUPING),
+          }),
+          queryClient.prefetchQuery({
+            queryKey: progressQueryKeys.records(),
+            queryFn: getPersonalRecords,
           }),
         ]);
       }

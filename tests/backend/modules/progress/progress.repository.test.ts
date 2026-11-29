@@ -55,19 +55,74 @@ describe("Progress Repository", () => {
         total_duration_sec: "3600",
       };
 
-      const dbModule = await import("../../../../apps/backend/src/db/connection.js");
-      const dbFn = dbModule.db as jest.Mock;
-      dbFn("session_summary as ss");
-      if (queryBuilders["session_summary as ss"]) {
-        queryBuilders["session_summary as ss"].first = jest.fn().mockResolvedValue(mockSummary);
-      }
+      const raw = (db as unknown as { raw: jest.Mock }).raw;
+      raw.mockResolvedValueOnce({ rows: [mockSummary] });
 
       const result = await progressRepository.fetchSummary(userId, period);
 
-      expect(result.period).toBe(period);
-      expect(result.sessions_completed).toBe(10);
-      expect(result.total_reps).toBe(100);
-      expect(result.total_volume).toBe(5000);
+      expect(result).toEqual({
+        period,
+        sessions_completed: 10,
+        total_reps: 100,
+        total_volume: 5000,
+        total_duration_min: 60,
+        avg_volume_per_session: 500,
+      });
+      // Only completed sets of the owner's completed workouts count (ADR-042).
+      const [sql, bindings] = raw.mock.calls[raw.mock.calls.length - 1];
+      expect(sql).toContain("es.status = 'completed'");
+      expect(sql).toContain("s.status = 'completed'");
+      expect(bindings).toMatchObject({ userId });
+    });
+  });
+
+  describe("fetchPersonalRecords", () => {
+    it("maps each exercise's records and dates, leaving a missing record empty", async () => {
+      const raw = (db as unknown as { raw: jest.Mock }).raw;
+      raw.mockResolvedValueOnce({
+        rows: [
+          {
+            exercise_id: "ex-1",
+            exercise_name: "Back Squat",
+            heaviest_weight_kg: "102.5",
+            heaviest_reps: 3,
+            heaviest_at: new Date("2026-11-20T08:30:00.000Z"),
+            most_reps: 12,
+            most_reps_weight_kg: "60",
+            most_reps_at: "2026-11-18T08:30:00.000Z",
+          },
+          {
+            exercise_id: null,
+            exercise_name: "Pull-up",
+            heaviest_weight_kg: null,
+            heaviest_reps: null,
+            heaviest_at: null,
+            most_reps: 15,
+            most_reps_weight_kg: null,
+            most_reps_at: "2026-11-21T07:00:00.000Z",
+          },
+        ],
+      });
+
+      const result = await progressRepository.fetchPersonalRecords(userId);
+
+      expect(result).toEqual([
+        {
+          exercise_id: "ex-1",
+          exercise_name: "Back Squat",
+          heaviest: { weight_kg: 102.5, reps: 3, achieved_at: "2026-11-20T08:30:00.000Z" },
+          most_reps: { reps: 12, weight_kg: 60, achieved_at: "2026-11-18T08:30:00.000Z" },
+        },
+        {
+          exercise_id: null,
+          exercise_name: "Pull-up",
+          heaviest: null,
+          most_reps: { reps: 15, weight_kg: null, achieved_at: "2026-11-21T07:00:00.000Z" },
+        },
+      ]);
+      const [sql, bindings] = raw.mock.calls[raw.mock.calls.length - 1];
+      expect(sql).toContain("es.status = 'completed'");
+      expect(bindings).toEqual({ userId, limit: progressRepository.PERSONAL_RECORDS_LIMIT });
     });
   });
 
@@ -146,5 +201,4 @@ describe("Progress Repository", () => {
       expect(result).toEqual({ vibeRows, overallRows });
     });
   });
-
 });

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   CalendarDays,
+  ChartColumn,
   Home,
   LayoutDashboard,
   Library,
@@ -42,6 +43,11 @@ const NAV_ITEMS: readonly HeaderNavItem[] = [
     to: "/calendar",
     labelKey: "navigation.calendar",
     icon: CalendarDays,
+  },
+  {
+    to: "/insights",
+    labelKey: "navigation.insights",
+    icon: ChartColumn,
   },
   {
     to: "/library",

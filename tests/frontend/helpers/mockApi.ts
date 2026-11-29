@@ -72,10 +72,6 @@ export function createMockApi() {
     deleteUser: vi.fn<Parameters<typeof api.deleteUser>, ReturnType<typeof api.deleteUser>>(),
 
     // Dashboard/Analytics methods
-    getDashboardAnalytics: vi.fn<
-      Parameters<typeof api.getDashboardAnalytics>,
-      ReturnType<typeof api.getDashboardAnalytics>
-    >(),
     getProgress: vi.fn<Parameters<typeof api.getProgress>, ReturnType<typeof api.getProgress>>(),
     getInsights: vi.fn<Parameters<typeof api.getInsights>, ReturnType<typeof api.getInsights>>(),
 

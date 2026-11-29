@@ -5,6 +5,23 @@ export interface ProgressSummary {
   total_volume: number;
   total_duration_min: number;
   avg_volume_per_session: number;
+  /** Consecutive days with a completed workout, up to today (see `currentStreakDays`). */
+  current_streak_days: number;
+}
+
+/** The period totals the views hold; the summary adds the streak. */
+export type ProgressTotals = Omit<ProgressSummary, "current_streak_days">;
+
+/** The best completed set of one exercise: heaviest load, and most repetitions. */
+export interface PersonalRecord {
+  exercise_id: string | null;
+  exercise_name: string | null;
+  heaviest: { weight_kg: number; reps: number | null; achieved_at: string } | null;
+  most_reps: { reps: number; weight_kg: number | null; achieved_at: string } | null;
+}
+
+export interface PersonalRecordsPayload {
+  data: PersonalRecord[];
 }
 
 export type TrendGroupBy = "day" | "week";
@@ -46,7 +63,7 @@ export interface ProgressReport {
   generated_at: string;
   period: number;
   group_by: TrendGroupBy;
-  summary: ProgressSummary;
+  summary: ProgressTotals;
   trends: TrendPoint[];
   exercises: ExerciseBreakdown[];
   plans: PlanProgress[];

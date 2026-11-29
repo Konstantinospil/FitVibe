@@ -43,8 +43,9 @@ vi.mock("../../src/lib/queryClient.js", () => ({
 vi.mock("../../src/services/api.js", () => ({
   listSessions: vi.fn(),
   listExercises: vi.fn(),
+  getProgressSummary: vi.fn(),
   getProgressTrends: vi.fn(),
-  getExerciseBreakdown: vi.fn(),
+  getPersonalRecords: vi.fn(),
   getFeed: vi.fn(),
 }));
 
@@ -319,18 +320,18 @@ describe("SSR render", () => {
     mockI18n.language = "en";
   });
 
-  it("schedules insight queries for insight and progress routes", async () => {
+  it("prefetches what Insights shows first, under the keys the page reads", async () => {
+    prefetchQuery.mockClear();
     await renderPage("/insights");
+    // The retired /progress route prefetches nothing.
     await renderPage("/progress?period=30");
 
     const queryKeys = prefetchQuery.mock.calls.map(([options]) => options.queryKey);
-    expect(queryKeys).toEqual(
-      expect.arrayContaining([
-        ["progress-trends", { period: 30, group_by: "week" }, "week"],
-        ["exercise-breakdown", { period: 30 }],
-      ]),
-    );
-    expect(prefetchQuery).toHaveBeenCalledTimes(4);
+    expect(queryKeys).toEqual([
+      ["progress", "summary", 30],
+      ["progress", "trends", 30, "day"],
+      ["progress", "records"],
+    ]);
   });
 
   it("schedules public feed prefetch only for the feed route", async () => {

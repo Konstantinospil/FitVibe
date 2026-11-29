@@ -5,12 +5,12 @@
 **Requirement ID**: FR-007  
 **Type**: Functional Requirement  
 **Title**: Analytics & Export  
-**Status**: Done  
+**Status**: Progressing  
 **Priority**: High  
 **Gate**: GOLD  
 **Owner**: ENG/QA  
 **Created**: 2025-11-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-11-29
 
 ---
 
@@ -54,6 +54,24 @@ The system shall provide analytics with the following capabilities:
 - **Visualizations**: Display analytics in clear, accessible visualizations
 - **Time Ranges**: Support multiple time range selections
 - **Real-Time Updates**: Analytics update when new data is available
+
+## Implementation status (2026-11-29)
+
+The status was "Done", but no page showed the analytics, and `GET /progress/summary` failed against a real database: it read columns the `session_summary` view doesn't have. MVP step 3 adds the Insights page (`/insights`) and fixes the API. The status stays Progressing until the gaps below are closed or descoped.
+
+| Criterion                                         | State                           | Evidence                                                                                                                                        |
+| ------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weekly aggregations                               | Done                            | `/progress/trends?group_by=week`; Insights chart                                                                                                |
+| Monthly and custom range aggregations             | Open                            | Periods are 7, 30 or 90 days; no monthly grouping or custom dates                                                                               |
+| Accuracy                                          | Done for the totals and records | Completed sets of completed workouts only (ADR-042); `progress-insights.integration.test.ts` checks the API against logged workouts on Postgres |
+| Personal bests                                    | Done                            | `GET /progress/records`: heaviest set and most repetitions per exercise, dated by the first workout that reached them                           |
+| Streaks                                           | Done                            | `current_streak_days` in the summary; stays current through today, breaks after a whole day without a workout                                   |
+| Export CSV/JSON                                   | Done                            | `GET /progress/export`; Insights downloads the period's CSV                                                                                     |
+| Export ≤1 s for ≤10k rows                         | Not measured                    | —                                                                                                                                               |
+| Private sessions excluded from exports by default | Not verified                    | The progress export covers only the athlete's own data                                                                                          |
+| Visualisations                                    | Done                            | Bar chart with hover values and a table of the same numbers                                                                                     |
+| Multiple time ranges                              | Done                            | 7, 30 and 90 days; daily or weekly                                                                                                              |
+| Updates when new data arrives                     | Done                            | The 60-second server cache was removed; Insights refetches on open; `insights.spec.cjs` checks a new record appears straight away               |
 
 ## Related Epics
 

@@ -316,9 +316,10 @@
   align-items: start;
 }
 
-.log-surface__when {
+.log-surface__when,
+.insights-surface__metrics {
   display: grid;
-  /* Wraps instead of squeezing the native date and time inputs. */
+  /* Wraps by available width instead of squeezing date inputs or metric cards. */
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-3xl) * 3), 1fr));
   gap: var(--space-sm);
 }

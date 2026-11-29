@@ -17,7 +17,7 @@ const english = messages("en");
 const mainSourceLiterals = scanRepository()
   .findings.filter((item) => item.file.startsWith("apps/frontend/") && item.classification === "ui")
   .map((item) => item.text);
-const AUTHENTICATED_PAGES = ["/", "/calendar", "/library", "/dashboard", "/settings"];
+const AUTHENTICATED_PAGES = ["/", "/calendar", "/insights", "/library", "/dashboard", "/settings"];
 
 async function selectLanguage(page, locale) {
   await page.addInitScript((language) => {

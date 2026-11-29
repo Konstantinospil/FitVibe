@@ -1546,5 +1546,79 @@
     },
     "saveError": "L'entrée n'a pas pu être enregistrée. Réessaie.",
     "removeError": "L'entrée n'a pas pu être retirée. Réessaie."
+  },
+  "insightsSurface": {
+    "title": "Analyses",
+    "description": "Ton entraînement dans le temps, compté à partir des séries que tu as terminées.",
+    "filters": {
+      "period": "Période",
+      "grouping": "Regrouper par",
+      "measure": "Afficher"
+    },
+    "periods": {
+      "7": "7 jours",
+      "30": "30 jours",
+      "90": "90 jours"
+    },
+    "groupings": {
+      "day": "Par jour",
+      "week": "Par semaine"
+    },
+    "measures": {
+      "sessions": "Séances",
+      "volume": "Volume"
+    },
+    "sections": {
+      "totals": "Totaux",
+      "trend": "Dans le temps",
+      "records": "Records personnels"
+    },
+    "metrics": {
+      "sessions": "Séances",
+      "duration": "Temps d'entraînement",
+      "volume": "Volume",
+      "reps": "Répétitions",
+      "avgVolume": "Volume par séance",
+      "streak": "Série en cours",
+      "points": "Points"
+    },
+    "values": {
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "kg": "{{value}} kg",
+      "lb": "{{value}} lb",
+      "days": "{{count}} jour",
+      "days_other": "{{count}} jours"
+    },
+    "chart": {
+      "sessionsDay": "Séances par jour",
+      "sessionsWeek": "Séances par semaine",
+      "volumeDay": "Volume par jour",
+      "volumeWeek": "Volume par semaine",
+      "date": "Date",
+      "week": "Semaine",
+      "weekOf": "Semaine du {{date}}",
+      "showTable": "Afficher en tableau",
+      "hideTable": "Masquer le tableau"
+    },
+    "records": {
+      "heaviest": "Le plus lourd : {{load}} × {{reps}}, {{date}}",
+      "heaviestNoReps": "Le plus lourd : {{load}}, {{date}}",
+      "mostReps": "Le plus de répétitions : {{reps}}, {{date}}",
+      "mostRepsAtLoad": "Le plus de répétitions : {{reps}} à {{load}}, {{date}}",
+      "unnamed": "Exercice sans nom",
+      "empty": "Enregistre tes séries pendant une séance pour voir ici tes records personnels."
+    },
+    "empty": "Aucune séance terminée sur cette période pour l'instant.",
+    "loading": "Chargement de ta progression…",
+    "errors": {
+      "summary": "Tes totaux n'ont pas pu être chargés.",
+      "trend": "L'évolution n'a pas pu être chargée.",
+      "records": "Tes records n'ont pas pu être chargés.",
+      "export": "Le CSV n'a pas pu être téléchargé. Réessaie."
+    },
+    "actions": {
+      "export": "Télécharger le CSV"
+    }
   }
 }
