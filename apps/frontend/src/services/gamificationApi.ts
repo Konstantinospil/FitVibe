@@ -1,14 +1,15 @@
 import { apiClient } from "./httpApi";
 
 // Points API
+/** GET /points: the balance and the latest points events (backend PointsSummary). */
 export interface PointsBalance {
-  total: number;
-  recentEvents?: Array<{
+  balance: number;
+  recent: Array<{
     id: string;
-    type: string;
+    source_type: string;
+    source_id: string | null;
     points: number;
-    description: string;
-    createdAt: string;
+    awarded_at: string;
   }>;
 }
 

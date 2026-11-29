@@ -5,7 +5,9 @@ import {
   rawHttpClient,
   getHealthStatus,
   login,
-  register,
+  startRegistration,
+  getRegistrationIntent,
+  completeRegistration,
   verify2FALogin,
   forgotPassword,
   resetPassword,
@@ -15,7 +17,7 @@ import {
   cloneSessionFromFeed,
   getProgressSummary,
   getProgressTrends,
-  getExerciseBreakdown,
+  getPersonalRecords,
   exportProgress,
   listExercises,
   getExercise,
@@ -42,7 +44,6 @@ import {
   verify2FA,
   disable2FA,
   get2FAStatus,
-  getDashboardAnalytics,
   submitContact,
   getCurrentUser,
   updateProfile,
@@ -124,17 +125,44 @@ describe("API Service Functions", () => {
     });
   });
 
-  describe("register", () => {
-    it("should register successfully", async () => {
-      const mockResponse = {
-        user: { id: "1", username: "test", email: "test@example.com" },
-        session: { id: "session-1" },
-      };
-      // register uses rawHttpClient
-      rawMock.onPost("/api/v1/auth/register").reply(200, mockResponse);
+  describe("email-first registration (ADR-039)", () => {
+    it("starts registration with the address only", async () => {
+      rawMock.onPost("/api/v1/auth/register").reply((config) => {
+        expect(JSON.parse(String(config.data))).toEqual({
+          email: "test@example.com",
+          locale: "de",
+        });
+        return [202, { message: "accepted" }];
+      });
 
-      const result = await register({
+      await expect(startRegistration({ email: "test@example.com", locale: "de" })).resolves.toEqual(
+        {
+          message: "accepted",
+        },
+      );
+    });
+
+    it("looks up the address a link belongs to", async () => {
+      rawMock.onPost("/api/v1/auth/register/intent").reply((config) => {
+        expect(JSON.parse(String(config.data))).toEqual({ token: "link-token" });
+        return [200, { email: "test@example.com", expiresAt: "2026-11-25T12:00:00.000Z" }];
+      });
+
+      await expect(getRegistrationIntent("link-token")).resolves.toEqual({
         email: "test@example.com",
+        expiresAt: "2026-11-25T12:00:00.000Z",
+      });
+    });
+
+    it("completes registration as JSON without an avatar", async () => {
+      const mockResponse = { user: { id: "1", username: "test", email: "test@example.com" } };
+      rawMock.onPost("/api/v1/auth/register/complete").reply((config) => {
+        expect(JSON.parse(String(config.data))).toMatchObject({ token: "link-token" });
+        return [201, mockResponse];
+      });
+
+      const result = await completeRegistration({
+        token: "link-token",
         password: "password123",
         username: "test",
         terms_accepted: true,
@@ -143,17 +171,14 @@ describe("API Service Functions", () => {
       expect(result).toEqual(mockResponse);
     });
 
-    it("should send multipart registration when an avatar is supplied", async () => {
-      const mockResponse = {
-        user: { id: "1", username: "test", email: "test@example.com" },
-        session: { id: "session-1" },
-      };
-      rawMock.onPost("/api/v1/auth/register").reply((config) => {
+    it("completes registration as multipart when an avatar is supplied", async () => {
+      const mockResponse = { user: { id: "1", username: "test", email: "test@example.com" } };
+      rawMock.onPost("/api/v1/auth/register/complete").reply((config) => {
         expect(config.data).toBeInstanceOf(FormData);
         const form = config.data as FormData;
         expect(form.get("avatar")).toBeInstanceOf(File);
         expect(JSON.parse(String(form.get("payload")))).toMatchObject({
-          email: "test@example.com",
+          token: "link-token",
           profile: {
             display_name: "Test User",
             weight_kg: 75,
@@ -162,15 +187,15 @@ describe("API Service Functions", () => {
             fitness_level: "advanced",
           },
         });
-        return [200, mockResponse];
+        return [201, mockResponse];
       });
 
       const avatar = new File([new Uint8Array([1, 2, 3])], "avatar.png", {
         type: "image/png",
       });
-      const result = await register(
+      const result = await completeRegistration(
         {
-          email: "test@example.com",
+          token: "link-token",
           password: "password123",
           username: "test",
           terms_accepted: true,
@@ -345,55 +370,84 @@ describe("API Service Functions", () => {
   });
 
   describe("getProgressSummary", () => {
-    it("should fetch progress summary", async () => {
+    it("fetches the summary for a period", async () => {
       const mockResponse = {
-        totalSessions: 10,
-        totalVolume: 1000,
-        currentStreak: 5,
+        period: 30,
+        sessions_completed: 10,
+        total_reps: 400,
+        total_volume: 1000,
+        total_duration_min: 300,
+        avg_volume_per_session: 100,
+        current_streak_days: 5,
       };
-      apiMock.onGet("/api/v1/progress/summary").reply(200, mockResponse);
+      apiMock
+        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
+        .reply(200, mockResponse);
 
-      const result = await getProgressSummary(30);
-
-      expect(result).toEqual(mockResponse);
+      await expect(getProgressSummary({ period: 30 })).resolves.toEqual(mockResponse);
     });
   });
 
   describe("getProgressTrends", () => {
-    it("should fetch progress trends", async () => {
-      const mockResponse = [
-        { label: "Week 1", date: "2025-01-01", volume: 100, sessions: 3, avgIntensity: 7 },
-      ];
-      apiMock.onGet("/api/v1/progress/trends").reply(200, mockResponse);
+    it("fetches the trend for a period and grouping", async () => {
+      const mockResponse = {
+        period: 30,
+        group_by: "week",
+        data: [{ date: "2025-01-06T00:00:00.000Z", volume: 100, sessions: 3 }],
+      };
+      apiMock
+        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
+        .reply(200, mockResponse);
 
-      const result = await getProgressTrends({ period: 30, group_by: "week" });
+      await expect(getProgressTrends({ period: 30 }, "week")).resolves.toEqual(mockResponse);
+    });
 
-      expect(result).toEqual(mockResponse);
+    it("asks for a custom range by month", async () => {
+      apiMock
+        .onGet("/api/v1/progress/trends", {
+          params: { from: "2026-01-01", to: "2026-06-30", group_by: "month" },
+        })
+        .reply(200, { data: [] });
+
+      await expect(
+        getProgressTrends({ from: "2026-01-01", to: "2026-06-30" }, "month"),
+      ).resolves.toEqual({ data: [] });
     });
   });
 
-  describe("getExerciseBreakdown", () => {
-    it("should fetch exercise breakdown", async () => {
-      const mockResponse = {
-        exercises: [],
-        period: 30,
-      };
-      apiMock.onGet("/api/v1/progress/exercises").reply(200, mockResponse);
+  describe("getPersonalRecords", () => {
+    it("fetches the personal records", async () => {
+      const mockResponse = { data: [] };
+      apiMock.onGet("/api/v1/progress/records").reply(200, mockResponse);
 
-      const result = await getExerciseBreakdown({ period: 30 });
-
-      expect(result).toEqual(mockResponse);
+      await expect(getPersonalRecords()).resolves.toEqual(mockResponse);
     });
   });
 
   describe("exportProgress", () => {
-    it("should export progress data", async () => {
-      const mockBlob = new Blob(["test data"], { type: "application/json" });
-      apiMock.onGet("/api/v1/progress/export").reply(200, mockBlob);
+    it("downloads the range's report as CSV, private workouts only when asked", async () => {
+      const mockBlob = new Blob(["section,metric,value"], { type: "text/csv" });
+      apiMock
+        .onGet("/api/v1/progress/export", {
+          params: { format: "csv", period: 90, group_by: "day", include_private: false },
+        })
+        .reply(200, mockBlob);
+      apiMock
+        .onGet("/api/v1/progress/export", {
+          params: {
+            format: "csv",
+            from: "2026-01-01",
+            to: "2026-01-31",
+            group_by: "week",
+            include_private: true,
+          },
+        })
+        .reply(200, mockBlob);
 
-      const result = await exportProgress();
-
-      expect(result).toBeInstanceOf(Blob);
+      await expect(exportProgress({ period: 90 }, "day", false)).resolves.toBeInstanceOf(Blob);
+      await expect(
+        exportProgress({ from: "2026-01-01", to: "2026-01-31" }, "week", true),
+      ).resolves.toBeInstanceOf(Blob);
     });
   });
 
@@ -782,220 +836,6 @@ describe("API Service Functions", () => {
     });
   });
 
-  describe("getDashboardAnalytics", () => {
-    it("should get dashboard analytics", async () => {
-      const summaryResponse = {
-        totalSessions: 10,
-        totalVolume: 1000,
-        currentStreak: 5,
-      };
-      const trendsResponse = [
-        { label: "Week 1", date: "2025-01-01", volume: 100, sessions: 3, avgIntensity: 7 },
-      ];
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "4w", grain: "weekly" });
-
-      expect(result).toHaveProperty("summary");
-      expect(result).toHaveProperty("aggregates");
-      expect(result).toHaveProperty("meta");
-    });
-
-    it("should handle 8w range with monthly grain", async () => {
-      const summaryResponse = {
-        totalSessions: 20,
-        totalVolume: 2000,
-        currentStreak: 10,
-      };
-      const trendsResponse = [
-        { label: "Month 1", date: "2025-01-01", volume: 200, sessions: 6, avgIntensity: 8 },
-      ];
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 60 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 60, group_by: "day" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "8w", grain: "monthly" });
-
-      expect(result.meta.range).toBe("8w");
-      expect(result.meta.grain).toBe("monthly");
-    });
-
-    it("should handle null/undefined summary values", async () => {
-      const summaryResponse = {
-        totalSessions: null,
-        totalVolume: null,
-        currentStreak: null,
-        streakChange: null,
-        sessionsChange: null,
-        volumeChange: null,
-        personalRecords: null,
-      };
-      const trendsResponse: unknown[] = null;
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "4w", grain: "weekly" });
-
-      expect(result.summary[0].value).toBe("0 days");
-      expect(result.summary[1].value).toBe("0");
-      expect(result.summary[2].value).toBe("0 kg");
-      expect(result.personalRecords).toEqual([]);
-      expect(result.aggregates).toEqual([]);
-      expect(result.meta.totalRows).toBe(0);
-      expect(result.meta.truncated).toBe(false);
-    });
-
-    it("should handle negative streakChange and sessionsChange", async () => {
-      const summaryResponse = {
-        totalSessions: 10,
-        totalVolume: 1000,
-        currentStreak: 5,
-        streakChange: -2,
-        sessionsChange: -3,
-        volumeChange: -500,
-      };
-      const trendsResponse: unknown[] = [];
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "4w", grain: "weekly" });
-
-      expect(result.summary[0].trend).toContain("-2 vs last period");
-      expect(result.summary[1].trend).toContain("-3 vs last period");
-      expect(result.summary[2].trend).toContain("-0.5k kg vs last period");
-    });
-
-    it("should handle personal records with missing fields", async () => {
-      const summaryResponse = {
-        totalSessions: 10,
-        totalVolume: 1000,
-        currentStreak: 5,
-        personalRecords: [
-          { exerciseName: null, value: null, unit: null, achievedAt: null, visibility: null },
-          { exerciseName: "Bench Press", value: 100, unit: "kg", achievedAt: "2025-01-01" },
-        ],
-      };
-      const trendsResponse: unknown[] = [];
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "4w", grain: "weekly" });
-
-      expect(result.personalRecords[0].lift).toBe("Unknown");
-      expect(result.personalRecords[0].value).toBe("-");
-      expect(result.personalRecords[0].achieved).toBe("Unknown");
-      expect(result.personalRecords[0].visibility).toBe("private");
-      expect(result.personalRecords[1].lift).toBe("Bench Press");
-      expect(result.personalRecords[1].value).toBe("100 kg");
-    });
-
-    it("formats positive change trends and missing PR units", async () => {
-      const summaryResponse = {
-        totalSessions: 10,
-        totalVolume: 2500,
-        currentStreak: 5,
-        streakChange: 2,
-        sessionsChange: 4,
-        volumeChange: 1500,
-        personalRecords: [
-          { exerciseName: "Squat", value: 140, unit: null, achievedAt: "2025-02-01" },
-        ],
-      };
-      const trendsResponse: unknown[] = [];
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "4w", grain: "weekly" });
-
-      expect(result.summary[0].trend).toContain("+2 vs last period");
-      expect(result.summary[1].trend).toContain("+4 vs last period");
-      expect(result.summary[2].trend).toContain("+1.5k kg vs last period");
-      expect(result.personalRecords[0].value).toBe("140 kg");
-    });
-
-    it("should truncate trends when exceeding MAX_ANALYTIC_ROWS", async () => {
-      const summaryResponse = {
-        totalSessions: 10,
-        totalVolume: 1000,
-        currentStreak: 5,
-      };
-      const trendsResponse = Array.from({ length: 10 }, (_, i) => ({
-        label: `Week ${i + 1}`,
-        date: `2025-01-${i + 1}`,
-        volume: 100,
-        sessions: 3,
-        avgIntensity: 7,
-      }));
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "4w", grain: "weekly" });
-
-      expect(result.aggregates).toHaveLength(5); // MAX_ANALYTIC_ROWS
-      expect(result.meta.truncated).toBe(true);
-      expect(result.meta.totalRows).toBe(10);
-    });
-
-    it("should handle trends with missing labels", async () => {
-      const summaryResponse = {
-        totalSessions: 10,
-        totalVolume: 1000,
-        currentStreak: 5,
-      };
-      const trendsResponse = [
-        { label: null, date: "2025-01-01", volume: 100, sessions: 3, avgIntensity: 7 },
-        { date: "2025-01-02", volume: 200, sessions: 4, avgIntensity: 8 },
-      ];
-
-      apiMock
-        .onGet("/api/v1/progress/summary", { params: { period: 30 } })
-        .reply(200, summaryResponse);
-      apiMock
-        .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
-        .reply(200, trendsResponse);
-
-      const result = await getDashboardAnalytics({ range: "4w", grain: "weekly" });
-
-      expect(result.aggregates[0].period).toBe("Week 1");
-      expect(result.aggregates[1].period).toBe("Week 2");
-    });
-  });
-
   const userDetail = {
     id: "u1",
     username: "alex",
@@ -1034,8 +874,7 @@ describe("API Service Functions", () => {
         bio: "lifter",
         alias: "A",
         weight: 80,
-        avatarUrl:
-          "/api/v1/users/avatar/u1?v=2026-10-10T12%3A34%3A56.000Z",
+        avatarUrl: "/api/v1/users/avatar/u1?v=2026-10-10T12%3A34%3A56.000Z",
       });
 
       apiMock.onGet("/api/v1/users/me").replyOnce(200, {
@@ -1212,9 +1051,9 @@ describe("API Service Functions", () => {
       apiMock.onPost("/api/v1/users/change-password").replyOnce(200, {
         passwordWarning: "PASSWORD_BREACHED",
       });
-      await expect(
-        changePassword({ currentPassword: "a", newPassword: "b" }),
-      ).resolves.toEqual({ passwordWarning: "PASSWORD_BREACHED" });
+      await expect(changePassword({ currentPassword: "a", newPassword: "b" })).resolves.toEqual({
+        passwordWarning: "PASSWORD_BREACHED",
+      });
       apiMock.onGet("/api/v1/users/me/privacy").reply(200, {
         defaultVisibility: "private",
         allowFollowers: true,

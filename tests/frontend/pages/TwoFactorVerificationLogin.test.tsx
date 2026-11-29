@@ -55,7 +55,12 @@ void testI18n.use(initReactI18next).init({
   },
 });
 
-const renderWithProviders = (locationState = { pendingSessionId: "session123", from: "/" }) => {
+const renderWithProviders = (
+  locationState: { pendingSessionId?: string; from: string } = {
+    pendingSessionId: "session123",
+    from: "/",
+  },
+) => {
   return render(
     <MemoryRouter initialEntries={[{ pathname: "/login/verify-2fa", state: locationState }]}>
       <I18nextProvider i18n={testI18n}>
@@ -583,6 +588,4 @@ describe("TwoFactorVerificationLogin", () => {
       expect(mockNavigate).toHaveBeenCalledWith("/dashboard", { replace: true });
     });
   });
-
-
 });

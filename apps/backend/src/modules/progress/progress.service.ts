@@ -1,99 +1,112 @@
-import NodeCache from "node-cache";
 import { insertAudit } from "../common/audit.util.js";
 import type {
   ExercisesPayload,
+  PersonalRecordsPayload,
   PlanProgress,
   ProgressReport,
   ProgressSummary,
   TrendGroupBy,
   TrendsPayload,
+  VibeBalancePayload,
   VibePointsPayload,
 } from "./progress.types.js";
 import {
   fetchExerciseBreakdown,
+  fetchPersonalRecords,
   fetchPlansProgress,
   fetchSummary,
   fetchTrends,
   fetchVibePointsTrends,
 } from "./progress.repository.js";
+import { calculateCurrentStreak } from "../points/streaks.service.js";
+import { ensureGamificationProjectionFresh } from "../points/gamification-projection.service.js";
+import { listActiveVibeLedger } from "../points/vibe-level.repository.js";
+import { VIBE_DOMAIN_CODES } from "../points/vibe-level.constants.js";
+import { capabilitiesFromLedger, levelAt, trainingEvents } from "../points/vibe-state.service.js";
+import { describeRange, type ProgressRange, type ProgressScope } from "./progress.range.js";
 
-const cache = new NodeCache({ stdTTL: 60 });
+/*
+ * Analytics are read straight from the database. Every session write refreshes
+ * the summary views before it returns, so a cache here would only show the
+ * totals from before a workout for a while after it (FR-007: analytics update
+ * when new data is available), and a per-process cache can't be cleared on
+ * every instance anyway.
+ */
 
-export async function getSummary(userId: string, period: number): Promise<ProgressSummary> {
-  const key = `summary:${userId}:${period}`;
-  const cached = cache.get<ProgressSummary>(key);
-  if (cached) {
-    return cached;
+/**
+ * Days in a row, up to today, with at least one completed workout. Today is
+ * not over, so a streak that ran until yesterday is still current: it breaks
+ * only once a whole day passes without a workout.
+ */
+export async function currentStreakDays(userId: string, now: Date = new Date()): Promise<number> {
+  const today = await calculateCurrentStreak(userId, now);
+  if (today > 0) {
+    return today;
   }
+  const endOfYesterday = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - 1,
+  );
+  return calculateCurrentStreak(userId, endOfYesterday);
+}
 
-  const res = await fetchSummary(userId, period);
-  cache.set(key, res);
+/**
+ * On screen, the athlete sees all their own workouts, private ones included;
+ * only exports leave private workouts out unless asked (FR-007).
+ */
+const ownView = (range: ProgressRange): ProgressScope => ({ range, includePrivate: true });
+
+export async function getSummary(userId: string, range: ProgressRange): Promise<ProgressSummary> {
+  const [totals, streak] = await Promise.all([
+    fetchSummary(userId, ownView(range)),
+    currentStreakDays(userId),
+  ]);
+  const echo = describeRange(range);
+  const res: ProgressSummary = { ...echo, ...totals, current_streak_days: streak };
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
     action: "summary",
     entityId: userId,
-    metadata: { period },
+    metadata: echo,
   });
   return res;
 }
 
 export async function getTrends(
   userId: string,
-  period: number,
+  range: ProgressRange,
   groupBy: TrendGroupBy,
 ): Promise<TrendsPayload> {
-  const key = `trends:${userId}:${period}:${groupBy}`;
-  const cached = cache.get<TrendsPayload>(key);
-  if (cached) {
-    return cached;
-  }
-
-  const data = await fetchTrends(userId, period, groupBy);
-  const res = { period, group_by: groupBy, data };
-  cache.set(key, res);
+  const data = await fetchTrends(userId, ownView(range), groupBy);
+  const echo = describeRange(range);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
     action: "trends",
     entityId: userId,
-    metadata: { period, groupBy },
+    metadata: { ...echo, groupBy },
   });
-  return res;
+  return { ...echo, group_by: groupBy, data };
 }
 
 export async function getExerciseBreakdown(
   userId: string,
-  period: number,
+  range: ProgressRange,
 ): Promise<ExercisesPayload> {
-  const key = `ex_bd:${userId}:${period}`;
-  const cached = cache.get<ExercisesPayload>(key);
-  if (cached) {
-    return cached;
-  }
-
-  const data = await fetchExerciseBreakdown(userId, period);
-  const res = { period, data };
-  cache.set(key, res);
+  const data = await fetchExerciseBreakdown(userId, ownView(range));
+  const echo = describeRange(range);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
     action: "exercises_breakdown",
     entityId: userId,
-    metadata: { period },
+    metadata: echo,
   });
-  return res;
+  return { ...echo, data };
 }
 
 export async function getPlans(userId: string): Promise<PlanProgress[]> {
-  const key = `plans:${userId}`;
-  const cached = cache.get<PlanProgress[]>(key);
-  if (cached) {
-    return cached;
-  }
-
   const data = await fetchPlansProgress(userId);
-  cache.set(key, data);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
@@ -101,6 +114,17 @@ export async function getPlans(userId: string): Promise<PlanProgress[]> {
     entityId: userId,
   });
   return data;
+}
+
+export async function getPersonalRecords(userId: string): Promise<PersonalRecordsPayload> {
+  const data = await fetchPersonalRecords(userId);
+  await insertAudit({
+    actorUserId: userId,
+    entityType: "progress",
+    action: "personal_records",
+    entityId: userId,
+  });
+  return { data };
 }
 
 function formatMonthKey(date: Date): string {
@@ -119,12 +143,6 @@ function buildMonthSeries(months: number): string[] {
 }
 
 export async function getVibePoints(userId: string, months: number): Promise<VibePointsPayload> {
-  const key = `vibe_points:${userId}:${months}`;
-  const cached = cache.get<VibePointsPayload>(key);
-  if (cached) {
-    return cached;
-  }
-
   const { vibeRows, overallRows } = await fetchVibePointsTrends(userId, months);
   const monthSeries = buildMonthSeries(months);
   const monthIndex = new Map(monthSeries.map((month, index) => [month, index]));
@@ -172,13 +190,68 @@ export async function getVibePoints(userId: string, months: number): Promise<Vib
     vibes,
   };
 
-  cache.set(key, result);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
     action: "vibe_points",
     entityId: userId,
     metadata: { months },
+  });
+
+  return result;
+}
+
+/**
+ * Vibe balance (MVP step 4, FR-015): how the range's training impact spread
+ * across the six Vibes, next to each Vibe's level, its change over the range and
+ * its ADR-041 form at the end. Deliberately no composite score. Private
+ * workouts count: this is the athlete's own view.
+ */
+export async function getVibeBalance(
+  userId: string,
+  range: ProgressRange,
+): Promise<VibeBalancePayload> {
+  await ensureGamificationProjectionFresh(userId);
+  const ledger = await listActiveVibeLedger(userId, range.to);
+  const capabilities = capabilitiesFromLedger(ledger, range.to);
+  const inRange = trainingEvents(ledger).filter((event) => event.at >= range.from);
+
+  const impactByVibe = new Map(VIBE_DOMAIN_CODES.map((vibe) => [vibe, 0]));
+  const sessionsByVibe = new Map(VIBE_DOMAIN_CODES.map((vibe) => [vibe, 0]));
+  const sessionIds = new Set<string>();
+  for (const event of inRange) {
+    impactByVibe.set(event.domain, (impactByVibe.get(event.domain) ?? 0) + event.impact);
+    sessionsByVibe.set(event.domain, (sessionsByVibe.get(event.domain) ?? 0) + 1);
+    if (event.sessionId) {
+      sessionIds.add(event.sessionId);
+    }
+  }
+  const totalImpact = [...impactByVibe.values()].reduce((sum, value) => sum + value, 0);
+
+  const result: VibeBalancePayload = {
+    ...describeRange(range),
+    sessions: sessionIds.size,
+    vibes: VIBE_DOMAIN_CODES.map((vibe) => {
+      const level = levelAt(ledger, vibe, range.to);
+      const capability = capabilities.get(vibe);
+      return {
+        vibe,
+        share: totalImpact > 0 ? (impactByVibe.get(vibe) ?? 0) / totalImpact : null,
+        sessions: sessionsByVibe.get(vibe) ?? 0,
+        level,
+        level_change: level - levelAt(ledger, vibe, range.from),
+        form: capability?.form ?? null,
+        last_trained_at: capability?.lastTrainedAt ?? null,
+      };
+    }),
+  };
+
+  await insertAudit({
+    actorUserId: userId,
+    entityType: "progress",
+    action: "vibe_balance",
+    entityId: userId,
+    metadata: describeRange(range),
   });
 
   return result;
@@ -200,28 +273,40 @@ function escapeCsvValue(value: unknown): string {
     str = JSON.stringify(value);
   }
 
-  if (/[",\n]/.test(str)) {
+  // A spreadsheet runs a cell starting with = + - @ (or a tab or return) as a
+  // formula; a leading apostrophe keeps it text (OWASP CSV injection). Numbers
+  // are written as they are, so a negative value stays a number.
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+
+  if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
 }
 
+/** RFC 4180 line ending; FR-007 asks for CRLF-normalised UTF-8. */
+export const CSV_LINE_ENDING = "\r\n";
+
 export async function buildProgressReport(
   userId: string,
-  period: number,
+  scope: ProgressScope,
   groupBy: TrendGroupBy,
 ): Promise<ProgressReport> {
   const [summary, trends, exercises, plans] = await Promise.all([
-    fetchSummary(userId, period),
-    fetchTrends(userId, period, groupBy),
-    fetchExerciseBreakdown(userId, period),
+    fetchSummary(userId, scope),
+    fetchTrends(userId, scope, groupBy),
+    fetchExerciseBreakdown(userId, scope),
     fetchPlansProgress(userId),
   ]);
 
+  const echo = describeRange(scope.range);
   const report: ProgressReport = {
     generated_at: new Date().toISOString(),
-    period,
+    ...echo,
     group_by: groupBy,
+    include_private: scope.includePrivate,
     summary,
     trends,
     exercises,
@@ -233,7 +318,7 @@ export async function buildProgressReport(
     entityType: "progress",
     action: "export_report",
     entityId: userId,
-    metadata: { period, groupBy },
+    metadata: { ...echo, groupBy, includePrivate: scope.includePrivate },
   });
 
   return report;
@@ -242,6 +327,12 @@ export async function buildProgressReport(
 export function renderProgressReportCsv(report: ProgressReport): string {
   const lines: string[] = [];
   lines.push("section,metric,value");
+  lines.push(`range,from,${escapeCsvValue(report.from)}`);
+  lines.push(`range,to,${escapeCsvValue(report.to)}`);
+  lines.push(`range,days,${escapeCsvValue(report.period)}`);
+  lines.push(`range,group_by,${escapeCsvValue(report.group_by)}`);
+  lines.push(`range,include_private,${escapeCsvValue(report.include_private)}`);
+  lines.push("");
   const summary = report.summary;
   lines.push(`summary,sessions_completed,${escapeCsvValue(summary.sessions_completed)}`);
   lines.push(`summary,total_reps,${escapeCsvValue(summary.total_reps)}`);
@@ -273,5 +364,5 @@ export function renderProgressReportCsv(report: ProgressReport): string {
     );
   }
 
-  return lines.join("\n");
+  return lines.join(CSV_LINE_ENDING) + CSV_LINE_ENDING;
 }

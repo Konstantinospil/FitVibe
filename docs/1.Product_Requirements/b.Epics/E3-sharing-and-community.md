@@ -5,13 +5,14 @@
 **Epic ID**: E3  
 **Requirement ID**: [FR-011](../a.Requirements/FR-011-sharing-and-community.md)  
 **Title**: Sharing & Community  
-**Status**: Done  
+**Status**: Progressing  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 15-20 story points  
 **Created**: 2025-01-20  
-**Updated**: 2025-12-14  
-**Completed**: 2025-12-14
+**Updated**: 2026-11-29
+
+> **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), but the active app has no `/feed` page: the old `Feed.tsx` is in `apps/frontend/archive/legacy-2026-09`, and Home shows read-only feed cards only. US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
 
 ---
 
@@ -81,5 +82,5 @@ Fosters community engagement and knowledge sharing, increasing user retention an
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Next Review**: N/A (Epic completed)
+**Last Updated**: 2026-11-29  
+**Next Review**: when the feed UI (#366) lands

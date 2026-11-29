@@ -1,12 +1,9 @@
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { Button, type ButtonSize } from "@fitvibe/ui";
+import { useTranslation } from "react-i18next";
 import type { VibeKey } from "../../constants/vibes";
-import strengthIcon from "../../assets/icons/earth-strength.svg";
-import agilityIcon from "../../assets/icons/air-agility.svg";
-import enduranceIcon from "../../assets/icons/water-endurance.svg";
-import explosivityIcon from "../../assets/icons/fire-explosivity.svg";
-import intelligenceIcon from "../../assets/icons/shadow-intelligence.svg";
-import regenerationIcon from "../../assets/icons/aether-regeneration.svg";
+import { VibeIcon } from "./VibeIcon";
 
 export interface VibeBadgeProps {
   vibe: VibeKey;
@@ -16,15 +13,6 @@ export interface VibeBadgeProps {
   disabled?: boolean;
 }
 
-const iconByVibe: Record<VibeKey, string> = {
-  strength: strengthIcon,
-  agility: agilityIcon,
-  endurance: enduranceIcon,
-  explosivity: explosivityIcon,
-  intelligence: intelligenceIcon,
-  regeneration: regenerationIcon,
-};
-
 export const VibeBadge: React.FC<VibeBadgeProps> = ({
   vibe,
   label,
@@ -32,10 +20,11 @@ export const VibeBadge: React.FC<VibeBadgeProps> = ({
   size = "lg",
   disabled = false,
 }) => {
+  const { t } = useTranslation();
   const [showLevel, setShowLevel] = useState(false);
   const canRevealLevel = level !== undefined && level !== null;
   const accessibleLevel =
-    typeof level === "string" || typeof level === "number" ? String(level) : "level";
+    typeof level === "string" || typeof level === "number" ? String(level) : t("vibeBadge.level");
 
   return (
     <Button
@@ -46,8 +35,8 @@ export const VibeBadge: React.FC<VibeBadgeProps> = ({
       aria-label={
         canRevealLevel
           ? showLevel
-            ? `${label}: ${accessibleLevel}. Show vibe icon`
-            : `${label}. Show level`
+            ? t("vibeBadge.showIcon", { label, level: accessibleLevel })
+            : t("vibeBadge.showLevel", { label })
           : label
       }
       aria-pressed={canRevealLevel ? showLevel : undefined}
@@ -72,14 +61,7 @@ export const VibeBadge: React.FC<VibeBadgeProps> = ({
       {showLevel && canRevealLevel ? (
         <span data-slot="vibe-level">{level}</span>
       ) : (
-        <span
-          aria-hidden="true"
-          data-slot="vibe-icon"
-          style={{
-            WebkitMaskImage: `url(${iconByVibe[vibe]})`,
-            maskImage: `url(${iconByVibe[vibe]})`,
-          }}
-        />
+        <VibeIcon vibe={vibe} />
       )}
     </Button>
   );

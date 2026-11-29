@@ -9,6 +9,11 @@ import type {
 
 export type UserStatus = SharedUserStatus;
 
+// General admin user creation must not grant privileged administrative roles.
+// Admin/superadmin assignments use the dedicated privileged role workflow.
+export const ADMIN_CREATABLE_ROLES = ["athlete", "coach", "support"] as const;
+export type AdminCreatableRole = (typeof ADMIN_CREATABLE_ROLES)[number];
+
 export const USER_STATUSES = [
   "pending_verification",
   "active",
@@ -101,7 +106,7 @@ export interface CreateUserDTO {
   displayName: string;
   email: string;
   password: string;
-  role: string;
+  role: AdminCreatableRole;
   locale?: string;
   preferredLang?: UserLanguage;
   status?: UserStatus;
@@ -147,6 +152,10 @@ export interface UserDataExportBundle {
     items: Record<string, unknown>[];
     exercises: Record<string, unknown>[];
     sets: Record<string, unknown>[];
+    /** ADR-046: interval and circuit blocks. */
+    blocks: Record<string, unknown>[];
+    /** ADR-045: water and food energy recorded with workouts. */
+    intake: Record<string, unknown>[];
   };
   points: {
     total: number;

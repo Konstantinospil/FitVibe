@@ -1,6 +1,6 @@
 # Requirements Index
 
-**Last Updated**: 2026-09-25
+**Last Updated**: 2026-11-29
 
 Statuses follow the schema: Open, Progressing, Done, Superseded.
 
@@ -18,10 +18,11 @@ Statuses follow the schema: Open, Progressing, Done, Superseded.
 | FR-008 | Admin & RBAC                          | Done        | High     | GOLD   | [FR-008-admin-and-rbac.md](./FR-008-admin-and-rbac.md)                                 |
 | FR-009 | Profile & Settings                    | Done        | Medium   | SILVER | [FR-009-profile-and-settings.md](./FR-009-profile-and-settings.md)                     |
 | FR-010 | Exercise Library                      | Done        | Medium   | SILVER | [FR-010-exercise-library.md](./FR-010-exercise-library.md)                             |
-| FR-011 | Sharing & Community                   | Done        | Medium   | SILVER | [FR-011-sharing-and-community.md](./FR-011-sharing-and-community.md)                   |
+| FR-011 | Sharing & Community                   | Progressing | Medium   | SILVER | [FR-011-sharing-and-community.md](./FR-011-sharing-and-community.md)                   |
 | FR-012 | Coach Training Unit Assignment        | Open        | High     | SILVER | [FR-012-coach-training-unit-assignment.md](./FR-012-coach-training-unit-assignment.md) |
-| FR-013 | Lockout UI Feedback & Countdown Timer | Superseded | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](./FR-013-lockout-ui-feedback.md)                       |
-| FR-014 | Profile Measurements                   | Progressing | High     | SILVER | [FR-014-profile-measurements.md](./FR-014-profile-measurements.md)                     |
+| FR-013 | Lockout UI Feedback & Countdown Timer | Superseded  | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](./FR-013-lockout-ui-feedback.md)                       |
+| FR-014 | Profile Measurements                  | Progressing | High     | SILVER | [FR-014-profile-measurements.md](./FR-014-profile-measurements.md)                     |
+| FR-015 | Vibe Balance                          | Progressing | High     | GOLD   | [FR-015-vibe-balance.md](./FR-015-vibe-balance.md)                                     |
 
 ## Non-Functional Requirements (NFR)
 
@@ -40,8 +41,8 @@ Statuses follow the schema: Open, Progressing, Done, Superseded.
 
 | ID                 | Title                           | Status | Priority | Gate | File                                                                                       |
 | ------------------ | ------------------------------- | ------ | -------- | ---- | ------------------------------------------------------------------------------------------ |
-| REQ-2025-01-20-001 | Terms and Conditions Acceptance | Done | High     | GOLD | [REQ-2025-01-20-001-terms-and-conditions.md](./REQ-2025-01-20-001-terms-and-conditions.md) |
+| REQ-2025-01-20-001 | Terms and Conditions Acceptance | Done   | High     | GOLD | [REQ-2025-01-20-001-terms-and-conditions.md](./REQ-2025-01-20-001-terms-and-conditions.md) |
 
 ---
 
-- **FR:** 14 · **NFR:** 8 · **Other:** 1
+- **FR:** 15 · **NFR:** 8 · **Other:** 1

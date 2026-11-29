@@ -1,4 +1,8 @@
 export const TRAINING_DATA_CONFIG = {
+  // Longest custom Insights range; the server enforces the same (PROGRESS_MAX_RANGE_DAYS).
+  progressMaxRangeDays: 366,
+  // A new custom range starts as the last 30 days, today included.
+  progressCustomRangeDefaultDays: 30,
   homeRecentFeedLimit: 12,
   homeTrendingFeedLimit: 10,
   homePreviousActivitiesLimit: 6,
@@ -6,6 +10,43 @@ export const TRAINING_DATA_CONFIG = {
   // GET /sessions accepts at most 100 records per request.
   calendarApiPageLimit: 100,
   calendarGridDayCount: 42,
+  // Week and day views show at least these hours; earlier or later sessions extend the range.
+  calendarDayStartHour: 6,
+  calendarDayEndHour: 22,
+  // Planned session length, in minutes. The server enforces the same bounds and
+  // defaults new sessions to 60 minutes; resizing moves in steps of 15 minutes.
+  sessionDurationMinMinutes: 5,
+  sessionDurationMaxMinutes: 720,
+  sessionDurationDefaultMinutes: 60,
+  sessionDurationStepMinutes: 15,
+  // Set results the server accepts: effort (RPE) 1–10 and an optional heart rate of
+  // 20–250 bpm. The server enforces the same bounds.
+  setRpeMin: 1,
+  setRpeMax: 10,
+  setHeartRateMinBpm: 20,
+  setHeartRateMaxBpm: 250,
+  // Largest single intake entry (ADR-045); the server enforces the same limits
+  // (INTAKE_LIMITS). Quick-add amounts for water during a workout.
+  intakeWaterMaxMl: 5000,
+  intakeEnergyMaxKcal: 5000,
+  intakeWaterQuickAddMl: [250, 500],
+  // Interval and circuit blocks (ADR-046); the server enforces the same bounds
+  // (SESSION_BLOCK_LIMITS). New blocks start with the default rounds.
+  blockRoundsMax: 50,
+  blockRoundsDefault: 3,
+  blockWorkMinSec: 1,
+  blockWorkMaxSec: 3600,
+  blockRestMaxSec: 3600,
+  blockNameMaxLength: 100,
+  blockCircuitMinExercises: 2,
+  // Longest note on a session (the plan's notes and the post-workout note); the
+  // server enforces the same limit (SESSION_TEXT_LIMITS).
+  sessionNoteMaxLength: 1000,
+  // Body weight the profile accepts, in kilograms; the server enforces the same range.
+  bodyWeightMinKg: 20,
+  bodyWeightMaxKg: 400,
+  // Points are awarded in the background after completion; the session page checks again until they arrive.
+  pointsPendingPollMs: 2_000,
   // GET /exercises accepts at most 100 records per request.
   exerciseCatalogLimit: 100,
   standardQueryStaleMs: 60_000,
@@ -16,4 +57,5 @@ export const TRAINING_TIME_UNITS = {
   millisecondsPerMinute: 60_000,
   minutesPerHour: 60,
   minutesPerDay: 1_440,
+  daysPerWeek: 7,
 } as const;

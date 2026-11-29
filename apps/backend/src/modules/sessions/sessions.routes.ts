@@ -10,7 +10,20 @@ import {
   cloneSessionHandler,
   applyRecurrenceHandler,
   getSessionEstimateHandler,
+  getSessionVibeChangesHandler,
+  pauseSessionHandler,
+  resumeSessionHandler,
+  recordSetHandler,
+  addSetHandler,
+  addExerciseHandler,
+  skipExerciseHandler,
+  uploadSessionPhotoHandler,
+  getSessionPhotoHandler,
+  deleteSessionPhotoHandler,
+  addIntakeEntryHandler,
+  deleteIntakeEntryHandler,
 } from "./sessions.controller.js";
+import { singleImageUpload } from "../../services/imageUpload.service.js";
 import { requireAccessToken } from "../auth/auth.middleware.js";
 import { rateLimit } from "../common/rateLimiter.js";
 import { asyncHandler } from "../../utils/async-handler.js";
@@ -47,6 +60,12 @@ sessionsRouter.get(
   requireAccessToken,
   asyncHandler(getSessionEstimateHandler),
 );
+sessionsRouter.get(
+  "/:id/vibe-changes",
+  rateLimit("sessions_get"),
+  requireAccessToken,
+  asyncHandler(getSessionVibeChangesHandler),
+);
 sessionsRouter.post(
   "/:id/reopen",
   rateLimit("sessions_reopen"),
@@ -70,4 +89,52 @@ sessionsRouter.delete(
   rateLimit("sessions_delete"),
   requireAccessToken,
   asyncHandler(deleteSessionHandler),
+);
+
+// Live workout execution (ADR-043): frequent small commands during a workout.
+const execution = [rateLimit("sessions_execution"), requireAccessToken] as const;
+sessionsRouter.post("/:id/pause", ...execution, asyncHandler(pauseSessionHandler));
+sessionsRouter.post("/:id/resume", ...execution, asyncHandler(resumeSessionHandler));
+sessionsRouter.patch("/:id/sets/:setId", ...execution, asyncHandler(recordSetHandler));
+sessionsRouter.post("/:id/exercises", ...execution, asyncHandler(addExerciseHandler));
+sessionsRouter.post("/:id/exercises/:exerciseId/sets", ...execution, asyncHandler(addSetHandler));
+sessionsRouter.post(
+  "/:id/exercises/:exerciseId/skip",
+  ...execution,
+  asyncHandler(skipExerciseHandler),
+);
+
+// Workout photo (ADR-044): one per completed session, read by its owner only.
+sessionsRouter.post(
+  "/:id/photo",
+  rateLimit("sessions_photo_upload"),
+  requireAccessToken,
+  singleImageUpload("photo"),
+  asyncHandler(uploadSessionPhotoHandler),
+);
+sessionsRouter.get(
+  "/:id/photo/:photoId",
+  rateLimit("sessions_photo_get"),
+  requireAccessToken,
+  asyncHandler(getSessionPhotoHandler),
+);
+sessionsRouter.delete(
+  "/:id/photo",
+  rateLimit("sessions_photo_delete"),
+  requireAccessToken,
+  asyncHandler(deleteSessionPhotoHandler),
+);
+
+// Workout intake (ADR-045): water and food energy, owner only.
+sessionsRouter.post(
+  "/:id/intake",
+  rateLimit("sessions_intake"),
+  requireAccessToken,
+  asyncHandler(addIntakeEntryHandler),
+);
+sessionsRouter.delete(
+  "/:id/intake/:entryId",
+  rateLimit("sessions_intake"),
+  requireAccessToken,
+  asyncHandler(deleteIntakeEntryHandler),
 );

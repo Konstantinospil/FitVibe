@@ -22,7 +22,7 @@ export const Modal: React.FC<ModalProps> = ({
   description,
   children,
   footer,
-  closeLabel = "Close",
+  closeLabel,
   onClose,
   closeOnBackdrop = true,
   width = "md",
@@ -58,6 +58,10 @@ export const Modal: React.FC<ModalProps> = ({
     return null;
   }
 
+  // Conditional children such as `{flag ? <p /> : null}` leave only nulls;
+  // an empty body would still take its padding and show as a blank band.
+  const hasBody = React.Children.toArray(children).length > 0;
+
   return (
     <div
       data-component="modal-layer"
@@ -91,15 +95,17 @@ export const Modal: React.FC<ModalProps> = ({
           {onClose ? (
             <IconButton
               icon={<X aria-hidden="true" />}
-              label={closeLabel}
+              label={closeLabel ?? t("common.close")}
               size="md"
               onClick={onClose}
             />
           ) : null}
         </header>
-        <CustomScrollbar data-slot="modal-body" label={t("scrollbar.dialogLabel")}>
-          {children}
-        </CustomScrollbar>
+        {hasBody ? (
+          <CustomScrollbar data-slot="modal-body" label={t("scrollbar.dialogLabel")}>
+            {children}
+          </CustomScrollbar>
+        ) : null}
         {footer ? <footer data-slot="modal-footer">{footer}</footer> : null}
       </div>
     </div>

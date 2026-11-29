@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PublishedLegalDocument from "../components/PublishedLegalDocument";
 import { Button } from "@fitvibe/ui";
@@ -49,9 +50,7 @@ const Privacy: React.FC = () => {
       const next = await getLegalDocumentsStatus();
       setStatus(next.privacy);
     } catch {
-      toast.error(
-        t("privacy.consent.acceptError", { defaultValue: "Could not save acknowledgement." }),
-      );
+      toast.error(t("privacy.consent.acceptError"));
     } finally {
       setIsWorking(false);
     }
@@ -64,9 +63,7 @@ const Privacy: React.FC = () => {
       const next = await getLegalDocumentsStatus();
       setStatus(next.privacy);
     } catch {
-      toast.error(
-        t("privacy.consent.revokeError", { defaultValue: "Could not revoke acknowledgement." }),
-      );
+      toast.error(t("privacy.consent.revokeError"));
     } finally {
       setIsWorking(false);
     }
@@ -75,11 +72,11 @@ const Privacy: React.FC = () => {
   const footerAction =
     isAuthenticated && status?.needsAcceptance ? (
       <Button variant="primary" onClick={() => void handleAcknowledge()} isLoading={isWorking}>
-        {t("privacy.consent.acknowledge", { defaultValue: "Acknowledge" })}
+        {t("privacy.consent.acknowledge")}
       </Button>
     ) : isAuthenticated && status && !status.needsAcceptance && status.acceptedVersion ? (
       <Button variant="danger" onClick={() => void handleRevoke()} isLoading={isWorking}>
-        {t("privacy.consent.revoke", { defaultValue: "Revoke acknowledgement" })}
+        {t("privacy.consent.revoke")}
       </Button>
     ) : undefined;
 

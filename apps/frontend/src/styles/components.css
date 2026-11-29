@@ -28,6 +28,16 @@
   border-left: 1px solid var(--color-border);
 }
 
+/* Keep the public theme control icon-only while retaining Button's semantic variant. */
+.public-header__utilities [data-control="theme-toggle"] {
+  width: var(--control-height-md);
+  padding-inline: var(--space-xs);
+}
+
+.public-header__utilities [data-control="theme-toggle"] [data-slot="content"] > span:empty {
+  display: none;
+}
+
 @media (max-width: 720px) {
   .public-header__inner {
     min-height: 64px;
@@ -289,7 +299,8 @@
 [data-slot="modal-copy"]{display:grid;gap:var(--space-xs)}
 [data-slot="modal-title"]{margin:0;color:var(--color-text-primary);font-family:var(--font-family-heading);font-weight:var(--font-weight-semibold);font-size:var(--type-card-title-size);line-height:var(--type-card-title-line-height);letter-spacing:var(--type-card-title-letter-spacing)}
 [data-slot="modal-description"]{margin:0;color:var(--color-text-secondary);font-family:var(--font-family-body);font-weight:var(--font-weight-regular);font-size:var(--type-supporting-size);line-height:var(--type-supporting-line-height);letter-spacing:var(--type-supporting-letter-spacing)}
-[data-slot="modal-body"]{min-height:0;overflow:hidden}\n[data-slot="modal-body"] > .custom-scrollbar__viewport{padding:var(--space-md)}
+[data-slot="modal-body"]{min-height:0;overflow:hidden}
+[data-slot="modal-body"] > .custom-scrollbar__viewport{padding:var(--space-md)}
 [data-slot="modal-footer"]{display:flex;justify-content:flex-end;gap:var(--space-sm);padding:var(--space-md);border-top:var(--control-border-width) solid var(--color-border)}
 
 [data-component="form-stack"],[data-component="section"]{width:100%;display:grid;gap:var(--space-md)}
@@ -349,6 +360,12 @@
 [data-slot="vibe-level"],[data-slot="vibe-icon"]{position:relative;z-index:1}
 [data-slot="vibe-level"]{font-family:var(--font-family-heading);font-weight:var(--font-weight-semibold);font-size:var(--type-metric-small-size);line-height:var(--type-metric-small-line-height);letter-spacing:var(--type-metric-small-letter-spacing)}
 [data-slot="vibe-icon"]{width:var(--vibe-icon-size);height:var(--vibe-icon-size);mask-repeat:no-repeat;mask-position:center;mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain}
+[data-slot="vibe-icon"][data-vibe="strength"]{background:var(--vibe-strength)}
+[data-slot="vibe-icon"][data-vibe="agility"]{background:var(--vibe-agility)}
+[data-slot="vibe-icon"][data-vibe="endurance"]{background:var(--vibe-endurance)}
+[data-slot="vibe-icon"][data-vibe="explosivity"]{background:var(--vibe-explosivity)}
+[data-slot="vibe-icon"][data-vibe="intelligence"]{background:var(--vibe-intelligence)}
+[data-slot="vibe-icon"][data-vibe="regeneration"]{background:var(--vibe-regeneration)}
 [data-component="vibe-badge"][data-vibe="strength"] [data-slot="vibe-level"],[data-component="vibe-badge"][data-vibe="strength"] [data-slot="vibe-icon"]{color:var(--vibe-strength);background:var(--vibe-strength)}
 [data-component="vibe-badge"][data-vibe="agility"] [data-slot="vibe-level"],[data-component="vibe-badge"][data-vibe="agility"] [data-slot="vibe-icon"]{color:var(--vibe-agility);background:var(--vibe-agility)}
 [data-component="vibe-badge"][data-vibe="endurance"] [data-slot="vibe-level"],[data-component="vibe-badge"][data-vibe="endurance"] [data-slot="vibe-icon"]{color:var(--vibe-endurance);background:var(--vibe-endurance)}
@@ -469,6 +486,441 @@
   font-weight: var(--font-weight-semibold);
 }
 
+/* Movable planned session (ScheduleSessionCard) and its drag preview.
+ * The move handle sits in its own column, vertically centred beside the content. */
+.training-summary-card.schedule-session-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-sm);
+  align-items: center;
+}
+
+.schedule-session-card > .training-summary-card__copy,
+.schedule-session-card > .training-summary-card__supporting {
+  grid-column: 1;
+}
+
+.schedule-session-card > .training-summary-card__trailing {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.schedule-session-card--conflict {
+  outline: var(--control-strong-border-width) solid var(--color-danger-border);
+  outline-offset: calc(var(--control-strong-border-width) * -1);
+}
+
+.schedule-session-card__conflict {
+  display: block;
+  color: var(--color-danger-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.schedule-session-card--dragging {
+  opacity: var(--opacity-subtle);
+}
+
+.schedule-session-card__handle,
+.schedule-chip--movable {
+  /* Touch drags start on the handle or movable chip only, so the rest of the page
+     keeps native scrolling. Dragging must not start a text selection across the page. */
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.schedule-session-card__handle:active,
+.schedule-chip--movable:active {
+  cursor: grabbing;
+}
+
+.schedule-drag-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  /* Fixed position: 100% is the viewport, less the margin on both sides. */
+  max-width: min(calc(var(--space-3xl) * 5), calc(100% - var(--space-sm) * 2));
+  margin: var(--space-sm) 0 0 var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: var(--control-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-e3);
+  font-family: var(--font-family-body);
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  font-weight: var(--font-weight-semibold);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.schedule-drag-preview > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-drag-preview > svg {
+  flex: none;
+  width: var(--control-icon-sm);
+  height: var(--control-icon-sm);
+  color: var(--color-text-secondary);
+}
+
+/* One-of-a-few toggle group (OptionSwitch): calendar views, Insights periods. */
+.option-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+/* Single-series bar chart over time (TrendBarChart). Thin primary bars on a
+ * recessive baseline; labels are HTML so they keep their size as it scales. */
+.trend-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.trend-chart__caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.trend-chart__plot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.trend-chart__max,
+.trend-chart__axis {
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+}
+
+.trend-chart__svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.trend-chart__grid {
+  stroke: var(--color-border);
+  stroke-dasharray: var(--control-strong-border-width) var(--control-strong-border-width);
+}
+
+.trend-chart__baseline {
+  stroke: var(--color-border-strong);
+}
+
+.trend-chart__bar {
+  fill: var(--color-primary);
+}
+
+.trend-chart__bar[data-active] {
+  fill: var(--color-primary-hover);
+}
+
+.trend-chart__hit {
+  fill: transparent;
+}
+
+.trend-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.trend-chart__tooltip {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: var(--control-border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-e2);
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.trend-chart__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-supporting-size);
+}
+
+.trend-chart__table :is(th, td) {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: var(--control-border-width) solid var(--color-border);
+  text-align: start;
+}
+
+.trend-chart__table td {
+  text-align: end;
+}
+
+/* Insights: the choices sit in one row above the figures. */
+.insights-surface__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+/* The export choice and its button, with any warning or error below them. */
+.insights-surface__export {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  /* Narrow enough to sit beside the title; the warning wraps under the controls. */
+  max-width: calc(var(--space-3xl) * 8);
+}
+
+/* A section title's count (Figma: "Saved workouts  12 workouts"). */
+.insights-surface__count {
+  margin-inline-start: var(--space-sm);
+}
+
+/* Week and day views (ScheduleTimeGrid). Same structure as the month matrix:
+ * 1px gaps over the border colour draw the grid lines, day headers use the
+ * primary band, and the hour column stays quiet so sessions carry the colour. */
+.schedule-time-grid__scroll {
+  overflow-x: auto;
+}
+
+/* maintainability: css-fixed-columns -- a week always has seven days; data-days="1" below is the day view */
+.schedule-time-grid {
+  display: grid;
+  grid-template-columns: max-content repeat(7, minmax(4.5rem, 1fr));
+  gap: var(--control-border-width);
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.schedule-time-grid[data-days="1"] {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.schedule-time-grid__row {
+  display: contents;
+}
+
+.schedule-time-grid__corner,
+.schedule-time-grid__day {
+  background: var(--color-primary);
+  color: var(--color-primary-on);
+}
+
+.schedule-time-grid__day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xs);
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-semibold);
+}
+
+.schedule-time-grid__day [data-ui="button"] {
+  color: inherit;
+}
+
+.schedule-time-grid__day [data-ui="button"][aria-pressed="true"] {
+  outline: var(--control-strong-border-width) solid var(--color-primary-on);
+  outline-offset: calc(var(--control-strong-border-width) * -1);
+}
+
+.schedule-time-grid__hour {
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.schedule-time-grid__slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  min-height: var(--control-height-md);
+  padding: var(--space-xs);
+  background: var(--color-surface);
+}
+
+/* Calendar scheduling drop targets (time grid slots and month cells). A dashed
+ * highlight outline marks where a dragged workout will land; the solid outline
+ * stays reserved for the selected day. The month cell is doubled so it outranks
+ * the base cell backgrounds in surfaces.css, which load later. */
+.schedule-time-grid__slot--drop-target,
+.calendar-month__cell.calendar-month__cell--drop-target {
+  background: var(--color-info-bg);
+  outline: var(--control-strong-border-width) dashed var(--color-highlight);
+  outline-offset: calc(var(--control-strong-border-width) * -1);
+}
+
+.schedule-time-grid__slot--conflict {
+  background: var(--color-danger-bg);
+  outline: var(--control-strong-border-width) solid var(--color-danger);
+  outline-offset: calc(var(--control-strong-border-width) * -1);
+}
+
+.schedule-time-grid__slot--drop-target.schedule-time-grid__slot--conflict {
+  outline-style: dashed;
+}
+
+/* Session chip inside a slot (ScheduleSessionChip). The status shows as the
+ * chip's edge and tint, and the time and title are always written out. */
+.schedule-chip,
+.schedule-time-grid [data-ui="button"].schedule-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+  border: 0;
+  border-left: var(--space-xs) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  text-align: left;
+}
+
+.schedule-chip [data-slot="content"],
+.schedule-chip [data-slot="content"] > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.schedule-chip--success,
+.schedule-time-grid [data-ui="button"].schedule-chip--success {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+  border-left-color: var(--color-success);
+}
+
+.schedule-chip--warning,
+.schedule-time-grid [data-ui="button"].schedule-chip--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-left-color: var(--color-warning);
+}
+
+.schedule-chip--danger,
+.schedule-time-grid [data-ui="button"].schedule-chip--danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  border-left-color: var(--color-danger);
+}
+
+.schedule-chip__time {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-chip__title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-chip__conflict {
+  color: var(--color-danger-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+.schedule-chip--conflict {
+  outline: var(--control-strong-border-width) solid var(--color-danger-border);
+  outline-offset: calc(var(--control-strong-border-width) * -1);
+}
+
+.schedule-chip--moving {
+  opacity: var(--opacity-subtle);
+}
+
+/* A movable chip with its resize handle underneath: the handle sits on the
+ * chip's bottom edge, where a session ends on the time axis. */
+.schedule-chip-group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.schedule-chip-group [data-component="icon-button"].schedule-chip__resize {
+  width: 100%;
+  min-height: var(--control-height-sm);
+  border-radius: var(--radius-none) var(--radius-none) var(--radius-sm) var(--radius-sm);
+  color: var(--color-text-muted);
+  /* Touch drags start here and must not scroll or select text. */
+  touch-action: none;
+  user-select: none;
+  cursor: ns-resize;
+}
+
+.schedule-chip--resizing {
+  outline: var(--control-strong-border-width) dashed var(--color-highlight);
+  outline-offset: calc(var(--control-strong-border-width) * -1);
+}
+
+/* Later slots a session still occupies (ScheduleSessionContinuation). */
+.schedule-chip-continuation {
+  flex: 1 1 auto;
+  min-height: var(--space-md);
+  background: var(--color-surface-muted);
+  border-left: var(--space-xs) solid var(--color-primary);
+}
+
+.schedule-chip-continuation--success {
+  background: var(--color-success-bg);
+  border-left-color: var(--color-success);
+}
+
+.schedule-chip-continuation--warning {
+  background: var(--color-warning-bg);
+  border-left-color: var(--color-warning);
+}
+
+.schedule-chip-continuation--danger {
+  background: var(--color-danger-bg);
+  border-left-color: var(--color-danger);
+}
+
+.schedule-chip-continuation--conflict {
+  outline: var(--control-strong-border-width) solid var(--color-danger-border);
+  outline-offset: calc(var(--control-strong-border-width) * -1);
+}
+
 .training-empty,
 .training-error {
   padding: var(--space-lg);
@@ -481,6 +933,23 @@
 .training-error,
 .training-inline-error {
   color: var(--color-danger-text);
+}
+
+/* Reserves the Vibeform SVG's box (viewBox 240x320) before the profile loads
+   so the loading text and the rendered figure occupy the same space. */
+.vibeform-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 240 / 320;
+}
+
+.vibeform-frame__figure,
+.vibeform-frame__figure > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .training-error {
@@ -577,6 +1046,30 @@
 @keyframes toast-slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){[data-component="toast"]{animation:none}}
 
+
+/* Reserves the meter's rows before its lazily loaded estimator arrives: the
+   invisible sizer and the meter overlap in one grid cell, so the cell is as tall
+   as the taller of the two and fields below never move when the meter loads. */
+.password-strength-slot {
+  display: grid;
+}
+
+.password-strength-slot > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.password-strength-slot__sizer {
+  visibility: hidden;
+}
+
+.password-strength-slot__bar {
+  height: var(--space-xs);
+}
+
+.password-strength-slot__sizer [data-sizer-text]::before {
+  content: attr(data-sizer-text);
+}
 
 /* Shared password-strength meter: tokens and presentation belong in CSS. */
 [data-component="password-strength"] .password-strength-meter {

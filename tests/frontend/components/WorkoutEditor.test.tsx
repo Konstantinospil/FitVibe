@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WorkoutEditor from "../../src/components/composites/WorkoutEditor";
 import * as api from "../../src/services/api";
+import * as accountApi from "../../src/services/accountApi";
 import * as planApi from "../../src/services/planApi";
 import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryClient";
 
@@ -21,6 +22,11 @@ vi.mock("../../src/services/api", async () => {
     createSession: vi.fn(),
     updateSession: vi.fn(),
   };
+});
+
+vi.mock("../../src/services/accountApi", async () => {
+  const actual = await vi.importActual("../../src/services/accountApi");
+  return { ...actual, getUserPreferences: vi.fn() };
 });
 
 vi.mock("../../src/services/planApi", () => ({
@@ -66,6 +72,7 @@ const savedSession: api.SessionWithExercises = {
   owner_id: "user-1",
   title: "Upper body",
   planned_at: "2026-01-15T12:00:00.000Z",
+  planned_duration_min: 60,
   status: "planned",
   visibility: "private",
   exercises: [],
@@ -76,6 +83,10 @@ describe("WorkoutEditor", () => {
   const onClose = vi.fn();
 
   beforeEach(() => {
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
+      language: "en",
+      measurementSystem: "metric",
+    });
     queryClient = createTestQueryClient();
     mockedApi.listExercises.mockResolvedValue(exerciseResponse);
     vi.mocked(planApi.listTrainingPlans).mockResolvedValue([]);
@@ -214,6 +225,121 @@ describe("WorkoutEditor", () => {
     });
   });
 
+  describe("interval and circuit blocks (ADR-046)", () => {
+    const chooseBlock = (value: string) =>
+      fireEvent.change(screen.getByLabelText("workoutEditor.fields.block"), {
+        target: { value },
+      });
+
+    it("turns the exercise into an interval block whose rounds are its sets", async () => {
+      renderEditor();
+      await addExercise();
+      chooseBlock("interval");
+
+      fireEvent.change(screen.getByLabelText("workoutEditor.fields.rounds"), {
+        target: { value: "8" },
+      });
+      fireEvent.change(screen.getByLabelText("workoutEditor.fields.work"), {
+        target: { value: "20" },
+      });
+      fireEvent.change(screen.getByLabelText("workoutEditor.fields.blockRest"), {
+        target: { value: "10" },
+      });
+      // The block replaces the exercise's own sets, duration and set rest.
+      expect(screen.queryByLabelText("workoutEditor.fields.sets")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("workoutEditor.fields.duration")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("workoutEditor.fields.restSet")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+
+      await waitFor(() => expect(mockedApi.createSession).toHaveBeenCalled());
+      const payload = mockedApi.createSession.mock.calls[0][0];
+      expect(payload.blocks).toEqual([
+        {
+          ref: 1,
+          kind: "interval",
+          name: null,
+          rounds: 8,
+          work_sec: 20,
+          rest_sec: 10,
+          round_rest_sec: null,
+        },
+      ]);
+      const [member] = payload.exercises ?? [];
+      expect(member.block_ref).toBe(1);
+      expect(member.planned?.sets).toBe(8);
+      expect(member.sets).toHaveLength(8);
+      expect(member.sets?.[0].planned).toMatchObject({ duration_sec: 20, rest_sec: 10 });
+    });
+
+    it("keeps a circuit of one exercise from being saved", async () => {
+      renderEditor();
+      await addExercise();
+      chooseBlock("circuit");
+
+      expect(screen.getByText("workoutEditor.errors.circuitSize")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "workoutEditor.actions.plan" })).toBeDisabled();
+
+      await addExercise();
+      chooseBlock("join");
+      expect(screen.queryByText("workoutEditor.errors.circuitSize")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+
+      await waitFor(() => expect(mockedApi.createSession).toHaveBeenCalled());
+      const payload = mockedApi.createSession.mock.calls[0][0];
+      expect(payload.blocks).toEqual([expect.objectContaining({ ref: 1, kind: "circuit" })]);
+      expect(payload.exercises?.map((exercise) => exercise.block_ref)).toEqual([1, 1]);
+    });
+
+    it("keeps an existing session's blocks when it is saved again", async () => {
+      const existing: api.SessionWithExercises = {
+        ...savedSession,
+        id: "existing",
+        blocks: [
+          {
+            id: "block-1",
+            kind: "interval",
+            name: "Tabata",
+            rounds: 8,
+            work_sec: 20,
+            rest_sec: 10,
+            round_rest_sec: null,
+          },
+        ],
+        exercises: [
+          {
+            id: "session-ex-1",
+            session_id: "existing",
+            exercise_id: "exercise-1",
+            order_index: 1,
+            block_id: "block-1",
+            status: "planned",
+            source: "prescribed",
+            planned: { sets: 8 },
+            sets: [],
+          },
+        ],
+      };
+      renderEditor(existing);
+      expect(await screen.findByDisplayValue("Tabata")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+
+      await waitFor(() => expect(mockedApi.updateSession).toHaveBeenCalled());
+      const [, payload] = mockedApi.updateSession.mock.calls[0];
+      expect(payload.blocks).toEqual([
+        expect.objectContaining({
+          ref: 1,
+          kind: "interval",
+          name: "Tabata",
+          rounds: 8,
+          work_sec: 20,
+        }),
+      ]);
+      expect(payload.exercises?.[0].block_ref).toBe(1);
+    });
+  });
+
   it("edits an existing session instead of creating a duplicate", async () => {
     const existing: api.SessionWithExercises = {
       ...savedSession,
@@ -225,6 +351,8 @@ describe("WorkoutEditor", () => {
           session_id: "existing",
           exercise_id: "exercise-1",
           order_index: 0,
+          status: "planned",
+          source: "prescribed",
           planned: { sets: 2, reps: 8 },
           sets: [],
         },
@@ -247,6 +375,44 @@ describe("WorkoutEditor", () => {
       );
     });
     expect(mockedApi.createSession).not.toHaveBeenCalled();
+  });
+
+  it("plans load in pounds for an imperial athlete and stores kilograms", async () => {
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
+      language: "en",
+      measurementSystem: "imperial",
+    });
+    const existing: api.SessionWithExercises = {
+      ...savedSession,
+      id: "existing",
+      title: "Existing workout",
+      exercises: [
+        {
+          id: "session-ex-1",
+          session_id: "existing",
+          exercise_id: "exercise-1",
+          order_index: 0,
+          status: "planned",
+          source: "prescribed",
+          planned: { sets: 1, reps: 5, load: 100 },
+          sets: [],
+        },
+      ],
+    };
+    renderEditor(existing);
+
+    // The 100 kg target, in pounds.
+    const load = await screen.findByLabelText("workoutEditor.fields.weightLb");
+    expect(load).toHaveValue(220.5);
+    fireEvent.change(load, { target: { value: "225" } });
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+
+    await waitFor(() => expect(mockedApi.updateSession).toHaveBeenCalled());
+    const [, payload] = mockedApi.updateSession.mock.calls[0];
+    expect(payload.exercises?.[0]).toMatchObject({
+      planned: { load: 102.06 },
+      sets: [{ planned: { weight_kg: 102.06 } }],
+    });
   });
 
   it("keeps derived metrics unavailable instead of reimplementing #338", async () => {
@@ -282,7 +448,8 @@ describe("WorkoutEditor", () => {
       });
     });
 
-    const search = screen.getByLabelText(
+    // The form shows once the load unit is known.
+    const search = await screen.findByLabelText(
       "workoutEditor.fields.exercise librarySurface.filters.search",
     );
     fireEvent.change(search, { target: { value: "squat" } });
@@ -363,11 +530,10 @@ describe("WorkoutEditor", () => {
               id: "set-1",
               session_exercise_id: "session-ex-rich",
               order_index: 0,
-              reps: 7,
-              weight_kg: 40,
-              duration_sec: 30,
-              rpe: 6,
-              rest_sec: 45,
+              status: "planned",
+              source: "prescribed",
+              // The workout's targets live in the set's prescription (ADR-042).
+              planned: { reps: 7, weight_kg: 40, duration_sec: 30, rpe: 6, rest_sec: 45 },
             },
           ],
         },
@@ -412,11 +578,14 @@ describe("WorkoutEditor", () => {
               }),
               sets: expect.arrayContaining([
                 expect.objectContaining({
-                  reps: 8,
-                  weight_kg: 42.5,
-                  duration_sec: 30,
-                  rpe: 7,
-                  rest_sec: 45,
+                  status: "planned",
+                  planned: {
+                    reps: 8,
+                    weight_kg: 42.5,
+                    duration_sec: 30,
+                    rpe: 7,
+                    rest_sec: 45,
+                  },
                 }),
               ]),
             }),
@@ -463,13 +632,17 @@ describe("WorkoutEditor", () => {
                 extras: undefined,
               }),
               sets: [
-                expect.objectContaining({
-                  reps: null,
-                  weight_kg: null,
-                  duration_sec: null,
-                  rpe: null,
-                  rest_sec: null,
-                }),
+                {
+                  order: 1,
+                  status: "planned",
+                  planned: {
+                    reps: null,
+                    weight_kg: null,
+                    duration_sec: null,
+                    rpe: null,
+                    rest_sec: null,
+                  },
+                },
               ],
             }),
           ],
@@ -537,5 +710,4 @@ describe("WorkoutEditor", () => {
 
     expect(screen.queryByText("workoutEditor.title")).not.toBeInTheDocument();
   });
-
 });

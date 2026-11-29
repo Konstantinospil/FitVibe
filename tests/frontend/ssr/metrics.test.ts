@@ -9,8 +9,9 @@ import {
   getSSRMetrics,
   getSSRStats,
   clearMetrics,
-  type SSRMetrics,
 } from "../../src/ssr/metrics.js";
+
+type SSRMetrics = Parameters<typeof recordSSRMetric>[0];
 
 describe("SSR Metrics", () => {
   beforeEach(() => {

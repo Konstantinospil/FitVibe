@@ -1,15 +1,102 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import type { ScheduleWindow } from "./sessions.schedule.js";
 import type {
   PaginatedResult,
   Session,
+  SessionBlock,
+  SessionBlockKind,
   SessionListItem,
   SessionExercise,
   SessionExerciseAttributes,
   SessionExerciseSet,
+  IntakeKind,
+  SessionIntake,
+  SessionIntakeEntry,
+  SessionPhoto,
   SessionQuery,
+  SessionExerciseStatus,
+  SessionSetPlannedValues,
+  SessionSetSource,
+  SessionSetStatus,
   SessionWithExercises,
 } from "./sessions.types";
+
+/** `media.target_type` of a workout photo (ADR-044). */
+export const SESSION_PHOTO_TARGET = "session";
+
+/** Where the owner reads a photo; a new upload has a new id, so a new URL. */
+export const sessionPhotoUrl = (sessionId: string, photoId: string) =>
+  `/api/v1/sessions/${sessionId}/photo/${photoId}`;
+
+export interface SessionPhotoRow {
+  id: string;
+  storage_key: string;
+  mime_type: string;
+  bytes: number;
+  created_at: Date | string;
+}
+
+/** The media rows of a session's photo; the unique index keeps it to one. */
+export function sessionPhotoRows(
+  sessionId: string,
+  trx?: Knex.Transaction,
+): Promise<SessionPhotoRow[]> {
+  return executor(trx)("media")
+    .where({ target_type: SESSION_PHOTO_TARGET, target_id: sessionId })
+    .select<SessionPhotoRow[]>("id", "storage_key", "mime_type", "bytes", "created_at");
+}
+
+export async function findSessionPhoto(
+  sessionId: string,
+  trx?: Knex.Transaction,
+): Promise<SessionPhoto | null> {
+  const [row] = await sessionPhotoRows(sessionId, trx);
+  return row
+    ? {
+        id: row.id,
+        url: sessionPhotoUrl(sessionId, row.id),
+        mime_type: row.mime_type,
+        bytes: row.bytes,
+        uploaded_at: toDateString(row.created_at) ?? "",
+      }
+    : null;
+}
+
+/** ADR-045: the athlete's water and food energy, one row per entry. */
+export const INTAKE_TABLE = "session_intake_entries";
+
+interface IntakeRow {
+  id: string;
+  kind: IntakeKind;
+  amount: number;
+  recorded_at: Date | string;
+}
+
+const toIntakeEntry = (row: IntakeRow): SessionIntakeEntry => ({
+  id: row.id,
+  kind: row.kind,
+  amount: Number(row.amount),
+  recorded_at: new Date(row.recorded_at).toISOString(),
+});
+
+/** The entries in the order they were recorded, with a total per kind. */
+export async function findSessionIntake(
+  sessionId: string,
+  trx?: Knex.Transaction,
+): Promise<SessionIntake> {
+  const rows = (await executor(trx)(INTAKE_TABLE)
+    .where({ session_id: sessionId })
+    .orderBy([
+      { column: "recorded_at", order: "asc" },
+      { column: "created_at", order: "asc" },
+    ])
+    .select("id", "kind", "amount", "recorded_at")) as IntakeRow[];
+  const entries = rows.map(toIntakeEntry);
+  const total = (kind: IntakeKind) =>
+    entries.filter((entry) => entry.kind === kind).reduce((sum, entry) => sum + entry.amount, 0);
+  return { entries, totals: { water_ml: total("water"), energy_kcal: total("energy") } };
+}
 
 interface SessionQueryOptions {
   includeDeleted?: boolean;
@@ -18,12 +105,16 @@ interface SessionQueryOptions {
 export interface SessionExerciseSetUpsert {
   id: string;
   order_index: number;
+  status: SessionSetStatus;
+  source: SessionSetSource;
+  planned: SessionSetPlannedValues | null;
   reps?: number | null;
   weight_kg?: number | null;
   distance_m?: number | null;
   duration_sec?: number | null;
   rpe?: number | null;
   rest_sec?: number | null;
+  heart_rate_bpm?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;
@@ -32,10 +123,63 @@ export interface SessionExerciseSetUpsert {
 export interface SessionExerciseUpsertInput {
   id: string;
   exercise_id: string | null;
+  /** ADR-046: the block (in the same structure) this exercise belongs to. */
+  block_id: string | null;
   order_index: number;
+  status: SessionExerciseStatus;
+  source: SessionSetSource;
   notes: string | null;
   planned?: SessionExerciseAttributes | null;
   sets: SessionExerciseSetUpsert[];
+}
+
+/** ADR-046: an interval or circuit block to write with its session's exercises. */
+export interface SessionBlockUpsertInput {
+  id: string;
+  kind: SessionBlockKind;
+  name: string | null;
+  rounds: number;
+  work_sec: number | null;
+  rest_sec: number | null;
+  round_rest_sec: number | null;
+}
+
+/** A session's exercises and blocks; they are always replaced together. */
+export interface SessionStructure {
+  exercises: SessionExerciseUpsertInput[];
+  blocks: SessionBlockUpsertInput[];
+}
+
+export const SESSION_BLOCKS_TABLE = "session_blocks";
+
+/** Blocks in the order of their first member (ADR-046: a block has no order of its own). */
+export async function findSessionBlocks(
+  sessionId: string,
+  trx?: Knex.Transaction,
+): Promise<SessionBlock[]> {
+  const rows = (await executor(trx)(`${SESSION_BLOCKS_TABLE} as b`)
+    .join("session_exercises as se", "se.block_id", "b.id")
+    .where("b.session_id", sessionId)
+    .groupBy("b.id")
+    .orderByRaw("MIN(se.order_index) ASC")
+    .select(
+      "b.id",
+      "b.kind",
+      "b.name",
+      "b.rounds",
+      "b.work_sec",
+      "b.rest_sec",
+      "b.round_rest_sec",
+    )) as SessionBlock[];
+  return rows.map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    name: row.name ?? null,
+    rounds: row.rounds,
+    work_sec: row.work_sec ?? null,
+    rest_sec: row.rest_sec ?? null,
+    round_rest_sec: row.round_rest_sec ?? null,
+  }));
 }
 
 export interface RegionalTrainingLoadWindow {
@@ -101,6 +245,41 @@ function toSessionInterval(value: DatabaseInterval): string | null {
   const date = field("years", "Y") + field("months", "M") + field("days", "D");
   const time = field("hours", "H") + field("minutes", "M") + field("seconds", "S");
   return `P${date}${time ? `T${time}` : date ? "" : "T0S"}`;
+}
+
+const PLANNED_SET_COLUMNS = [
+  "planned_reps",
+  "planned_weight_kg",
+  "planned_distance_m",
+  "planned_duration_sec",
+  "planned_rpe",
+  "planned_rest_sec",
+] as const;
+
+type PlannedSetColumns = Record<(typeof PLANNED_SET_COLUMNS)[number], number | string | null>;
+
+/** The set's prescription, or null when no planned value is stored (ADR-042). */
+function toPlannedSetValues(row: PlannedSetColumns): SessionSetPlannedValues | null {
+  const planned: SessionSetPlannedValues = {
+    reps: toNumber(row.planned_reps),
+    weight_kg: toNumber(row.planned_weight_kg),
+    distance_m: toNumber(row.planned_distance_m),
+    duration_sec: toNumber(row.planned_duration_sec),
+    rpe: toNumber(row.planned_rpe),
+    rest_sec: toNumber(row.planned_rest_sec),
+  };
+  return Object.values(planned).some((value) => value !== null) ? planned : null;
+}
+
+function fromPlannedSetValues(planned: SessionSetPlannedValues | null): PlannedSetColumns {
+  return {
+    planned_reps: planned?.reps ?? null,
+    planned_weight_kg: planned?.weight_kg ?? null,
+    planned_distance_m: planned?.distance_m ?? null,
+    planned_duration_sec: planned?.duration_sec ?? null,
+    planned_rpe: planned?.rpe ?? null,
+    planned_rest_sec: planned?.rest_sec ?? null,
+  };
 }
 
 function normalizeExtras(extras: unknown): Record<string, unknown> {
@@ -215,6 +394,9 @@ type SessionExerciseRow = {
   exercise_id: string | null;
   exercise_name: string | null; // Snapshot of exercise name
   order_index: number;
+  block_id: string | null;
+  status: SessionExerciseStatus;
+  source: SessionSetSource;
   notes: string | null;
   created_at?: Date | string | null;
   updated_at?: Date | string | null;
@@ -232,12 +414,21 @@ type SessionExerciseSetRow = {
   id: string;
   session_exercise_id: string;
   order_index: number;
+  status: SessionSetStatus;
+  source: SessionSetSource;
+  planned_reps: number | null;
+  planned_weight_kg: number | string | null;
+  planned_distance_m: number | null;
+  planned_duration_sec: number | null;
+  planned_rpe: number | null;
+  planned_rest_sec: number | null;
   reps: number | null;
   weight_kg: number | string | null;
   distance_m: number | null;
   duration_sec: number | null;
   rpe: number | null;
   rest_sec: number | null;
+  heart_rate_bpm: number | null;
   extras: unknown;
   recorded_at: Date | string | null;
   notes: string | null;
@@ -266,6 +457,9 @@ export async function getSessionWithDetails(
       "se.exercise_id as exercise_id",
       "se.exercise_name as exercise_name",
       "se.order_index as order_index",
+      "se.block_id as block_id",
+      "se.status as status",
+      "se.source as source",
       "se.notes as notes",
       "se.created_at as created_at",
       "se.updated_at as updated_at",
@@ -292,12 +486,16 @@ export async function getSessionWithDetails(
           "id",
           "session_exercise_id",
           "order_index",
+          "status",
+          "source",
+          ...PLANNED_SET_COLUMNS,
           "reps",
           "weight_kg",
           "distance_m",
           "duration_sec",
           "rpe",
           "rest_sec",
+          "heart_rate_bpm",
           "extras",
           "recorded_at",
           "notes",
@@ -311,12 +509,16 @@ export async function getSessionWithDetails(
     list.push({
       id: row.id,
       order_index: row.order_index,
+      status: row.status,
+      source: row.source,
+      planned: toPlannedSetValues(row),
       reps: row.reps ?? null,
       weight_kg: toNumber(row.weight_kg),
       distance_m: row.distance_m ?? null,
       duration_sec: row.duration_sec ?? null,
       rpe: row.rpe ?? null,
       rest_sec: row.rest_sec ?? null,
+      heart_rate_bpm: row.heart_rate_bpm ?? null,
       extras: normalizeExtras(row.extras),
       recorded_at: toDateString(row.recorded_at) ?? null,
       notes: row.notes ?? null,
@@ -343,6 +545,9 @@ export async function getSessionWithDetails(
       exercise_id: row.exercise_id,
       exercise_name: row.exercise_name ?? null,
       order_index: row.order_index,
+      block_id: row.block_id ?? null,
+      status: row.status,
+      source: row.source,
       notes: row.notes ?? null,
       created_at: toDateString(row.created_at),
       updated_at: toDateString(row.updated_at),
@@ -355,6 +560,9 @@ export async function getSessionWithDetails(
   return {
     ...session,
     exercises,
+    blocks: exercises.some((exercise) => exercise.block_id) ? await findSessionBlocks(id, trx) : [],
+    photo: await findSessionPhoto(id, trx),
+    intake: await findSessionIntake(id, trx),
   };
 }
 
@@ -391,35 +599,87 @@ export async function refreshSessionSummary(concurrent = true): Promise<void> {
   await db.raw("SELECT public.refresh_session_summary(?)", [concurrent]);
 }
 
-export async function sessionsExistAtDates(
+export interface ScheduledSessionWindow {
+  id: string;
+  planned_at: string;
+  planned_duration_min: number;
+}
+
+/**
+ * Sessions of a user whose planned interval overlaps any of the given windows.
+ * This is the single definition of a schedule conflict (see `sessions.schedule.ts`):
+ * half-open intervals `[planned_at, planned_at + planned_duration_min)` that
+ * overlap. Canceled and deleted sessions occupy no time.
+ */
+export async function findOverlappingSessions(
   userId: string,
-  plannedDates: string[],
+  windows: readonly ScheduleWindow[],
+  options: { excludeSessionId?: string } = {},
   trx?: Knex.Transaction,
-): Promise<string[]> {
-  if (!plannedDates.length) {
+): Promise<ScheduledSessionWindow[]> {
+  if (!windows.length) {
     return [];
   }
 
-  const rows = (await executor(trx)("sessions")
-    .select("planned_at")
+  const values = windows.map(() => "(?::timestamptz, ?::integer)").join(", ");
+  const bindings = windows.flatMap((window) => [
+    new Date(window.start).toISOString(),
+    window.durationMin,
+  ]);
+
+  const query = executor(trx)("sessions")
+    .select("id", "planned_at", "planned_duration_min")
     .where({ owner_id: userId })
     .whereNull("deleted_at")
-    .whereIn("planned_at", plannedDates)) as Array<{ planned_at: Date | string }>;
+    .whereNot("status", "canceled")
+    .whereRaw(
+      `EXISTS (SELECT 1 FROM (VALUES ${values}) AS w(start_at, duration_min)
+        WHERE sessions.planned_at < w.start_at + w.duration_min * interval '1 minute'
+          AND w.start_at < sessions.planned_at + sessions.planned_duration_min * interval '1 minute')`,
+      bindings,
+    )
+    .orderBy("planned_at", "asc");
 
-  return rows.map(({ planned_at }) => {
-    if (planned_at instanceof Date) {
-      return planned_at.toISOString();
-    }
-    return new Date(planned_at).toISOString();
-  });
+  if (options.excludeSessionId) {
+    query.andWhere("id", "<>", options.excludeSessionId);
+  }
+
+  const rows = (await query) as Array<{
+    id: string;
+    planned_at: Date | string;
+    planned_duration_min: number;
+  }>;
+
+  return rows.map(({ id, planned_at, planned_duration_min }) => ({
+    id,
+    planned_at:
+      planned_at instanceof Date ? planned_at.toISOString() : new Date(planned_at).toISOString(),
+    planned_duration_min,
+  }));
 }
 
 export async function replaceSessionExercises(
   trx: Knex.Transaction,
   sessionId: string,
-  exercises: SessionExerciseUpsertInput[],
+  { exercises, blocks }: SessionStructure,
 ): Promise<void> {
+  // Keep the name snapshot an exercise already has in this session. Replacing
+  // the rows must not rename recorded history after a catalogue rename (#289).
+  const previousRows = ((await trx("session_exercises")
+    .where({ session_id: sessionId })
+    .select("exercise_id", "exercise_name")) ?? []) as Array<{
+    exercise_id: string | null;
+    exercise_name: string | null;
+  }>;
+  const exerciseNamesMap = new Map<string, string>();
+  for (const row of previousRows) {
+    if (row.exercise_id && row.exercise_name) {
+      exerciseNamesMap.set(row.exercise_id, row.exercise_name);
+    }
+  }
+
   await trx("session_exercises").where({ session_id: sessionId }).del();
+  await trx(SESSION_BLOCKS_TABLE).where({ session_id: sessionId }).del();
 
   if (!exercises.length) {
     return;
@@ -427,13 +687,22 @@ export async function replaceSessionExercises(
 
   const timestamp = new Date().toISOString();
 
-  // Fetch exercise names for exercises that have an exercise_id
-  // This creates a snapshot of the exercise name at the time of session creation
+  if (blocks.length) {
+    await trx(SESSION_BLOCKS_TABLE).insert(
+      blocks.map((block) => ({
+        ...block,
+        session_id: sessionId,
+        created_at: timestamp,
+        updated_at: timestamp,
+      })),
+    );
+  }
+
+  // New exercises take a snapshot of the catalogue name at the time they are added.
   const exerciseIds = exercises
     .map((e) => e.exercise_id)
-    .filter((id): id is string => id !== null && id !== undefined);
+    .filter((id): id is string => id !== null && id !== undefined && !exerciseNamesMap.has(id));
 
-  const exerciseNamesMap = new Map<string, string>();
   if (exerciseIds.length > 0) {
     const exerciseRows = (await trx("exercises")
       .whereIn("id", exerciseIds)
@@ -453,6 +722,9 @@ export async function replaceSessionExercises(
         ? (exerciseNamesMap.get(exercise.exercise_id) ?? null)
         : null,
       order_index: exercise.order_index,
+      block_id: exercise.block_id,
+      status: exercise.status,
+      source: exercise.source,
       notes: exercise.notes,
       created_at: timestamp,
       updated_at: timestamp,
@@ -489,12 +761,16 @@ export async function replaceSessionExercises(
       id: set.id,
       session_exercise_id: exercise.id,
       order_index: set.order_index,
+      status: set.status,
+      source: set.source,
+      ...fromPlannedSetValues(set.planned),
       reps: set.reps ?? null,
       weight_kg: set.weight_kg ?? null,
       distance_m: set.distance_m ?? null,
       duration_sec: set.duration_sec ?? null,
       rpe: set.rpe ?? null,
       rest_sec: set.rest_sec ?? null,
+      heart_rate_bpm: set.heart_rate_bpm ?? null,
       extras: set.extras ?? {},
       recorded_at: set.recorded_at ?? null,
       notes: set.notes ?? null,
@@ -563,8 +839,8 @@ export async function listRegionalStrengthStimuli(
             THEN 'fullBody'
         END AS region,
         s.completed_at,
-        GREATEST(COUNT(es.id), 1) AS set_count,
-        AVG(es.rpe) FILTER (WHERE es.rpe BETWEEN 1 AND 10) AS average_rpe
+        GREATEST(COUNT(es.id) FILTER (WHERE es.status = 'completed'), 1) AS set_count,
+        AVG(es.rpe) FILTER (WHERE es.status = 'completed' AND es.rpe BETWEEN 1 AND 10) AS average_rpe
       FROM sessions s
       INNER JOIN session_exercises se ON se.session_id = s.id
       INNER JOIN exercises e ON e.id = se.exercise_id
@@ -600,6 +876,26 @@ export async function listCompletedSessionIdsForGamification(
     .where({ owner_id: userId, status: "completed" })
     .whereNull("deleted_at")
     .whereNotNull("completed_at")
+    .orderBy("completed_at", "asc")
+    .orderBy("id", "asc")
+    .select<Array<{ id: string }>>("id");
+  return rows.map((row) => row.id);
+}
+
+/**
+ * Completed workouts not yet scored (`points` is null), oldest first. Another
+ * workout's reconciliation can run between a workout's save and its own job, so
+ * the incremental path scores these too before it marks the projection fresh.
+ */
+export async function listCompletedSessionIdsAwaitingGamification(
+  userId: string,
+  trx?: Knex.Transaction,
+): Promise<string[]> {
+  const rows = await executor(trx)("sessions")
+    .where({ owner_id: userId, status: "completed" })
+    .whereNull("deleted_at")
+    .whereNotNull("completed_at")
+    .whereNull("points")
     .orderBy("completed_at", "asc")
     .orderBy("id", "asc")
     .select<Array<{ id: string }>>("id");

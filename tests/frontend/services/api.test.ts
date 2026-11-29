@@ -100,7 +100,7 @@ describe("API client interceptors", () => {
   it("redirects to terms reacceptance when refresh fails with TERMS_VERSION_OUTDATED", async () => {
     const originalLocation = window.location;
     delete (window as { location?: unknown }).location;
-    window.location = { ...originalLocation, href: "" } as Location;
+    window.location = { ...originalLocation, href: "" } as unknown as string & Location;
 
     rawMock.onPost("/api/v1/auth/refresh").reply(401, {
       error: {
@@ -114,13 +114,13 @@ describe("API client interceptors", () => {
 
     expect(window.location.href).toBe("/terms-reacceptance");
 
-    window.location = originalLocation;
+    window.location = originalLocation as string & Location;
   });
 
   it("redirects to terms reacceptance when refresh rejects a non-Error TERMS payload", async () => {
     const originalLocation = window.location;
     delete (window as { location?: unknown }).location;
-    window.location = { ...originalLocation, href: "" } as Location;
+    window.location = { ...originalLocation, href: "" } as unknown as string & Location;
 
     rawMock.onPost("/api/v1/auth/refresh").reply(() =>
       Promise.reject({
@@ -132,7 +132,7 @@ describe("API client interceptors", () => {
     await expect(apiClient.get("/secure")).rejects.toThrow();
     expect(window.location.href).toBe("/terms-reacceptance");
 
-    window.location = originalLocation;
+    window.location = originalLocation as string & Location;
   });
 
   it("signs out when refresh rejects a non-Error object without a response", async () => {

@@ -1,15 +1,17 @@
 {
   "extends": "../../apps/frontend/tsconfig.json",
   "compilerOptions": {
-    "rootDir": ".",
-    "baseUrl": "../../apps/frontend",
+    "rootDir": "../..",
+    "noEmit": true,
+    "rootDirs": ["..", "../../apps/frontend"],
+    "typeRoots": ["../../apps/frontend/node_modules", "../../apps/frontend/node_modules/@types"],
+    "types": ["vite/client", "node", "vitest/globals", "@testing-library/jest-dom/vitest"],
     "paths": {
-      "../../src/*": ["../../apps/frontend/src/*"],
-      "../src/*": ["../../apps/frontend/src/*"]
-    },
-    "skipLibCheck": true,
-    "types": []
+      "@fitvibe/types": ["../../packages/types/src/vibeform.d.ts"],
+      "@fitvibe/contracts": ["../../packages/types/src/contracts.d.ts"],
+      "*": ["../../apps/frontend/node_modules/@types/*", "../../apps/frontend/node_modules/*"]
+    }
   },
-  "include": ["**/*.ts", "**/*.tsx", "ssr/render.test.tsx"],
-  "exclude": ["node_modules", "e2e"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "e2e", "visual"]
 }

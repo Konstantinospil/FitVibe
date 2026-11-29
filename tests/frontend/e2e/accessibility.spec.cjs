@@ -10,15 +10,15 @@ const {
   waitForApp,
 } = require("./server-helpers.cjs");
 
-const APPLICATION_ORIGIN = new URL(
-  process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4173",
-).origin;
+const APPLICATION_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4173")
+  .origin;
 
 const accessibilityPages = [
   { name: "Login", path: "/login" },
   { name: "Register", path: "/register" },
   { name: "Home", path: "/", requiresAuth: true },
   { name: "Calendar", path: "/calendar", requiresAuth: true },
+  { name: "Insights", path: "/insights", requiresAuth: true },
   { name: "Library", path: "/library", requiresAuth: true },
   { name: "Dashboard", path: "/dashboard", requiresAuth: true },
   { name: "Settings", path: "/settings", requiresAuth: true },
@@ -69,7 +69,9 @@ test.describe("Accessibility and localized UI acceptance", () => {
     const setupPage = await browser.newPage();
     try {
       athleteAccount = await createFirstLoginAccount(setupPage, {
-        testId: "axe-suite-athlete", retry: 0, repeatEachIndex: 0,
+        testId: "axe-suite-athlete",
+        retry: 0,
+        repeatEachIndex: 0,
       });
       await ensureSeededOnboardingComplete(setupPage);
     } finally {
@@ -92,7 +94,9 @@ test.describe("Accessibility and localized UI acceptance", () => {
   }
 
   for (const locale of supportedLocales) {
-    test(`workout creator rest-time controls are accessible and translated: ${locale}`, async ({ page }, testInfo) => {
+    test(`workout creator rest-time controls are accessible and translated: ${locale}`, async ({
+      page,
+    }, testInfo) => {
       const messages = localeMessages[locale];
       // Use a unique account per locale so fully-parallel shards cannot race on
       // the seeded administrator's persisted language preference.
@@ -112,14 +116,17 @@ test.describe("Accessibility and localized UI acceptance", () => {
           name: messages.firstLogin2fa.title,
         });
         await expect(invitation).toBeVisible();
-        const dismissal = page.waitForResponse((response) =>
-          new URL(response.url()).pathname === "/api/v1/auth/2fa/invitation/dismiss" &&
-          response.request().method() === "POST",
+        const dismissal = page.waitForResponse(
+          (response) =>
+            new URL(response.url()).pathname === "/api/v1/auth/2fa/invitation/dismiss" &&
+            response.request().method() === "POST",
         );
-        await invitation.getByRole("button", {
-          name: messages.firstLogin2fa.notNow,
-          exact: true,
-        }).click();
+        await invitation
+          .getByRole("button", {
+            name: messages.firstLogin2fa.notNow,
+            exact: true,
+          })
+          .click();
         expect((await dismissal).ok()).toBe(true);
         await expect(onboarding).toHaveAttribute("data-onboarding-2fa-stage", "done");
         await expect(invitation).toBeHidden();
@@ -131,10 +138,12 @@ test.describe("Accessibility and localized UI acceptance", () => {
         name: cookieMessages[locale].title,
       });
       if (await cookieDialog.isVisible()) {
-        await cookieDialog.getByRole("button", {
-          name: cookieMessages[locale].actions.rejectAll,
-          exact: true,
-        }).click();
+        await cookieDialog
+          .getByRole("button", {
+            name: cookieMessages[locale].actions.rejectAll,
+            exact: true,
+          })
+          .click();
         await expect(cookieDialog).toBeHidden();
       }
       const planButton = page.getByRole("button", {
@@ -151,12 +160,18 @@ test.describe("Accessibility and localized UI acceptance", () => {
       });
       await expect.poll(async () => exerciseSelect.locator("option").count()).toBeGreaterThan(1);
       await exerciseSelect.selectOption({ index: 1 });
-      await editor.getByRole("button", {
-        name: messages.workoutEditor.actions.addExercise,
-        exact: true,
-      }).first().click();
+      await editor
+        .getByRole("button", {
+          name: messages.workoutEditor.actions.addExercise,
+          exact: true,
+        })
+        .first()
+        .click();
 
-      for (const [key, value] of [["restSet", "60"], ["restExercise", "120"]]) {
+      for (const [key, value] of [
+        ["restSet", "60"],
+        ["restExercise", "120"],
+      ]) {
         const input = editor.getByRole("spinbutton", {
           name: messages.workoutEditor.fields[key],
           exact: true,

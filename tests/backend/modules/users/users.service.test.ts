@@ -144,6 +144,20 @@ describe("Users Service", () => {
       expect(mockUsersRepo.createUserRecord).toHaveBeenCalled();
     });
 
+    it.each(["admin", "superadmin", "user", "ADMIN", "superadmin "])(
+      "rejects forbidden role %s at the service boundary",
+      async (role) => {
+        const dto = { ...validUserDto, role: role as CreateUserDTO["role"] };
+
+        await expect(usersService.createUser("admin-123", dto)).rejects.toMatchObject({
+          status: 403,
+          code: "USER_ROLE_FORBIDDEN",
+        });
+        expect(mockUsersRepo.createUserRecord).not.toHaveBeenCalled();
+        expect(mockPasswordHashing.hashPassword).not.toHaveBeenCalled();
+      },
+    );
+
     it("should validate username format", async () => {
       const invalidUserDto = {
         ...validUserDto,
@@ -593,7 +607,7 @@ describe("Users Service", () => {
           training_frequency: null,
         })
         .mockResolvedValue({
-          weight: 75.07, // 165.5 * 0.453592
+          weight: 75.07, // 165.5 lb * 0.45359237
           unit: "kg",
           fitness_level_code: null,
           training_frequency: null,
@@ -1080,6 +1094,56 @@ describe("Users Service", () => {
 
       expect(mockUsersRepo.setUserStatus).toHaveBeenCalled();
     });
+
+    it.each(["admin", "superadmin"])(
+      "rejects changes to %s accounts even when status is unchanged",
+      async (roleCode) => {
+        mockUsersRepo.findUserById.mockResolvedValue({
+          id: userId,
+          status: "active",
+          role_code: roleCode,
+        } as UserRow);
+        await expect(
+          usersService.changeStatus("other-admin", userId, "active"),
+        ).rejects.toMatchObject({ status: 403, code: "CANNOT_MODIFY_ADMIN" });
+        await expect(
+          usersService.changeStatus("other-admin", userId, "banned"),
+        ).rejects.toMatchObject({ status: 403, code: "CANNOT_MODIFY_ADMIN" });
+        expect(mockUsersRepo.setUserStatus).not.toHaveBeenCalled();
+        expect(mockAuthRepo.revokeUserAuthStateAtomic).not.toHaveBeenCalled();
+      },
+    );
+
+    it("rejects admin status changes targeting the actor", async () => {
+      mockUsersRepo.findUserById.mockResolvedValue({
+        id: userId,
+        status: "active",
+        role_code: "athlete",
+      } as UserRow);
+      await expect(usersService.changeStatus(userId, userId, "suspended")).rejects.toMatchObject({
+        status: 400,
+        code: "CANNOT_MODIFY_SELF",
+      });
+      await expect(
+        usersService.changeStatus(userId, userId, "pending_deletion"),
+      ).rejects.toMatchObject({ status: 400, code: "CANNOT_MODIFY_SELF" });
+      expect(mockUsersRepo.setUserStatus).not.toHaveBeenCalled();
+    });
+
+    it.each(["admin", "superadmin"])(
+      "rejects privileged %s self-deletion even with verified-flow option",
+      async (roleCode) => {
+        mockUsersRepo.findUserById.mockResolvedValue({
+          id: userId,
+          status: "active",
+          role_code: roleCode,
+        } as UserRow);
+        await expect(
+          usersService.changeStatus(userId, userId, "pending_deletion", { selfDeletion: true }),
+        ).rejects.toMatchObject({ status: 403, code: "CANNOT_MODIFY_ADMIN" });
+        expect(mockUsersRepo.setUserStatus).not.toHaveBeenCalled();
+      },
+    );
 
     it("should reject invalid status transition", async () => {
       mockUsersRepo.findUserById.mockResolvedValue({

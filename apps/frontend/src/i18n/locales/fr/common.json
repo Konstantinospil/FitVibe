@@ -12,7 +12,9 @@
     "calendar": "Calendrier",
     "library": "Bibliothèque",
     "dashboard": "Tableau de bord",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "main": "Navigation principale",
+    "mainNavigation": "Navigation principale"
   },
   "language": {
     "label": "Langue",
@@ -24,7 +26,8 @@
     "select": "Choisir une langue"
   },
   "brand": {
-    "logoAlt": "FitVibe"
+    "logoAlt": "FitVibe",
+    "slogan": "L’équilibre n’est pas un état"
   },
   "status": {
     "checking": "Vérification du serveur…",
@@ -134,7 +137,8 @@
     "impressumAriaLabel": "Voir les Mentions légales",
     "contactAriaLabel": "Nous contacter",
     "expand": "Développer le pied de page",
-    "collapse": "Réduire le pied de page"
+    "collapse": "Réduire le pied de page",
+    "socialMediaLabel": "Réseaux sociaux"
   },
   "terms": {
     "eyebrow": "Légal",
@@ -183,7 +187,6 @@
     "AUTH_INVALID_TOKEN": "Jeton de vérification invalide",
     "AUTH_TOKEN_EXPIRED": "Votre lien de vérification a expiré. Veuillez en demander un nouveau",
     "AUTH_TOO_MANY_REQUESTS": "Limite de vérification atteinte. Veuillez réessayer plus tard",
-    "AUTH_CONFLICT": "Impossible de terminer l'inscription",
     "AUTH_USER_NOT_FOUND": "Utilisateur introuvable",
     "AUTH_INVALID_CREDENTIALS": "Identifiants invalides",
     "AUTH_INVALID_REFRESH": "Jeton de rafraîchissement invalide",
@@ -193,6 +196,7 @@
     "AUTH_SESSION_NOT_FOUND": "Séance introuvable",
     "UNAUTHENTICATED": "Contexte d'authentification manquant",
     "USER_USERNAME_TAKEN": "Le nom d'utilisateur est déjà utilisé",
+    "AUTH_EMAIL_ALREADY_REGISTERED": "Un compte existe déjà pour cette adresse. Connectez-vous ou réinitialisez votre mot de passe.",
     "USER_USERNAME_INVALID": "Le nom d'utilisateur doit contenir entre 3 et 50 caractères et peut inclure des lettres, chiffres, points, underscores et tirets",
     "USER_STATUS_INVALID": "Impossible de changer le statut",
     "USER_DISPLAY_NAME_REQUIRED": "Le nom d'affichage est requis",
@@ -261,9 +265,17 @@
     "EMAIL_SERVICE_UNAVAILABLE": "Service e-mail indisponible"
   },
   "passwordStrength": {
-    "advisory": {"PASSWORD_BREACHED":"Ce mot de passe figure dans une fuite de données connue. Nous recommandons vivement de le modifier. L'opération est terminée.","BREACH_CHECK_UNAVAILABLE":"La vérification des fuites de mots de passe était indisponible. L'opération est terminée. Nous recommandons d'utiliser un mot de passe unique."},
+    "advisory": {
+      "PASSWORD_BREACHED": "Ce mot de passe figure dans une fuite de données connue. Nous recommandons vivement de le modifier. L'opération est terminée.",
+      "BREACH_CHECK_UNAVAILABLE": "La vérification des fuites de mots de passe était indisponible. L'opération est terminée. Nous recommandons d'utiliser un mot de passe unique."
+    },
     "meterLabel": "Estimation de la robustesse du mot de passe",
-    "levels": {"veryWeak":"Très faible","weak":"Faible","fair":"Moyenne","strong":"Forte"},
+    "levels": {
+      "veryWeak": "Très faible",
+      "weak": "Faible",
+      "fair": "Moyenne",
+      "strong": "Forte"
+    },
     "serverChecks": "La validation définitive nécessite des vérifications de sécurité côté serveur.",
     "tooShort": "Utilisez au moins {{minimum}} caractères.",
     "minimumMet": "Longueur minimale atteinte. Préférez une phrase unique plus longue.",
@@ -314,7 +326,18 @@
     "fitnessTestTitle": "Test de condition physique",
     "fitnessTestDescription": "La méthode d’évaluation du test n’est pas encore définie. Les travaux de recherche restent séparés du tableau de bord.",
     "fitnessTestAction": "Informations sur le test",
-    "fitnessTestPending": "La définition des valeurs de référence reste à traiter dans le sujet de recherche dédié."
+    "fitnessTestPending": "La définition des valeurs de référence reste à traiter dans le sujet de recherche dédié.",
+    "metrics": {
+      "streak": "Série d’entraînements",
+      "sessionsCompleted": "Séances terminées",
+      "totalVolume": "Volume total",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "trend": "{{change}} par rapport à la période précédente",
+      "trendVolume": "{{change}} kg par rapport à la période précédente",
+      "unknown": "Inconnu",
+      "week": "Semaine {{number}}"
+    }
   },
   "progress": {
     "eyebrow": "Tendances et analyses",
@@ -701,6 +724,8 @@
       "disabled": "désactivée",
       "enable": "Activer la 2FA",
       "enableError": "Impossible d'activer la 2FA. Veuillez réessayer.",
+      "restartSetupNotice": "Une précédente configuration 2FA n’a pas été terminée. Saisissez votre mot de passe pour recommencer.",
+      "restartSetup": "Recommencer la configuration 2FA",
       "scanQr": "Scannez ce QR code avec votre application d'authentification (Google Authenticator, Authy, etc.) :",
       "qrLoading": "Chargement du QR code...",
       "qrAlt": "QR code 2FA",
@@ -1001,7 +1026,11 @@
       "previousMonth": "Mois précédent",
       "nextMonth": "Mois suivant",
       "previousYear": "Année précédente",
-      "nextYear": "Année suivante"
+      "nextYear": "Année suivante",
+      "previousWeek": "Semaine précédente",
+      "nextWeek": "Semaine suivante",
+      "previousDay": "Jour précédent",
+      "nextDay": "Jour suivant"
     },
     "gridLabel": "Calendrier mensuel des entraînements",
     "dayLabel": "{{date}}, {{count}} entraînements",
@@ -1012,6 +1041,58 @@
     },
     "errors": {
       "load": "Impossible de charger les données du calendrier."
+    },
+    "schedule": {
+      "moveLabel": "Déplacer {{title}}",
+      "moveHint": "Faites glisser vers un autre jour ou une autre heure. Ou appuyez sur Espace pour le saisir, déplacez-le avec les flèches et appuyez sur Entrée pour le déposer. Entrée seule ouvre le choix du jour, de l’heure et de la durée.",
+      "resizeHint": "Faites glisser pour changer l’heure de fin de l’entraînement. Ou appuyez sur Espace, changez la fin avec les flèches haut et bas et appuyez sur Entrée pour enregistrer. Entrée seule ouvre le choix du jour, de l’heure et de la durée.",
+      "conflictLabel": "Conflit d’horaire",
+      "dialog": {
+        "title": "Reprogrammer l’entraînement",
+        "description": "Choisissez un nouveau jour, une heure de début et une durée pour {{title}}."
+      },
+      "fields": {
+        "day": "Jour",
+        "time": "Heure",
+        "duration": "Durée en minutes"
+      },
+      "actions": {
+        "save": "Reprogrammer l’entraînement",
+        "cancel": "Annuler"
+      },
+      "status": {
+        "rescheduled": "{{title}} est maintenant prévu le {{date}}, {{start}}–{{end}}."
+      },
+      "errors": {
+        "conflict": "{{title}} est prévu de {{start}} à {{end}} le {{date}}. Choisissez une autre heure.",
+        "conflictUnlisted": "Un autre entraînement est prévu entre {{start}} et {{end}} le {{date}}. Choisissez une autre heure.",
+        "invalid": "Ce jour et cette heure n’existent pas. Choisissez-en d’autres.",
+        "save": "Impossible de reprogrammer l’entraînement. Réessayez.",
+        "invalidDuration": "Choisissez une durée comprise entre {{min}} et {{max}} minutes."
+      },
+      "chipLabel": "{{time}} {{title}}, déplacer",
+      "resizeLabel": "{{title}}, se termine à {{time}}, changer la durée",
+      "keyboard": {
+        "pickedUp": "{{title}} saisi. Utilisez les flèches pour choisir un nouveau jour ou une nouvelle heure, Entrée pour déposer, Échap pour annuler.",
+        "over": "{{target}}.",
+        "overConflict": "{{target}} : conflit avec {{title}}.",
+        "cancelled": "Déplacement de {{title}} annulé.",
+        "resizePickedUp": "Modification de la durée de {{title}}. Utilisez les flèches haut et bas pour changer la fin, Entrée pour enregistrer, Échap pour annuler.",
+        "resizeOver": "Se termine à {{time}}, {{duration}}.",
+        "resizeOverConflict": "Se termine à {{time}}, {{duration}} : conflit avec {{title}}.",
+        "resizeCancelled": "Durée de {{title}} inchangée."
+      }
+    },
+    "views": {
+      "label": "Vue du calendrier",
+      "month": "Mois",
+      "week": "Semaine",
+      "day": "Jour"
+    },
+    "timeGrid": {
+      "weekLabel": "Programme hebdomadaire des entraînements",
+      "dayLabel": "Programme quotidien des entraînements",
+      "timeHeading": "Heure"
     }
   },
   "workoutEditor": {
@@ -1036,11 +1117,18 @@
       "sets": "Séries",
       "repetitions": "Répétitions",
       "weight": "Résistance / poids",
+      "weightLb": "Résistance / poids (lb)",
       "duration": "Durée (secondes)",
       "exertion": "Effort cible",
       "restSet": "Repos après chaque série (secondes)",
       "restExercise": "Repos après l’exercice (secondes)",
-      "trainingPlan": "Programme d’entraînement"
+      "trainingPlan": "Programme d’entraînement",
+      "block": "Fractionné ou circuit",
+      "blockName": "Nom du bloc",
+      "rounds": "Tours",
+      "work": "Effort (secondes)",
+      "blockRest": "Repos après chaque exercice (secondes)",
+      "roundRest": "Repos entre les tours (secondes)"
     },
     "placeholders": {
       "name": "Nom de l’entraînement",
@@ -1065,11 +1153,67 @@
     },
     "errors": {
       "save": "L’entraînement n’a pas pu être enregistré.",
-      "exercises": "Les exercices n’ont pas pu être chargés."
+      "exercises": "Les exercices n’ont pas pu être chargés.",
+      "circuitSize": "Un circuit doit compter au moins {{count}} exercices.",
+      "intervalWork": "Indiquez le temps d’effort de chaque bloc fractionné."
+    },
+    "block": {
+      "none": "Hors bloc",
+      "join": "Ajouter au bloc précédent",
+      "newInterval": "Commencer un bloc fractionné",
+      "newCircuit": "Commencer un circuit"
     }
   },
   "actions": {
     "retry": "Réessayer"
+  },
+  "sessionDetail": {
+    "title": "Entraînement",
+    "details": "Détails : {{title}}",
+    "planned": "Planifié",
+    "in_progress": "En cours",
+    "completed": "Terminé",
+    "canceled": "Annulé",
+    "plannedAt": "Planifié pour : {{value}}",
+    "startedAt": "Début : {{value}}",
+    "completedAt": "Terminé le : {{value}}",
+    "visibility": "Visibilité : {{value}}",
+    "exerciseList": "Exercices et séries",
+    "prescription": "Prescription",
+    "actual": "Résultats enregistrés",
+    "unrecorded": "Non enregistré",
+    "set": "Série {{number}}",
+    "reps": "Répétitions : {{value}}",
+    "load": "Charge : {{value}} kg",
+    "loadLb": "Charge : {{value}} lb",
+    "duration": "Durée : {{value}} s",
+    "distance": "Distance : {{value}} m",
+    "rpe": "RPE : {{value}}",
+    "heartRate": "Fréquence cardiaque : {{value}} bpm",
+    "rest": "Repos : {{value}} s",
+    "empty": "Aucun exercice.",
+    "loadError": "Impossible de charger l’entraînement.",
+    "saveError": "Impossible de mettre à jour l’entraînement.",
+    "reuse": "Réutiliser pour un nouvel entraînement",
+    "reuseDate": "Planifier la copie",
+    "pointsPending": "Les points sont en cours de calcul.",
+    "sets": "Séries : {{value}}",
+    "plannedDuration": "Durée prévue : {{value}}",
+    "plannedDistance": "Distance prévue : {{value}}",
+    "plannedRest": "Repos prévu : {{value}}",
+    "skipped": "Sautée",
+    "target": "objectif : {{value}}",
+    "stoppedEarly": "Arrêté avant la fin"
+  },
+  "sessionBlocks": {
+    "kind": {
+      "interval": "Fractionné",
+      "circuit": "Circuit"
+    },
+    "rounds": "{{count}} tour",
+    "rounds_other": "{{count}} tours",
+    "work": "Effort : {{value}} s",
+    "roundRest": "Entre les tours : {{value}} s"
   },
   "librarySurface": {
     "title": "Bibliothèque",
@@ -1142,6 +1286,34 @@
       }
     }
   },
+  "logSurface": {
+    "title": "Enregistrer une séance",
+    "sections": {
+      "workout": "Séance",
+      "exercises": "Exercices"
+    },
+    "fields": {
+      "startTime": "Heure de début",
+      "weight": "Poids (kg)",
+      "weightLb": "Poids (lb)",
+      "distance": "Distance (mètres)",
+      "rpe": "Effort (RPE 1–10)",
+      "heartRate": "Fréquence cardiaque (bpm, facultatif)"
+    },
+    "actions": {
+      "save": "Enregistrer la séance",
+      "addSet": "Ajouter une série",
+      "removeSet": "Retirer la série {{number}} de {{name}}",
+      "removeExercise": "Retirer {{name}}"
+    },
+    "empty": "Ajoutez les exercices réalisés, puis remplissez chaque série.",
+    "errors": {
+      "save": "La séance n’a pas pu être enregistrée. Vérifiez les valeurs et réessayez.",
+      "future": "Une séance enregistrée doit avoir commencé dans le passé. Choisissez un jour ou une heure antérieurs.",
+      "noExercises": "Ajoutez au moins un exercice.",
+      "invalidSet": "{{exercise}}, série {{number}} : vérifiez {{field}}."
+    }
+  },
   "loading": {
     "app": "Chargement de l’application…"
   },
@@ -1154,6 +1326,7 @@
     "noDate": "Non définie",
     "dateRange": "{{start}} – {{end}}",
     "sessionCount": "{{count}} séances",
+    "progress": "{{completed}} séances sur {{total}} terminées ({{percent}})",
     "loading": "Chargement des plans…",
     "empty": "Aucun plan pour le moment.",
     "fields": {
@@ -1201,5 +1374,289 @@
     "notNow": "Pas maintenant",
     "dismissError": "Nous n’avons pas pu enregistrer votre choix. Veuillez réessayer.",
     "requiredAdmin": "L’authentification à deux facteurs est obligatoire pour les comptes administrateur. Terminez la configuration pour continuer."
+  },
+  "legalDocument": {
+    "effectiveDate": "Date de prise d’effet :",
+    "version": "Version :"
+  },
+  "notifications": {
+    "region": "Notifications",
+    "close": "Fermer la notification",
+    "dismiss": "Fermer la notification"
+  },
+  "theme": {
+    "toLight": "Passer au thème clair",
+    "toDark": "Passer au thème sombre"
+  },
+  "vibeformAccessibility": {
+    "yourVibeform": "Votre Vibeform"
+  },
+  "vibeBadge": {
+    "level": "niveau",
+    "showIcon": "{label} : {level}. Afficher l’icône Vibe",
+    "showLevel": "{label}. Afficher le niveau"
+  },
+  "seo": {
+    "title": "FitVibe – Planifiez, suivez et partagez vos entraînements",
+    "description": "Planifiez, enregistrez et partagez vos entraînements. Suivez vos progrès dans six domaines : force, agilité, endurance, explosivité, intelligence et régénération."
+  },
+  "dashboardAnalytics": {
+    "streak": "Série d’entraînement",
+    "sessions": "Séances terminées",
+    "volume": "Volume total",
+    "days": "{{count}} jours",
+    "trend": "{{change}} par rapport à la période précédente",
+    "volumeTrend": "{{change}} milliers de kg par rapport à la période précédente",
+    "volumeValue": "{{value}} milliers de kg",
+    "zeroVolume": "0 kg",
+    "unknown": "Inconnu",
+    "week": "Semaine {{number}}"
+  },
+  "themeToggle": {
+    "switchToLight": "Passer au thème clair",
+    "switchToDark": "Passer au thème sombre"
+  },
+  "vibeformConstellation": {
+    "accessibleLabel": "Tableau de bord Vibeform",
+    "athleteLabel": "Vibeform de l’athlète"
+  },
+  "liveWorkout": {
+    "title": "Séance en direct",
+    "notStarted": "Cette séance n'a pas commencé. Démarrez-la pour enregistrer chaque série au fur et à mesure.",
+    "pausedNotice": "En pause. Reprenez pour enregistrer des séries.",
+    "rest": "Récupération",
+    "clock": {
+      "label": "Durée de la séance",
+      "active": "Temps d'entraînement",
+      "paused": "En pause",
+      "elapsed": "Depuis le début"
+    },
+    "current": {
+      "title": "Maintenant",
+      "setOf": "Série {{number}} sur {{count}}",
+      "target": "Objectif : {{value}}",
+      "noTarget": "Aucun objectif. Enregistrez ce que vous avez fait.",
+      "values": "Ce que vous avez fait",
+      "next": "Ensuite : {{name}}, série {{number}}",
+      "done": "Toutes les séries sont enregistrées. Ajoutez une série ou un exercice, ou terminez la séance."
+    },
+    "outline": {
+      "title": "Programme de la séance"
+    },
+    "finish": {
+      "title": "Terminer la séance",
+      "done": "Séries faites",
+      "skipped": "Séries passées",
+      "remaining": "Séries non faites",
+      "scoring": "Seules les séries terminées comptent pour les points.",
+      "discardTitle": "Abandonner cette séance ?",
+      "discardWarning": "La séance et toutes les séries enregistrées seront supprimées, et aucun point ne sera attribué."
+    },
+    "actions": {
+      "continue": "Reprendre la séance",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "finish": "Terminer la séance",
+      "completeSet": "Valider la série",
+      "skipSet": "Passer la série",
+      "addSetTo": "Ajouter une série à {{name}}",
+      "skipExercise": "Passer {{name}}",
+      "saveCompleted": "Enregistrer la séance",
+      "saveStoppedEarly": "Enregistrer comme arrêtée tôt",
+      "discard": "Abandonner la séance",
+      "confirmDiscard": "Abandonner",
+      "keepWorkout": "Garder la séance"
+    },
+    "errors": {
+      "save": "La modification n'a pas pu être enregistrée. Réessayez.",
+      "notActive": "Cette séance n'est plus en cours. Ouvrez-la pour voir ce qui a été enregistré.",
+      "invalidSet": "Vérifiez {{field}}."
+    }
+  },
+  "vibeChanges": {
+    "title": "Évolution des Vibes",
+    "level": "Niveau {{value}}",
+    "none": "Cette séance n'a modifié aucun niveau de Vibe.",
+    "loading": "Chargement de l'évolution des Vibes…",
+    "loadError": "L'évolution des Vibes n'a pas pu être chargée."
+  },
+  "workoutResult": {
+    "title": "Comment ça s'est passé",
+    "note": {
+      "label": "Note de séance",
+      "placeholder": "Comment t'es-tu senti ? Quelque chose à retenir pour la prochaine fois ?",
+      "save": "Enregistrer la note",
+      "saved": "Note enregistrée.",
+      "saveError": "La note n'a pas pu être enregistrée. Réessaie."
+    },
+    "photo": {
+      "label": "Photo",
+      "alt": "Photo de cette séance",
+      "help": "JPEG, PNG ou WebP, jusqu'à {{size}} Mo. Toi seul peux la voir.",
+      "add": "Ajouter une photo",
+      "replace": "Remplacer la photo",
+      "remove": "Retirer la photo",
+      "invalidType": "Choisis une image JPEG, PNG ou WebP.",
+      "tooLarge": "Cette photo est trop lourde. Choisis-en une de {{size}} Mo maximum.",
+      "rejected": "Le contrôle de sécurité a refusé ce fichier. Choisis une autre photo.",
+      "uploadError": "La photo n'a pas pu être envoyée. Réessaie.",
+      "uploading": "Envoi de la photo…",
+      "added": "Photo ajoutée.",
+      "removed": "Photo retirée.",
+      "removeError": "La photo n'a pas pu être retirée. Réessaie.",
+      "removeTitle": "Retirer cette photo ?",
+      "removeMessage": "La photo sera supprimée. Tu pourras en ajouter une autre plus tard.",
+      "finishUploadFailed": "Ta séance est enregistrée, mais la photo n'a pas pu être envoyée. Ajoute-la de nouveau ici."
+    }
+  },
+  "workoutIntake": {
+    "title": "Eau et nourriture",
+    "kind": {
+      "water": "Eau",
+      "energy": "Énergie alimentaire"
+    },
+    "amount": {
+      "water": "{{amount}} ml",
+      "energy": "{{amount}} kcal"
+    },
+    "quickWater": "Ajouter {{amount}}",
+    "fields": {
+      "kind": "Type",
+      "amount": {
+        "water": "Eau (ml)",
+        "energy": "Énergie alimentaire (kcal)"
+      },
+      "total": {
+        "water": "Eau bue (ml)",
+        "energy": "Énergie alimentaire consommée (kcal)"
+      }
+    },
+    "add": "Ajouter",
+    "entries": "Eau et nourriture enregistrées",
+    "entry": {
+      "water": "{{amount}} d'eau à {{time}}",
+      "energy": "{{amount}} de nourriture à {{time}}"
+    },
+    "remove": "Retirer",
+    "removeEntry": "Retirer {{amount}}",
+    "empty": "Rien n'est encore enregistré.",
+    "invalid": {
+      "water": "Saisis des millilitres entiers de 1 à {{max}}.",
+      "energy": "Saisis des kilocalories entières de 1 à {{max}}."
+    },
+    "saveError": "L'entrée n'a pas pu être enregistrée. Réessaie.",
+    "removeError": "L'entrée n'a pas pu être retirée. Réessaie."
+  },
+  "insightsSurface": {
+    "title": "Analyses",
+    "description": "Ton entraînement dans le temps, compté à partir des séries que tu as terminées.",
+    "filters": {
+      "period": "Période",
+      "grouping": "Regrouper par",
+      "measure": "Afficher"
+    },
+    "periods": {
+      "7": "7 jours",
+      "30": "30 jours",
+      "90": "90 jours",
+      "custom": "Personnalisée"
+    },
+    "groupings": {
+      "day": "Par jour",
+      "week": "Par semaine",
+      "month": "Par mois"
+    },
+    "measures": {
+      "sessions": "Séances",
+      "volume": "Volume"
+    },
+    "sections": {
+      "totals": "Totaux",
+      "trend": "Dans le temps",
+      "records": "Records personnels",
+      "vibeBalance": "Équilibre des Vibes"
+    },
+    "metrics": {
+      "sessions": "Séances",
+      "duration": "Temps d'entraînement",
+      "volume": "Volume",
+      "reps": "Répétitions",
+      "avgVolume": "Volume par séance",
+      "streak": "Série en cours",
+      "points": "Points"
+    },
+    "values": {
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "kg": "{{value}} kg",
+      "lb": "{{value}} lb",
+      "days": "{{count}} jour",
+      "days_other": "{{count}} jours"
+    },
+    "chart": {
+      "sessionsDay": "Séances par jour",
+      "sessionsWeek": "Séances par semaine",
+      "volumeDay": "Volume par jour",
+      "volumeWeek": "Volume par semaine",
+      "date": "Date",
+      "week": "Semaine",
+      "weekOf": "Semaine du {{date}}",
+      "showTable": "Afficher en tableau",
+      "hideTable": "Masquer le tableau",
+      "sessionsMonth": "Séances par mois",
+      "volumeMonth": "Volume par mois",
+      "month": "Mois"
+    },
+    "records": {
+      "heaviest": "Le plus lourd : {{load}} × {{reps}}, {{date}}",
+      "heaviestNoReps": "Le plus lourd : {{load}}, {{date}}",
+      "mostReps": "Le plus de répétitions : {{reps}}, {{date}}",
+      "mostRepsAtLoad": "Le plus de répétitions : {{reps}} à {{load}}, {{date}}",
+      "unnamed": "Exercice sans nom",
+      "empty": "Enregistre tes séries pendant une séance pour voir ici tes records personnels.",
+      "count": "{{count}} exercice",
+      "count_other": "{{count}} exercices"
+    },
+    "empty": "Aucune séance terminée sur cette période pour l'instant.",
+    "loading": "Chargement de ta progression…",
+    "errors": {
+      "summary": "Tes totaux n'ont pas pu être chargés.",
+      "trend": "L'évolution n'a pas pu être chargée.",
+      "records": "Tes records n'ont pas pu être chargés.",
+      "export": "Le CSV n'a pas pu être téléchargé. Réessaie.",
+      "vibeBalance": "L'équilibre des Vibes n'a pas pu être chargé."
+    },
+    "actions": {
+      "export": "Télécharger le CSV"
+    },
+    "range": {
+      "from": "Du",
+      "to": "Au",
+      "incomplete": "Choisis les deux dates.",
+      "order": "La date de début ne peut pas être après la date de fin.",
+      "tooLong": "Choisis une période de {{count}} jours au maximum."
+    },
+    "export": {
+      "includePrivate": "Inclure les séances privées",
+      "privateWarning": "Le fichier contiendra des séances que tu as marquées comme privées. Garde-le pour toi ou partage-le avec prudence."
+    },
+    "supporting": {
+      "lastDays": "Dernier {{count}} jour",
+      "lastDays_other": "Derniers {{count}} jours",
+      "dates": "{{from}} – {{to}}",
+      "streak": "Jours d'affilée avec une séance",
+      "points": "Solde total"
+    }
+  },
+  "vibeBalance": {
+    "description": "Comment ton entraînement de cette période s'est réparti entre tes six Vibes, à côté du niveau et de la forme de chaque Vibe. Il n'y a pas de score global : l'équilibre, c'est voir l'ensemble, pas rendre chaque Vibe égal.",
+    "share": "{{value}} de l'entraînement",
+    "sessions": "{{count}} séance",
+    "sessions_other": "{{count}} séances",
+    "level": "Niveau {{value}} ({{change}})",
+    "form": "Forme {{value}}",
+    "formNone": "Pas encore de forme",
+    "formNote": "La forme est une estimation tirée de ton propre entraînement : la part de ton meilleur état d'entraînement sur un Vibe que tu as conservée. Elle baisse pendant le repos et n'est pas un résultat de test.",
+    "empty": "Aucune séance n'a entraîné de Vibe sur cette période. Les niveaux et la forme montrent tout de même où tu en es."
   }
 }

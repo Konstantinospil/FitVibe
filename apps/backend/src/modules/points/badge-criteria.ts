@@ -1,11 +1,7 @@
-export const VIBE_TYPE_CODES = [
-  "strength",
-  "agility",
-  "endurance",
-  "explosivity",
-  "intelligence",
-  "regeneration",
-] as const;
+import { VIBE_DOMAIN_CODES } from "./vibe-level.constants.js";
+
+/** The Vibe type codes badges are awarded for: the six Vibes. */
+export const VIBE_TYPE_CODES = VIBE_DOMAIN_CODES;
 
 export type VibeTypeCode = (typeof VIBE_TYPE_CODES)[number];
 

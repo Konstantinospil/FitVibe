@@ -72,6 +72,8 @@ interface VibeLevelChangeRow {
   change_reason: string;
   metadata: unknown;
   created_at: Date | string | number | null;
+  /** False once a gamification rebuild superseded the row. */
+  is_active?: boolean;
 }
 
 function toDomainVibeLevel(row: DomainVibeLevelRow): DomainVibeLevel {
@@ -220,6 +222,88 @@ export async function updateDomainVibeLevel(
       last_updated_at: lastUpdatedAt,
       updated_at: now,
     });
+}
+
+/**
+ * The Vibe level changes one completed session caused for its owner, as they stand
+ * now: a gamification rebuild supersedes old rows and writes new active ones.
+ */
+export async function listActiveSessionVibeChanges(
+  userId: string,
+  sessionId: string,
+): Promise<VibeLevelChangeRecord[]> {
+  const rows = await db<VibeLevelChangeRow>("vibe_level_changes")
+    .where({
+      user_id: userId,
+      session_id: sessionId,
+      change_reason: "session_completed",
+      is_active: true,
+    })
+    .orderBy("domain_code", "asc")
+    .select("*");
+  return rows.map(toVibeLevelChangeRecord);
+}
+
+/** One active Vibe level change, dated when its training happened. */
+export interface VibeLedgerEntry {
+  domain: DomainCode;
+  reason: VibeLevelChangeRecord["change_reason"];
+  sessionId: string | null;
+  /** The session's completion time; for decay rows, when the decay ran. */
+  at: Date;
+  /** `domain_impact`, 0–1; 0 when unknown or not a session. */
+  impact: number;
+  points: number;
+  newLevel: number;
+}
+
+interface VibeLedgerRow {
+  domain_code: string;
+  session_id: string | null;
+  change_reason: string;
+  domain_impact: string | number | null;
+  points_awarded: string | number | null;
+  new_vibe_level: string | number;
+  event_at: Date | string;
+}
+
+/**
+ * The athlete's active Vibe level changes up to `until`, oldest first.
+ *
+ * A gamification rebuild supersedes every row and re-inserts the replayed ones
+ * with a new `created_at`, so only active rows count, and a session's change is
+ * dated by the session's completion time rather than when the row was written.
+ */
+export async function listActiveVibeLedger(
+  userId: string,
+  until: Date,
+  trx?: Knex.Transaction,
+): Promise<VibeLedgerEntry[]> {
+  const eventAt = "COALESCE(s.completed_at, vlc.created_at)";
+  const rows = await executor(trx)("vibe_level_changes as vlc")
+    .leftJoin("sessions as s", "s.id", "vlc.session_id")
+    .where({ "vlc.user_id": userId, "vlc.is_active": true })
+    .whereRaw(`${eventAt} <= ?`, [until.toISOString()])
+    .select<VibeLedgerRow[]>(
+      "vlc.domain_code",
+      "vlc.session_id",
+      "vlc.change_reason",
+      "vlc.domain_impact",
+      "vlc.points_awarded",
+      "vlc.new_vibe_level",
+      db.raw(`${eventAt} as event_at`),
+    )
+    .orderByRaw(`${eventAt} asc, vlc.created_at asc`);
+
+  return rows.map((row) => ({
+    domain: row.domain_code as DomainCode,
+    reason: row.change_reason as VibeLedgerEntry["reason"],
+    sessionId: row.session_id,
+    at: new Date(row.event_at),
+    impact: row.change_reason === "session_completed" ? Number(row.domain_impact ?? 0) : 0,
+    points: Number(row.points_awarded ?? 0),
+    newLevel: Number(row.new_vibe_level),
+  }));
 }
 
 export async function insertVibeLevelChange(

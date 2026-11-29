@@ -1,13 +1,13 @@
 import { vi } from "vitest";
-import type { AuthStore } from "../../src/store/auth.store";
+import type { useAuthStore } from "../../src/store/auth.store";
+
+type AuthStore = ReturnType<typeof useAuthStore.getState>;
 
 /**
  * Create a mock auth store state
  * This provides a consistent way to mock authentication state across tests
  */
-export function createMockAuthStore(
-  overrides: Partial<AuthStore> = {},
-): AuthStore {
+export function createMockAuthStore(overrides: Partial<AuthStore> = {}): AuthStore {
   return {
     isAuthenticated: true,
     user: {
@@ -15,8 +15,6 @@ export function createMockAuthStore(
       username: "testuser",
       email: "test@example.com",
       role: "user",
-      isVerified: true,
-      createdAt: new Date().toISOString(),
     },
     signIn: vi.fn(),
     signOut: vi.fn(),
@@ -34,4 +32,3 @@ export function createUnauthenticatedAuthStore(): AuthStore {
     user: null,
   });
 }
-

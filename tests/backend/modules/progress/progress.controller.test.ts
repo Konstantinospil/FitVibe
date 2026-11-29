@@ -7,6 +7,12 @@ jest.mock("../../../../apps/backend/src/modules/progress/progress.service.js");
 
 const mockProgressService = jest.mocked(progressService);
 
+/** A range of `n` days ending now (a preset period). */
+const days = (n: number) => expect.objectContaining({ days: n });
+/** An export scope: a range of `n` days, private workouts in or out. */
+const exportScope = (n: number, includePrivate = false) =>
+  expect.objectContaining({ range: days(n), includePrivate });
+
 describe("Progress Controller", () => {
   let mockRequest: Partial<Request>;
   let mockResponse: Partial<Response>;
@@ -47,7 +53,7 @@ describe("Progress Controller", () => {
       await progressController.summaryHandler(mockRequest as Request, mockResponse as Response);
 
       expect(mockResponse.json).toHaveBeenCalledWith(mockSummary);
-      expect(mockProgressService.getSummary).toHaveBeenCalledWith(userId, 30);
+      expect(mockProgressService.getSummary).toHaveBeenCalledWith(userId, days(30));
     });
 
     it("should use default period when not provided", async () => {
@@ -64,7 +70,7 @@ describe("Progress Controller", () => {
 
       await progressController.summaryHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockProgressService.getSummary).toHaveBeenCalledWith(userId, 30);
+      expect(mockProgressService.getSummary).toHaveBeenCalledWith(userId, days(30));
     });
 
     it("should handle different period values", async () => {
@@ -82,7 +88,35 @@ describe("Progress Controller", () => {
 
       await progressController.summaryHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockProgressService.getSummary).toHaveBeenCalledWith(userId, 7);
+      expect(mockProgressService.getSummary).toHaveBeenCalledWith(userId, days(7));
+    });
+
+    it("takes a custom range of calendar dates instead of a period", async () => {
+      mockProgressService.getSummary.mockResolvedValue({} as never);
+      mockRequest.query = { from: "2026-11-01", to: "2026-11-30" };
+
+      await progressController.summaryHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockProgressService.getSummary).toHaveBeenCalledWith(userId, {
+        from: new Date("2026-11-01T00:00:00.000Z"),
+        to: new Date("2026-11-30T23:59:59.999Z"),
+        days: 30,
+      });
+    });
+
+    it.each([
+      [{ from: "2026-11-01" }],
+      [{ from: "2026-11-30", to: "2026-11-01" }],
+      [{ from: "2025-01-01", to: "2026-03-01" }],
+      [{ from: "2026-02-30", to: "2026-03-01" }],
+      [{ period: "30", from: "2026-11-01", to: "2026-11-30" }],
+    ])("rejects an incomplete, reversed, too long or impossible range %j", async (query) => {
+      mockRequest.query = query;
+
+      await progressController.summaryHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(400);
+      expect(mockProgressService.getSummary).not.toHaveBeenCalled();
     });
 
     it("should return 400 for invalid period", async () => {
@@ -118,7 +152,7 @@ describe("Progress Controller", () => {
       await progressController.trendsHandler(mockRequest as Request, mockResponse as Response);
 
       expect(mockResponse.json).toHaveBeenCalledWith(mockTrends);
-      expect(mockProgressService.getTrends).toHaveBeenCalledWith(userId, 30, "day");
+      expect(mockProgressService.getTrends).toHaveBeenCalledWith(userId, days(30), "day");
     });
 
     it("should use default group_by when not provided", async () => {
@@ -128,7 +162,7 @@ describe("Progress Controller", () => {
 
       await progressController.trendsHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockProgressService.getTrends).toHaveBeenCalledWith(userId, 30, "day");
+      expect(mockProgressService.getTrends).toHaveBeenCalledWith(userId, days(30), "day");
     });
 
     it("should handle group_by week", async () => {
@@ -139,7 +173,16 @@ describe("Progress Controller", () => {
 
       await progressController.trendsHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockProgressService.getTrends).toHaveBeenCalledWith(userId, 90, "week");
+      expect(mockProgressService.getTrends).toHaveBeenCalledWith(userId, days(90), "week");
+    });
+
+    it("groups by month", async () => {
+      mockProgressService.getTrends.mockResolvedValue({} as never);
+      mockRequest.query = { from: "2026-01-01", to: "2026-06-30", group_by: "month" };
+
+      await progressController.trendsHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockProgressService.getTrends).toHaveBeenCalledWith(userId, days(181), "month");
     });
 
     it("should return 400 for invalid query", async () => {
@@ -172,7 +215,7 @@ describe("Progress Controller", () => {
       await progressController.exercisesHandler(mockRequest as Request, mockResponse as Response);
 
       expect(mockResponse.json).toHaveBeenCalledWith(mockBreakdown);
-      expect(mockProgressService.getExerciseBreakdown).toHaveBeenCalledWith(userId, 90);
+      expect(mockProgressService.getExerciseBreakdown).toHaveBeenCalledWith(userId, days(90));
     });
 
     it("should use default period when not provided", async () => {
@@ -184,7 +227,7 @@ describe("Progress Controller", () => {
 
       await progressController.exercisesHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockProgressService.getExerciseBreakdown).toHaveBeenCalledWith(userId, 90);
+      expect(mockProgressService.getExerciseBreakdown).toHaveBeenCalledWith(userId, days(90));
     });
 
     it("should handle different period values", async () => {
@@ -197,7 +240,7 @@ describe("Progress Controller", () => {
 
       await progressController.exercisesHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockProgressService.getExerciseBreakdown).toHaveBeenCalledWith(userId, 7);
+      expect(mockProgressService.getExerciseBreakdown).toHaveBeenCalledWith(userId, days(7));
     });
 
     it("should return 400 for invalid period", async () => {
@@ -250,6 +293,42 @@ describe("Progress Controller", () => {
     });
   });
 
+  describe("personalRecordsHandler", () => {
+    it("returns the athlete's personal records", async () => {
+      const payload = {
+        data: [
+          {
+            exercise_id: "ex-1",
+            exercise_name: "Back Squat",
+            heaviest: { weight_kg: 100, reps: 5, achieved_at: "2026-11-20T08:30:00.000Z" },
+            most_reps: null,
+          },
+        ],
+      };
+      mockProgressService.getPersonalRecords.mockResolvedValue(payload);
+
+      await progressController.personalRecordsHandler(
+        mockRequest as Request,
+        mockResponse as Response,
+      );
+
+      expect(mockResponse.json).toHaveBeenCalledWith(payload);
+      expect(mockProgressService.getPersonalRecords).toHaveBeenCalledWith(userId);
+    });
+
+    it("returns 401 when not authenticated", async () => {
+      mockRequest.user = undefined;
+
+      await progressController.personalRecordsHandler(
+        mockRequest as Request,
+        mockResponse as Response,
+      );
+
+      expect(mockResponse.status).toHaveBeenCalledWith(401);
+      expect(mockProgressService.getPersonalRecords).not.toHaveBeenCalled();
+    });
+  });
+
   describe("exportHandler", () => {
     it("should export progress report as JSON", async () => {
       const mockReport = {
@@ -268,12 +347,18 @@ describe("Progress Controller", () => {
       await progressController.exportHandler(mockRequest as Request, mockResponse as Response);
 
       expect(mockResponse.json).toHaveBeenCalledWith(mockReport);
-      expect(mockProgressService.buildProgressReport).toHaveBeenCalledWith(userId, 30, "week");
+      expect(mockProgressService.buildProgressReport).toHaveBeenCalledWith(
+        userId,
+        exportScope(30),
+        "week",
+      );
     });
 
     it("should export progress report as CSV", async () => {
       const mockReport = {
         period: 30,
+        from: "2026-10-30T12:00:00.000Z",
+        to: "2026-11-29T12:00:00.000Z",
         group_by: "week",
         summary: {
           sessions_completed: 10,
@@ -289,10 +374,13 @@ describe("Progress Controller", () => {
 
       await progressController.exportHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockResponse.setHeader).toHaveBeenCalledWith("Content-Type", "text/csv");
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        "Content-Type",
+        "text/csv; charset=utf-8",
+      );
       expect(mockResponse.setHeader).toHaveBeenCalledWith(
         "Content-Disposition",
-        'attachment; filename="progress-report-30d-week.csv"',
+        'attachment; filename="progress-report-2026-10-30_2026-11-29-week.csv"',
       );
       expect(mockResponse.send).toHaveBeenCalledWith(mockCsv);
       expect(mockProgressService.renderProgressReportCsv).toHaveBeenCalledWith(mockReport);
@@ -333,7 +421,50 @@ describe("Progress Controller", () => {
 
       await progressController.exportHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockProgressService.buildProgressReport).toHaveBeenCalledWith(userId, 30, "week");
+      expect(mockProgressService.buildProgressReport).toHaveBeenCalledWith(
+        userId,
+        exportScope(30),
+        "week",
+      );
+    });
+
+    it("leaves private workouts out unless include_private=true (FR-007)", async () => {
+      mockProgressService.buildProgressReport.mockResolvedValue({} as never);
+
+      mockRequest.query = { period: "90", include_private: "true", group_by: "month" };
+      await progressController.exportHandler(mockRequest as Request, mockResponse as Response);
+      expect(mockProgressService.buildProgressReport).toHaveBeenLastCalledWith(
+        userId,
+        exportScope(90, true),
+        "month",
+      );
+
+      mockRequest.query = { period: "90", include_private: "false" };
+      await progressController.exportHandler(mockRequest as Request, mockResponse as Response);
+      expect(mockProgressService.buildProgressReport).toHaveBeenLastCalledWith(
+        userId,
+        exportScope(90, false),
+        "week",
+      );
+    });
+
+    it("exports a custom range of calendar dates", async () => {
+      mockProgressService.buildProgressReport.mockResolvedValue({} as never);
+      mockRequest.query = { from: "2026-01-01", to: "2026-03-31" };
+
+      await progressController.exportHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockProgressService.buildProgressReport).toHaveBeenCalledWith(
+        userId,
+        expect.objectContaining({
+          range: {
+            from: new Date("2026-01-01T00:00:00.000Z"),
+            to: new Date("2026-03-31T23:59:59.999Z"),
+            days: 90,
+          },
+        }),
+        "week",
+      );
     });
 
     it("should return 400 for invalid query", async () => {

@@ -5,6 +5,34 @@ import { fileURLToPath } from "node:url";
 import { configDefaults } from "vitest/config";
 import { resolve as pathResolve } from "node:path";
 
+// Font files are never inlined. Their @font-face rules use unicode-range, so the
+// browser fetches a subset only when text in that range is rendered. Inlined as
+// base64, a subset is downloaded with its script on every page instead: the
+// 11 KB Greek Roboto Flex subset was the last request before LCP on every
+// authenticated route in Lighthouse's simulation (issue 634, H13).
+export const INLINE_ASSET_LIMIT_BYTES = 16384;
+const FONT_FILE = /\.(woff2?|ttf|otf|eot)(\?.*)?$/i;
+export function shouldInlineAsset(filePath: string, content: Buffer): boolean | undefined {
+  if (FONT_FILE.test(filePath)) {
+    return false;
+  }
+  return content.length < INLINE_ASSET_LIMIT_BYTES;
+}
+
+// "shared-small" groups small, shared leaf modules (icons, layout, form pieces,
+// constants, math helpers) into one chunk that every page loads with the shell,
+// to save round trips (issue 634).
+const SHARED_SMALL_MODULES =
+  /[\\/](src[\\/](components|contexts|hooks|layouts|constants|lib[\\/]math)|node_modules[\\/].*lucide-react)[\\/]/;
+// Small modules that import training or media libraries (units, set metrics,
+// photo helpers, the exercise catalogue) stay out of it, so their imports are not
+// downloaded on every page. Grouped there, they pushed public and signed-in pages
+// over the LCP budget; Rolldown now places them with the pages that use them.
+const WORKOUT_EDITING_MODULES =
+  /[\\/]src[\\/](components[\\/]composites[\\/]ExercisePicker\.|hooks[\\/]useLoadUnit\.|lib[\\/](units|forms)[\\/])/;
+const SHARED_MODULES_WITH_IMPORTS =
+  /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor)\.|profile[\\/])|hooks[\\/]useLoadUnit\.)/;
+
 export default defineConfig(() => {
   const isVitest = process.env.VITEST === "true";
   const isSSR = process.env.SSR === "true";
@@ -39,10 +67,7 @@ export default defineConfig(() => {
         // Explicitly resolve testing libraries for setup files in tests/frontend/
         ...(isVitest
           ? {
-              "react/jsx-dev-runtime": pathResolve(
-                root,
-                "node_modules/react/jsx-dev-runtime.js",
-              ),
+              "react/jsx-dev-runtime": pathResolve(root, "node_modules/react/jsx-dev-runtime.js"),
               "react/jsx-runtime": pathResolve(root, "node_modules/react/jsx-runtime.js"),
               "react-dom": pathResolve(root, "node_modules/react-dom"),
               react: pathResolve(root, "node_modules/react"),
@@ -144,7 +169,6 @@ export default defineConfig(() => {
             "@tanstack/react-query",
             "axios-mock-adapter",
             "axios",
-            "recharts",
             // Regex patterns to catch all sub-packages
             /^@testing-library\//,
             /^vitest\//,
@@ -199,6 +223,17 @@ export default defineConfig(() => {
       chunkSizeWarningLimit: 250, // Reduce warning threshold to catch large chunks earlier
       // Improve loading performance with better chunking strategy
       rollupOptions: {
+        // The session prefetch is its own import-free entry, loaded async from
+        // <head> so its reads start before the app bundle has downloaded. The
+        // app imports the same chunk, so both share one module instance.
+        ...(isSSR
+          ? {}
+          : {
+              input: {
+                index: pathResolve(root, "index.html"),
+                sessionPrefetch: pathResolve(root, "src/utils/authenticatedPrefetch.ts"),
+              },
+            }),
         output: {
           // Optimize chunk splitting for better caching and loading
           // Let Rollup derive dependency chunks from the actual module graph.
@@ -206,6 +241,38 @@ export default defineConfig(() => {
           // chunks caused circular initialization order failures in production.
           // Optimize chunk file names for better caching
           // For SSR, output to server directory structure
+          // Under the CI Lighthouse profile (HTTP/1.1, 6 connections, 150 ms
+          // RTT) every request costs roughly a round trip, and most pages
+          // loaded 13-16 shared chunks under 2 KB (icons, small components).
+          // Group only *small, shared* app/icon modules into one chunk.
+          // includeDependenciesRecursively: false keeps their dependencies
+          // (React, router, ...) where Rolldown put them, so module
+          // initialisation order is unchanged (issue 634).
+          ...(isSSR
+            ? {}
+            : {
+                codeSplitting: {
+                  includeDependenciesRecursively: false,
+                  groups: [
+                    // The pieces the workout editor and Log always load together
+                    // (exercise picker, load units, set fields), as one request
+                    // instead of several tiny ones on Plan, Library and Log.
+                    {
+                      name: "workout-editing",
+                      test: WORKOUT_EDITING_MODULES,
+                      minShareCount: 2,
+                      maxModuleSize: 4096,
+                    },
+                    {
+                      name: "shared-small",
+                      test: (id: string) =>
+                        SHARED_SMALL_MODULES.test(id) && !SHARED_MODULES_WITH_IMPORTS.test(id),
+                      minShareCount: 2,
+                      maxModuleSize: 4096,
+                    },
+                  ],
+                },
+              }),
           chunkFileNames: isSSR ? "[name]-[hash].js" : "assets/js/[name]-[hash].js",
           entryFileNames: isSSR ? "[name]-[hash].js" : "assets/js/[name]-[hash].js",
           assetFileNames: isSSR
@@ -235,8 +302,8 @@ export default defineConfig(() => {
       },
       // Enable compression reporting for monitoring
       reportCompressedSize: true,
-      // Optimize asset inlining threshold - inline more small assets to reduce requests
-      assetsInlineLimit: 16384, // Inline assets smaller than 16KB to reduce HTTP requests
+      // Inline assets smaller than 16KB to reduce HTTP requests, except fonts.
+      assetsInlineLimit: shouldInlineAsset,
       // Enable CSS code splitting to load only necessary CSS per route, improving LCP
       cssCodeSplit: true,
       // Optimize for faster initial load by reducing initial bundle size

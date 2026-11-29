@@ -9,6 +9,7 @@ import {
   lockVibeLevelsForUser,
   updateDomainVibeLevel,
 } from "../../modules/points/vibe-level.repository.js";
+import { VIBE_LEVEL_LIMITS } from "../../modules/points/vibe-level.constants.js";
 
 const DECAY_LOCK_NAME = "fitvibe:vibe-level-decay";
 
@@ -55,7 +56,7 @@ async function applyDecayForUser(
         const rdIncrease = Math.min(50, decayDays * 2);
         const volatilityIncrease = current.volatility * 0.01;
 
-        const newVibeLevel = Math.max(100, current.vibe_level - vibeLevelLoss);
+        const newVibeLevel = Math.max(VIBE_LEVEL_LIMITS.min, current.vibe_level - vibeLevelLoss);
         const newRd = Math.min(350, current.rating_deviation + rdIncrease);
         const newVolatility = Math.min(0.1, current.volatility + volatilityIncrease);
 

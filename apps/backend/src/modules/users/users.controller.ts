@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { readRouteParam } from "../../utils/http.js";
 import { z } from "zod";
+import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
+import { ADMIN_CREATABLE_ROLES } from "./users.types.js";
 import {
   getMe,
   listAll,
@@ -25,6 +27,7 @@ import { getContactById, getUserMetrics } from "./users.repository.js";
 import { passwordPolicy } from "../auth/auth.schemas.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
 import { writeUserDataArchive } from "./user-data-archive.service.js";
+import { BODY_WEIGHT_KG_LIMITS, lbToKg } from "../../utils/units.js";
 
 const usernameSchema = z
   .string()
@@ -35,7 +38,6 @@ const usernameSchema = z
     "Username may only contain letters, numbers, underscores, dots, or dashes",
   );
 
-const KG_PER_LB = 0.453592;
 const IMMUTABLE_PROFILE_FIELDS = ["date_of_birth", "gender", "dateOfBirth", "genderCode"] as const;
 
 const updateProfileSchema = z
@@ -75,12 +77,12 @@ const updateProfileSchema = z
       return;
     }
 
-    const weightKg = value.weightUnit === "lb" ? value.weight * KG_PER_LB : value.weight;
-    if (weightKg < 20 || weightKg > 400) {
+    const weightKg = value.weightUnit === "lb" ? lbToKg(value.weight) : value.weight;
+    if (weightKg < BODY_WEIGHT_KG_LIMITS.min || weightKg > BODY_WEIGHT_KG_LIMITS.max) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["weight"],
-        message: "Weight must be between 20 and 400 kg equivalent",
+        message: `Weight must be between ${BODY_WEIGHT_KG_LIMITS.min} and ${BODY_WEIGHT_KG_LIMITS.max} kg equivalent`,
       });
     }
   });
@@ -100,7 +102,7 @@ export const UpdatePreferencesSchema = updatePreferencesSchema;
 
 const changePasswordSchema = z.object({
   // Existing bcrypt credentials may predate the 12-character requirement.
-  currentPassword: z.string().min(1).max(128),
+  currentPassword: z.string().min(1).max(AUTH_SECURITY_POLICY.password.maxLength),
   newPassword: passwordPolicy,
 });
 
@@ -117,7 +119,7 @@ const privacyPatchSchema = z
   });
 
 const emailSchema = z.object({
-  email: z.string().email().max(254),
+  email: z.string().email().max(AUTH_SECURITY_POLICY.account.emailMaxLength),
 });
 
 const phoneSchema = z.object({
@@ -136,9 +138,9 @@ const verifyContactBodySchema = z.object({
 const createUserSchema = z.object({
   username: usernameSchema,
   displayName: z.string().min(1).max(120),
-  email: z.string().email().max(254),
+  email: z.string().email().max(AUTH_SECURITY_POLICY.account.emailMaxLength),
   password: passwordPolicy,
-  role: z.string().min(1).max(50),
+  role: z.enum(ADMIN_CREATABLE_ROLES),
   locale: z.string().max(10).optional(),
   preferredLang: z.enum(["en", "de", "fr", "es", "el"]).optional(),
   status: z.enum(["pending_verification", "active", "suspended"]).optional(),
@@ -151,7 +153,10 @@ const statusSchema = z.object({
 });
 
 const deleteAccountSchema = z.object({
-  password: z.string().min(12).max(128),
+  password: z
+    .string()
+    .min(AUTH_SECURITY_POLICY.password.minLengthFloor)
+    .max(AUTH_SECURITY_POLICY.password.maxLength),
 });
 
 export async function me(req: Request, res: Response): Promise<void> {
