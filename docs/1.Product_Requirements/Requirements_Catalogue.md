@@ -30,6 +30,7 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-012 | Coach Training Unit Assignment        | Open        | High     | SILVER | [FR-012-coach-training-unit-assignment.md](a.Requirements/FR-012-coach-training-unit-assignment.md) |
 | FR-013 | Lockout UI Feedback & Countdown Timer | Superseded  | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](a.Requirements/FR-013-lockout-ui-feedback.md)                       |
 | FR-014 | Profile Measurements                  | Progressing | High     | SILVER | [FR-014-profile-measurements.md](a.Requirements/FR-014-profile-measurements.md)                     |
+| FR-015 | Vibe Balance                          | Progressing | High     | GOLD   | [FR-015-vibe-balance.md](a.Requirements/FR-015-vibe-balance.md)                                     |
 
 ## Non-Functional Requirements
 
@@ -53,10 +54,10 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 ## Status Summary
 
 - **Done**: 11
-- **Progressing**: 10
+- **Progressing**: 11
 - **Open**: 1
 - **Superseded**: 1
-- **Total**: 23
+- **Total**: 24
 
 ## Maintenance
 

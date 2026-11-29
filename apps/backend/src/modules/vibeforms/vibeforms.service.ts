@@ -1,6 +1,9 @@
 import { UpdateVibeformPreferencesSchema } from "./vibeforms.schemas.js";
 import { getLatestBioValuesByKeys } from "../measurements/measurements.repository.js";
-import { getAllDomainVibeLevels } from "../points/vibe-level.repository.js";
+import { getAllDomainVibeLevels, listActiveVibeLedger } from "../points/vibe-level.repository.js";
+import { VIBE_LEVEL_LIMITS, normalizeVibeLevel } from "../points/vibe-level.constants.js";
+import { capabilitiesFromLedger } from "../points/vibe-state.service.js";
+import type { VibeCapability } from "../points/vibe-capability.js";
 import { ensureGamificationProjectionFresh } from "../points/gamification-projection.service.js";
 import type { DomainCode } from "../points/points.types.js";
 import {
@@ -21,14 +24,12 @@ import {
 } from "./vibeforms.types.js";
 import { findVibeformPreferences, upsertVibeformPreferences } from "./vibeforms.repository.js";
 
-export const VIBEFORM_CALCULATION_VERSION = "2";
+/** "3": each Vibe input is its normalised level × its ADR-041 form. */
+export const VIBEFORM_CALCULATION_VERSION = "3";
 export const VIBEFORM_TRAINING_WINDOW_WEEKS = 12;
 export const VIBEFORM_REGIONAL_LOAD_TARGET = 72;
 export const VIBEFORM_RECENCY_HALF_LIFE_DAYS = 42;
 
-const MIN_VIBE_LEVEL = 100;
-const MAX_VIBE_LEVEL = 3000;
-const INITIAL_VIBE_LEVEL = 1000;
 const MILLISECONDS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -36,9 +37,7 @@ function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
 }
 
-export function normalizeVibeLevel(level: number): number {
-  return clamp01((level - MIN_VIBE_LEVEL) / (MAX_VIBE_LEVEL - MIN_VIBE_LEVEL));
-}
+export { normalizeVibeLevel };
 
 function normalizeRegionalLoad(load: number): number {
   return clamp01(load / VIBEFORM_REGIONAL_LOAD_TARGET);
@@ -74,11 +73,18 @@ function calculateBmi(weightKg?: number, heightCm?: number): number | null {
   return Math.round((weightKg / heightM ** 2) * 100) / 100;
 }
 
-function getNormalizedDomainLevel(
+/**
+ * ADR-041 §6: the Vibe input is N(level) × form. The level keeps the athlete's
+ * specialisation visible and form shows detraining. A Vibe never trained has no
+ * form and keeps its plain level, so missing data reads as neutral, not weak.
+ */
+function getVibeInput(
   levels: Awaited<ReturnType<typeof getAllDomainVibeLevels>>,
+  capabilities: Map<DomainCode, VibeCapability>,
   domain: DomainCode,
 ): number {
-  return normalizeVibeLevel(levels.get(domain)?.vibe_level ?? INITIAL_VIBE_LEVEL);
+  const level = normalizeVibeLevel(levels.get(domain)?.vibe_level ?? VIBE_LEVEL_LIMITS.initial);
+  return level * (capabilities.get(domain)?.form ?? 1);
 }
 
 function isTemplateCode(value: string): value is VibeformTemplateCode {
@@ -131,12 +137,15 @@ export async function getVibeformProfile(
   const to = new Date(now);
   const from = new Date(to.getTime() - VIBEFORM_TRAINING_WINDOW_WEEKS * MILLISECONDS_PER_WEEK);
 
-  const [preferences, bioValues, domainLevels, regionalStimuli] = await Promise.all([
+  const [preferences, bioValues, domainLevels, regionalStimuli, ledger] = await Promise.all([
     getVibeformPreferences(userId),
     getLatestBioValuesByKeys(userId, ["weight_kg", "height_cm"] as const),
     getAllDomainVibeLevels(userId),
     listRegionalStrengthStimuli(userId, { from, to }),
+    listActiveVibeLedger(userId, to),
   ]);
+  const capabilities = capabilitiesFromLedger(ledger, to);
+  const vibeInput = (domain: DomainCode) => getVibeInput(domainLevels, capabilities, domain);
 
   const measuredHeight = bioValues.height_cm?.valueNumber;
   const heightCm =
@@ -146,12 +155,12 @@ export async function getVibeformProfile(
   const regionalLoad = effectiveRegionalLoads(regionalStimuli, to);
   const fullBodyShare = regionalLoad.fullBody / 2;
   const metrics: VibeformMetrics = {
-    intelligence: getNormalizedDomainLevel(domainLevels, "intelligence"),
-    regeneration: getNormalizedDomainLevel(domainLevels, "regeneration"),
-    agility: getNormalizedDomainLevel(domainLevels, "agility"),
-    explosivity: getNormalizedDomainLevel(domainLevels, "explosivity"),
-    endurance: getNormalizedDomainLevel(domainLevels, "endurance"),
-    strength: getNormalizedDomainLevel(domainLevels, "strength"),
+    intelligence: vibeInput("intelligence"),
+    regeneration: vibeInput("regeneration"),
+    agility: vibeInput("agility"),
+    explosivity: vibeInput("explosivity"),
+    endurance: vibeInput("endurance"),
+    strength: vibeInput("strength"),
     upperBodyLoad: normalizeRegionalLoad(regionalLoad.upper + fullBodyShare),
     lowerBodyLoad: normalizeRegionalLoad(regionalLoad.lower + fullBodyShare),
     bmi: calculateBmi(bioValues.weight_kg?.valueNumber, heightCm ?? undefined),
