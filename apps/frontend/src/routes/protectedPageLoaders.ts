@@ -34,6 +34,7 @@ export const loadCalendar = memoizeImport(() => import("../pages/Calendar"));
 export const loadSessionDetail = memoizeImport(() => import("../pages/SessionDetail"));
 export const loadLog = memoizeImport(() => import("../pages/Log"));
 export const loadLiveWorkout = memoizeImport(() => import("../pages/LiveWorkout"));
+export const loadInsights = memoizeImport(() => import("../pages/Insights"));
 export const loadLibrary = memoizeImport(() => import("../pages/Library"));
 export const loadDashboard = memoizeImport(() => import("../pages/Dashboard"));
 export const loadSettings = memoizeImport(() => import("../pages/Settings"));
@@ -47,6 +48,7 @@ const PAGE_LOADERS_BY_PATH: Readonly<Record<string, () => Promise<ModuleWithDefa
   "/": loadHome,
   "/calendar": loadCalendar,
   "/log": loadLog,
+  "/insights": loadInsights,
   "/library": loadLibrary,
   "/dashboard": loadDashboard,
   "/settings": loadSettings,

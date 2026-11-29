@@ -1,6 +1,5 @@
 export * from "./httpApi";
 export * from "./accountApi";
-export * from "./dashboardApi";
 export * from "./feedApi";
 export * from "./progressApi";
 export * from "./exerciseApi";
