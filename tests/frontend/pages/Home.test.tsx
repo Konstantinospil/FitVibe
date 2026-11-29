@@ -67,6 +67,7 @@ const sessions: api.SessionsListResponse = {
       owner_id: "user-1",
       title: "Morning Strength",
       planned_at: "2026-01-14T09:00:00.000Z",
+      planned_duration_min: 60,
       status: "completed",
       visibility: "private",
       completed_at: "2026-01-14T10:00:00.000Z",
@@ -134,7 +135,6 @@ describe("Home", () => {
     );
   });
 
-
   it("opens a previous workout's details", async () => {
     const DetailProbe = () => <div>details for {useParams().id}</div>;
     render(
@@ -155,13 +155,15 @@ describe("Home", () => {
 
   it("renders unpublished community workouts with username and workout fallbacks", async () => {
     mockedApi.getFeed.mockResolvedValue({
-      items: [{
-        ...feedItem,
-        user: { ...feedItem.user, displayName: "" },
-        session: { ...feedItem.session, title: "", notes: "" },
-        publishedAt: null,
-        commentsCount: 0,
-      }],
+      items: [
+        {
+          ...feedItem,
+          user: { ...feedItem.user, displayName: "" },
+          session: { ...feedItem.session, title: "", notes: "" },
+          publishedAt: null,
+          commentsCount: 0,
+        },
+      ],
       total: 1,
       limit: 12,
       offset: 0,
@@ -177,10 +179,12 @@ describe("Home", () => {
 
   it("renders community workout notes instead of the default shared-by message", async () => {
     mockedApi.getFeed.mockResolvedValue({
-      items: [{
-        ...feedItem,
-        session: { ...feedItem.session, notes: "Focused on controlled tempo" },
-      }],
+      items: [
+        {
+          ...feedItem,
+          session: { ...feedItem.session, notes: "Focused on controlled tempo" },
+        },
+      ],
       total: 1,
       limit: 12,
       offset: 0,

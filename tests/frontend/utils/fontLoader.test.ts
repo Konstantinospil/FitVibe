@@ -30,7 +30,6 @@ class FakeFontFace {
 }
 
 const idleNow = () => {
-  // @ts-expect-error - requestIdleCallback may not exist in all environments
   window.requestIdleCallback = vi.fn((callback: IdleRequestCallback) => {
     setTimeout(() => callback({ didTimeout: false, timeRemaining: () => 16.67 }), 0);
     return 1;
@@ -210,7 +209,6 @@ describe("fontLoader", () => {
   });
 
   it("should handle requestIdleCallback timeout", () => {
-    // @ts-expect-error - requestIdleCallback may not exist in all environments
     window.requestIdleCallback = vi.fn((callback: IdleRequestCallback) => {
       setTimeout(() => callback({ didTimeout: true, timeRemaining: () => 0 }), 3000);
       return 1;

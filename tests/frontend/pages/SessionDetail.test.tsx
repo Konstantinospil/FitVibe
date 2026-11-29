@@ -60,6 +60,8 @@ const baseSession = (overrides: Partial<SessionWithExercises> = {}): SessionWith
       exercise_id: "squat",
       exercise_name: "Back squat",
       order_index: 1,
+      status: "planned",
+      source: "prescribed",
       planned: { sets: 2, reps: 5, load: 100 },
       sets: [
         {

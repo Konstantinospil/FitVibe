@@ -190,7 +190,7 @@ describe("Router", () => {
   it("should pass dehydratedState to ProtectedRoutes when provided", async () => {
     mockUseAuth.mockReturnValue({ isAuthenticated: true });
 
-    const dehydratedState = { queries: [] };
+    const dehydratedState = { queries: [], mutations: [] };
 
     render(<Router dehydratedState={dehydratedState} />);
 
@@ -204,7 +204,7 @@ describe("Router", () => {
     mockUseAuth.mockReturnValue({ isAuthenticated: true });
 
     const queryClient = new QueryClient();
-    const dehydratedState = { queries: [] };
+    const dehydratedState = { queries: [], mutations: [] };
 
     render(<Router queryClient={queryClient} dehydratedState={dehydratedState} />);
 
@@ -297,5 +297,4 @@ describe("Router", () => {
       global.window = originalWindow;
     }
   });
-
 });

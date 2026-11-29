@@ -12,9 +12,7 @@ import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryC
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, options?: { date?: string }) =>
-      key === "calendarSurface.dayLabel" && options?.date
-        ? `${key}:${options.date}`
-        : key,
+      key === "calendarSurface.dayLabel" && options?.date ? `${key}:${options.date}` : key,
     i18n: { language: "en" },
   }),
 }));
@@ -78,6 +76,7 @@ describe("Calendar", () => {
           owner_id: "user-1",
           title: "Completed Strength",
           planned_at: atLocalHour(addDays(today, -1), 9).toISOString(),
+          planned_duration_min: 60,
           status: "completed",
           visibility: "private",
           completed_at: atLocalHour(addDays(today, -1), 10).toISOString(),
@@ -88,6 +87,7 @@ describe("Calendar", () => {
           owner_id: "user-1",
           title: "Today Plan",
           planned_at: atLocalHour(today, 18).toISOString(),
+          planned_duration_min: 60,
           status: "planned",
           visibility: "private",
           exercise_count: 0,
@@ -97,6 +97,7 @@ describe("Calendar", () => {
           owner_id: "user-1",
           title: "Tomorrow Plan",
           planned_at: atLocalHour(tomorrow, 9).toISOString(),
+          planned_duration_min: 60,
           status: "planned",
           visibility: "private",
           exercise_count: 0,
@@ -150,6 +151,7 @@ describe("Calendar", () => {
       owner_id: "user-1",
       title: `Previous workout ${i}`,
       planned_at: atLocalHour(addDays(today, -3), 12).toISOString(),
+      planned_duration_min: 60,
       status: "completed" as const,
       visibility: "private" as const,
       exercise_count: 0,
@@ -158,15 +160,18 @@ describe("Calendar", () => {
     mockedListSessions
       .mockResolvedValueOnce({ data: previousDays, total: 101, limit: 100, offset: 0 })
       .mockResolvedValueOnce({
-        data: [{
-          id: "more-session",
-          owner_id: "user-1",
-          title: "Second page workout",
-          planned_at: atLocalHour(today, 18).toISOString(),
-          status: "planned",
-          visibility: "private",
-          exercise_count: 0,
-        }],
+        data: [
+          {
+            id: "more-session",
+            owner_id: "user-1",
+            title: "Second page workout",
+            planned_at: atLocalHour(today, 18).toISOString(),
+            planned_duration_min: 60,
+            status: "planned",
+            visibility: "private",
+            exercise_count: 0,
+          },
+        ],
         total: 101,
         limit: 100,
         offset: 100,
@@ -189,7 +194,9 @@ describe("Calendar", () => {
       name: `${String(tomorrow.getDate()).padStart(2, "0")} — calendarSurface.dayLabel:${fullDate}`,
     });
 
-    expect(dayButton).toHaveAccessibleName(`${String(tomorrow.getDate()).padStart(2, "0")} — calendarSurface.dayLabel:${fullDate}`);
+    expect(dayButton).toHaveAccessibleName(
+      `${String(tomorrow.getDate()).padStart(2, "0")} — calendarSurface.dayLabel:${fullDate}`,
+    );
     fireEvent.click(dayButton);
 
     await waitFor(() => {
@@ -458,6 +465,7 @@ describe("Calendar", () => {
         owner_id: "user-1",
         title: "Evening Plan",
         planned_at: atLocalHour(evening, 18).toISOString(),
+        planned_duration_min: 60,
         status: "planned",
         visibility: "private",
         exercise_count: 0,
@@ -788,6 +796,7 @@ describe("Calendar", () => {
           owner_id: "user-1",
           title: "Evening Plan",
           planned_at: atLocalHour(evening, 18).toISOString(),
+          planned_duration_min: 60,
           status: "planned",
           visibility: "private",
           exercise_count: 0,

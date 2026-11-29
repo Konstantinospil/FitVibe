@@ -475,7 +475,6 @@ describe("feature flag utilities", () => {
 
     it("should return false for non-existent feature flag names", () => {
       resetConfigCache();
-      // @ts-expect-error - testing invalid feature name
       expect(isFeatureEnabled("nonExistentFeature")).toBe(false);
     });
   });
@@ -745,5 +744,4 @@ describe("feature flag utilities", () => {
       expect(isFeatureEnabled("socialFeed")).toBe(false);
     });
   });
-
 });

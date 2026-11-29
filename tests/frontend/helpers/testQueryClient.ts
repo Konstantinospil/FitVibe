@@ -36,12 +36,6 @@ export async function cleanupQueryClient(queryClient: QueryClient): Promise<void
     .forEach((query) => {
       queryClient.cancelQueries({ queryKey: query.queryKey });
     });
-  queryClient
-    .getMutationCache()
-    .getAll()
-    .forEach((mutation) => {
-      mutation.cancel?.();
-    });
 
   // Clear caches
   queryClient.clear();

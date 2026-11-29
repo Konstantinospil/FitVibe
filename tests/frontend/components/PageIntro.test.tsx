@@ -82,6 +82,8 @@ describe("PageIntro", () => {
     const button = screen.getByRole("button", { name: "Back" });
     expect(header).toBeInTheDocument();
     expect(button).toBeInTheDocument();
-    expect(header?.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      (header as Node).compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });

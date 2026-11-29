@@ -110,10 +110,11 @@ describe("ProtectedRoutes", () => {
     suspenseExperiment.homePromise = Promise.resolve();
     vi.mocked(useAuth).mockReturnValue({
       user: { id: "user-1", username: "test", email: "test@example.com" },
-      isLoading: false,
       isAuthenticated: true,
+      signIn: vi.fn(),
       signOut: vi.fn(),
-    });
+      updateUser: vi.fn(),
+    } as ReturnType<typeof useAuth>);
   });
 
   const renderRoute = (route: string, dehydratedState?: unknown) =>
