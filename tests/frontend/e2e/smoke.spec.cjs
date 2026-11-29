@@ -182,6 +182,7 @@ test("[E2E-SMOKE-004] athlete navigates all active surfaces with real authentica
   expect((await apiGet(page, "/api/v1/users/me")).id).toBeTruthy();
   for (const [label, route] of [
     ["Calendar", "/calendar"],
+    ["Insights", "/insights"],
     ["Library", "/library"],
     ["Dashboard", "/dashboard"],
     ["Settings", "/settings"],

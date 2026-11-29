@@ -1546,5 +1546,104 @@
     },
     "saveError": "The entry couldn't be saved. Try again.",
     "removeError": "The entry couldn't be removed. Try again."
+  },
+  "insightsSurface": {
+    "title": "Insights",
+    "description": "Your training over time, counted from the sets you completed.",
+    "filters": {
+      "period": "Period",
+      "grouping": "Group by",
+      "measure": "Show"
+    },
+    "periods": {
+      "7": "7 days",
+      "30": "30 days",
+      "90": "90 days",
+      "custom": "Custom"
+    },
+    "groupings": {
+      "day": "Daily",
+      "week": "Weekly",
+      "month": "Monthly"
+    },
+    "measures": {
+      "sessions": "Workouts",
+      "volume": "Volume"
+    },
+    "sections": {
+      "totals": "Totals",
+      "trend": "Over time",
+      "records": "Personal records"
+    },
+    "metrics": {
+      "sessions": "Workouts",
+      "duration": "Training time",
+      "volume": "Volume",
+      "reps": "Repetitions",
+      "avgVolume": "Volume per workout",
+      "streak": "Current streak",
+      "points": "Points"
+    },
+    "values": {
+      "hoursMinutes": "{{hours}} h {{minutes}} min",
+      "minutes": "{{minutes}} min",
+      "kg": "{{value}} kg",
+      "lb": "{{value}} lb",
+      "days": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
+    "chart": {
+      "sessionsDay": "Workouts per day",
+      "sessionsWeek": "Workouts per week",
+      "volumeDay": "Volume per day",
+      "volumeWeek": "Volume per week",
+      "date": "Date",
+      "week": "Week",
+      "weekOf": "Week of {{date}}",
+      "showTable": "Show as table",
+      "hideTable": "Hide table",
+      "sessionsMonth": "Workouts per month",
+      "volumeMonth": "Volume per month",
+      "month": "Month"
+    },
+    "records": {
+      "heaviest": "Heaviest: {{load}} × {{reps}}, {{date}}",
+      "heaviestNoReps": "Heaviest: {{load}}, {{date}}",
+      "mostReps": "Most repetitions: {{reps}}, {{date}}",
+      "mostRepsAtLoad": "Most repetitions: {{reps}} at {{load}}, {{date}}",
+      "unnamed": "Unnamed exercise",
+      "empty": "Record your sets in a workout to see your personal records here.",
+      "count": "{{count}} exercise",
+      "count_other": "{{count}} exercises"
+    },
+    "empty": "No completed workouts in this period yet.",
+    "loading": "Loading your progress…",
+    "errors": {
+      "summary": "Your totals couldn't be loaded.",
+      "trend": "The trend couldn't be loaded.",
+      "records": "Your records couldn't be loaded.",
+      "export": "The CSV couldn't be downloaded. Try again."
+    },
+    "actions": {
+      "export": "Download CSV"
+    },
+    "range": {
+      "from": "From",
+      "to": "To",
+      "incomplete": "Choose both dates.",
+      "order": "The start date must not be after the end date.",
+      "tooLong": "Choose a range of at most {{count}} days."
+    },
+    "export": {
+      "includePrivate": "Include private workouts",
+      "privateWarning": "The file will include workouts you marked private. Keep it to yourself or share it with care."
+    },
+    "supporting": {
+      "lastDays": "Last {{count}} day",
+      "lastDays_other": "Last {{count}} days",
+      "dates": "{{from}} – {{to}}",
+      "streak": "Days in a row with a workout",
+      "points": "All-time balance"
+    }
   }
 }

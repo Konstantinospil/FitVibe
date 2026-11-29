@@ -5,6 +5,7 @@ import { rateLimit } from "../common/rateLimiter.js";
 import {
   exercisesHandler,
   exportHandler,
+  personalRecordsHandler,
   plansHandler,
   summaryHandler,
   trendsHandler,
@@ -37,6 +38,12 @@ progressRouter.get(
   rateLimit("progress_plans"),
   requireAccessToken,
   asyncHandler(plansHandler),
+);
+progressRouter.get(
+  "/records",
+  rateLimit("progress_records"),
+  requireAccessToken,
+  asyncHandler(personalRecordsHandler),
 );
 progressRouter.get(
   "/vibes",

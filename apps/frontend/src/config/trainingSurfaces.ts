@@ -1,4 +1,8 @@
 export const TRAINING_DATA_CONFIG = {
+  // Longest custom Insights range; the server enforces the same (PROGRESS_MAX_RANGE_DAYS).
+  progressMaxRangeDays: 366,
+  // A new custom range starts as the last 30 days, today included.
+  progressCustomRangeDefaultDays: 30,
   homeRecentFeedLimit: 12,
   homeTrendingFeedLimit: 10,
   homePreviousActivitiesLimit: 6,
@@ -53,4 +57,5 @@ export const TRAINING_TIME_UNITS = {
   millisecondsPerMinute: 60_000,
   minutesPerHour: 60,
   minutesPerDay: 1_440,
+  daysPerWeek: 7,
 } as const;

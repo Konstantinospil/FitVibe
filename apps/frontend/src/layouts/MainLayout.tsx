@@ -6,7 +6,14 @@ import AppHeader from "../components/AppHeader";
 import { useTranslation } from "react-i18next";
 import { PageShell } from "./PageShell";
 
-const ACTIVE_APP_PATHS = ["/", "/calendar", "/library", "/dashboard", "/settings"] as const;
+const ACTIVE_APP_PATHS = [
+  "/",
+  "/calendar",
+  "/insights",
+  "/library",
+  "/dashboard",
+  "/settings",
+] as const;
 
 const MainLayout: React.FC = () => {
   const { signOut } = useAuth();

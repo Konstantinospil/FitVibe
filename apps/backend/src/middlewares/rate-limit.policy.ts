@@ -103,6 +103,7 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   progress_exercises: { points: 60, duration: 60 },
   progress_export: { points: 15, duration: 60 },
   progress_plans: { points: 60, duration: 60 },
+  progress_records: { points: 60, duration: 60 },
   progress_summary: { points: 60, duration: 60 },
   progress_trends: { points: 60, duration: 60 },
   progress_vibes: { points: 60, duration: 60 },
