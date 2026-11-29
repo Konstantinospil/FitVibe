@@ -7,7 +7,7 @@ This directory contains the advanced CodeQL configuration for FitVibe security s
 The `codeql-config.yml` file is the authoritative CodeQL analysis configuration. It:
 
 - Uses the `security-and-quality` query suite.
-- Suppresses reviewed false positives for CSRF middleware and rate limiting.
+- Suppresses reviewed false positives for rate limiting.
 - Excludes test files and selected config files from security scans.
 
 The workflow does not repeat the query-suite selection; it references this file with
@@ -54,8 +54,16 @@ the repository source has not changed.
 
 ### Suppressed False Positives
 
-1. **js/missing-csrf-middleware**: CSRF is applied globally in `app.ts` after `cookieParser`.
-2. **js/missing-rate-limiting**: Global rate limiting is applied in `app.ts`.
+1. **js/missing-rate-limiting**: Global rate limiting is applied in `app.ts`.
+
+### CSRF query kept enabled
+
+**js/missing-token-validation** ("Missing CSRF middleware") is not suppressed. CodeQL only
+recognises CSRF libraries it knows (`csurf`, `lusca`, ...) or a custom middleware that reads
+a cookie whose literal name contains `csrf` and passes it to a `verify` call.
+`csrfProtection` in `apps/backend/src/middlewares/csrf.ts` therefore reads the secret by its
+literal cookie names; keep it that way. If this alert appears again, a state-changing
+route that reads cookies or `req.user` is mounted before `csrfProtection` in `app.ts`.
 
 ### Excluded Paths
 

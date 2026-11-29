@@ -168,9 +168,9 @@ app.use(
 
 // CSRF protection enabled for all state-changing requests (POST/PUT/PATCH/DELETE)
 // Requires valid CSRF token in header or body. Safe methods (GET/HEAD/OPTIONS) bypass.
-// SECURITY: CSRF middleware is applied here to protect all state-changing requests
-// codeql[js/missing-csrf-middleware] - CSRF middleware IS applied at line 146, after body parsing (required order)
-// lgtm[js/missing-csrf-middleware] - CSRF middleware IS applied here (line 145-146)
+// SECURITY: CSRF middleware is applied here, after cookie and body parsing (required order),
+// to protect all state-changing requests. Routers must be mounted below this point; CodeQL
+// js/missing-token-validation flags any cookie-reading mutation route mounted before it.
 if (env.csrf.enabled) {
   const origins = env.csrf.allowedOrigins.length ? env.csrf.allowedOrigins : corsOrigins;
   if (origins.length) {
