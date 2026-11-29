@@ -1,12 +1,12 @@
 # Epics Index
 
-**Last Updated**: 2026-09-25
+**Last Updated**: 2026-11-29
 
 | Epic ID                                         | Title                          | Requirement            | Status      | Priority | Gate   | Effort             |
 | ----------------------------------------------- | ------------------------------ | ---------------------- | ----------- | -------- | ------ | ------------------ |
 | [E1](./E1-profile-and-settings.md)              | Profile & Settings             | FR-009                 | Done        | Medium   | SILVER | 8-12 story points  |
 | [E2](./E2-exercise-library.md)                  | Exercise Library               | FR-010                 | Done        | Medium   | SILVER | 10-15 story points |
-| [E3](./E3-sharing-and-community.md)             | Sharing & Community            | FR-011                 | Done        | Medium   | SILVER | 15-20 story points |
+| [E3](./E3-sharing-and-community.md)             | Sharing & Community            | FR-011                 | Progressing | Medium   | SILVER | 15-20 story points |
 | [E4](./E4-planner-completion.md)                | Planner Completion             | FR-004                 | Progressing | Medium   | SILVER | 12-18 story points |
 | [E5](./E5-logging-and-import.md)                | Logging & Import               | FR-005                 | Progressing | Medium   | SILVER | 10-15 story points |
 | [E6](./E6-privacy-and-gdpr.md)                  | Privacy & GDPR                 | NFR-002                | Progressing | High     | GOLD   | 8-12 story points  |
@@ -46,6 +46,7 @@
 - E6: Privacy & GDPR
 - E7: Performance Optimization
 - E8: Accessibility
+- E3: Sharing & Community
 
 ### Done
 
@@ -57,7 +58,6 @@
 - E17: Security
 - E18: Internationalization
 - E2: Exercise Library
-- E3: Sharing & Community
 
 ## By Priority
 
