@@ -98,7 +98,6 @@ describe("i18n config", () => {
 
   it("handles missing navigator", () => {
     window.localStorage.removeItem("fitvibe:language");
-    // @ts-expect-error - simulating missing navigator
     Object.defineProperty(window, "navigator", {
       value: undefined,
       writable: true,

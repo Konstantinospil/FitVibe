@@ -1,4 +1,4 @@
-import i18n from "i18next";
+import i18next, { type i18n } from "i18next";
 import { initReactI18next } from "react-i18next";
 
 // Shared i18n instance for all tests
@@ -11,7 +11,7 @@ let testI18nInstance: i18n | null = null;
  */
 export function getTestI18n(): i18n {
   if (!testI18nInstance) {
-    testI18nInstance = i18n.createInstance();
+    testI18nInstance = i18next.createInstance();
     void testI18nInstance.use(initReactI18next).init({
       lng: "en",
       fallbackLng: "en",
@@ -56,11 +56,7 @@ export function resetTestI18n(): void {
  * Add translations to the test i18n instance
  * Useful for tests that need specific translations
  */
-export function addTestTranslations(
-  namespace: string,
-  translations: Record<string, string>,
-): void {
+export function addTestTranslations(namespace: string, translations: Record<string, string>): void {
   const instance = getTestI18n();
   instance.addResourceBundle("en", namespace, translations, true, true);
 }
-

@@ -25,9 +25,7 @@ describe("PageIntro Accessibility", () => {
     it("renders the title as a heading", () => {
       render(<PageIntro {...defaultProps} />);
 
-      expect(
-        screen.getByRole("heading", { name: "Getting Started with FitVibe" }),
-      ).toBeVisible();
+      expect(screen.getByRole("heading", { name: "Getting Started with FitVibe" })).toBeVisible();
     });
 
     it("exposes stable semantic slots for descriptive content", () => {
@@ -63,9 +61,12 @@ describe("PageIntro Accessibility", () => {
       expect(eyebrow).toBeInTheDocument();
       expect(title).toBeInTheDocument();
       expect(description).toBeInTheDocument();
-      expect(eyebrow?.compareDocumentPosition(title as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(
-        title?.compareDocumentPosition(description as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+        (eyebrow as Node).compareDocumentPosition(title as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        (title as Node).compareDocumentPosition(description as Node) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     });
 
@@ -83,12 +84,7 @@ describe("PageIntro Accessibility", () => {
     });
 
     it("places actions after the heading group", () => {
-      render(
-        <PageIntro
-          {...defaultProps}
-          actions={<button type="button">Back</button>}
-        />,
-      );
+      render(<PageIntro {...defaultProps} actions={<button type="button">Back</button>} />);
 
       const heading = screen.getByRole("heading", { name: defaultProps.title });
       const action = screen.getByRole("button", { name: "Back" });
@@ -100,12 +96,7 @@ describe("PageIntro Accessibility", () => {
 
   describe("optional content", () => {
     it("renders brand content with its own accessible name", () => {
-      render(
-        <PageIntro
-          {...defaultProps}
-          brand={<img alt="FitVibe" src="/logo.png" />}
-        />,
-      );
+      render(<PageIntro {...defaultProps} brand={<img alt="FitVibe" src="/logo.png" />} />);
 
       expect(screen.getByRole("img", { name: "FitVibe" })).toBeVisible();
     });
@@ -136,18 +127,11 @@ describe("PageIntro Accessibility", () => {
 
   describe("content robustness", () => {
     it("preserves long accessible text", () => {
-      const longTitle =
-        "This is a very long title that should wrap properly and remain readable";
+      const longTitle = "This is a very long title that should wrap properly and remain readable";
       const longDescription =
         "This is a long description that provides extensive information while remaining available to assistive technology.";
 
-      render(
-        <PageIntro
-          eyebrow="Overview"
-          title={longTitle}
-          description={longDescription}
-        />,
-      );
+      render(<PageIntro eyebrow="Overview" title={longTitle} description={longDescription} />);
 
       expect(screen.getByRole("heading", { name: longTitle })).toBeVisible();
       expect(screen.getByText(longDescription)).toBeVisible();

@@ -527,7 +527,7 @@ describe("VerifyEmail", () => {
     });
 
     // Mock successful resend
-    vi.mocked(resendVerificationEmail).mockResolvedValue({ success: true });
+    vi.mocked(resendVerificationEmail).mockResolvedValue({ message: "sent" });
 
     renderWithProviders();
 
@@ -638,7 +638,7 @@ describe("VerifyEmail", () => {
     vi.mocked(rawHttpClient.get).mockRejectedValue({ response: { status: 410 } });
     vi.mocked(resendVerificationEmail)
       .mockRejectedValueOnce(new Error("Temporarily offline"))
-      .mockResolvedValueOnce({ success: true });
+      .mockResolvedValueOnce({ message: "sent" });
 
     renderWithProviders();
     const email = await screen.findByLabelText(/email address/i);
@@ -655,5 +655,4 @@ describe("VerifyEmail", () => {
     });
     expect(resendVerificationEmail).toHaveBeenCalledTimes(2);
   });
-
 });

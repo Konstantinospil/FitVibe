@@ -41,7 +41,8 @@ vi.mock("react-i18next", () => ({
         "contact.form.messageRequired": "Message is required",
         "contact.form.invalidEmail": "Please enter a valid email address",
         "contact.form.csrfError": "Security token error. Please refresh the page and try again.",
-        "contact.form.networkError": "Cannot connect to server. Please check your connection and try again.",
+        "contact.form.networkError":
+          "Cannot connect to server. Please check your connection and try again.",
         "contact.form.error": "Failed to send message. Please try again.",
         "contact.form.success": "Your message has been sent successfully!",
       };
@@ -70,7 +71,7 @@ describe("Contact", () => {
     vi.mocked(useToast).mockReturnValue({
       success: toastSuccess,
       error: toastError,
-    } as ReturnType<typeof useToast>);
+    } as unknown as ReturnType<typeof useToast>);
     vi.mocked(rawHttpClient.get).mockResolvedValue({ data: { csrfToken: "csrf-token" } } as never);
   });
 
@@ -215,7 +216,9 @@ describe("Contact", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Send Message" }));
 
-    expect(await screen.findByText("Failed to send message. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Failed to send message. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Try later")).not.toBeInTheDocument();
     expect(toastError).toHaveBeenCalledWith("Failed to send message. Please try again.");
   });
@@ -227,7 +230,9 @@ describe("Contact", () => {
     const { unmount } = render(<Contact />);
     fillValidForm();
     fireEvent.click(screen.getByRole("button", { name: "Send Message" }));
-    expect(await screen.findByText("Failed to send message. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Failed to send message. Please try again."),
+    ).toBeInTheDocument();
 
     unmount();
     vi.clearAllMocks();
@@ -235,7 +240,7 @@ describe("Contact", () => {
     vi.mocked(useToast).mockReturnValue({
       success: toastSuccess,
       error: toastError,
-    } as ReturnType<typeof useToast>);
+    } as unknown as ReturnType<typeof useToast>);
     vi.mocked(rawHttpClient.get).mockResolvedValue({ data: { csrfToken: "csrf-token" } } as never);
     vi.mocked(rawHttpClient.post).mockRejectedValue("network");
 
@@ -243,6 +248,8 @@ describe("Contact", () => {
     fillValidForm();
     fireEvent.click(screen.getByRole("button", { name: "Send Message" }));
 
-    expect(await screen.findByText("Failed to send message. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Failed to send message. Please try again."),
+    ).toBeInTheDocument();
   });
 });
