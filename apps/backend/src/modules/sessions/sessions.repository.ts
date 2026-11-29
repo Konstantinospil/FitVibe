@@ -882,6 +882,26 @@ export async function listCompletedSessionIdsForGamification(
   return rows.map((row) => row.id);
 }
 
+/**
+ * Completed workouts not yet scored (`points` is null), oldest first. Another
+ * workout's reconciliation can run between a workout's save and its own job, so
+ * the incremental path scores these too before it marks the projection fresh.
+ */
+export async function listCompletedSessionIdsAwaitingGamification(
+  userId: string,
+  trx?: Knex.Transaction,
+): Promise<string[]> {
+  const rows = await executor(trx)("sessions")
+    .where({ owner_id: userId, status: "completed" })
+    .whereNull("deleted_at")
+    .whereNotNull("completed_at")
+    .whereNull("points")
+    .orderBy("completed_at", "asc")
+    .orderBy("id", "asc")
+    .select<Array<{ id: string }>>("id");
+  return rows.map((row) => row.id);
+}
+
 export async function clearCompletedSessionGamificationRebuildFlags(
   userId: string,
   trx?: Knex.Transaction,

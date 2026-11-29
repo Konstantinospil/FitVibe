@@ -222,9 +222,30 @@ describe("Progress Repository", () => {
       expect(builder.where).toHaveBeenCalledWith({
         "vlc.user_id": userId,
         "vlc.change_reason": "session_completed",
+        "vlc.is_active": true,
       });
       expect(builder.whereNotNull).toHaveBeenCalledWith("vlc.points_awarded");
       expect(result).toEqual({ vibeRows, overallRows });
+    });
+
+    it("counts only active rows and dates them by the session, not the row", async () => {
+      // A gamification rebuild supersedes every row and re-inserts the replayed
+      // ones, so superseded rows and row timestamps would double-count points.
+      const dbModule = await import("../../../../apps/backend/src/db/connection.js");
+      const dbFn = dbModule.db as jest.Mock;
+      dbFn("vibe_level_changes as vlc");
+      const builder = queryBuilders["vibe_level_changes as vlc"];
+      builder.orderBy = jest.fn().mockResolvedValue([]);
+
+      await progressRepository.fetchVibePointsTrends(userId, 3);
+
+      expect(builder.join).toHaveBeenCalledWith("sessions as s", "s.id", "vlc.session_id");
+      expect(builder.andWhere).toHaveBeenCalledWith("s.completed_at", ">=", expect.any(String));
+      const rawSql = (dbModule.db as unknown as { raw: jest.Mock }).raw.mock.calls.map(
+        ([sql]) => sql as string,
+      );
+      expect(rawSql.some((sql) => sql.includes("s.completed_at"))).toBe(true);
+      expect(rawSql.some((sql) => sql.includes("vlc.created_at"))).toBe(false);
     });
   });
 });
