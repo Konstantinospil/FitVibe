@@ -107,6 +107,7 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   progress_summary: { points: 60, duration: 60 },
   progress_trends: { points: 60, duration: 60 },
   progress_vibes: { points: 60, duration: 60 },
+  progress_vibe_balance: { points: 60, duration: 60 },
   sessions_clone: { points: 20, duration: 60 },
   sessions_create: { points: 20, duration: 60 },
   sessions_delete: { points: 20, duration: 60 },

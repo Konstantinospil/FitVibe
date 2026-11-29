@@ -1,4 +1,5 @@
 import { apiClient } from "./httpApi";
+import type { VibeKey } from "../constants/vibes";
 
 /*
  * Progress API (FR-007). Shapes follow the backend's progress.types.ts; the
@@ -81,6 +82,29 @@ export async function getProgressTrends(
 
 export async function getPersonalRecords(): Promise<PersonalRecords> {
   const res = await apiClient.get<PersonalRecords>("/api/v1/progress/records");
+  return res.data;
+}
+
+/** One Vibe in Vibe balance (FR-015). Every number comes from the server. */
+export interface VibeBalanceEntry {
+  vibe: VibeKey;
+  /** Share of the range's training impact, 0–1; null when nothing was trained. */
+  share: number | null;
+  sessions: number;
+  level: number;
+  level_change: number;
+  /** ADR-041 form at the end of the range, 0–1; null when the Vibe was never trained. */
+  form: number | null;
+  last_trained_at: string | null;
+}
+
+export interface VibeBalance extends ProgressRangeEcho {
+  sessions: number;
+  vibes: VibeBalanceEntry[];
+}
+
+export async function getVibeBalance(range: ProgressRangeQuery): Promise<VibeBalance> {
+  const res = await apiClient.get<VibeBalance>("/api/v1/progress/vibe-balance", { params: range });
   return res.data;
 }
 

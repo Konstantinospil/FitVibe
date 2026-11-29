@@ -7,6 +7,7 @@ import {
   getPlans,
   getSummary,
   getTrends,
+  getVibeBalance,
   getVibePoints,
   renderProgressReportCsv,
 } from "./progress.service.js";
@@ -111,6 +112,19 @@ export async function vibePointsHandler(req: Request, res: Response): Promise<vo
   }
   const result = await getVibePoints(userId, parsed.data.months);
   res.json(result);
+}
+
+export async function vibeBalanceHandler(req: Request, res: Response): Promise<void> {
+  const parsed = rangeOnlyQuery.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.flatten() });
+    return;
+  }
+  const userId = requireUserId(req, res);
+  if (!userId) {
+    return;
+  }
+  res.json(await getVibeBalance(userId, resolveRange(parsed.data)));
 }
 
 /** `include_private=true` counts private workouts; any other value leaves them out. */

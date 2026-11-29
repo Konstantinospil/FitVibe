@@ -246,31 +246,34 @@ export async function fetchVibePointsTrends(
 ): Promise<{ vibeRows: VibePointsRow[]; overallRows: OverallPointsRow[] }> {
   const cutoff = cutoffMonthISO(months);
 
-  const vibeRows = (await db("vibe_level_changes as vlc")
-    .where({
-      "vlc.user_id": userId,
-      "vlc.change_reason": "session_completed",
-    })
-    .whereNotNull("vlc.points_awarded")
-    .andWhere("vlc.created_at", ">=", cutoff)
-    .groupBy("vlc.domain_code", db.raw("to_char(date_trunc('month', vlc.created_at), 'YYYY-MM')"))
+  // Active rows only, dated by the session: a gamification rebuild supersedes
+  // every row and re-inserts the replayed ones with a new created_at, so
+  // counting all rows by created_at double-counted points into the rebuild month.
+  const sessionMonth = "to_char(date_trunc('month', s.completed_at), 'YYYY-MM')";
+  const activeSessionPoints = () =>
+    db("vibe_level_changes as vlc")
+      .join("sessions as s", "s.id", "vlc.session_id")
+      .where({
+        "vlc.user_id": userId,
+        "vlc.change_reason": "session_completed",
+        "vlc.is_active": true,
+      })
+      .whereNotNull("vlc.points_awarded")
+      .andWhere("s.completed_at", ">=", cutoff);
+
+  const vibeRows = (await activeSessionPoints()
+    .groupBy("vlc.domain_code", db.raw(sessionMonth))
     .select(
       "vlc.domain_code as type_code",
-      db.raw("to_char(date_trunc('month', vlc.created_at), 'YYYY-MM') as month_key"),
+      db.raw(`${sessionMonth} as month_key`),
       db.raw("SUM(COALESCE(vlc.points_awarded, 0)) as points"),
     )
     .orderBy("month_key", "asc")) as VibePointsRow[];
 
-  const overallRows = (await db("vibe_level_changes as vlc")
-    .where({
-      "vlc.user_id": userId,
-      "vlc.change_reason": "session_completed",
-    })
-    .whereNotNull("vlc.points_awarded")
-    .andWhere("vlc.created_at", ">=", cutoff)
-    .groupBy(db.raw("to_char(date_trunc('month', vlc.created_at), 'YYYY-MM')"))
+  const overallRows = (await activeSessionPoints()
+    .groupBy(db.raw(sessionMonth))
     .select(
-      db.raw("to_char(date_trunc('month', vlc.created_at), 'YYYY-MM') as month_key"),
+      db.raw(`${sessionMonth} as month_key`),
       db.raw("SUM(COALESCE(vlc.points_awarded, 0)) as points"),
     )
     .orderBy("month_key", "asc")) as OverallPointsRow[];

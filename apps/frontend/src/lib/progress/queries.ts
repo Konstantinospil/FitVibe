@@ -8,6 +8,7 @@ export const progressQueryKeys = {
     ["progress", "trends", range, groupBy] as const,
   records: () => ["progress", "records"] as const,
   points: () => ["progress", "points"] as const,
+  vibeBalance: (range: ProgressRangeQuery) => ["progress", "vibe-balance", range] as const,
 };
 
 /** What Insights shows first: the last 30 days, day by day. */

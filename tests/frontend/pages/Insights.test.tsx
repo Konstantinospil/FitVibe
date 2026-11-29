@@ -25,6 +25,7 @@ vi.mock("../../src/services/api", async () => {
     getProgressTrends: vi.fn(),
     getPersonalRecords: vi.fn(),
     getPointsBalance: vi.fn(),
+    getVibeBalance: vi.fn(),
     exportProgress: vi.fn(),
   };
 });
@@ -43,6 +44,7 @@ const mocked = {
   trends: vi.mocked(api.getProgressTrends),
   records: vi.mocked(api.getPersonalRecords),
   points: vi.mocked(api.getPointsBalance),
+  vibeBalance: vi.mocked(api.getVibeBalance),
   exportProgress: vi.mocked(api.exportProgress),
 };
 
@@ -88,6 +90,32 @@ const records: api.PersonalRecords = {
   ],
 };
 
+const VIBES = [
+  "strength",
+  "agility",
+  "endurance",
+  "explosivity",
+  "intelligence",
+  "regeneration",
+] as const;
+
+const vibeBalance: api.VibeBalance = {
+  period: 30,
+  from: summary.from,
+  to: summary.to,
+  sessions: 3,
+  // Server order is not display order: the page sorts into the canonical order.
+  vibes: [...VIBES].reverse().map((vibe) => ({
+    vibe,
+    share: vibe === "strength" ? 0.75 : vibe === "endurance" ? 0.25 : 0,
+    sessions: vibe === "strength" ? 3 : vibe === "endurance" ? 1 : 0,
+    level: vibe === "strength" ? 1240 : 1000,
+    level_change: vibe === "strength" ? 40 : 0,
+    form: vibe === "strength" ? 0.9 : vibe === "endurance" ? 0.5 : null,
+    last_trained_at: vibe === "strength" ? summary.to : null,
+  })),
+};
+
 describe("Insights", () => {
   let queryClient: QueryClient;
 
@@ -110,6 +138,7 @@ describe("Insights", () => {
     mocked.trends.mockResolvedValue(trends);
     mocked.records.mockResolvedValue(records);
     mocked.points.mockResolvedValue({ balance: 240, recent: [] });
+    mocked.vibeBalance.mockResolvedValue(vibeBalance);
   });
 
   afterEach(async () => {
@@ -307,5 +336,66 @@ describe("Insights", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "insightsSurface.actions.export" }));
     expect(await screen.findByText("insightsSurface.errors.export")).toBeInTheDocument();
+  });
+
+  describe("Vibe balance (FR-015)", () => {
+    it("shows each Vibe's share, level change and form as text, in Vibe order", async () => {
+      renderPage();
+
+      const heading = await screen.findByRole("heading", {
+        name: "insightsSurface.sections.vibeBalance",
+      });
+      expect(heading).toBeInTheDocument();
+      expect(mocked.vibeBalance).toHaveBeenCalledWith({ period: 30 });
+      await screen.findByText("vibeBalance.share(75%)");
+      const cards = document.querySelectorAll('[data-component="vibe-balance-list"] > li');
+      expect(Array.from(cards).map((card) => card.getAttribute("data-vibe"))).toEqual([...VIBES]);
+      const strength = within(cards[0] as HTMLElement);
+      expect(strength.getByText("vibes.strength.name")).toBeInTheDocument();
+      expect(strength.getByText("vibeBalance.share(75%)")).toBeInTheDocument();
+      expect(
+        strength.getByText(
+          "vibeBalance.sessions(3) · vibeBalance.level(1,240|+40) · vibeBalance.form(90%)",
+        ),
+      ).toBeInTheDocument();
+      // A Vibe never trained has no form: it says so instead of showing zero.
+      expect(
+        within(cards[1] as HTMLElement).getByText(/vibeBalance\.formNone/),
+      ).toBeInTheDocument();
+      expect(screen.getByText("vibeBalance.formNote")).toBeInTheDocument();
+      expect(screen.queryByText("vibeBalance.empty")).not.toBeInTheDocument();
+    });
+
+    it("explains a period without training and still shows levels and form", async () => {
+      mocked.vibeBalance.mockResolvedValue({
+        ...vibeBalance,
+        sessions: 0,
+        vibes: vibeBalance.vibes.map((vibe) => ({ ...vibe, share: null, sessions: 0 })),
+      });
+      renderPage();
+
+      expect(await screen.findByText("vibeBalance.empty")).toBeInTheDocument();
+      expect(screen.getAllByText("vibeBalance.share(0%)")).toHaveLength(VIBES.length);
+    });
+
+    it("follows the chosen period", async () => {
+      renderPage();
+      await screen.findByText("vibeBalance.share(75%)");
+
+      const periods = screen.getByRole("group", { name: "insightsSurface.filters.period" });
+      fireEvent.click(within(periods).getByRole("button", { name: "insightsSurface.periods.7" }));
+
+      await waitFor(() => expect(mocked.vibeBalance).toHaveBeenCalledWith({ period: 7 }));
+    });
+
+    it("shows loading, then offers a retry when it can't be loaded", async () => {
+      mocked.vibeBalance.mockRejectedValueOnce(new Error("down")).mockResolvedValue(vibeBalance);
+      renderPage();
+
+      expect(await screen.findByText("insightsSurface.errors.vibeBalance")).toBeInTheDocument();
+      // Only this panel failed, so its retry is the only one on the page.
+      fireEvent.click(screen.getByRole("button", { name: "actions.retry" }));
+      expect(await screen.findByText("vibeBalance.share(75%)")).toBeInTheDocument();
+    });
   });
 });

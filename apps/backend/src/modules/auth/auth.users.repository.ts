@@ -2,6 +2,12 @@ import crypto from "crypto";
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
 import type { UserStatus } from "../users/users.types.js";
+import {
+  VIBE_DOMAIN_CODES,
+  VIBE_LEVEL_INITIAL_RD,
+  VIBE_LEVEL_INITIAL_VOLATILITY,
+  VIBE_LEVEL_LIMITS,
+} from "../points/vibe-level.constants.js";
 
 const USERS_TABLE = "users";
 const CONTACTS_TABLE = "user_contacts";
@@ -10,17 +16,10 @@ const DOMAIN_VIBE_TABLE = "user_domain_vibe_levels";
 const BIO_ATTRIBUTES_TABLE = "bio_attributes";
 const BIO_ATTRIBUTE_VALUES_TABLE = "bio_attribute_values";
 
-const DOMAIN_CODES = [
-  "strength",
-  "agility",
-  "endurance",
-  "explosivity",
-  "intelligence",
-  "regeneration",
-] as const;
-const INITIAL_VIBE_LEVEL = 1000.0;
-const INITIAL_RD = 350.0;
-const INITIAL_VOLATILITY = 0.06;
+const DOMAIN_CODES = VIBE_DOMAIN_CODES;
+const INITIAL_VIBE_LEVEL = VIBE_LEVEL_LIMITS.initial;
+const INITIAL_RD = VIBE_LEVEL_INITIAL_RD;
+const INITIAL_VOLATILITY = VIBE_LEVEL_INITIAL_VOLATILITY;
 
 export interface AuthUserRecord {
   id: string;
