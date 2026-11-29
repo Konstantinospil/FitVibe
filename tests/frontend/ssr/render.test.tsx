@@ -100,6 +100,7 @@ describe("SSR render", () => {
 
   afterEach(() => {
     process.env.NODE_ENV = originalEnv;
+    vi.useRealTimers();
   });
 
   it("should render page for home route", async () => {
@@ -129,16 +130,12 @@ describe("SSR render", () => {
 
   it("doesn't let a slow legal document hold up the HTML", async () => {
     vi.useFakeTimers();
-    try {
-      prefetchQuery.mockClear();
-      prefetchQuery.mockImplementationOnce(() => new Promise(() => undefined));
-      const rendering = renderPage("/privacy");
-      await vi.advanceTimersByTimeAsync(SSR_LEGAL_DOCUMENT_TIMEOUT_MS);
+    prefetchQuery.mockClear();
+    prefetchQuery.mockImplementationOnce(() => new Promise(() => undefined));
+    const rendering = renderPage("/privacy");
+    await vi.advanceTimersByTimeAsync(SSR_LEGAL_DOCUMENT_TIMEOUT_MS);
 
-      await expect(rendering).resolves.toContain("Rendered App");
-    } finally {
-      vi.useRealTimers();
-    }
+    await expect(rendering).resolves.toContain("Rendered App");
   });
 
   it("should render page for sessions route", async () => {
