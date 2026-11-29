@@ -5,7 +5,7 @@
 **Epic ID**: E15  
 **Requirement ID**: [FR-007](../a.Requirements/FR-007-analytics-and-export.md)  
 **Title**: Analytics & Export  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: High  
 **Gate**: GOLD  
 **Estimated Total Effort**: 12-18 story points  

@@ -1558,11 +1558,13 @@
     "periods": {
       "7": "7 Tage",
       "30": "30 Tage",
-      "90": "90 Tage"
+      "90": "90 Tage",
+      "custom": "Eigener Zeitraum"
     },
     "groupings": {
       "day": "Täglich",
-      "week": "Wöchentlich"
+      "week": "Wöchentlich",
+      "month": "Monatlich"
     },
     "measures": {
       "sessions": "Workouts",
@@ -1599,7 +1601,10 @@
       "week": "Woche",
       "weekOf": "Woche ab {{date}}",
       "showTable": "Als Tabelle anzeigen",
-      "hideTable": "Tabelle ausblenden"
+      "hideTable": "Tabelle ausblenden",
+      "sessionsMonth": "Workouts pro Monat",
+      "volumeMonth": "Volumen pro Monat",
+      "month": "Monat"
     },
     "records": {
       "heaviest": "Schwerster Satz: {{load}} × {{reps}}, {{date}}",
@@ -1607,7 +1612,9 @@
       "mostReps": "Meiste Wiederholungen: {{reps}}, {{date}}",
       "mostRepsAtLoad": "Meiste Wiederholungen: {{reps}} mit {{load}}, {{date}}",
       "unnamed": "Unbenannte Übung",
-      "empty": "Erfasse deine Sätze in einem Workout, um hier deine Bestleistungen zu sehen."
+      "empty": "Erfasse deine Sätze in einem Workout, um hier deine Bestleistungen zu sehen.",
+      "count": "{{count}} Übung",
+      "count_other": "{{count}} Übungen"
     },
     "empty": "In diesem Zeitraum gibt es noch keine abgeschlossenen Workouts.",
     "loading": "Dein Fortschritt wird geladen…",
@@ -1619,6 +1626,24 @@
     },
     "actions": {
       "export": "CSV herunterladen"
+    },
+    "range": {
+      "from": "Von",
+      "to": "Bis",
+      "incomplete": "Wähle beide Daten aus.",
+      "order": "Das Startdatum darf nicht nach dem Enddatum liegen.",
+      "tooLong": "Wähle einen Zeitraum von höchstens {{count}} Tagen."
+    },
+    "export": {
+      "includePrivate": "Private Workouts einbeziehen",
+      "privateWarning": "Die Datei enthält Workouts, die du als privat markiert hast. Behalte sie für dich oder teile sie mit Bedacht."
+    },
+    "supporting": {
+      "lastDays": "Letzter {{count}} Tag",
+      "lastDays_other": "Letzte {{count}} Tage",
+      "dates": "{{from}} – {{to}}",
+      "streak": "Tage in Folge mit einem Workout",
+      "points": "Gesamtstand"
     }
   }
 }

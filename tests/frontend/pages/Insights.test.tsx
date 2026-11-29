@@ -48,6 +48,8 @@ const mocked = {
 
 const summary: api.ProgressSummary = {
   period: 30,
+  from: "2026-10-30T12:00:00.000Z",
+  to: "2026-11-29T12:00:00.000Z",
   sessions_completed: 4,
   total_reps: 120,
   total_volume: 5400,
@@ -63,6 +65,8 @@ const todayUtc = new Date(
 
 const trends: api.ProgressTrends = {
   period: 30,
+  from: new Date(Date.parse(todayUtc) - 30 * 86_400_000).toISOString(),
+  to: todayUtc,
   group_by: "day",
   data: [{ date: todayUtc, sessions: 2, volume: 900 }],
 };
@@ -119,10 +123,12 @@ describe("Insights", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "insightsSurface.title" }),
     ).toBeInTheDocument();
-    expect(mocked.summary).toHaveBeenCalledWith(30);
+    expect(mocked.summary).toHaveBeenCalledWith({ period: 30 });
     expect(await screen.findByText("insightsSurface.values.kg(5,400)")).toBeInTheDocument();
     expect(screen.getByText("insightsSurface.values.hoursMinutes(3|5)")).toBeInTheDocument();
     expect(screen.getByText("insightsSurface.values.days(3)")).toBeInTheDocument();
+    // Each period total says which days it covers (Figma metric card: label, value, line).
+    expect(screen.getAllByText("insightsSurface.supporting.lastDays(30)")).toHaveLength(5);
     expect(screen.getByText("120")).toBeInTheDocument();
     expect(await screen.findByText("240")).toBeInTheDocument();
   });
@@ -145,8 +151,8 @@ describe("Insights", () => {
     const periods = screen.getByRole("group", { name: "insightsSurface.filters.period" });
     fireEvent.click(within(periods).getByRole("button", { name: "insightsSurface.periods.90" }));
 
-    await waitFor(() => expect(mocked.summary).toHaveBeenCalledWith(90));
-    expect(mocked.trends).toHaveBeenCalledWith(90, "day");
+    await waitFor(() => expect(mocked.summary).toHaveBeenCalledWith({ period: 90 }));
+    expect(mocked.trends).toHaveBeenCalledWith({ period: 90 }, "day");
     expect(
       within(periods).getByRole("button", { name: "insightsSurface.periods.90" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -183,13 +189,82 @@ describe("Insights", () => {
     fireEvent.click(
       within(groupings).getByRole("button", { name: "insightsSurface.groupings.week" }),
     );
-    await waitFor(() => expect(mocked.trends).toHaveBeenCalledWith(30, "week"));
+    await waitFor(() => expect(mocked.trends).toHaveBeenCalledWith({ period: 30 }, "week"));
+  });
+
+  it("shows a custom range of dates and checks it before asking the server", async () => {
+    renderPage();
+    await screen.findByText("insightsSurface.values.kg(5,400)");
+
+    const periods = screen.getByRole("group", { name: "insightsSurface.filters.period" });
+    fireEvent.click(
+      within(periods).getByRole("button", { name: "insightsSurface.periods.custom" }),
+    );
+    const from = screen.getByLabelText("insightsSurface.range.from");
+    const to = screen.getByLabelText("insightsSurface.range.to");
+
+    fireEvent.change(from, { target: { value: "2026-11-01" } });
+    fireEvent.change(to, { target: { value: "2026-11-30" } });
+    await waitFor(() =>
+      expect(mocked.summary).toHaveBeenCalledWith({ from: "2026-11-01", to: "2026-11-30" }),
+    );
+    expect(mocked.trends).toHaveBeenCalledWith({ from: "2026-11-01", to: "2026-11-30" }, "day");
+
+    // A reversed range is explained and never sent.
+    mocked.summary.mockClear();
+    fireEvent.change(from, { target: { value: "2026-12-15" } });
+    expect(await screen.findByText(/insightsSurface\.range\.order/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "insightsSurface.actions.export" })).toBeDisabled();
+    expect(mocked.summary).not.toHaveBeenCalled();
+
+    // So is one longer than the server allows.
+    fireEvent.change(from, { target: { value: "2025-01-01" } });
+    expect(await screen.findByText("insightsSurface.range.tooLong(366)")).toBeInTheDocument();
+    expect(mocked.summary).not.toHaveBeenCalled();
+  });
+
+  it("groups the trend by month", async () => {
+    mocked.trends.mockResolvedValue({
+      ...trends,
+      group_by: "month",
+      data: [{ date: "2026-11-01T00:00:00.000Z", sessions: 6, volume: 3000 }],
+    });
+    renderPage();
+    await screen.findByRole("table", { name: "insightsSurface.chart.sessionsDay" });
+
+    const groupings = screen.getByRole("group", { name: "insightsSurface.filters.grouping" });
+    fireEvent.click(
+      within(groupings).getByRole("button", { name: "insightsSurface.groupings.month" }),
+    );
+
+    await waitFor(() => expect(mocked.trends).toHaveBeenCalledWith({ period: 30 }, "month"));
+    const table = await screen.findByRole("table", { name: "insightsSurface.chart.sessionsMonth" });
+    expect(
+      within(table).getByRole("columnheader", { name: "insightsSurface.chart.month" }),
+    ).toBeInTheDocument();
+    expect(within(table).getByRole("cell", { name: "6" })).toBeInTheDocument();
+  });
+
+  it("includes private workouts in the CSV only after a warning", async () => {
+    mocked.exportProgress.mockResolvedValue(new Blob(["x"], { type: "text/csv" }));
+    renderPage();
+    await screen.findByText("insightsSurface.values.kg(5,400)");
+
+    expect(screen.queryByText("insightsSurface.export.privateWarning")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("insightsSurface.export.includePrivate"));
+    expect(screen.getByText("insightsSurface.export.privateWarning")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "insightsSurface.actions.export" }));
+    await waitFor(() =>
+      expect(mocked.exportProgress).toHaveBeenCalledWith({ period: 30 }, "day", true),
+    );
   });
 
   it("lists personal records with the load, repetitions and date", async () => {
     renderPage();
 
     expect(await screen.findByText("Back Squat")).toBeInTheDocument();
+    expect(screen.getByText("insightsSurface.records.count(2)")).toBeInTheDocument();
     expect(
       screen.getByText(
         /insightsSurface\.records\.heaviest\(insightsSurface\.values\.kg\(100\)\|5\|/,
@@ -227,7 +302,8 @@ describe("Insights", () => {
     await waitFor(() =>
       expect(downloadBlob).toHaveBeenCalledWith(blob, "progress-report-30d-day.csv"),
     );
-    expect(mocked.exportProgress).toHaveBeenCalledWith(30, "day");
+    // Private workouts stay out of the file unless the athlete asks (FR-007).
+    expect(mocked.exportProgress).toHaveBeenCalledWith({ period: 30 }, "day", false);
 
     fireEvent.click(screen.getByRole("button", { name: "insightsSurface.actions.export" }));
     expect(await screen.findByText("insightsSurface.errors.export")).toBeInTheDocument();

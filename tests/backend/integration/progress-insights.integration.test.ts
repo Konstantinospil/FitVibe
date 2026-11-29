@@ -160,6 +160,51 @@ describeWithTestDatabase("Integration: progress for Insights (FR-007)", () => {
     ).toBe(3);
   });
 
+  it("covers a custom range by month, and leaves private workouts out of exports unless asked", async () => {
+    const isoDay = (daysAgo: number) =>
+      new Date(startOfTodayUtc() - daysAgo * DAY).toISOString().slice(0, 10);
+    // Workouts are private unless shared; one of these is shared.
+    await logWorkout(morningOf(40), [{ order: 1, status: "completed", reps: 5, weight_kg: 100 }]);
+    await logWorkout(morningOf(10), [{ order: 1, status: "completed", reps: 4, weight_kg: 50 }], {
+      visibility: "public",
+    });
+
+    const range = `from=${isoDay(60)}&to=${isoDay(0)}`;
+    const summary = await get(`/summary?${range}`);
+    expect(summary.status).toBe(200);
+    expect(summary.body).toMatchObject({ period: 61, sessions_completed: 2, total_volume: 700 });
+
+    const months = await get(`/trends?${range}&group_by=month`);
+    expect(months.status).toBe(200);
+    expect(
+      (months.body.data as Array<{ date: string; sessions: number }>).every((point) =>
+        point.date.endsWith("-01T00:00:00.000Z"),
+      ),
+    ).toBe(true);
+    expect(
+      (months.body.data as Array<{ sessions: number }>).reduce((sum, p) => sum + p.sessions, 0),
+    ).toBe(2);
+
+    const shared = await get(`/export?format=json&${range}`);
+    expect(shared.body).toMatchObject({
+      include_private: false,
+      summary: { sessions_completed: 1 },
+    });
+    const everything = await get(`/export?format=json&${range}&include_private=true`);
+    expect(everything.body).toMatchObject({
+      include_private: true,
+      summary: { sessions_completed: 2 },
+    });
+
+    const csv = await get(`/export?format=csv&${range}&include_private=true`);
+    expect(csv.status).toBe(200);
+    expect(csv.headers["content-type"]).toBe("text/csv; charset=utf-8");
+    expect(csv.text).toContain("range,include_private,true\r\n");
+    expect(csv.text.replace(/\r\n/g, "")).not.toContain("\n");
+
+    expect((await get(`/summary?from=${isoDay(0)}&to=${isoDay(60)}`)).status).toBe(400);
+  });
+
   it("returns no records and no streak for an athlete without completed workouts", async () => {
     const records = await get("/records");
     expect(records.body).toEqual({ data: [] });

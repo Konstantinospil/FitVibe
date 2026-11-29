@@ -384,7 +384,7 @@ describe("API Service Functions", () => {
         .onGet("/api/v1/progress/summary", { params: { period: 30 } })
         .reply(200, mockResponse);
 
-      await expect(getProgressSummary(30)).resolves.toEqual(mockResponse);
+      await expect(getProgressSummary({ period: 30 })).resolves.toEqual(mockResponse);
     });
   });
 
@@ -399,7 +399,19 @@ describe("API Service Functions", () => {
         .onGet("/api/v1/progress/trends", { params: { period: 30, group_by: "week" } })
         .reply(200, mockResponse);
 
-      await expect(getProgressTrends(30, "week")).resolves.toEqual(mockResponse);
+      await expect(getProgressTrends({ period: 30 }, "week")).resolves.toEqual(mockResponse);
+    });
+
+    it("asks for a custom range by month", async () => {
+      apiMock
+        .onGet("/api/v1/progress/trends", {
+          params: { from: "2026-01-01", to: "2026-06-30", group_by: "month" },
+        })
+        .reply(200, { data: [] });
+
+      await expect(
+        getProgressTrends({ from: "2026-01-01", to: "2026-06-30" }, "month"),
+      ).resolves.toEqual({ data: [] });
     });
   });
 
@@ -413,15 +425,29 @@ describe("API Service Functions", () => {
   });
 
   describe("exportProgress", () => {
-    it("downloads the period's report as CSV", async () => {
+    it("downloads the range's report as CSV, private workouts only when asked", async () => {
       const mockBlob = new Blob(["section,metric,value"], { type: "text/csv" });
       apiMock
         .onGet("/api/v1/progress/export", {
-          params: { format: "csv", period: 90, group_by: "day" },
+          params: { format: "csv", period: 90, group_by: "day", include_private: false },
+        })
+        .reply(200, mockBlob);
+      apiMock
+        .onGet("/api/v1/progress/export", {
+          params: {
+            format: "csv",
+            from: "2026-01-01",
+            to: "2026-01-31",
+            group_by: "week",
+            include_private: true,
+          },
         })
         .reply(200, mockBlob);
 
-      await expect(exportProgress(90, "day")).resolves.toBeInstanceOf(Blob);
+      await expect(exportProgress({ period: 90 }, "day", false)).resolves.toBeInstanceOf(Blob);
+      await expect(
+        exportProgress({ from: "2026-01-01", to: "2026-01-31" }, "week", true),
+      ).resolves.toBeInstanceOf(Blob);
     });
   });
 

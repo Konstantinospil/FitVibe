@@ -99,16 +99,16 @@ async function prefetchRouteData(queryClient: QueryClient, url: string): Promise
 
       // Prefetch the data Insights shows first, under the keys the page reads.
       if (normalizedPath === "/insights") {
-        const { progressQueryKeys, INSIGHTS_DEFAULT_PERIOD, INSIGHTS_DEFAULT_GROUPING } =
+        const { progressQueryKeys, INSIGHTS_DEFAULT_RANGE, INSIGHTS_DEFAULT_GROUPING } =
           await import("../lib/progress/queries.js");
         await Promise.allSettled([
           queryClient.prefetchQuery({
-            queryKey: progressQueryKeys.summary(INSIGHTS_DEFAULT_PERIOD),
-            queryFn: () => getProgressSummary(INSIGHTS_DEFAULT_PERIOD),
+            queryKey: progressQueryKeys.summary(INSIGHTS_DEFAULT_RANGE),
+            queryFn: () => getProgressSummary(INSIGHTS_DEFAULT_RANGE),
           }),
           queryClient.prefetchQuery({
-            queryKey: progressQueryKeys.trends(INSIGHTS_DEFAULT_PERIOD, INSIGHTS_DEFAULT_GROUPING),
-            queryFn: () => getProgressTrends(INSIGHTS_DEFAULT_PERIOD, INSIGHTS_DEFAULT_GROUPING),
+            queryKey: progressQueryKeys.trends(INSIGHTS_DEFAULT_RANGE, INSIGHTS_DEFAULT_GROUPING),
+            queryFn: () => getProgressTrends(INSIGHTS_DEFAULT_RANGE, INSIGHTS_DEFAULT_GROUPING),
           }),
           queryClient.prefetchQuery({
             queryKey: progressQueryKeys.records(),

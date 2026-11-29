@@ -45,23 +45,33 @@ describe("Progress Repository", () => {
     Object.keys(queryBuilders).forEach((key) => delete queryBuilders[key]);
   });
 
+  const scope = (includePrivate: boolean) => ({
+    range: {
+      from: new Date("2026-10-30T12:00:00.000Z"),
+      to: new Date("2026-11-29T12:00:00.000Z"),
+      days: 30,
+    },
+    includePrivate,
+  });
+  const raw = () => (db as unknown as { raw: jest.Mock }).raw;
+  const lastRawCall = () => raw().mock.calls[raw().mock.calls.length - 1] as [string, object];
+
   describe("fetchSummary", () => {
-    it("should fetch progress summary", async () => {
-      const period = 30;
-      const mockSummary = {
-        sessions_completed: "10",
-        total_reps: "100",
-        total_volume: "5000",
-        total_duration_sec: "3600",
-      };
+    it("totals the completed sets of the completed workouts in scope", async () => {
+      raw().mockResolvedValueOnce({
+        rows: [
+          {
+            sessions_completed: "10",
+            total_reps: "100",
+            total_volume: "5000",
+            total_duration_sec: "3600",
+          },
+        ],
+      });
 
-      const raw = (db as unknown as { raw: jest.Mock }).raw;
-      raw.mockResolvedValueOnce({ rows: [mockSummary] });
-
-      const result = await progressRepository.fetchSummary(userId, period);
+      const result = await progressRepository.fetchSummary(userId, scope(true));
 
       expect(result).toEqual({
-        period,
         sessions_completed: 10,
         total_reps: 100,
         total_volume: 5000,
@@ -69,10 +79,27 @@ describe("Progress Repository", () => {
         avg_volume_per_session: 500,
       });
       // Only completed sets of the owner's completed workouts count (ADR-042).
-      const [sql, bindings] = raw.mock.calls[raw.mock.calls.length - 1];
+      const [sql, bindings] = lastRawCall();
       expect(sql).toContain("es.status = 'completed'");
       expect(sql).toContain("s.status = 'completed'");
-      expect(bindings).toMatchObject({ userId });
+      expect(sql).toContain("s.completed_at <= :to");
+      expect(bindings).toEqual({
+        userId,
+        from: "2026-10-30T12:00:00.000Z",
+        to: "2026-11-29T12:00:00.000Z",
+        includePrivate: true,
+      });
+    });
+
+    it("passes the privacy choice to the query that leaves private workouts out", async () => {
+      raw().mockResolvedValueOnce({ rows: [] });
+
+      const result = await progressRepository.fetchSummary(userId, scope(false));
+
+      expect(result.sessions_completed).toBe(0);
+      const [sql, bindings] = lastRawCall();
+      expect(sql).toContain("s.visibility <> 'private'");
+      expect(bindings).toMatchObject({ includePrivate: false });
     });
   });
 
@@ -127,52 +154,51 @@ describe("Progress Repository", () => {
   });
 
   describe("fetchTrends", () => {
-    it("should fetch trends by week", async () => {
-      const period = 30;
-      const groupBy = "week" as const;
-      const mockTrends = [
-        { week_start: new Date().toISOString(), sessions: "5", total_volume: "2500" },
-      ];
+    it.each(["day", "week", "month"] as const)("buckets by %s in UTC", async (groupBy) => {
+      raw().mockResolvedValueOnce({
+        rows: [
+          { bucket_start: new Date("2026-11-01T00:00:00.000Z"), sessions: "5", volume: "2500" },
+        ],
+      });
 
-      const dbModule = await import("../../../../apps/backend/src/db/connection.js");
-      const dbFn = dbModule.db as jest.Mock;
-      dbFn("weekly_aggregates as wa");
-      if (queryBuilders["weekly_aggregates as wa"]) {
-        queryBuilders["weekly_aggregates as wa"].select = jest.fn().mockResolvedValue(mockTrends);
-      }
+      const result = await progressRepository.fetchTrends(userId, scope(true), groupBy);
 
-      const result = await progressRepository.fetchTrends(userId, period, groupBy);
-
-      expect(Array.isArray(result)).toBe(true);
+      expect(result).toEqual([{ date: "2026-11-01T00:00:00.000Z", sessions: 5, volume: 2500 }]);
+      const [sql, bindings] = lastRawCall();
+      expect(sql).toContain("date_trunc(:unit, done.completed_at, 'UTC')");
+      expect(bindings).toMatchObject({ unit: groupBy, userId });
     });
   });
 
   describe("fetchExerciseBreakdown", () => {
-    it("should fetch exercise breakdown", async () => {
-      const period = 30;
-      const mockBreakdown = [
+    it("sums completed work per exercise type in scope", async () => {
+      raw().mockResolvedValueOnce({
+        rows: [
+          {
+            type_code: "strength",
+            sessions: "5",
+            total_reps: "50",
+            total_volume: "2500",
+            total_duration_sec: "1800",
+          },
+        ],
+      });
+
+      const result = await progressRepository.fetchExerciseBreakdown(userId, scope(false));
+
+      expect(result).toEqual([
         {
           type_code: "strength",
-          sessions: "5",
-          total_reps: "50",
-          total_volume: "2500",
-          total_duration_sec: "1800",
+          sessions: 5,
+          total_reps: 50,
+          total_volume: 2500,
+          total_duration_min: 30,
         },
-      ];
-
-      const dbModule = await import("../../../../apps/backend/src/db/connection.js");
-      const dbFn = dbModule.db as jest.Mock;
-      dbFn("exercise_sets as s");
-      if (queryBuilders["exercise_sets as s"]) {
-        // Make orderBy resolve to the breakdown (it's the last method in the chain)
-        queryBuilders["exercise_sets as s"].orderBy = jest.fn().mockResolvedValue(mockBreakdown);
-      }
-
-      const result = await progressRepository.fetchExerciseBreakdown(userId, period);
-
-      expect(Array.isArray(result)).toBe(true);
+      ]);
+      expect(lastRawCall()[1]).toMatchObject({ includePrivate: false });
     });
   });
+
   describe("fetchVibePointsTrends", () => {
     it("reads canonical v2 domain points instead of splitting session points by exercise", async () => {
       const vibeRows = [

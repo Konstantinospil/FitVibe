@@ -1558,11 +1558,13 @@
     "periods": {
       "7": "7 días",
       "30": "30 días",
-      "90": "90 días"
+      "90": "90 días",
+      "custom": "Personalizado"
     },
     "groupings": {
       "day": "Por día",
-      "week": "Por semana"
+      "week": "Por semana",
+      "month": "Por mes"
     },
     "measures": {
       "sessions": "Entrenamientos",
@@ -1599,7 +1601,10 @@
       "week": "Semana",
       "weekOf": "Semana del {{date}}",
       "showTable": "Ver como tabla",
-      "hideTable": "Ocultar tabla"
+      "hideTable": "Ocultar tabla",
+      "sessionsMonth": "Entrenamientos por mes",
+      "volumeMonth": "Volumen por mes",
+      "month": "Mes"
     },
     "records": {
       "heaviest": "Más pesado: {{load}} × {{reps}}, {{date}}",
@@ -1607,7 +1612,9 @@
       "mostReps": "Más repeticiones: {{reps}}, {{date}}",
       "mostRepsAtLoad": "Más repeticiones: {{reps}} con {{load}}, {{date}}",
       "unnamed": "Ejercicio sin nombre",
-      "empty": "Registra tus series en un entrenamiento para ver aquí tus récords personales."
+      "empty": "Registra tus series en un entrenamiento para ver aquí tus récords personales.",
+      "count": "{{count}} ejercicio",
+      "count_other": "{{count}} ejercicios"
     },
     "empty": "Todavía no hay entrenamientos completados en este periodo.",
     "loading": "Cargando tu progreso…",
@@ -1619,6 +1626,24 @@
     },
     "actions": {
       "export": "Descargar CSV"
+    },
+    "range": {
+      "from": "Desde",
+      "to": "Hasta",
+      "incomplete": "Elige ambas fechas.",
+      "order": "La fecha de inicio no puede ser posterior a la fecha de fin.",
+      "tooLong": "Elige un periodo de {{count}} días como máximo."
+    },
+    "export": {
+      "includePrivate": "Incluir entrenamientos privados",
+      "privateWarning": "El archivo incluirá entrenamientos que marcaste como privados. Guárdalo para ti o compártelo con cuidado."
+    },
+    "supporting": {
+      "lastDays": "Último {{count}} día",
+      "lastDays_other": "Últimos {{count}} días",
+      "dates": "{{from}} – {{to}}",
+      "streak": "Días seguidos con un entrenamiento",
+      "points": "Saldo total"
     }
   }
 }

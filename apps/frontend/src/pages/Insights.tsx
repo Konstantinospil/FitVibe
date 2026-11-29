@@ -2,16 +2,16 @@ import type React from "react";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Button, MetricCard } from "@fitvibe/ui";
+import { Button, Checkbox, InputControl, MetricCard } from "@fitvibe/ui";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
-import { FormFeedback } from "../components/composites/FormStack";
+import { FormActions, FormFeedback } from "../components/composites/FormStack";
 import OptionSwitch from "../components/composites/OptionSwitch";
 import TrendBarChart, { type TrendBarDatum } from "../components/composites/TrendBarChart";
-import { TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
+import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
 import { useLoadUnit } from "../hooks/useLoadUnit";
 import { fromStoredKg, type LoadUnit } from "../lib/units/load";
-import { fillTrendBuckets } from "../lib/progress/trends";
+import { fillTrendBuckets, lastDaysRange, rangeDays } from "../lib/progress/trends";
 import {
   INSIGHTS_DEFAULT_GROUPING,
   INSIGHTS_DEFAULT_PERIOD,
@@ -27,6 +27,7 @@ import {
   getProgressTrends,
   type PersonalRecord,
   type ProgressPeriod,
+  type ProgressRangeQuery,
   type TrendGroupBy,
 } from "../services/api";
 import { downloadBlob } from "../utils/downloadBlob";
@@ -34,6 +35,13 @@ import { logger } from "../utils/logger";
 
 type TrendMeasure = "sessions" | "volume";
 const TREND_MEASURES: readonly TrendMeasure[] = ["sessions", "volume"];
+
+/** The period choices: the server's presets, then calendar dates. */
+type PeriodChoice = ProgressPeriod | "custom";
+const PERIOD_CHOICES: readonly PeriodChoice[] = [...PROGRESS_PERIODS, "custom"];
+
+/** The chart caption key's suffix per grouping, e.g. `sessionsWeek`. */
+const GROUPING_CAPTION: Record<TrendGroupBy, string> = { day: "Day", week: "Week", month: "Month" };
 
 /** Volume reads as whole kilograms or pounds; a single load keeps one decimal. */
 const VOLUME_DECIMALS = 0;
@@ -45,21 +53,45 @@ const LOAD_DECIMALS = 1;
  */
 const freshOnOpen = { refetchOnMount: "always" } as const;
 
+/** Why a custom range can't be shown yet, or null when it can. */
+function customRangeProblem(from: string, to: string): "incomplete" | "order" | "tooLong" | null {
+  const days = rangeDays(from, to);
+  if (!from || !to || Number.isNaN(days)) {
+    return "incomplete";
+  }
+  if (days < 1) {
+    return "order";
+  }
+  return days > TRAINING_DATA_CONFIG.progressMaxRangeDays ? "tooLong" : null;
+}
+
 const Insights: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { unit } = useLoadUnit();
-  const [period, setPeriod] = useState<ProgressPeriod>(INSIGHTS_DEFAULT_PERIOD);
+  const [periodChoice, setPeriodChoice] = useState<PeriodChoice>(INSIGHTS_DEFAULT_PERIOD);
+  const [custom, setCustom] = useState(() =>
+    lastDaysRange(TRAINING_DATA_CONFIG.progressCustomRangeDefaultDays),
+  );
   const [grouping, setGrouping] = useState<TrendGroupBy>(INSIGHTS_DEFAULT_GROUPING);
   const [measure, setMeasure] = useState<TrendMeasure>("sessions");
+  const [includePrivate, setIncludePrivate] = useState(false);
+
+  const rangeProblem =
+    periodChoice === "custom" ? customRangeProblem(custom.from, custom.to) : null;
+  const range: ProgressRangeQuery =
+    periodChoice === "custom" ? { from: custom.from, to: custom.to } : { period: periodChoice };
+  const rangeReady = rangeProblem === null;
 
   const summary = useQuery({
-    queryKey: progressQueryKeys.summary(period),
-    queryFn: () => getProgressSummary(period),
+    queryKey: progressQueryKeys.summary(range),
+    queryFn: () => getProgressSummary(range),
+    enabled: rangeReady,
     ...freshOnOpen,
   });
   const trends = useQuery({
-    queryKey: progressQueryKeys.trends(period, grouping),
-    queryFn: () => getProgressTrends(period, grouping),
+    queryKey: progressQueryKeys.trends(range, grouping),
+    queryFn: () => getProgressTrends(range, grouping),
+    enabled: rangeReady,
     ...freshOnOpen,
   });
   const records = useQuery({
@@ -74,8 +106,11 @@ const Insights: React.FC = () => {
   });
 
   const csvExport = useMutation({
-    mutationFn: () => exportProgress(period, grouping),
-    onSuccess: (blob) => downloadBlob(blob, `progress-report-${period}d-${grouping}.csv`),
+    mutationFn: () => exportProgress(range, grouping, includePrivate),
+    onSuccess: (blob) => {
+      const label = "period" in range ? `${range.period}d` : `${range.from}_${range.to}`;
+      downloadBlob(blob, `progress-report-${label}-${grouping}.csv`);
+    },
     onError: (error) =>
       logger.apiError("Failed to export progress", error, "/api/v1/progress/export", "GET"),
   });
@@ -99,22 +134,39 @@ const Insights: React.FC = () => {
   const recordDate = (value: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" }).format(new Date(value));
 
+  /** The metric cards' supporting line: which days the totals cover. */
+  const rangeLabel = summary.data
+    ? periodChoice === "custom"
+      ? t("insightsSurface.supporting.dates", {
+          from: formatDate(summary.data.from, { dateStyle: "medium" }),
+          to: formatDate(summary.data.to, { dateStyle: "medium" }),
+        })
+      : t("insightsSurface.supporting.lastDays", { count: summary.data.period })
+    : "";
+
+  const bucketDetail = (date: string) => {
+    if (grouping === "month") {
+      return formatDate(date, { month: "long", year: "numeric" });
+    }
+    const full = formatDate(date, { dateStyle: "medium" });
+    return grouping === "week" ? t("insightsSurface.chart.weekOf", { date: full }) : full;
+  };
   const chartData: TrendBarDatum[] = trends.data
-    ? fillTrendBuckets(trends.data.data, period, grouping).map((point) => {
-        const full = formatDate(point.date, { dateStyle: "medium" });
-        return {
-          key: point.date,
-          label: formatDate(point.date, { day: "numeric", month: "short" }),
-          detail: grouping === "week" ? t("insightsSurface.chart.weekOf", { date: full }) : full,
-          value: measure === "volume" ? fromStoredKg(point.volume, unit) : point.sessions,
-        };
-      })
+    ? fillTrendBuckets(trends.data.data, trends.data, grouping).map((point) => ({
+        key: point.date,
+        label:
+          grouping === "month"
+            ? formatDate(point.date, { month: "short", year: "2-digit" })
+            : formatDate(point.date, { day: "numeric", month: "short" }),
+        detail: bucketDetail(point.date),
+        value: measure === "volume" ? fromStoredKg(point.volume, unit) : point.sessions,
+      }))
     : [];
   const formatChartValue = (value: number) =>
     measure === "volume"
       ? t(`insightsSurface.values.${unit}`, { value: number(value) })
       : number(value);
-  const chartCaption = t(`insightsSurface.chart.${measure}${grouping === "week" ? "Week" : "Day"}`);
+  const chartCaption = t(`insightsSurface.chart.${measure}${GROUPING_CAPTION[grouping]}`);
 
   const recordLines = (record: PersonalRecord) =>
     [
@@ -150,32 +202,76 @@ const Insights: React.FC = () => {
       aria-labelledby="insights-title"
       data-app-surface="insights"
     >
-      <div>
-        <h1 id="insights-title">{t("insightsSurface.title")}</h1>
-        <p>{t("insightsSurface.description")}</p>
+      {/* Like the Library: title and description, with the page's action beside them. */}
+      <div data-component="insights-header">
+        <div>
+          <h1 id="insights-title">{t("insightsSurface.title")}</h1>
+          <p>{t("insightsSurface.description")}</p>
+        </div>
+        <div className="insights-surface__export">
+          <FormActions>
+            <Checkbox
+              label={t("insightsSurface.export.includePrivate")}
+              checked={includePrivate}
+              onChange={(event) => setIncludePrivate(event.target.checked)}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              isLoading={csvExport.isPending}
+              disabled={!rangeReady}
+              onClick={() => csvExport.mutate()}
+            >
+              {t("insightsSurface.actions.export")}
+            </Button>
+          </FormActions>
+          {includePrivate ? (
+            <FormFeedback tone="warning">{t("insightsSurface.export.privateWarning")}</FormFeedback>
+          ) : null}
+          {csvExport.isError ? (
+            <FormFeedback tone="danger">{t("insightsSurface.errors.export")}</FormFeedback>
+          ) : null}
+        </div>
       </div>
 
       <div className="insights-surface__filters">
         <OptionSwitch
-          options={PROGRESS_PERIODS}
-          value={period}
-          onChange={setPeriod}
+          options={PERIOD_CHOICES}
+          value={periodChoice}
+          onChange={setPeriodChoice}
           label={t("insightsSurface.filters.period")}
           optionLabel={(option) => t(`insightsSurface.periods.${option}`)}
         />
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          isLoading={csvExport.isPending}
-          onClick={() => csvExport.mutate()}
-        >
-          {t("insightsSurface.actions.export")}
-        </Button>
-        {csvExport.isError ? (
-          <FormFeedback tone="danger">{t("insightsSurface.errors.export")}</FormFeedback>
+        {periodChoice === "custom" ? (
+          <>
+            <label className="form-label">
+              <span className="form-label-text">{t("insightsSurface.range.from")}</span>
+              <InputControl
+                type="date"
+                value={custom.from}
+                max={custom.to || undefined}
+                onChange={(event) => setCustom({ ...custom, from: event.target.value })}
+              />
+            </label>
+            <label className="form-label">
+              <span className="form-label-text">{t("insightsSurface.range.to")}</span>
+              <InputControl
+                type="date"
+                value={custom.to}
+                min={custom.from || undefined}
+                onChange={(event) => setCustom({ ...custom, to: event.target.value })}
+              />
+            </label>
+          </>
         ) : null}
       </div>
+      {rangeProblem ? (
+        <FormFeedback tone="danger">
+          {t(`insightsSurface.range.${rangeProblem}`, {
+            count: TRAINING_DATA_CONFIG.progressMaxRangeDays,
+          })}
+        </FormFeedback>
+      ) : null}
 
       <TrainingPanel title={t("insightsSurface.sections.totals")}>
         {summary.isError ? (
@@ -192,33 +288,40 @@ const Insights: React.FC = () => {
             <MetricCard
               label={t("insightsSurface.metrics.sessions")}
               value={number(summary.data.sessions_completed)}
+              supportingText={rangeLabel}
             />
             <MetricCard
               label={t("insightsSurface.metrics.duration")}
               value={duration(summary.data.total_duration_min)}
+              supportingText={rangeLabel}
             />
             <MetricCard
               label={t("insightsSurface.metrics.volume")}
               value={load(summary.data.total_volume, unit)}
+              supportingText={rangeLabel}
             />
             <MetricCard
               label={t("insightsSurface.metrics.reps")}
               value={number(summary.data.total_reps)}
+              supportingText={rangeLabel}
             />
             <MetricCard
               label={t("insightsSurface.metrics.avgVolume")}
               value={load(summary.data.avg_volume_per_session, unit)}
+              supportingText={rangeLabel}
             />
             <MetricCard
               label={t("insightsSurface.metrics.streak")}
               value={t("insightsSurface.values.days", {
                 count: summary.data.current_streak_days,
               })}
+              supportingText={t("insightsSurface.supporting.streak")}
             />
             {points.data ? (
               <MetricCard
                 label={t("insightsSurface.metrics.points")}
                 value={number(points.data.balance)}
+                supportingText={t("insightsSurface.supporting.points")}
               />
             ) : null}
           </div>
@@ -257,9 +360,7 @@ const Insights: React.FC = () => {
           <TrendBarChart
             data={chartData}
             caption={chartCaption}
-            dateHeading={t(
-              grouping === "week" ? "insightsSurface.chart.week" : "insightsSurface.chart.date",
-            )}
+            dateHeading={t(`insightsSurface.chart.${grouping === "day" ? "date" : grouping}`)}
             valueHeading={t(`insightsSurface.measures.${measure}`)}
             formatValue={formatChartValue}
             showTableLabel={t("insightsSurface.chart.showTable")}
@@ -268,7 +369,18 @@ const Insights: React.FC = () => {
         )}
       </TrainingPanel>
 
-      <TrainingPanel title={t("insightsSurface.sections.records")}>
+      <TrainingPanel
+        title={
+          <>
+            {t("insightsSurface.sections.records")}
+            {records.data && records.data.data.length > 0 ? (
+              <span className="typography-supporting text-secondary insights-surface__count">
+                {t("insightsSurface.records.count", { count: records.data.data.length })}
+              </span>
+            ) : null}
+          </>
+        }
+      >
         {records.isError ? (
           <RetryErrorPanel
             message={t("insightsSurface.errors.records")}

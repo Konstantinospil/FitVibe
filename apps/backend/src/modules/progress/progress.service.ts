@@ -18,6 +18,7 @@ import {
   fetchVibePointsTrends,
 } from "./progress.repository.js";
 import { calculateCurrentStreak } from "../points/streaks.service.js";
+import { describeRange, type ProgressRange, type ProgressScope } from "./progress.range.js";
 
 /*
  * Analytics are read straight from the database. Every session write refreshes
@@ -43,53 +44,60 @@ export async function currentStreakDays(userId: string, now: Date = new Date()):
   return calculateCurrentStreak(userId, endOfYesterday);
 }
 
-export async function getSummary(userId: string, period: number): Promise<ProgressSummary> {
+/**
+ * On screen, the athlete sees all their own workouts, private ones included;
+ * only exports leave private workouts out unless asked (FR-007).
+ */
+const ownView = (range: ProgressRange): ProgressScope => ({ range, includePrivate: true });
+
+export async function getSummary(userId: string, range: ProgressRange): Promise<ProgressSummary> {
   const [totals, streak] = await Promise.all([
-    fetchSummary(userId, period),
+    fetchSummary(userId, ownView(range)),
     currentStreakDays(userId),
   ]);
-  const res: ProgressSummary = { ...totals, current_streak_days: streak };
+  const echo = describeRange(range);
+  const res: ProgressSummary = { ...echo, ...totals, current_streak_days: streak };
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
     action: "summary",
     entityId: userId,
-    metadata: { period },
+    metadata: echo,
   });
   return res;
 }
 
 export async function getTrends(
   userId: string,
-  period: number,
+  range: ProgressRange,
   groupBy: TrendGroupBy,
 ): Promise<TrendsPayload> {
-  const data = await fetchTrends(userId, period, groupBy);
-  const res = { period, group_by: groupBy, data };
+  const data = await fetchTrends(userId, ownView(range), groupBy);
+  const echo = describeRange(range);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
     action: "trends",
     entityId: userId,
-    metadata: { period, groupBy },
+    metadata: { ...echo, groupBy },
   });
-  return res;
+  return { ...echo, group_by: groupBy, data };
 }
 
 export async function getExerciseBreakdown(
   userId: string,
-  period: number,
+  range: ProgressRange,
 ): Promise<ExercisesPayload> {
-  const data = await fetchExerciseBreakdown(userId, period);
-  const res = { period, data };
+  const data = await fetchExerciseBreakdown(userId, ownView(range));
+  const echo = describeRange(range);
   await insertAudit({
     actorUserId: userId,
     entityType: "progress",
     action: "exercises_breakdown",
     entityId: userId,
-    metadata: { period },
+    metadata: echo,
   });
-  return res;
+  return { ...echo, data };
 }
 
 export async function getPlans(userId: string): Promise<PlanProgress[]> {
@@ -204,28 +212,40 @@ function escapeCsvValue(value: unknown): string {
     str = JSON.stringify(value);
   }
 
-  if (/[",\n]/.test(str)) {
+  // A spreadsheet runs a cell starting with = + - @ (or a tab or return) as a
+  // formula; a leading apostrophe keeps it text (OWASP CSV injection). Numbers
+  // are written as they are, so a negative value stays a number.
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+
+  if (/[",\r\n]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
   return str;
 }
 
+/** RFC 4180 line ending; FR-007 asks for CRLF-normalised UTF-8. */
+export const CSV_LINE_ENDING = "\r\n";
+
 export async function buildProgressReport(
   userId: string,
-  period: number,
+  scope: ProgressScope,
   groupBy: TrendGroupBy,
 ): Promise<ProgressReport> {
   const [summary, trends, exercises, plans] = await Promise.all([
-    fetchSummary(userId, period),
-    fetchTrends(userId, period, groupBy),
-    fetchExerciseBreakdown(userId, period),
+    fetchSummary(userId, scope),
+    fetchTrends(userId, scope, groupBy),
+    fetchExerciseBreakdown(userId, scope),
     fetchPlansProgress(userId),
   ]);
 
+  const echo = describeRange(scope.range);
   const report: ProgressReport = {
     generated_at: new Date().toISOString(),
-    period,
+    ...echo,
     group_by: groupBy,
+    include_private: scope.includePrivate,
     summary,
     trends,
     exercises,
@@ -237,7 +257,7 @@ export async function buildProgressReport(
     entityType: "progress",
     action: "export_report",
     entityId: userId,
-    metadata: { period, groupBy },
+    metadata: { ...echo, groupBy, includePrivate: scope.includePrivate },
   });
 
   return report;
@@ -246,6 +266,12 @@ export async function buildProgressReport(
 export function renderProgressReportCsv(report: ProgressReport): string {
   const lines: string[] = [];
   lines.push("section,metric,value");
+  lines.push(`range,from,${escapeCsvValue(report.from)}`);
+  lines.push(`range,to,${escapeCsvValue(report.to)}`);
+  lines.push(`range,days,${escapeCsvValue(report.period)}`);
+  lines.push(`range,group_by,${escapeCsvValue(report.group_by)}`);
+  lines.push(`range,include_private,${escapeCsvValue(report.include_private)}`);
+  lines.push("");
   const summary = report.summary;
   lines.push(`summary,sessions_completed,${escapeCsvValue(summary.sessions_completed)}`);
   lines.push(`summary,total_reps,${escapeCsvValue(summary.total_reps)}`);
@@ -277,5 +303,5 @@ export function renderProgressReportCsv(report: ProgressReport): string {
     );
   }
 
-  return lines.join("\n");
+  return lines.join(CSV_LINE_ENDING) + CSV_LINE_ENDING;
 }

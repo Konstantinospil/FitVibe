@@ -22,7 +22,7 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-004 | Planner                               | Progressing | Medium   | SILVER | [FR-004-planner.md](a.Requirements/FR-004-planner.md)                                               |
 | FR-005 | Logging & Import                      | Progressing | Medium   | SILVER | [FR-005-logging-and-import.md](a.Requirements/FR-005-logging-and-import.md)                         |
 | FR-006 | Gamification                          | Done        | Medium   | SILVER | [FR-006-gamification.md](a.Requirements/FR-006-gamification.md)                                     |
-| FR-007 | Analytics & Export                    | Progressing | High     | GOLD   | [FR-007-analytics-and-export.md](a.Requirements/FR-007-analytics-and-export.md)                     |
+| FR-007 | Analytics & Export                    | Done        | High     | GOLD   | [FR-007-analytics-and-export.md](a.Requirements/FR-007-analytics-and-export.md)                     |
 | FR-008 | Admin & RBAC                          | Done        | High     | GOLD   | [FR-008-admin-and-rbac.md](a.Requirements/FR-008-admin-and-rbac.md)                                 |
 | FR-009 | Profile & Settings                    | Done        | Medium   | SILVER | [FR-009-profile-and-settings.md](a.Requirements/FR-009-profile-and-settings.md)                     |
 | FR-010 | Exercise Library                      | Done        | Medium   | SILVER | [FR-010-exercise-library.md](a.Requirements/FR-010-exercise-library.md)                             |

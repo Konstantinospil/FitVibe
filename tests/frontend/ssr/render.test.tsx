@@ -328,8 +328,8 @@ describe("SSR render", () => {
 
     const queryKeys = prefetchQuery.mock.calls.map(([options]) => options.queryKey);
     expect(queryKeys).toEqual([
-      ["progress", "summary", 30],
-      ["progress", "trends", 30, "day"],
+      ["progress", "summary", { period: 30 }],
+      ["progress", "trends", { period: 30 }, "day"],
       ["progress", "records"],
     ]);
   });

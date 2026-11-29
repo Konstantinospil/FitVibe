@@ -558,7 +558,9 @@
 }
 
 /* Library page composition */
-[data-component="library-header"] {
+/* Page header (Figma: Library): title and description, actions on the right. */
+[data-component="library-header"],
+[data-component="insights-header"] {
   display: flex;
   gap: var(--space-md);
   justify-content: space-between;
@@ -594,17 +596,20 @@
  * roles above remain token-driven; wrapping must not force horizontal scroll. */
 .training-page :is(h1, h2, h3, h4, h5, h6, p),
 .training-summary-card__copy,
-[data-component="library-header"] > div {
+[data-component="library-header"] > div,
+[data-component="insights-header"] > div {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 @media (max-width: 480px) {
-  [data-component="library-header"] {
+  [data-component="library-header"],
+  [data-component="insights-header"] {
     align-items: stretch;
   }
 
   [data-component="library-header"] > div,
+  [data-component="insights-header"] > div,
   [data-slot="library-actions"] {
     width: 100%;
     min-width: 0;

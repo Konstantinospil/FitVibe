@@ -1558,11 +1558,13 @@
     "periods": {
       "7": "7 jours",
       "30": "30 jours",
-      "90": "90 jours"
+      "90": "90 jours",
+      "custom": "Personnalisée"
     },
     "groupings": {
       "day": "Par jour",
-      "week": "Par semaine"
+      "week": "Par semaine",
+      "month": "Par mois"
     },
     "measures": {
       "sessions": "Séances",
@@ -1599,7 +1601,10 @@
       "week": "Semaine",
       "weekOf": "Semaine du {{date}}",
       "showTable": "Afficher en tableau",
-      "hideTable": "Masquer le tableau"
+      "hideTable": "Masquer le tableau",
+      "sessionsMonth": "Séances par mois",
+      "volumeMonth": "Volume par mois",
+      "month": "Mois"
     },
     "records": {
       "heaviest": "Le plus lourd : {{load}} × {{reps}}, {{date}}",
@@ -1607,7 +1612,9 @@
       "mostReps": "Le plus de répétitions : {{reps}}, {{date}}",
       "mostRepsAtLoad": "Le plus de répétitions : {{reps}} à {{load}}, {{date}}",
       "unnamed": "Exercice sans nom",
-      "empty": "Enregistre tes séries pendant une séance pour voir ici tes records personnels."
+      "empty": "Enregistre tes séries pendant une séance pour voir ici tes records personnels.",
+      "count": "{{count}} exercice",
+      "count_other": "{{count}} exercices"
     },
     "empty": "Aucune séance terminée sur cette période pour l'instant.",
     "loading": "Chargement de ta progression…",
@@ -1619,6 +1626,24 @@
     },
     "actions": {
       "export": "Télécharger le CSV"
+    },
+    "range": {
+      "from": "Du",
+      "to": "Au",
+      "incomplete": "Choisis les deux dates.",
+      "order": "La date de début ne peut pas être après la date de fin.",
+      "tooLong": "Choisis une période de {{count}} jours au maximum."
+    },
+    "export": {
+      "includePrivate": "Inclure les séances privées",
+      "privateWarning": "Le fichier contiendra des séances que tu as marquées comme privées. Garde-le pour toi ou partage-le avec prudence."
+    },
+    "supporting": {
+      "lastDays": "Dernier {{count}} jour",
+      "lastDays_other": "Derniers {{count}} jours",
+      "dates": "{{from}} – {{to}}",
+      "streak": "Jours d'affilée avec une séance",
+      "points": "Solde total"
     }
   }
 }

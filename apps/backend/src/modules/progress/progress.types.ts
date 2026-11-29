@@ -1,5 +1,11 @@
-export interface ProgressSummary {
+/** The range a response covers: its length in days and its ISO bounds. */
+export interface RangeEcho {
   period: number;
+  from: string;
+  to: string;
+}
+
+export interface ProgressSummary extends RangeEcho {
   sessions_completed: number;
   total_reps: number;
   total_volume: number;
@@ -9,8 +15,11 @@ export interface ProgressSummary {
   current_streak_days: number;
 }
 
-/** The period totals the views hold; the summary adds the streak. */
-export type ProgressTotals = Omit<ProgressSummary, "current_streak_days">;
+/** The totals of a range; the summary adds the range and the streak. */
+export type ProgressTotals = Omit<
+  ProgressSummary,
+  "current_streak_days" | "period" | "from" | "to"
+>;
 
 /** The best completed set of one exercise: heaviest load, and most repetitions. */
 export interface PersonalRecord {
@@ -24,7 +33,8 @@ export interface PersonalRecordsPayload {
   data: PersonalRecord[];
 }
 
-export type TrendGroupBy = "day" | "week";
+export const TREND_GROUPINGS = ["day", "week", "month"] as const;
+export type TrendGroupBy = (typeof TREND_GROUPINGS)[number];
 
 export interface TrendPoint {
   date: string;
@@ -48,21 +58,20 @@ export interface PlanProgress {
   completed_count: number;
 }
 
-export interface TrendsPayload {
-  period: number;
+export interface TrendsPayload extends RangeEcho {
   group_by: TrendGroupBy;
   data: TrendPoint[];
 }
 
-export interface ExercisesPayload {
-  period: number;
+export interface ExercisesPayload extends RangeEcho {
   data: ExerciseBreakdown[];
 }
 
-export interface ProgressReport {
+export interface ProgressReport extends RangeEcho {
   generated_at: string;
-  period: number;
   group_by: TrendGroupBy;
+  /** Whether workouts marked private are counted (FR-007: excluded unless asked). */
+  include_private: boolean;
   summary: ProgressTotals;
   trends: TrendPoint[];
   exercises: ExerciseBreakdown[];

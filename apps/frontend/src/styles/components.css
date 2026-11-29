@@ -680,8 +680,23 @@
 .insights-surface__filters {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-md);
+}
+
+/* The export choice and its button, with any warning or error below them. */
+.insights-surface__export {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  /* Narrow enough to sit beside the title; the warning wraps under the controls. */
+  max-width: calc(var(--space-3xl) * 8);
+}
+
+/* A section title's count (Figma: "Saved workouts  12 workouts"). */
+.insights-surface__count {
+  margin-inline-start: var(--space-sm);
 }
 
 /* Week and day views (ScheduleTimeGrid). Same structure as the month matrix:

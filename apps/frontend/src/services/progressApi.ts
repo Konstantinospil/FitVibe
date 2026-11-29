@@ -9,11 +9,25 @@ import { apiClient } from "./httpApi";
 export const PROGRESS_PERIODS = [7, 30, 90] as const;
 export type ProgressPeriod = (typeof PROGRESS_PERIODS)[number];
 
-export const TREND_GROUPINGS = ["day", "week"] as const;
+export const TREND_GROUPINGS = ["day", "week", "month"] as const;
 export type TrendGroupBy = (typeof TREND_GROUPINGS)[number];
 
-export interface ProgressSummary {
+/**
+ * What a progress request covers: a preset period, or calendar dates
+ * (YYYY-MM-DD, UTC, both included; at most TRAINING_DATA_CONFIG.progressMaxRangeDays).
+ */
+export type ProgressRangeQuery = { period: ProgressPeriod } | { from: string; to: string };
+
+/** The range a response covers, as the server resolved it. */
+export interface ProgressRangeEcho {
+  /** Length in days. */
   period: number;
+  /** ISO bounds; `from` ≤ completed ≤ `to`. */
+  from: string;
+  to: string;
+}
+
+export interface ProgressSummary extends ProgressRangeEcho {
   sessions_completed: number;
   total_reps: number;
   /** Repetitions × load, in kilograms. */
@@ -32,8 +46,7 @@ export interface TrendPoint {
   volume: number;
 }
 
-export interface ProgressTrends {
-  period: number;
+export interface ProgressTrends extends ProgressRangeEcho {
   group_by: TrendGroupBy;
   data: TrendPoint[];
 }
@@ -49,19 +62,19 @@ export interface PersonalRecords {
   data: PersonalRecord[];
 }
 
-export async function getProgressSummary(period: ProgressPeriod): Promise<ProgressSummary> {
+export async function getProgressSummary(range: ProgressRangeQuery): Promise<ProgressSummary> {
   const res = await apiClient.get<ProgressSummary>("/api/v1/progress/summary", {
-    params: { period },
+    params: range,
   });
   return res.data;
 }
 
 export async function getProgressTrends(
-  period: ProgressPeriod,
+  range: ProgressRangeQuery,
   groupBy: TrendGroupBy,
 ): Promise<ProgressTrends> {
   const res = await apiClient.get<ProgressTrends>("/api/v1/progress/trends", {
-    params: { period, group_by: groupBy },
+    params: { ...range, group_by: groupBy },
   });
   return res.data;
 }
@@ -99,10 +112,17 @@ export async function getVibePoints(periodMonths: number = 12): Promise<VibePoin
   return res.data;
 }
 
-/** The progress report for a period as a CSV file. */
-export async function exportProgress(period: ProgressPeriod, groupBy: TrendGroupBy): Promise<Blob> {
+/**
+ * The progress report for a range as a CSV file (UTF-8, CRLF). Workouts marked
+ * private are left out unless `includePrivate` (FR-007).
+ */
+export async function exportProgress(
+  range: ProgressRangeQuery,
+  groupBy: TrendGroupBy,
+  includePrivate: boolean,
+): Promise<Blob> {
   const res = await apiClient.get<Blob>("/api/v1/progress/export", {
-    params: { format: "csv", period, group_by: groupBy },
+    params: { format: "csv", ...range, group_by: groupBy, include_private: includePrivate },
     responseType: "blob",
   });
   return res.data;

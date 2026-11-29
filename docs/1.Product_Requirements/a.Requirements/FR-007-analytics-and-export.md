@@ -5,7 +5,7 @@
 **Requirement ID**: FR-007  
 **Type**: Functional Requirement  
 **Title**: Analytics & Export  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: High  
 **Gate**: GOLD  
 **Owner**: ENG/QA  
@@ -57,21 +57,23 @@ The system shall provide analytics with the following capabilities:
 
 ## Implementation status (2026-11-29)
 
-The status was "Done", but no page showed the analytics, and `GET /progress/summary` failed against a real database: it read columns the `session_summary` view doesn't have. MVP step 3 adds the Insights page (`/insights`) and fixes the API. The status stays Progressing until the gaps below are closed or descoped.
+Every criterion is met as of PR #696 (MVP step 3). Before it, the status said "Done" but no page showed the analytics, and `GET /progress/summary` and the CSV export failed against a real database: they read columns the `session_summary` view doesn't have. All range figures now come from one query over the base tables.
 
-| Criterion                                         | State                           | Evidence                                                                                                                                        |
-| ------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Weekly aggregations                               | Done                            | `/progress/trends?group_by=week`; Insights chart                                                                                                |
-| Monthly and custom range aggregations             | Open                            | Periods are 7, 30 or 90 days; no monthly grouping or custom dates                                                                               |
-| Accuracy                                          | Done for the totals and records | Completed sets of completed workouts only (ADR-042); `progress-insights.integration.test.ts` checks the API against logged workouts on Postgres |
-| Personal bests                                    | Done                            | `GET /progress/records`: heaviest set and most repetitions per exercise, dated by the first workout that reached them                           |
-| Streaks                                           | Done                            | `current_streak_days` in the summary; stays current through today, breaks after a whole day without a workout                                   |
-| Export CSV/JSON                                   | Done                            | `GET /progress/export`; Insights downloads the period's CSV                                                                                     |
-| Export ≤1 s for ≤10k rows                         | Not measured                    | —                                                                                                                                               |
-| Private sessions excluded from exports by default | Not verified                    | The progress export covers only the athlete's own data                                                                                          |
-| Visualisations                                    | Done                            | Bar chart with hover values and a table of the same numbers                                                                                     |
-| Multiple time ranges                              | Done                            | 7, 30 and 90 days; daily or weekly                                                                                                              |
-| Updates when new data arrives                     | Done                            | The 60-second server cache was removed; Insights refetches on open; `insights.spec.cjs` checks a new record appears straight away               |
+| Criterion                                                 | Evidence                                                                                                                                                                   |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weekly, monthly and custom range aggregations             | `group_by=day\|week\|month`; `period=7\|30\|90` or `from`/`to` (calendar dates, UTC, both included, at most 366 days) on summary, trends, exercises and export             |
+| Accuracy within ±0.5%                                     | Exact against the database: completed sets of completed workouts only (ADR-042); `progress-insights.integration.test.ts` compares the API with logged workouts on Postgres |
+| Personal bests                                            | `GET /progress/records`: heaviest set and most repetitions per exercise, dated by the first workout that reached them                                                      |
+| Streaks                                                   | `current_streak_days` in the summary: current through today, broken once a whole day passes without a workout                                                              |
+| Export CSV/JSON                                           | `GET /progress/export?format=csv\|json`; Insights downloads the CSV                                                                                                        |
+| UTF-8, CRLF                                               | `Content-Type: text/csv; charset=utf-8`; every line ends in CRLF; quotes, commas and line breaks escaped; cells that start like a formula are kept as text                 |
+| ≤1 s for ≤10k rows                                        | Measured on PostgreSQL 16 with 10,000 sets in 200 workouts: building and rendering the 90-day report took 150–220 ms (5 runs)                                              |
+| Private sessions excluded by default, toggle with warning | `include_private` defaults to false; Insights has an "Include private workouts" box that shows a warning when ticked                                                       |
+| Accessible visualisations                                 | Bar chart with hover values and a table of the same numbers (shown on request, always read by screen readers)                                                              |
+| Multiple time ranges                                      | 7, 30 and 90 days, or custom dates; by day, week or month                                                                                                                  |
+| Updates when new data arrives                             | No server cache; Insights refetches on open; `insights.spec.cjs` checks a new record appears straight away                                                                 |
+
+**Note on privacy:** workouts are private unless shared, and the editor saves them as private. So a default export holds only shared workouts, often none, until the athlete ticks "Include private workouts". This follows the requirement as written; revisit it if exports should default to the athlete's own full data.
 
 ## Related Epics
 

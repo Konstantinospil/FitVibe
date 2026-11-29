@@ -1,10 +1,10 @@
 import * as progressService from "../../../../apps/backend/src/modules/progress/progress.service.js";
 import * as progressRepository from "../../../../apps/backend/src/modules/progress/progress.repository.js";
 import { calculateCurrentStreak } from "../../../../apps/backend/src/modules/points/streaks.service.js";
+import type { ProgressRange } from "../../../../apps/backend/src/modules/progress/progress.range.js";
 import type {
+  ProgressTotals,
   ProgressSummary,
-  TrendsPayload,
-  ExercisesPayload,
   PlanProgress,
   ProgressReport,
   TrendPoint,
@@ -23,6 +23,25 @@ jest.mock("../../../../apps/backend/src/modules/common/audit.util.js", () => ({
 const mockProgressRepo = jest.mocked(progressRepository);
 const mockStreak = jest.mocked(calculateCurrentStreak);
 
+/** The last 30 days up to a fixed moment. */
+const range: ProgressRange = {
+  from: new Date("2026-10-30T12:00:00.000Z"),
+  to: new Date("2026-11-29T12:00:00.000Z"),
+  days: 30,
+};
+const echo = {
+  period: 30,
+  from: "2026-10-30T12:00:00.000Z",
+  to: "2026-11-29T12:00:00.000Z",
+};
+const totals: ProgressTotals = {
+  sessions_completed: 5,
+  total_reps: 500,
+  total_volume: 10000,
+  total_duration_min: 300,
+  avg_volume_per_session: 2000,
+};
+
 describe("Progress Service", () => {
   const userId = "user-123";
 
@@ -32,24 +51,18 @@ describe("Progress Service", () => {
   });
 
   describe("getSummary", () => {
-    const totals = {
-      period: 7,
-      sessions_completed: 5,
-      total_reps: 500,
-      total_volume: 10000,
-      total_duration_min: 300,
-      avg_volume_per_session: 2000,
-    };
-
-    it("returns the period totals with the current streak", async () => {
+    it("returns the range's totals, all own workouts counted, with the range and the streak", async () => {
       mockProgressRepo.fetchSummary.mockResolvedValue(totals);
       mockStreak.mockResolvedValue(4);
 
-      const result = await progressService.getSummary(userId, 7);
+      const result = await progressService.getSummary(userId, range);
 
-      const expected: ProgressSummary = { ...totals, current_streak_days: 4 };
+      const expected: ProgressSummary = { ...echo, ...totals, current_streak_days: 4 };
       expect(result).toEqual(expected);
-      expect(mockProgressRepo.fetchSummary).toHaveBeenCalledWith(userId, 7);
+      expect(mockProgressRepo.fetchSummary).toHaveBeenCalledWith(userId, {
+        range,
+        includePrivate: true,
+      });
     });
 
     it("reads the database on every call, so a new workout shows at once (FR-007)", async () => {
@@ -57,8 +70,8 @@ describe("Progress Service", () => {
         .mockResolvedValueOnce(totals)
         .mockResolvedValueOnce({ ...totals, sessions_completed: 6 });
 
-      const first = await progressService.getSummary(userId, 7);
-      const second = await progressService.getSummary(userId, 7);
+      const first = await progressService.getSummary(userId, range);
+      const second = await progressService.getSummary(userId, range);
 
       expect(first.sessions_completed).toBe(5);
       expect(second.sessions_completed).toBe(6);
@@ -109,38 +122,36 @@ describe("Progress Service", () => {
   });
 
   describe("getTrends", () => {
-    it("should return progress trends", async () => {
-      const mockTrends: TrendPoint[] = [
-        {
-          date: "2024-01-01",
-          sessions: 3,
-          volume: 1500,
-        },
-      ];
+    it.each(["day", "week", "month"] as const)(
+      "returns the trend grouped by %s",
+      async (groupBy) => {
+        const mockTrends: TrendPoint[] = [
+          { date: "2026-11-01T00:00:00.000Z", sessions: 3, volume: 1500 },
+        ];
+        mockProgressRepo.fetchTrends.mockResolvedValue(mockTrends);
 
-      mockProgressRepo.fetchTrends.mockResolvedValue(mockTrends);
+        const result = await progressService.getTrends(userId, range, groupBy);
 
-      const result = await progressService.getTrends(userId, 30, "day");
-
-      expect(result.period).toBe(30);
-      expect(result.group_by).toBe("day");
-      expect(result.data).toEqual(mockTrends);
-      expect(mockProgressRepo.fetchTrends).toHaveBeenCalledWith(userId, 30, "day");
-    });
+        expect(result).toEqual({ ...echo, group_by: groupBy, data: mockTrends });
+        expect(mockProgressRepo.fetchTrends).toHaveBeenCalledWith(
+          userId,
+          { range, includePrivate: true },
+          groupBy,
+        );
+      },
+    );
 
     it("reads the trends again on every call", async () => {
-      const mockTrends: TrendPoint[] = [];
-
-      mockProgressRepo.fetchTrends.mockResolvedValue(mockTrends);
-      await progressService.getTrends(userId, 30, "day");
-      await progressService.getTrends(userId, 30, "day");
+      mockProgressRepo.fetchTrends.mockResolvedValue([]);
+      await progressService.getTrends(userId, range, "day");
+      await progressService.getTrends(userId, range, "day");
 
       expect(mockProgressRepo.fetchTrends).toHaveBeenCalledTimes(2);
     });
   });
 
   describe("getExerciseBreakdown", () => {
-    it("should return exercise breakdown", async () => {
+    it("returns the breakdown for the range", async () => {
       const mockBreakdown: ExerciseBreakdown[] = [
         {
           type_code: "strength",
@@ -150,14 +161,15 @@ describe("Progress Service", () => {
           total_duration_min: 60,
         },
       ];
-
       mockProgressRepo.fetchExerciseBreakdown.mockResolvedValue(mockBreakdown);
 
-      const result = await progressService.getExerciseBreakdown(userId, 7);
+      const result = await progressService.getExerciseBreakdown(userId, range);
 
-      expect(result.period).toBe(7);
-      expect(result.data).toEqual(mockBreakdown);
-      expect(mockProgressRepo.fetchExerciseBreakdown).toHaveBeenCalledWith(userId, 7);
+      expect(result).toEqual({ ...echo, data: mockBreakdown });
+      expect(mockProgressRepo.fetchExerciseBreakdown).toHaveBeenCalledWith(userId, {
+        range,
+        includePrivate: true,
+      });
     });
   });
 
@@ -183,72 +195,59 @@ describe("Progress Service", () => {
   });
 
   describe("buildProgressReport", () => {
-    it("should build progress report", async () => {
-      const mockSummary: ProgressSummary = {
-        period: 30,
-        sessions_completed: 20,
-        total_reps: 2000,
-        total_volume: 40000,
-        total_duration_min: 1200,
-        avg_volume_per_session: 2000,
-      };
+    it.each([false, true])(
+      "builds the report from one scope (private workouts included: %s)",
+      async (includePrivate) => {
+        const mockTrends: TrendPoint[] = [
+          { date: "2026-11-01T00:00:00.000Z", sessions: 3, volume: 1500 },
+        ];
+        mockProgressRepo.fetchSummary.mockResolvedValue(totals);
+        mockProgressRepo.fetchTrends.mockResolvedValue(mockTrends);
+        mockProgressRepo.fetchExerciseBreakdown.mockResolvedValue([]);
+        mockProgressRepo.fetchPlansProgress.mockResolvedValue([]);
+        const scope = { range, includePrivate };
 
-      const mockTrends: TrendPoint[] = [
-        {
-          date: "2024-01-01",
-          sessions: 3,
-          volume: 1500,
-        },
-      ];
+        const result = await progressService.buildProgressReport(userId, scope, "month");
 
-      const mockBreakdown: ExerciseBreakdown[] = [];
-
-      mockProgressRepo.fetchSummary.mockResolvedValue(mockSummary);
-      mockProgressRepo.fetchTrends.mockResolvedValue(mockTrends);
-      mockProgressRepo.fetchExerciseBreakdown.mockResolvedValue(mockBreakdown);
-      mockProgressRepo.fetchPlansProgress.mockResolvedValue([]);
-
-      const result = await progressService.buildProgressReport(userId, 30, "day");
-
-      expect(result.summary).toEqual(mockSummary);
-      expect(result.trends).toEqual(mockTrends);
-      expect(result.exercises).toEqual(mockBreakdown);
-      expect(result.period).toBe(30);
-      expect(result.group_by).toBe("day");
-    });
+        expect(result).toMatchObject({
+          ...echo,
+          group_by: "month",
+          include_private: includePrivate,
+          summary: totals,
+          trends: mockTrends,
+          exercises: [],
+          plans: [],
+        });
+        expect(mockProgressRepo.fetchSummary).toHaveBeenCalledWith(userId, scope);
+        expect(mockProgressRepo.fetchTrends).toHaveBeenCalledWith(userId, scope, "month");
+        expect(mockProgressRepo.fetchExerciseBreakdown).toHaveBeenCalledWith(userId, scope);
+      },
+    );
   });
 
   describe("renderProgressReportCsv", () => {
-    it("should render progress report as CSV", () => {
-      const mockReport: ProgressReport = {
-        generated_at: new Date().toISOString(),
-        period: 7,
-        group_by: "day",
-        summary: {
-          period: 7,
-          sessions_completed: 5,
-          total_reps: 500,
-          total_volume: 10000,
-          total_duration_min: 300,
-          avg_volume_per_session: 2000,
+    const report = (plans: PlanProgress[] = []): ProgressReport => ({
+      generated_at: "2026-11-29T12:00:00.000Z",
+      ...echo,
+      group_by: "day",
+      include_private: false,
+      summary: totals,
+      trends: [{ date: "2026-11-01T00:00:00.000Z", sessions: 3, volume: 1500 }],
+      exercises: [
+        {
+          type_code: "strength",
+          sessions: 2,
+          total_reps: 60,
+          total_volume: 4800,
+          total_duration_min: 40,
         },
-        trends: [
-          {
-            date: "2024-01-01",
-            sessions: 3,
-            volume: 1500,
-          },
-        ],
-        exercises: [
-          {
-            type_code: "strength",
-            sessions: 2,
-            total_reps: 60,
-            total_volume: 4800,
-            total_duration_min: 40,
-          },
-        ],
-        plans: [
+      ],
+      plans,
+    });
+
+    it("writes the range, the privacy choice and every section", () => {
+      const csv = progressService.renderProgressReportCsv(
+        report([
           {
             id: "plan-123",
             name: "Weekly Training",
@@ -256,34 +255,50 @@ describe("Progress Service", () => {
             session_count: 10,
             completed_count: 7,
           },
-        ],
-      };
+        ]),
+      );
 
-      const csv = progressService.renderProgressReportCsv(mockReport);
-
-      expect(csv).toContain("section,metric,value");
-      expect(csv).toContain("summary,sessions_completed,5");
-      expect(csv).toContain("trends,date,sessions,volume");
-      expect(csv).toContain("exercises,type_code,sessions");
-      expect(csv).toContain("plans,id,name");
+      const lines = csv.split(progressService.CSV_LINE_ENDING);
+      expect(lines.slice(0, 6)).toEqual([
+        "section,metric,value",
+        `range,from,${echo.from}`,
+        `range,to,${echo.to}`,
+        "range,days,30",
+        "range,group_by,day",
+        "range,include_private,false",
+      ]);
+      expect(lines).toEqual(
+        expect.arrayContaining([
+          "summary,sessions_completed,5",
+          "trends,2026-11-01T00:00:00.000Z,3,1500",
+          "exercises,strength,2,60,4800,40",
+          "plans,plan-123,Weekly Training,70,10,7",
+        ]),
+      );
     });
 
-    it("should escape CSV values with commas and quotes", () => {
-      const mockReport: ProgressReport = {
-        generated_at: new Date().toISOString(),
-        period: 7,
-        group_by: "day",
-        summary: {
-          period: 7,
-          sessions_completed: 5,
-          total_reps: 500,
-          total_volume: 10000,
-          total_duration_min: 300,
-          avg_volume_per_session: 2000,
-        },
-        trends: [],
-        exercises: [],
-        plans: [
+    it("ends every line with CRLF, never a bare LF (FR-007)", () => {
+      const csv = progressService.renderProgressReportCsv(
+        report([
+          {
+            id: "p",
+            name: "Two\nlines",
+            progress_percent: 0,
+            session_count: 0,
+            completed_count: 0,
+          },
+        ]),
+      );
+
+      expect(csv.endsWith("\r\n")).toBe(true);
+      // The only LF outside a CRLF is inside the quoted field.
+      expect(csv.replace(/"[^"]*"/g, "").match(/(?<!\r)\n/g)).toBeNull();
+      expect(csv).toContain('"Two\nlines"');
+    });
+
+    it("escapes quotes and commas", () => {
+      const csv = progressService.renderProgressReportCsv(
+        report([
           {
             id: "plan-123",
             name: 'Plan with "quotes" and, commas',
@@ -291,12 +306,21 @@ describe("Progress Service", () => {
             session_count: 10,
             completed_count: 7,
           },
-        ],
-      };
-
-      const csv = progressService.renderProgressReportCsv(mockReport);
+        ]),
+      );
 
       expect(csv).toContain('"Plan with ""quotes"" and, commas"');
     });
+
+    it.each(["=SUM(A1)", "+1", "-cmd", "@x"])(
+      "keeps a name starting like a formula (%s) as text",
+      (name) => {
+        const csv = progressService.renderProgressReportCsv(
+          report([{ id: "p", name, progress_percent: 0, session_count: 0, completed_count: 0 }]),
+        );
+
+        expect(csv).toContain(`plans,p,'${name},0,0,0`);
+      },
+    );
   });
 });
