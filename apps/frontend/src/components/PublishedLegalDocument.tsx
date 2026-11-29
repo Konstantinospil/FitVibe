@@ -1,11 +1,15 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ensureLegalTranslationsLoaded } from "../i18n/config";
-import { getPublishedLegalDocument, type PublishedLegalDocumentContent } from "../services/api";
+import type { PublishedLegalDocumentContent } from "../services/api";
 import LegalDocumentShell from "./LegalDocumentShell";
-import { takePrefetchedLegalDocument } from "../utils/authenticatedPrefetch";
-
-type LegalDocumentType = "terms" | "privacy" | "cookie";
+import {
+  initialLegalDocument,
+  isRecord,
+  loadLegalDocument,
+  type LegalDocumentType,
+  type LoadedLegalDocument,
+} from "../lib/legal/document";
 
 interface PublishedLegalDocumentProps {
   documentType: LegalDocumentType;
@@ -46,10 +50,6 @@ function compareNatural(a: string, b: string): number {
     return String(l).localeCompare(String(r));
   }
   return 0;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 function renderTable(value: Record<string, unknown>, key: string): React.ReactNode {
@@ -201,60 +201,47 @@ export const PublishedLegalDocument: React.FC<PublishedLegalDocumentProps> = ({
   footerAction,
 }) => {
   const { i18n, t } = useTranslation();
-  const [publication, setPublication] = useState<PublishedLegalDocumentContent | null>(null);
-  const [legacyContent, setLegacyContent] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
-
+  const queryClient = useContext(QueryClientContext);
   const language = useMemo(() => i18n.language.split("-")[0] || "en", [i18n.language]);
 
+  // The server renders the document into the page (it is the page's largest
+  // paint), so start from it and skip the fetch; otherwise load it here.
+  const [loaded, setLoaded] = useState<LoadedLegalDocument | null>(
+    () => initialLegalDocument(documentType, language, queryClient) ?? null,
+  );
+  const [loadedKey, setLoadedKey] = useState<string | null>(() =>
+    loaded ? `${documentType}:${language}` : null,
+  );
+  const [loadFailed, setLoadFailed] = useState(false);
+  const requestedKey = `${documentType}:${language}`;
+  const loading = loadedKey !== requestedKey && !loadFailed;
+
   useEffect(() => {
+    if (loadedKey === requestedKey) {
+      return;
+    }
     let cancelled = false;
-
-    const load = async () => {
-      setLoading(true);
-      setLoadFailed(false);
-      try {
-        const current = await takePrefetchedLegalDocument(documentType, language, () =>
-          getPublishedLegalDocument(documentType, language),
-        );
-        if (cancelled) {
-          return;
-        }
-        setPublication(current);
-
-        if (current.legacyWithoutSnapshot || !current.content) {
-          await ensureLegalTranslationsLoaded();
-          if (cancelled) {
-            return;
-          }
-          const translationBundle = i18n.getResourceBundle(language, "translation") as unknown;
-          const legacyDocument =
-            isRecord(translationBundle) && isRecord(translationBundle[documentType])
-              ? translationBundle[documentType]
-              : null;
-          setLegacyContent(legacyDocument);
-        } else {
-          setLegacyContent(null);
-        }
-      } catch {
+    setLoadFailed(false);
+    loadLegalDocument(documentType, language, i18n)
+      .then((document) => {
         if (!cancelled) {
-          setPublication(null);
-          setLegacyContent(null);
+          setLoaded(document);
+          setLoadedKey(requestedKey);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoaded(null);
           setLoadFailed(true);
         }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    void load();
+      });
     return () => {
       cancelled = true;
     };
-  }, [documentType, i18n, language]);
+  }, [documentType, i18n, language, loadedKey, requestedKey]);
+
+  const publication: PublishedLegalDocumentContent | null = loaded?.publication ?? null;
+  const legacyContent = loaded?.legacyContent ?? null;
 
   const content = publication?.content ?? legacyContent;
   const effectiveDate = resolveEffectiveDate(publication, content, language);

@@ -1,7 +1,10 @@
 import React from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PublishedLegalDocument from "../../src/components/PublishedLegalDocument";
+import { legalDocumentQueryKey } from "../../src/lib/legal/document";
+import { DEHYDRATED_STATE_ELEMENT_ID } from "../../src/ssr/dehydratedState";
 
 const { getPublishedLegalDocument, ensureLegalTranslationsLoaded, i18nState } = vi.hoisted(() => ({
   getPublishedLegalDocument: vi.fn(),
@@ -151,7 +154,6 @@ describe("PublishedLegalDocument", () => {
     expect(screen.getByRole("button", { name: "Footer action" })).toBeInTheDocument();
   });
 
-
   it.each(["terms", "privacy", "cookie"] as const)(
     "never renders UI translation keys as %s legal content",
     async (documentType) => {
@@ -173,8 +175,14 @@ describe("PublishedLegalDocument", () => {
       expect(await screen.findByText("Authoritative body")).toBeInTheDocument();
       expect(screen.getByText("Authoritative introduction")).toBeInTheDocument();
       for (const leaked of [
-        "Accept all", "Save failed", "Revoke consent", "Marketing",
-        "Cookie Policy link", "Sign out message", "Enabled status", "Loading status",
+        "Accept all",
+        "Save failed",
+        "Revoke consent",
+        "Marketing",
+        "Cookie Policy link",
+        "Sign out message",
+        "Enabled status",
+        "Loading status",
       ]) {
         expect(screen.queryByText(leaked)).not.toBeInTheDocument();
       }
@@ -204,9 +212,7 @@ describe("PublishedLegalDocument", () => {
     expect(await screen.findByText("Legacy content")).toBeInTheDocument();
     expect(ensureLegalTranslationsLoaded).toHaveBeenCalled();
     expect(getPublishedLegalDocument).toHaveBeenCalledWith("terms", "de");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Historische Bedingungen",
-    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Historische Bedingungen");
     expect(screen.queryByTestId("version")).not.toBeInTheDocument();
     expect(screen.getByTestId("effective-date")).toHaveTextContent("20261001");
     expect(screen.queryByTestId("legacy-notice")).not.toBeInTheDocument();
@@ -280,7 +286,6 @@ describe("PublishedLegalDocument", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Document unavailable.");
   });
 
-
   it("renders authored lists and tables inside legal sections without rendering interface metadata", async () => {
     getPublishedLegalDocument.mockResolvedValue(
       published({
@@ -325,11 +330,14 @@ describe("PublishedLegalDocument", () => {
 
   it("uses published effective dates instead of stale translated dates", async () => {
     getPublishedLegalDocument.mockResolvedValue(
-      published({
-        title: "Updated policy",
-        effectiveDateValue: "2001-01-01",
-        section1: { content: "Current legal language" },
-      }, { effectiveAt: "2026-10-12T12:00:00.000Z" }),
+      published(
+        {
+          title: "Updated policy",
+          effectiveDateValue: "2001-01-01",
+          section1: { content: "Current legal language" },
+        },
+        { effectiveAt: "2026-10-12T12:00:00.000Z" },
+      ),
     );
     render(<PublishedLegalDocument documentType="privacy" title="Fallback" />);
     expect(await screen.findByText("Current legal language")).toBeInTheDocument();
@@ -391,5 +399,59 @@ describe("PublishedLegalDocument", () => {
 
     await Promise.resolve();
     expect(screen.queryByText("Legacy content")).not.toBeInTheDocument();
+  });
+
+  describe("server-rendered document (LCP)", () => {
+    const serverDocument = {
+      publication: {
+        documentType: "terms",
+        language: "en",
+        version: "3.0",
+        effectiveAt: "2026-01-01T00:00:00.000Z",
+        legacyWithoutSnapshot: false,
+        content: { title: "Server terms", intro: "Rendered on the server." },
+      },
+      legacyContent: null,
+    };
+
+    it("renders a document from the query client at once, without fetching", () => {
+      i18nState.language = "en";
+      const queryClient = new QueryClient();
+      queryClient.setQueryData(legalDocumentQueryKey("terms", "en"), serverDocument);
+
+      render(
+        <QueryClientProvider client={queryClient}>
+          <PublishedLegalDocument documentType="terms" title="Fallback" />
+        </QueryClientProvider>,
+      );
+
+      expect(screen.getByRole("heading", { name: "Server terms" })).toBeInTheDocument();
+      expect(screen.getByText("Rendered on the server.")).toBeInTheDocument();
+      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+      expect(getPublishedLegalDocument).not.toHaveBeenCalled();
+    });
+
+    it("reads the page's dehydrated state on public routes, which have no query client", () => {
+      i18nState.language = "en";
+      const script = document.createElement("script");
+      script.type = "application/json";
+      script.id = DEHYDRATED_STATE_ELEMENT_ID;
+      script.textContent = JSON.stringify({
+        mutations: [],
+        queries: [
+          {
+            queryKey: legalDocumentQueryKey("terms", "en"),
+            queryHash: "legal",
+            state: { status: "success", data: serverDocument },
+          },
+        ],
+      });
+      document.body.appendChild(script);
+
+      render(<PublishedLegalDocument documentType="terms" title="Fallback" />);
+
+      expect(screen.getByText("Rendered on the server.")).toBeInTheDocument();
+      expect(getPublishedLegalDocument).not.toHaveBeenCalled();
+    });
   });
 });

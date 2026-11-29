@@ -73,6 +73,42 @@ function replaceRootContent(template: string, appHtml: string): string {
   return template.replace(rootOpen, `<div id="root">${appHtml}`);
 }
 
+/** The language every server render uses; the client switches after hydration. */
+const SSR_LANGUAGE = "en";
+
+/**
+ * How long a legal page's render waits for its document. Past this the page
+ * renders its loading state and the browser fetches the document, as before,
+ * so a slow backend never holds up the HTML.
+ */
+export const SSR_LEGAL_DOCUMENT_TIMEOUT_MS = 1500;
+
+/**
+ * Renders a legal page's published document into the HTML. The document is
+ * the page's largest paint, so without it the paint waits for every script
+ * and a fetch (about 2.9 s in Lighthouse, against a 3 s budget).
+ */
+async function prefetchLegalDocument(queryClient: QueryClient, path: string): Promise<void> {
+  const { LEGAL_DOCUMENT_ROUTES, legalDocumentQueryKey, loadLegalDocument } =
+    await import("../lib/legal/document.js");
+  const documentType = LEGAL_DOCUMENT_ROUTES[path];
+  if (!documentType) {
+    return;
+  }
+  const { default: i18n } = await import("../i18n/config.js");
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    queryClient.prefetchQuery({
+      queryKey: legalDocumentQueryKey(documentType, SSR_LANGUAGE),
+      queryFn: () => loadLegalDocument(documentType, SSR_LANGUAGE, i18n),
+    }),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, SSR_LEGAL_DOCUMENT_TIMEOUT_MS);
+    }),
+  ]);
+  clearTimeout(timer);
+}
+
 /**
  * Prefetches data for a given route
  * This function determines what queries need to be prefetched based on the URL
@@ -83,6 +119,8 @@ async function prefetchRouteData(queryClient: QueryClient, url: string): Promise
   const normalizedPath = path.toLowerCase();
 
   try {
+    await prefetchLegalDocument(queryClient, normalizedPath);
+
     // Only prefetch for authenticated routes (protected routes)
     // Public routes (login, register, etc.) don't need data prefetching
     if (
@@ -261,8 +299,8 @@ export async function renderPage(url: string): Promise<string> {
   ]);
 
   // Ensure i18n language is set
-  if (i18n.language !== "en") {
-    await i18n.changeLanguage("en");
+  if (i18n.language !== SSR_LANGUAGE) {
+    await i18n.changeLanguage(SSR_LANGUAGE);
   }
 
   // Create a new QueryClient for this request (SSR best practice)
