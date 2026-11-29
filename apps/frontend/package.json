@@ -15,6 +15,7 @@
     "lint": "eslint \"src\" \"../../tests/frontend\" --max-warnings=0",
     "lint:check": "turbo run lint -- --max-warnings=0",
     "typecheck": "tsc --noEmit && node -e \"const fs=require('fs');const path=require('path');const testsDir=path.join(__dirname,'tests');if(fs.existsSync(testsDir)){const files=fs.readdirSync(testsDir,{recursive:true});if(files.some(f=>/\\\\.(ts|tsx)$/.test(f))){require('child_process').execSync('tsc --noEmit -p tsconfig.test.json',{stdio:'inherit'});}}\"",
+    "typecheck:tests": "tsc --noEmit -p ../../tests/frontend/tsconfig.json",
     "test": "node ./scripts/run-vitest.mjs",
     "test:watch": "vitest"
   },
