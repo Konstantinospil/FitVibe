@@ -101,8 +101,15 @@ test.describe("Insights", () => {
     ).toBeVisible();
 
     // Totals: the worker's athlete may have other workouts, so only check presence.
-    await expect(page.getByText(insightsSurface.metrics.sessions, { exact: true })).toBeVisible();
-    await expect(page.getByText(insightsSurface.metrics.streak, { exact: true })).toBeVisible();
+    // Scoped to the metric cards: "Workouts" is also the trend's metric button and,
+    // once the athlete has workouts in range, a trend table column header.
+    const metricCards = page.locator('[data-component="metric-card"]');
+    await expect(
+      metricCards.getByText(insightsSurface.metrics.sessions, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      metricCards.getByText(insightsSurface.metrics.streak, { exact: true }),
+    ).toBeVisible();
 
     // The trend's numbers are also a table, shown on request.
     await page.getByRole("button", { name: insightsSurface.chart.showTable, exact: true }).click();
