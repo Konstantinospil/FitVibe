@@ -88,6 +88,41 @@ describe("Vibeform profile service", () => {
     jest.clearAllMocks();
     mockedGamificationProjection.ensureGamificationProjectionFresh.mockResolvedValue(undefined);
     mockedRepository.findVibeformPreferences.mockResolvedValue(null);
+    // No training history: every Vibe keeps its plain level (no ADR-041 form).
+    mockedVibeLevelRepository.listActiveVibeLedger.mockResolvedValue([]);
+  });
+
+  it("shrinks a Vibe's input by its ADR-041 form after a long rest (version 3)", async () => {
+    const now = new Date("2026-09-19T18:00:00.000Z");
+    const level = 2000;
+    mockedMeasurementsRepository.getLatestBioValuesByKeys.mockResolvedValue({});
+    mockedSessionsRepository.listRegionalStrengthStimuli.mockResolvedValue([]);
+    mockedVibeLevelRepository.getAllDomainVibeLevels.mockResolvedValue(
+      new Map([["strength", { vibe_level: level }]]) as never,
+    );
+    const dayMs = 24 * 60 * 60 * 1000;
+    const trainingDays = 60;
+    const restDays = 120;
+    const lastSession = now.getTime() - restDays * dayMs;
+    mockedVibeLevelRepository.listActiveVibeLedger.mockResolvedValue(
+      Array.from({ length: trainingDays }, (_, index) => ({
+        domain: "strength" as const,
+        reason: "session_completed" as const,
+        sessionId: `s${index}`,
+        at: new Date(lastSession - index * dayMs),
+        impact: 1,
+        points: 10,
+        newLevel: level,
+      })),
+    );
+
+    const profile = await getVibeformProfile(userId, now);
+
+    expect(mockedVibeLevelRepository.listActiveVibeLedger).toHaveBeenCalledWith(userId, now);
+    expect(profile.metrics.strength).toBeLessThan(normalizeVibeLevel(level));
+    expect(profile.metrics.strength).toBeGreaterThan(0);
+    // An untrained Vibe stays neutral at its plain starting level.
+    expect(profile.metrics.agility).toBeCloseTo(normalizeVibeLevel(1000), 9);
   });
 
   it("normalizes persisted source data into the renderer contract", async () => {
@@ -136,7 +171,7 @@ describe("Vibeform profile service", () => {
         bmi: 25,
         heightCm: 180,
       },
-      calculationVersion: "2",
+      calculationVersion: "3",
       calculatedAt: now.toISOString(),
     });
     expect(mockedSessionsRepository.listRegionalStrengthStimuli).toHaveBeenCalledWith(userId, {
@@ -167,13 +202,27 @@ describe("Vibeform profile service", () => {
     ["no training", [], 0, 0],
     [
       "upper-body training",
-      [{ region: "upper", completedAt: "2026-09-19T00:00:00.000Z", setCount: 72, averageRpe: null }],
+      [
+        {
+          region: "upper",
+          completedAt: "2026-09-19T00:00:00.000Z",
+          setCount: 72,
+          averageRpe: null,
+        },
+      ],
       1,
       0,
     ],
     [
       "lower-body training",
-      [{ region: "lower", completedAt: "2026-09-19T00:00:00.000Z", setCount: 72, averageRpe: null }],
+      [
+        {
+          region: "lower",
+          completedAt: "2026-09-19T00:00:00.000Z",
+          setCount: 72,
+          averageRpe: null,
+        },
+      ],
       0,
       1,
     ],
@@ -190,16 +239,19 @@ describe("Vibeform profile service", () => {
       0.5,
       0.5,
     ],
-  ] as const)("allocates %s without leaking load between regions", async (_name, stimuli, upper, lower) => {
-    mockedMeasurementsRepository.getLatestBioValuesByKeys.mockResolvedValue({});
-    mockedVibeLevelRepository.getAllDomainVibeLevels.mockResolvedValue(new Map());
-    mockedSessionsRepository.listRegionalStrengthStimuli.mockResolvedValue([...stimuli]);
+  ] as const)(
+    "allocates %s without leaking load between regions",
+    async (_name, stimuli, upper, lower) => {
+      mockedMeasurementsRepository.getLatestBioValuesByKeys.mockResolvedValue({});
+      mockedVibeLevelRepository.getAllDomainVibeLevels.mockResolvedValue(new Map());
+      mockedSessionsRepository.listRegionalStrengthStimuli.mockResolvedValue([...stimuli]);
 
-    const result = await getVibeformProfile(userId, new Date("2026-09-19T00:00:00.000Z"));
+      const result = await getVibeformProfile(userId, new Date("2026-09-19T00:00:00.000Z"));
 
-    expect(result.metrics.upperBodyLoad).toBe(upper);
-    expect(result.metrics.lowerBodyLoad).toBe(lower);
-  });
+      expect(result.metrics.upperBodyLoad).toBe(upper);
+      expect(result.metrics.lowerBodyLoad).toBe(lower);
+    },
+  );
 
   it("keeps invalid physical measurements nullable instead of fabricating body data", async () => {
     mockedMeasurementsRepository.getLatestBioValuesByKeys.mockResolvedValue({

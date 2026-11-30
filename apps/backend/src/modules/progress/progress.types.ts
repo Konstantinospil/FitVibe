@@ -1,3 +1,5 @@
+import type { DomainCode } from "../points/points.types.js";
+
 /** The range a response covers: its length in days and its ISO bounds. */
 export interface RangeEcho {
   period: number;
@@ -87,6 +89,29 @@ export interface VibePointsSeries {
   type_code: string;
   points: number;
   trend: VibeTrendPoint[];
+}
+
+/** One Vibe in the Vibe balance view (MVP step 4, FR-015). */
+export interface VibeBalanceEntry {
+  vibe: DomainCode;
+  /** This Vibe's share of the training impact in the range, 0–1; null when nothing was trained. */
+  share: number | null;
+  /** Completed workouts in the range that trained this Vibe. */
+  sessions: number;
+  /** Vibe level at the end of the range (ADR-034). */
+  level: number;
+  /** Level at the end of the range minus the level at its start. */
+  level_change: number;
+  /** ADR-041 form at the end of the range, 0–1; null when the Vibe was never trained. */
+  form: number | null;
+  last_trained_at: string | null;
+}
+
+export interface VibeBalancePayload extends RangeEcho {
+  /** Completed workouts in the range that trained at least one Vibe. */
+  sessions: number;
+  /** In canonical Vibe order. No composite score: balance is read across the six. */
+  vibes: VibeBalanceEntry[];
 }
 
 export interface VibePointsPayload {

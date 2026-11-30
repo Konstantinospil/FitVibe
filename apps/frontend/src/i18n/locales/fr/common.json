@@ -1573,7 +1573,8 @@
     "sections": {
       "totals": "Totaux",
       "trend": "Dans le temps",
-      "records": "Records personnels"
+      "records": "Records personnels",
+      "vibeBalance": "Équilibre des Vibes"
     },
     "metrics": {
       "sessions": "Séances",
@@ -1622,7 +1623,8 @@
       "summary": "Tes totaux n'ont pas pu être chargés.",
       "trend": "L'évolution n'a pas pu être chargée.",
       "records": "Tes records n'ont pas pu être chargés.",
-      "export": "Le CSV n'a pas pu être téléchargé. Réessaie."
+      "export": "Le CSV n'a pas pu être téléchargé. Réessaie.",
+      "vibeBalance": "L'équilibre des Vibes n'a pas pu être chargé."
     },
     "actions": {
       "export": "Télécharger le CSV"
@@ -1645,5 +1647,16 @@
       "streak": "Jours d'affilée avec une séance",
       "points": "Solde total"
     }
+  },
+  "vibeBalance": {
+    "description": "Comment ton entraînement de cette période s'est réparti entre tes six Vibes, à côté du niveau et de la forme de chaque Vibe. Il n'y a pas de score global : l'équilibre, c'est voir l'ensemble, pas rendre chaque Vibe égal.",
+    "share": "{{value}} de l'entraînement",
+    "sessions": "{{count}} séance",
+    "sessions_other": "{{count}} séances",
+    "level": "Niveau {{value}} ({{change}})",
+    "form": "Forme {{value}}",
+    "formNone": "Pas encore de forme",
+    "formNote": "La forme est une estimation tirée de ton propre entraînement : la part de ton meilleur état d'entraînement sur un Vibe que tu as conservée. Elle baisse pendant le repos et n'est pas un résultat de test.",
+    "empty": "Aucune séance n'a entraîné de Vibe sur cette période. Les niveaux et la forme montrent tout de même où tu en es."
   }
 }

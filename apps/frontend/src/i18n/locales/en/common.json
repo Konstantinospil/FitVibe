@@ -1573,7 +1573,8 @@
     "sections": {
       "totals": "Totals",
       "trend": "Over time",
-      "records": "Personal records"
+      "records": "Personal records",
+      "vibeBalance": "Vibe balance"
     },
     "metrics": {
       "sessions": "Workouts",
@@ -1622,7 +1623,8 @@
       "summary": "Your totals couldn't be loaded.",
       "trend": "The trend couldn't be loaded.",
       "records": "Your records couldn't be loaded.",
-      "export": "The CSV couldn't be downloaded. Try again."
+      "export": "The CSV couldn't be downloaded. Try again.",
+      "vibeBalance": "Vibe balance couldn't be loaded."
     },
     "actions": {
       "export": "Download CSV"
@@ -1645,5 +1647,16 @@
       "streak": "Days in a row with a workout",
       "points": "All-time balance"
     }
+  },
+  "vibeBalance": {
+    "description": "How this period's training spread across your six Vibes, next to each Vibe's level and form. There is no overall score: balance means seeing the whole, not making every Vibe equal.",
+    "share": "{{value}} of training",
+    "sessions": "{{count}} workout",
+    "sessions_other": "{{count}} workouts",
+    "level": "Level {{value}} ({{change}})",
+    "form": "Form {{value}}",
+    "formNone": "No form yet",
+    "formNote": "Form is an estimate from your own training: how much of your best training state on a Vibe you have kept. It drops while you rest and is not a test result.",
+    "empty": "No workout trained a Vibe in this period. Levels and form still show where you stand."
   }
 }

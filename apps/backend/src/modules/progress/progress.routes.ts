@@ -9,6 +9,7 @@ import {
   plansHandler,
   summaryHandler,
   trendsHandler,
+  vibeBalanceHandler,
   vibePointsHandler,
 } from "./progress.controller.js";
 import { asyncHandler } from "../../utils/async-handler.js";
@@ -50,6 +51,12 @@ progressRouter.get(
   rateLimit("progress_vibes"),
   requireAccessToken,
   asyncHandler(vibePointsHandler),
+);
+progressRouter.get(
+  "/vibe-balance",
+  rateLimit("progress_vibe_balance"),
+  requireAccessToken,
+  asyncHandler(vibeBalanceHandler),
 );
 progressRouter.get(
   "/export",

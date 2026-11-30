@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import React, { useRef, type ReactElement } from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -14,7 +15,7 @@ function TestForm({ requiredMessage }: { requiredMessage: string }): ReactElemen
     }
     return key;
   });
-  useRequiredFieldValidation(formRef, mockT);
+  useRequiredFieldValidation(formRef, mockT as unknown as TFunction);
 
   return (
     <form ref={formRef} data-testid="test-form">

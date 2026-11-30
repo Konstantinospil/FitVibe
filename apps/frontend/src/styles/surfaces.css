@@ -387,13 +387,14 @@
   list-style: none;
 }
 
-.vibe-change-list__label {
+/* A Vibe's icon and name as a metric card label (Vibe changes, Vibe balance). */
+.vibe-metric-label {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
 }
 
-.vibe-change-list [data-slot="vibe-icon"] {
+.vibe-metric-label [data-slot="vibe-icon"] {
   width: var(--control-icon-lg);
   height: var(--control-icon-lg);
 }

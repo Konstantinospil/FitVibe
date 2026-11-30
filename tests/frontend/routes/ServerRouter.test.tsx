@@ -22,7 +22,13 @@ describe("ServerRouter", () => {
 
   it("renders protected routes with hydration", () => {
     const queryClient = new QueryClient();
-    render(<ServerRouter location="/settings" queryClient={queryClient} dehydratedState={{}} />);
+    render(
+      <ServerRouter
+        location="/settings"
+        queryClient={queryClient}
+        dehydratedState={{ queries: [], mutations: [] }}
+      />,
+    );
     expect(screen.getByText("Protected content")).toBeInTheDocument();
   });
 });

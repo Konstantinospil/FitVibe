@@ -151,7 +151,6 @@ describe("PublishedLegalDocument", () => {
     expect(screen.getByRole("button", { name: "Footer action" })).toBeInTheDocument();
   });
 
-
   it.each(["terms", "privacy", "cookie"] as const)(
     "never renders UI translation keys as %s legal content",
     async (documentType) => {
@@ -173,8 +172,14 @@ describe("PublishedLegalDocument", () => {
       expect(await screen.findByText("Authoritative body")).toBeInTheDocument();
       expect(screen.getByText("Authoritative introduction")).toBeInTheDocument();
       for (const leaked of [
-        "Accept all", "Save failed", "Revoke consent", "Marketing",
-        "Cookie Policy link", "Sign out message", "Enabled status", "Loading status",
+        "Accept all",
+        "Save failed",
+        "Revoke consent",
+        "Marketing",
+        "Cookie Policy link",
+        "Sign out message",
+        "Enabled status",
+        "Loading status",
       ]) {
         expect(screen.queryByText(leaked)).not.toBeInTheDocument();
       }
@@ -204,9 +209,7 @@ describe("PublishedLegalDocument", () => {
     expect(await screen.findByText("Legacy content")).toBeInTheDocument();
     expect(ensureLegalTranslationsLoaded).toHaveBeenCalled();
     expect(getPublishedLegalDocument).toHaveBeenCalledWith("terms", "de");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Historische Bedingungen",
-    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Historische Bedingungen");
     expect(screen.queryByTestId("version")).not.toBeInTheDocument();
     expect(screen.getByTestId("effective-date")).toHaveTextContent("20261001");
     expect(screen.queryByTestId("legacy-notice")).not.toBeInTheDocument();
@@ -280,7 +283,6 @@ describe("PublishedLegalDocument", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Document unavailable.");
   });
 
-
   it("renders authored lists and tables inside legal sections without rendering interface metadata", async () => {
     getPublishedLegalDocument.mockResolvedValue(
       published({
@@ -325,11 +327,14 @@ describe("PublishedLegalDocument", () => {
 
   it("uses published effective dates instead of stale translated dates", async () => {
     getPublishedLegalDocument.mockResolvedValue(
-      published({
-        title: "Updated policy",
-        effectiveDateValue: "2001-01-01",
-        section1: { content: "Current legal language" },
-      }, { effectiveAt: "2026-10-12T12:00:00.000Z" }),
+      published(
+        {
+          title: "Updated policy",
+          effectiveDateValue: "2001-01-01",
+          section1: { content: "Current legal language" },
+        },
+        { effectiveAt: "2026-10-12T12:00:00.000Z" },
+      ),
     );
     render(<PublishedLegalDocument documentType="privacy" title="Fallback" />);
     expect(await screen.findByText("Current legal language")).toBeInTheDocument();

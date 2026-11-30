@@ -1,7 +1,7 @@
 # FitVibe Requirements Catalogue
 
 **Version**: 3.0  
-**Last Updated**: 2026-09-25  
+**Last Updated**: 2026-11-29  
 **Status**: Active
 
 ---
@@ -26,10 +26,11 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-008 | Admin & RBAC                          | Done        | High     | GOLD   | [FR-008-admin-and-rbac.md](a.Requirements/FR-008-admin-and-rbac.md)                                 |
 | FR-009 | Profile & Settings                    | Done        | Medium   | SILVER | [FR-009-profile-and-settings.md](a.Requirements/FR-009-profile-and-settings.md)                     |
 | FR-010 | Exercise Library                      | Done        | Medium   | SILVER | [FR-010-exercise-library.md](a.Requirements/FR-010-exercise-library.md)                             |
-| FR-011 | Sharing & Community                   | Done        | Medium   | SILVER | [FR-011-sharing-and-community.md](a.Requirements/FR-011-sharing-and-community.md)                   |
+| FR-011 | Sharing & Community                   | Progressing | Medium   | SILVER | [FR-011-sharing-and-community.md](a.Requirements/FR-011-sharing-and-community.md)                   |
 | FR-012 | Coach Training Unit Assignment        | Open        | High     | SILVER | [FR-012-coach-training-unit-assignment.md](a.Requirements/FR-012-coach-training-unit-assignment.md) |
 | FR-013 | Lockout UI Feedback & Countdown Timer | Superseded  | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](a.Requirements/FR-013-lockout-ui-feedback.md)                       |
 | FR-014 | Profile Measurements                  | Progressing | High     | SILVER | [FR-014-profile-measurements.md](a.Requirements/FR-014-profile-measurements.md)                     |
+| FR-015 | Vibe Balance                          | Progressing | High     | GOLD   | [FR-015-vibe-balance.md](a.Requirements/FR-015-vibe-balance.md)                                     |
 
 ## Non-Functional Requirements
 
@@ -52,11 +53,11 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 
 ## Status Summary
 
-- **Done**: 12
-- **Progressing**: 9
+- **Done**: 11
+- **Progressing**: 11
 - **Open**: 1
 - **Superseded**: 1
-- **Total**: 23
+- **Total**: 24
 
 ## Maintenance
 
@@ -67,5 +68,5 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 
 ---
 
-**Last Reviewed**: 2026-09-25  
+**Last Reviewed**: 2026-11-29  
 **Next Review**: after implementation comparison

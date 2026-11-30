@@ -2,7 +2,7 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 import { MetricCard } from "@fitvibe/ui";
 import { VIBE_KEYS, type VibeKey } from "../../constants/vibes";
-import { VibeIcon } from "./VibeIcon";
+import { VibeMetricLabel } from "./VibeMetricLabel";
 
 export interface VibeChange {
   vibe: VibeKey;
@@ -32,16 +32,11 @@ export const VibeChangeList: React.FC<{ changes: VibeChange[] }> = ({ changes })
   );
 
   return (
-    <ul className="metric-card-grid vibe-change-list">
+    <ul className="metric-card-grid">
       {ordered.map((item) => (
         <li key={item.vibe}>
           <MetricCard
-            label={
-              <span className="vibe-change-list__label">
-                <VibeIcon vibe={item.vibe} />
-                {t(`vibes.${item.vibe}.name`)}
-              </span>
-            }
+            label={<VibeMetricLabel vibe={item.vibe} />}
             value={change.format(item.change)}
             supportingText={t("vibeChanges.level", { value: level.format(item.newLevel) })}
           />

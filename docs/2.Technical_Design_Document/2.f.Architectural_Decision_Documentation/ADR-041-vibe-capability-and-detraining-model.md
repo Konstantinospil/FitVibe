@@ -1,9 +1,9 @@
 # ADR-041: Vibe capability and detraining model for the Vibeform
 
 **Date:** 2026-11-26
-**Status:** Proposed
+**Status:** Accepted (2026-11-29, with the calibration and amendments below)
 **Author:** FitVibe team (drafted with Claude)
-**Cross-References:** ADR-034 (endogenous Vibe progression), Issue #271 (mount Vibeform), Issue #348 (Dashboard and Vibeform), Issue #353 (fitness benchmark research), `apps/backend/src/modules/vibeforms/`, `apps/backend/src/modules/points/vibe-level.service.ts`
+**Cross-References:** FR-015 (Vibe balance), Issue #700, ADR-034 (endogenous Vibe progression), Issue #271 (mount Vibeform), Issue #348 (Dashboard and Vibeform), Issue #353 (fitness benchmark research), `apps/backend/src/modules/vibeforms/`, `apps/backend/src/modules/points/vibe-level.service.ts`
 
 ---
 
@@ -42,11 +42,13 @@ More experience softens the decay, but only logarithmically.
 
 Lost capability has to be rebuilt; one session after a long break does not restore it. The calculation runs at read time, with no scheduled job:
 
-- **Stored per athlete and Vibe:** `V`, `first_trained_at`, `last_trained_at`, `peak_capability`.
+- **Per athlete and Vibe:** `V`, `first_trained_at`, `last_trained_at`, `peak_capability`.
 - **On read:** `V_now = V · Retention(E, R)`, then `C = V_now · ln(E + 1)`.
 - **On a session that trains the Vibe:** `V ← V · Retention(E, R) + session_volume`. Then `last_trained_at ← session time` and `peak_capability ← max(peak_capability, C)`.
 
 A long gap therefore gives the same result whether it is read once or many times.
+
+**Amendment (accepted):** nothing is stored. The four values are folded on every read from the athlete's active `vibe_level_changes` rows (`listActiveVibeLedger`), oldest first, each dated by its session's `completed_at`. The ledger is already rebuilt from session history by the gamification projection, so there is no new table, no backfill and nothing to keep in sync after a recalibration. The fold is linear in the athlete's completed sessions; if that becomes slow, a cached state per Vibe can be added without changing results.
 
 ### 3. A floor relative to the athlete's own peak
 
@@ -82,18 +84,26 @@ The ADR-034 levels keep the athlete's specialisation visible. Form shrinks that 
 - The frontend never calculates capability; it reads it from `GET /api/v1/vibeforms/me`.
 - The change ships as `VIBEFORM_CALCULATION_VERSION = "3"`.
 
-### 8. Accepted risk: token sessions
+### 8. Token sessions
 
-With p = 1.5, the decay restarts slowly after every session. A near-empty session every two weeks keeps about 20 % of capability after six months, against about 0.3 % for stopping completely. This is accepted for the MVP's private group. If it is abused, the fix is that a session resets R only when it adds a minimum share of the stored volume.
+With p = 1.5, the decay restarts slowly after every session. A near-empty session every two weeks would keep about 20 % of capability after six months, against about 0.3 % for stopping completely.
 
-## Calibration (to be fixed before implementation)
+**Amendment (accepted):** a session restarts R for a Vibe only when its impact on that Vibe is at least `CAPABILITY_MIN_RESET_IMPACT` = 0.25; a smaller one adds its volume but leaves the rest clock running. The threshold is absolute rather than a share of the stored volume, because V grows with a lifetime of training and a share-based rule would stop every session of a veteran from resetting R.
 
-| Parameter      | Needed                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------- |
-| Volume unit    | One unit per Vibe for `session_volume`, for example Vibe points, sets × load or minutes        |
-| k0_v           | A value per Vibe. Reference: k0 = 0.0147 keeps 50 % after 30 days off at 30 days of experience |
-| starter_peak_v | A value per Vibe                                                                               |
-| Floor          | 15 % of peak, adjustable                                                                       |
+## Calibration (accepted 2026-11-29)
+
+All values are named constants in `apps/backend/src/modules/points/vibe-capability.ts`.
+
+| Parameter      | Value                                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Volume unit    | The session's stored impact on the Vibe, `domain_impact` (0–1). Vibe points were rejected: they shrink as levels rise and include the below-average balance bonus, so a steady advanced athlete would appear to detrain. |
+| k0_v           | Derived from a half-life `H_v`, the days off after which an athlete with 30 days of experience keeps 50 %: `k0 = ln 2 · ln(30 + e) / H^1.5`.                                                                             |
+| H_v (days)     | Strength 45 (k0 ≈ 0.0080), Agility 35 (0.0117), Endurance 21 (0.0251), Explosivity 30 (0.0147, the reference), Intelligence 60 (0.0052), Regeneration 14 (0.0462).                                                       |
+| starter_peak_v | The same for every Vibe, because impact is already normalised: 8 full sessions in the first 30 days, `8 · ln 31 ≈ 27.5`.                                                                                                 |
+| Floor          | 15 % of the athlete's own peak.                                                                                                                                                                                          |
+| Min reset      | 0.25 impact (§8).                                                                                                                                                                                                        |
+
+Worked example (strength, three sessions a week at 0.8 impact for 12 weeks): form 100 % at the end, 97 % after a week off, 80 % after four weeks, 54 % after eight, and the 15 % floor after six months. Token sessions of 0.125 impact every two weeks change none of these.
 
 Reference retention with k0 = 0.0147 and no floor:
 
@@ -108,7 +118,8 @@ Reference retention with k0 = 0.0147 and no floor:
 - **Detraining is visible:** the Vibeform shows it without touching lifetime achievements.
 - **Recomputable state:** the per-Vibe state comes from completed sessions alone, so it can be rebuilt from history for existing athletes and after any recalibration.
 - **No validated benchmark:** capability is a training-derived estimate, not a measured capability. Benchmarks remain with #353, and the UI must not present capability as a test result.
-- **Migration:** a new per-athlete, per-Vibe table, plus a backfill from session history.
+- **No migration:** the state is folded from the existing Vibe ledger at read time (§2 amendment).
+- **Ledger correctness matters more:** `/progress/vibes` previously counted superseded rows by their insert time, so a gamification rebuild double-counted points into the rebuild month. It now reads active rows dated by the session, like the capability fold.
 
 ## Alternatives considered
 

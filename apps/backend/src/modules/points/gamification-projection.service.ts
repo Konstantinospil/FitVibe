@@ -7,6 +7,7 @@ import { applyVibeLevelDecayForUser } from "../../jobs/services/vibe-level-decay
 import {
   clearCompletedSessionGamificationRebuildFlags,
   getSessionWithDetails,
+  listCompletedSessionIdsAwaitingGamification,
   listCompletedSessionIdsForGamification,
 } from "../sessions/sessions.repository.js";
 import { evaluateSeasonalEvents } from "./seasonal-events.service.js";
@@ -117,9 +118,18 @@ export async function reconcileGamificationProjection(
         trx,
       );
     } else if (options.sessionId) {
-      sessionsProcessed = (await reconcileOneCompletedSession(userId, options.sessionId, trx))
-        ? 1
-        : 0;
+      // Score every unscored workout, not only the hinted one: another workout
+      // saved since this job was queued is stale too, and marking the projection
+      // fresh below would otherwise make its own job a no-op.
+      const pending = await listCompletedSessionIdsAwaitingGamification(userId, trx);
+      const sessionIds = pending.includes(options.sessionId)
+        ? pending
+        : [...pending, options.sessionId];
+      for (const sessionId of sessionIds) {
+        if (await reconcileOneCompletedSession(userId, sessionId, trx)) {
+          sessionsProcessed += 1;
+        }
+      }
     } else {
       sessionsProcessed = await replayAllCompletedSessions(
         userId,
@@ -129,7 +139,7 @@ export async function reconcileGamificationProjection(
     }
 
     await applyVibeLevelDecayForUser(userId, trx);
-    await markGamificationProjectionFresh(userId, POINTS_ALGORITHM_VERSION, trx);
+    await markGamificationProjectionFresh(userId, POINTS_ALGORITHM_VERSION, trx, state);
     return { rebuilt: true, sessionsProcessed };
   });
 

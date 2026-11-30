@@ -525,6 +525,8 @@ export interface GamificationProjectionState {
   algorithmVersion: string | null;
   staleSince: string | null;
   lastRebuiltAt: string | null;
+  /** When the state last changed; a reconcile marks fresh only if it is unchanged. */
+  updatedAt: string | null;
 }
 
 export async function lockPointsSource(
@@ -558,6 +560,7 @@ export async function getGamificationProjectionState(
     algorithm_version: string | null;
     stale_since: Date | string | null;
     last_rebuilt_at: Date | string | null;
+    updated_at: Date | string | null;
   }>();
   if (!row) {
     return null;
@@ -569,6 +572,7 @@ export async function getGamificationProjectionState(
     algorithmVersion: row.algorithm_version ?? null,
     staleSince: row.stale_since ? toIsoString(row.stale_since) : null,
     lastRebuiltAt: row.last_rebuilt_at ? toIsoString(row.last_rebuilt_at) : null,
+    updatedAt: row.updated_at ? toIsoString(row.updated_at) : null,
   };
 }
 
@@ -600,32 +604,53 @@ export async function markGamificationProjectionStale(
     });
 }
 
+/**
+ * Marks the projection fresh, unless a workout marked it stale again after the
+ * reconcile read `seen`: that workout's changes may not be in this reconcile, so
+ * the state stays stale for its own job or the next read. Returns whether it
+ * was marked fresh.
+ */
 export async function markGamificationProjectionFresh(
   userId: string,
   algorithmVersion: string,
   trx?: Knex.Transaction,
-): Promise<void> {
+  seen?: GamificationProjectionState | null,
+): Promise<boolean> {
   const exec = executor(trx);
   const now = new Date().toISOString();
-  await exec("user_gamification_projection_state")
-    .insert({
-      user_id: userId,
-      is_stale: false,
-      rebuild_required: false,
-      algorithm_version: algorithmVersion,
-      stale_since: null,
-      last_rebuilt_at: now,
-      updated_at: now,
+  const fresh = {
+    is_stale: false,
+    rebuild_required: false,
+    algorithm_version: algorithmVersion,
+    stale_since: null,
+    last_rebuilt_at: now,
+    updated_at: now,
+  };
+  if (seen === undefined) {
+    await exec("user_gamification_projection_state")
+      .insert({ user_id: userId, ...fresh })
+      .onConflict("user_id")
+      .merge(fresh);
+    return true;
+  }
+  if (seen === null) {
+    // No state when the reconcile started: one written since is a newer stale mark.
+    const inserted = await exec("user_gamification_projection_state")
+      .insert({ user_id: userId, ...fresh })
+      .onConflict("user_id")
+      .ignore()
+      .returning("user_id");
+    return inserted.length > 0;
+  }
+  const updated = await exec("user_gamification_projection_state")
+    .where({ user_id: userId })
+    .modify((query) => {
+      if (seen.updatedAt) {
+        query.where("updated_at", "<=", seen.updatedAt);
+      }
     })
-    .onConflict("user_id")
-    .merge({
-      is_stale: false,
-      rebuild_required: false,
-      algorithm_version: algorithmVersion,
-      stale_since: null,
-      last_rebuilt_at: now,
-      updated_at: now,
-    });
+    .update(fresh);
+  return Number(updated) > 0;
 }
 
 export async function archiveAndDeleteDerivedPoints(

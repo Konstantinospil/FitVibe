@@ -16,11 +16,17 @@ import {
   lockVibeLevelsForUser,
   updateDomainVibeLevel,
 } from "./vibe-level.repository.js";
+import {
+  VIBE_DOMAIN_CODES,
+  VIBE_LEVEL_INITIAL_RD,
+  VIBE_LEVEL_INITIAL_VOLATILITY,
+  VIBE_LEVEL_LIMITS,
+} from "./vibe-level.constants.js";
 
 // Constants
-const INITIAL_VIBE_LEVEL = 1000.0;
-const INITIAL_RD = 350.0;
-const INITIAL_VOLATILITY = 0.06;
+const INITIAL_VIBE_LEVEL = VIBE_LEVEL_LIMITS.initial;
+const INITIAL_RD = VIBE_LEVEL_INITIAL_RD;
+const INITIAL_VOLATILITY = VIBE_LEVEL_INITIAL_VOLATILITY;
 const VOLATILITY_ADAPTATION = 0.0833;
 
 function clamp(value: number, min: number, max: number): number {
@@ -242,14 +248,7 @@ export function detectSessionDomains(
   }
 
   // Catalog vibe type_codes credit the matching domain when metrics did not already.
-  const vibeTypeCodes: DomainCode[] = [
-    "strength",
-    "agility",
-    "endurance",
-    "explosivity",
-    "intelligence",
-    "regeneration",
-  ];
+  const vibeTypeCodes: readonly DomainCode[] = VIBE_DOMAIN_CODES;
   const credited = new Set(impacts.map((impact) => impact.domain));
   for (const typeCode of new Set(metrics.exerciseTypes)) {
     if (!(vibeTypeCodes as string[]).includes(typeCode)) {
@@ -294,7 +293,7 @@ export function calculatePerformanceScore(
   const metrics = aggregateSessionMetrics(session, exerciseMetadata);
 
   // Expected performance based on vibe level
-  const expectedPerformance = 50 + (currentVibeLevel - 1000) / 20;
+  const expectedPerformance = 50 + (currentVibeLevel - INITIAL_VIBE_LEVEL) / 20;
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const _expectedClamped = clamp(expectedPerformance, 30, 70); // Reserved for future use
 
@@ -302,7 +301,7 @@ export function calculatePerformanceScore(
 
   switch (domain) {
     case "strength": {
-      const expectedWeight = Math.max(50, (currentVibeLevel - 1000) * 0.5);
+      const expectedWeight = Math.max(50, (currentVibeLevel - INITIAL_VIBE_LEVEL) * 0.5);
       const actualWeight = metrics.totalWeightKg;
       const ratio = expectedWeight > 0 ? actualWeight / expectedWeight : 0;
       actualPerformance = 50 + (ratio - 1) * 50;
@@ -310,7 +309,7 @@ export function calculatePerformanceScore(
     }
 
     case "endurance": {
-      const expectedDistance = Math.max(1, (currentVibeLevel - 1000) * 0.01); // km
+      const expectedDistance = Math.max(1, (currentVibeLevel - INITIAL_VIBE_LEVEL) * 0.01); // km
       const actualDistance = metrics.totalDistanceM / 1000;
       const expectedTime = expectedDistance * 6; // 6 min/km baseline
       const actualTime = metrics.sessionDurationMin;
@@ -456,7 +455,7 @@ export function updateVibeProgression(
 
   // Clamp values
   return {
-    newRating: clamp(finalRating, 100, 3000),
+    newRating: clamp(finalRating, VIBE_LEVEL_LIMITS.min, VIBE_LEVEL_LIMITS.max),
     newRd: clamp(newRd, 30, 350),
     newVolatility: clamp(newVolatility, 0.01, 0.1),
   };
@@ -471,7 +470,7 @@ async function calculateDomainBalanceBonus(
   trx?: Knex.Transaction,
 ): Promise<number> {
   const allVibeLevels = await getAllDomainVibeLevels(userId, trx);
-  const currentVibeLevel = allVibeLevels.get(domainCode)?.vibe_level ?? 1000;
+  const currentVibeLevel = allVibeLevels.get(domainCode)?.vibe_level ?? INITIAL_VIBE_LEVEL;
 
   // Calculate average vibe level across all domains
   const levels = Array.from(allVibeLevels.values()).map((vl) => vl.vibe_level);
@@ -656,23 +655,16 @@ export async function updateDomainVibeLevelForSession(
  * Calculate general fitness score using geometric mean
  */
 export function calculateGeneralFitnessScore(vibeLevels: Map<DomainCode, DomainVibeLevel>): number {
-  const domains: DomainCode[] = [
-    "strength",
-    "agility",
-    "endurance",
-    "explosivity",
-    "intelligence",
-    "regeneration",
-  ];
+  const domains = VIBE_DOMAIN_CODES;
 
-  // Get vibe level for each domain (default to 1000 if not set)
-  const levels = domains.map((domain) => vibeLevels.get(domain)?.vibe_level ?? 1000);
+  // Get vibe level for each domain (the starting level if not set)
+  const levels = domains.map((domain) => vibeLevels.get(domain)?.vibe_level ?? INITIAL_VIBE_LEVEL);
 
   // Calculate product of all vibe levels
   const product = levels.reduce((acc, level) => acc * level, 1);
 
   // Geometric mean: nth root of product (n = 6 domains)
-  const geometricMean = Math.pow(product, 1 / 6);
+  const geometricMean = Math.pow(product, 1 / domains.length);
 
   // Round to 2 decimal places for display
   return Math.round(geometricMean * 100) / 100;

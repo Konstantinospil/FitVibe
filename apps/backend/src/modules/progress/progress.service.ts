@@ -7,6 +7,7 @@ import type {
   ProgressSummary,
   TrendGroupBy,
   TrendsPayload,
+  VibeBalancePayload,
   VibePointsPayload,
 } from "./progress.types.js";
 import {
@@ -18,6 +19,10 @@ import {
   fetchVibePointsTrends,
 } from "./progress.repository.js";
 import { calculateCurrentStreak } from "../points/streaks.service.js";
+import { ensureGamificationProjectionFresh } from "../points/gamification-projection.service.js";
+import { listActiveVibeLedger } from "../points/vibe-level.repository.js";
+import { VIBE_DOMAIN_CODES } from "../points/vibe-level.constants.js";
+import { capabilitiesFromLedger, levelAt, trainingEvents } from "../points/vibe-state.service.js";
 import { describeRange, type ProgressRange, type ProgressScope } from "./progress.range.js";
 
 /*
@@ -191,6 +196,62 @@ export async function getVibePoints(userId: string, months: number): Promise<Vib
     action: "vibe_points",
     entityId: userId,
     metadata: { months },
+  });
+
+  return result;
+}
+
+/**
+ * Vibe balance (MVP step 4, FR-015): how the range's training impact spread
+ * across the six Vibes, next to each Vibe's level, its change over the range and
+ * its ADR-041 form at the end. Deliberately no composite score. Private
+ * workouts count: this is the athlete's own view.
+ */
+export async function getVibeBalance(
+  userId: string,
+  range: ProgressRange,
+): Promise<VibeBalancePayload> {
+  await ensureGamificationProjectionFresh(userId);
+  const ledger = await listActiveVibeLedger(userId, range.to);
+  const capabilities = capabilitiesFromLedger(ledger, range.to);
+  const inRange = trainingEvents(ledger).filter((event) => event.at >= range.from);
+
+  const impactByVibe = new Map(VIBE_DOMAIN_CODES.map((vibe) => [vibe, 0]));
+  const sessionsByVibe = new Map(VIBE_DOMAIN_CODES.map((vibe) => [vibe, 0]));
+  const sessionIds = new Set<string>();
+  for (const event of inRange) {
+    impactByVibe.set(event.domain, (impactByVibe.get(event.domain) ?? 0) + event.impact);
+    sessionsByVibe.set(event.domain, (sessionsByVibe.get(event.domain) ?? 0) + 1);
+    if (event.sessionId) {
+      sessionIds.add(event.sessionId);
+    }
+  }
+  const totalImpact = [...impactByVibe.values()].reduce((sum, value) => sum + value, 0);
+
+  const result: VibeBalancePayload = {
+    ...describeRange(range),
+    sessions: sessionIds.size,
+    vibes: VIBE_DOMAIN_CODES.map((vibe) => {
+      const level = levelAt(ledger, vibe, range.to);
+      const capability = capabilities.get(vibe);
+      return {
+        vibe,
+        share: totalImpact > 0 ? (impactByVibe.get(vibe) ?? 0) / totalImpact : null,
+        sessions: sessionsByVibe.get(vibe) ?? 0,
+        level,
+        level_change: level - levelAt(ledger, vibe, range.from),
+        form: capability?.form ?? null,
+        last_trained_at: capability?.lastTrainedAt ?? null,
+      };
+    }),
+  };
+
+  await insertAudit({
+    actorUserId: userId,
+    entityType: "progress",
+    action: "vibe_balance",
+    entityId: userId,
+    metadata: describeRange(range),
   });
 
   return result;
