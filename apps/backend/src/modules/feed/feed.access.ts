@@ -1,4 +1,5 @@
 import { HttpError } from "../../utils/http.js";
+import { FEED_REPORT_DETAILS_MAX_LENGTH, FEED_REPORT_REASON_MAX_LENGTH } from "./feed.schemas.js";
 import { getRuntimeAppSetting } from "../system/app-settings.runtime.js";
 import {
   findFeedItemById,
@@ -86,7 +87,7 @@ export function normalizeReason(input: string) {
   if (trimmed.length === 0) {
     throw new HttpError(400, "E.FEED.REPORT_REASON_REQUIRED", "FEED_REPORT_REASON_REQUIRED");
   }
-  if (trimmed.length > 200) {
+  if (trimmed.length > FEED_REPORT_REASON_MAX_LENGTH) {
     throw new HttpError(422, "E.FEED.REPORT_REASON_TOO_LONG", "FEED_REPORT_REASON_TOO_LONG");
   }
   return trimmed;
@@ -100,5 +101,5 @@ export function sanitizeDetails(details?: string | null) {
   if (trimmed.length === 0) {
     return null;
   }
-  return trimmed.slice(0, 500);
+  return trimmed.slice(0, FEED_REPORT_DETAILS_MAX_LENGTH);
 }
