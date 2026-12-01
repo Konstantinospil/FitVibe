@@ -8,6 +8,7 @@ import {
   bulkUpdateTranslationService,
   deleteTranslationService,
   listTranslationsService,
+  listTranslationKeysService,
   getLatestNamespaceUpdatesService,
   getTranslationMetadataService,
 } from "./translations.service.js";
@@ -17,6 +18,7 @@ import {
   UpdateTranslationSchema,
   BulkUpdateTranslationSchema,
   ListTranslationsQuerySchema,
+  ListTranslationKeysQuerySchema,
   TranslationParamsSchema,
 } from "./translations.schemas.js";
 import type { z } from "zod";
@@ -53,6 +55,21 @@ export async function listTranslations(req: Request, res: Response): Promise<voi
       limit: params.limit ?? 100,
       offset: params.offset ?? 0,
     },
+  });
+}
+
+/**
+ * GET /translations/keys
+ * One page of translation keys, each with its active rows (admin endpoint, ADR-047)
+ */
+export async function listTranslationKeys(req: Request, res: Response): Promise<void> {
+  const params: z.infer<typeof ListTranslationKeysQuerySchema> =
+    ListTranslationKeysQuerySchema.parse(req.query);
+  const result = await listTranslationKeysService(params);
+
+  res.json({
+    data: result.keys,
+    pagination: { total: result.total, limit: result.limit, offset: result.offset },
   });
 }
 

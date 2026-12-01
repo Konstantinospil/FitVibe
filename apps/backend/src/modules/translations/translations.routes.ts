@@ -7,6 +7,7 @@ import { asyncHandler } from "../../utils/async-handler.js";
 import {
   getTranslations,
   listTranslations,
+  listTranslationKeys,
   getNamespaceUpdates,
   getTranslationMetadata,
   createTranslation,
@@ -20,6 +21,7 @@ import {
   UpdateTranslationSchema,
   BulkUpdateTranslationSchema,
   ListTranslationsQuerySchema,
+  ListTranslationKeysQuerySchema,
 } from "./translations.schemas.js";
 
 export const translationsRouter = Router();
@@ -40,6 +42,17 @@ translationsRouter.get(
   requireAccessToken,
   requireRole("admin"),
   asyncHandler(getTranslationMetadata),
+);
+
+// Admin endpoint: one page of keys with their active rows (ADR-047). Declared before
+// "/:language" so "keys" is not read as a language. Shares the list's rate-limit bucket.
+translationsRouter.get(
+  "/keys",
+  rateLimit("translations_list"),
+  requireAccessToken,
+  requireRole("admin"),
+  validate(ListTranslationKeysQuerySchema, "query"),
+  asyncHandler(listTranslationKeys),
 );
 
 // Public endpoint: Get translations for a language

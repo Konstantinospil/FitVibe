@@ -70,7 +70,7 @@ test("Real backend 401, 403 and missing data cannot count as protected coverage"
   );
   const denied = reportFor(route);
   denied.audits["network-requests"].details.items.find((item) =>
-    item.url.endsWith("/translations"),
+    item.url.endsWith("/translations/keys"),
   ).statusCode = 403;
   assert.match(
     assessBackofficeReport(denied, pathname, origin, { hasSession: true }).join(" "),

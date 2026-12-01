@@ -11,6 +11,8 @@ import {
 import { useAuthStore } from "../store/auth.store";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { Button } from "../components/ui/Button";
+import { BACKOFFICE_LIST_CONFIG } from "../config/lists";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { InputControl, SelectControl } from "@fitvibe/ui";
 
 const severityOptions: AuditLogSeverity[] = ["info", "warning", "error", "critical"];
@@ -148,11 +150,11 @@ const AuditLogsPage: React.FC = () => {
   const [createdFrom, setCreatedFrom] = useState("");
   const [createdTo, setCreatedTo] = useState("");
   const [actionFilter, setActionFilter] = useState<string[]>([]);
-  const [requestIdFilter, setRequestIdFilter] = useState("");
   const [requestIdInput, setRequestIdInput] = useState("");
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
   const [selectedLogIds, setSelectedLogIds] = useState<Set<string>>(new Set());
-  const limit = 50;
+  const limit = BACKOFFICE_LIST_CONFIG.pageSize;
+  const requestIdFilter = useDebouncedValue(requestIdInput.trim());
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   const createdFromIso = useMemo(() => toIsoDate(createdFrom), [createdFrom]);
@@ -163,13 +165,8 @@ const AuditLogsPage: React.FC = () => {
     resolvedFilter === "resolved" ? true : resolvedFilter === "unresolved" ? false : undefined;
 
   useEffect(() => {
-    const handle = window.setTimeout(() => {
-      setRequestIdFilter(requestIdInput.trim());
-      setPage(0);
-    }, 300);
-
-    return () => window.clearTimeout(handle);
-  }, [requestIdInput]);
+    setPage(0);
+  }, [requestIdFilter]);
 
   const { data, isLoading, error } = useQuery({
     queryKey: [

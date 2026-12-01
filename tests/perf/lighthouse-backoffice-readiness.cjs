@@ -7,35 +7,47 @@ const routeContracts = Object.freeze({
   "/login": {
     mode: "backoffice-public",
     heading: "h1",
-    fields: ['form input[type="email"]', 'form input[type="password"]', 'form button[type="submit"]'],
+    fields: [
+      'form input[type="email"]',
+      'form input[type="password"]',
+      'form button[type="submit"]',
+    ],
     api: "/api/v1/csrf-token",
   },
   "/translations": {
-    mode: "backoffice-admin", heading: "main.backoffice-main h1",
-    api: "/api/v1/translations",
+    mode: "backoffice-admin",
+    heading: "main.backoffice-main h1",
+    // One page of keys per visit (ADR-047)
+    api: "/api/v1/translations/keys",
   },
   "/legal-publications": {
-    mode: "backoffice-admin", heading: "main.backoffice-main h1",
+    mode: "backoffice-admin",
+    heading: "main.backoffice-main h1",
     api: "/api/v1/legal/publications",
   },
   "/messages": {
-    mode: "backoffice-admin", heading: "main.backoffice-main h1",
+    mode: "backoffice-admin",
+    heading: "main.backoffice-main h1",
     api: "/api/v1/contact/messages",
   },
   "/audit-logs": {
-    mode: "backoffice-admin", heading: "main.backoffice-main h1",
+    mode: "backoffice-admin",
+    heading: "main.backoffice-main h1",
     api: "/api/v1/logs",
   },
   "/settings": {
-    mode: "backoffice-admin", heading: "main.backoffice-main h1",
+    mode: "backoffice-admin",
+    heading: "main.backoffice-main h1",
     api: "/api/v1/system/config",
   },
   "/users": {
-    mode: "backoffice-admin", heading: "main.backoffice-main h1",
+    mode: "backoffice-admin",
+    heading: "main.backoffice-main h1",
     api: "/api/v1/admin/users/search",
   },
   "/admin/reports": {
-    mode: "backoffice-admin", heading: 'main.backoffice-main [data-component="card-title"]',
+    mode: "backoffice-admin",
+    heading: 'main.backoffice-main [data-component="card-title"]',
     api: "/api/v1/admin/reports",
   },
   "/superadmin/privileges": {
@@ -48,9 +60,12 @@ const routeContracts = Object.freeze({
 function assertBackofficeInventory() {
   const declared = backofficeRoutes.map(({ mode, path }) => mode + ":" + path).sort();
   const contracted = Object.entries(routeContracts)
-    .map(([path, contract]) => contract.mode + ":" + path).sort();
-  if (declared.length !== contracted.length ||
-      declared.some((entry, index) => entry !== contracted[index])) {
+    .map(([path, contract]) => contract.mode + ":" + path)
+    .sort();
+  if (
+    declared.length !== contracted.length ||
+    declared.some((entry, index) => entry !== contracted[index])
+  ) {
     throw new Error("Backoffice Lighthouse readiness contracts do not cover the route inventory");
   }
 }
@@ -69,14 +84,18 @@ async function verifyBackofficeContent(page, pathname) {
   // A heading can render before its data query. Require a completed network
   // resource entry from this very navigation, and verify its HTTP status in
   // the Lighthouse report. A setup-tab preflight cannot satisfy this check.
-  await page.waitForFunction((apiPath) =>
-    performance.getEntriesByType("resource").some((entry) => {
-      try {
-        return new URL(entry.name).pathname === apiPath;
-      } catch {
-        return false;
-      }
-    }), contract.api, { timeout: 30000 });
+  await page.waitForFunction(
+    (apiPath) =>
+      performance.getEntriesByType("resource").some((entry) => {
+        try {
+          return new URL(entry.name).pathname === apiPath;
+        } catch {
+          return false;
+        }
+      }),
+    contract.api,
+    { timeout: 30000 },
+  );
   for (const selector of [
     'main.backoffice-main [role="alert"]:visible',
     'main.backoffice-main [aria-busy="true"]:visible',
@@ -85,7 +104,10 @@ async function verifyBackofficeContent(page, pathname) {
       throw new Error(pathname + ": error or unresolved loading state " + selector);
     }
   }
-  if (pathname !== "/login" && await page.locator('form input[type="password"]:visible').count()) {
+  if (
+    pathname !== "/login" &&
+    (await page.locator('form input[type="password"]:visible').count())
+  ) {
     throw new Error(pathname + ": login form replaced the protected page");
   }
 }
@@ -100,10 +122,12 @@ function assessBackofficeReport(report, pathname, origin, { hasSession }) {
     try {
       const url = new URL(item.url);
       return url.origin === origin && url.pathname.startsWith("/api/v1/");
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   });
-  const statusFor = (path) => api.filter((item) => new URL(item.url).pathname === path)
-    .map((item) => item.statusCode);
+  const statusFor = (path) =>
+    api.filter((item) => new URL(item.url).pathname === path).map((item) => item.statusCode);
   if (pathname === "/login" && hasSession) {
     errors.push("Public backoffice login must be audited in an anonymous browser session");
   }
@@ -113,22 +137,28 @@ function assessBackofficeReport(report, pathname, origin, { hasSession }) {
       errors.push("Missing real authorized /api/v1/users/me response");
     }
   }
-  if (!statusFor(contract.api).some((status) => Number.isInteger(status) &&
-      status >= 200 && status < 300)) {
+  if (
+    !statusFor(contract.api).some(
+      (status) => Number.isInteger(status) && status >= 200 && status < 300,
+    )
+  ) {
     errors.push("Missing successful real backend response for " + contract.api);
   }
   for (const item of api) {
-    if (!Number.isInteger(item.statusCode) ||
-        (pathname !== "/login" && item.statusCode >= 400) ||
-        (pathname === "/login" && item.statusCode >= 400 &&
-          !(new URL(item.url).pathname === "/api/v1/users/me" && item.statusCode === 401))) {
-      errors.push("Unexpected backend HTTP " + item.statusCode + " on " +
-        new URL(item.url).pathname);
+    if (
+      !Number.isInteger(item.statusCode) ||
+      (pathname !== "/login" && item.statusCode >= 400) ||
+      (pathname === "/login" &&
+        item.statusCode >= 400 &&
+        !(new URL(item.url).pathname === "/api/v1/users/me" && item.statusCode === 401))
+    ) {
+      errors.push(
+        "Unexpected backend HTTP " + item.statusCode + " on " + new URL(item.url).pathname,
+      );
     }
   }
   return errors;
 }
-
 
 /**
  * Every declared backoffice state must have exactly three independent,
@@ -139,8 +169,7 @@ function assertBackofficeAuditCoverage(records, routes, numberOfRuns = 3) {
   if (!Number.isInteger(numberOfRuns) || numberOfRuns < 3) {
     errors.push("Backoffice coverage requires at least three independent runs");
   }
-  const required = new Map(routes.map(({ mode, path }) =>
-    [mode + ":" + path, []]));
+  const required = new Map(routes.map(({ mode, path }) => [mode + ":" + path, []]));
   const identities = new Set();
   for (const record of records) {
     const key = record.scenario + ":" + record.pathname;
@@ -168,6 +197,9 @@ function assertBackofficeAuditCoverage(records, routes, numberOfRuns = 3) {
 
 assertBackofficeInventory();
 module.exports = {
-  routeContracts, assertBackofficeInventory, verifyBackofficeContent, assessBackofficeReport,
+  routeContracts,
+  assertBackofficeInventory,
+  verifyBackofficeContent,
+  assessBackofficeReport,
   assertBackofficeAuditCoverage,
 };

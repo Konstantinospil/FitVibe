@@ -14,6 +14,13 @@ export interface TranslationRecord {
   updated_by: string | null;
 }
 
+/** One translation key with its active rows, one per language (ADR-047). */
+export interface TranslationKeyGroup {
+  namespace: TranslationNamespace;
+  key_path: string;
+  translations: TranslationRecord[];
+}
+
 export interface TranslationInsert {
   namespace: TranslationNamespace;
   key_path: string;

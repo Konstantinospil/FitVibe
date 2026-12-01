@@ -62,8 +62,8 @@ test.describe("Backoffice privilege wall", () => {
     await page.route("**/api/v1/translations/namespace-updates", (route) =>
       route.fulfill(json({ data: [] })),
     );
-    await page.route(/\/api\/v1\/translations(?:\?.*)?$/, (route) =>
-      route.fulfill(json({ data: [], pagination: { total: 0, limit: 500, offset: 0 } })),
+    await page.route(/\/api\/v1\/translations\/keys(?:\?.*)?$/, (route) =>
+      route.fulfill(json({ data: [], pagination: { total: 0, limit: 50, offset: 0 } })),
     );
 
     await page.goto("/translations");

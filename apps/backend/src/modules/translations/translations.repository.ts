@@ -6,6 +6,7 @@ import type {
   TranslationUpdate,
   SupportedLanguage,
   TranslationNamespace,
+  TranslationKeyGroup,
 } from "./translations.types.js";
 
 const TRANSLATIONS_TABLE = "translations";
@@ -433,6 +434,88 @@ export async function getLatestNamespaceUpdates(): Promise<
     updated_at:
       row.updated_at instanceof Date ? row.updated_at.toISOString() : (row.updated_at ?? null),
   }));
+}
+
+/**
+ * One page of translation keys (ADR-047). Keys are grouped from active rows and
+ * sorted by namespace, then key path. A key matches `search` when its key path or
+ * any of its active values does; each returned key carries all of its active rows.
+ * `incompleteOnly` keeps keys missing a language that some active row uses, the
+ * same language set GET /translations/metadata reports.
+ */
+export async function listTranslationKeys(
+  filters: {
+    namespace?: TranslationNamespace;
+    search?: string;
+    keyPath?: string;
+    language?: SupportedLanguage;
+    incompleteOnly?: boolean;
+  },
+  pagination: { limit: number; offset: number },
+): Promise<{ keys: TranslationKeyGroup[]; total: number }> {
+  const matchingKeys = db(TRANSLATIONS_TABLE)
+    .select("namespace", "key_path")
+    .whereNull("deleted_at")
+    .groupBy("namespace", "key_path");
+
+  if (filters.namespace) {
+    matchingKeys.where("namespace", filters.namespace);
+  }
+  if (filters.keyPath) {
+    matchingKeys.where("key_path", "ilike", `%${filters.keyPath}%`);
+  }
+  if (filters.search) {
+    const pattern = `%${filters.search}%`;
+    matchingKeys.havingRaw("bool_or(key_path ILIKE ? OR value ILIKE ?)", [pattern, pattern]);
+  }
+  if (filters.language) {
+    matchingKeys.havingRaw("bool_or(language = ?)", [filters.language]);
+  }
+  if (filters.incompleteOnly) {
+    matchingKeys.havingRaw(
+      `count(DISTINCT language) < (SELECT count(DISTINCT language) FROM ${TRANSLATIONS_TABLE} WHERE deleted_at IS NULL)`,
+    );
+  }
+
+  const countRow = (await db
+    .count("* as total")
+    .from(matchingKeys.clone().as("matching_keys"))
+    .first()) as { total: string | number } | undefined;
+  const total = Number(countRow?.total ?? 0);
+
+  const page = (await matchingKeys
+    .clone()
+    .orderBy("namespace")
+    .orderBy("key_path")
+    .limit(pagination.limit)
+    .offset(pagination.offset)) as Array<{ namespace: TranslationNamespace; key_path: string }>;
+
+  if (page.length === 0) {
+    return { keys: [], total };
+  }
+
+  const rows = (await db(TRANSLATIONS_TABLE)
+    .select("*")
+    .whereNull("deleted_at")
+    .whereIn(
+      ["namespace", "key_path"],
+      page.map((key) => [key.namespace, key.key_path]),
+    )
+    .orderBy("language")) as TranslationRecord[];
+
+  const groupId = (key: { namespace: string; key_path: string }) =>
+    `${key.namespace}\u0000${key.key_path}`;
+  const groups = new Map<string, TranslationKeyGroup>(
+    page.map((key) => [
+      groupId(key),
+      { namespace: key.namespace, key_path: key.key_path, translations: [] },
+    ]),
+  );
+  for (const row of rows) {
+    groups.get(groupId(row))?.translations.push(row);
+  }
+
+  return { keys: Array.from(groups.values()), total };
 }
 
 export async function getTranslationMetadata(): Promise<{

@@ -2,6 +2,8 @@ import type { Request, Response } from "express";
 import * as translationsController from "../../../../apps/backend/src/modules/translations/translations.controller.js";
 import * as translationsService from "../../../../apps/backend/src/modules/translations/translations.service.js";
 
+import { TRANSLATION_KEY_PAGE_LIMITS } from "../../../../apps/backend/src/modules/translations/translations.constants.js";
+
 jest.mock("../../../../apps/backend/src/modules/translations/translations.service.js");
 
 const mockService = jest.mocked(translationsService);
@@ -34,6 +36,42 @@ describe("Translations Controller", () => {
 
     expect(mockService.getLanguageTranslations).toHaveBeenCalledWith("en", "auth");
     expect(mockResponse.json).toHaveBeenCalledWith({ auth: { signIn: "Sign in" } });
+  });
+
+  it("returns one key page with its paging", async () => {
+    mockRequest.query = { language: "de", incompleteOnly: "true", limit: "20", offset: "40" };
+    const group = { namespace: "common", key_path: "actions.save", translations: [] };
+    mockService.listTranslationKeysService.mockResolvedValue({
+      keys: [group],
+      total: 41,
+      limit: 20,
+      offset: 40,
+    });
+
+    await translationsController.listTranslationKeys(
+      mockRequest as Request,
+      mockResponse as Response,
+    );
+
+    expect(mockService.listTranslationKeysService).toHaveBeenCalledWith({
+      language: "de",
+      incompleteOnly: true,
+      limit: 20,
+      offset: 40,
+    });
+    expect(mockResponse.json).toHaveBeenCalledWith({
+      data: [group],
+      pagination: { total: 41, limit: 20, offset: 40 },
+    });
+  });
+
+  it("refuses a key page larger than the maximum", async () => {
+    mockRequest.query = { limit: String(TRANSLATION_KEY_PAGE_LIMITS.max + 1) };
+
+    await expect(
+      translationsController.listTranslationKeys(mockRequest as Request, mockResponse as Response),
+    ).rejects.toThrow();
+    expect(mockService.listTranslationKeysService).not.toHaveBeenCalled();
   });
 
   it("returns merged translations when namespace is omitted", async () => {

@@ -1,8 +1,10 @@
 import { useBackofficeLocale, useUiText } from "../i18n/ui";
 import React, { useState, useEffect, useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { translationsApi, type Translation } from "../services/api";
 import { Button } from "../components/ui/Button";
+import { BACKOFFICE_LIST_CONFIG } from "../config/lists";
+import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { InputControl, SelectControl, TextareaControl } from "@fitvibe/ui";
 
 const TranslationsPage: React.FC = () => {
@@ -32,39 +34,42 @@ const TranslationsPage: React.FC = () => {
   });
 
   const queryClient = useQueryClient();
-  const limit = 50;
+  const limit = BACKOFFICE_LIST_CONFIG.pageSize;
+  const debouncedSearch = useDebouncedValue(search.trim());
+  const debouncedKeyPath = useDebouncedValue(keyPath.trim());
 
+  // A new text filter starts on the first page. Resetting during render (not in an
+  // effect) keeps the query from first running once with the old page.
+  const textFilters = `${debouncedSearch}\u0000${debouncedKeyPath}`;
+  const [pagedTextFilters, setPagedTextFilters] = useState(textFilters);
+  if (pagedTextFilters !== textFilters) {
+    setPagedTextFilters(textFilters);
+    setPage(0);
+  }
+
+  // The server filters, sorts and pages by key, so one visit costs one request (ADR-047).
   const { data, isLoading } = useQuery({
-    queryKey: ["translations", search, keyPath, namespace],
-    queryFn: async () => {
-      const pageLimit = 500;
-      const baseParams = {
-        search: search || undefined,
-        keyPath: keyPath || undefined,
+    queryKey: [
+      "translations",
+      "keys",
+      debouncedSearch,
+      debouncedKeyPath,
+      namespace,
+      language,
+      showIncompleteOnly,
+      page,
+    ],
+    queryFn: () =>
+      translationsApi.keys({
+        search: debouncedSearch || undefined,
+        keyPath: debouncedKeyPath || undefined,
         namespace: namespace || undefined,
-        activeOnly: undefined, // only active translations in the list
-        limit: pageLimit,
-      };
-      const firstPage = await translationsApi.list({ ...baseParams, offset: 0 });
-      const allTranslations = [...firstPage.data];
-      let offset = firstPage.pagination.limit;
-      const total = firstPage.pagination.total;
-
-      while (offset < total) {
-        const nextPage = await translationsApi.list({ ...baseParams, offset });
-        allTranslations.push(...nextPage.data);
-        offset += nextPage.pagination.limit;
-      }
-
-      return {
-        data: allTranslations,
-        pagination: {
-          total,
-          limit: pageLimit,
-          offset: 0,
-        },
-      };
-    },
+        language: language || undefined,
+        incompleteOnly: showIncompleteOnly || undefined,
+        limit,
+        offset: page * limit,
+      }),
+    placeholderData: keepPreviousData,
   });
 
   const { data: translationMetadata } = useQuery({
@@ -124,109 +129,47 @@ const TranslationsPage: React.FC = () => {
     return label || code;
   };
 
-  const groupedTranslations = useMemo(() => {
-    const translations = data?.data ?? [];
-    const grouped = new Map<
-      string,
-      { namespace: string; key_path: string; translations: Translation[] }
-    >();
+  const totalKeys = data?.pagination.total ?? 0;
 
-    translations.forEach((trans) => {
-      const key = `${trans.namespace}::${trans.key_path}`;
-      const existing = grouped.get(key);
-      if (existing) {
-        existing.translations.push(trans);
-      } else {
-        grouped.set(key, {
-          namespace: trans.namespace,
-          key_path: trans.key_path,
-          translations: [trans],
-        });
-      }
-    });
-
-    const groups = Array.from(grouped.values()).map((group) => {
-      const activeByLanguage = new Map<string, Translation>();
-      const deletedByLanguage = new Map<string, Translation>();
-
-      group.translations.forEach((trans) => {
-        if (trans.deleted_at) {
-          if (!deletedByLanguage.has(trans.language)) {
-            deletedByLanguage.set(trans.language, trans);
+  const pagedTranslations = useMemo(
+    () =>
+      (data?.data ?? []).map((group) => {
+        const activeByLanguage = new Map<string, Translation>();
+        group.translations.forEach((trans) => {
+          if (!activeByLanguage.has(trans.language)) {
+            activeByLanguage.set(trans.language, trans);
           }
-        } else if (!activeByLanguage.has(trans.language)) {
-          activeByLanguage.set(trans.language, trans);
-        }
-      });
+        });
 
-      const displayLanguage =
-        (activeByLanguage.has("en") && "en") ||
-        languages.find((lang) => activeByLanguage.has(lang)) ||
-        Array.from(activeByLanguage.keys())[0] ||
-        Array.from(deletedByLanguage.keys())[0];
+        const displayLanguage =
+          (activeByLanguage.has("en") && "en") ||
+          languages.find((lang) => activeByLanguage.has(lang)) ||
+          Array.from(activeByLanguage.keys())[0];
+        const displayTranslation = displayLanguage
+          ? activeByLanguage.get(displayLanguage)
+          : group.translations[0];
 
-      let displayTranslation = displayLanguage ? activeByLanguage.get(displayLanguage) : undefined;
-
-      if (!displayTranslation) {
-        const firstDeletedLanguage = languages.find((lang) => deletedByLanguage.has(lang));
-        const deletedFallback =
-          (displayLanguage && deletedByLanguage.get(displayLanguage)) ||
-          deletedByLanguage.get("en") ||
-          (firstDeletedLanguage ? deletedByLanguage.get(firstDeletedLanguage) : undefined) ||
-          group.translations[0];
-        displayTranslation = deletedFallback;
-      }
-
-      const isArchived = activeByLanguage.size === 0;
-      const isIncomplete =
-        languages.length > 0 && languages.some((lang) => !activeByLanguage.has(lang));
-
-      return {
-        namespace: group.namespace,
-        key_path: group.key_path,
-        translations: group.translations,
-        activeByLanguage,
-        deletedByLanguage,
-        displayLanguage,
-        displayTranslation,
-        isArchived,
-        isIncomplete,
-      };
-    });
-
-    return groups;
-  }, [data, languages]);
-
-  const filteredTranslations = useMemo(() => {
-    const filtered = groupedTranslations.filter((group) => {
-      if (showIncompleteOnly && !group.isIncomplete) {
-        return false;
-      }
-      if (language) {
-        if (!group.activeByLanguage.has(language)) {
-          return false;
-        }
-      }
-      return true;
-    });
-
-    return filtered.sort((a, b) => {
-      const aKey = `${a.namespace}.${a.key_path}`;
-      const bKey = `${b.namespace}.${b.key_path}`;
-      return aKey.localeCompare(bKey);
-    });
-  }, [groupedTranslations, language, showIncompleteOnly]);
-
-  const pagedTranslations = useMemo(() => {
-    const start = page * limit;
-    return filteredTranslations.slice(start, start + limit);
-  }, [filteredTranslations, page, limit]);
+        return {
+          namespace: group.namespace,
+          key_path: group.key_path,
+          translations: group.translations,
+          activeByLanguage,
+          displayLanguage,
+          displayTranslation,
+          // The key page carries active rows only, so a listed key is never archived.
+          isArchived: false,
+          isIncomplete:
+            languages.length > 0 && languages.some((lang) => !activeByLanguage.has(lang)),
+        };
+      }),
+    [data, languages],
+  );
 
   useEffect(() => {
-    if (page > 0 && page * limit >= filteredTranslations.length) {
-      setPage(0);
+    if (page > 0 && data && data.data.length === 0 && totalKeys > 0) {
+      setPage(Math.max(0, Math.ceil(totalKeys / limit) - 1));
     }
-  }, [filteredTranslations, page, limit]);
+  }, [data, totalKeys, page, limit]);
 
   // Fetch all language versions when editing a key (including deleted ones)
   const { data: editingTranslations } = useQuery({
@@ -235,13 +178,14 @@ const TranslationsPage: React.FC = () => {
       if (!editingKey) {
         return null;
       }
-      // Fetch all translations for this namespace (no language filter, including deleted)
+      // Every language version of this key, including deleted ones. The key-path
+      // filter matches substrings, so keep only the exact key below.
       const response = await translationsApi.list({
         namespace: editingKey.namespace,
-        activeOnly: false, // Include deleted translations
-        limit: 1000, // Get enough to find all language versions
+        keyPath: editingKey.key_path,
+        activeOnly: false,
+        limit: BACKOFFICE_LIST_CONFIG.translationEditRowLimit,
       });
-      // Filter to only exact matches for this key_path
       const filtered = response.data.filter(
         (t) => t.namespace === editingKey.namespace && t.key_path === editingKey.key_path,
       );
@@ -408,10 +352,7 @@ const TranslationsPage: React.FC = () => {
           aria-label={t("translations.search")}
           placeholder={t("translations.searchPlaceholder")}
           value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setSearch(e.target.value)}
           style={{ flex: "1", minWidth: "200px" }}
         />
         <InputControl
@@ -419,10 +360,7 @@ const TranslationsPage: React.FC = () => {
           aria-label={t("translations.keyFilter")}
           placeholder={t("translations.keyPlaceholder")}
           value={keyPath}
-          onChange={(e) => {
-            setKeyPath(e.target.value);
-            setPage(0);
-          }}
+          onChange={(e) => setKeyPath(e.target.value)}
           style={{ minWidth: "200px" }}
         />
         <SelectControl
@@ -1090,7 +1028,7 @@ const TranslationsPage: React.FC = () => {
             </table>
           </div>
 
-          {filteredTranslations.length > limit && (
+          {totalKeys > limit && (
             <div style={{ marginTop: "2rem", display: "flex", gap: "1rem", alignItems: "center" }}>
               <Button
                 type="button"
@@ -1103,14 +1041,14 @@ const TranslationsPage: React.FC = () => {
               <span style={{ color: "var(--color-text-primary)" }}>
                 {t("translations.pageOf", {
                   page: page + 1,
-                  total: Math.ceil(filteredTranslations.length / limit),
+                  total: Math.ceil(totalKeys / limit),
                 })}
               </span>
               <Button
                 type="button"
                 variant="secondary"
                 onClick={() => setPage((p) => p + 1)}
-                disabled={(page + 1) * limit >= filteredTranslations.length}
+                disabled={(page + 1) * limit >= totalKeys}
               >
                 {t("audit.next")}
               </Button>

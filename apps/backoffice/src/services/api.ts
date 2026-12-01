@@ -147,6 +147,22 @@ export interface TranslationListResponse {
   };
 }
 
+/** One translation key with its active rows, one per language (ADR-047). */
+export interface TranslationKeyGroup {
+  namespace: string;
+  key_path: string;
+  translations: Translation[];
+}
+
+export interface TranslationKeyPageResponse {
+  data: TranslationKeyGroup[];
+  pagination: {
+    total: number;
+    limit: number;
+    offset: number;
+  };
+}
+
 export interface NamespaceUpdate {
   namespace: string;
   updated_at: string | null;
@@ -372,6 +388,21 @@ export const translationsApi = {
     offset?: number;
   }) => {
     const response = await apiClient.get<TranslationListResponse>("/api/v1/translations", {
+      params,
+    });
+    return response.data;
+  },
+  /** One page of keys, each with its active rows; filters apply per key (ADR-047). */
+  keys: async (params: {
+    namespace?: string;
+    search?: string;
+    keyPath?: string;
+    language?: string;
+    incompleteOnly?: boolean;
+    limit: number;
+    offset: number;
+  }) => {
+    const response = await apiClient.get<TranslationKeyPageResponse>("/api/v1/translations/keys", {
       params,
     });
     return response.data;

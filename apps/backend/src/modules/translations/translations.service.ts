@@ -11,6 +11,7 @@ import {
   getNamespacesForLanguage,
   updateMeasurementAttributeLabel,
   withTranslationTransaction,
+  listTranslationKeys,
 } from "./translations.repository.js";
 import type {
   SupportedLanguage,
@@ -19,8 +20,10 @@ import type {
   UpdateTranslationDTO,
   BulkUpdateTranslationDTO,
   TranslationRecord,
+  TranslationKeyGroup,
 } from "./translations.types.js";
 import { HttpError } from "../../utils/http.js";
+import { TRANSLATION_KEY_PAGE_LIMITS } from "./translations.constants.js";
 import { insertAudit } from "../common/audit.util.js";
 
 const ATTRIBUTE_NAMESPACE = "user_attributes";
@@ -244,6 +247,30 @@ export async function listTranslationsService(params?: {
       offset: params?.offset ?? 0,
     },
   );
+}
+
+export async function listTranslationKeysService(params: {
+  namespace?: TranslationNamespace;
+  search?: string;
+  keyPath?: string;
+  language?: SupportedLanguage;
+  incompleteOnly?: boolean;
+  limit?: number;
+  offset?: number;
+}): Promise<{ keys: TranslationKeyGroup[]; total: number; limit: number; offset: number }> {
+  const limit = params.limit ?? TRANSLATION_KEY_PAGE_LIMITS.default;
+  const offset = params.offset ?? 0;
+  const result = await listTranslationKeys(
+    {
+      namespace: params.namespace,
+      search: params.search,
+      keyPath: params.keyPath,
+      language: params.language,
+      incompleteOnly: params.incompleteOnly,
+    },
+    { limit, offset },
+  );
+  return { ...result, limit, offset };
 }
 
 export async function getLatestNamespaceUpdatesService(): Promise<

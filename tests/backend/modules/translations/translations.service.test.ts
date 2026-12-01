@@ -4,6 +4,7 @@ import {
   bulkUpdateTranslationService,
   createTranslationService,
   getAllTranslationsForLanguage,
+  listTranslationKeysService,
   updateTranslationService,
 } from "../../../../apps/backend/src/modules/translations/translations.service.js";
 import {
@@ -11,24 +12,25 @@ import {
   getNamespacesForLanguage,
   getTranslation,
   getTranslationsNested,
+  listTranslationKeys,
   updateTranslation,
   upsertTranslation,
   updateMeasurementAttributeLabel,
   withTranslationTransaction,
 } from "../../../../apps/backend/src/modules/translations/translations.repository.js";
 import { insertAudit } from "../../../../apps/backend/src/modules/common/audit.util.js";
+import { TRANSLATION_KEY_PAGE_LIMITS } from "../../../../apps/backend/src/modules/translations/translations.constants.js";
 
 jest.mock("../../../../apps/backend/src/modules/translations/translations.repository.js", () => ({
   createTranslation: jest.fn(),
   getNamespacesForLanguage: jest.fn(),
   getTranslation: jest.fn(),
   getTranslationsNested: jest.fn(),
+  listTranslationKeys: jest.fn(),
   updateTranslation: jest.fn(),
   upsertTranslation: jest.fn(),
   updateMeasurementAttributeLabel: jest.fn(),
-  withTranslationTransaction: jest.fn(async (work: (trx: unknown) => Promise<unknown>) =>
-    work({}),
-  ),
+  withTranslationTransaction: jest.fn(async (work: (trx: unknown) => Promise<unknown>) => work({})),
 }));
 
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js", () => ({
@@ -39,6 +41,29 @@ describe("translations service", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(withTranslationTransaction).mockImplementation(async (work) => work({} as never));
+  });
+
+  it("lists a key page with the default page size and echoes the paging", async () => {
+    jest.mocked(listTranslationKeys).mockResolvedValue({ keys: [], total: 7 });
+
+    const result = await listTranslationKeysService({ namespace: "auth", incompleteOnly: true });
+
+    expect(listTranslationKeys).toHaveBeenCalledWith(
+      {
+        namespace: "auth",
+        search: undefined,
+        keyPath: undefined,
+        language: undefined,
+        incompleteOnly: true,
+      },
+      { limit: TRANSLATION_KEY_PAGE_LIMITS.default, offset: 0 },
+    );
+    expect(result).toEqual({
+      keys: [],
+      total: 7,
+      limit: TRANSLATION_KEY_PAGE_LIMITS.default,
+      offset: 0,
+    });
   });
 
   it("merges namespaces into a single language payload", async () => {
@@ -96,7 +121,11 @@ describe("translations service", () => {
       },
       expect.anything(),
     );
-    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith("height", "Height", expect.anything());
+    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith(
+      "height",
+      "Height",
+      expect.anything(),
+    );
     expect(insertAudit).toHaveBeenCalledWith({
       actorUserId: null,
       entityType: "measurement_attributes",
@@ -141,7 +170,11 @@ describe("translations service", () => {
       value: "Height Updated",
     });
 
-    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith("height", "Height Updated", expect.anything());
+    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith(
+      "height",
+      "Height Updated",
+      expect.anything(),
+    );
     expect(insertAudit).toHaveBeenCalledWith({
       actorUserId: null,
       entityType: "measurement_attributes",
@@ -170,7 +203,11 @@ describe("translations service", () => {
 
     expect(result).toHaveLength(2);
     expect(upsertTranslation).toHaveBeenCalledTimes(2);
-    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith("weight", "Weight", expect.anything());
+    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith(
+      "weight",
+      "Weight",
+      expect.anything(),
+    );
     expect(insertAudit).toHaveBeenCalledWith({
       actorUserId: null,
       entityType: "measurement_attributes",
