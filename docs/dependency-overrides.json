@@ -13,21 +13,21 @@
     },
     {
       "name": "glob",
-      "constraint": "14.0.2",
+      "constraint": "14.0.7",
       "category": "transitive",
       "status": "security-patch-required",
       "directDeclarations": [],
-      "reason": "GHSA-3g3m-2fjr-6pw4 affects glob 9 through 14.0.1; v14.0.2 fixes abort handling. Re-verified 2026-11-24: without the override the graph resolves vulnerable glob 13.0.7 (@jest/reporters, jest-config, jest-runtime, @sentry/bundler-plugins ask ^13.0.6) and 10.5.0 (rimraf 5 ^10.3.7, test-exclude 7 ^10.4.1). Note: the exact pin is below the ^14.0.3 that rimraf 6.1.4 declares.",
+      "reason": "GHSA-3g3m-2fjr-6pw4 affects glob 9 through 14.0.1 (fixed in 14.0.2), and GHSA-qxr8-q827-836c (ignore patterns lack the braceExpandMax limit) affects glob >=13.0.5 <=14.0.5 (fixed in 14.0.6); the pin is the latest 14.x patch, 14.0.7, which also satisfies the ^14.0.3 that rimraf 6.1.4 declares. Re-verified 2026-11-24: without the override the graph resolves vulnerable glob 13.0.7 (@jest/reporters, jest-config, jest-runtime, @sentry/bundler-plugins ask ^13.0.6) and 10.5.0 (rimraf 5 ^10.3.7, test-exclude 7 ^10.4.1).",
       "removalCriteria": "Remove once direct parents resolve glob >=14.0.2 without forced override and full CI passes."
     },
     {
       "name": "minimatch@10",
-      "constraint": "11.0.1",
+      "constraint": "11.0.10",
       "category": "major-scoped-transitive",
       "status": "requires-compatibility-review",
       "directDeclarations": [],
-      "reason": "GHSA-g3hv-75wg-m249 affects minimatch >=7.0.0 <11.0.1. Re-verified 2026-11-24: without the override, ^10.2.2 requests from @typescript-eslint/typescript-estree 8.69-8.72, readdir-glob 3.0.0 and test-exclude 7.0.2 resolve vulnerable minimatch 10.2.6.",
-      "removalCriteria": "Remove once all v10 requesting parents select patched 11.0.1 without an override and CI passes."
+      "reason": "GHSA-g3hv-75wg-m249 affects minimatch >=7.0.0 <11.0.1; the 2026-12-01 advisories for quadratic wildcard compile time (>=11.0.0 <=11.0.6, fixed in 11.0.7) and minimatch.escape() output (>=7.4.0 <=11.0.7, fixed in 11.0.8) also cover the earlier 11.0.1 pin, so the pin is the latest 11.x patch, 11.0.10. Re-verified 2026-11-24: without the override, ^10.2.2 requests from @typescript-eslint/typescript-estree 8.69-8.72, readdir-glob 3.0.0 and test-exclude 7.0.2 resolve vulnerable minimatch 10.2.6.",
+      "removalCriteria": "Remove once all v10 requesting parents select patched minimatch >=11.0.8 without an override and CI passes."
     }
   ]
 }
