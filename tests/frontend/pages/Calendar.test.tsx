@@ -347,11 +347,16 @@ describe("Calendar", () => {
       renderCalendar();
       const yesterday = addDays(today, -1);
       const fullDate = new Intl.DateTimeFormat("en", { dateStyle: "full" }).format(yesterday);
-      fireEvent.click(
-        await screen.findByRole("button", {
-          name: `${String(yesterday.getDate()).padStart(2, "0")} — calendarSurface.dayLabel:${fullDate}`,
-        }),
-      );
+      const yesterdayName = `${String(yesterday.getDate()).padStart(2, "0")} — calendarSurface.dayLabel:${fullDate}`;
+      await screen.findAllByRole("button", { name: MOVE });
+      // When the month starts on the grid's first weekday, yesterday is only on the
+      // previous month's grid.
+      if (!screen.queryByRole("button", { name: yesterdayName })) {
+        fireEvent.click(
+          screen.getByRole("button", { name: "calendarSurface.navigation.previousMonth" }),
+        );
+      }
+      fireEvent.click(await screen.findByRole("button", { name: yesterdayName }));
 
       const selectedDay = document.querySelector(".calendar-surface__selected-day") as HTMLElement;
       expect(await within(selectedDay).findByText("Completed Strength")).toBeInTheDocument();
@@ -598,9 +603,17 @@ describe("Calendar", () => {
           screen.getByRole("button", { name: "calendarSurface.navigation.previousDay" }),
         );
 
-        const yesterdaySlot = slotCell(addDays(today, -1), 9) as HTMLElement;
-        expect(within(yesterdaySlot).getByText("Completed Strength")).toBeInTheDocument();
-        expect(within(yesterdaySlot).queryByRole("button")).not.toBeInTheDocument();
+        // On the first of a month, yesterday falls outside the loaded range, so the
+        // sessions are fetched again before the slot fills.
+        const yesterday = addDays(today, -1);
+        await waitFor(() => {
+          expect(
+            within(slotCell(yesterday, 9) as HTMLElement).getByText("Completed Strength"),
+          ).toBeInTheDocument();
+        });
+        expect(
+          within(slotCell(yesterday, 9) as HTMLElement).queryByRole("button"),
+        ).not.toBeInTheDocument();
       });
 
       it("drags a chip onto another hour, keeping its minutes", async () => {
