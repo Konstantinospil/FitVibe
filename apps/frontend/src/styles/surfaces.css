@@ -324,12 +324,6 @@
   gap: var(--space-sm);
 }
 
-/* A shared workout with its comments open beneath it. */
-.feed-surface__item {
-  display: grid;
-  gap: var(--space-sm);
-}
-
 .feed-comments {
   display: grid;
   gap: var(--space-sm);

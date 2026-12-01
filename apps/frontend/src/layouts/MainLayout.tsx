@@ -10,7 +10,6 @@ const ACTIVE_APP_PATHS = [
   "/",
   "/calendar",
   "/insights",
-  "/feed",
   "/library",
   "/dashboard",
   "/settings",

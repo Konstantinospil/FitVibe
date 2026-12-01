@@ -1,14 +1,18 @@
 import type React from "react";
-import { useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@fitvibe/ui";
-import { getFeed, listSessions, type SessionListItem } from "../services/api";
+import { getFeed, listSessions, type FeedItem, type SessionListItem } from "../services/api";
+import { FeedWorkoutDialog } from "../components/composites/FeedWorkoutDialog";
 import HomeFeedCard from "../components/composites/HomeFeedCard";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
+import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
+import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
+import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
 import { logger } from "../utils/logger";
 
 const sessionSummary = (session: SessionListItem, t: ReturnType<typeof useTranslation>["t"]) =>
@@ -20,9 +24,13 @@ const sessionSummary = (session: SessionListItem, t: ReturnType<typeof useTransl
 const Home: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const viewerId = useCurrentUserId();
+  // The shared workout open in the feed dialog, if any.
+  const [openWorkout, setOpenWorkout] = useState<FeedItem | null>(null);
 
   const recentFeed = useQuery({
-    queryKey: ["home", "feed", "date"],
+    queryKey: [...FEED_QUERY_KEY, "date"],
     queryFn: () =>
       getFeed({
         scope: "public",
@@ -33,7 +41,7 @@ const Home: React.FC = () => {
   });
 
   const trendingFeed = useQuery({
-    queryKey: ["home", "feed", "popularity"],
+    queryKey: [...FEED_QUERY_KEY, "popularity"],
     queryFn: () =>
       getFeed({
         scope: "public",
@@ -163,7 +171,7 @@ const Home: React.FC = () => {
           ) : (
             <div className="home-surface__trending-list">
               {trendingFeed.data?.items.map((item) => (
-                <HomeFeedCard key={item.feedItemId} item={item} />
+                <HomeFeedCard key={item.feedItemId} item={item} onOpen={setOpenWorkout} />
               ))}
             </div>
           )}
@@ -187,7 +195,7 @@ const Home: React.FC = () => {
             ) : (
               <div className="home-surface__news-list">
                 {recentFeed.data?.items.map((item) => (
-                  <HomeFeedCard key={item.feedItemId} item={item} />
+                  <HomeFeedCard key={item.feedItemId} item={item} onOpen={setOpenWorkout} />
                 ))}
               </div>
             )}
@@ -243,6 +251,18 @@ const Home: React.FC = () => {
           )}
         </TrainingPanel>
       </div>
+      {openWorkout ? (
+        <FeedWorkoutDialog
+          item={openWorkout}
+          viewerId={viewerId}
+          onClose={() => setOpenWorkout(null)}
+          onCopied={async (copyId) => {
+            setOpenWorkout(null);
+            await queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+            void navigate(`/sessions/${copyId}`);
+          }}
+        />
+      ) : null}
     </main>
   );
 };

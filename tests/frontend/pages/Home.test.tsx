@@ -1,6 +1,6 @@
 import React from "react";
 import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "../../src/pages/Home";
@@ -22,6 +22,13 @@ vi.mock("../../src/services/api", async () => {
     listSessions: vi.fn(),
   };
 });
+
+vi.mock("../../src/store/auth.store", () => ({
+  useAuthStore: (
+    selector: (state: { user: { id: string } | null; isAuthenticated: boolean }) => unknown,
+  ) => selector({ user: { id: "user-1" }, isAuthenticated: true }),
+}));
+vi.mock("../../src/services/accountApi", () => ({ getCurrentUser: vi.fn() }));
 
 const { apiErrorSpy } = vi.hoisted(() => ({
   apiErrorSpy: vi.fn(),
@@ -148,9 +155,29 @@ describe("Home", () => {
       </QueryClientProvider>,
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "sessionDetail.details" }));
+    const previous = (await screen.findByText("Morning Strength")).closest(
+      ".training-summary-card",
+    ) as HTMLElement;
+    fireEvent.click(within(previous).getByRole("button", { name: "sessionDetail.details" }));
 
     expect(await screen.findByText("details for session-1")).toBeInTheDocument();
+  });
+
+  it("opens a shared workout from the news feed in a dialog (MVP step 5)", async () => {
+    renderHome();
+
+    const newsFeed = screen
+      .getByText("homeSurface.sections.newsFeed")
+      .closest(".home-surface__feed") as HTMLElement;
+    fireEvent.click(await within(newsFeed).findByRole("button", { name: "sessionDetail.details" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Tempo Strength" });
+    expect(
+      within(dialog).getByRole("button", { name: "feedWorkout.copy.confirm" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "common.close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("renders unpublished community workouts with username and workout fallbacks", async () => {

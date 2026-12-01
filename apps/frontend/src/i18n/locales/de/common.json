@@ -3,7 +3,6 @@
     "home": "Start",
     "sessions": "Einheiten",
     "insights": "Einblicke",
-    "feed": "Feed",
     "profile": "Profil",
     "signOut": "Abmelden",
     "you": "Du",
@@ -1011,6 +1010,43 @@
       "activities": "Frühere Aktivitäten konnten nicht geladen werden."
     }
   },
+  "feedWorkout": {
+    "open": "Details",
+    "sharedOn": "Geteilt von {{name}} · {{date}}",
+    "bookmarkError": "Das Lesezeichen konnte nicht aktualisiert werden.",
+    "actions": {
+      "copy": "In meinen Plan kopieren",
+      "bookmark": "Merken",
+      "unbookmark": "Lesezeichen entfernen",
+      "report": "Melden"
+    },
+    "copy": {
+      "description": "Die Kopie ist privat und gehört nur dir. Änderungen daran ändern nie das Original.",
+      "start": "Beginn",
+      "confirm": "In meinen Plan kopieren",
+      "error": "Das Training konnte nicht kopiert werden."
+    },
+    "report": {
+      "title": "Dieses Training melden",
+      "description": "Sag dem Moderationsteam, was nicht stimmt. Die Person sieht nicht, wer gemeldet hat.",
+      "reason": "Grund",
+      "confirm": "Meldung senden",
+      "sent": "Danke. Das Moderationsteam prüft die Meldung.",
+      "error": "Die Meldung konnte nicht gesendet werden."
+    },
+    "comments": {
+      "title": "Kommentare",
+      "loading": "Kommentare werden geladen…",
+      "loadError": "Die Kommentare konnten nicht geladen werden.",
+      "empty": "Noch keine Kommentare.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Entfernen",
+      "removeError": "Der Kommentar konnte nicht entfernt werden.",
+      "add": "Kommentar schreiben",
+      "submit": "Kommentar senden",
+      "addError": "Der Kommentar konnte nicht gesendet werden."
+    }
+  },
   "calendarSurface": {
     "title": "Kalender",
     "sections": {
@@ -1651,60 +1687,6 @@
       "dates": "{{from}} – {{to}}",
       "streak": "Tage in Folge mit einem Workout",
       "points": "Gesamtstand"
-    }
-  },
-  "feedSurface": {
-    "title": "Feed",
-    "intro": "Trainings, die Athletinnen und Athleten geteilt haben. Übernimm eines in deinen Plan, merke es dir oder kommentiere es.",
-    "loading": "Geteilte Trainings werden geladen…",
-    "loadError": "Der Feed konnte nicht geladen werden.",
-    "loadMore": "Mehr anzeigen",
-    "bookmarkError": "Das Lesezeichen konnte nicht aktualisiert werden.",
-    "scope": {
-      "label": "Trainings anzeigen von",
-      "public": "Allen",
-      "following": "Personen, denen ich folge",
-      "me": "Mir"
-    },
-    "empty": {
-      "public": "Noch hat niemand ein Training geteilt.",
-      "following": "Personen, denen du folgst, haben noch kein Training geteilt.",
-      "me": "Du hast noch kein Training geteilt. Öffne ein abgeschlossenes Training und wähle „Im Feed teilen“."
-    },
-    "actions": {
-      "copy": "In meinen Plan kopieren",
-      "bookmark": "Merken",
-      "unbookmark": "Lesezeichen entfernen",
-      "showComments": "Kommentare",
-      "hideComments": "Kommentare ausblenden",
-      "report": "Melden"
-    },
-    "copy": {
-      "title": "„{{name}}“ kopieren",
-      "description": "Die Kopie ist privat und gehört nur dir. Änderungen daran ändern nie das Original.",
-      "start": "Beginn",
-      "confirm": "In meinen Plan kopieren",
-      "error": "Das Training konnte nicht kopiert werden."
-    },
-    "report": {
-      "title": "Dieses Training melden",
-      "description": "Sag dem Moderationsteam, was nicht stimmt. Die Person sieht nicht, wer gemeldet hat.",
-      "reason": "Grund",
-      "confirm": "Meldung senden",
-      "sent": "Danke. Das Moderationsteam prüft die Meldung.",
-      "error": "Die Meldung konnte nicht gesendet werden."
-    },
-    "comments": {
-      "title": "Kommentare",
-      "loading": "Kommentare werden geladen…",
-      "loadError": "Die Kommentare konnten nicht geladen werden.",
-      "empty": "Noch keine Kommentare.",
-      "byline": "{{name}} · {{date}}",
-      "remove": "Entfernen",
-      "removeError": "Der Kommentar konnte nicht entfernt werden.",
-      "add": "Kommentar schreiben",
-      "submit": "Kommentar senden",
-      "addError": "Der Kommentar konnte nicht gesendet werden."
     }
   },
   "vibeBalance": {

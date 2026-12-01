@@ -155,7 +155,7 @@
     "apps/frontend/src/services/sessionApi.ts": 1,
     "apps/frontend/src/ssr/inlineCsp.ts": 5,
     "apps/frontend/src/ssr/metrics.ts": 4,
-    "apps/frontend/src/ssr/render.tsx": 4,
+    "apps/frontend/src/ssr/render.tsx": 6,
     "apps/frontend/src/utils/featureFlags.ts": 1,
     "apps/frontend/src/utils/fontLoader.ts": 2,
     "apps/frontend/src/utils/idempotency.ts": 3,

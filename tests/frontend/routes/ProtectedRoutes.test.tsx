@@ -75,9 +75,6 @@ vi.mock("../../../apps/frontend/src/pages/Calendar", () => ({
 vi.mock("../../../apps/frontend/src/pages/Insights", () => ({
   default: () => <div>Insights Page</div>,
 }));
-vi.mock("../../../apps/frontend/src/pages/Feed", () => ({
-  default: () => <div>Feed Page</div>,
-}));
 vi.mock("../../../apps/frontend/src/pages/Library", () => ({
   default: () => <div>Library Page</div>,
 }));
@@ -299,7 +296,6 @@ describe("ProtectedRoutes", () => {
 
   it.each([
     ["/insights", "Insights Page"],
-    ["/feed", "Feed Page"],
     ["/library", "Library Page"],
     ["/dashboard", "Dashboard Page"],
     ["/settings", "Settings Page"],
@@ -312,6 +308,7 @@ describe("ProtectedRoutes", () => {
     "/sessions",
     "/planner",
     "/logger/session-123",
+    "/feed",
     "/profile",
     "/exercises",
     "/admin",

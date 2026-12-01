@@ -3,7 +3,6 @@
     "home": "Home",
     "sessions": "Sessions",
     "insights": "Insights",
-    "feed": "Feed",
     "profile": "Profile",
     "signOut": "Sign out",
     "you": "You",
@@ -1011,6 +1010,43 @@
       "activities": "Previous activities could not be loaded."
     }
   },
+  "feedWorkout": {
+    "open": "Details",
+    "sharedOn": "Shared by {{name}} · {{date}}",
+    "bookmarkError": "The bookmark could not be updated.",
+    "actions": {
+      "copy": "Copy to my plan",
+      "bookmark": "Bookmark",
+      "unbookmark": "Remove bookmark",
+      "report": "Report"
+    },
+    "copy": {
+      "description": "The copy is private and only yours. Changing it never changes the original.",
+      "start": "Start",
+      "confirm": "Copy to my plan",
+      "error": "The workout could not be copied."
+    },
+    "report": {
+      "title": "Report this workout",
+      "description": "Tell the moderators what is wrong. The athlete won't see who reported it.",
+      "reason": "Reason",
+      "confirm": "Send report",
+      "sent": "Thanks. The moderators will review it.",
+      "error": "The report could not be sent."
+    },
+    "comments": {
+      "title": "Comments",
+      "loading": "Loading comments…",
+      "loadError": "The comments could not be loaded.",
+      "empty": "No comments yet.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Remove",
+      "removeError": "The comment could not be removed.",
+      "add": "Add a comment",
+      "submit": "Post comment",
+      "addError": "The comment could not be posted."
+    }
+  },
   "calendarSurface": {
     "title": "Calendar",
     "sections": {
@@ -1651,60 +1687,6 @@
       "dates": "{{from}} – {{to}}",
       "streak": "Days in a row with a workout",
       "points": "All-time balance"
-    }
-  },
-  "feedSurface": {
-    "title": "Feed",
-    "intro": "Workouts athletes have shared. Copy one into your plan, save it, or talk about it.",
-    "loading": "Loading shared workouts…",
-    "loadError": "The feed could not be loaded.",
-    "loadMore": "Show more",
-    "bookmarkError": "The bookmark could not be updated.",
-    "scope": {
-      "label": "Show workouts from",
-      "public": "Everyone",
-      "following": "People I follow",
-      "me": "Mine"
-    },
-    "empty": {
-      "public": "No one has shared a workout yet.",
-      "following": "People you follow haven't shared a workout yet.",
-      "me": "You haven't shared a workout yet. Open a completed workout and choose Share to feed."
-    },
-    "actions": {
-      "copy": "Copy to my plan",
-      "bookmark": "Bookmark",
-      "unbookmark": "Remove bookmark",
-      "showComments": "Comments",
-      "hideComments": "Hide comments",
-      "report": "Report"
-    },
-    "copy": {
-      "title": "Copy \"{{name}}\"",
-      "description": "The copy is private and only yours. Changing it never changes the original.",
-      "start": "Start",
-      "confirm": "Copy to my plan",
-      "error": "The workout could not be copied."
-    },
-    "report": {
-      "title": "Report this workout",
-      "description": "Tell the moderators what is wrong. The athlete won't see who reported it.",
-      "reason": "Reason",
-      "confirm": "Send report",
-      "sent": "Thanks. The moderators will review it.",
-      "error": "The report could not be sent."
-    },
-    "comments": {
-      "title": "Comments",
-      "loading": "Loading comments…",
-      "loadError": "The comments could not be loaded.",
-      "empty": "No comments yet.",
-      "byline": "{{name}} · {{date}}",
-      "remove": "Remove",
-      "removeError": "The comment could not be removed.",
-      "add": "Add a comment",
-      "submit": "Post comment",
-      "addError": "The comment could not be posted."
     }
   },
   "vibeBalance": {

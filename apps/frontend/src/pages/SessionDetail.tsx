@@ -160,10 +160,7 @@ const SessionDetail: React.FC = () => {
       updateSession(sessionId, { visibility: shared ? "public" : "private" }),
     onSuccess: async (updated) => {
       queryClient.setQueryData(queryKey, updated);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: ["home", "feed"] }),
-      ]);
+      await queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
     },
   });
 

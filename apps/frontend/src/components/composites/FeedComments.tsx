@@ -59,24 +59,24 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
   });
 
   return (
-    <section className="feed-comments" aria-label={t("feedSurface.comments.title")}>
+    <section className="feed-comments" aria-label={t("feedWorkout.comments.title")}>
       {comments.isError ? (
         <RetryErrorPanel
-          message={t("feedSurface.comments.loadError")}
+          message={t("feedWorkout.comments.loadError")}
           retryLabel={t("actions.retry")}
           onRetry={() => void comments.refetch()}
           isRetrying={comments.isFetching}
         />
       ) : comments.isLoading ? (
-        <StatusPanel kind="loading">{t("feedSurface.comments.loading")}</StatusPanel>
+        <StatusPanel kind="loading">{t("feedWorkout.comments.loading")}</StatusPanel>
       ) : (comments.data?.comments.length ?? 0) === 0 ? (
-        <p className="text-secondary">{t("feedSurface.comments.empty")}</p>
+        <p className="text-secondary">{t("feedWorkout.comments.empty")}</p>
       ) : (
         <ul className="stack-list">
           {comments.data?.comments.map((comment) => (
             <li key={comment.id}>
               <p className="typography-supporting text-secondary">
-                {t("feedSurface.comments.byline", {
+                {t("feedWorkout.comments.byline", {
                   name: comment.author.displayName || comment.author.username,
                   date: dateTimeFormat.format(new Date(comment.createdAt)),
                 })}
@@ -89,7 +89,7 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
                   disabled={remove.isPending}
                   onClick={() => remove.mutate(comment.id)}
                 >
-                  {t("feedSurface.comments.remove")}
+                  {t("feedWorkout.comments.remove")}
                 </Button>
               ) : null}
             </li>
@@ -97,7 +97,7 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
         </ul>
       )}
       {remove.isError ? (
-        <FormFeedback tone="danger">{t("feedSurface.comments.removeError")}</FormFeedback>
+        <FormFeedback tone="danger">{t("feedWorkout.comments.removeError")}</FormFeedback>
       ) : null}
 
       <FormStack
@@ -109,7 +109,7 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
         }}
       >
         <label className="form-label" htmlFor={fieldId}>
-          <span className="form-label-text">{t("feedSurface.comments.add")}</span>
+          <span className="form-label-text">{t("feedWorkout.comments.add")}</span>
         </label>
         <TextareaControl
           id={fieldId}
@@ -125,11 +125,11 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
             disabled={trimmed === "" || add.isPending}
             isLoading={add.isPending}
           >
-            {t("feedSurface.comments.submit")}
+            {t("feedWorkout.comments.submit")}
           </Button>
         </FormActions>
         {add.isError ? (
-          <FormFeedback tone="danger">{t("feedSurface.comments.addError")}</FormFeedback>
+          <FormFeedback tone="danger">{t("feedWorkout.comments.addError")}</FormFeedback>
         ) : null}
       </FormStack>
     </section>

@@ -9,7 +9,6 @@ import {
   Library,
   LogOut,
   Settings,
-  Users,
   type LucideIcon,
 } from "lucide-react";
 import { Button, IconButton } from "@fitvibe/ui";
@@ -49,11 +48,6 @@ const NAV_ITEMS: readonly HeaderNavItem[] = [
     to: "/insights",
     labelKey: "navigation.insights",
     icon: ChartColumn,
-  },
-  {
-    to: "/feed",
-    labelKey: "navigation.feed",
-    icon: Users,
   },
   {
     to: "/library",

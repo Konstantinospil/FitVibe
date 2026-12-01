@@ -9,9 +9,8 @@ import type * as NodeFs from "node:fs";
 import { renderPage } from "../../src/ssr/render.js";
 
 // Mock dependencies
-const { prefetchQuery, prefetchInfiniteQuery } = vi.hoisted(() => ({
+const { prefetchQuery } = vi.hoisted(() => ({
   prefetchQuery: vi.fn().mockResolvedValue(undefined),
-  prefetchInfiniteQuery: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock("react-dom/server", () => ({
@@ -38,7 +37,6 @@ vi.mock("../../src/contexts/ToastContext.js", () => ({
 vi.mock("../../src/lib/queryClient.js", () => ({
   createQueryClient: vi.fn(() => ({
     prefetchQuery,
-    prefetchInfiniteQuery,
   })),
 }));
 
@@ -337,14 +335,16 @@ describe("SSR render", () => {
   });
 
   it("schedules public feed prefetch only for the feed route", async () => {
-    prefetchInfiniteQuery.mockClear();
+    prefetchQuery.mockClear();
 
     await renderPage("/feed");
     await renderPage("/profile");
 
-    // The same key the Feed page reads for its first scope.
-    expect(prefetchInfiniteQuery).toHaveBeenCalledTimes(1);
-    expect(prefetchInfiniteQuery.mock.calls[0]?.[0]?.queryKey).toEqual(["feed", "public"]);
+    expect(prefetchQuery).toHaveBeenCalledTimes(1);
+    expect(prefetchQuery.mock.calls[0]?.[0]?.queryKey).toEqual([
+      "feed",
+      { scope: "public", limit: 20, offset: 0 },
+    ]);
   });
 
   it("replaces nested fallback root content without leaving nested shell markup behind", async () => {

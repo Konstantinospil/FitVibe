@@ -94,7 +94,7 @@ async function prefetchRouteData(queryClient: QueryClient, url: string): Promise
       normalizedPath.startsWith("/settings")
     ) {
       // Dynamically import API functions to avoid loading them on server if not needed
-      const { getProgressSummary, getProgressTrends, getPersonalRecords } =
+      const { getProgressSummary, getProgressTrends, getPersonalRecords, getFeed } =
         await import("../services/api.js");
 
       // Prefetch the data Insights shows first, under the keys the page reads.
@@ -117,10 +117,12 @@ async function prefetchRouteData(queryClient: QueryClient, url: string): Promise
         ]);
       }
 
-      // Prefetch the Feed's first page, under the key the page reads.
+      // Prefetch data for feed page
       if (normalizedPath === "/feed") {
-        const { feedPagesQuery } = await import("../lib/feed/feedPages.js");
-        await queryClient.prefetchInfiniteQuery(feedPagesQuery("public"));
+        await queryClient.prefetchQuery({
+          queryKey: ["feed", { scope: "public", limit: 20, offset: 0 }],
+          queryFn: () => getFeed({ scope: "public", limit: 20, offset: 0 }),
+        });
       }
     }
   } catch (error) {

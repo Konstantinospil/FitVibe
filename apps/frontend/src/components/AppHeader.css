@@ -121,21 +121,6 @@
   flex: 0 0 auto;
 }
 
-/* With seven labelled navigation items, the sign-out label, language code and
-   full brand width fit beside them in every locale only from 1320px. Just below
-   that the brand narrows and the two utilities show as icons (named as at
-   narrower widths), so the navigation keeps its labels. */
-@media (max-width: 1319px) {
-  .app-header__brand {
-    min-width: var(--app-header-brand-min-narrow);
-  }
-
-  .app-header__logout-label,
-  .app-header .language-switcher__code {
-    display: none;
-  }
-}
-
 /* The slogan and labelled items fit in every locale only from 1280px;
    below that the longest translations (el, fr) overflow or overlap. */
 @media (max-width: 1279px) {

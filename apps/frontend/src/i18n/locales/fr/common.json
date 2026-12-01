@@ -3,7 +3,6 @@
     "home": "Accueil",
     "sessions": "Séances",
     "insights": "Analyses",
-    "feed": "Fil",
     "profile": "Profil",
     "signOut": "Déconnexion",
     "you": "Vous",
@@ -1011,6 +1010,43 @@
       "activities": "Impossible de charger les activités précédentes."
     }
   },
+  "feedWorkout": {
+    "open": "Détails",
+    "sharedOn": "Partagé par {{name}} · {{date}}",
+    "bookmarkError": "Le favori n’a pas pu être mis à jour.",
+    "actions": {
+      "copy": "Copier dans mon plan",
+      "bookmark": "Ajouter aux favoris",
+      "unbookmark": "Retirer des favoris",
+      "report": "Signaler"
+    },
+    "copy": {
+      "description": "La copie est privée et n’appartient qu’à vous. La modifier ne change jamais l’original.",
+      "start": "Début",
+      "confirm": "Copier dans mon plan",
+      "error": "L’entraînement n’a pas pu être copié."
+    },
+    "report": {
+      "title": "Signaler cet entraînement",
+      "description": "Dites aux modérateurs ce qui ne va pas. L’athlète ne verra pas qui l’a signalé.",
+      "reason": "Motif",
+      "confirm": "Envoyer le signalement",
+      "sent": "Merci. Les modérateurs vont l’examiner.",
+      "error": "Le signalement n’a pas pu être envoyé."
+    },
+    "comments": {
+      "title": "Commentaires",
+      "loading": "Chargement des commentaires…",
+      "loadError": "Les commentaires n’ont pas pu être chargés.",
+      "empty": "Aucun commentaire pour l’instant.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Supprimer",
+      "removeError": "Le commentaire n’a pas pu être supprimé.",
+      "add": "Ajouter un commentaire",
+      "submit": "Publier le commentaire",
+      "addError": "Le commentaire n’a pas pu être publié."
+    }
+  },
   "calendarSurface": {
     "title": "Calendrier",
     "sections": {
@@ -1651,60 +1687,6 @@
       "dates": "{{from}} – {{to}}",
       "streak": "Jours d'affilée avec une séance",
       "points": "Solde total"
-    }
-  },
-  "feedSurface": {
-    "title": "Fil",
-    "intro": "Les entraînements partagés par les athlètes. Copiez-en un dans votre plan, gardez-le ou commentez-le.",
-    "loading": "Chargement des entraînements partagés…",
-    "loadError": "Le fil n’a pas pu être chargé.",
-    "loadMore": "Afficher plus",
-    "bookmarkError": "Le favori n’a pas pu être mis à jour.",
-    "scope": {
-      "label": "Afficher les entraînements de",
-      "public": "Tout le monde",
-      "following": "Personnes que je suis",
-      "me": "Moi"
-    },
-    "empty": {
-      "public": "Personne n’a encore partagé d’entraînement.",
-      "following": "Les personnes que vous suivez n’ont pas encore partagé d’entraînement.",
-      "me": "Vous n’avez pas encore partagé d’entraînement. Ouvrez un entraînement terminé et choisissez « Partager dans le fil »."
-    },
-    "actions": {
-      "copy": "Copier dans mon plan",
-      "bookmark": "Ajouter aux favoris",
-      "unbookmark": "Retirer des favoris",
-      "showComments": "Commentaires",
-      "hideComments": "Masquer les commentaires",
-      "report": "Signaler"
-    },
-    "copy": {
-      "title": "Copier « {{name}} »",
-      "description": "La copie est privée et n’appartient qu’à vous. La modifier ne change jamais l’original.",
-      "start": "Début",
-      "confirm": "Copier dans mon plan",
-      "error": "L’entraînement n’a pas pu être copié."
-    },
-    "report": {
-      "title": "Signaler cet entraînement",
-      "description": "Dites aux modérateurs ce qui ne va pas. L’athlète ne verra pas qui l’a signalé.",
-      "reason": "Motif",
-      "confirm": "Envoyer le signalement",
-      "sent": "Merci. Les modérateurs vont l’examiner.",
-      "error": "Le signalement n’a pas pu être envoyé."
-    },
-    "comments": {
-      "title": "Commentaires",
-      "loading": "Chargement des commentaires…",
-      "loadError": "Les commentaires n’ont pas pu être chargés.",
-      "empty": "Aucun commentaire pour l’instant.",
-      "byline": "{{name}} · {{date}}",
-      "remove": "Supprimer",
-      "removeError": "Le commentaire n’a pas pu être supprimé.",
-      "add": "Ajouter un commentaire",
-      "submit": "Publier le commentaire",
-      "addError": "Le commentaire n’a pas pu être publié."
     }
   },
   "vibeBalance": {
