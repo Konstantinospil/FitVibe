@@ -345,7 +345,7 @@ async function main() {
         .filter((item) => item.valid && item.report && item.path.startsWith(mode + ":"))
         .map((item) => item.report);
       // Reuse canonical median CI budgets. The mode argument changes only
-      // route identity, not the thresholds or median-of-three aggregation.
+      // route identity, not the thresholds or median aggregation over the configured runs.
       budgetErrors.push(
         ...assertMedianRunBudgets(
           reports,

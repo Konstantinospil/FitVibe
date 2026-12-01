@@ -451,7 +451,7 @@ async function main() {
       );
     }
     // Isolated diagnostic: executed only after the authoritative Lighthouse
-    // measurements. Never modifies the median-of-three budget calculations.
+    // measurements. Never modifies the median budget calculations.
     try {
       await runChromeCriticalPathDiagnostics({
         browser,
@@ -475,8 +475,8 @@ async function main() {
       config.ci.assert.assertions,
       runCount,
     );
-    // Diagnostic audit history is separate from the three valid runs and never
-    // changes the median-of-three acceptance or the individual raw LHRs.
+    // Diagnostic audit history is separate from the configured valid runs and never
+    // changes the median acceptance or the individual raw LHRs.
     fs.writeFileSync(
       path.join(auditDir, "navigation-diagnostics.json"),
       JSON.stringify(navigationDiagnostics, null, 2),

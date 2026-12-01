@@ -54,7 +54,7 @@ test("standalone CI measures SSR and never assigns backend-free Lighthouse score
   assert.match(runner, /const scenarios = \["first-visit", "consented"\]/);
   assert.match(runner, /assertScenarioCoverage\(records, publicRoutes, scenarios, expectedRuns\)/);
   const config = JSON.parse(fs.readFileSync(path.join(__dirname, "lighthouserc.ci.json"), "utf8"));
-  assert.equal(config.ci.collect.numberOfRuns, 3);
+  assert.equal(config.ci.collect.numberOfRuns, 4);
   assert.deepEqual(Object.keys(config.ci.assert.assertions).sort(), [
     "categories:accessibility", "categories:best-practices",
     "categories:performance", "categories:seo",

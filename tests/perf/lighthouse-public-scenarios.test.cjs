@@ -9,6 +9,7 @@ const { publicRoutes } = require("./lighthouse-routes.cjs");
 const canonical = JSON.parse(fs.readFileSync(path.join(__dirname, "lighthouserc.ci.json"), "utf8"));
 const config = canonical.ci.assert.assertions;
 const scenarios = ["first-visit", "consented"];
+const configuredRuns = canonical.ci.collect.numberOfRuns;
 function goodReport() {
   return {
     categories: Object.fromEntries(
@@ -22,10 +23,11 @@ function goodReport() {
     },
   };
 }
-function rows() {
+// Fixtures default to three runs so the outlier checks below stay explicit.
+function rows(runCount = 3) {
   return scenarios.flatMap((scenario) =>
     publicRoutes.flatMap((pathname) =>
-      [1, 2, 3].map(() => ({
+      Array.from({ length: runCount }, () => ({
         path: pathname,
         scenario,
         valid: true,
@@ -35,18 +37,13 @@ function rows() {
   );
 }
 test("public scenario budgets enforce all canonical median thresholds independently", () => {
-  const result = rows();
-  assert.equal(result.length, 48);
+  const configured = rows(configuredRuns);
+  assert.equal(configured.length, scenarios.length * publicRoutes.length * configuredRuns);
   assert.deepEqual(
-    assertPublicMedianBudgets(
-      result,
-      publicRoutes,
-      scenarios,
-      config,
-      canonical.ci.collect.numberOfRuns,
-    ),
+    assertPublicMedianBudgets(configured, publicRoutes, scenarios, config, configuredRuns),
     [],
   );
+  const result = rows();
   // A single slow measurement is an outlier: the median of the three runs passes.
   result[1].report.audits["largest-contentful-paint"].numericValue = 3200;
   assert.deepEqual(assertPublicMedianBudgets(result, publicRoutes, scenarios, config, 3), []);
