@@ -3,6 +3,7 @@
     "home": "Inicio",
     "sessions": "Sesiones",
     "insights": "Perspectivas",
+    "feed": "Feed",
     "profile": "Perfil",
     "signOut": "Cerrar sesión",
     "you": "Tú",
@@ -990,7 +991,8 @@
       "sharedBy": "Compartido por {{name}}",
       "addNod": "Dar un nod",
       "removeNod": "Quitar nod",
-      "comments": "{{count}} comentarios",
+      "comments_one": "{{count}} comentario",
+      "comments_other": "{{count}} comentarios",
       "nodError": "No se pudo actualizar el nod."
     },
     "loading": {
@@ -1203,7 +1205,10 @@
     "plannedRest": "Descanso previsto: {{value}}",
     "skipped": "Omitida",
     "target": "objetivo: {{value}}",
-    "stoppedEarly": "Terminado antes de tiempo"
+    "stoppedEarly": "Terminado antes de tiempo",
+    "copiedFromFeed": "Copiado de un entrenamiento compartido en el feed.",
+    "shareToFeed": "Compartir en el feed",
+    "stopSharing": "Dejar de compartir"
   },
   "sessionBlocks": {
     "kind": {
@@ -1646,6 +1651,60 @@
       "dates": "{{from}} – {{to}}",
       "streak": "Días seguidos con un entrenamiento",
       "points": "Saldo total"
+    }
+  },
+  "feedSurface": {
+    "title": "Feed",
+    "intro": "Entrenamientos que han compartido los atletas. Copia uno a tu plan, guárdalo o coméntalo.",
+    "loading": "Cargando entrenamientos compartidos…",
+    "loadError": "No se pudo cargar el feed.",
+    "loadMore": "Mostrar más",
+    "bookmarkError": "No se pudo actualizar el marcador.",
+    "scope": {
+      "label": "Mostrar entrenamientos de",
+      "public": "Todos",
+      "following": "Personas que sigo",
+      "me": "Míos"
+    },
+    "empty": {
+      "public": "Nadie ha compartido un entrenamiento todavía.",
+      "following": "Las personas que sigues aún no han compartido ningún entrenamiento.",
+      "me": "Aún no has compartido ningún entrenamiento. Abre un entrenamiento completado y elige «Compartir en el feed»."
+    },
+    "actions": {
+      "copy": "Copiar a mi plan",
+      "bookmark": "Guardar",
+      "unbookmark": "Quitar de guardados",
+      "showComments": "Comentarios",
+      "hideComments": "Ocultar comentarios",
+      "report": "Denunciar"
+    },
+    "copy": {
+      "title": "Copiar «{{name}}»",
+      "description": "La copia es privada y solo tuya. Cambiarla nunca cambia el original.",
+      "start": "Inicio",
+      "confirm": "Copiar a mi plan",
+      "error": "No se pudo copiar el entrenamiento."
+    },
+    "report": {
+      "title": "Denunciar este entrenamiento",
+      "description": "Cuéntale al equipo de moderación qué ocurre. El atleta no verá quién lo denunció.",
+      "reason": "Motivo",
+      "confirm": "Enviar denuncia",
+      "sent": "Gracias. El equipo de moderación lo revisará.",
+      "error": "No se pudo enviar la denuncia."
+    },
+    "comments": {
+      "title": "Comentarios",
+      "loading": "Cargando comentarios…",
+      "loadError": "No se pudieron cargar los comentarios.",
+      "empty": "Todavía no hay comentarios.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Eliminar",
+      "removeError": "No se pudo eliminar el comentario.",
+      "add": "Añadir un comentario",
+      "submit": "Publicar comentario",
+      "addError": "No se pudo publicar el comentario."
     }
   },
   "vibeBalance": {

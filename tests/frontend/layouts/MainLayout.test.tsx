@@ -27,6 +27,7 @@ vi.mock("react-i18next", () => ({
         "navigation.home": "Home",
         "navigation.calendar": "Calendar",
         "navigation.insights": "Insights",
+        "navigation.feed": "Feed",
         "navigation.library": "Library",
         "navigation.dashboard": "Dashboard",
         "navigation.settings": "Settings",
@@ -78,6 +79,7 @@ describe("MainLayout", () => {
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute("href", "/calendar");
     expect(screen.getByRole("link", { name: "Insights" })).toHaveAttribute("href", "/insights");
+    expect(screen.getByRole("link", { name: "Feed" })).toHaveAttribute("href", "/feed");
     expect(screen.getByRole("link", { name: "Library" })).toHaveAttribute("href", "/library");
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings");

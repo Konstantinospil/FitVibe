@@ -5,9 +5,11 @@ import { TrainingSummaryCard } from "./TrainingSurface";
 
 export type HomeFeedCardProps = {
   item: FeedItem;
+  /** Buttons shown beside the comment count, e.g. on the Feed page. */
+  actions?: React.ReactNode;
 };
 
-const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item }) => {
+const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item, actions }) => {
   const { t, i18n } = useTranslation();
 
   const name = item.user.displayName || item.user.username;
@@ -44,6 +46,7 @@ const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item }) => {
               count: item.commentsCount,
             })}
           </span>
+          {actions}
         </div>
       }
     />

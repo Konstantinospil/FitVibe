@@ -4,6 +4,14 @@ export const TRAINING_DATA_CONFIG = {
   // A new custom range starts as the last 30 days, today included.
   progressCustomRangeDefaultDays: 30,
   homeRecentFeedLimit: 12,
+  // Feed page: workouts per page (GET /feed accepts at most 100) and comments
+  // loaded per workout (GET /feed/item/:id/comments accepts at most 200).
+  feedPageLimit: 20,
+  feedCommentPageLimit: 50,
+  // Longest comment and report reason; the server enforces the same limits
+  // (FEED_COMMENT_MAX_LENGTH, FEED_REPORT_REASON_MAX_LENGTH).
+  feedCommentMaxLength: 500,
+  feedReportReasonMaxLength: 200,
   homeTrendingFeedLimit: 10,
   homePreviousActivitiesLimit: 6,
   calendarSessionLimit: 200,

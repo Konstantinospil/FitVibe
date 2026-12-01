@@ -27,6 +27,8 @@ import { VibeChangeList } from "../components/domain/VibeChangeList";
 import { SessionResultPanel } from "../components/composites/SessionResultPanel";
 import { SessionIntakePanel } from "../components/composites/SessionIntakePanel";
 import { isVibeKey } from "../constants/vibes";
+import { plannedStartFromInput } from "../lib/sessions/plannedStart";
+import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 
@@ -151,9 +153,22 @@ const SessionDetail: React.FC = () => {
     },
   });
 
-  const busy = start.isPending || reuse.isPending;
-  const parsedCopyDate = new Date(copyDate);
-  const validCopyDate = copyDate !== "" && Number.isFinite(parsedCopyDate.getTime());
+  // Sharing is the session's visibility: the server publishes a public workout
+  // to the feed and withdraws it as soon as it is private again (US-3.2).
+  const share = useMutation({
+    mutationFn: ({ sessionId, shared }: { sessionId: string; shared: boolean }) =>
+      updateSession(sessionId, { visibility: shared ? "public" : "private" }),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(queryKey, updated);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: ["home", "feed"] }),
+      ]);
+    },
+  });
+
+  const busy = start.isPending || reuse.isPending || share.isPending;
+  const copyPlannedAt = plannedStartFromInput(copyDate);
 
   const scheduledRange = (value: SessionWithExercises) =>
     dateTimeFormat.formatRange(
@@ -196,6 +211,30 @@ const SessionDetail: React.FC = () => {
                 value: t(`visibility.labels.${session.visibility}`),
               })}
             </p>
+            {session.source_session_id ? <p>{t("sessionDetail.copiedFromFeed")}</p> : null}
+            {isOwner && session.status === "completed" ? (
+              <>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  isLoading={share.isPending}
+                  aria-pressed={session.visibility !== "private"}
+                  onClick={() =>
+                    share.mutate({
+                      sessionId: session.id,
+                      shared: session.visibility === "private",
+                    })
+                  }
+                >
+                  {session.visibility === "private"
+                    ? t("sessionDetail.shareToFeed")
+                    : t("sessionDetail.stopSharing")}
+                </Button>
+                {share.isError ? (
+                  <FormFeedback tone="danger">{t("sessionDetail.saveError")}</FormFeedback>
+                ) : null}
+              </>
+            ) : null}
             {session.notes ? <p>{session.notes}</p> : null}
             {session.completion_outcome === "stopped_early" ? (
               <p>{t("sessionDetail.stoppedEarly")}</p>
@@ -283,11 +322,13 @@ const SessionDetail: React.FC = () => {
               </label>
               <Button
                 variant="secondary"
-                disabled={busy || !validCopyDate}
+                disabled={busy || copyPlannedAt === null}
                 isLoading={reuse.isPending}
-                onClick={() =>
-                  reuse.mutate({ sessionId: session.id, plannedAt: parsedCopyDate.toISOString() })
-                }
+                onClick={() => {
+                  if (copyPlannedAt) {
+                    reuse.mutate({ sessionId: session.id, plannedAt: copyPlannedAt });
+                  }
+                }}
               >
                 {t("sessionDetail.reuse")}
               </Button>
