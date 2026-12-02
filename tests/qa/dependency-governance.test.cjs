@@ -6,11 +6,20 @@ const path = require("node:path");
 const fs = require("node:fs");
 const os = require("node:os");
 const root = path.resolve(__dirname, "../..");
+// The scripts under test append to GITHUB_STEP_SUMMARY when it is set. Test runs must not
+// write to the CI job summary, or fixture results (apps/example, obsolete-package) and
+// duplicate real-repo rows appear next to the advisory steps' genuine output.
+function childEnv(extra = {}) {
+  const env = { ...process.env, ...extra };
+  delete env.GITHUB_STEP_SUMMARY;
+  return env;
+}
 function report(name) {
   return JSON.parse(
     execFileSync(process.execPath, [path.join(root, "tests/qa", name)], {
       cwd: root,
       encoding: "utf8",
+      env: childEnv(),
     }),
   );
 }
@@ -100,7 +109,7 @@ function fixtureReport(name, dir, extra = []) {
   const stdout = execFileSync(process.execPath, [path.join(root, "tests/qa", name), ...extra], {
     cwd: root,
     encoding: "utf8",
-    env: { ...process.env, DEPENDENCY_AUDIT_ROOT: dir },
+    env: childEnv({ DEPENDENCY_AUDIT_ROOT: dir }),
   });
   try {
     return JSON.parse(stdout);
@@ -108,6 +117,26 @@ function fixtureReport(name, dir, extra = []) {
     return stdout;
   }
 }
+test("diagnostic test runs never write to the CI job summary", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fitvibe-step-summary-"));
+  const stepSummary = path.join(dir, "step-summary.md");
+  fs.writeFileSync(stepSummary, "");
+  const previous = process.env.GITHUB_STEP_SUMMARY;
+  process.env.GITHUB_STEP_SUMMARY = stepSummary;
+  try {
+    report("report-dependency-relevance.cjs");
+    report("analyze-source-dependencies.cjs");
+    fixture((fixtureDir) => {
+      fixtureReport("report-dependency-relevance.cjs", fixtureDir);
+      fixtureReport("analyze-source-dependencies.cjs", fixtureDir);
+    });
+    assert.equal(fs.readFileSync(stepSummary, "utf8"), "");
+  } finally {
+    if (previous === undefined) delete process.env.GITHUB_STEP_SUMMARY;
+    else process.env.GITHUB_STEP_SUMMARY = previous;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
 test("controlled fixture reports missing imports and unused declarations", () =>
   fixture((dir) => {
     const report = fixtureReport("analyze-source-dependencies.cjs", dir);
