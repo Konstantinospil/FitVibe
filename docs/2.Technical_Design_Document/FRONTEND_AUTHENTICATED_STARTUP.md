@@ -66,7 +66,7 @@ Authenticated route-worst LCP across every CI run of the same frontend code (`51
 
 The ~500 ms reduction persists in all six runs. Within a run, the 3 runs per route are usually within 50 ms, but routes now sit within ±60 ms of the 3,000 ms budget, so **pass/fail of the gate is currently dominated by noise**. The worst results come from single outlier runs (e.g. `/dashboard` 2,982, 3,142, 2,982). The public real-backend gate passed in every run (2.64–2.73 s in the full tables).
 
-_Update 2026-11-30:_ the measurements above used three runs per route. To reduce this noise, the gate now collects four runs per route (`numberOfRuns` in `tests/perf/lighthouserc.ci.json`).
+_Update 2026-11-30:_ the measurements above used three runs per route. To reduce this noise, the gate now collects four runs per route (`numberOfRuns` in `tests/perf/lighthouserc.ci.json`). Backoffice routes keep three (`BACKOFFICE_RUNS` in `tests/perf/run-lighthouse-backoffice.cjs`): a fourth visit to Translations within a minute exceeds its API rate limit.
 
 **Not asserted, found in the new tables:** `/settings` CLS 0.326–0.440 (above the 0.25 "poor" threshold). It is intermittent and identical on the pre-H9a build locally, so it is pre-existing, not caused by #634 work. CLS is not part of `lighthouserc.ci.json`'s assertions.
 
