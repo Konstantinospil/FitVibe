@@ -990,7 +990,8 @@
       "sharedBy": "Partagé par {{name}}",
       "addNod": "Donner un nod",
       "removeNod": "Retirer le nod",
-      "comments": "{{count}} commentaires",
+      "comments_one": "{{count}} commentaire",
+      "comments_other": "{{count}} commentaires",
       "nodError": "Le nod n’a pas pu être mis à jour."
     },
     "loading": {
@@ -1007,6 +1008,43 @@
       "trending": "Impossible de charger les entraînements tendance.",
       "news": "Impossible de charger le fil d’actualité.",
       "activities": "Impossible de charger les activités précédentes."
+    }
+  },
+  "feedWorkout": {
+    "open": "Détails",
+    "sharedOn": "Partagé par {{name}} · {{date}}",
+    "bookmarkError": "Le favori n’a pas pu être mis à jour.",
+    "actions": {
+      "copy": "Copier dans mon plan",
+      "bookmark": "Ajouter aux favoris",
+      "unbookmark": "Retirer des favoris",
+      "report": "Signaler"
+    },
+    "copy": {
+      "description": "La copie est privée et n’appartient qu’à vous. La modifier ne change jamais l’original.",
+      "start": "Début",
+      "confirm": "Copier dans mon plan",
+      "error": "L’entraînement n’a pas pu être copié."
+    },
+    "report": {
+      "title": "Signaler cet entraînement",
+      "description": "Dites aux modérateurs ce qui ne va pas. L’athlète ne verra pas qui l’a signalé.",
+      "reason": "Motif",
+      "confirm": "Envoyer le signalement",
+      "sent": "Merci. Les modérateurs vont l’examiner.",
+      "error": "Le signalement n’a pas pu être envoyé."
+    },
+    "comments": {
+      "title": "Commentaires",
+      "loading": "Chargement des commentaires…",
+      "loadError": "Les commentaires n’ont pas pu être chargés.",
+      "empty": "Aucun commentaire pour l’instant.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Supprimer",
+      "removeError": "Le commentaire n’a pas pu être supprimé.",
+      "add": "Ajouter un commentaire",
+      "submit": "Publier le commentaire",
+      "addError": "Le commentaire n’a pas pu être publié."
     }
   },
   "calendarSurface": {
@@ -1203,7 +1241,10 @@
     "plannedRest": "Repos prévu : {{value}}",
     "skipped": "Sautée",
     "target": "objectif : {{value}}",
-    "stoppedEarly": "Arrêté avant la fin"
+    "stoppedEarly": "Arrêté avant la fin",
+    "copiedFromFeed": "Copié depuis un entraînement partagé dans le fil.",
+    "shareToFeed": "Partager dans le fil",
+    "stopSharing": "Ne plus partager"
   },
   "sessionBlocks": {
     "kind": {

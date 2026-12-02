@@ -990,7 +990,8 @@
       "sharedBy": "Compartido por {{name}}",
       "addNod": "Dar un nod",
       "removeNod": "Quitar nod",
-      "comments": "{{count}} comentarios",
+      "comments_one": "{{count}} comentario",
+      "comments_other": "{{count}} comentarios",
       "nodError": "No se pudo actualizar el nod."
     },
     "loading": {
@@ -1007,6 +1008,43 @@
       "trending": "No se pudieron cargar los entrenamientos populares.",
       "news": "No se pudieron cargar las noticias.",
       "activities": "No se pudieron cargar las actividades anteriores."
+    }
+  },
+  "feedWorkout": {
+    "open": "Detalles",
+    "sharedOn": "Compartido por {{name}} · {{date}}",
+    "bookmarkError": "No se pudo actualizar el marcador.",
+    "actions": {
+      "copy": "Copiar a mi plan",
+      "bookmark": "Guardar",
+      "unbookmark": "Quitar de guardados",
+      "report": "Denunciar"
+    },
+    "copy": {
+      "description": "La copia es privada y solo tuya. Cambiarla nunca cambia el original.",
+      "start": "Inicio",
+      "confirm": "Copiar a mi plan",
+      "error": "No se pudo copiar el entrenamiento."
+    },
+    "report": {
+      "title": "Denunciar este entrenamiento",
+      "description": "Cuéntale al equipo de moderación qué ocurre. El atleta no verá quién lo denunció.",
+      "reason": "Motivo",
+      "confirm": "Enviar denuncia",
+      "sent": "Gracias. El equipo de moderación lo revisará.",
+      "error": "No se pudo enviar la denuncia."
+    },
+    "comments": {
+      "title": "Comentarios",
+      "loading": "Cargando comentarios…",
+      "loadError": "No se pudieron cargar los comentarios.",
+      "empty": "Todavía no hay comentarios.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Eliminar",
+      "removeError": "No se pudo eliminar el comentario.",
+      "add": "Añadir un comentario",
+      "submit": "Publicar comentario",
+      "addError": "No se pudo publicar el comentario."
     }
   },
   "calendarSurface": {
@@ -1203,7 +1241,10 @@
     "plannedRest": "Descanso previsto: {{value}}",
     "skipped": "Omitida",
     "target": "objetivo: {{value}}",
-    "stoppedEarly": "Terminado antes de tiempo"
+    "stoppedEarly": "Terminado antes de tiempo",
+    "copiedFromFeed": "Copiado de un entrenamiento compartido en el feed.",
+    "shareToFeed": "Compartir en el feed",
+    "stopSharing": "Dejar de compartir"
   },
   "sessionBlocks": {
     "kind": {

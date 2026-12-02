@@ -24,19 +24,34 @@ import {
 } from "./sessions.normalization.js";
 import { blockInputsOf, normalizeSessionStructure } from "./sessions.blocks.js";
 
+/** Who owns the source when it isn't the athlete making the copy (issue 366). */
+export interface CloneSourceOptions {
+  /**
+   * Owner of a shared source session. The caller must already have checked that
+   * the athlete may see it. The copy then records `source_session_id`.
+   */
+  sharedSourceOwnerId?: string;
+}
+
 export async function cloneOne(
   userId: string,
   sourceId: string,
   dto: CloneSessionDTO,
+  options: CloneSourceOptions = {},
 ): Promise<SessionWithExercises> {
-  const source = await getSessionWithDetails(sourceId, userId);
+  const sourceOwnerId = options.sharedSourceOwnerId ?? userId;
+  const isSharedSource = sourceOwnerId !== userId;
+  const source = await getSessionWithDetails(sourceId, sourceOwnerId);
   if (!source) {
     throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
   }
 
-  const includeActual = dto.include_actual ?? false;
-  const targetPlanId = dto.plan_id !== undefined ? (dto.plan_id ?? null) : (source.plan_id ?? null);
-  const planChanged = targetPlanId !== (source.plan_id ?? null);
+  // A shared source belongs to someone else: never carry over their plan or
+  // what they actually did, and keep the copy private unless asked otherwise.
+  const includeActual = isSharedSource ? false : (dto.include_actual ?? false);
+  const inheritedPlanId = isSharedSource ? null : (source.plan_id ?? null);
+  const targetPlanId = dto.plan_id !== undefined ? (dto.plan_id ?? null) : inheritedPlanId;
+  const planChanged = isSharedSource || targetPlanId !== (source.plan_id ?? null);
 
   const sourceBlocks = blockInputsOf(source.blocks ?? []);
   const structure = normalizeSessionStructure(
@@ -67,12 +82,13 @@ export async function cloneOne(
     planned_at: plannedAt,
     planned_duration_min: source.planned_duration_min,
     status: "planned",
-    visibility: dto.visibility ?? source.visibility ?? "private",
+    visibility: dto.visibility ?? (isSharedSource ? "private" : source.visibility) ?? "private",
     notes: dto.notes !== undefined ? trimToNull(dto.notes) : trimToNull(source.notes ?? null),
     recurrence_rule:
       dto.recurrence_rule !== undefined
         ? trimToNull(dto.recurrence_rule)
         : trimToNull(source.recurrence_rule ?? null),
+    source_session_id: isSharedSource ? source.id : null,
     created_at: timestamp,
     updated_at: timestamp,
   };
@@ -100,6 +116,7 @@ export async function cloneOne(
     entityId: sessionId,
     metadata: {
       source_id: sourceId,
+      shared_source: isSharedSource,
       plan_id: cloned.plan_id,
       include_actual: includeActual,
     },

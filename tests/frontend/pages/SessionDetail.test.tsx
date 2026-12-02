@@ -1,6 +1,6 @@
 import React from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SessionDetail from "../../src/pages/SessionDetail";
@@ -388,6 +388,57 @@ describe("SessionDetail", () => {
     mocked.getSession.mockResolvedValue(baseSession({ status: "completed", points: null }));
     renderDetail();
     expect(await screen.findByText("sessionDetail.pointsPending")).toBeInTheDocument();
+  });
+
+  it("shares a completed workout to the feed and can withdraw it (US-3.2)", async () => {
+    const completed = baseSession({ status: "completed", points: 42 });
+    mocked.getSession.mockResolvedValue(completed);
+    mocked.updateSession.mockResolvedValueOnce({ ...completed, visibility: "public" });
+    renderDetail();
+
+    const share = await screen.findByRole("button", { name: "sessionDetail.shareToFeed" });
+    expect(share).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(share);
+
+    await waitFor(() =>
+      expect(mocked.updateSession).toHaveBeenCalledWith("session-1", { visibility: "public" }),
+    );
+    const stop = await screen.findByRole("button", { name: "sessionDetail.stopSharing" });
+    expect(stop).toHaveAttribute("aria-pressed", "true");
+
+    mocked.updateSession.mockResolvedValueOnce({ ...completed, visibility: "private" });
+    fireEvent.click(stop);
+    await waitFor(() =>
+      expect(mocked.updateSession).toHaveBeenLastCalledWith("session-1", {
+        visibility: "private",
+      }),
+    );
+    expect(await screen.findByRole("button", { name: "sessionDetail.shareToFeed" })).toBeVisible();
+  });
+
+  it("offers sharing only to the owner of a completed workout", async () => {
+    renderDetail();
+    expect(await screen.findByText("Back squat")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "sessionDetail.shareToFeed" }),
+    ).not.toBeInTheDocument();
+
+    cleanup();
+    await cleanupQueryClient(queryClient);
+    queryClient = createTestQueryClient();
+    currentUserId = "user-2";
+    mocked.getSession.mockResolvedValue(baseSession({ status: "completed", visibility: "public" }));
+    renderDetail();
+    expect(await screen.findByText("Back squat")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "sessionDetail.stopSharing" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("says when a workout was copied from the feed", async () => {
+    mocked.getSession.mockResolvedValue(baseSession({ source_session_id: "shared-1" }));
+    renderDetail();
+    expect(await screen.findByText("sessionDetail.copiedFromFeed")).toBeInTheDocument();
   });
 
   it("offers no start or reuse to someone who does not own the session", async () => {

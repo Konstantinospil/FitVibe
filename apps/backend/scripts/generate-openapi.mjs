@@ -1537,6 +1537,11 @@ const schemas = {
           "Water and food energy (ADR-045); only the owner receives it (null for anyone else).",
       }),
       recurrence_rule: nullable({ type: "string" }),
+      source_session_id: nullable({
+        type: "string",
+        format: "uuid",
+        description: "The shared workout this one was copied from (US-3.6); null otherwise.",
+      }),
       started_at: nullable({ type: "string", format: "date-time" }),
       completed_at: nullable({ type: "string", format: "date-time" }),
       completion_outcome: nullable(completionOutcomeSchema),

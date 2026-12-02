@@ -62,6 +62,8 @@ export interface Session {
   /** ADR-044: what the athlete wrote after the workout; null while planned. */
   result_note?: string | null;
   recurrence_rule?: string | null;
+  /** Issue 366: the shared workout this one was copied from, if any. */
+  source_session_id?: string | null;
   started_at?: string | null;
   completed_at?: string | null;
   /** Set when the session completes (ADR-042); null otherwise. */

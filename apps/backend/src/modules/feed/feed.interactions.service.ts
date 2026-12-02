@@ -1,5 +1,6 @@
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
+import { FEED_COMMENT_MAX_LENGTH } from "./feed.schemas.js";
 import {
   upsertFeedLike,
   deleteFeedLike,
@@ -223,7 +224,7 @@ export async function createComment(
   if (trimmed.length === 0) {
     throw new HttpError(400, "E.SOCIAL.COMMENT_EMPTY", "SOCIAL_COMMENT_EMPTY");
   }
-  if (trimmed.length > 500) {
+  if (trimmed.length > FEED_COMMENT_MAX_LENGTH) {
     throw new HttpError(422, "E.SOCIAL.COMMENT_TOO_LONG", "SOCIAL_COMMENT_TOO_LONG");
   }
 
