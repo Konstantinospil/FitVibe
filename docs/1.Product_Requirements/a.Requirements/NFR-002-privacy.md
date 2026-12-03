@@ -10,7 +10,9 @@
 **Gate**: GOLD  
 **Owner**: ENG/QA  
 **Created**: 2025-11-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-03
+
+> **Amended 2026-12-03 ([ADR-050](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)):** the MVP schedules no backups, so the backup-propagation constraint applies once they exist (US-6.2-AC02). Account deletion must complete without manual action, which needs the retention sweep scheduled (#96). Leaderboard visibility is opt-in and off by default ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-048-mvp-scope-share-and-clone.md)).
 
 ---
 
@@ -38,7 +40,7 @@ Ensure GDPR compliance and user privacy through data minimization and user right
 The system shall comply with GDPR requirements:
 
 - **Data Export**: Users can request data export (JSON bundle) within ≤24h
-- **Data Deletion**: Users can delete account; hard deletion within 30 days, backup propagation ≤14 days
+- **Data Deletion**: Users can delete account; hard deletion within 30 days, run automatically; backup propagation ≤14 days once scheduled backups exist (ADR-050)
 - **Consent Management**: Users can manage consent preferences; opt-out respected within ≤5m
 - **Privacy Settings**: Users can configure privacy settings for profile and content visibility
 - **Audit Logging**: All GDPR events (export, deletion, consent changes) are audit-logged
@@ -80,8 +82,8 @@ The system shall comply with GDPR requirements:
 ### Technical Constraints
 
 - Data export generation ≤24h
-- Account deletion hard deletion ≤30 days
-- Backup deletion propagation ≤14 days
+- Account deletion hard deletion ≤30 days, without manual action (the retention sweep runs on a schedule)
+- Backup deletion propagation ≤14 days once scheduled backups exist; the MVP schedules none and says so (ADR-050)
 - Consent opt-out effect ≤5m
 
 ### Business Constraints
@@ -115,5 +117,5 @@ The system shall comply with GDPR requirements:
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-03  
 **Next Review**: 2025-02-21

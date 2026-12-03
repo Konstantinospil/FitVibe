@@ -14,7 +14,9 @@
 
 ## Criterion
 
-Account deletion propagates to backups within ≤14 days (configurable); deletion receipt issued in audit log.
+> **Amended 2026-12-03 ([ADR-050](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)):** the MVP schedules no backups (#122–#124 are deferred). Until scheduled backups exist, the criterion is met by showing that none are configured and that the operator docs say so, including the 14-day limit for manual dumps. The original wording applies in full once backups are scheduled.
+
+Account deletion propagates to backups within ≤14 days (configurable, `privacy.dsr_backup_purge_days`) once scheduled backups exist; while none exist, no backup is configured and the operator documentation states this and limits manual dumps to the same period; a deletion receipt is issued in the audit log.
 
 **SMART Criteria Checklist**:
 
@@ -30,8 +32,9 @@ Ops review of deletion pipeline and backup verification.
 
 ## Evidence Required
 
-- Deletion pipeline logs
-- Backup verification
+- Deletion pipeline logs (the `delete_scheduled` audit entry and the retention sweep purging the account)
+- Until backups are scheduled: the deployment configuration showing no backup job, and the statement in `infra/scripts/README.md` and `infra/docker/prod/README.md`
+- Once backups are scheduled: backup verification
 
 ## Verification
 
@@ -49,6 +52,6 @@ Ops review of deletion pipeline and backup verification.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-03  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}
