@@ -55,6 +55,8 @@
 | ADR-049 | Daily Tracking Stays Outside the MVP                                                              | Accepted   | 2026-12-03    | [ADR-049-daily-tracking-outside-the-mvp.md](./ADR-049-daily-tracking-outside-the-mvp.md)                                             |
 | ADR-050 | No Scheduled Backups in the MVP, and What Account Deletion Promises                               | Accepted   | 2026-12-03    | [ADR-050-no-backups-in-the-mvp-and-account-deletion.md](./ADR-050-no-backups-in-the-mvp-and-account-deletion.md)                     |
 | ADR-051 | Releases Go feature → dev → main                                                                  | Accepted   | 2026-12-03    | [ADR-051-release-flow-feature-dev-main.md](./ADR-051-release-flow-feature-dev-main.md)                                               |
+| ADR-052 | Reusable Workouts Are an Identity over a Session                                                  | Accepted   | 2026-12-03    | [ADR-052-reusable-workouts.md](./ADR-052-reusable-workouts.md)                                                                       |
+| ADR-053 | Nods Reward the Athlete's Performance                                                             | Accepted   | 2026-12-03    | [ADR-053-nods-reward-performances.md](./ADR-053-nods-reward-performances.md)                                                         |
 
 ## Numbering notes
 
@@ -85,3 +87,5 @@
 - ADR-049 moves daily tracking (#291, #292, #293, #460) to the parking lot; it needs a requirement before any build.
 - ADR-050 records that the MVP schedules no backups, makes US-6.2-AC02 apply once backups exist, and requires the retention sweep that purges deleted accounts to run on a schedule.
 - ADR-051 sends every release through feature → dev → main, with all work branching from and targeting feature.
+- ADR-052 makes a reusable workout a named pointer to one session's planned structure (`workout_templates`, `sessions.template_id`), saved on purpose and listed in a Library Workouts tab; it replaces the unbuilt TDD template tables.
+- ADR-053 attaches nods to the shared performance (the existing feed likes, renamed `feed_nods`), credited to the athlete who did it, and defines the monthly Billboard: top performances and the athlete of the month. It supersedes #361's nods-on-templates decision.

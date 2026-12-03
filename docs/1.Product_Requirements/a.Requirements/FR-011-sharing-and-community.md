@@ -22,7 +22,7 @@
 
 This functional requirement specifies social sharing and community engagement capabilities that the system must provide.
 
-Enable users to share their training sessions, discover content from others, and engage with the community through likes, bookmarks, comments, and following features.
+Enable users to share their training sessions, discover content from others, and engage with the community through nods, bookmarks, comments, and following features.
 
 ## Business Context
 
@@ -54,12 +54,24 @@ Enable users to share their training sessions, discover content from others, and
 
 ### Social Engagement
 
-#### Likes
+#### Nods
 
-- **Like Sessions**: Users can like public sessions
-- **Like Count**: Display like count on sessions, updates in real-time within ≤500ms
-- **Unlike**: Users can unlike sessions they previously liked
-- **Idempotent**: Like actions are idempotent
+Changed from likes 2026-12-03 ([ADR-053](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)). A nod rewards the athlete's performance, not the workout.
+
+- **Nod a Performance**: Users can nod a completed session another athlete shared to the feed; the athlete who did it collects the nod
+- **One per Performance**: At most one nod per user per shared session; nodding again changes nothing, and a nod can be taken back
+- **No Self-Nods**: Users cannot nod their own sessions (422)
+- **Visible Only**: Users can only nod performances they can currently see in the feed
+- **Nod Count**: Display the nod count on shared sessions, updated within ≤500ms
+- **History Kept**: Nods are never reset; monthly views read the retained history
+
+#### Monthly Billboard
+
+- **Placement**: Home's centre column, replacing "Trending workouts"
+- **Period**: Nods given in the current calendar month (UTC)
+- **Top Performances**: Publicly shared performances ranked by nods received this month
+- **Athlete of the Month**: The athlete whose public performances received the most nods this month
+- **Eligibility**: Only performances currently shared publicly, by active accounts, not blocked between viewer and owner
 
 #### Bookmarks
 
@@ -139,7 +151,7 @@ Added 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_
 ### Technical Constraints
 
 - Feed response time p95 ≤400ms
-- Like count updates within ≤500ms
+- Nod count updates within ≤500ms
 - Feed cached for 30s via NGINX edge caching
 
 ### Business Constraints

@@ -1,7 +1,7 @@
 # ADR-048: MVP scope for Share and clone, and opt-in leaderboards
 
 **Date:** 2026-12-03
-**Status:** Accepted
+**Status:** Accepted (order of work amended 2026-12-03 by ADR-052 and ADR-053)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** FR-011 (Sharing & Community, SILVER), E3, US-3.1–US-3.8, NFR-002 (Privacy, GOLD), FR-006 (Gamification), ADR-034 (points and levels), ADR-008 (materialized views), Issues #366, #361, #273, #383, #98, PR #714, MVP plan decision D1
 
@@ -31,6 +31,8 @@ Leaderboards raise a privacy problem. `mv_leaderboard` joins every user with poi
 All six parts above are in scope. None is deferred, so FR-011 closes only when each is Done.
 
 Order of work:
+
+> **Amended 2026-12-03:** nods reward the athlete's performance and are stored on the shared session, not on a workout template ([ADR-053](./ADR-053-nods-reward-performances.md)). Templates no longer block nods; reusable workouts are specified in [ADR-052](./ADR-052-reusable-workouts.md). The items below keep their original wording.
 
 1. Workout templates (#383), with their own ADR: data model, migration, API, and how a shared session maps to a template.
 2. Nods and the monthly Billboard (#361, #273): one nod per user per workout, stored on the template; the Billboard ranks public workouts by nods in the current calendar month and replaces "Trending workouts" in Home's centre column; nod history is kept. FR-011 and US-3.3 change from likes to nods in the same change.
@@ -78,6 +80,7 @@ Order of work:
 
 ## Status Log
 
-| Version | Date       | Change                                | Author                     |
-| ------- | ---------- | ------------------------------------- | -------------------------- |
-| v1.0    | 2026-12-03 | Accepted (D1, leaderboard visibility) | FitVibe team (with Claude) |
+| Version | Date       | Change                                                                             | Author                     |
+| ------- | ---------- | ---------------------------------------------------------------------------------- | -------------------------- |
+| v1.0    | 2026-12-03 | Accepted (D1, leaderboard visibility)                                              | FitVibe team (with Claude) |
+| v1.1    | 2026-12-03 | Order of work amended: nods on performances (ADR-053), reusable workouts (ADR-052) | FitVibe team (with Claude) |
