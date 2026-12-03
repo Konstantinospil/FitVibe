@@ -33,7 +33,7 @@ const TABLES = [
   "followers",
   "feed_items",
   "feed_comments",
-  "feed_likes",
+  "feed_nods",
   "session_bookmarks",
   "user_blocks",
   "feed_reports",

@@ -168,7 +168,7 @@ export interface UserDataExportBundle {
   };
   feed: {
     items: Record<string, unknown>[];
-    likes: Record<string, unknown>[];
+    nods: Record<string, unknown>[];
     comments: Record<string, unknown>[];
     bookmarks: Record<string, unknown>[];
     reports: Record<string, unknown>[];

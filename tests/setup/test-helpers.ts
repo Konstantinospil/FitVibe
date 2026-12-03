@@ -222,7 +222,6 @@ export async function isDatabaseAvailable(): Promise<boolean> {
   }
 }
 
-
 /**
  * Ensure integration tests have one effective persisted Terms publication.
  * This models the Phase 17 runtime authority without falling back to users.terms_version.
@@ -280,7 +279,7 @@ export async function truncateAll(): Promise<void> {
     "cookie_consents",
     "feed_reports",
     "feed_comments",
-    "feed_likes",
+    "feed_nods",
     "feed_items",
     "session_bookmarks",
     "user_blocks",

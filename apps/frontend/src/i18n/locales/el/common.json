@@ -978,7 +978,7 @@
     "title": "Αρχική",
     "sections": {
       "recentActivity": "Πρόσφατη δραστηριότητα",
-      "trending": "Δημοφιλείς προπονήσεις",
+      "billboard": "Billboard",
       "newsFeed": "Ροή νέων",
       "previousActivities": "Προηγούμενες δραστηριότητες"
     },
@@ -998,24 +998,32 @@
     "news": {
       "unpublished": "Μη δημοσιευμένο",
       "sharedBy": "Κοινοποιήθηκε από {{name}}",
-      "addNod": "Προσθήκη nod",
-      "removeNod": "Αφαίρεση nod",
+      "addNod": "Δώσε ένα nod ({{nods}})",
+      "removeNod": "Απόσυρε το nod σου ({{nods}})",
+      "nods_one": "{{count}} nod",
+      "nods_other": "{{count}} nods",
       "comments_one": "{{count}} σχόλιο",
       "comments_other": "{{count}} σχόλια",
       "nodError": "Δεν ήταν δυνατή η ενημέρωση του nod."
     },
+    "billboard": {
+      "athleteOfMonth": "Αθλητής/τρια του μήνα",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} nod αυτόν τον μήνα",
+      "monthNods_other": "{{count}} nods αυτόν τον μήνα"
+    },
     "loading": {
-      "trending": "Φόρτωση δημοφιλών προπονήσεων…",
+      "billboard": "Φόρτωση του Billboard…",
       "news": "Φόρτωση ροής νέων…",
       "activities": "Φόρτωση προηγούμενων δραστηριοτήτων…"
     },
     "empty": {
-      "trending": "Δεν υπάρχουν ακόμη δημοφιλείς προπονήσεις.",
+      "billboard": "Κανένα nod ακόμη αυτόν τον μήνα. Δώσε ένα nod σε μια κοινοποιημένη προπόνηση για να εμφανιστεί εδώ.",
       "news": "Δεν υπάρχουν ακόμη κοινόχρηστες προπονήσεις.",
       "activities": "Δεν υπάρχουν ακόμη προηγούμενες δραστηριότητες."
     },
     "errors": {
-      "trending": "Δεν ήταν δυνατή η φόρτωση των δημοφιλών προπονήσεων.",
+      "billboard": "Δεν ήταν δυνατή η φόρτωση του Billboard.",
       "news": "Δεν ήταν δυνατή η φόρτωση της ροής νέων.",
       "activities": "Δεν ήταν δυνατή η φόρτωση των προηγούμενων δραστηριοτήτων."
     }

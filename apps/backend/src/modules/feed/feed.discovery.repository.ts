@@ -5,7 +5,7 @@ const SESSIONS_TABLE = "sessions";
 const USERS_TABLE = "users";
 const PROFILES_TABLE = "profiles";
 const FOLLOWERS_TABLE = "followers";
-const FEED_LIKES_TABLE = "feed_likes";
+const FEED_NODS_TABLE = "feed_nods";
 const USER_BLOCKS_TABLE = "user_blocks";
 const SESSION_EXERCISES_TABLE = "session_exercises";
 
@@ -47,9 +47,9 @@ export async function listFeedSessions({
     .leftJoin(USERS_TABLE, `${USERS_TABLE}.id`, `${FEED_ITEMS_TABLE}.owner_id`)
     .leftJoin(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${FEED_ITEMS_TABLE}.owner_id`);
 
-  // For popularity sorting, we need to join with feed_likes to count likes
+  // Popularity sorting counts each item's nods (ADR-053).
   if (sort === "popularity") {
-    query.leftJoin(FEED_LIKES_TABLE, `${FEED_LIKES_TABLE}.feed_item_id`, `${FEED_ITEMS_TABLE}.id`);
+    query.leftJoin(FEED_NODS_TABLE, `${FEED_NODS_TABLE}.feed_item_id`, `${FEED_ITEMS_TABLE}.id`);
   }
 
   // For search, we need to join with session_exercises to search exercise names
@@ -105,7 +105,7 @@ export async function listFeedSessions({
         `${SESSIONS_TABLE}.completed_at`,
         `${SESSIONS_TABLE}.points`,
       ])
-      .orderByRaw(`COUNT(${FEED_LIKES_TABLE}.feed_item_id) DESC`)
+      .orderByRaw(`COUNT(${FEED_NODS_TABLE}.feed_item_id) DESC`)
       .orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc");
   } else if (sort === "relevance") {
     // Relevance sorting: prioritize matches in title, then exercise names, then user aliases

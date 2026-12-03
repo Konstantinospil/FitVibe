@@ -56,9 +56,9 @@ const feedItem = (overrides: Partial<api.FeedItem> = {}): api.FeedItem => ({
   visibility: "public",
   createdAt: "2026-11-30T09:05:00.000Z",
   publishedAt: "2026-11-30T09:05:00.000Z",
-  likesCount: 0,
+  nodsCount: 0,
   commentsCount: 1,
-  isLiked: false,
+  isNodded: false,
   isBookmarked: false,
   ...overrides,
 });
@@ -95,6 +95,20 @@ describe("FeedWorkoutDialog", () => {
   afterEach(async () => {
     await cleanupQueryClient(queryClient);
     vi.clearAllMocks();
+  });
+
+  it("offers a nod on another athlete's performance, and only its count on one's own (ADR-053)", async () => {
+    const { unmount } = renderDialog();
+    const dialog = await screen.findByRole("dialog", { name: "Hill sprints" });
+    expect(
+      within(dialog).getByRole("button", { name: /^homeSurface\.news\.addNod/ }),
+    ).toHaveAttribute("aria-pressed", "false");
+    unmount();
+
+    renderDialog(ownItem());
+    const own = await screen.findByRole("dialog", { name: "Hill sprints" });
+    expect(within(own).queryByRole("button", { name: /^homeSurface\.news\.addNod/ })).toBeNull();
+    expect(within(own).getByText("homeSurface.news.nods(0)")).toBeInTheDocument();
   });
 
   it("shows the workout, who shared it and its notes", async () => {

@@ -157,8 +157,8 @@ describe("Feed Repository", () => {
 
       expect(result).toEqual(mockRows);
       expect(queryBuilders["feed_items"]?.leftJoin).toHaveBeenCalledWith(
-        "feed_likes",
-        "feed_likes.feed_item_id",
+        "feed_nods",
+        "feed_nods.feed_item_id",
         "feed_items.id",
       );
       expect(queryBuilders["feed_items"]?.groupBy).toHaveBeenCalled();
@@ -216,17 +216,17 @@ describe("Feed Repository", () => {
   describe("getFeedItemStats", () => {
     it("should get feed item stats", async () => {
       const feedItemIds = [feedItemId];
-      const mockLikes = [{ feed_item_id: feedItemId, count: "5" }];
+      const mockNods = [{ feed_item_id: feedItemId, count: "5" }];
       const mockComments = [{ feed_item_id: feedItemId, count: "2" }];
 
       const dbModule = await import("../../../../apps/backend/src/db/connection.js");
       const dbFn = dbModule.db as jest.Mock;
-      dbFn("feed_likes");
+      dbFn("feed_nods");
       dbFn("feed_comments");
-      if (queryBuilders["feed_likes"]) {
-        queryBuilders["feed_likes"].whereIn.mockReturnThis();
-        queryBuilders["feed_likes"].groupBy.mockReturnThis();
-        queryBuilders["feed_likes"].select.mockResolvedValue(mockLikes);
+      if (queryBuilders["feed_nods"]) {
+        queryBuilders["feed_nods"].whereIn.mockReturnThis();
+        queryBuilders["feed_nods"].groupBy.mockReturnThis();
+        queryBuilders["feed_nods"].select.mockResolvedValue(mockNods);
       }
       if (queryBuilders["feed_comments"]) {
         queryBuilders["feed_comments"].whereIn.mockReturnThis();
@@ -241,7 +241,7 @@ describe("Feed Repository", () => {
       expect(result.has(feedItemId)).toBe(true);
       const stats = result.get(feedItemId);
       expect(stats).toBeDefined();
-      expect(stats?.likes).toBe(5);
+      expect(stats?.nods).toBe(5);
       expect(stats?.comments).toBe(2);
     });
 
@@ -254,17 +254,17 @@ describe("Feed Repository", () => {
 
     it("should handle number count", async () => {
       const feedItemIds = [feedItemId];
-      const mockLikes = [{ feed_item_id: feedItemId, count: 10 }];
+      const mockNods = [{ feed_item_id: feedItemId, count: 10 }];
       const mockComments = [{ feed_item_id: feedItemId, count: 3 }];
 
       const dbModule = await import("../../../../apps/backend/src/db/connection.js");
       const dbFn = dbModule.db as jest.Mock;
-      dbFn("feed_likes");
+      dbFn("feed_nods");
       dbFn("feed_comments");
-      if (queryBuilders["feed_likes"]) {
-        queryBuilders["feed_likes"].whereIn.mockReturnThis();
-        queryBuilders["feed_likes"].groupBy.mockReturnThis();
-        queryBuilders["feed_likes"].select.mockResolvedValue(mockLikes);
+      if (queryBuilders["feed_nods"]) {
+        queryBuilders["feed_nods"].whereIn.mockReturnThis();
+        queryBuilders["feed_nods"].groupBy.mockReturnThis();
+        queryBuilders["feed_nods"].select.mockResolvedValue(mockNods);
       }
       if (queryBuilders["feed_comments"]) {
         queryBuilders["feed_comments"].whereIn.mockReturnThis();
@@ -275,7 +275,7 @@ describe("Feed Repository", () => {
 
       const result = await feedRepository.getFeedItemStats(feedItemIds);
 
-      expect(result.get(feedItemId)?.likes).toBe(10);
+      expect(result.get(feedItemId)?.nods).toBe(10);
       expect(result.get(feedItemId)?.comments).toBe(3);
     });
   });
@@ -638,13 +638,13 @@ describe("Feed Repository", () => {
     });
   });
 
-  describe("upsertFeedLike", () => {
-    it("should insert new like", async () => {
+  describe("upsertFeedNod", () => {
+    it("should insert a new nod", async () => {
       const newBuilder = createMockQueryBuilder();
-      queryBuilders["feed_likes"] = newBuilder;
-      newBuilder.ignore.mockResolvedValue([{ id: "like-1" }]);
+      queryBuilders["feed_nods"] = newBuilder;
+      newBuilder.ignore.mockResolvedValue([{ id: "nod-1" }]);
 
-      const result = await feedRepository.upsertFeedLike(feedItemId, userId);
+      const result = await feedRepository.upsertFeedNod(feedItemId, userId);
 
       expect(result).toBe(true);
       expect(newBuilder.insert).toHaveBeenCalledWith({
@@ -654,24 +654,24 @@ describe("Feed Repository", () => {
       expect(newBuilder.onConflict).toHaveBeenCalledWith(["feed_item_id", "user_id"]);
     });
 
-    it("should return false when like already exists", async () => {
+    it("should return false when the nod already exists", async () => {
       const newBuilder = createMockQueryBuilder();
-      queryBuilders["feed_likes"] = newBuilder;
+      queryBuilders["feed_nods"] = newBuilder;
       newBuilder.ignore.mockResolvedValue([]);
 
-      const result = await feedRepository.upsertFeedLike(feedItemId, userId);
+      const result = await feedRepository.upsertFeedNod(feedItemId, userId);
 
       expect(result).toBe(false);
     });
   });
 
-  describe("deleteFeedLike", () => {
-    it("should delete feed like", async () => {
+  describe("deleteFeedNod", () => {
+    it("should delete the nod", async () => {
       const newBuilder = createMockQueryBuilder();
-      queryBuilders["feed_likes"] = newBuilder;
+      queryBuilders["feed_nods"] = newBuilder;
       newBuilder.del.mockResolvedValue(1);
 
-      const result = await feedRepository.deleteFeedLike(feedItemId, userId);
+      const result = await feedRepository.deleteFeedNod(feedItemId, userId);
 
       expect(result).toBe(1);
       expect(newBuilder.where).toHaveBeenCalledWith({
@@ -682,15 +682,15 @@ describe("Feed Repository", () => {
     });
   });
 
-  describe("findUserLikedFeedItems", () => {
-    it("should find user liked feed items", async () => {
+  describe("findUserNoddedFeedItems", () => {
+    it("should find the feed items the user nodded", async () => {
       const feedItemIds = [feedItemId, "feed-item-456"];
-      const mockLikes = [{ feed_item_id: feedItemId }];
+      const mockNods = [{ feed_item_id: feedItemId }];
 
-      const newBuilder = createMockQueryBuilder(mockLikes);
-      queryBuilders["feed_likes"] = newBuilder;
+      const newBuilder = createMockQueryBuilder(mockNods);
+      queryBuilders["feed_nods"] = newBuilder;
 
-      const result = await feedRepository.findUserLikedFeedItems(userId, feedItemIds);
+      const result = await feedRepository.findUserNoddedFeedItems(userId, feedItemIds);
 
       expect(result).toBeInstanceOf(Set);
       expect(result.has(feedItemId)).toBe(true);
@@ -699,14 +699,14 @@ describe("Feed Repository", () => {
     });
 
     it("should return empty set for empty array", async () => {
-      const result = await feedRepository.findUserLikedFeedItems(userId, []);
+      const result = await feedRepository.findUserNoddedFeedItems(userId, []);
 
       expect(result).toBeInstanceOf(Set);
       expect(result.size).toBe(0);
     });
 
     it("should return empty set when userId is empty", async () => {
-      const result = await feedRepository.findUserLikedFeedItems("", [feedItemId]);
+      const result = await feedRepository.findUserNoddedFeedItems("", [feedItemId]);
 
       expect(result).toBeInstanceOf(Set);
       expect(result.size).toBe(0);

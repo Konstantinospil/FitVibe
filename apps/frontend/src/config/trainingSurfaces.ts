@@ -10,7 +10,9 @@ export const TRAINING_DATA_CONFIG = {
   // (FEED_COMMENT_MAX_LENGTH, FEED_REPORT_REASON_MAX_LENGTH).
   feedCommentMaxLength: 500,
   feedReportReasonMaxLength: 200,
-  homeTrendingFeedLimit: 10,
+  // Performances on Home's monthly Billboard; the server returns at most 50
+  // (FEED_BILLBOARD_MAX_LIMIT) and defaults to the same 10.
+  homeBillboardLimit: 10,
   homePreviousActivitiesLimit: 6,
   calendarSessionLimit: 200,
   // GET /sessions accepts at most 100 records per request.

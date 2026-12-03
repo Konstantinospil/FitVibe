@@ -44,6 +44,33 @@ export async function ensureFeedInteractionAllowed(
   throw new HttpError(403, "E.FEED.NOT_PUBLIC", "FEED_NOT_PUBLIC");
 }
 
+/**
+ * A performance is visible to an athlete when its session is completed and shared
+ * publicly, or to followers and the athlete follows its owner, and no block
+ * stands between them (ADR-053). Unlike other interactions, a bookmark doesn't
+ * keep a performance visible once it stops being shared.
+ */
+export async function ensurePerformanceVisible(
+  actorId: string,
+  ownerId: string,
+  sessionId: string | null,
+): Promise<void> {
+  const session = sessionId ? await findSessionById(sessionId) : undefined;
+  if (!session || session.status !== "completed") {
+    throw new HttpError(404, "E.FEED.ITEM_NOT_FOUND", "FEED_ITEM_NOT_FOUND");
+  }
+  if (await hasBlockRelation(actorId, ownerId)) {
+    throw new HttpError(403, "E.FEED.BLOCKED", "FEED_BLOCKED");
+  }
+  if (session.visibility === "public") {
+    return;
+  }
+  if (session.visibility === "followers" && (await isFollowing(actorId, ownerId))) {
+    return;
+  }
+  throw new HttpError(403, "E.FEED.NOT_PUBLIC", "FEED_NOT_PUBLIC");
+}
+
 export async function loadSessionOrThrow(sessionId: string) {
   const session = await findSessionById(sessionId);
   if (!session) {
@@ -79,7 +106,7 @@ export function loadModerationBlocklist(): string[] {
 
 export async function fetchStatsForFeedItem(feedItemId: string): Promise<FeedItemStats> {
   const map = await getFeedItemStats([feedItemId]);
-  return map.get(feedItemId) ?? { likes: 0, comments: 0 };
+  return map.get(feedItemId) ?? { nods: 0, comments: 0 };
 }
 
 export function normalizeReason(input: string) {

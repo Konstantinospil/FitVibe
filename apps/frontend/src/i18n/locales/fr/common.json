@@ -968,7 +968,7 @@
     "title": "Accueil",
     "sections": {
       "recentActivity": "Activité récente",
-      "trending": "Entraînements tendance",
+      "billboard": "Billboard",
       "newsFeed": "Fil d’actualité",
       "previousActivities": "Activités précédentes"
     },
@@ -988,24 +988,32 @@
     "news": {
       "unpublished": "Non publié",
       "sharedBy": "Partagé par {{name}}",
-      "addNod": "Donner un nod",
-      "removeNod": "Retirer le nod",
+      "addNod": "Donner un nod ({{nods}})",
+      "removeNod": "Retirer votre nod ({{nods}})",
+      "nods_one": "{{count}} nod",
+      "nods_other": "{{count}} nods",
       "comments_one": "{{count}} commentaire",
       "comments_other": "{{count}} commentaires",
       "nodError": "Le nod n’a pas pu être mis à jour."
     },
+    "billboard": {
+      "athleteOfMonth": "Athlète du mois",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} nod ce mois-ci",
+      "monthNods_other": "{{count}} nods ce mois-ci"
+    },
     "loading": {
-      "trending": "Chargement des entraînements tendance…",
+      "billboard": "Chargement du Billboard…",
       "news": "Chargement du fil d’actualité…",
       "activities": "Chargement des activités précédentes…"
     },
     "empty": {
-      "trending": "Aucun entraînement tendance.",
+      "billboard": "Pas encore de nod ce mois-ci. Donnez un nod à un entraînement partagé et il apparaîtra ici.",
       "news": "Aucun entraînement partagé.",
       "activities": "Aucune activité précédente."
     },
     "errors": {
-      "trending": "Impossible de charger les entraînements tendance.",
+      "billboard": "Le Billboard n'a pas pu être chargé.",
       "news": "Impossible de charger le fil d’actualité.",
       "activities": "Impossible de charger les activités précédentes."
     }

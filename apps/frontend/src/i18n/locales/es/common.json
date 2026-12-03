@@ -968,7 +968,7 @@
     "title": "Inicio",
     "sections": {
       "recentActivity": "Actividad reciente",
-      "trending": "Entrenamientos populares",
+      "billboard": "Billboard",
       "newsFeed": "Noticias",
       "previousActivities": "Actividades anteriores"
     },
@@ -988,24 +988,32 @@
     "news": {
       "unpublished": "No publicado",
       "sharedBy": "Compartido por {{name}}",
-      "addNod": "Dar un nod",
-      "removeNod": "Quitar nod",
+      "addNod": "Dar un nod ({{nods}})",
+      "removeNod": "Retirar tu nod ({{nods}})",
+      "nods_one": "{{count}} nod",
+      "nods_other": "{{count}} nods",
       "comments_one": "{{count}} comentario",
       "comments_other": "{{count}} comentarios",
       "nodError": "No se pudo actualizar el nod."
     },
+    "billboard": {
+      "athleteOfMonth": "Atleta del mes",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} nod este mes",
+      "monthNods_other": "{{count}} nods este mes"
+    },
     "loading": {
-      "trending": "Cargando entrenamientos populares…",
+      "billboard": "Cargando el Billboard…",
       "news": "Cargando noticias…",
       "activities": "Cargando actividades anteriores…"
     },
     "empty": {
-      "trending": "Aún no hay entrenamientos populares.",
+      "billboard": "Aún no hay nods este mes. Da un nod a un entrenamiento compartido y aparecerá aquí.",
       "news": "Aún no hay entrenamientos compartidos.",
       "activities": "Aún no hay actividades anteriores."
     },
     "errors": {
-      "trending": "No se pudieron cargar los entrenamientos populares.",
+      "billboard": "No se pudo cargar el Billboard.",
       "news": "No se pudieron cargar las noticias.",
       "activities": "No se pudieron cargar las actividades anteriores."
     }

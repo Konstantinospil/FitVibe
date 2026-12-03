@@ -6,6 +6,7 @@ import { Button, InputControl, TextareaControl } from "@fitvibe/ui";
 import { FeedComments } from "./FeedComments";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
 import { Modal } from "./Modal";
+import { NodButton } from "./NodButton";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { FEED_QUERY_KEY } from "../../lib/feed/feedQuery";
 import { plannedStartFromInput } from "../../lib/sessions/plannedStart";
@@ -27,8 +28,9 @@ export interface FeedWorkoutDialogProps {
 }
 
 /**
- * A workout from Home's feed (MVP step 5, US-3.3–3.7): copy it into one's own
- * plan at a chosen start, bookmark it, read and write comments, or report it.
+ * A workout from Home's feed (MVP step 5, US-3.3–3.7): nod the athlete's
+ * performance (ADR-053), copy it into one's own plan at a chosen start, bookmark
+ * it, read and write comments, or report it.
  */
 export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
   item,
@@ -117,6 +119,7 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
               >
                 {t("feedWorkout.copy.confirm")}
               </Button>
+              <NodButton item={item} viewerId={viewerId} />
               {!ownWorkout ? (
                 <Button
                   type="button"

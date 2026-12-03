@@ -22,9 +22,10 @@ export interface FeedItem {
   visibility: string;
   createdAt: string;
   publishedAt: string | null;
-  likesCount: number;
+  /** Nods the shared performance has received (ADR-053). */
+  nodsCount: number;
   commentsCount: number;
-  isLiked?: boolean;
+  isNodded?: boolean;
   isBookmarked?: boolean;
 }
 
@@ -34,6 +35,63 @@ export interface FeedResponse {
   limit?: number;
   offset?: number;
 }
+
+/** One shared performance as the feed and Billboard routes return it. */
+interface FeedItemPayload {
+  feedItemId: string;
+  ownerId: string;
+  ownerUsername: string;
+  ownerDisplayName: string;
+  visibility: string;
+  publishedAt: string | null;
+  session: null | {
+    id: string;
+    title: string | null;
+    completedAt: string | null;
+    points: number | null;
+  };
+  stats: {
+    nods: number;
+    comments: number;
+    viewerHasNodded: boolean;
+    viewerHasBookmarked: boolean;
+  };
+}
+
+const toFeedItem = (item: FeedItemPayload): FeedItem => {
+  const sourceTimestamp: string = item.publishedAt ?? item.session?.completedAt ?? "";
+
+  return {
+    id: item.feedItemId,
+    feedItemId: item.feedItemId,
+    user: {
+      id: item.ownerId,
+      username: item.ownerUsername,
+      displayName: item.ownerDisplayName || undefined,
+    },
+    session: item.session
+      ? {
+          id: item.session.id,
+          title: item.session.title || undefined,
+          plannedAt: sourceTimestamp,
+          completedAt: item.session.completedAt || undefined,
+          exerciseCount: 0, // Not provided by backend, would need to fetch separately
+          totalVolume: undefined,
+        }
+      : {
+          id: "",
+          plannedAt: sourceTimestamp,
+          exerciseCount: 0,
+        },
+    visibility: item.visibility,
+    createdAt: sourceTimestamp,
+    publishedAt: item.publishedAt,
+    nodsCount: item.stats.nods,
+    commentsCount: item.stats.comments,
+    isNodded: item.stats.viewerHasNodded,
+    isBookmarked: item.stats.viewerHasBookmarked,
+  };
+};
 
 export async function getFeed(
   params: {
@@ -45,79 +103,62 @@ export async function getFeed(
   } = {},
 ): Promise<FeedResponse> {
   const res = await apiClient.get<{
-    items: Array<{
-      feedItemId: string;
-      ownerId: string;
-      ownerUsername: string;
-      ownerDisplayName: string;
-      visibility: string;
-      publishedAt: string | null;
-      session: null | {
-        id: string;
-        title: string | null;
-        completedAt: string | null;
-        points: number | null;
-      };
-      stats: {
-        likes: number;
-        comments: number;
-        viewerHasLiked: boolean;
-        viewerHasBookmarked: boolean;
-      };
-    }>;
+    items: FeedItemPayload[];
     total: number;
     limit: number;
     offset: number;
   }>("/api/v1/feed", { params });
 
-  // Transform backend response to frontend format
   return {
-    items: res.data.items.map((item) => {
-      const sourceTimestamp: string = item.publishedAt ?? item.session?.completedAt ?? "";
-
-      return {
-        id: item.feedItemId,
-        feedItemId: item.feedItemId,
-        user: {
-          id: item.ownerId,
-          username: item.ownerUsername,
-          displayName: item.ownerDisplayName || undefined,
-        },
-        session: item.session
-          ? {
-              id: item.session.id,
-              title: item.session.title || undefined,
-              plannedAt: sourceTimestamp,
-              completedAt: item.session.completedAt || undefined,
-              exerciseCount: 0, // Not provided by backend, would need to fetch separately
-              totalVolume: undefined,
-            }
-          : {
-              id: "",
-              plannedAt: sourceTimestamp,
-              exerciseCount: 0,
-            },
-        visibility: item.visibility,
-        createdAt: sourceTimestamp,
-        publishedAt: item.publishedAt,
-        likesCount: item.stats.likes,
-        commentsCount: item.stats.comments,
-        isLiked: item.stats.viewerHasLiked,
-        isBookmarked: item.stats.viewerHasBookmarked,
-      };
-    }),
+    items: res.data.items.map(toFeedItem),
     total: res.data.total,
     limit: res.data.limit,
     offset: res.data.offset,
   };
 }
 
-export async function likeFeedItem(feedItemId: string): Promise<void> {
-  await apiClient.post(`/api/v1/feed/item/${feedItemId}/like`);
+/** A performance on the monthly Billboard, with its rank and this month's nods. */
+export interface BillboardPerformance extends FeedItem {
+  rank: number;
+  periodNods: number;
 }
 
-export async function unlikeFeedItem(feedItemId: string): Promise<void> {
-  await apiClient.delete(`/api/v1/feed/item/${feedItemId}/like`);
+export interface Billboard {
+  period: { start: string; end: string };
+  performances: BillboardPerformance[];
+  athleteOfMonth: null | {
+    user: { id: string; username: string; displayName: string };
+    periodNods: number;
+  };
+}
+
+/** The monthly Home Billboard: top performances and the athlete of the month (ADR-053). */
+export async function getBillboard(params: { limit?: number } = {}): Promise<Billboard> {
+  const res = await apiClient.get<{
+    period: { start: string; end: string };
+    performances: Array<FeedItemPayload & { rank: number; periodNods: number }>;
+    athleteOfMonth: Billboard["athleteOfMonth"];
+  }>("/api/v1/feed/billboard", { params });
+
+  return {
+    period: res.data.period,
+    performances: res.data.performances.map((item) => ({
+      ...toFeedItem(item),
+      rank: item.rank,
+      periodNods: item.periodNods,
+    })),
+    athleteOfMonth: res.data.athleteOfMonth,
+  };
+}
+
+/** Gives a nod to another athlete's shared performance (ADR-053). */
+export async function nodFeedItem(feedItemId: string): Promise<void> {
+  await apiClient.post(`/api/v1/feed/item/${feedItemId}/nod`);
+}
+
+/** Takes the athlete's nod back. */
+export async function unnodFeedItem(feedItemId: string): Promise<void> {
+  await apiClient.delete(`/api/v1/feed/item/${feedItemId}/nod`);
 }
 
 export async function reportFeedItem(
