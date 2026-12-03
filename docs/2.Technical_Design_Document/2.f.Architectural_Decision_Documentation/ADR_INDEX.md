@@ -50,6 +50,11 @@
 | ADR-044 | Post-workout Note and Photo                                                                       | Accepted   | 2026-11-27    | [ADR-044-post-workout-note-and-photo.md](./ADR-044-post-workout-note-and-photo.md)                                                   |
 | ADR-045 | Workout Intake (Water and Food Energy)                                                            | Accepted   | 2026-11-27    | [ADR-045-workout-intake.md](./ADR-045-workout-intake.md)                                                                             |
 | ADR-046 | Interval and Circuit Blocks                                                                       | Accepted   | 2026-11-28    | [ADR-046-interval-and-circuit-blocks.md](./ADR-046-interval-and-circuit-blocks.md)                                                   |
+| ADR-047 | The Database as the Live Source of App Text                                                       | Accepted   | 2026-12-03    | [ADR-047-database-as-live-source-of-app-text.md](./ADR-047-database-as-live-source-of-app-text.md)                                   |
+| ADR-048 | MVP Scope for Share and Clone, and Opt-in Leaderboards                                            | Accepted   | 2026-12-03    | [ADR-048-mvp-scope-share-and-clone.md](./ADR-048-mvp-scope-share-and-clone.md)                                                       |
+| ADR-049 | Daily Tracking Stays Outside the MVP                                                              | Accepted   | 2026-12-03    | [ADR-049-daily-tracking-outside-the-mvp.md](./ADR-049-daily-tracking-outside-the-mvp.md)                                             |
+| ADR-050 | No Scheduled Backups in the MVP, and What Account Deletion Promises                               | Accepted   | 2026-12-03    | [ADR-050-no-backups-in-the-mvp-and-account-deletion.md](./ADR-050-no-backups-in-the-mvp-and-account-deletion.md)                     |
+| ADR-051 | Releases Go feature → dev → main                                                                  | Accepted   | 2026-12-03    | [ADR-051-release-flow-feature-dev-main.md](./ADR-051-release-flow-feature-dev-main.md)                                               |
 
 ## Numbering notes
 
@@ -75,3 +80,8 @@
 - ADR-044 stores the post-workout note apart from the plan's notes, adds one owner-only photo per completed session, and moves every image upload onto one shared pipeline.
 - ADR-045 records workout water and food energy as typed, owner-only entries, apart from the workout's own calories.
 - ADR-046 groups consecutive exercises into interval and circuit blocks, with each round of a member stored as one of its ordinary sets.
+- ADR-047 makes the database the live source of app text (bundled text first, a versioned database overlay on top, legal texts kept with their publication snapshots); its implementation is deferred past the MVP.
+- ADR-048 keeps all of Share and clone in the MVP (templates, nods and the Billboard, follows, leaderboards, the creator's name on copies, E2E evidence) and makes leaderboards opt-in, off by default.
+- ADR-049 moves daily tracking (#291, #292, #293, #460) to the parking lot; it needs a requirement before any build.
+- ADR-050 records that the MVP schedules no backups, makes US-6.2-AC02 apply once backups exist, and requires the retention sweep that purges deleted accounts to run on a schedule.
+- ADR-051 sends every release through feature → dev → main, with all work branching from and targeting feature.
