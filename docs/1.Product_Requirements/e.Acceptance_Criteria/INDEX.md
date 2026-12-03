@@ -1,6 +1,6 @@
 # Acceptance Criteria Index
 
-**Last Updated**: 2026-09-25
+**Last Updated**: 2026-12-03
 
 Only files that exist on disk are listed. Individual AC files are canonical; this index is a navigation summary. AC lifecycle is Proposed / Approved / Verified / Rejected.
 
@@ -506,7 +506,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 163
+**Total ACs**: 189
 
 ### Epic 13: WCAG 2.2 Compliance Update
 
@@ -557,3 +557,20 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 The remaining E21 story ACs stay deferred until their implementation comparisons are performed.
 
+### Epic 22: Vibe Balance
+
+#### US-22.1: Vibe Balance View
+
+| AC ID | Story | Status | Test Method | File |
+| --- | --- | --- | --- | --- |
+| US-22.1-AC01 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Integration + component + E2E | [US-22.1-AC01.md](./US-22.1-AC01.md) |
+| US-22.1-AC02 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Component | [US-22.1-AC02.md](./US-22.1-AC02.md) |
+| US-22.1-AC03 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Component + i18n check + review | [US-22.1-AC03.md](./US-22.1-AC03.md) |
+
+#### US-22.2: Vibe Capability Model
+
+| AC ID | Story | Status | Test Method | File |
+| --- | --- | --- | --- | --- |
+| US-22.2-AC01 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit | [US-22.2-AC01.md](./US-22.2-AC01.md) |
+| US-22.2-AC02 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit + integration | [US-22.2-AC02.md](./US-22.2-AC02.md) |
+| US-22.2-AC03 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit | [US-22.2-AC03.md](./US-22.2-AC03.md) |

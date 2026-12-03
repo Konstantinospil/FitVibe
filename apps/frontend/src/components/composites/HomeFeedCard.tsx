@@ -1,16 +1,20 @@
 import type React from "react";
 import { useTranslation } from "react-i18next";
+import { Button } from "@fitvibe/ui";
 import type { FeedItem } from "../../services/api";
 import { TrainingSummaryCard } from "./TrainingSurface";
 
 export type HomeFeedCardProps = {
   item: FeedItem;
+  /** Opens the shared workout (copy, bookmark, comments, report). */
+  onOpen?: (item: FeedItem) => void;
 };
 
-const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item }) => {
+const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item, onOpen }) => {
   const { t, i18n } = useTranslation();
 
   const name = item.user.displayName || item.user.username;
+  const title = item.session.title || t("homeSurface.session.workout");
   const initial = name.trim().charAt(0).toUpperCase() || "?";
   const published = item.publishedAt
     ? new Intl.DateTimeFormat(i18n.language, {
@@ -28,7 +32,7 @@ const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item }) => {
           <span className="home-feed-card__avatar" aria-hidden="true">
             {initial}
           </span>
-          <span>{item.session.title || t("homeSurface.session.workout")}</span>
+          <span>{title}</span>
         </div>
       }
       supporting={
@@ -44,6 +48,16 @@ const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item }) => {
               count: item.commentsCount,
             })}
           </span>
+          {onOpen ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              aria-label={t("sessionDetail.details", { title })}
+              onClick={() => onOpen(item)}
+            >
+              {t("feedWorkout.open")}
+            </Button>
+          ) : null}
         </div>
       }
     />

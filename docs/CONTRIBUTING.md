@@ -33,9 +33,9 @@ Copy `.env.example` files in the root, `apps/backend`, `apps/frontend`, and `inf
 ## 3. Branching, Commits, and Pull Requests
 
 - Permanent branches: `main` (production), `dev` (integration), `feature` (ongoing features).
-- Create temporary `fix/<bug-name>` branches from current `dev` and open focused PRs targeting `dev`.
-- Develop features on `feature`, promoting through PRs to `dev` and then `main` after CI succeeds.
-- After merging a fix into `dev`, synchronize `dev` into `feature` before its next promotion, resolving any conflicts without overwriting bug fixes.
+- Create temporary `fix/<name>` branches from the latest `feature` and open focused PRs targeting `feature`. Never target or push directly to `dev` or `main`.
+- Release by promoting through PRs: `feature` into `dev`, then `dev` into `main` once `dev`'s CI succeeds ([ADR-051](2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-051-release-flow-feature-dev-main.md)). Production fixes take the same path.
+- Reconcile branches by merging, never by resetting or force-pushing.
 - Full CI and CodeQL run on `fix/*`; production releases remain `main`-only. Delete temporary fix branches after merge.
 - Write conventional commits when possible (`feat:`, `fix:`, `docs:`, `chore:`).
 - Sign commits (`git config --global commit.gpgSign true`) if you have a key configured.

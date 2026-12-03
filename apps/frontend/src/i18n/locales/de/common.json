@@ -990,7 +990,8 @@
       "sharedBy": "Geteilt von {{name}}",
       "addNod": "Nod geben",
       "removeNod": "Nod zurücknehmen",
-      "comments": "{{count}} Kommentare",
+      "comments_one": "{{count}} Kommentar",
+      "comments_other": "{{count}} Kommentare",
       "nodError": "Der Nod konnte nicht aktualisiert werden."
     },
     "loading": {
@@ -1007,6 +1008,43 @@
       "trending": "Trend-Workouts konnten nicht geladen werden.",
       "news": "Der Newsfeed konnte nicht geladen werden.",
       "activities": "Frühere Aktivitäten konnten nicht geladen werden."
+    }
+  },
+  "feedWorkout": {
+    "open": "Details",
+    "sharedOn": "Geteilt von {{name}} · {{date}}",
+    "bookmarkError": "Das Lesezeichen konnte nicht aktualisiert werden.",
+    "actions": {
+      "copy": "In meinen Plan kopieren",
+      "bookmark": "Merken",
+      "unbookmark": "Lesezeichen entfernen",
+      "report": "Melden"
+    },
+    "copy": {
+      "description": "Die Kopie ist privat und gehört nur dir. Änderungen daran ändern nie das Original.",
+      "start": "Beginn",
+      "confirm": "In meinen Plan kopieren",
+      "error": "Das Training konnte nicht kopiert werden."
+    },
+    "report": {
+      "title": "Dieses Training melden",
+      "description": "Sag dem Moderationsteam, was nicht stimmt. Die Person sieht nicht, wer gemeldet hat.",
+      "reason": "Grund",
+      "confirm": "Meldung senden",
+      "sent": "Danke. Das Moderationsteam prüft die Meldung.",
+      "error": "Die Meldung konnte nicht gesendet werden."
+    },
+    "comments": {
+      "title": "Kommentare",
+      "loading": "Kommentare werden geladen…",
+      "loadError": "Die Kommentare konnten nicht geladen werden.",
+      "empty": "Noch keine Kommentare.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Entfernen",
+      "removeError": "Der Kommentar konnte nicht entfernt werden.",
+      "add": "Kommentar schreiben",
+      "submit": "Kommentar senden",
+      "addError": "Der Kommentar konnte nicht gesendet werden."
     }
   },
   "calendarSurface": {
@@ -1203,7 +1241,10 @@
     "plannedRest": "Geplante Pause: {{value}}",
     "skipped": "Übersprungen",
     "target": "Ziel: {{value}}",
-    "stoppedEarly": "Vorzeitig beendet"
+    "stoppedEarly": "Vorzeitig beendet",
+    "copiedFromFeed": "Kopiert aus einem im Feed geteilten Training.",
+    "shareToFeed": "Im Feed teilen",
+    "stopSharing": "Nicht mehr teilen"
   },
   "sessionBlocks": {
     "kind": {

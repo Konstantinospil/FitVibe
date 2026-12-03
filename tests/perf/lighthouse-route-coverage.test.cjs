@@ -46,7 +46,7 @@ test("Every backoffice UI route is inventoried before expanding its Lighthouse e
   assert.equal(known.size, backofficeRoutes.length, "No duplicate backoffice paths");
 });
 
-test("Canonical real-backend public Lighthouse configuration retains three worst-case runs", () => {
+test("Canonical real-backend public Lighthouse configuration retains four runs per route", () => {
   assert.deepEqual(
     [...config.ci.collect.url].sort(),
     [...new Set(require("./lighthouse-routes.cjs").publicRoutes)].map(
@@ -54,7 +54,7 @@ test("Canonical real-backend public Lighthouse configuration retains three worst
     ).sort(),
     "Each ordinary public page must be audited; do not silently replace pages with login",
   );
-  assert.equal(config.ci.collect.numberOfRuns, 3);
+  assert.equal(config.ci.collect.numberOfRuns, 4);
 });
 
 test("Wrong or redirected Lighthouse pages cannot pass as the requested route", () => {

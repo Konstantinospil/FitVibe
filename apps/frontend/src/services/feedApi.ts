@@ -1,4 +1,5 @@
 import { apiClient } from "./httpApi";
+import type { SessionWithExercises } from "./sessionApi";
 
 // Feed API
 export interface FeedItem {
@@ -126,62 +127,66 @@ export async function reportFeedItem(
   await apiClient.post(`/api/v1/feed/item/${feedItemId}/report`, payload);
 }
 
-export async function bookmarkFeedItem(feedItemId: string): Promise<void> {
-  await apiClient.post(`/api/v1/feed/item/${feedItemId}/bookmark`);
+// A workout's owner is addressed by alias (username) in the social routes.
+const feedUserPath = (alias: string) => `/api/v1/feed/users/${encodeURIComponent(alias)}`;
+
+export async function bookmarkSession(sessionId: string): Promise<void> {
+  await apiClient.post(`/api/v1/feed/session/${sessionId}/bookmark`);
 }
 
-export async function unbookmarkFeedItem(feedItemId: string): Promise<void> {
-  await apiClient.delete(`/api/v1/feed/item/${feedItemId}/bookmark`);
+export async function unbookmarkSession(sessionId: string): Promise<void> {
+  await apiClient.delete(`/api/v1/feed/session/${sessionId}/bookmark`);
 }
 
-export async function cloneSessionFromFeed(sessionId: string): Promise<{ sessionId: string }> {
-  const res = await apiClient.post<{ sessionId: string }>(
+/**
+ * Copies a workout from the feed into the athlete's plan (US-3.6). The copy is
+ * planned, private and credits its source; it starts at `plannedAt` (ISO date-time),
+ * or now when omitted.
+ */
+export async function cloneSessionFromFeed(
+  sessionId: string,
+  plannedAt?: string,
+): Promise<SessionWithExercises> {
+  const res = await apiClient.post<SessionWithExercises>(
     `/api/v1/feed/session/${sessionId}/clone`,
+    plannedAt ? { planned_at: plannedAt } : {},
   );
   return res.data;
 }
 
-export async function followUser(userId: string): Promise<void> {
-  await apiClient.post(`/api/v1/users/${userId}/follow`);
+export async function followUser(alias: string): Promise<void> {
+  await apiClient.post(`${feedUserPath(alias)}/follow`);
 }
 
-export async function unfollowUser(userId: string): Promise<void> {
-  await apiClient.delete(`/api/v1/users/${userId}/follow`);
+export async function unfollowUser(alias: string): Promise<void> {
+  await apiClient.delete(`${feedUserPath(alias)}/follow`);
 }
 
-// Feed Comments API
-export interface Comment {
+// Feed comments
+export interface FeedComment {
   id: string;
   feedItemId: string;
-  userId: string;
-  content: string;
+  author: { id: string; username: string; displayName: string };
   body: string;
-  displayName: string;
-  username: string;
   createdAt: string;
-  updatedAt: string;
-  deletedAt?: string | null;
-  comment?: Comment;
+  editedAt: string | null;
 }
 
 export async function getFeedItemComments(
   feedItemId: string,
-  options?: { limit?: number },
-): Promise<{ comments: Comment[] }> {
-  const res = await apiClient.get<{ comments: Comment[] }>(`/api/v1/feed/${feedItemId}/comments`, {
-    params: options,
-  });
+  options?: { limit?: number; offset?: number },
+): Promise<{ comments: FeedComment[] }> {
+  const res = await apiClient.get<{ comments: FeedComment[] }>(
+    `/api/v1/feed/item/${feedItemId}/comments`,
+    { params: options },
+  );
   return res.data;
 }
 
-export async function addComment(
-  feedItemId: string,
-  body: { body: string },
-): Promise<{ comment: Comment }> {
-  const res = await apiClient.post<{ comment: Comment }>(
-    `/api/v1/feed/${feedItemId}/comments`,
+export async function addComment(feedItemId: string, body: string): Promise<FeedComment> {
+  const res = await apiClient.post<FeedComment>(`/api/v1/feed/item/${feedItemId}/comments`, {
     body,
-  );
+  });
   return res.data;
 }
 

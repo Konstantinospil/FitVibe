@@ -57,8 +57,8 @@ import {
   logout,
   listAuthSessions,
   revokeAuthSessions,
-  bookmarkFeedItem,
-  unbookmarkFeedItem,
+  bookmarkSession,
+  unbookmarkSession,
   followUser,
   unfollowUser,
   getVibePoints,
@@ -360,12 +360,15 @@ describe("API Service Functions", () => {
 
   describe("cloneSessionFromFeed", () => {
     it("should clone session from feed", async () => {
-      const mockResponse = { sessionId: "session-2" };
-      apiMock.onPost("/api/v1/feed/session/session-1/clone").reply(200, mockResponse);
+      const mockResponse = { id: "session-2", source_session_id: "session-1" };
+      apiMock.onPost("/api/v1/feed/session/session-1/clone").reply(201, mockResponse);
 
-      const result = await cloneSessionFromFeed("session-1");
+      const result = await cloneSessionFromFeed("session-1", "2026-12-02T07:30:00.000Z");
 
       expect(result).toEqual(mockResponse);
+      expect(JSON.parse(apiMock.history.post[0]?.data as string)).toEqual({
+        planned_at: "2026-12-02T07:30:00.000Z",
+      });
     });
   });
 
@@ -972,14 +975,14 @@ describe("API Service Functions", () => {
     });
 
     it("bookmarks, follows, and clones with optional payloads", async () => {
-      apiMock.onPost("/api/v1/feed/item/f1/bookmark").reply(204);
-      await expect(bookmarkFeedItem("f1")).resolves.toBeUndefined();
-      apiMock.onDelete("/api/v1/feed/item/f1/bookmark").reply(204);
-      await expect(unbookmarkFeedItem("f1")).resolves.toBeUndefined();
-      apiMock.onPost("/api/v1/users/u1/follow").reply(204);
-      await expect(followUser("u1")).resolves.toBeUndefined();
-      apiMock.onDelete("/api/v1/users/u1/follow").reply(204);
-      await expect(unfollowUser("u1")).resolves.toBeUndefined();
+      apiMock.onPost("/api/v1/feed/session/s1/bookmark").reply(200);
+      await expect(bookmarkSession("s1")).resolves.toBeUndefined();
+      apiMock.onDelete("/api/v1/feed/session/s1/bookmark").reply(200);
+      await expect(unbookmarkSession("s1")).resolves.toBeUndefined();
+      apiMock.onPost("/api/v1/feed/users/runner%201/follow").reply(200);
+      await expect(followUser("runner 1")).resolves.toBeUndefined();
+      apiMock.onDelete("/api/v1/feed/users/runner%201/follow").reply(200);
+      await expect(unfollowUser("runner 1")).resolves.toBeUndefined();
 
       apiMock.onPost("/api/v1/sessions/session-1/clone").reply(200, { id: "session-2" });
       await expect(
@@ -1084,11 +1087,12 @@ describe("API Service Functions", () => {
       apiMock.onGet("/api/v1/users/me/export").reply(200, new Blob(["data"]));
       await expect(exportUserData()).resolves.toBeInstanceOf(Blob);
 
-      apiMock.onGet("/api/v1/feed/f1/comments").reply(200, { comments: [] });
+      apiMock.onGet("/api/v1/feed/item/f1/comments").reply(200, { comments: [] });
       await expect(getFeedItemComments("f1", { limit: 10 })).resolves.toEqual({ comments: [] });
       await expect(getFeedItemComments("f1")).resolves.toEqual({ comments: [] });
-      apiMock.onPost("/api/v1/feed/f1/comments").reply(200, { comment: { id: "c1" } });
-      await expect(addComment("f1", { body: "nice" })).resolves.toEqual({ comment: { id: "c1" } });
+      apiMock.onPost("/api/v1/feed/item/f1/comments").reply(201, { id: "c1", body: "nice" });
+      await expect(addComment("f1", "nice")).resolves.toEqual({ id: "c1", body: "nice" });
+      expect(JSON.parse(apiMock.history.post.at(-1)?.data as string)).toEqual({ body: "nice" });
       apiMock.onDelete("/api/v1/feed/comments/c1").reply(204);
       await expect(deleteComment("c1")).resolves.toBeUndefined();
       apiMock

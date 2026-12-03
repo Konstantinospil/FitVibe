@@ -614,4 +614,68 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
 
     expect(bookmark).toBeDefined();
   });
+  it("lets another athlete copy a shared workout into their own plan (US-3.6)", async () => {
+    const created = await request(app)
+      .post("/api/v1/sessions")
+      .set("Authorization", `Bearer ${user1.accessToken}`)
+      .send({
+        title: "Shared Workout",
+        planned_at: new Date().toISOString(),
+        exercises: [
+          { exercise_id: null, order: 1, sets: [{ order: 1, reps: 10, weight_kg: 100 }] },
+        ],
+      });
+    expect(created.status).toBe(201);
+    const sourceId: string = created.body.id;
+
+    const completed = await request(app)
+      .patch(`/api/v1/sessions/${sourceId}`)
+      .set("Authorization", `Bearer ${user1.accessToken}`)
+      .send({ status: "completed", completed_at: new Date().toISOString() });
+    expect(completed.status).toBe(200);
+
+    // Still private: another athlete may not copy it.
+    const refused = await request(app)
+      .post(`/api/v1/feed/session/${sourceId}/clone`)
+      .set("Authorization", `Bearer ${user2.accessToken}`)
+      .send({});
+    expect(refused.status).toBe(403);
+
+    const shared = await request(app)
+      .patch(`/api/v1/sessions/${sourceId}`)
+      .set("Authorization", `Bearer ${user1.accessToken}`)
+      .send({ visibility: "public" });
+    expect(shared.status).toBe(200);
+
+    const plannedAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const cloned = await request(app)
+      .post(`/api/v1/feed/session/${sourceId}/clone`)
+      .set("Authorization", `Bearer ${user2.accessToken}`)
+      .send({ planned_at: plannedAt, plan_id: uuidv4(), visibility: "public" });
+
+    expect(cloned.status).toBe(201);
+    expect(cloned.body).toMatchObject({
+      owner_id: user2.id,
+      status: "planned",
+      visibility: "private",
+      plan_id: null,
+      source_session_id: sourceId,
+      title: "Shared Workout",
+    });
+    expect(new Date(cloned.body.planned_at).toISOString()).toBe(plannedAt);
+    expect(cloned.body.exercises).toHaveLength(1);
+
+    // The copy is independent: editing it leaves the original untouched.
+    const renamed = await request(app)
+      .patch(`/api/v1/sessions/${cloned.body.id}`)
+      .set("Authorization", `Bearer ${user2.accessToken}`)
+      .send({ title: "My version" });
+    expect(renamed.status).toBe(200);
+    const original = await db("sessions").where({ id: sourceId }).first();
+    expect(original).toMatchObject({ owner_id: user1.id, title: "Shared Workout" });
+
+    // A copy is never published, so it doesn't appear in the feed.
+    const copyFeedItem = await db("feed_items").where({ session_id: cloned.body.id }).first();
+    expect(copyFeedItem).toBeUndefined();
+  });
 });

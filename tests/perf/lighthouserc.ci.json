@@ -11,7 +11,7 @@
         "http://127.0.0.1:4173/cookie",
         "http://127.0.0.1:4173/contact"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 4,
       "chromeFlags": [
         "--no-sandbox",
         "--disable-setuid-sandbox",

@@ -100,7 +100,7 @@ The system shall provide a points system with the following capabilities:
 
 ## Open Questions
 
-- Should there be leaderboards?
+- ~~Should there be leaderboards?~~ Yes, opt-in and off by default, governed by FR-011 (ADR-048, 2026-12-03).
 - Should points expire after a period?
 
 ## Related Requirements

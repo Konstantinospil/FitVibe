@@ -3772,6 +3772,12 @@
             "type": "string",
             "nullable": true
           },
+          "source_session_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The shared workout this one was copied from (US-3.6); null otherwise.",
+            "nullable": true
+          },
           "started_at": {
             "type": "string",
             "format": "date-time",

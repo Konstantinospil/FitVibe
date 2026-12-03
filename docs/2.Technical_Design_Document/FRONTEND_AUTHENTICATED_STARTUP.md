@@ -3,7 +3,7 @@
 **Status:** current as of branch `fix/auth-bootstrap-634` (issue #634).
 **Scope:** what happens between an authenticated reload and the first protected page render, which parts measurably matter for the authenticated Lighthouse gate, and the security invariants every optimisation must keep.
 
-The authenticated Lighthouse gate (three valid runs per route, median-of-three LCP ≤ 3,000 ms, Lighthouse's default mobile profile with simulated throttling: 150 ms RTT, ~1.6 Mbps, 4× CPU slowdown) measures this path. The CI ingress is nginx over **HTTP/1.1** (`listen 80`), so Lighthouse simulates at most 6 connections per origin.
+The authenticated Lighthouse gate (four valid runs per route, set by `numberOfRuns` in `tests/perf/lighthouserc.ci.json`; median LCP ≤ 3,000 ms, where the median of an even count is the mean of the two middle runs; Lighthouse's default mobile profile with simulated throttling: 150 ms RTT, ~1.6 Mbps, 4× CPU slowdown) measures this path. The CI ingress is nginx over **HTTP/1.1** (`listen 80`), so Lighthouse simulates at most 6 connections per origin.
 
 ## 1. Sequence (production SSR)
 
@@ -66,6 +66,8 @@ Authenticated route-worst LCP across every CI run of the same frontend code (`51
 
 The ~500 ms reduction persists in all six runs. Within a run, the 3 runs per route are usually within 50 ms, but routes now sit within ±60 ms of the 3,000 ms budget, so **pass/fail of the gate is currently dominated by noise**. The worst results come from single outlier runs (e.g. `/dashboard` 2,982, 3,142, 2,982). The public real-backend gate passed in every run (2.64–2.73 s in the full tables).
 
+_Update 2026-11-30:_ the measurements above used three runs per route. To reduce this noise, the gate now collects four runs per route (`numberOfRuns` in `tests/perf/lighthouserc.ci.json`). Backoffice routes keep three (`BACKOFFICE_RUNS` in `tests/perf/run-lighthouse-backoffice.cjs`): a fourth visit to Translations within a minute exceeds its API rate limit.
+
 **Not asserted, found in the new tables:** `/settings` CLS 0.326–0.440 (above the 0.25 "poor" threshold). It is intermittent and identical on the pre-H9a build locally, so it is pre-existing, not caused by #634 work. CLS is not part of `lighthouserc.ci.json`'s assertions.
 
 ## 3a. The common critical path (all routes)
@@ -102,7 +104,7 @@ A run counts only if it is valid: right route and identity, same-navigation cont
 
 Every attempt's report is kept (`-retry-N`), and recoveries are logged and written to `consent-recovery-events.json` / `trace-recoveries.json`. Since a recovered run measured nothing, re-collecting it cannot select a faster result. The cap keeps systematic breakage failing.
 
-The job log and step summary print each runner's full table: median-of-three per route, every run's LCP, and the median run's LCP element.
+The job log and step summary print each runner's full table: the median per route, every run's LCP, and the median run's LCP element.
 
 **Aggregation (since 2026-11-28):** every Lighthouse budget (LHCI config, authenticated, public and backoffice runners) judges the **median** of the valid runs, defined once in `tests/perf/lighthouse-aggregation.cjs`. The worst-of-three gate it replaces failed on single outlier runs: routes sit within about ±60 ms of the LCP budget (§3), so one slow run out of three decided pass/fail. Historical figures in this document are route-worst values and are kept as measured.
 
@@ -133,4 +135,4 @@ After H9a and H10, authenticated route-worst LCP averages 3.0–3.08 s across si
 - Page data requests (step 6) start only after the guard opens.
 - **Measurement context (policy, not a fix):** the budget is measured over HTTP/1.1. If production serves HTTP/2 at its TLS edge, per-request round trips cost less there than in CI.
 
-Every change to this path follows the experiment contract in issue #634: one hypothesis per change, baseline and patch SHAs, the unchanged median-of-three gate, TBT/CLS counter-metrics, and an explicit retain/revert decision.
+Every change to this path follows the experiment contract in issue #634: one hypothesis per change, baseline and patch SHAs, the unchanged median gate (run count from `tests/perf/lighthouserc.ci.json`), TBT/CLS counter-metrics, and an explicit retain/revert decision.

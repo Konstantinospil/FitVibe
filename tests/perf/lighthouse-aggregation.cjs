@@ -6,8 +6,8 @@
  * Budgets judge the median of the valid runs for each route. Taking the worst
  * run let a single noisy outlier fail the gate: routes sat within ±60 ms of
  * the LCP budget, so pass/fail was decided by noise (see
- * FRONTEND_AUTHENTICATED_STARTUP.md §3). The median ignores one outlier in
- * three runs but still fails a page that is slow in most of them.
+ * FRONTEND_AUTHENTICATED_STARTUP.md §3). The median ignores a single outlier
+ * run but still fails a page that is slow in most of them.
  *
  * LHCI's own `aggregationMethod` uses the same name, so lighthouserc.ci.json
  * and the custom runners stay in step.

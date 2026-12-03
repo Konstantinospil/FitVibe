@@ -28,7 +28,12 @@ const { authenticator } = createRequire(path.resolve(__dirname, "../../apps/back
 const origin = process.env.PLAYWRIGHT_BACKOFFICE_URL || "http://127.0.0.1:4182";
 const outputDir = path.resolve(__dirname, "lhci-output/backoffice");
 const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "lighthouserc.ci.json"), "utf8"));
-const numberOfRuns = config.ci.collect.numberOfRuns;
+// Backoffice routes keep three runs, not the public routes' configured four:
+// the Translations page loads every translation row (17 requests per visit), so
+// a fourth run within a minute exceeds the translations_list limit (60 a minute)
+// and gets HTTP 429. Revisit when that page stops loading every row.
+const BACKOFFICE_RUNS = 3;
+const numberOfRuns = Math.min(config.ci.collect.numberOfRuns, BACKOFFICE_RUNS);
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function assertDisposableRuntime() {
@@ -345,7 +350,7 @@ async function main() {
         .filter((item) => item.valid && item.report && item.path.startsWith(mode + ":"))
         .map((item) => item.report);
       // Reuse canonical median CI budgets. The mode argument changes only
-      // route identity, not the thresholds or median-of-three aggregation.
+      // route identity, not the thresholds or median aggregation over the configured runs.
       budgetErrors.push(
         ...assertMedianRunBudgets(
           reports,

@@ -95,31 +95,107 @@ describe("Feed Service", () => {
   });
 
   describe("cloneSessionFromFeed", () => {
-    it("should clone session from feed", async () => {
-      const mockSession = {
-        id: sessionId,
-        owner_id: userId,
-        title: "Test Session",
-        planned_at: new Date().toISOString(),
-        status: "completed",
-        visibility: "public",
-        exercises: [],
-      };
+    const ownerId = "owner-456";
+    const sharedSource = {
+      id: sessionId,
+      owner_id: ownerId,
+      visibility: "public",
+      status: "completed",
+      completed_at: "2026-11-30T08:00:00.000Z",
+    };
+    const copy = {
+      id: "copy-789",
+      owner_id: userId,
+      status: "planned",
+      visibility: "private",
+      source_session_id: sessionId,
+      exercises: [],
+    };
 
-      mockSessionsCloneService.cloneOne.mockResolvedValue(mockSession as never);
-
-      const result = await feedService.cloneSessionFromFeed(userId, sessionId);
-
-      expect(result).toEqual(mockSession);
-      expect(mockSessionsCloneService.cloneOne).toHaveBeenCalled();
+    beforeEach(() => {
+      mockFeedRepo.findSessionById.mockResolvedValue(sharedSource);
+      mockFeedRepo.hasBlockRelation.mockResolvedValue(false);
+      mockFeedRepo.hasBookmark.mockResolvedValue(false);
+      mockFeedRepo.isFollowing.mockResolvedValue(false);
+      mockSessionsCloneService.cloneOne.mockResolvedValue(copy as never);
     });
 
-    it("should throw 404 when session not found", async () => {
-      mockSessionsCloneService.cloneOne.mockRejectedValue(
-        new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND"),
-      );
+    it("copies another athlete's public workout as a private, planless plan entry", async () => {
+      const plannedAt = "2026-12-02T07:30:00.000Z";
 
-      await expect(feedService.cloneSessionFromFeed(userId, sessionId)).rejects.toThrow(HttpError);
+      const result = await feedService.cloneSessionFromFeed(userId, sessionId, {
+        planned_at: plannedAt,
+        plan_id: "someone-elses-plan",
+        visibility: "public",
+        include_actual: true,
+      });
+
+      expect(result).toEqual(copy);
+      expect(mockSessionsCloneService.cloneOne).toHaveBeenCalledWith(
+        userId,
+        sessionId,
+        {
+          planned_at: plannedAt,
+          plan_id: null,
+          visibility: "private",
+          recurrence_rule: null,
+          include_actual: false,
+        },
+        { sharedSourceOwnerId: ownerId },
+      );
+    });
+
+    it("plans the copy for now when no start time is given", async () => {
+      const before = Date.now();
+      await feedService.cloneSessionFromFeed(userId, sessionId);
+      const [, , dto] = mockSessionsCloneService.cloneOne.mock.calls[0];
+      expect(new Date(dto.planned_at ?? "").getTime()).toBeGreaterThanOrEqual(before);
+    });
+
+    it("rejects an invalid start time without cloning", async () => {
+      await expect(
+        feedService.cloneSessionFromFeed(userId, sessionId, { planned_at: "tomorrow" }),
+      ).rejects.toMatchObject({ status: 400, code: "E.FEED.CLONE_INVALID" });
+      expect(mockSessionsCloneService.cloneOne).not.toHaveBeenCalled();
+    });
+
+    it("refuses a private workout of another athlete", async () => {
+      mockFeedRepo.findSessionById.mockResolvedValue({ ...sharedSource, visibility: "private" });
+
+      await expect(feedService.cloneSessionFromFeed(userId, sessionId)).rejects.toMatchObject({
+        status: 403,
+        code: "E.FEED.NOT_PUBLIC",
+      });
+      expect(mockSessionsCloneService.cloneOne).not.toHaveBeenCalled();
+    });
+
+    it("refuses a followers-only workout when the athlete does not follow its owner", async () => {
+      mockFeedRepo.findSessionById.mockResolvedValue({ ...sharedSource, visibility: "followers" });
+
+      await expect(feedService.cloneSessionFromFeed(userId, sessionId)).rejects.toMatchObject({
+        status: 403,
+      });
+
+      mockFeedRepo.isFollowing.mockResolvedValue(true);
+      await expect(feedService.cloneSessionFromFeed(userId, sessionId)).resolves.toEqual(copy);
+    });
+
+    it("refuses when either athlete blocked the other", async () => {
+      mockFeedRepo.hasBlockRelation.mockResolvedValue(true);
+
+      await expect(feedService.cloneSessionFromFeed(userId, sessionId)).rejects.toMatchObject({
+        status: 403,
+        code: "E.FEED.BLOCKED",
+      });
+    });
+
+    it("throws 404 when the workout does not exist", async () => {
+      mockFeedRepo.findSessionById.mockResolvedValue(undefined);
+
+      await expect(feedService.cloneSessionFromFeed(userId, sessionId)).rejects.toMatchObject({
+        status: 404,
+        code: "E.FEED.SESSION_NOT_FOUND",
+      });
     });
   });
 

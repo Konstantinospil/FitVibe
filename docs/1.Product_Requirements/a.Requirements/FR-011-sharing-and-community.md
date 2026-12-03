@@ -10,9 +10,11 @@
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2026-11-29
+**Updated**: 2026-12-03
 
-> **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), but the active app has no `/feed` page: the old `Feed.tsx` is in `apps/frontend/archive/legacy-2026-09`, and Home shows read-only feed cards only. US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
+> **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), and the feed lives on Home (News feed and Billboard in the Figma Home; `/feed` is a retired route that redirects to Home). Home's feed cards open a dialog to copy, bookmark, comment and report (PR #714). US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
+
+> **MVP scope 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-048-mvp-scope-share-and-clone.md)):** all of Share and clone stays in the MVP, so none of it is deferred: workout templates (#383), nods and the monthly Billboard (#361, #273), the follow UI, leaderboards (opt-in, below), the creator's name on copies, and E2E evidence.
 
 ---
 
@@ -20,7 +22,7 @@
 
 This functional requirement specifies social sharing and community engagement capabilities that the system must provide.
 
-Enable users to share their training sessions, discover content from others, and engage with the community through likes, bookmarks, comments, and following features.
+Enable users to share their training sessions, discover content from others, and engage with the community through nods, bookmarks, comments, and following features.
 
 ## Business Context
 
@@ -52,12 +54,24 @@ Enable users to share their training sessions, discover content from others, and
 
 ### Social Engagement
 
-#### Likes
+#### Nods
 
-- **Like Sessions**: Users can like public sessions
-- **Like Count**: Display like count on sessions, updates in real-time within ≤500ms
-- **Unlike**: Users can unlike sessions they previously liked
-- **Idempotent**: Like actions are idempotent
+Changed from likes 2026-12-03 ([ADR-053](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)). A nod rewards the athlete's performance, not the workout.
+
+- **Nod a Performance**: Users can nod a completed session another athlete shared to the feed; the athlete who did it collects the nod
+- **One per Performance**: At most one nod per user per shared session; nodding again changes nothing, and a nod can be taken back
+- **No Self-Nods**: Users cannot nod their own sessions (422)
+- **Visible Only**: Users can only nod performances they can currently see in the feed
+- **Nod Count**: Display the nod count on shared sessions, updated within ≤500ms
+- **History Kept**: Nods are never reset; monthly views read the retained history
+
+#### Monthly Billboard
+
+- **Placement**: Home's centre column, replacing "Trending workouts"
+- **Period**: Nods given in the current calendar month (UTC)
+- **Top Performances**: Publicly shared performances ranked by nods received this month
+- **Athlete of the Month**: The athlete whose public performances received the most nods this month
+- **Eligibility**: Only performances currently shared publicly, by active accounts, not blocked between viewer and owner
 
 #### Bookmarks
 
@@ -82,6 +96,18 @@ Enable users to share their training sessions, discover content from others, and
 - **Follower Counts**: Display follower and following counts on user profiles
 - **Self-Follow Prevention**: Users cannot follow themselves (422 error)
 - **Rate Limiting**: 50 follows per day per user
+
+### Leaderboards
+
+Added 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-048-mvp-scope-share-and-clone.md)).
+
+- **Opt-in**: Users appear on any leaderboard only after turning on "Show me on leaderboards" in privacy settings; the setting is off by default
+- **Own Rank**: Users always see their own rank and points, visible only to themselves, whether or not they opted in
+- **Scopes**: Global (every opted-in user) and Following (the viewer and the opted-in users they follow)
+- **Periods**: Current calendar week or month
+- **Ranked By**: Period points (ADR-034); never the Vibeform, Vibe balance or capability
+- **Exclusions**: Only active accounts appear; accounts pending deletion, suspended or deleted never do
+- **Immediate Effect**: Turning the setting off removes the user from every board on the next request
 
 ### Session Cloning
 
@@ -125,7 +151,7 @@ Enable users to share their training sessions, discover content from others, and
 ### Technical Constraints
 
 - Feed response time p95 ≤400ms
-- Like count updates within ≤500ms
+- Nod count updates within ≤500ms
 - Feed cached for 30s via NGINX edge caching
 
 ### Business Constraints
