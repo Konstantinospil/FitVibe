@@ -25,7 +25,7 @@
 | [E19](./E19-terms-and-conditions.md)            | Terms and Conditions           | REQ-2025-01-20-001     | Done        | High     | GOLD   | 3-5 story points                  |
 | [E20](./E20-database-encryption.md)             | Database Encryption            | NFR-008                | Progressing | High     | GOLD   | 8-12 story points                 |
 | [E21](./E21-profile-measurements.md)            | Profile Measurements           | FR-014                 | Progressing | High     | SILVER | Re-estimate after code comparison |
-| [E22](./E22-vibe-balance.md)                    | Vibe Balance                   | FR-015                 | Progressing | High     | GOLD   | 8-10 story points                 |
+| [E22](./E22-vibe-balance.md)                    | Vibe Balance                   | FR-015                 | Done        | High     | GOLD   | 8-10 story points                 |
 
 ## By Status
 

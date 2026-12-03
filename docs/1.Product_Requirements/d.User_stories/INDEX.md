@@ -1,6 +1,6 @@
 # User Stories Index
 
-**Last Updated**: 2026-10-03
+**Last Updated**: 2026-12-03
 
 Statuses summarize the canonical story files. Canonical lifecycle: Open / Progressing / Done / Superseded. Legacy `Proposed` story metadata is interpreted as Open until mechanically normalized; it does not represent a separate lifecycle state.
 
@@ -171,6 +171,13 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-21.3 | Measurement Discovery & Profile Presentation | [E21](../b.Epics/E21-profile-measurements.md) | Open   | 5            | [US-21.3-measurement-discovery-profile-presentation.md](./US-21.3-measurement-discovery-profile-presentation.md) |
 | US-21.4 | Derived Measurements                         | [E21](../b.Epics/E21-profile-measurements.md) | Open   | 5            | [US-21.4-derived-measurements.md](./US-21.4-derived-measurements.md)                                             |
 
+### Epic 22: Vibe Balance
+
+| ID      | Title                 | Epic                                  | Status | Story Points | File                                                                   |
+| ------- | --------------------- | ------------------------------------- | ------ | ------------ | ---------------------------------------------------------------------- |
+| US-22.1 | Vibe Balance View     | [E22](../b.Epics/E22-vibe-balance.md) | Done   | 5            | [US-22.1-vibe-balance-view.md](./US-22.1-vibe-balance-view.md)         |
+| US-22.2 | Vibe Capability Model | [E22](../b.Epics/E22-vibe-balance.md) | Done   | 5            | [US-22.2-vibe-capability-model.md](./US-22.2-vibe-capability-model.md) |
+
 ---
 
-**Total stories**: 85
+**Total stories**: 87
