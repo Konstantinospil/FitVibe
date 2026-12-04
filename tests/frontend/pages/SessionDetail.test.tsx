@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SessionDetail from "../../src/pages/SessionDetail";
 import * as sessionApi from "../../src/services/sessionApi";
 import * as accountApi from "../../src/services/accountApi";
+import * as workoutApi from "../../src/services/workoutApi";
 import type { SessionWithExercises } from "../../src/services/sessionApi";
 import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryClient";
 import { markPhotoUploadFailed, takePhotoUploadFailed } from "../../src/lib/sessions/workoutPhoto";
@@ -27,6 +28,10 @@ vi.mock("../../src/store/auth.store", () => ({
 vi.mock("../../src/services/accountApi", () => ({
   getCurrentUser: vi.fn(),
   getUserPreferences: vi.fn(),
+}));
+
+vi.mock("../../src/services/workoutApi", () => ({
+  saveWorkout: vi.fn(),
 }));
 
 vi.mock("../../src/services/sessionApi", async () => {
@@ -587,6 +592,79 @@ describe("SessionDetail", () => {
       renderDetail();
       expect(await screen.findByText("Back squat")).toBeInTheDocument();
       expect(screen.queryByText("workoutResult.title")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("save as workout (ADR-052, US-4.6-AC01)", () => {
+    it("saves the session under its title, or a name the owner gives, and says so", async () => {
+      vi.mocked(workoutApi.saveWorkout).mockResolvedValue({
+        id: "workout-1",
+        name: "Heavy legs",
+      } as workoutApi.WorkoutCard);
+      renderDetail();
+
+      const name = await screen.findByLabelText("sessionDetail.workout.name");
+      expect(name).toHaveValue("Leg day");
+      fireEvent.change(name, { target: { value: "  Heavy legs  " } });
+      fireEvent.click(screen.getByRole("button", { name: "sessionDetail.workout.save" }));
+
+      await waitFor(() =>
+        expect(workoutApi.saveWorkout).toHaveBeenCalledWith({
+          session_id: "session-1",
+          name: "Heavy legs",
+        }),
+      );
+      expect(await screen.findByText("sessionDetail.workout.saved")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "sessionDetail.workout.open" })).toHaveAttribute(
+        "href",
+        "/library?tab=workouts",
+      );
+    });
+
+    it("says the session is already in the Library", async () => {
+      mocked.getSession.mockResolvedValue(
+        baseSession({ saved_workout: { id: "workout-1", name: "Leg day" } }),
+      );
+      renderDetail();
+
+      expect(await screen.findByText("sessionDetail.workout.saved")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "sessionDetail.workout.save" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("needs a valid name and at least one exercise", async () => {
+      renderDetail();
+      const name = await screen.findByLabelText("sessionDetail.workout.name");
+      fireEvent.change(name, { target: { value: " a " } });
+      expect(screen.getByRole("button", { name: "sessionDetail.workout.save" })).toBeDisabled();
+
+      cleanup();
+      mocked.getSession.mockResolvedValue(baseSession({ exercises: [] }));
+      renderDetail();
+      expect(await screen.findByText("sessionDetail.workout.needsExercises")).toBeInTheDocument();
+    });
+
+    it("reports a failed save", async () => {
+      vi.mocked(workoutApi.saveWorkout).mockRejectedValue(new Error("offline"));
+      renderDetail();
+      fireEvent.click(await screen.findByRole("button", { name: "sessionDetail.workout.save" }));
+
+      expect(await screen.findByText("sessionDetail.workout.error")).toBeInTheDocument();
+    });
+
+    it("is offered to the owner only, and not for a canceled session", async () => {
+      mocked.getSession.mockResolvedValue(baseSession({ status: "canceled" }));
+      renderDetail();
+      expect(await screen.findByText("Back squat")).toBeInTheDocument();
+      expect(screen.queryByText("sessionDetail.workout.title")).not.toBeInTheDocument();
+
+      cleanup();
+      currentUserId = "someone-else";
+      mocked.getSession.mockResolvedValue(baseSession({ visibility: "public" }));
+      renderDetail();
+      expect(await screen.findByText("Back squat")).toBeInTheDocument();
+      expect(screen.queryByText("sessionDetail.workout.title")).not.toBeInTheDocument();
     });
   });
 

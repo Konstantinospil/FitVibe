@@ -38,10 +38,7 @@ import {
 } from "./sessions.normalization.js";
 import { DEFAULT_SESSION_DURATION_MIN, type ScheduleWindow } from "./sessions.schedule.js";
 import { closedPause } from "./sessions.execution.service.js";
-import {
-  archiveWorkoutsForSession,
-  findActiveWorkoutBySource,
-} from "../workouts/workouts.repository.js";
+import { archiveWorkoutsForSession } from "../workouts/workouts.repository.js";
 import { listActiveSessionVibeChanges } from "../points/vibe-level.repository.js";
 import { insertLoggedIntake } from "./sessions.intake.service.js";
 import { normalizeSessionStructure } from "./sessions.blocks.js";
@@ -96,11 +93,9 @@ export async function getOne(userId: string, id: string): Promise<SessionWithExe
   }
   // The photo (ADR-044) and intake (ADR-045) are personal: a public session is
   // shown to anyone else without them. So is whether it is saved as a workout (ADR-052).
-  if (session.owner_id !== userId) {
-    return { ...session, photo: null, intake: null, saved_workout: null };
-  }
-  const saved = await findActiveWorkoutBySource(id);
-  return { ...session, saved_workout: saved ? { id: saved.id, name: saved.name } : null };
+  return session.owner_id === userId
+    ? session
+    : { ...session, photo: null, intake: null, saved_workout: null };
 }
 
 /**

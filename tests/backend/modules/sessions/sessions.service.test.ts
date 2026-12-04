@@ -127,34 +127,28 @@ describe("Sessions Service", () => {
       mockFeedAccess.ensureSessionInteractionAllowed.mockResolvedValue(undefined);
       mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockSession);
 
-      mockWorkoutsRepo.findActiveWorkoutBySource.mockResolvedValue(undefined);
-
       const result = await sessionsService.getOne(userId, sessionId);
 
-      expect(result).toEqual({ ...mockSession, saved_workout: null });
+      expect(result).toEqual(mockSession);
       expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith(sessionId, userId);
     });
 
-    it("tells the owner which Library workout was saved from the session (ADR-052)", async () => {
+    it("hides the saved Library workout from anyone but the owner (ADR-052)", async () => {
       const mockSession = {
         id: sessionId,
-        owner_id: userId,
+        owner_id: "another-athlete",
         planned_at: new Date().toISOString(),
-        status: "planned",
-        visibility: "private",
+        status: "completed",
+        visibility: "public",
         exercises: [],
+        saved_workout: { id: "workout-1", name: "Leg day" },
       } as unknown as SessionWithExercises;
       mockFeedAccess.loadSessionOrThrow.mockResolvedValue(mockSession);
       mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockSession);
-      mockWorkoutsRepo.findActiveWorkoutBySource.mockResolvedValue({
-        id: "workout-1",
-        name: "Leg day",
-      } as Awaited<ReturnType<typeof workoutsRepository.findActiveWorkoutBySource>>);
 
       const result = await sessionsService.getOne(userId, sessionId);
 
-      expect(result.saved_workout).toEqual({ id: "workout-1", name: "Leg day" });
-      expect(mockWorkoutsRepo.findActiveWorkoutBySource).toHaveBeenCalledWith(sessionId);
+      expect(result.saved_workout).toBeNull();
     });
 
     it("should throw 404 when session not found", async () => {
