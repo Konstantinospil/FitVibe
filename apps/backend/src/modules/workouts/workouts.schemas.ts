@@ -1,0 +1,57 @@
+import { z } from "zod";
+
+/**
+ * A workout's name has the bounds of a session title, so a session's title
+ * always fits and a planned session can take the workout's name (ADR-052).
+ */
+export const WORKOUT_NAME_LIMITS = { minLength: 2, maxLength: 100 } as const;
+
+/** Workouts per Library page when the client doesn't ask for a number. */
+export const WORKOUT_LIST_DEFAULT_LIMIT = 20;
+/** Most workouts one Library request returns. */
+export const WORKOUT_LIST_MAX_LIMIT = 50;
+
+export const WORKOUT_VISIBILITIES = ["private", "public"] as const;
+export const WORKOUT_LIST_SCOPES = ["mine", "public"] as const;
+
+const nameSchema = z
+  .string()
+  .trim()
+  .min(WORKOUT_NAME_LIMITS.minLength, "WORKOUT_NAME_INVALID")
+  .max(WORKOUT_NAME_LIMITS.maxLength, "WORKOUT_NAME_INVALID");
+
+export const saveWorkoutSchema = z
+  .object({
+    session_id: z.string().uuid(),
+    name: nameSchema.optional(),
+  })
+  .strict();
+
+export const updateWorkoutSchema = z
+  .object({
+    name: nameSchema.optional(),
+    visibility: z.enum(WORKOUT_VISIBILITIES).optional(),
+  })
+  .strict()
+  .refine((value) => value.name !== undefined || value.visibility !== undefined, {
+    message: "Provide a name or a visibility",
+  });
+
+export const planWorkoutSchema = z
+  .object({
+    planned_at: z.string().datetime(),
+  })
+  .strict();
+
+export const listWorkoutsSchema = z
+  .object({
+    scope: z.enum(WORKOUT_LIST_SCOPES),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(WORKOUT_LIST_MAX_LIMIT)
+      .default(WORKOUT_LIST_DEFAULT_LIMIT),
+    offset: z.coerce.number().int().min(0).default(0),
+  })
+  .strict();

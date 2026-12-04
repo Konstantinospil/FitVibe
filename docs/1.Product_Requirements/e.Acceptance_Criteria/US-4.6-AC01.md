@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Given one of the athlete's own sessions with at least one exercise, in any status but canceled, when they choose **Save as workout** (`POST /api/v1/workouts` with the session id and an optional name), then a private workout is created that points to that session's planned structure, named after the session's title unless a name is given (trimmed, at most the configured length), and the session page then says the session is in the Library. Saving the same session again returns the existing workout instead of a second one (`200` instead of `201`). Another athlete's session, a session without exercises or a canceled session is refused (`404`, `422`, `422`).
+Given one of the athlete's own sessions with at least one exercise, that has not been canceled, when they choose **Save as workout** (`POST /api/v1/workouts` with the session id and an optional name), then a private workout is created that points to that session's planned structure, named after the session's title unless a name is given (trimmed, at most the configured length), and the session page then says the session is in the Library. Saving the same session again returns the existing workout instead of a second one (`200` instead of `201`). Another athlete's session and a canceled session (canceling deletes it) are not found (`404`); a session without exercises is refused (`422`).
 
 **SMART Criteria Checklist**:
 

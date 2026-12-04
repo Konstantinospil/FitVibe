@@ -64,6 +64,8 @@ export interface Session {
   recurrence_rule?: string | null;
   /** Issue 366: the shared workout this one was copied from, if any. */
   source_session_id?: string | null;
+  /** ADR-052: the reusable workout this session was planned from, if any. */
+  template_id?: string | null;
   started_at?: string | null;
   completed_at?: string | null;
   /** Set when the session completes (ADR-042); null otherwise. */
@@ -324,4 +326,6 @@ export interface SessionWithExercises extends Session {
   photo?: SessionPhoto | null;
   /** ADR-045: present on the owner's reads; null for anyone else. */
   intake?: SessionIntake | null;
+  /** ADR-052: on the owner's reads, the active workout saved from this session, or null. */
+  saved_workout?: { id: string; name: string } | null;
 }

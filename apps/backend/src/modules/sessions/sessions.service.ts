@@ -38,6 +38,10 @@ import {
 } from "./sessions.normalization.js";
 import { DEFAULT_SESSION_DURATION_MIN, type ScheduleWindow } from "./sessions.schedule.js";
 import { closedPause } from "./sessions.execution.service.js";
+import {
+  archiveWorkoutsForSession,
+  findActiveWorkoutBySource,
+} from "../workouts/workouts.repository.js";
 import { listActiveSessionVibeChanges } from "../points/vibe-level.repository.js";
 import { insertLoggedIntake } from "./sessions.intake.service.js";
 import { normalizeSessionStructure } from "./sessions.blocks.js";
@@ -91,8 +95,12 @@ export async function getOne(userId: string, id: string): Promise<SessionWithExe
     throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
   }
   // The photo (ADR-044) and intake (ADR-045) are personal: a public session is
-  // shown to anyone else without them.
-  return session.owner_id === userId ? session : { ...session, photo: null, intake: null };
+  // shown to anyone else without them. So is whether it is saved as a workout (ADR-052).
+  if (session.owner_id !== userId) {
+    return { ...session, photo: null, intake: null, saved_workout: null };
+  }
+  const saved = await findActiveWorkoutBySource(id);
+  return { ...session, saved_workout: saved ? { id: saved.id, name: saved.name } : null };
 }
 
 /**
@@ -420,6 +428,11 @@ export async function updateOne(
       await replaceSessionExercises(trx, id, structure);
     }
 
+    // Canceling deletes the session, and with it the workout saved from it (ADR-052).
+    if (targetDeletedAt) {
+      await archiveWorkoutsForSession(id, trx);
+    }
+
     if (completing) {
       await markGamificationStale(userId, fullGamificationRebuild, trx);
     }
@@ -488,7 +501,15 @@ export async function cancelOne(userId: string, id: string): Promise<void> {
     );
   }
 
-  const affected = await cancelSession(id, userId);
+  // Deleting a session archives the workout saved from it, in the same
+  // transaction (ADR-052).
+  const affected = await db.transaction(async (trx) => {
+    const cancelled = await cancelSession(id, userId, trx);
+    if (cancelled > 0) {
+      await archiveWorkoutsForSession(id, trx);
+    }
+    return cancelled;
+  });
   if (affected === 0) {
     throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
   }

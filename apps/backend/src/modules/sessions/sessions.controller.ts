@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { readRouteParam } from "../../utils/http.js";
+import { readRouteParam, requireUser } from "../../utils/http.js";
 import { z } from "zod";
 import {
   getAll,
@@ -273,18 +273,6 @@ const querySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
   offset: z.coerce.number().int().min(0).max(10000).default(0),
 });
-
-function requireUser(req: Request, res: Response): string | null {
-  const candidate = req.user;
-  if (candidate && typeof candidate === "object" && "sub" in candidate) {
-    const sub = (candidate as { sub?: unknown }).sub;
-    if (typeof sub === "string") {
-      return sub;
-    }
-  }
-  res.status(401).json({ error: "Unauthorized" });
-  return null;
-}
 
 export async function listSessionsHandler(req: Request, res: Response): Promise<void> {
   const userId = requireUser(req, res);

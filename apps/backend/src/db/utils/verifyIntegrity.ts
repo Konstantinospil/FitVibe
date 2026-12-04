@@ -26,6 +26,7 @@ const TABLES = [
   "exercises",
   "plans",
   "sessions",
+  "workout_templates",
   "session_exercises",
   "exercise_sets",
   "planned_exercise_attributes",

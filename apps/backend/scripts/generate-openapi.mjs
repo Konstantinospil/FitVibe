@@ -212,6 +212,32 @@ const actualAttributesObject = nullable({
   additionalProperties: false,
 });
 
+// Reusable workouts (ADR-052); mirrors modules/workouts/workouts.schemas.ts.
+const workoutNameLimits = { minLength: 2, maxLength: 100 };
+const workoutListLimits = { defaultLimit: 20, maxLimit: 50 };
+const workoutIdParameter = pathUuid("id");
+const workoutErrors = {
+  401: {
+    description: "Missing or invalid access token.",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+  404: {
+    description:
+      "`E.WORKOUT.NOT_FOUND`: no such workout, or one the athlete may not see (private, archived, blocked or by an inactive account).",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+  429: {
+    description: "`RATE_LIMITED`; see `Retry-After`.",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+const workoutValidationError = {
+  400: {
+    description: "Invalid body or query (`error` is the zod field report).",
+    ...jsonContent("#/components/schemas/ValidationErrorResponse"),
+  },
+};
+
 const paths = {
   "/auth/register/options": {
     get: {
@@ -767,6 +793,130 @@ const paths = {
       responses: {
         200: jsonContent("#/components/schemas/Session"),
         404: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
+  "/workouts": {
+    get: {
+      summary: "List workouts in the Library",
+      description:
+        "`mine`: the athlete's own workouts, private and public. `public`: every public workout the athlete may see, their own included. Archived workouts and workouts whose source session was deleted are never listed. Newest first.",
+      tags: ["Workouts"],
+      security: [bearerAuth],
+      parameters: [
+        {
+          name: "scope",
+          in: "query",
+          required: true,
+          schema: { type: "string", enum: ["mine", "public"] },
+        },
+        {
+          name: "limit",
+          in: "query",
+          schema: {
+            type: "integer",
+            minimum: 1,
+            maximum: workoutListLimits.maxLimit,
+            default: workoutListLimits.defaultLimit,
+          },
+        },
+        { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+      ],
+      responses: {
+        200: jsonContent("#/components/schemas/WorkoutListResponse"),
+        ...workoutValidationError,
+        ...workoutErrors,
+      },
+    },
+    post: {
+      summary: "Save a session as a workout",
+      description:
+        "Saves one of the athlete's sessions as a private workout named after the session's title unless `name` is given. Saving a session that already has a workout returns that workout with 200.",
+      tags: ["Workouts"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/SaveWorkoutRequest"),
+      responses: {
+        200: {
+          description: "The workout already saved from this session.",
+          ...jsonContent("#/components/schemas/WorkoutCard"),
+        },
+        201: {
+          description: "The new workout.",
+          ...jsonContent("#/components/schemas/WorkoutCard"),
+        },
+        ...workoutValidationError,
+        ...workoutErrors,
+        404: {
+          description:
+            "`E.SESSION.NOT_FOUND`: not one of the athlete's sessions, or a canceled (deleted) one.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        422: {
+          description:
+            "`E.WORKOUT.NO_EXERCISES`, or `E.WORKOUT.NAME_REQUIRED` when the session has no usable title and no name was given.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+      },
+    },
+  },
+  "/workouts/{id}": {
+    get: {
+      summary: "A workout with its planned structure",
+      description:
+        "Exercises, prescribed sets and blocks. What the owner actually did and the session's notes are never included.",
+      tags: ["Workouts"],
+      security: [bearerAuth],
+      parameters: [workoutIdParameter],
+      responses: {
+        200: jsonContent("#/components/schemas/WorkoutDetail"),
+        ...workoutErrors,
+      },
+    },
+    patch: {
+      summary: "Rename or share a workout (owner only)",
+      tags: ["Workouts"],
+      security: [bearerAuth],
+      parameters: [workoutIdParameter],
+      requestBody: jsonContent("#/components/schemas/UpdateWorkoutRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/WorkoutCard"),
+        ...workoutValidationError,
+        ...workoutErrors,
+      },
+    },
+    delete: {
+      summary: "Remove a workout from the Library (owner only)",
+      description:
+        "Archives the workout. Its source session and every session planned from it stay as they are.",
+      tags: ["Workouts"],
+      security: [bearerAuth],
+      parameters: [workoutIdParameter],
+      responses: {
+        204: { description: "Removed." },
+        ...workoutErrors,
+      },
+    },
+  },
+  "/workouts/{id}/plan": {
+    post: {
+      summary: "Plan a workout",
+      description:
+        "Creates a private planned session for the athlete at `planned_at` with the workout's exercises, prescribed sets and blocks, outside any plan, titled with the workout's name. Another athlete's notes are not copied. A time that overlaps another active session is refused.",
+      tags: ["Workouts"],
+      security: [bearerAuth],
+      parameters: [workoutIdParameter],
+      requestBody: jsonContent("#/components/schemas/PlanWorkoutRequest"),
+      responses: {
+        201: {
+          description: "The planned session.",
+          ...jsonContent("#/components/schemas/SessionWithExercises"),
+        },
+        ...workoutValidationError,
+        ...workoutErrors,
+        422: {
+          description: "`E.SESSION.SCHEDULE_CONFLICT`: the time overlaps other sessions.",
+          ...jsonContent("#/components/schemas/ScheduleConflictResponse"),
+        },
       },
     },
   },
@@ -1542,6 +1692,21 @@ const schemas = {
         format: "uuid",
         description: "The shared workout this one was copied from (US-3.6); null otherwise.",
       }),
+      template_id: nullable({
+        type: "string",
+        format: "uuid",
+        description: "The Library workout this session was planned from (ADR-052); null otherwise.",
+      }),
+      saved_workout: nullable({
+        type: "object",
+        description:
+          "On the owner's reads, the active Library workout saved from this session (ADR-052); null when there is none or for anyone else.",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          name: { type: "string" },
+        },
+        required: ["id", "name"],
+      }),
       started_at: nullable({ type: "string", format: "date-time" }),
       completed_at: nullable({ type: "string", format: "date-time" }),
       completion_outcome: nullable(completionOutcomeSchema),
@@ -1628,6 +1793,118 @@ const schemas = {
       "visibility",
       "exercises",
     ],
+  },
+  SaveWorkoutRequest: {
+    type: "object",
+    properties: {
+      session_id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+    },
+    required: ["session_id"],
+    additionalProperties: false,
+  },
+  UpdateWorkoutRequest: {
+    type: "object",
+    description: "At least one of name and visibility.",
+    properties: {
+      name: { type: "string", ...workoutNameLimits },
+      visibility: { type: "string", enum: ["private", "public"] },
+    },
+    additionalProperties: false,
+  },
+  PlanWorkoutRequest: {
+    type: "object",
+    properties: {
+      planned_at: { type: "string", format: "date-time" },
+    },
+    required: ["planned_at"],
+    additionalProperties: false,
+  },
+  WorkoutCard: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+      visibility: { type: "string", enum: ["private", "public"] },
+      owner: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          username: { type: "string" },
+          displayName: { type: "string" },
+        },
+        required: ["id", "username", "displayName"],
+      },
+      isOwner: { type: "boolean" },
+      plannedDurationMin: { type: "integer", minimum: 5, maximum: 720 },
+      exerciseCount: { type: "integer", minimum: 1 },
+      typeCodes: {
+        type: "array",
+        items: { type: "string" },
+        description: "Exercise type codes the workout trains, which the client maps to Vibes.",
+      },
+      createdAt: { type: "string", format: "date-time" },
+      updatedAt: { type: "string", format: "date-time" },
+    },
+    required: [
+      "id",
+      "name",
+      "visibility",
+      "owner",
+      "isOwner",
+      "plannedDurationMin",
+      "exerciseCount",
+      "typeCodes",
+      "createdAt",
+      "updatedAt",
+    ],
+  },
+  WorkoutDetail: {
+    allOf: [
+      { $ref: "#/components/schemas/WorkoutCard" },
+      {
+        type: "object",
+        properties: {
+          exercises: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                order: { type: "integer", minimum: 1 },
+                exerciseId: nullable({ type: "string", format: "uuid" }),
+                name: nullable({ type: "string" }),
+                typeCode: nullable({ type: "string" }),
+                blockId: nullable({ type: "string", format: "uuid" }),
+                sets: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      order: { type: "integer", minimum: 1 },
+                      planned: plannedSetValuesObject,
+                    },
+                    required: ["order", "planned"],
+                  },
+                },
+              },
+              required: ["order", "exerciseId", "name", "typeCode", "blockId", "sets"],
+            },
+          },
+          blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
+        },
+        required: ["exercises", "blocks"],
+      },
+    ],
+  },
+  WorkoutListResponse: {
+    type: "object",
+    properties: {
+      data: { type: "array", items: { $ref: "#/components/schemas/WorkoutCard" } },
+      total: { type: "integer", minimum: 0 },
+      limit: { type: "integer", minimum: 1, maximum: workoutListLimits.maxLimit },
+      offset: { type: "integer", minimum: 0 },
+    },
+    required: ["data", "total", "limit", "offset"],
   },
   ScheduleConflictResponse: {
     type: "object",
@@ -1811,6 +2088,7 @@ const spec = {
     { name: "Users", description: "User and profile endpoints" },
     { name: "Exercises", description: "Exercise catalog endpoints" },
     { name: "Sessions", description: "Planning and workout sessions" },
+    { name: "Workouts", description: "Reusable workouts in the Library (ADR-052)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },
     { name: "System", description: "Operational endpoints" },
   ],

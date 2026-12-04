@@ -6,6 +6,7 @@ import * as gamificationProjection from "../../../../apps/backend/src/modules/po
 import * as auditUtil from "../../../../apps/backend/src/modules/common/audit.util.js";
 import * as publicationService from "../../../../apps/backend/src/modules/feed/feed.publication.service.js";
 import * as feedAccess from "../../../../apps/backend/src/modules/feed/feed.access.js";
+import * as workoutsRepository from "../../../../apps/backend/src/modules/workouts/workouts.repository.js";
 import { HttpError } from "../../../../apps/backend/src/utils/http.js";
 import type {
   CreateSessionDTO,
@@ -24,6 +25,7 @@ jest.mock("../../../../apps/backend/src/modules/points/gamification-projection.s
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js");
 jest.mock("../../../../apps/backend/src/modules/feed/feed.publication.service.js");
 jest.mock("../../../../apps/backend/src/modules/feed/feed.access.js");
+jest.mock("../../../../apps/backend/src/modules/workouts/workouts.repository.js");
 
 const mockSessionsRepo = jest.mocked(sessionsRepository);
 const mockPlansService = jest.mocked(plansService);
@@ -31,6 +33,7 @@ const mockGamificationProjection = jest.mocked(gamificationProjection);
 const mockAuditUtil = jest.mocked(auditUtil);
 const mockPublicationService = jest.mocked(publicationService);
 const mockFeedAccess = jest.mocked(feedAccess);
+const mockWorkoutsRepo = jest.mocked(workoutsRepository);
 
 // Mock db
 jest.mock("../../../../apps/backend/src/db/connection.js", () => {
@@ -124,10 +127,34 @@ describe("Sessions Service", () => {
       mockFeedAccess.ensureSessionInteractionAllowed.mockResolvedValue(undefined);
       mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockSession);
 
+      mockWorkoutsRepo.findActiveWorkoutBySource.mockResolvedValue(undefined);
+
       const result = await sessionsService.getOne(userId, sessionId);
 
-      expect(result).toEqual(mockSession);
+      expect(result).toEqual({ ...mockSession, saved_workout: null });
       expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith(sessionId, userId);
+    });
+
+    it("tells the owner which Library workout was saved from the session (ADR-052)", async () => {
+      const mockSession = {
+        id: sessionId,
+        owner_id: userId,
+        planned_at: new Date().toISOString(),
+        status: "planned",
+        visibility: "private",
+        exercises: [],
+      } as unknown as SessionWithExercises;
+      mockFeedAccess.loadSessionOrThrow.mockResolvedValue(mockSession);
+      mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockSession);
+      mockWorkoutsRepo.findActiveWorkoutBySource.mockResolvedValue({
+        id: "workout-1",
+        name: "Leg day",
+      } as Awaited<ReturnType<typeof workoutsRepository.findActiveWorkoutBySource>>);
+
+      const result = await sessionsService.getOne(userId, sessionId);
+
+      expect(result.saved_workout).toEqual({ id: "workout-1", name: "Leg day" });
+      expect(mockWorkoutsRepo.findActiveWorkoutBySource).toHaveBeenCalledWith(sessionId);
     });
 
     it("should throw 404 when session not found", async () => {
@@ -912,6 +939,11 @@ describe("Sessions Service", () => {
       expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith(sessionId, userId, {
         includeDeleted: true,
       });
+      // Canceling deletes the session and archives its saved workout (ADR-052).
+      expect(mockWorkoutsRepo.archiveWorkoutsForSession).toHaveBeenCalledWith(
+        sessionId,
+        expect.anything(),
+      );
     });
 
     it("should handle status transition to completed with existing completed_at", async () => {
@@ -1377,7 +1409,15 @@ describe("Sessions Service", () => {
 
       await sessionsService.cancelOne(userId, sessionId);
 
-      expect(mockSessionsRepo.cancelSession).toHaveBeenCalledWith(sessionId, userId);
+      expect(mockSessionsRepo.cancelSession).toHaveBeenCalledWith(
+        sessionId,
+        userId,
+        expect.anything(),
+      );
+      expect(mockWorkoutsRepo.archiveWorkoutsForSession).toHaveBeenCalledWith(
+        sessionId,
+        expect.anything(),
+      );
       expect(mockAuditUtil.insertAudit).toHaveBeenCalled();
     });
 
