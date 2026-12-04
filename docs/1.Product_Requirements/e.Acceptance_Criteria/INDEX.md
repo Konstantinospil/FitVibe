@@ -110,14 +110,15 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-3.2-AC01 | [US-3.2](../d.User_stories/US-3.2-session-visibility.md) | Proposed | Integration + E2E      | [US-3.2-AC01.md](./US-3.2-AC01.md) |
 | US-3.2-AC02 | [US-3.2](../d.User_stories/US-3.2-session-visibility.md) | Proposed | Integration + Security | [US-3.2-AC02.md](./US-3.2-AC02.md) |
 
-#### US-3.3: Likes & Bookmarks
+#### US-3.3: Nods & Bookmarks
 
-| AC ID       | Story                                                 | Status   | Test Method       | File                               |
-| ----------- | ----------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
-| US-3.3-AC01 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | Integration + E2E | [US-3.3-AC01.md](./US-3.3-AC01.md) |
-| US-3.3-AC02 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | Integration + E2E | [US-3.3-AC02.md](./US-3.3-AC02.md) |
-| US-3.3-AC03 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | E2E               | [US-3.3-AC03.md](./US-3.3-AC03.md) |
-| US-3.3-AC04 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | E2E               | [US-3.3-AC04.md](./US-3.3-AC04.md) |
+| AC ID       | Story                                                 | Status   | Test Method                      | File                               |
+| ----------- | ----------------------------------------------------- | -------- | -------------------------------- | ---------------------------------- |
+| US-3.3-AC01 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Approved | Unit + integration + component   | [US-3.3-AC01.md](./US-3.3-AC01.md) |
+| US-3.3-AC02 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Approved | Integration + component          | [US-3.3-AC02.md](./US-3.3-AC02.md) |
+| US-3.3-AC03 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | E2E                              | [US-3.3-AC03.md](./US-3.3-AC03.md) |
+| US-3.3-AC04 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | E2E                              | [US-3.3-AC04.md](./US-3.3-AC04.md) |
+| US-3.3-AC05 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Approved | Integration + component + visual | [US-3.3-AC05.md](./US-3.3-AC05.md) |
 
 #### US-3.4: Comments
 
@@ -506,53 +507,53 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 189
+**Total ACs**: 190
 
 ### Epic 13: WCAG 2.2 Compliance Update
 
-| AC ID | Story | Status | Test Method | File |
-| --- | --- | --- | --- | --- |
-| US-13.1-AC01 | [US-13.1](../d.User_stories/US-13.1-wcag-documentation-alignment.md) | Approved | Accessibility audit + automated/E2E | [US-13.1-AC01.md](./US-13.1-AC01.md) |
-| US-13.2-AC01 | [US-13.2](../d.User_stories/US-13.2-focus-not-obscured.md) | Approved | Accessibility audit + automated/E2E | [US-13.2-AC01.md](./US-13.2-AC01.md) |
-| US-13.3-AC01 | [US-13.3](../d.User_stories/US-13.3-dragging-alternatives.md) | Approved | Accessibility audit + automated/E2E | [US-13.3-AC01.md](./US-13.3-AC01.md) |
-| US-13.4-AC01 | [US-13.4](../d.User_stories/US-13.4-target-size.md) | Approved | Accessibility audit + automated/E2E | [US-13.4-AC01.md](./US-13.4-AC01.md) |
-| US-13.5-AC01 | [US-13.5](../d.User_stories/US-13.5-consistent-help.md) | Approved | Accessibility audit + automated/E2E | [US-13.5-AC01.md](./US-13.5-AC01.md) |
+| AC ID        | Story                                                                        | Status   | Test Method                         | File                                 |
+| ------------ | ---------------------------------------------------------------------------- | -------- | ----------------------------------- | ------------------------------------ |
+| US-13.1-AC01 | [US-13.1](../d.User_stories/US-13.1-wcag-documentation-alignment.md)         | Approved | Accessibility audit + automated/E2E | [US-13.1-AC01.md](./US-13.1-AC01.md) |
+| US-13.2-AC01 | [US-13.2](../d.User_stories/US-13.2-focus-not-obscured.md)                   | Approved | Accessibility audit + automated/E2E | [US-13.2-AC01.md](./US-13.2-AC01.md) |
+| US-13.3-AC01 | [US-13.3](../d.User_stories/US-13.3-dragging-alternatives.md)                | Approved | Accessibility audit + automated/E2E | [US-13.3-AC01.md](./US-13.3-AC01.md) |
+| US-13.4-AC01 | [US-13.4](../d.User_stories/US-13.4-target-size.md)                          | Approved | Accessibility audit + automated/E2E | [US-13.4-AC01.md](./US-13.4-AC01.md) |
+| US-13.5-AC01 | [US-13.5](../d.User_stories/US-13.5-consistent-help.md)                      | Approved | Accessibility audit + automated/E2E | [US-13.5-AC01.md](./US-13.5-AC01.md) |
 | US-13.6-AC01 | [US-13.6](../d.User_stories/US-13.6-redundant-entry-and-form-persistence.md) | Approved | Accessibility audit + automated/E2E | [US-13.6-AC01.md](./US-13.6-AC01.md) |
-| US-13.7-AC01 | [US-13.7](../d.User_stories/US-13.7-accessible-authentication.md) | Approved | Accessibility audit + automated/E2E | [US-13.7-AC01.md](./US-13.7-AC01.md) |
-| US-13.8-AC01 | [US-13.8](../d.User_stories/US-13.8-status-messages.md) | Approved | Accessibility audit + automated/E2E | [US-13.8-AC01.md](./US-13.8-AC01.md) |
+| US-13.7-AC01 | [US-13.7](../d.User_stories/US-13.7-accessible-authentication.md)            | Approved | Accessibility audit + automated/E2E | [US-13.7-AC01.md](./US-13.7-AC01.md) |
+| US-13.8-AC01 | [US-13.8](../d.User_stories/US-13.8-status-messages.md)                      | Approved | Accessibility audit + automated/E2E | [US-13.8-AC01.md](./US-13.8-AC01.md) |
 
 ### Epic 19: Terms and Conditions
 
-| AC ID | Story | Status | Test Method | File |
-| --- | --- | --- | --- | --- |
-| US-19.1-AC01 | [US-19.1](../d.User_stories/US-19.1-legal-publication.md) | Verified | Integration + E2E + audit | [US-19.1-AC01.md](./US-19.1-AC01.md) |
+| AC ID        | Story                                                                 | Status   | Test Method               | File                                 |
+| ------------ | --------------------------------------------------------------------- | -------- | ------------------------- | ------------------------------------ |
+| US-19.1-AC01 | [US-19.1](../d.User_stories/US-19.1-legal-publication.md)             | Verified | Integration + E2E + audit | [US-19.1-AC01.md](./US-19.1-AC01.md) |
 | US-19.2-AC01 | [US-19.2](../d.User_stories/US-19.2-registration-terms-acceptance.md) | Verified | Integration + E2E + audit | [US-19.2-AC01.md](./US-19.2-AC01.md) |
-| US-19.3-AC01 | [US-19.3](../d.User_stories/US-19.3-terms-reacceptance.md) | Verified | Integration + E2E + audit | [US-19.3-AC01.md](./US-19.3-AC01.md) |
+| US-19.3-AC01 | [US-19.3](../d.User_stories/US-19.3-terms-reacceptance.md)            | Verified | Integration + E2E + audit | [US-19.3-AC01.md](./US-19.3-AC01.md) |
 
 ### Epic 21: Profile Measurements
 
 #### US-21.1: Measurement Definition Catalogue
 
-| AC ID | Story | Status | Test Method | File |
-| --- | --- | --- | --- | --- |
+| AC ID        | Story                                                                    | Status   | Test Method                        | File                                 |
+| ------------ | ------------------------------------------------------------------------ | -------- | ---------------------------------- | ------------------------------------ |
 | US-21.1-AC01 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Integration + DB constraint review | [US-21.1-AC01.md](./US-21.1-AC01.md) |
-| US-21.1-AC02 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Unit + integration | [US-21.1-AC02.md](./US-21.1-AC02.md) |
-| US-21.1-AC03 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Database + service review | [US-21.1-AC03.md](./US-21.1-AC03.md) |
+| US-21.1-AC02 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Unit + integration                 | [US-21.1-AC02.md](./US-21.1-AC02.md) |
+| US-21.1-AC03 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Database + service review          | [US-21.1-AC03.md](./US-21.1-AC03.md) |
 
 #### US-21.2: User Measurement Values
 
-| AC ID | Story | Status | Test Method | File |
-| --- | --- | --- | --- | --- |
+| AC ID        | Story                                                           | Status   | Test Method                       | File                                 |
+| ------------ | --------------------------------------------------------------- | -------- | --------------------------------- | ------------------------------------ |
 | US-21.2-AC01 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Unit + API integration + frontend | [US-21.2-AC01.md](./US-21.2-AC01.md) |
-| US-21.2-AC02 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Database + service review | [US-21.2-AC02.md](./US-21.2-AC02.md) |
-| US-21.2-AC03 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Unit + frontend contract review | [US-21.2-AC03.md](./US-21.2-AC03.md) |
+| US-21.2-AC02 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Database + service review         | [US-21.2-AC02.md](./US-21.2-AC02.md) |
+| US-21.2-AC03 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Unit + frontend contract review   | [US-21.2-AC03.md](./US-21.2-AC03.md) |
 
 #### US-21.3: Measurement Discovery & Profile Presentation
 
-| AC ID | Story | Status | Test Method | File |
-| --- | --- | --- | --- | --- |
-| US-21.3-AC01 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend | [US-21.3-AC01.md](./US-21.3-AC01.md) |
-| US-21.3-AC02 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend | [US-21.3-AC02.md](./US-21.3-AC02.md) |
+| AC ID        | Story                                                                              | Status   | Test Method              | File                                 |
+| ------------ | ---------------------------------------------------------------------------------- | -------- | ------------------------ | ------------------------------------ |
+| US-21.3-AC01 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC01.md](./US-21.3-AC01.md) |
+| US-21.3-AC02 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC02.md](./US-21.3-AC02.md) |
 | US-21.3-AC03 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | Frontend + accessibility | [US-21.3-AC03.md](./US-21.3-AC03.md) |
 
 The remaining E21 story ACs stay deferred until their implementation comparisons are performed.
@@ -561,16 +562,16 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 #### US-22.1: Vibe Balance View
 
-| AC ID | Story | Status | Test Method | File |
-| --- | --- | --- | --- | --- |
-| US-22.1-AC01 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Integration + component + E2E | [US-22.1-AC01.md](./US-22.1-AC01.md) |
-| US-22.1-AC02 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Component | [US-22.1-AC02.md](./US-22.1-AC02.md) |
+| AC ID        | Story                                                     | Status   | Test Method                     | File                                 |
+| ------------ | --------------------------------------------------------- | -------- | ------------------------------- | ------------------------------------ |
+| US-22.1-AC01 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Integration + component + E2E   | [US-22.1-AC01.md](./US-22.1-AC01.md) |
+| US-22.1-AC02 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Component                       | [US-22.1-AC02.md](./US-22.1-AC02.md) |
 | US-22.1-AC03 | [US-22.1](../d.User_stories/US-22.1-vibe-balance-view.md) | Verified | Component + i18n check + review | [US-22.1-AC03.md](./US-22.1-AC03.md) |
 
 #### US-22.2: Vibe Capability Model
 
-| AC ID | Story | Status | Test Method | File |
-| --- | --- | --- | --- | --- |
-| US-22.2-AC01 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit | [US-22.2-AC01.md](./US-22.2-AC01.md) |
+| AC ID        | Story                                                         | Status   | Test Method        | File                                 |
+| ------------ | ------------------------------------------------------------- | -------- | ------------------ | ------------------------------------ |
+| US-22.2-AC01 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit               | [US-22.2-AC01.md](./US-22.2-AC01.md) |
 | US-22.2-AC02 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit + integration | [US-22.2-AC02.md](./US-22.2-AC02.md) |
-| US-22.2-AC03 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit | [US-22.2-AC03.md](./US-22.2-AC03.md) |
+| US-22.2-AC03 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit               | [US-22.2-AC03.md](./US-22.2-AC03.md) |

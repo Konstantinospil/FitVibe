@@ -119,58 +119,53 @@ paths:
                 $ref: "#/components/schemas/LeaderboardResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
-  /feed/item/{feedItemId}/like:
-    post:
-      summary: Like a feed item
+  /feed/billboard:
+    get:
+      summary: Monthly Billboard
       description: |
-        Like a feed item (session). Idempotent operation.
+        The Home Billboard (ADR-053): shared performances ranked by nods received in the
+        current calendar month (UTC), and the athlete of the month. Only performances
+        currently shared publicly by active accounts count, with no block between viewer
+        and owner, and nods on one's own performance never count. Ties go to the
+        performance that reached its count first, then to the lower id.
 
-        **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-
-        **Rate Limiting:** 100 requests per 300 seconds
-      operationId: likeFeedItem
+        **Rate Limiting:** 60 requests per 60 seconds
+      operationId: getBillboard
       tags:
         - Feed
       security:
         - cookieAuth: []
       parameters:
-        - name: feedItemId
-          in: path
-          required: true
-          description: Feed item ID
+        - name: limit
+          in: query
+          description: Number of performances
           schema:
-            type: string
-            format: uuid
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
       responses:
         "200":
-          description: Feed item liked successfully
-          headers:
-            Idempotency-Key:
-              description: The idempotency key used for this request
-              schema:
-                type: string
-            Idempotent-Replayed:
-              description: Indicates if this is a replayed response
-              schema:
-                type: string
-                enum: ["true"]
+          description: Successful response
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LikeResponse"
+                $ref: "#/components/schemas/BillboardResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-    delete:
-      summary: Unlike a feed item
+  /feed/item/{feedItemId}/nod:
+    post:
+      summary: Nod a shared performance
       description: |
-        Remove like from a feed item. Idempotent operation.
+        Give a nod to another athlete's shared, completed session (ADR-053). The nod is
+        credited to the athlete who did it. One nod per athlete per performance; repeating
+        it changes nothing. Only performances the athlete can currently see can be nodded
+        (public, or followers-only for followers; no block either way), and never one's own.
 
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
 
         **Rate Limiting:** 100 requests per 300 seconds
-      operationId: unlikeFeedItem
+      operationId: nodFeedItem
       tags:
         - Feed
       security:
@@ -185,7 +180,7 @@ paths:
             format: uuid
       responses:
         "200":
-          description: Feed item unliked successfully
+          description: Nod recorded
           headers:
             Idempotency-Key:
               description: The idempotency key used for this request
@@ -199,7 +194,53 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LikeResponse"
+                $ref: "#/components/schemas/NodResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The performance is not visible to this athlete (E.FEED.NOT_PUBLIC) or a block stands between them (E.FEED.BLOCKED)
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: Athletes cannot nod their own performance (E.FEED.SELF_NOD)
+    delete:
+      summary: Take a nod back
+      description: |
+        Remove the athlete's own nod from a shared performance. Idempotent operation.
+
+        **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
+
+        **Rate Limiting:** 100 requests per 300 seconds
+      operationId: unnodFeedItem
+      tags:
+        - Feed
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: feedItemId
+          in: path
+          required: true
+          description: Feed item ID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Nod removed
+          headers:
+            Idempotency-Key:
+              description: The idempotency key used for this request
+              schema:
+                type: string
+            Idempotent-Replayed:
+              description: Indicates if this is a replayed response
+              schema:
+                type: string
+                enum: ["true"]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NodResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
@@ -930,22 +971,22 @@ components:
     FeedItemStats:
       type: object
       required:
-        - likes
+        - nods
         - comments
-        - viewerHasLiked
+        - viewerHasNodded
         - viewerHasBookmarked
       properties:
-        likes:
+        nods:
           type: integer
           minimum: 0
-          description: Number of likes
+          description: Number of nods the performance has received
         comments:
           type: integer
           minimum: 0
           description: Number of comments
-        viewerHasLiked:
+        viewerHasNodded:
           type: boolean
-          description: Whether the authenticated user has liked this item
+          description: Whether the authenticated user has nodded this performance
         viewerHasBookmarked:
           type: boolean
           description: Whether the authenticated user has bookmarked this session
@@ -1022,19 +1063,90 @@ components:
       properties:
         deleted:
           type: boolean
-    LikeResponse:
+    NodResponse:
       type: object
       required:
-        - liked
-        - likesCount
+        - nodded
+        - stats
       properties:
-        liked:
+        nodded:
           type: boolean
-          description: Whether the item is now liked
-        likesCount:
-          type: integer
-          minimum: 0
-          description: Total number of likes
+          description: Whether the athlete's nod is now recorded
+        stats:
+          type: object
+          required:
+            - nods
+            - comments
+          properties:
+            nods:
+              type: integer
+              minimum: 0
+            comments:
+              type: integer
+              minimum: 0
+    BillboardResponse:
+      type: object
+      required:
+        - period
+        - performances
+        - athleteOfMonth
+      properties:
+        period:
+          type: object
+          description: The current calendar month in UTC, as a half-open interval
+          required:
+            - start
+            - end
+          properties:
+            start:
+              type: string
+              format: date-time
+            end:
+              type: string
+              format: date-time
+        performances:
+          type: array
+          description: Public performances ranked by nods received this month
+          items:
+            allOf:
+              - $ref: "#/components/schemas/FeedItem"
+              - type: object
+                required:
+                  - rank
+                  - periodNods
+                properties:
+                  rank:
+                    type: integer
+                    minimum: 1
+                  periodNods:
+                    type: integer
+                    minimum: 1
+                    description: Nods received this month
+        athleteOfMonth:
+          type: object
+          nullable: true
+          description: The athlete whose public performances received the most nods this month
+          required:
+            - user
+            - periodNods
+          properties:
+            user:
+              type: object
+              required:
+                - id
+                - username
+                - displayName
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                username:
+                  type: string
+                displayName:
+                  type: string
+            periodNods:
+              type: integer
+              minimum: 1
     BookmarkResponse:
       type: object
       required:

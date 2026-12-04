@@ -28,16 +28,16 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 
 ### Epic 3: Sharing & Community
 
-| ID     | Title              | Epic                                         | Status | Story Points | File                                                           |
-| ------ | ------------------ | -------------------------------------------- | ------ | ------------ | -------------------------------------------------------------- |
-| US-3.1 | Public Feed        | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.1-public-feed.md](./US-3.1-public-feed.md)               |
-| US-3.2 | Session Visibility | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.2-session-visibility.md](./US-3.2-session-visibility.md) |
-| US-3.3 | Likes & Bookmarks  | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 5            | [US-3.3-likes-bookmarks.md](./US-3.3-likes-bookmarks.md)       |
-| US-3.4 | Comments           | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 5            | [US-3.4-comments.md](./US-3.4-comments.md)                     |
-| US-3.5 | User Following     | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.5-user-following.md](./US-3.5-user-following.md)         |
-| US-3.6 | Session Cloning    | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 5            | [US-3.6-session-cloning.md](./US-3.6-session-cloning.md)       |
-| US-3.7 | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
-| US-3.8 | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
+| ID     | Title              | Epic                                         | Status      | Story Points | File                                                           |
+| ------ | ------------------ | -------------------------------------------- | ----------- | ------------ | -------------------------------------------------------------- |
+| US-3.1 | Public Feed        | [E3](../b.Epics/E3-sharing-and-community.md) | Done        | 5            | [US-3.1-public-feed.md](./US-3.1-public-feed.md)               |
+| US-3.2 | Session Visibility | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.2-session-visibility.md](./US-3.2-session-visibility.md) |
+| US-3.3 | Nods & Bookmarks   | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 5            | [US-3.3-likes-bookmarks.md](./US-3.3-likes-bookmarks.md)       |
+| US-3.4 | Comments           | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 5            | [US-3.4-comments.md](./US-3.4-comments.md)                     |
+| US-3.5 | User Following     | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.5-user-following.md](./US-3.5-user-following.md)         |
+| US-3.6 | Session Cloning    | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 5            | [US-3.6-session-cloning.md](./US-3.6-session-cloning.md)       |
+| US-3.7 | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
+| US-3.8 | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
 
 ### Epic 4: Planner Completion
 

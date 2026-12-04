@@ -1,7 +1,7 @@
 /**
- * Every cached piece of Home's feed (recent, trending, a workout's comments)
+ * Every cached piece of Home's feed (recent, the Billboard, a workout's comments)
  * starts with this key, so a change that affects the feed (sharing, a
- * bookmark, a comment) can refresh all of it at once.
+ * bookmark, a comment, a nod) can refresh all of it at once.
  *
  * Kept outside `hooks/` for the same reason as CALENDAR_QUERY_KEY.
  */

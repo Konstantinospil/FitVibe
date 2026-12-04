@@ -23,7 +23,8 @@ function commands(filenames, tools, size, eligible = () => true) {
 }
 
 export default {
-  "*.{ts,tsx}": (files) => commands(files, ["prettier --write", "eslint --fix --max-warnings=0"], 30),
+  "*.{ts,tsx}": (files) =>
+    commands(files, ["prettier --write", "eslint --fix --max-warnings=0"], 30),
   "*.{js,jsx,cjs,mjs}": (files) => commands(files, ["prettier --write"], 30),
   "*.{json,md,yml,yaml}": (files) =>
     commands(

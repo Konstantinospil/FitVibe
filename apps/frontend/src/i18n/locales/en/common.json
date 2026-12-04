@@ -968,7 +968,7 @@
     "title": "Home",
     "sections": {
       "recentActivity": "Recent activity",
-      "trending": "Trending workouts",
+      "billboard": "Billboard",
       "newsFeed": "News feed",
       "previousActivities": "Previous activities"
     },
@@ -988,24 +988,32 @@
     "news": {
       "unpublished": "Not published",
       "sharedBy": "Shared by {{name}}",
-      "addNod": "Give a nod",
-      "removeNod": "Remove nod",
+      "addNod": "Give a nod ({{nods}})",
+      "removeNod": "Remove your nod ({{nods}})",
+      "nods_one": "{{count}} nod",
+      "nods_other": "{{count}} nods",
       "comments_one": "{{count}} comment",
       "comments_other": "{{count}} comments",
       "nodError": "The nod could not be updated."
     },
+    "billboard": {
+      "athleteOfMonth": "Athlete of the month",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} nod this month",
+      "monthNods_other": "{{count}} nods this month"
+    },
     "loading": {
-      "trending": "Loading trending workouts…",
+      "billboard": "Loading the Billboard…",
       "news": "Loading news feed…",
       "activities": "Loading previous activities…"
     },
     "empty": {
-      "trending": "No trending workouts yet.",
+      "billboard": "No nods yet this month. Give a nod to a shared workout and it shows up here.",
       "news": "No shared workouts yet.",
       "activities": "No previous activities yet."
     },
     "errors": {
-      "trending": "Trending workouts could not be loaded.",
+      "billboard": "The Billboard could not be loaded.",
       "news": "The news feed could not be loaded.",
       "activities": "Previous activities could not be loaded."
     }

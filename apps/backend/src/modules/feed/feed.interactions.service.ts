@@ -2,8 +2,8 @@ import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { FEED_COMMENT_MAX_LENGTH } from "./feed.schemas.js";
 import {
-  upsertFeedLike,
-  deleteFeedLike,
+  upsertFeedNod,
+  deleteFeedNod,
   upsertBookmark,
   deleteBookmark,
   listBookmarkedSessions,
@@ -17,6 +17,7 @@ import {
 } from "./feed.repository.js";
 import {
   ensureFeedInteractionAllowed,
+  ensurePerformanceVisible,
   ensureSessionInteractionAllowed,
   fetchStatsForFeedItem,
   loadFeedItemOrThrow,
@@ -26,54 +27,29 @@ import {
   sanitizeDetails,
 } from "./feed.access.js";
 
-export async function likeFeedItem(
+/**
+ * A nod rewards one shared performance and is credited to the athlete who did it
+ * (ADR-053). Only a completed session that is shared and currently visible to the
+ * athlete can be nodded, and never one's own.
+ */
+export async function nodFeedItem(
   userId: string,
   feedItemId: string,
-): Promise<{ liked: boolean; stats: FeedItemStats }> {
+): Promise<{ nodded: boolean; stats: FeedItemStats }> {
   const feedItem = await loadFeedItemOrThrow(feedItemId);
-  await ensureFeedInteractionAllowed(
-    userId,
-    feedItem.owner_id,
-    feedItem.visibility,
-    feedItem.session_id,
-  );
+  if (feedItem.owner_id === userId) {
+    throw new HttpError(422, "E.FEED.SELF_NOD", "FEED_SELF_NOD");
+  }
+  await ensurePerformanceVisible(userId, feedItem.owner_id, feedItem.session_id);
 
-  await upsertFeedLike(feedItemId, userId);
+  const created = await upsertFeedNod(feedItemId, userId);
   const stats = await fetchStatsForFeedItem(feedItemId);
 
-  await insertAudit({
-    actorUserId: userId,
-    entityType: "feed_items",
-    action: "feed.like",
-    entityId: feedItemId,
-    metadata: {
-      owner_id: feedItem.owner_id,
-    },
-  });
-
-  return { liked: true, stats };
-}
-
-export async function unlikeFeedItem(
-  userId: string,
-  feedItemId: string,
-): Promise<{ liked: boolean; stats: FeedItemStats }> {
-  const feedItem = await loadFeedItemOrThrow(feedItemId);
-  await ensureFeedInteractionAllowed(
-    userId,
-    feedItem.owner_id,
-    feedItem.visibility,
-    feedItem.session_id,
-  );
-
-  const removed = await deleteFeedLike(feedItemId, userId);
-  const stats = await fetchStatsForFeedItem(feedItemId);
-
-  if (removed > 0) {
+  if (created) {
     await insertAudit({
       actorUserId: userId,
       entityType: "feed_items",
-      action: "feed.unlike",
+      action: "feed.nod",
       entityId: feedItemId,
       metadata: {
         owner_id: feedItem.owner_id,
@@ -81,7 +57,32 @@ export async function unlikeFeedItem(
     });
   }
 
-  return { liked: false, stats };
+  return { nodded: true, stats };
+}
+
+/** Takes an athlete's own nod back; the shared item only has to still exist. */
+export async function unnodFeedItem(
+  userId: string,
+  feedItemId: string,
+): Promise<{ nodded: boolean; stats: FeedItemStats }> {
+  const feedItem = await loadFeedItemOrThrow(feedItemId);
+
+  const removed = await deleteFeedNod(feedItemId, userId);
+  const stats = await fetchStatsForFeedItem(feedItemId);
+
+  if (removed > 0) {
+    await insertAudit({
+      actorUserId: userId,
+      entityType: "feed_items",
+      action: "feed.unnod",
+      entityId: feedItemId,
+      metadata: {
+        owner_id: feedItem.owner_id,
+      },
+    });
+  }
+
+  return { nodded: false, stats };
 }
 
 export async function bookmarkSession(

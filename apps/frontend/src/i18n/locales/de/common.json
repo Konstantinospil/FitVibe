@@ -968,7 +968,7 @@
     "title": "Startseite",
     "sections": {
       "recentActivity": "Letzte Aktivität",
-      "trending": "Trend-Workouts",
+      "billboard": "Billboard",
       "newsFeed": "Newsfeed",
       "previousActivities": "Frühere Aktivitäten"
     },
@@ -988,24 +988,32 @@
     "news": {
       "unpublished": "Nicht veröffentlicht",
       "sharedBy": "Geteilt von {{name}}",
-      "addNod": "Nod geben",
-      "removeNod": "Nod zurücknehmen",
+      "addNod": "Nod geben ({{nods}})",
+      "removeNod": "Deinen Nod zurücknehmen ({{nods}})",
+      "nods_one": "{{count}} Nod",
+      "nods_other": "{{count}} Nods",
       "comments_one": "{{count}} Kommentar",
       "comments_other": "{{count}} Kommentare",
       "nodError": "Der Nod konnte nicht aktualisiert werden."
     },
+    "billboard": {
+      "athleteOfMonth": "Athlet:in des Monats",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} Nod diesen Monat",
+      "monthNods_other": "{{count}} Nods diesen Monat"
+    },
     "loading": {
-      "trending": "Trend-Workouts werden geladen…",
+      "billboard": "Billboard wird geladen…",
       "news": "Newsfeed wird geladen…",
       "activities": "Frühere Aktivitäten werden geladen…"
     },
     "empty": {
-      "trending": "Noch keine Trend-Workouts.",
+      "billboard": "Diesen Monat noch keine Nods. Gib einem geteilten Workout einen Nod, dann erscheint es hier.",
       "news": "Noch keine geteilten Workouts.",
       "activities": "Noch keine früheren Aktivitäten."
     },
     "errors": {
-      "trending": "Trend-Workouts konnten nicht geladen werden.",
+      "billboard": "Das Billboard konnte nicht geladen werden.",
       "news": "Der Newsfeed konnte nicht geladen werden.",
       "activities": "Frühere Aktivitäten konnten nicht geladen werden."
     }

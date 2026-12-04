@@ -133,7 +133,7 @@ export async function executeAccountDeletion(userId: string): Promise<void> {
       backup_purge_due_at: user.backup_purge_due_at ?? null,
     });
 
-    await trx("feed_likes").where({ user_id: userId }).del();
+    await trx("feed_nods").where({ user_id: userId }).del();
     await trx("feed_comments").where({ user_id: userId }).del();
     await trx("feed_reports").where({ reporter_id: userId }).del();
     await trx("session_bookmarks").where({ user_id: userId }).del();

@@ -2,7 +2,7 @@
  * Integration test for rate limiting on social features (HIGH-010)
  *
  * Tests that rate limiting is properly enforced on:
- * - Likes/unlikes
+ * - Nods
  * - Comments (create/delete)
  * - Follows/unfollows
  * - Bookmarks
@@ -145,14 +145,15 @@ describeWithTestDatabase("Integration: Social Features Rate Limiting", () => {
     await truncateAll();
   });
 
-  describe("Like/Unlike Rate Limiting", () => {
-    it("should enforce rate limit on likes", async () => {
-      // Feed like rate limit: 100 per 300 seconds
+  describe("Nod Rate Limiting", () => {
+    it("should enforce rate limit on nods", async () => {
+      // Feed nod rate limit: 100 per 300 seconds. The other athlete nods, because
+      // nobody can nod their own performance (ADR-053).
       // Make 101 requests to exceed limit
       const requests = Array.from({ length: 101 }, () =>
         request(app)
-          .post(`/api/v1/feed/item/${feedItemId}/like`)
-          .set("Authorization", `Bearer ${authToken}`),
+          .post(`/api/v1/feed/item/${feedItemId}/nod`)
+          .set("Authorization", `Bearer ${otherUserToken}`),
       );
 
       const responses = await Promise.all(requests);
@@ -174,13 +175,13 @@ describeWithTestDatabase("Integration: Social Features Rate Limiting", () => {
       // Exceed rate limit
       for (let i = 0; i < 101; i++) {
         await request(app)
-          .post(`/api/v1/feed/item/${feedItemId}/like`)
-          .set("Authorization", `Bearer ${authToken}`);
+          .post(`/api/v1/feed/item/${feedItemId}/nod`)
+          .set("Authorization", `Bearer ${otherUserToken}`);
       }
 
       const response = await request(app)
-        .post(`/api/v1/feed/item/${feedItemId}/like`)
-        .set("Authorization", `Bearer ${authToken}`);
+        .post(`/api/v1/feed/item/${feedItemId}/nod`)
+        .set("Authorization", `Bearer ${otherUserToken}`);
 
       expect(response.status).toBe(429);
       expect(response.headers["retry-after"]).toBeDefined();
@@ -295,13 +296,13 @@ describeWithTestDatabase("Integration: Social Features Rate Limiting", () => {
       // Exceed rate limit
       for (let i = 0; i < 101; i++) {
         await request(app)
-          .post(`/api/v1/feed/item/${feedItemId}/like`)
-          .set("Authorization", `Bearer ${authToken}`);
+          .post(`/api/v1/feed/item/${feedItemId}/nod`)
+          .set("Authorization", `Bearer ${otherUserToken}`);
       }
 
       const response = await request(app)
-        .post(`/api/v1/feed/item/${feedItemId}/like`)
-        .set("Authorization", `Bearer ${authToken}`);
+        .post(`/api/v1/feed/item/${feedItemId}/nod`)
+        .set("Authorization", `Bearer ${otherUserToken}`);
 
       expect(response.status).toBe(429);
       expect(response.body).toHaveProperty("error");

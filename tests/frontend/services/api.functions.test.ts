@@ -12,8 +12,9 @@ import {
   forgotPassword,
   resetPassword,
   getFeed,
-  likeFeedItem,
-  unlikeFeedItem,
+  getBillboard,
+  nodFeedItem,
+  unnodFeedItem,
   cloneSessionFromFeed,
   getProgressSummary,
   getProgressTrends,
@@ -288,7 +289,7 @@ describe("API Service Functions", () => {
               completedAt: "2025-01-01T01:00:00.000Z",
               points: 10,
             },
-            stats: { likes: 1, comments: 2, viewerHasLiked: true, viewerHasBookmarked: false },
+            stats: { nods: 1, comments: 2, viewerHasNodded: true, viewerHasBookmarked: false },
           },
           {
             feedItemId: "f2",
@@ -303,7 +304,7 @@ describe("API Service Functions", () => {
               completedAt: null,
               points: null,
             },
-            stats: { likes: 0, comments: 0, viewerHasLiked: false, viewerHasBookmarked: true },
+            stats: { nods: 0, comments: 0, viewerHasNodded: false, viewerHasBookmarked: true },
           },
           {
             feedItemId: "f3",
@@ -313,7 +314,7 @@ describe("API Service Functions", () => {
             visibility: "followers",
             publishedAt: null,
             session: null,
-            stats: { likes: 0, comments: 0, viewerHasLiked: false, viewerHasBookmarked: false },
+            stats: { nods: 0, comments: 0, viewerHasNodded: false, viewerHasBookmarked: false },
           },
         ],
         total: 3,
@@ -327,7 +328,8 @@ describe("API Service Functions", () => {
         id: "f1",
         user: { displayName: "Alex" },
         session: { id: "s1", title: "Lift", completedAt: "2025-01-01T01:00:00.000Z" },
-        isLiked: true,
+        nodsCount: 1,
+        isNodded: true,
         isBookmarked: false,
       });
       expect(result.items[1].user.displayName).toBeUndefined();
@@ -338,23 +340,70 @@ describe("API Service Functions", () => {
     });
   });
 
-  describe("likeFeedItem", () => {
-    it("should like a feed item", async () => {
-      apiMock.onPost("/api/v1/feed/item/item-1/like").reply(200);
+  describe("nodFeedItem (ADR-053)", () => {
+    it("gives a nod to a shared performance", async () => {
+      apiMock.onPost("/api/v1/feed/item/item-1/nod").reply(200);
 
-      await likeFeedItem("item-1");
+      await nodFeedItem("item-1");
 
-      expect(apiMock.history.post[0]?.url).toBe("/api/v1/feed/item/item-1/like");
+      expect(apiMock.history.post[0]?.url).toBe("/api/v1/feed/item/item-1/nod");
     });
   });
 
-  describe("unlikeFeedItem", () => {
-    it("should unlike a feed item", async () => {
-      apiMock.onDelete("/api/v1/feed/item/item-1/like").reply(200);
+  describe("unnodFeedItem", () => {
+    it("takes the nod back", async () => {
+      apiMock.onDelete("/api/v1/feed/item/item-1/nod").reply(200);
 
-      await unlikeFeedItem("item-1");
+      await unnodFeedItem("item-1");
 
-      expect(apiMock.history.delete[0]?.url).toBe("/api/v1/feed/item/item-1/like");
+      expect(apiMock.history.delete[0]?.url).toBe("/api/v1/feed/item/item-1/nod");
+    });
+  });
+
+  describe("getBillboard", () => {
+    it("maps ranked performances like feed items and keeps the athlete of the month", async () => {
+      apiMock.onGet("/api/v1/feed/billboard").reply(200, {
+        period: { start: "2026-12-01T00:00:00.000Z", end: "2027-01-01T00:00:00.000Z" },
+        performances: [
+          {
+            rank: 1,
+            periodNods: 3,
+            feedItemId: "f1",
+            ownerId: "u1",
+            ownerUsername: "alex",
+            ownerDisplayName: "Alex",
+            visibility: "public",
+            publishedAt: "2026-12-02T00:00:00.000Z",
+            session: {
+              id: "s1",
+              title: "Lift",
+              completedAt: "2026-12-02T00:00:00.000Z",
+              points: 10,
+            },
+            stats: { nods: 5, comments: 1, viewerHasNodded: true, viewerHasBookmarked: false },
+          },
+        ],
+        athleteOfMonth: {
+          user: { id: "u1", username: "alex", displayName: "Alex" },
+          periodNods: 3,
+        },
+      });
+
+      const result = await getBillboard({ limit: 10 });
+
+      expect(apiMock.history.get[0]?.params).toEqual({ limit: 10 });
+      expect(result.performances[0]).toMatchObject({
+        rank: 1,
+        periodNods: 3,
+        feedItemId: "f1",
+        nodsCount: 5,
+        isNodded: true,
+        session: { id: "s1", title: "Lift" },
+      });
+      expect(result.athleteOfMonth).toEqual({
+        user: { id: "u1", username: "alex", displayName: "Alex" },
+        periodNods: 3,
+      });
     });
   });
 
