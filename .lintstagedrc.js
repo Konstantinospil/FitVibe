@@ -23,10 +23,8 @@ function commands(filenames, tools, size, eligible = () => true) {
 }
 
 export default {
-  // --no-warn-ignored: files ESLint's own config ignores (e.g. tests/setup) would
-  // otherwise fail --max-warnings=0 with an "ignored file" warning.
   "*.{ts,tsx}": (files) =>
-    commands(files, ["prettier --write", "eslint --fix --max-warnings=0 --no-warn-ignored"], 30),
+    commands(files, ["prettier --write", "eslint --fix --max-warnings=0"], 30),
   "*.{js,jsx,cjs,mjs}": (files) => commands(files, ["prettier --write"], 30),
   "*.{json,md,yml,yaml}": (files) =>
     commands(

@@ -20,7 +20,8 @@ test.describe("Active application surfaces", () => {
     await expect(
       mainNavigation.getByRole("link", { name: navigation.home, exact: true }),
     ).toBeVisible();
-    await expect(page.getByText(/trending workouts/i).first()).toBeVisible();
+    // The monthly Billboard replaced Trending workouts in the centre column (ADR-053).
+    await expect(page.getByText(/^billboard$/i).first()).toBeVisible();
     await expect(page.getByText(/previous activities/i).first()).toBeVisible();
   });
 
