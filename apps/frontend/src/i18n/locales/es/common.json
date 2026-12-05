@@ -988,8 +988,8 @@
     "news": {
       "unpublished": "No publicado",
       "sharedBy": "Compartido por {{name}}",
-      "addNod": "Dar un nod ({{nods}})",
-      "removeNod": "Retirar tu nod ({{nods}})",
+      "addNod": "{{nods}}, dar un nod",
+      "removeNod": "{{nods}}, retirar tu nod",
       "nods_one": "{{count}} nod",
       "nods_other": "{{count}} nods",
       "comments_one": "{{count}} comentario",
@@ -1211,7 +1211,9 @@
     }
   },
   "actions": {
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "previous": "Anterior",
+    "next": "Siguiente"
   },
   "sessionDetail": {
     "title": "Entrenamiento",
@@ -1290,8 +1292,6 @@
       "details": "Ver detalles",
       "edit": "Editar",
       "archive": "Archivar",
-      "previous": "Anterior",
-      "next": "Siguiente",
       "cancel": "Cancelar",
       "save": "Guardar",
       "close": "Cerrar",
@@ -1320,7 +1320,8 @@
     },
     "archive": {
       "title": "Archivar ejercicio",
-      "description": "¿Archivar {{name}}? Desaparecerá de los selectores activos, pero permanecerá en el historial."
+      "description": "¿Archivar {{name}}? Desaparecerá de los selectores activos, pero permanecerá en el historial.",
+      "error": "No se pudo archivar el ejercicio."
     },
     "creator": {
       "titleCreate": "Crear ejercicio",

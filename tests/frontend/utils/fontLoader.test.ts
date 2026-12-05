@@ -7,6 +7,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   APP_FONT_MARKER_ID,
+  FONT_IDLE_FALLBACK_DELAY_MS,
+  FONT_IDLE_TIMEOUT_MS,
+  LARGEST_PAINT_MAX_WAIT_MS,
+  LARGEST_PAINT_QUIET_MS,
   PUBLIC_FONT_MARKER_ID,
   PUBLIC_FONT_FACES,
   loadAppFonts,
@@ -109,7 +113,7 @@ describe("fontLoader", () => {
     loadFontsAsync();
 
     expect(window.requestIdleCallback).toHaveBeenCalledWith(expect.any(Function), {
-      timeout: 3000,
+      timeout: FONT_IDLE_TIMEOUT_MS,
     });
     vi.advanceTimersByTime(1);
     expect(added.map((face) => face.family)).toEqual(["Inter", "Inter", "Inter"]);
@@ -120,7 +124,7 @@ describe("fontLoader", () => {
     delete window.requestIdleCallback;
 
     loadFontsAsync();
-    vi.advanceTimersByTime(1999);
+    vi.advanceTimersByTime(FONT_IDLE_FALLBACK_DELAY_MS - 1);
     expect(added).toHaveLength(0);
 
     vi.advanceTimersByTime(1);
@@ -218,6 +222,106 @@ describe("fontLoader", () => {
     vi.advanceTimersByTime(3000);
 
     expect(added).toHaveLength(3);
+  });
+
+  describe("after the largest paint settles (H17)", () => {
+    // Stands in for the browser's PerformanceObserver with LCP entries.
+    class FakeLargestPaintObserver {
+      static supportedEntryTypes = ["largest-contentful-paint"];
+      static instances: FakeLargestPaintObserver[] = [];
+      observed: PerformanceObserverInit | undefined;
+      disconnected = false;
+      constructor(readonly callback: PerformanceObserverCallback) {
+        FakeLargestPaintObserver.instances.push(this);
+      }
+      observe(options: PerformanceObserverInit) {
+        this.observed = options;
+      }
+      disconnect() {
+        this.disconnected = true;
+      }
+      paint() {
+        const list = { getEntries: () => [{}] } as unknown as PerformanceObserverEntryList;
+        this.callback(list, this as unknown as PerformanceObserver);
+      }
+    }
+
+    beforeEach(() => {
+      FakeLargestPaintObserver.instances = [];
+      vi.stubGlobal("PerformanceObserver", FakeLargestPaintObserver);
+      idleNow();
+    });
+
+    it("waits for a quiet period after the last paint candidate, buffered from page start", () => {
+      loadPublicFonts();
+      const [observer] = FakeLargestPaintObserver.instances;
+      expect(observer.observed).toEqual({ type: "largest-contentful-paint", buffered: true });
+
+      vi.advanceTimersByTime(LARGEST_PAINT_QUIET_MS - 1);
+      // Data-driven page text (e.g. a legal document) paints: wait again.
+      observer.paint();
+      vi.advanceTimersByTime(LARGEST_PAINT_QUIET_MS - 1);
+      expect(window.requestIdleCallback).not.toHaveBeenCalled();
+      expect(added).toHaveLength(0);
+
+      vi.advanceTimersByTime(1);
+      expect(observer.disconnected).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(added).toHaveLength(PUBLIC_FONT_FACES.length);
+    });
+
+    it("registers faces by the cap even if paint candidates keep arriving", () => {
+      loadPublicFonts();
+      const [observer] = FakeLargestPaintObserver.instances;
+      const step = LARGEST_PAINT_QUIET_MS / 2;
+      for (let elapsed = 0; elapsed < LARGEST_PAINT_MAX_WAIT_MS - step; elapsed += step) {
+        vi.advanceTimersByTime(step);
+        observer.paint();
+      }
+      expect(added).toHaveLength(0);
+
+      vi.advanceTimersByTime(step);
+      vi.advanceTimersByTime(1);
+      expect(added).toHaveLength(PUBLIC_FONT_FACES.length);
+      expect(observer.disconnected).toBe(true);
+    });
+
+    it("registers each font group once when paints arrive after the faces", () => {
+      loadPublicFonts();
+      const [observer] = FakeLargestPaintObserver.instances;
+      vi.advanceTimersByTime(LARGEST_PAINT_QUIET_MS + 1);
+      observer.paint();
+      vi.advanceTimersByTime(LARGEST_PAINT_MAX_WAIT_MS);
+
+      expect(added).toHaveLength(PUBLIC_FONT_FACES.length);
+      expect(window.requestIdleCallback).toHaveBeenCalledTimes(1);
+    });
+
+    it("falls back to registering at once when observing LCP throws", () => {
+      class ThrowingObserver extends FakeLargestPaintObserver {
+        override observe(): void {
+          throw new Error("unsupported");
+        }
+      }
+      vi.stubGlobal("PerformanceObserver", ThrowingObserver);
+
+      loadPublicFonts();
+      vi.advanceTimersByTime(1);
+
+      expect(added).toHaveLength(PUBLIC_FONT_FACES.length);
+    });
+
+    it("does not wait where the browser has no LCP entries", () => {
+      FakeLargestPaintObserver.supportedEntryTypes = [];
+      try {
+        loadPublicFonts();
+        vi.advanceTimersByTime(1);
+        expect(added).toHaveLength(PUBLIC_FONT_FACES.length);
+        expect(FakeLargestPaintObserver.instances).toHaveLength(0);
+      } finally {
+        FakeLargestPaintObserver.supportedEntryTypes = ["largest-contentful-paint"];
+      }
+    });
   });
 
   it("should use font-display optional so late Inter cannot become LCP", () => {

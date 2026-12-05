@@ -176,16 +176,17 @@
   background: var(--color-danger-bg);
 }
 
-.calendar-month__cell--success button {
-  color: var(--color-success-text);
-}
-
-.calendar-month__cell--warning button {
-  color: var(--color-warning-text);
-}
-
-.calendar-month__cell--danger button {
-  color: var(--color-danger-text);
+/* The status tint carries the day's status; the day number stays primary text,
+   the only text token with 4.5:1 on every status tint in both themes (WCAG 1.4.3).
+   The status text colours reach about 2.5:1 there. Qualified with data-variant so
+   it outranks the ghost button's own text colour. */
+.calendar-month__cell:is(
+    .calendar-month__cell--success,
+    .calendar-month__cell--warning,
+    .calendar-month__cell--danger
+  )
+  > [data-ui="button"][data-variant] {
+  color: var(--color-text-primary);
 }
 
 .calendar-month__selected {
@@ -402,8 +403,11 @@
   list-style: none;
 }
 
-/* A Vibe's icon and name as a metric card label (Vibe changes, Vibe balance). */
-.vibe-metric-label {
+/* An icon beside its text: a Vibe's icon and name as a metric card label (Vibe
+ * changes, Vibe balance), and the nod mark beside a nod count (ADR-053). The
+ * nod count's text style comes from .typography-supporting .text-muted (ADR-055). */
+.vibe-metric-label,
+.home-feed-card__nods {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -597,7 +601,7 @@
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: var(--space-md);
 }
-[data-component="library-pagination"] {
+[data-component="pager"] {
   display: flex;
   justify-content: space-between;
   gap: var(--space-sm);

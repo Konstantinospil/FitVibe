@@ -1,12 +1,12 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
 
 const FEED_NODS_TABLE = "feed_nods";
 const FEED_ITEMS_TABLE = "feed_items";
 const SESSIONS_TABLE = "sessions";
 const USERS_TABLE = "users";
 const PROFILES_TABLE = "profiles";
-const USER_BLOCKS_TABLE = "user_blocks";
 
 /** A half-open period: `start <= created_at < end`. */
 export interface BillboardWindow {
@@ -55,23 +55,11 @@ function eligibleNods(window: BillboardWindow, viewerId: string | null): Knex.Qu
     .whereNull(`${FEED_ITEMS_TABLE}.deleted_at`)
     .whereNull(`${SESSIONS_TABLE}.deleted_at`)
     .where(`${SESSIONS_TABLE}.status`, "completed")
-    .where(`${SESSIONS_TABLE}.visibility`, "public")
-    .where(`${USERS_TABLE}.status`, "active")
-    .whereNull(`${USERS_TABLE}.deleted_at`);
+    .where(`${SESSIONS_TABLE}.visibility`, "public");
+  whereActiveAccount(query, USERS_TABLE);
 
   if (viewerId) {
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocker_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocked_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocked_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocker_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
+    whereNoBlockBetween(query, viewerId, `${FEED_ITEMS_TABLE}.owner_id`);
   }
 
   return query;

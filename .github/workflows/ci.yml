@@ -1365,6 +1365,21 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+      # The action's own push handling scans from github.event.before, which a
+      # force push leaves unreachable ("object not found"). Resolve a base that
+      # exists in the checkout instead; see the script header for fallbacks.
+      - name: Resolve TruffleHog scan range
+        id: trufflehog_range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CURRENT_SHA: ${{ github.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+          FIRST_PUSHED_COMMIT: ${{ github.event.commits[0].id }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/security/resolve-secret-scan-range.cjs
+
       - name: TruffleHog OSS scan
         id: trufflehog
         continue-on-error: true
@@ -1372,6 +1387,8 @@ jobs:
         uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
         with:
           path: "./"
+          base: ${{ steps.trufflehog_range.outputs.base }}
+          head: ${{ steps.trufflehog_range.outputs.head }}
           version: "3.97.5"
           extra_args: "--results=verified --fail-on-scan-errors"
 
@@ -1381,7 +1398,7 @@ jobs:
         timeout-minutes: 5
         run: |
           node tests/security/secret-scan.cjs
-          node --test tests/security/check-policy-exceptions.test.cjs
+          node --test tests/security/check-policy-exceptions.test.cjs tests/security/resolve-secret-scan-range.test.cjs
 
       - name: Filesystem vulnerability scan
         id: trivy
@@ -2690,7 +2707,7 @@ jobs:
         # Keep the renderer's error log visible if the preflight fails.
 
       - name: Verify mutation observer regression tests
-        run: node --test tests/frontend/e2e/request-observer.test.cjs tests/frontend/e2e/browser-diagnostics.test.cjs
+        run: node --test tests/frontend/e2e/request-observer.test.cjs tests/frontend/e2e/browser-diagnostics.test.cjs tests/frontend/e2e/non-text-contrast.test.cjs
 
       - name: Run authoritative Playwright e2e suite
         timeout-minutes: 20

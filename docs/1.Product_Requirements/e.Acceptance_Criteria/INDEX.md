@@ -1,6 +1,6 @@
 # Acceptance Criteria Index
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-05
 
 Only files that exist on disk are listed. Individual AC files are canonical; this index is a navigation summary. AC lifecycle is Proposed / Approved / Verified / Rejected.
 
@@ -584,3 +584,77 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 | US-22.2-AC01 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit               | [US-22.2-AC01.md](./US-22.2-AC01.md) |
 | US-22.2-AC02 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit + integration | [US-22.2-AC02.md](./US-22.2-AC02.md) |
 | US-22.2-AC03 | [US-22.2](../d.User_stories/US-22.2-vibe-capability-model.md) | Verified | Unit               | [US-22.2-AC03.md](./US-22.2-AC03.md) |
+
+### Epic 23: Challenges
+
+#### US-23.1: Create a Challenge
+
+| AC ID        | Story                                                      | Status   | Test Method                       | File                                 |
+| ------------ | ---------------------------------------------------------- | -------- | --------------------------------- | ------------------------------------ |
+| US-23.1-AC01 | [US-23.1](../d.User_stories/US-23.1-create-a-challenge.md) | Proposed | Unit + integration + API negative | [US-23.1-AC01.md](./US-23.1-AC01.md) |
+| US-23.1-AC02 | [US-23.1](../d.User_stories/US-23.1-create-a-challenge.md) | Proposed | Unit + API negative               | [US-23.1-AC02.md](./US-23.1-AC02.md) |
+| US-23.1-AC03 | [US-23.1](../d.User_stories/US-23.1-create-a-challenge.md) | Proposed | Integration + component           | [US-23.1-AC03.md](./US-23.1-AC03.md) |
+| US-23.1-AC04 | [US-23.1](../d.User_stories/US-23.1-create-a-challenge.md) | Proposed | API negative                      | [US-23.1-AC04.md](./US-23.1-AC04.md) |
+
+#### US-23.2: Follow a Challenge
+
+| AC ID        | Story                                                      | Status   | Test Method                           | File                                 |
+| ------------ | ---------------------------------------------------------- | -------- | ------------------------------------- | ------------------------------------ |
+| US-23.2-AC01 | [US-23.2](../d.User_stories/US-23.2-follow-a-challenge.md) | Proposed | Unit + integration                    | [US-23.2-AC01.md](./US-23.2-AC01.md) |
+| US-23.2-AC02 | [US-23.2](../d.User_stories/US-23.2-follow-a-challenge.md) | Proposed | Component + E2E                       | [US-23.2-AC02.md](./US-23.2-AC02.md) |
+| US-23.2-AC03 | [US-23.2](../d.User_stories/US-23.2-follow-a-challenge.md) | Proposed | API negative + component + i18n check | [US-23.2-AC03.md](./US-23.2-AC03.md) |
+
+#### US-23.3: Finish, Miss or Abort a Challenge
+
+| AC ID        | Story                                                                    | Status   | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------------------ | -------- | ----------------------- | ------------------------------------ |
+| US-23.3-AC01 | [US-23.3](../d.User_stories/US-23.3-finish-miss-or-abort-a-challenge.md) | Proposed | Integration             | [US-23.3-AC01.md](./US-23.3-AC01.md) |
+| US-23.3-AC02 | [US-23.3](../d.User_stories/US-23.3-finish-miss-or-abort-a-challenge.md) | Proposed | Unit + integration      | [US-23.3-AC02.md](./US-23.3-AC02.md) |
+| US-23.3-AC03 | [US-23.3](../d.User_stories/US-23.3-finish-miss-or-abort-a-challenge.md) | Proposed | Integration + component | [US-23.3-AC03.md](./US-23.3-AC03.md) |
+
+#### US-23.4: Challenge Badges
+
+| AC ID        | Story                                                    | Status   | Test Method | File                                 |
+| ------------ | -------------------------------------------------------- | -------- | ----------- | ------------------------------------ |
+| US-23.4-AC01 | [US-23.4](../d.User_stories/US-23.4-challenge-badges.md) | Proposed | Integration | [US-23.4-AC01.md](./US-23.4-AC01.md) |
+| US-23.4-AC02 | [US-23.4](../d.User_stories/US-23.4-challenge-badges.md) | Proposed | Unit        | [US-23.4-AC02.md](./US-23.4-AC02.md) |
+
+#### US-23.5: Challenges in Privacy Flows
+
+| AC ID        | Story                                                               | Status   | Test Method | File                                 |
+| ------------ | ------------------------------------------------------------------- | -------- | ----------- | ------------------------------------ |
+| US-23.5-AC01 | [US-23.5](../d.User_stories/US-23.5-challenges-in-privacy-flows.md) | Proposed | Integration | [US-23.5-AC01.md](./US-23.5-AC01.md) |
+| US-23.5-AC02 | [US-23.5](../d.User_stories/US-23.5-challenges-in-privacy-flows.md) | Proposed | Integration | [US-23.5-AC02.md](./US-23.5-AC02.md) |
+
+### Epic 24: Age-based Access
+
+#### US-24.1: Add a Missing Date of Birth
+
+| AC ID        | Story                                                               | Status   | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
+| US-24.1-AC01 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Proposed | Integration + component | [US-24.1-AC01.md](./US-24.1-AC01.md) |
+| US-24.1-AC02 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Proposed | API negative            | [US-24.1-AC02.md](./US-24.1-AC02.md) |
+
+#### US-24.2: Adult-only Features
+
+| AC ID        | Story                                                       | Status   | Test Method                | File                                 |
+| ------------ | ----------------------------------------------------------- | -------- | -------------------------- | ------------------------------------ |
+| US-24.2-AC01 | [US-24.2](../d.User_stories/US-24.2-adult-only-features.md) | Proposed | Unit                       | [US-24.2-AC01.md](./US-24.2-AC01.md) |
+| US-24.2-AC02 | [US-24.2](../d.User_stories/US-24.2-adult-only-features.md) | Proposed | API negative + integration | [US-24.2-AC02.md](./US-24.2-AC02.md) |
+| US-24.2-AC03 | [US-24.2](../d.User_stories/US-24.2-adult-only-features.md) | Proposed | Integration                | [US-24.2-AC03.md](./US-24.2-AC03.md) |
+| US-24.2-AC04 | [US-24.2](../d.User_stories/US-24.2-adult-only-features.md) | Proposed | Component + i18n check     | [US-24.2-AC04.md](./US-24.2-AC04.md) |
+
+#### US-24.3: Correct a Date of Birth in the Backoffice
+
+| AC ID        | Story                                                                             | Status   | Test Method             | File                                 |
+| ------------ | --------------------------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
+| US-24.3-AC01 | [US-24.3](../d.User_stories/US-24.3-correct-a-date-of-birth-in-the-backoffice.md) | Proposed | Integration + component | [US-24.3-AC01.md](./US-24.3-AC01.md) |
+| US-24.3-AC02 | [US-24.3](../d.User_stories/US-24.3-correct-a-date-of-birth-in-the-backoffice.md) | Proposed | API negative            | [US-24.3-AC02.md](./US-24.3-AC02.md) |
+
+#### US-24.4: Explain the Age Rule
+
+| AC ID        | Story                                                        | Status   | Test Method            | File                                 |
+| ------------ | ------------------------------------------------------------ | -------- | ---------------------- | ------------------------------------ |
+| US-24.4-AC01 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Proposed | Component + i18n check | [US-24.4-AC01.md](./US-24.4-AC01.md) |
+| US-24.4-AC02 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Proposed | Component + E2E        | [US-24.4-AC02.md](./US-24.4-AC02.md) |
+| US-24.4-AC03 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Proposed | Review                 | [US-24.4-AC03.md](./US-24.4-AC03.md) |

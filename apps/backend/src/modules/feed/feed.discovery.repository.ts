@@ -1,4 +1,5 @@
 import { db } from "../../db/connection.js";
+import { whereNoBlockBetween } from "../common/visibility.query.js";
 
 const FEED_ITEMS_TABLE = "feed_items";
 const SESSIONS_TABLE = "sessions";
@@ -6,7 +7,6 @@ const USERS_TABLE = "users";
 const PROFILES_TABLE = "profiles";
 const FOLLOWERS_TABLE = "followers";
 const FEED_NODS_TABLE = "feed_nods";
-const USER_BLOCKS_TABLE = "user_blocks";
 const SESSION_EXERCISES_TABLE = "session_exercises";
 
 export type FeedScope = "public" | "me" | "following";
@@ -121,18 +121,7 @@ export async function listFeedSessions({
   query.limit(limit).offset(offset);
 
   if (viewerId) {
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocker_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocked_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocked_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocker_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
+    whereNoBlockBetween(query, viewerId, `${FEED_ITEMS_TABLE}.owner_id`);
   }
 
   if (scope === "public") {
@@ -196,18 +185,7 @@ export async function countFeedSessions({
   }
 
   if (viewerId) {
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocker_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocked_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocked_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocker_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
+    whereNoBlockBetween(query, viewerId, `${FEED_ITEMS_TABLE}.owner_id`);
   }
 
   if (scope === "public") {

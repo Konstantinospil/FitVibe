@@ -1,6 +1,6 @@
 # User Stories Index
 
-**Last Updated**: 2026-12-03
+**Last Updated**: 2026-12-05
 
 Statuses summarize the canonical story files. Canonical lifecycle: Open / Progressing / Done / Superseded. Legacy `Proposed` story metadata is interpreted as Open until mechanically normalized; it does not represent a separate lifecycle state.
 
@@ -179,6 +179,25 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-22.1 | Vibe Balance View     | [E22](../b.Epics/E22-vibe-balance.md) | Done   | 5            | [US-22.1-vibe-balance-view.md](./US-22.1-vibe-balance-view.md)         |
 | US-22.2 | Vibe Capability Model | [E22](../b.Epics/E22-vibe-balance.md) | Done   | 5            | [US-22.2-vibe-capability-model.md](./US-22.2-vibe-capability-model.md) |
 
+### Epic 23: Challenges
+
+| ID      | Title                             | Epic                                | Status | Story Points | File                                                                                         |
+| ------- | --------------------------------- | ----------------------------------- | ------ | ------------ | -------------------------------------------------------------------------------------------- |
+| US-23.1 | Create a Challenge                | [E23](../b.Epics/E23-challenges.md) | Open   | 8            | [US-23.1-create-a-challenge.md](./US-23.1-create-a-challenge.md)                             |
+| US-23.2 | Follow a Challenge                | [E23](../b.Epics/E23-challenges.md) | Open   | 5            | [US-23.2-follow-a-challenge.md](./US-23.2-follow-a-challenge.md)                             |
+| US-23.3 | Finish, Miss or Abort a Challenge | [E23](../b.Epics/E23-challenges.md) | Open   | 5            | [US-23.3-finish-miss-or-abort-a-challenge.md](./US-23.3-finish-miss-or-abort-a-challenge.md) |
+| US-23.4 | Challenge Badges                  | [E23](../b.Epics/E23-challenges.md) | Open   | 3            | [US-23.4-challenge-badges.md](./US-23.4-challenge-badges.md)                                 |
+| US-23.5 | Challenges in Privacy Flows       | [E23](../b.Epics/E23-challenges.md) | Open   | 2            | [US-23.5-challenges-in-privacy-flows.md](./US-23.5-challenges-in-privacy-flows.md)           |
+
+### Epic 24: Age-based Access
+
+| ID      | Title                                     | Epic                                      | Status | Story Points | File                                                                                                           |
+| ------- | ----------------------------------------- | ----------------------------------------- | ------ | ------------ | -------------------------------------------------------------------------------------------------------------- |
+| US-24.1 | Add a Missing Date of Birth               | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.1-add-a-missing-date-of-birth.md](./US-24.1-add-a-missing-date-of-birth.md)                             |
+| US-24.2 | Adult-only Features                       | [E24](../b.Epics/E24-age-based-access.md) | Open   | 5            | [US-24.2-adult-only-features.md](./US-24.2-adult-only-features.md)                                             |
+| US-24.3 | Correct a Date of Birth in the Backoffice | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.3-correct-a-date-of-birth-in-the-backoffice.md](./US-24.3-correct-a-date-of-birth-in-the-backoffice.md) |
+| US-24.4 | Explain the Age Rule                      | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.4-explain-the-age-rule.md](./US-24.4-explain-the-age-rule.md)                                           |
+
 ---
 
-**Total stories**: 88
+**Total stories**: 96

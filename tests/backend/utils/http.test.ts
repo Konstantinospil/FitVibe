@@ -1,4 +1,13 @@
-import { HttpError, createHttpError } from "../../../apps/backend/src/utils/http.js";
+import type { Request, Response } from "express";
+import {
+  HttpError,
+  UNAUTHENTICATED_CODE,
+  UNAUTHENTICATED_MESSAGE,
+  UNAUTHENTICATED_STATUS,
+  createHttpError,
+  requireUser,
+  requireUserId,
+} from "../../../apps/backend/src/utils/http.js";
 
 describe("http utilities", () => {
   describe("HttpError class", () => {
@@ -225,6 +234,49 @@ describe("http utilities", () => {
       expect(error1.code).toBe(error2.code);
       expect(error1.message).toBe(error2.message);
       expect(error1.details).toEqual(error2.details);
+    });
+  });
+
+  describe("signed-in user helpers (ADR-055)", () => {
+    const requestWith = (user: unknown) => ({ user }) as unknown as Request;
+    const response = (locals: Record<string, unknown> = {}) => {
+      const res = { locals, status: jest.fn(), json: jest.fn() };
+      res.status.mockReturnValue(res);
+      return res as unknown as Response & { status: jest.Mock; json: jest.Mock };
+    };
+
+    it("returns the access token's subject", () => {
+      const res = response();
+      expect(requireUser(requestWith({ sub: "user-1" }), res)).toBe("user-1");
+      expect(requireUserId(requestWith({ sub: "user-1" }))).toBe("user-1");
+      expect(res.status).not.toHaveBeenCalled();
+    });
+
+    it("answers 401 with the error handler's envelope when there is no subject", () => {
+      const res = response({ requestId: "req-1" });
+      expect(requireUser(requestWith(undefined), res)).toBeNull();
+      expect(res.status).toHaveBeenCalledWith(UNAUTHENTICATED_STATUS);
+      expect(res.json).toHaveBeenCalledWith({
+        error: { code: UNAUTHENTICATED_CODE, message: UNAUTHENTICATED_MESSAGE, requestId: "req-1" },
+      });
+    });
+
+    it("leaves out the request id when the request has none", () => {
+      const res = response();
+      expect(requireUser(requestWith({ sub: "" }), res)).toBeNull();
+      expect(res.json).toHaveBeenCalledWith({
+        error: { code: UNAUTHENTICATED_CODE, message: UNAUTHENTICATED_MESSAGE },
+      });
+    });
+
+    it("throws the same 401 for handlers that throw", () => {
+      expect(() => requireUserId(requestWith({ sub: 42 }))).toThrow(
+        expect.objectContaining({
+          status: UNAUTHENTICATED_STATUS,
+          code: UNAUTHENTICATED_CODE,
+          message: UNAUTHENTICATED_MESSAGE,
+        }),
+      );
     });
   });
 });

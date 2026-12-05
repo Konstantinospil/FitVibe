@@ -988,8 +988,8 @@
     "news": {
       "unpublished": "Nicht veröffentlicht",
       "sharedBy": "Geteilt von {{name}}",
-      "addNod": "Nod geben ({{nods}})",
-      "removeNod": "Deinen Nod zurücknehmen ({{nods}})",
+      "addNod": "{{nods}}, Nod geben",
+      "removeNod": "{{nods}}, deinen Nod zurücknehmen",
       "nods_one": "{{count}} Nod",
       "nods_other": "{{count}} Nods",
       "comments_one": "{{count}} Kommentar",
@@ -1211,7 +1211,9 @@
     }
   },
   "actions": {
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "previous": "Zurück",
+    "next": "Weiter"
   },
   "sessionDetail": {
     "title": "Workout",
@@ -1290,8 +1292,6 @@
       "details": "Details anzeigen",
       "edit": "Bearbeiten",
       "archive": "Archivieren",
-      "previous": "Zurück",
-      "next": "Weiter",
       "cancel": "Abbrechen",
       "save": "Speichern",
       "close": "Schließen",
@@ -1320,7 +1320,8 @@
     },
     "archive": {
       "title": "Übung archivieren",
-      "description": "{{name}} archivieren? Die Übung verschwindet aus aktiven Auswahllisten, bleibt aber im Verlauf erhalten."
+      "description": "{{name}} archivieren? Die Übung verschwindet aus aktiven Auswahllisten, bleibt aber im Verlauf erhalten.",
+      "error": "Die Übung konnte nicht archiviert werden."
     },
     "creator": {
       "titleCreate": "Übung erstellen",
