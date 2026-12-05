@@ -77,15 +77,85 @@ const registerFaces = (markerId: string, faces: readonly FontFaceDefinition[]): 
   });
 };
 
+/** Longest wait for an idle period before registering faces anyway. */
+export const FONT_IDLE_TIMEOUT_MS = 3_000;
+/** Delay used instead of an idle period where `requestIdleCallback` is missing. */
+export const FONT_IDLE_FALLBACK_DELAY_MS = 2_000;
+/**
+ * The page's largest paint counts as settled once no new largest-contentful-paint
+ * candidate has appeared for this long. Page text that waits for data (a legal
+ * document, a list) paints well within it after the layout's first paint.
+ */
+export const LARGEST_PAINT_QUIET_MS = 1_000;
+/** Faces register by this time even if paint candidates keep arriving. */
+export const LARGEST_PAINT_MAX_WAIT_MS = 5_000;
+
+const LARGEST_PAINT_ENTRY_TYPE = "largest-contentful-paint";
+
+const canObserveLargestPaint = (): boolean =>
+  typeof PerformanceObserver !== "undefined" &&
+  (PerformanceObserver.supportedEntryTypes ?? []).includes(LARGEST_PAINT_ENTRY_TYPE);
+
+/**
+ * Runs `task` once the page's largest paint has settled.
+ *
+ * No face is needed for the page's main content to paint: Inter is
+ * `font-display: optional` (not swapped in once text has painted) and Roboto
+ * Flex swaps headings in whenever it arrives. Downloading faces before that
+ * content paints still costs LCP: Lighthouse's simulated LCP counts every
+ * request that finishes before the observed LCP paint, needed or not
+ * (FRONTEND_AUTHENTICATED_STARTUP.md §3c, H17). Browsers without LCP entries
+ * run `task` at once, as before.
+ */
+const afterLargestPaintSettles = (task: () => void): void => {
+  if (!canObserveLargestPaint()) {
+    task();
+    return;
+  }
+  let done = false;
+  let quietTimer: ReturnType<typeof setTimeout> | undefined;
+  let observer: PerformanceObserver | undefined;
+  const finish = (): void => {
+    if (done) {
+      return;
+    }
+    done = true;
+    clearTimeout(quietTimer);
+    clearTimeout(maxWaitTimer);
+    observer?.disconnect();
+    task();
+  };
+  const restartQuietPeriod = (): void => {
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(finish, LARGEST_PAINT_QUIET_MS);
+  };
+  const maxWaitTimer = setTimeout(finish, LARGEST_PAINT_MAX_WAIT_MS);
+  restartQuietPeriod();
+  try {
+    observer = new PerformanceObserver((list) => {
+      if (list.getEntries().length > 0) {
+        restartQuietPeriod();
+      }
+    });
+    // `buffered` replays candidates painted before this call; each one only
+    // restarts the quiet period, so they cannot delay faces past the cap.
+    observer.observe({ type: LARGEST_PAINT_ENTRY_TYPE, buffered: true });
+  } catch {
+    finish();
+  }
+};
+
 const runWhenIdle = (task: () => void): void => {
   if (typeof window === "undefined") {
     return;
   }
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(() => task(), { timeout: 3000 });
-    return;
-  }
-  setTimeout(task, 2000);
+  afterLargestPaintSettles(() => {
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(() => task(), { timeout: FONT_IDLE_TIMEOUT_MS });
+      return;
+    }
+    setTimeout(task, FONT_IDLE_FALLBACK_DELAY_MS);
+  });
 };
 
 /**

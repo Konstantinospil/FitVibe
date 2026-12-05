@@ -157,7 +157,6 @@
     "apps/frontend/src/ssr/metrics.ts": 4,
     "apps/frontend/src/ssr/render.tsx": 6,
     "apps/frontend/src/utils/featureFlags.ts": 1,
-    "apps/frontend/src/utils/fontLoader.ts": 2,
     "apps/frontend/src/utils/idempotency.ts": 3,
     "apps/frontend/src/utils/idleScheduler.ts": 2,
     "apps/frontend/src/utils/jwt.ts": 3,
