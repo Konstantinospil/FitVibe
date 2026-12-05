@@ -195,7 +195,8 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-24.1 | Add a Missing Date of Birth               | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.1-add-a-missing-date-of-birth.md](./US-24.1-add-a-missing-date-of-birth.md)                             |
 | US-24.2 | Adult-only Features                       | [E24](../b.Epics/E24-age-based-access.md) | Open   | 5            | [US-24.2-adult-only-features.md](./US-24.2-adult-only-features.md)                                             |
 | US-24.3 | Correct a Date of Birth in the Backoffice | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.3-correct-a-date-of-birth-in-the-backoffice.md](./US-24.3-correct-a-date-of-birth-in-the-backoffice.md) |
+| US-24.4 | Explain the Age Rule                      | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.4-explain-the-age-rule.md](./US-24.4-explain-the-age-rule.md)                                           |
 
 ---
 
-**Total stories**: 95
+**Total stories**: 96

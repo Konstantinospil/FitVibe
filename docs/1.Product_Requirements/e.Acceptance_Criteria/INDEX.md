@@ -641,3 +641,11 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 | ------------ | --------------------------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
 | US-24.3-AC01 | [US-24.3](../d.User_stories/US-24.3-correct-a-date-of-birth-in-the-backoffice.md) | Proposed | Integration + component | [US-24.3-AC01.md](./US-24.3-AC01.md) |
 | US-24.3-AC02 | [US-24.3](../d.User_stories/US-24.3-correct-a-date-of-birth-in-the-backoffice.md) | Proposed | API negative            | [US-24.3-AC02.md](./US-24.3-AC02.md) |
+
+#### US-24.4: Explain the Age Rule
+
+| AC ID        | Story                                                        | Status   | Test Method            | File                                 |
+| ------------ | ------------------------------------------------------------ | -------- | ---------------------- | ------------------------------------ |
+| US-24.4-AC01 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Proposed | Component + i18n check | [US-24.4-AC01.md](./US-24.4-AC01.md) |
+| US-24.4-AC02 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Proposed | Component + E2E        | [US-24.4-AC02.md](./US-24.4-AC02.md) |
+| US-24.4-AC03 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Proposed | Review                 | [US-24.4-AC03.md](./US-24.4-AC03.md) |

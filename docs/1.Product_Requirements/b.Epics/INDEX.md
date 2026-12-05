@@ -27,7 +27,7 @@
 | [E21](./E21-profile-measurements.md)            | Profile Measurements           | FR-014                 | Progressing | High     | SILVER | Re-estimate after code comparison |
 | [E22](./E22-vibe-balance.md)                    | Vibe Balance                   | FR-015                 | Done        | High     | GOLD   | 8-10 story points                 |
 | [E23](./E23-challenges.md)                      | Challenges                     | FR-016                 | Open        | Medium   | SILVER | 23 story points (phase 1)         |
-| [E24](./E24-age-based-access.md)                | Age-based Access               | FR-017                 | Open        | High     | SILVER | 11 story points                   |
+| [E24](./E24-age-based-access.md)                | Age-based Access               | FR-017                 | Open        | High     | SILVER | 14 story points                   |
 
 ## By Status
 

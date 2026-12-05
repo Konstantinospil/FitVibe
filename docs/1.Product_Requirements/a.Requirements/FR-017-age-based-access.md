@@ -12,7 +12,7 @@
 **Created**: 2026-12-05  
 **Updated**: 2026-12-05
 
-> **Outside the vNext MVP** (ADR-054). It doesn't depend on challenges and can ship on its own; it must ship before the adult-only features of FR-016 phase 2.
+> **In the vNext MVP** (moved on 2026-12-05, ADR-054 v1.1). Minors may join, and the MVP already lets members share publicly, so the age rule ships with it. The fasting and bodyweight parts apply when FR-016 phase 2 is built.
 
 ---
 
@@ -24,7 +24,7 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 
 - **Business Objective**: Let minors use FitVibe safely, and keep features linked to disordered eating away from them.
 - **Target Users**: All authenticated users; admins for corrections.
-- **Scope Boundary**: Registration still accepts an account without a date of birth (FR-001). Age is computed, never stored separately.
+- **Scope Boundary**: The app's registration form keeps the date of birth required; only the API and older accounts can be without one (FR-001). Age is computed, never stored separately.
 
 ## Traceability
 
@@ -56,6 +56,14 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 - An account without a date of birth can add it once, with the registration rules (age 13–120, not in the future). After that only an admin can change it.
 - Admins correct a date of birth in the backoffice with a reason that is required. The audit entry records the actor, the account, the time and the reason, not the dates.
 
+### Telling users
+
+- **At registration:** a note next to the date of birth says why it is asked: FitVibe keeps some features for members aged 18 or over, to protect minors from practices that can harm their health and from sharing personal content publicly.
+- **Accounts without a date of birth:** a notice on Home and in Settings, until a date of birth is added, says which features are turned off and why, and links to adding it. It can be dismissed for the current session.
+- **Gated controls:** each says why it isn't available (from age 18, or once a date of birth is added).
+- **Privacy notice:** states that the date of birth decides which features are open to the account.
+- The wording presents a protective policy of FitVibe, not a legal obligation, and is reviewed for legal wording before release.
+
 ## Non-Goals
 
 - No identity or age verification beyond the date the user gives.
@@ -82,9 +90,12 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 | Every gated action is refused for minors and accounts without a date of birth | US-24.2-AC02               |
 | Earlier shares of restricted accounts are hidden and shown again at adulthood | US-24.2-AC03               |
 | The UI explains the restriction in all five languages                         | US-24.2-AC04               |
+| Registration says why the date of birth is asked                              | US-24.4-AC01               |
+| Accounts without a date of birth are told what is off and why                 | US-24.4-AC02               |
+| The privacy notice states what the date of birth is used for                  | US-24.4-AC03               |
 | Admin corrections need a reason and are audited without the dates             | US-24.3-AC01, US-24.3-AC02 |
 
 ---
 
 **Last Updated**: 2026-12-05  
-**Next Review**: when FR-016 phase 2 is scheduled
+**Next Review**: before the vNext release gate, and when FR-016 phase 2 is scheduled

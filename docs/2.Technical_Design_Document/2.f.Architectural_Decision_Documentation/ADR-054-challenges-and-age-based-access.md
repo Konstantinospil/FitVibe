@@ -44,7 +44,7 @@ Challenges carry no cash, no betting and no funding. Rewards are badges. Nothing
 | 2     | **Lifestyle challenges.** Fasting challenges, which need a daily-tracking requirement with a fasting log first (ADR-049), and bodyweight achievement challenges from the `weight` measurement. Both adult-only. The first-lifestyle-challenge badge |
 | 3     | **Community.** Challenges others can join, visibility beyond private, sharing a completed challenge to the feed, a Billboard section, and opt-in leaderboards per challenge                                                                         |
 
-Age-based access (section 8) doesn't depend on challenges and can ship on its own; it must ship before phase 2. Phases 2 and 3 get their stories and acceptance criteria when they are scheduled. Both FR-016 and FR-017 are outside the vNext MVP: neither is in the core loop, and the MVP plan admits nothing without a requirement and a gate.
+Age-based access (section 8) doesn't depend on challenges and can ship on its own; it must ship before phase 2. Phases 2 and 3 get their stories and acceptance criteria when they are scheduled. FR-016 is outside the vNext MVP: it isn't part of the core loop. **FR-017 is in the vNext MVP** (v1.1, 2026-12-05): minors may join FitVibe, and the MVP already lets members share publicly (ADR-048), so the age rule has to ship with it.
 
 ### 4. Rules that hold in every phase
 
@@ -110,6 +110,17 @@ The counts and conditions live in each entry's `criteria`, not in code. Every ch
 - **Content shared before the gate:** while an account is restricted, everything it already shared (feed items, share links, public workouts, comments) is hidden from others at read time, not deleted. It shows again once the account is an adult.
 - **Adding a date of birth:** an account without one can add it once in Settings, with the registration rules (age 13–120, not in the future). After that it is locked for the user, as today.
 - **Correcting a date of birth:** only an admin, in the backoffice Users page, with a reason that is required. The audit entry records who, whose account, when and why, but not the dates themselves.
+- **Registration:** the app's registration form keeps the date of birth required, as today (`CompleteRegistration.tsx`), and adds a short note saying why it is asked. Only the API and accounts created before the form required it can be without one.
+
+### 8a. Telling users about the age rule (v1.1)
+
+Users are told plainly what the age rule turns off and why, in all five languages. The explanation is a protective policy of FitVibe, not a claim that a law requires it:
+
+- **At registration,** next to the date of birth: FitVibe uses it to keep some features for members aged 18 or over, to protect minors from practices that can harm their health and from sharing personal content publicly.
+- **Accounts without a date of birth** see a notice on Home and in Settings until they add one. It lists the features that are turned off (sharing beyond private, share links, sharing workouts publicly, comments; the fasting and bodyweight features once they exist), gives the same reason, and links to adding the date of birth. It can be dismissed for the current session only, so nothing new is stored.
+- **At each gated control,** a restricted account sees why the feature isn't available: from age 18, or once a date of birth is added.
+- **The privacy notice** states that the date of birth is used to decide which features are open to the account (transparency, GDPR Art. 13). It is updated through the existing legal publications in the backoffice (ADR-035).
+- The texts are reviewed for legal wording before release. Whether minors' data needs parental consent in a given country stays a privacy review item (NFR-002).
 
 ### 9. Safeguards for lifestyle challenges
 
@@ -145,9 +156,11 @@ The owner decided sections 1–4 and 7–8 in principle. These details were prop
 - **Frontend:**
   - A `/challenges` page (active and finished), linked from Insights: a create dialog that shows the value to beat, a detail view with progress and a month-by-month timeline, and abort with a confirmation.
   - The share and comment controls explain the restriction and link to adding a date of birth.
+  - The "why we ask" note at registration, and the notice on Home and in Settings for accounts without a date of birth (section 8a).
   - A set-once date-of-birth field in Settings.
   - All five languages, and the accessibility checks.
 - **Backoffice:** the Users page shows whether a date of birth is set and whether the account is an adult, and offers the correction dialog with its required reason.
+- **Legal:** a privacy notice version that states the purpose of the date of birth, published from the backoffice.
 - **Requirements:** FR-016 with E23 and FR-017 with E24 are added. FR-009's immutable-field rule now allows adding a missing date of birth once, plus admin corrections. FR-011 and FR-006 link to the new requirements.
 - **Tests:** each kind and measure, including boundaries at the start, the end and the grace period; the history check; locked targets; abort; badge counting; owner-only access; age computed at the 18th birthday; every gated route refused for minors and for accounts without a birth date; earlier shares hidden and shown again; set-once and admin correction with an audit entry; export and erasure.
 
@@ -175,6 +188,7 @@ The owner decided sections 1–4 and 7–8 in principle. These details were prop
 
 ## Status Log
 
-| Version | Date       | Change   | Author                     |
-| ------- | ---------- | -------- | -------------------------- |
-| v1.0    | 2026-12-05 | Accepted | FitVibe team (with Claude) |
+| Version | Date       | Change                                                                                                                                 | Author                     |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| v1.0    | 2026-12-05 | Accepted                                                                                                                               | FitVibe team (with Claude) |
+| v1.1    | 2026-12-05 | FR-017 moves into the vNext MVP; telling users about the age rule (section 8a); the registration form keeps the date of birth required | FitVibe team (with Claude) |

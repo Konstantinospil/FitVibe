@@ -189,15 +189,15 @@ All six original gates were decided on 2026-11-26 and 2026-12-01:
 
 Further scope decisions, 2026-12-03 and 2026-12-05:
 
-| Decision                                                                                         | Recorded                                                                                                                                 |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Share and clone (FR-011) stays whole in vNext, with opt-in leaderboards                          | [ADR-048](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-048-mvp-scope-share-and-clone.md)                  |
-| Daily tracking (#291, #292, #293, #460) moves to the parking lot                                 | [ADR-049](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-049-daily-tracking-outside-the-mvp.md)             |
-| No scheduled backups; US-6.2-AC02 applies once backups exist                                     | [ADR-050](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md) |
-| Releases go feature → dev → main                                                                 | [ADR-051](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-051-release-flow-feature-dev-main.md)              |
-| Live app text from the database: accepted, implementation deferred past vNext                    | [ADR-047](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-047-database-as-live-source-of-app-text.md)        |
-| Reusable workouts: a named pointer to a session's planned structure, with a Library Workouts tab | [ADR-052](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-052-reusable-workouts.md)                          |
-| Nods reward the performance; the Billboard shows top performances and the athlete of the month   | [ADR-053](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)                   |
-| Challenges (FR-016) and age-based access (FR-017) are specified and come after vNext             | [ADR-054](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-054-challenges-and-age-based-access.md)            |
+| Decision                                                                                                    | Recorded                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Share and clone (FR-011) stays whole in vNext, with opt-in leaderboards                                     | [ADR-048](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-048-mvp-scope-share-and-clone.md)                  |
+| Daily tracking (#291, #292, #293, #460) moves to the parking lot                                            | [ADR-049](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-049-daily-tracking-outside-the-mvp.md)             |
+| No scheduled backups; US-6.2-AC02 applies once backups exist                                                | [ADR-050](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md) |
+| Releases go feature → dev → main                                                                            | [ADR-051](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-051-release-flow-feature-dev-main.md)              |
+| Live app text from the database: accepted, implementation deferred past vNext                               | [ADR-047](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-047-database-as-live-source-of-app-text.md)        |
+| Reusable workouts: a named pointer to a session's planned structure, with a Library Workouts tab            | [ADR-052](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-052-reusable-workouts.md)                          |
+| Nods reward the performance; the Billboard shows top performances and the athlete of the month              | [ADR-053](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)                   |
+| Challenges (FR-016) come after vNext; age-based access (FR-017), with the notice explaining it, is in vNext | [ADR-054](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-054-challenges-and-age-based-access.md)            |
 
 Still open: the desktop Dashboard/Home layout, the level presentation, and the materialized views (#105, #106).
