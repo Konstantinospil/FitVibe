@@ -4,8 +4,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button } from "@fitvibe/ui";
 import nodIcon from "../../assets/nod.svg";
+import nodIconDark from "../../assets/nod_dark.svg";
 import { FEED_QUERY_KEY } from "../../lib/feed/feedQuery";
 import { nodFeedItem, unnodFeedItem, type FeedItem } from "../../services/api";
+import { useThemeStore } from "../../store/theme.store";
 import { logger } from "../../utils/logger";
 
 export interface NodButtonProps {
@@ -22,6 +24,9 @@ export interface NodButtonProps {
 export const NodButton: React.FC<NodButtonProps> = ({ item, viewerId }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  // The mark is a single dark stroke; the dark theme uses its inverted colour so it
+  // stays visible on dark surfaces.
+  const theme = useThemeStore((state) => state.theme);
   const [nodded, setNodded] = useState(Boolean(item.isNodded));
   const [count, setCount] = useState(item.nodsCount);
   const [failed, setFailed] = useState(false);
@@ -52,7 +57,13 @@ export const NodButton: React.FC<NodButtonProps> = ({ item, viewerId }) => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY }),
   });
 
-  const icon = <img className="home-feed-card__nod-icon" src={nodIcon} alt="" />;
+  const icon = (
+    <img
+      className="home-feed-card__nod-icon"
+      src={theme === "dark" ? nodIconDark : nodIcon}
+      alt=""
+    />
+  );
   const nods = t("homeSurface.news.nods", { count });
 
   if (!viewerId || item.user.id === viewerId) {

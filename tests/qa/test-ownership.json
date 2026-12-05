@@ -791,7 +791,8 @@
       "name": "frontend-e2e-observer-contract",
       "patterns": [
         "^tests/frontend/e2e/request-observer\\.test\\.cjs$",
-        "^tests/frontend/e2e/browser-diagnostics\\.test\\.cjs$"
+        "^tests/frontend/e2e/browser-diagnostics\\.test\\.cjs$",
+        "^tests/frontend/e2e/non-text-contrast\\.test\\.cjs$"
       ],
       "owner": "QA / frontend",
       "ci_job_ids": ["e2e"],

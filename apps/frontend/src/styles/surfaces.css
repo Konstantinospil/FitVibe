@@ -176,16 +176,17 @@
   background: var(--color-danger-bg);
 }
 
-.calendar-month__cell--success button {
-  color: var(--color-success-text);
-}
-
-.calendar-month__cell--warning button {
-  color: var(--color-warning-text);
-}
-
-.calendar-month__cell--danger button {
-  color: var(--color-danger-text);
+/* The status tint carries the day's status; the day number stays primary text,
+   the only text token with 4.5:1 on every status tint in both themes (WCAG 1.4.3).
+   The status text colours reach about 2.5:1 there. Qualified with data-variant so
+   it outranks the ghost button's own text colour. */
+.calendar-month__cell:is(
+    .calendar-month__cell--success,
+    .calendar-month__cell--warning,
+    .calendar-month__cell--danger
+  )
+  > [data-ui="button"][data-variant] {
+  color: var(--color-text-primary);
 }
 
 .calendar-month__selected {
