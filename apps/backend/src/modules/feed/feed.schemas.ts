@@ -5,6 +5,10 @@ export const FEED_COMMENT_MAX_LENGTH = 500;
 /** Longest report reason and optional details (US-3.7). */
 export const FEED_REPORT_REASON_MAX_LENGTH = 200;
 export const FEED_REPORT_DETAILS_MAX_LENGTH = 500;
+/** Performances on the monthly Billboard when the client doesn't ask for a number (ADR-053). */
+export const FEED_BILLBOARD_DEFAULT_LIMIT = 10;
+/** Most performances one Billboard request returns. */
+export const FEED_BILLBOARD_MAX_LIMIT = 50;
 
 export const ReportFeedItemSchema = z.object({
   reason: z.string().min(1).max(FEED_REPORT_REASON_MAX_LENGTH),

@@ -222,7 +222,6 @@ export async function isDatabaseAvailable(): Promise<boolean> {
   }
 }
 
-
 /**
  * Ensure integration tests have one effective persisted Terms publication.
  * This models the Phase 17 runtime authority without falling back to users.terms_version.
@@ -264,6 +263,35 @@ export async function ensureUsernameColumnExists(): Promise<void> {
   return;
 }
 
+/** How often {@link waitForBackgroundJobs} checks the in-memory queue. */
+export const BACKGROUND_JOBS_POLL_MS = 10;
+/** Longest {@link waitForBackgroundJobs} waits before failing the test. */
+export const BACKGROUND_JOBS_TIMEOUT_MS = 10_000;
+
+/**
+ * Waits until the in-memory job queue is empty and idle.
+ *
+ * Saving a workout enqueues a points job that runs after the HTTP response
+ * (`setImmediate`) and writes badges, points and Vibe levels. If the next
+ * test's {@link truncateAll} starts while such a job is still running, the
+ * job's row locks and TRUNCATE's table locks deadlock (seen as
+ * `TRUNCATE TABLE badge_catalog CASCADE - deadlock detected`). Integration
+ * tests run with `REDIS_ENABLED=false`, so the in-memory queue is the one in use.
+ */
+export async function waitForBackgroundJobs(): Promise<void> {
+  const { queueService } = await import("../../apps/backend/src/jobs/services/queue.service.js");
+  const deadline = Date.now() + BACKGROUND_JOBS_TIMEOUT_MS;
+  while (queueService.getQueueLength() > 0 || queueService.isProcessing()) {
+    if (Date.now() > deadline) {
+      throw new Error(
+        `Background jobs still running after ${BACKGROUND_JOBS_TIMEOUT_MS} ms ` +
+          `(queued: ${queueService.getQueueLength()}, processing: ${queueService.isProcessing()})`,
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, BACKGROUND_JOBS_POLL_MS));
+  }
+}
+
 /**
  * Truncate all tables in the test database.
  * Use with caution - only in test environments.
@@ -272,6 +300,7 @@ export async function ensureUsernameColumnExists(): Promise<void> {
  * Ensures roles are seeded after truncation.
  */
 export async function truncateAll(): Promise<void> {
+  await waitForBackgroundJobs();
   const db = await getDb();
   const tables = [
     "audit_outbox",
@@ -280,7 +309,7 @@ export async function truncateAll(): Promise<void> {
     "cookie_consents",
     "feed_reports",
     "feed_comments",
-    "feed_likes",
+    "feed_nods",
     "feed_items",
     "session_bookmarks",
     "user_blocks",

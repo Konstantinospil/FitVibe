@@ -39,7 +39,7 @@ Fosters community engagement and knowledge sharing, increasing user retention an
 
 - [US-3.1: Public Feed](../d.User_stories/US-3.1-public-feed.md)
 - [US-3.2: Session Visibility](../d.User_stories/US-3.2-session-visibility.md)
-- [US-3.3: Likes & Bookmarks](../d.User_stories/US-3.3-likes-bookmarks.md)
+- [US-3.3: Nods & Bookmarks](../d.User_stories/US-3.3-likes-bookmarks.md)
 - [US-3.4: Comments](../d.User_stories/US-3.4-comments.md)
 - [US-3.5: User Following](../d.User_stories/US-3.5-user-following.md)
 - [US-3.6: Session Cloning](../d.User_stories/US-3.6-session-cloning.md)

@@ -4,7 +4,7 @@ import {
   listFeedSessions,
   countFeedSessions,
   getFeedItemStats,
-  findUserLikedFeedItems,
+  findUserNoddedFeedItems,
   findUserBookmarkedSessions,
   getLeaderboardRows,
 } from "./feed.repository.js";
@@ -24,9 +24,9 @@ export interface FeedListResult {
       points: number | null;
     };
     stats: {
-      likes: number;
+      nods: number;
       comments: number;
-      viewerHasLiked: boolean;
+      viewerHasNodded: boolean;
       viewerHasBookmarked: boolean;
     };
   }>;
@@ -81,7 +81,7 @@ export async function getFeed({
     .map((row) => row.session_id)
     .filter((value): value is string => Boolean(value));
   const statsMap = await getFeedItemStats(feedItemIds);
-  const viewerLikes = viewerId ? await findUserLikedFeedItems(viewerId, feedItemIds) : new Set();
+  const viewerNods = viewerId ? await findUserNoddedFeedItems(viewerId, feedItemIds) : new Set();
   const viewerBookmarks = viewerId
     ? await findUserBookmarkedSessions(viewerId, sessionIds)
     : new Set();
@@ -103,9 +103,9 @@ export async function getFeed({
           }
         : null,
       stats: {
-        likes: statsMap.get(row.feed_item_id)?.likes ?? 0,
+        nods: statsMap.get(row.feed_item_id)?.nods ?? 0,
         comments: statsMap.get(row.feed_item_id)?.comments ?? 0,
-        viewerHasLiked: viewerLikes.has(row.feed_item_id),
+        viewerHasNodded: viewerNods.has(row.feed_item_id),
         viewerHasBookmarked: row.session_id !== null ? viewerBookmarks.has(row.session_id) : false,
       },
     })),

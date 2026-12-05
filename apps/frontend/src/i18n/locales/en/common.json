@@ -968,7 +968,7 @@
     "title": "Home",
     "sections": {
       "recentActivity": "Recent activity",
-      "trending": "Trending workouts",
+      "billboard": "Billboard",
       "newsFeed": "News feed",
       "previousActivities": "Previous activities"
     },
@@ -988,24 +988,32 @@
     "news": {
       "unpublished": "Not published",
       "sharedBy": "Shared by {{name}}",
-      "addNod": "Give a nod",
-      "removeNod": "Remove nod",
+      "addNod": "Give a nod ({{nods}})",
+      "removeNod": "Remove your nod ({{nods}})",
+      "nods_one": "{{count}} nod",
+      "nods_other": "{{count}} nods",
       "comments_one": "{{count}} comment",
       "comments_other": "{{count}} comments",
       "nodError": "The nod could not be updated."
     },
+    "billboard": {
+      "athleteOfMonth": "Athlete of the month",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} nod this month",
+      "monthNods_other": "{{count}} nods this month"
+    },
     "loading": {
-      "trending": "Loading trending workouts…",
+      "billboard": "Loading the Billboard…",
       "news": "Loading news feed…",
       "activities": "Loading previous activities…"
     },
     "empty": {
-      "trending": "No trending workouts yet.",
+      "billboard": "No nods yet this month. Give a nod to a shared workout and it shows up here.",
       "news": "No shared workouts yet.",
       "activities": "No previous activities yet."
     },
     "errors": {
-      "trending": "Trending workouts could not be loaded.",
+      "billboard": "The Billboard could not be loaded.",
       "news": "The news feed could not be loaded.",
       "activities": "Previous activities could not be loaded."
     }
@@ -1244,7 +1252,17 @@
     "stoppedEarly": "Stopped early",
     "copiedFromFeed": "Copied from a workout shared in the feed.",
     "shareToFeed": "Share to feed",
-    "stopSharing": "Stop sharing"
+    "stopSharing": "Stop sharing",
+    "workout": {
+      "title": "Library",
+      "description": "Save this session's exercises and planned sets as a workout you can plan again or share.",
+      "name": "Workout name",
+      "save": "Save as workout",
+      "saved": "Saved in your Library as {{name}}.",
+      "open": "Open your workouts",
+      "needsExercises": "Add at least one exercise to save this session as a workout.",
+      "error": "The workout could not be saved."
+    }
   },
   "sessionBlocks": {
     "kind": {
@@ -1259,9 +1277,11 @@
   "librarySurface": {
     "title": "Library",
     "description": "Discover exercises, manage your own library, and build workouts.",
+    "tabsLabel": "Library section",
     "sections": {
       "search": "Search and filters",
-      "exercises": "Exercises"
+      "exercises": "Exercises",
+      "workouts": "Workouts"
     },
     "actions": {
       "createExercise": "New exercise",
@@ -1325,6 +1345,64 @@
         "update": "The exercise could not be updated.",
         "types": "Exercise types could not be loaded."
       }
+    },
+    "workouts": {
+      "scopeLabel": "Show workouts",
+      "scope": {
+        "mine": "My workouts",
+        "public": "Public"
+      },
+      "visibility": {
+        "private": "Private",
+        "public": "Public"
+      },
+      "by": "By {{name}}",
+      "summary": "{{minutes}} min · {{count}} exercise",
+      "summary_other": "{{minutes}} min · {{count}} exercises",
+      "vibesLabel": "Vibes this workout trains",
+      "actions": {
+        "plan": "Plan",
+        "start": "Start now",
+        "rename": "Rename",
+        "makePublic": "Make public",
+        "makePrivate": "Make private",
+        "remove": "Remove"
+      },
+      "states": {
+        "loading": "Loading workouts…",
+        "error": "Workouts could not be loaded.",
+        "empty": {
+          "mine": "No saved workouts yet. Open one of your sessions and choose Save as workout.",
+          "public": "No public workouts yet."
+        }
+      },
+      "details": {
+        "loading": "Loading the workout…",
+        "error": "The workout could not be loaded.",
+        "sets": "{{count}} set",
+        "sets_other": "{{count}} sets",
+        "set": "Set {{number}}: {{values}}",
+        "noTarget": "no target"
+      },
+      "plan": {
+        "title": "Plan {{name}}",
+        "description": "The workout is added to your calendar as a private session. You can change it there like any other session.",
+        "start": "Start",
+        "confirm": "Add to calendar",
+        "error": "The workout could not be planned.",
+        "conflict": "Another session is planned at that time. Choose a different time."
+      },
+      "rename": {
+        "title": "Rename workout",
+        "name": "Name"
+      },
+      "remove": {
+        "title": "Remove workout",
+        "description": "Remove {{name}} from your Library? Sessions you planned from it and the session it was saved from stay as they are.",
+        "confirm": "Remove workout",
+        "error": "The workout could not be removed."
+      },
+      "updateError": "The workout could not be changed."
     }
   },
   "logSurface": {
@@ -1491,7 +1569,8 @@
       "remaining": "Sets not done",
       "scoring": "Only sets you completed count towards points.",
       "discardTitle": "Discard this workout?",
-      "discardWarning": "The workout and every set you recorded will be removed, and no points will be awarded."
+      "discardWarning": "The workout and every set you recorded will be removed, and no points will be awarded.",
+      "discardSavedWorkout": "This session is saved in your Library as {{name}}. Discarding it also removes that workout."
     },
     "actions": {
       "continue": "Continue workout",

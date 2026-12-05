@@ -1,4 +1,5 @@
 export { getFeed, getLeaderboard, type FeedListResult } from "./feed.discovery.service.js";
+export { getBillboard, type BillboardResult } from "./feed.billboard.service.js";
 export {
   followUserByAlias,
   unfollowUserByAlias,
@@ -8,8 +9,8 @@ export {
   unblockUserByAlias,
 } from "./feed.social.service.js";
 export {
-  likeFeedItem,
-  unlikeFeedItem,
+  nodFeedItem,
+  unnodFeedItem,
   bookmarkSession,
   removeBookmark,
   listBookmarks,

@@ -80,7 +80,7 @@ Implement social engagement features for Sharing & Community. Implement function
 
 ## Related User Stories
 
-- [US-3.3: Likes Bookmarks](../d.User_stories/US-3.3-likes-bookmarks.md)
+- [US-3.3: Nods & Bookmarks](../d.User_stories/US-3.3-likes-bookmarks.md)
 
 ## Technical Notes
 

@@ -53,8 +53,8 @@
     minmax(calc(var(--space-3xl) * 4), 1fr) minmax(0, 5fr)
     minmax(calc(var(--space-3xl) * 4), 2fr);
   grid-template-areas:
-    "metric trending feed"
-    "activities trending feed";
+    "metric billboard feed"
+    "activities billboard feed";
 }
 
 .home-surface__metric {
@@ -66,8 +66,8 @@
   grid-area: feed;
 }
 
-.home-surface__trending {
-  grid-area: trending;
+.home-surface__billboard {
+  grid-area: billboard;
 }
 
 .home-surface__activities {
@@ -75,15 +75,22 @@
 }
 
 .home-surface__news-list,
-.home-surface__trending-list,
+.home-surface__billboard-list,
 .home-surface__activity-list {
   display: grid;
   gap: var(--space-sm);
 }
 
-.home-surface__trending-list {
+.home-surface__billboard-list {
   /* Cards wrap by available width instead of a fixed column count. */
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-3xl) * 3), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-surface__athlete-of-month {
+  margin-block-end: var(--space-sm);
 }
 
 .home-surface__metric-value {
@@ -557,7 +564,7 @@
     grid-template-areas:
       "feed"
       "metric"
-      "trending"
+      "billboard"
       "activities";
   }
 
@@ -599,6 +606,17 @@
 [data-component="library-detail"] {
   display: grid;
   gap: var(--space-sm);
+}
+/* A saved workout (ADR-052), on .stack-list: the Vibes it trains in a row, and
+ * its planned sets packed closely in the details. */
+.stack-list[data-slot="workout-vibes"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+  padding-top: var(--space-xs);
+}
+.stack-list[data-slot="workout-sets"] {
+  gap: var(--space-xs);
 }
 
 /* Keep content fluid at narrow viewports and browser zoom. The typography

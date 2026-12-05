@@ -1,3 +1,5 @@
+import type { Request, Response } from "express";
+
 export class HttpError extends Error {
   status: number;
   code: string;
@@ -38,4 +40,20 @@ export function readRouteParam(value: string | string[], name: string): string {
     "INVALID_ROUTE_PARAMETER",
     `Route parameter '${name}' must be a single value`,
   );
+}
+
+/**
+ * The signed-in user's id from the access token, or null after answering 401.
+ * Handlers return as soon as it is null.
+ */
+export function requireUser(req: Request, res: Response): string | null {
+  const candidate = req.user;
+  if (candidate && typeof candidate === "object" && "sub" in candidate) {
+    const sub = (candidate as { sub?: unknown }).sub;
+    if (typeof sub === "string") {
+      return sub;
+    }
+  }
+  res.status(401).json({ error: "Unauthorized" });
+  return null;
 }

@@ -133,7 +133,7 @@ export async function executeAccountDeletion(userId: string): Promise<void> {
       backup_purge_due_at: user.backup_purge_due_at ?? null,
     });
 
-    await trx("feed_likes").where({ user_id: userId }).del();
+    await trx("feed_nods").where({ user_id: userId }).del();
     await trx("feed_comments").where({ user_id: userId }).del();
     await trx("feed_reports").where({ reporter_id: userId }).del();
     await trx("session_bookmarks").where({ user_id: userId }).del();
@@ -168,6 +168,9 @@ export async function executeAccountDeletion(userId: string): Promise<void> {
       await trx("session_exercises").whereIn("session_id", sessionIds).del();
     }
 
+    // Saved workouts point at the user's sessions (ADR-052); others' planned copies keep
+    // their sessions, with template_id cleared by the foreign key.
+    await trx("workout_templates").where({ owner_id: userId }).del();
     await trx("sessions").where({ owner_id: userId }).del();
     await trx("exercises").where({ owner_id: userId }).del();
     await trx("plans").where({ user_id: userId }).del();

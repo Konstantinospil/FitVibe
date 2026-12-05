@@ -31,6 +31,8 @@ export interface CloneSourceOptions {
    * the athlete may see it. The copy then records `source_session_id`.
    */
   sharedSourceOwnerId?: string;
+  /** ADR-052: the reusable workout the copy is planned from; recorded as `template_id`. */
+  templateId?: string;
 }
 
 export async function cloneOne(
@@ -89,6 +91,7 @@ export async function cloneOne(
         ? trimToNull(dto.recurrence_rule)
         : trimToNull(source.recurrence_rule ?? null),
     source_session_id: isSharedSource ? source.id : null,
+    template_id: options.templateId ?? null,
     created_at: timestamp,
     updated_at: timestamp,
   };
@@ -119,6 +122,7 @@ export async function cloneOne(
       shared_source: isSharedSource,
       plan_id: cloned.plan_id,
       include_actual: includeActual,
+      template_id: options.templateId ?? null,
     },
   });
 

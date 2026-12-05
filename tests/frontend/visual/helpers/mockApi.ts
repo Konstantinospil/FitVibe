@@ -610,57 +610,77 @@ export async function mockCookieConsent(page: Page) {
   });
 }
 
+/** Two shared performances, as the feed and the Billboard return them. */
+const FEED_ITEMS = [
+  {
+    feedItemId: "feed-1",
+    ownerId: "user-maya",
+    ownerUsername: "maya",
+    ownerDisplayName: "Maya Rivers",
+    visibility: "public",
+    publishedAt: "2025-09-30T08:15:00.000Z",
+    session: {
+      id: "session-201",
+      title: "Tempo Run",
+      completedAt: "2025-09-30T08:15:00.000Z",
+      points: 120,
+    },
+    stats: {
+      nods: 18,
+      comments: 3,
+      viewerHasNodded: false,
+      viewerHasBookmarked: false,
+    },
+  },
+  {
+    feedItemId: "feed-2",
+    ownerId: "user-noah",
+    ownerUsername: "noah",
+    ownerDisplayName: "Noah Lee",
+    visibility: "public",
+    publishedAt: "2025-09-28T16:42:00.000Z",
+    session: {
+      id: "session-202",
+      title: "Upper Strength",
+      completedAt: "2025-09-28T16:42:00.000Z",
+      points: 210,
+    },
+    stats: {
+      nods: 42,
+      comments: 8,
+      viewerHasNodded: true,
+      viewerHasBookmarked: false,
+    },
+  },
+];
+
 export async function mockFeed(page: Page) {
   await page.route(/\/api\/v1\/feed(\?|$)/, async (route) => {
     if (route.request().method() !== "GET") {
       return route.fallback();
     }
     return fulfillJson(route, {
-      items: [
-        {
-          feedItemId: "feed-1",
-          ownerId: "user-maya",
-          ownerUsername: "maya",
-          ownerDisplayName: "Maya Rivers",
-          visibility: "public",
-          publishedAt: "2025-09-30T08:15:00.000Z",
-          session: {
-            id: "session-201",
-            title: "Tempo Run",
-            completedAt: "2025-09-30T08:15:00.000Z",
-            points: 120,
-          },
-          stats: {
-            likes: 18,
-            comments: 3,
-            viewerHasLiked: false,
-            viewerHasBookmarked: false,
-          },
-        },
-        {
-          feedItemId: "feed-2",
-          ownerId: "user-noah",
-          ownerUsername: "noah",
-          ownerDisplayName: "Noah Lee",
-          visibility: "public",
-          publishedAt: "2025-09-28T16:42:00.000Z",
-          session: {
-            id: "session-202",
-            title: "Upper Strength",
-            completedAt: "2025-09-28T16:42:00.000Z",
-            points: 210,
-          },
-          stats: {
-            likes: 42,
-            comments: 8,
-            viewerHasLiked: true,
-            viewerHasBookmarked: false,
-          },
-        },
-      ],
+      items: FEED_ITEMS,
       total: 2,
       limit: 20,
       offset: 0,
+    });
+  });
+  // Home's monthly Billboard (ADR-053): the same performances, ranked by this month's nods.
+  await page.route(/\/api\/v1\/feed\/billboard(\?|$)/, async (route) => {
+    if (route.request().method() !== "GET") {
+      return route.fallback();
+    }
+    return fulfillJson(route, {
+      period: { start: "2025-09-01T00:00:00.000Z", end: "2025-10-01T00:00:00.000Z" },
+      performances: [
+        { ...FEED_ITEMS[1], rank: 1, periodNods: 12 },
+        { ...FEED_ITEMS[0], rank: 2, periodNods: 7 },
+      ],
+      athleteOfMonth: {
+        user: { id: "user-noah", username: "noah", displayName: "Noah Lee" },
+        periodNods: 12,
+      },
     });
   });
 }

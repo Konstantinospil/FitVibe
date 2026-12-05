@@ -968,7 +968,7 @@
     "title": "Startseite",
     "sections": {
       "recentActivity": "Letzte Aktivität",
-      "trending": "Trend-Workouts",
+      "billboard": "Billboard",
       "newsFeed": "Newsfeed",
       "previousActivities": "Frühere Aktivitäten"
     },
@@ -988,24 +988,32 @@
     "news": {
       "unpublished": "Nicht veröffentlicht",
       "sharedBy": "Geteilt von {{name}}",
-      "addNod": "Nod geben",
-      "removeNod": "Nod zurücknehmen",
+      "addNod": "Nod geben ({{nods}})",
+      "removeNod": "Deinen Nod zurücknehmen ({{nods}})",
+      "nods_one": "{{count}} Nod",
+      "nods_other": "{{count}} Nods",
       "comments_one": "{{count}} Kommentar",
       "comments_other": "{{count}} Kommentare",
       "nodError": "Der Nod konnte nicht aktualisiert werden."
     },
+    "billboard": {
+      "athleteOfMonth": "Athlet:in des Monats",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} Nod diesen Monat",
+      "monthNods_other": "{{count}} Nods diesen Monat"
+    },
     "loading": {
-      "trending": "Trend-Workouts werden geladen…",
+      "billboard": "Billboard wird geladen…",
       "news": "Newsfeed wird geladen…",
       "activities": "Frühere Aktivitäten werden geladen…"
     },
     "empty": {
-      "trending": "Noch keine Trend-Workouts.",
+      "billboard": "Diesen Monat noch keine Nods. Gib einem geteilten Workout einen Nod, dann erscheint es hier.",
       "news": "Noch keine geteilten Workouts.",
       "activities": "Noch keine früheren Aktivitäten."
     },
     "errors": {
-      "trending": "Trend-Workouts konnten nicht geladen werden.",
+      "billboard": "Das Billboard konnte nicht geladen werden.",
       "news": "Der Newsfeed konnte nicht geladen werden.",
       "activities": "Frühere Aktivitäten konnten nicht geladen werden."
     }
@@ -1244,7 +1252,17 @@
     "stoppedEarly": "Vorzeitig beendet",
     "copiedFromFeed": "Kopiert aus einem im Feed geteilten Training.",
     "shareToFeed": "Im Feed teilen",
-    "stopSharing": "Nicht mehr teilen"
+    "stopSharing": "Nicht mehr teilen",
+    "workout": {
+      "title": "Bibliothek",
+      "description": "Speichere die Übungen und geplanten Sätze dieser Einheit als Workout, das du erneut planen oder teilen kannst.",
+      "name": "Name des Workouts",
+      "save": "Als Workout speichern",
+      "saved": "In deiner Bibliothek als {{name}} gespeichert.",
+      "open": "Deine Workouts öffnen",
+      "needsExercises": "Füge mindestens eine Übung hinzu, um diese Einheit als Workout zu speichern.",
+      "error": "Das Workout konnte nicht gespeichert werden."
+    }
   },
   "sessionBlocks": {
     "kind": {
@@ -1259,9 +1277,11 @@
   "librarySurface": {
     "title": "Bibliothek",
     "description": "Übungen entdecken, die eigene Bibliothek verwalten und Workouts erstellen.",
+    "tabsLabel": "Bereich der Bibliothek",
     "sections": {
       "search": "Suche und Filter",
-      "exercises": "Übungen"
+      "exercises": "Übungen",
+      "workouts": "Workouts"
     },
     "actions": {
       "createExercise": "Neue Übung",
@@ -1325,6 +1345,64 @@
         "update": "Die Übung konnte nicht aktualisiert werden.",
         "types": "Übungstypen konnten nicht geladen werden."
       }
+    },
+    "workouts": {
+      "scopeLabel": "Workouts anzeigen",
+      "scope": {
+        "mine": "Meine Workouts",
+        "public": "Öffentlich"
+      },
+      "visibility": {
+        "private": "Privat",
+        "public": "Öffentlich"
+      },
+      "by": "Von {{name}}",
+      "summary": "{{minutes}} Min. · {{count}} Übung",
+      "summary_other": "{{minutes}} Min. · {{count}} Übungen",
+      "vibesLabel": "Vibes, die dieses Workout trainiert",
+      "actions": {
+        "plan": "Planen",
+        "start": "Jetzt starten",
+        "rename": "Umbenennen",
+        "makePublic": "Öffentlich machen",
+        "makePrivate": "Privat machen",
+        "remove": "Entfernen"
+      },
+      "states": {
+        "loading": "Workouts werden geladen…",
+        "error": "Die Workouts konnten nicht geladen werden.",
+        "empty": {
+          "mine": "Noch keine gespeicherten Workouts. Öffne eine deiner Einheiten und wähle Als Workout speichern.",
+          "public": "Noch keine öffentlichen Workouts."
+        }
+      },
+      "details": {
+        "loading": "Workout wird geladen…",
+        "error": "Das Workout konnte nicht geladen werden.",
+        "sets": "{{count}} Satz",
+        "sets_other": "{{count}} Sätze",
+        "set": "Satz {{number}}: {{values}}",
+        "noTarget": "kein Ziel"
+      },
+      "plan": {
+        "title": "{{name}} planen",
+        "description": "Das Workout wird deinem Kalender als private Einheit hinzugefügt. Dort kannst du es wie jede andere Einheit ändern.",
+        "start": "Beginn",
+        "confirm": "Zum Kalender hinzufügen",
+        "error": "Das Workout konnte nicht geplant werden.",
+        "conflict": "Zu dieser Zeit ist bereits eine andere Einheit geplant. Wähle eine andere Zeit."
+      },
+      "rename": {
+        "title": "Workout umbenennen",
+        "name": "Name"
+      },
+      "remove": {
+        "title": "Workout entfernen",
+        "description": "{{name}} aus deiner Bibliothek entfernen? Einheiten, die du damit geplant hast, und die Einheit, aus der es gespeichert wurde, bleiben unverändert.",
+        "confirm": "Workout entfernen",
+        "error": "Das Workout konnte nicht entfernt werden."
+      },
+      "updateError": "Das Workout konnte nicht geändert werden."
     }
   },
   "logSurface": {
@@ -1491,7 +1569,8 @@
       "remaining": "Offene Sätze",
       "scoring": "Nur abgeschlossene Sätze zählen für Punkte.",
       "discardTitle": "Dieses Training verwerfen?",
-      "discardWarning": "Das Training und alle erfassten Sätze werden entfernt, und es werden keine Punkte vergeben."
+      "discardWarning": "Das Training und alle erfassten Sätze werden entfernt, und es werden keine Punkte vergeben.",
+      "discardSavedWorkout": "Diese Einheit ist in deiner Bibliothek als {{name}} gespeichert. Wenn du sie verwirfst, wird auch dieses Workout entfernt."
     },
     "actions": {
       "continue": "Training fortsetzen",
