@@ -55,7 +55,7 @@ const HomeFeedCard: React.FC<HomeFeedCardProps> = ({ item, viewerId, onOpen, bil
       trailing={
         <div className="home-feed-card__footer">
           <NodButton item={item} viewerId={viewerId} />
-          <span className="home-feed-card__comments">
+          <span className="typography-supporting text-muted">
             {t("homeSurface.news.comments", {
               count: item.commentsCount,
             })}

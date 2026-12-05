@@ -1,5 +1,6 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
 import type { WorkoutListScope, WorkoutTemplateRow, WorkoutVisibility } from "./workouts.types.js";
 
 export const WORKOUT_TEMPLATES_TABLE = "workout_templates";
@@ -98,23 +99,9 @@ function cardQuery(viewerId: string): Knex.QueryBuilder {
     .whereNull("s.deleted_at")
     .where((visible) => {
       visible.where("w.owner_id", viewerId).orWhere((other) => {
-        other
-          .where("w.visibility", "public")
-          .where("u.status", "active")
-          .whereNull("u.deleted_at")
-          .whereNotExists(
-            db("user_blocks as b")
-              .select(1)
-              .where((pair) => {
-                pair
-                  .where((ab) => {
-                    ab.where("b.blocker_id", viewerId).whereRaw("b.blocked_id = w.owner_id");
-                  })
-                  .orWhere((ba) => {
-                    ba.where("b.blocked_id", viewerId).whereRaw("b.blocker_id = w.owner_id");
-                  });
-              }),
-          );
+        other.where("w.visibility", "public");
+        whereActiveAccount(other, "u");
+        whereNoBlockBetween(other, viewerId, "w.owner_id");
       });
     });
 }

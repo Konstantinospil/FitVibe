@@ -2,6 +2,9 @@ import { z } from "zod";
 
 /** Longest comment on a shared workout (US-3.4); the app shows the same limit. */
 export const FEED_COMMENT_MAX_LENGTH = 500;
+/** Comments one request returns when the client doesn't ask for a number, and at most. */
+export const FEED_COMMENT_PAGE_DEFAULT_LIMIT = 50;
+export const FEED_COMMENT_PAGE_MAX_LIMIT = 200;
 /** Longest report reason and optional details (US-3.7). */
 export const FEED_REPORT_REASON_MAX_LENGTH = 200;
 export const FEED_REPORT_DETAILS_MAX_LENGTH = 500;

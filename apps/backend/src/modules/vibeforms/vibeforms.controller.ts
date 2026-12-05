@@ -1,24 +1,10 @@
 import type { Request, Response } from "express";
+import { requireUser } from "../../utils/http.js";
 import { UpdateVibeformPreferencesSchema } from "./vibeforms.schemas.js";
 import { getVibeformProfile, updateVibeformPreferences } from "./vibeforms.service.js";
 
-function requireUserId(req: Request, res: Response): string | null {
-  const userId = req.user?.sub;
-  if (!userId) {
-    res.status(401).json({
-      error: {
-        code: "UNAUTHENTICATED",
-        message: "Missing authenticated user context",
-        requestId: res.locals.requestId,
-      },
-    });
-    return null;
-  }
-  return userId;
-}
-
 export async function getMyVibeform(req: Request, res: Response): Promise<void> {
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -27,7 +13,7 @@ export async function getMyVibeform(req: Request, res: Response): Promise<void> 
 }
 
 export async function updateMyVibeformPreferences(req: Request, res: Response): Promise<void> {
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }

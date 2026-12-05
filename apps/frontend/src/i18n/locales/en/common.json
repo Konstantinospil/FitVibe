@@ -1211,7 +1211,9 @@
     }
   },
   "actions": {
-    "retry": "Retry"
+    "retry": "Retry",
+    "previous": "Previous",
+    "next": "Next"
   },
   "sessionDetail": {
     "title": "Workout",
@@ -1290,8 +1292,6 @@
       "details": "View details",
       "edit": "Edit",
       "archive": "Archive",
-      "previous": "Previous",
-      "next": "Next",
       "cancel": "Cancel",
       "save": "Save",
       "close": "Close",
@@ -1320,7 +1320,8 @@
     },
     "archive": {
       "title": "Archive exercise",
-      "description": "Archive {{name}}? It will disappear from active selectors but remain in history."
+      "description": "Archive {{name}}? It will disappear from active selectors but remain in history.",
+      "error": "The exercise could not be archived."
     },
     "creator": {
       "titleCreate": "Create exercise",

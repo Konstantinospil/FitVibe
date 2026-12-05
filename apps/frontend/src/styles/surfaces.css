@@ -403,8 +403,11 @@
   list-style: none;
 }
 
-/* A Vibe's icon and name as a metric card label (Vibe changes, Vibe balance). */
-.vibe-metric-label {
+/* An icon beside its text: a Vibe's icon and name as a metric card label (Vibe
+ * changes, Vibe balance), and the nod mark beside a nod count (ADR-053). The
+ * nod count's text style comes from .typography-supporting .text-muted (ADR-055). */
+.vibe-metric-label,
+.home-feed-card__nods {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -598,7 +601,7 @@
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: var(--space-md);
 }
-[data-component="library-pagination"] {
+[data-component="pager"] {
   display: flex;
   justify-content: space-between;
   gap: var(--space-sm);
