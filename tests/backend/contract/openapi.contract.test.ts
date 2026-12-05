@@ -39,6 +39,7 @@ import {
   SESSION_BLOCK_LIMITS,
 } from "../../../apps/backend/src/modules/sessions/sessions.blocks.js";
 import {
+  WORKOUT_LIST_DEFAULT_LIMIT,
   WORKOUT_LIST_MAX_LIMIT,
   WORKOUT_NAME_LIMITS,
   planWorkoutSchema,
@@ -284,6 +285,7 @@ describe("OpenAPI contract alignment", () => {
       (parameter: { name: string }) => parameter.name === "limit",
     );
     expect(listLimit?.schema?.maximum).toBe(WORKOUT_LIST_MAX_LIMIT);
+    expect(listLimit?.schema?.default).toBe(WORKOUT_LIST_DEFAULT_LIMIT);
     expect(Object.keys(paths["/workouts"]?.post?.responses ?? {})).toEqual(
       expect.arrayContaining(["200", "201", "422"]),
     );

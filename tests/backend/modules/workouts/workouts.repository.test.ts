@@ -130,8 +130,8 @@ describe("workouts repository (ADR-052)", () => {
     // Others' workouts only when public, by active accounts, with no block either way.
     expect(callsOf("whereNotExists")).toHaveLength(1);
     expect(callsOf("whereRaw").map((call) => call.args[0])).toEqual([
-      "b.blocked_id = w.owner_id",
-      "b.blocker_id = w.owner_id",
+      "visibility_blocks.blocked_id = w.owner_id",
+      "visibility_blocks.blocker_id = w.owner_id",
     ]);
 
     state.calls = [];

@@ -26,7 +26,12 @@ import {
   unblockUserByAlias,
 } from "./feed.service.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
-import { FEED_BILLBOARD_DEFAULT_LIMIT, FEED_BILLBOARD_MAX_LIMIT } from "./feed.schemas.js";
+import {
+  FEED_BILLBOARD_DEFAULT_LIMIT,
+  FEED_BILLBOARD_MAX_LIMIT,
+  FEED_COMMENT_PAGE_DEFAULT_LIMIT,
+  FEED_COMMENT_PAGE_MAX_LIMIT,
+} from "./feed.schemas.js";
 
 // Removed resolveViewerId - all feed endpoints now require authentication per FR-003 (privacy-by-default)
 // Authentication is enforced via requireAccessToken middleware in routes
@@ -224,7 +229,11 @@ export async function listCommentsHandler(req: Request, res: Response): Promise<
   if (!viewerId) {
     throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
   }
-  const limit = parseLimit(req.query.limit, 50, 200);
+  const limit = parseLimit(
+    req.query.limit,
+    FEED_COMMENT_PAGE_DEFAULT_LIMIT,
+    FEED_COMMENT_PAGE_MAX_LIMIT,
+  );
   const offset = parseOffset(req.query.offset, 0);
   const comments = await listComments(readRouteParam(req.params.feedItemId, "feedItemId"), {
     limit,
