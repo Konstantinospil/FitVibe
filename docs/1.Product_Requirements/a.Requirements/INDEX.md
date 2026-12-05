@@ -1,6 +1,6 @@
 # Requirements Index
 
-**Last Updated**: 2026-11-29
+**Last Updated**: 2026-12-05
 
 Statuses follow the schema: Open, Progressing, Done, Superseded.
 
@@ -23,6 +23,8 @@ Statuses follow the schema: Open, Progressing, Done, Superseded.
 | FR-013 | Lockout UI Feedback & Countdown Timer | Superseded  | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](./FR-013-lockout-ui-feedback.md)                       |
 | FR-014 | Profile Measurements                  | Progressing | High     | SILVER | [FR-014-profile-measurements.md](./FR-014-profile-measurements.md)                     |
 | FR-015 | Vibe Balance                          | Done        | High     | GOLD   | [FR-015-vibe-balance.md](./FR-015-vibe-balance.md)                                     |
+| FR-016 | Challenges                            | Open        | Medium   | SILVER | [FR-016-challenges.md](./FR-016-challenges.md)                                         |
+| FR-017 | Age-based Access                      | Open        | High     | SILVER | [FR-017-age-based-access.md](./FR-017-age-based-access.md)                             |
 
 ## Non-Functional Requirements (NFR)
 
@@ -45,4 +47,4 @@ Statuses follow the schema: Open, Progressing, Done, Superseded.
 
 ---
 
-- **FR:** 15 · **NFR:** 8 · **Other:** 1
+- **FR:** 17 · **NFR:** 8 · **Other:** 1

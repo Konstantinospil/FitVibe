@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-03
+**Updated**: 2026-12-05
 
 > **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), and the feed lives on Home (News feed and Billboard in the Figma Home; `/feed` is a retired route that redirects to Home). Home's feed cards open a dialog to copy, bookmark, comment and report (PR #714). US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
 
@@ -51,6 +51,7 @@ Enable users to share their training sessions, discover content from others, and
 - **Visibility Control**: Sessions default to private; users can make sessions public
 - **Privacy Policy**: Default privacy is private; community guidelines apply
 - **No Data Leakage**: Switching session visibility never leaks past private data
+- **Adults Only**: Only adult accounts can share beyond private, publish, create share links or comment; restricted accounts (minors and accounts without a date of birth) keep the read and appreciation features, and what they shared earlier is hidden until they are adults ([FR-017](./FR-017-age-based-access.md), ADR-054)
 
 ### Social Engagement
 
@@ -182,6 +183,7 @@ Added 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_
 - [FR-004: Planner](./FR-004-planner.md) - Session planning
 - [FR-008: Admin & RBAC](./FR-008-admin-and-rbac.md) - Moderation
 - [FR-009: Profile & Settings](./FR-009-profile-and-settings.md) - User profiles
+- [FR-017: Age-based Access](./FR-017-age-based-access.md) - Adult-only sharing and comments
 - [NFR-002: Privacy](./NFR-002-privacy.md) - Privacy controls
 - [NFR-003: Performance](./NFR-003-performance.md) - Performance requirements
 

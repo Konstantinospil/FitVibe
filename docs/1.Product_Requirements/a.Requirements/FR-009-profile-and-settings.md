@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2026-09-25  
+**Updated**: 2026-12-05  
 **Completed**: 2025-01-21
 
 ---
@@ -50,7 +50,7 @@ The system shall allow users to edit the following profile fields:
 
 The following fields shall be immutable after initial registration:
 
-- **Date of Birth**: Set during registration, cannot be changed
+- **Date of Birth**: Set during registration, cannot be changed. An account registered without one may add it once later, and only an admin can correct it afterwards ([FR-017](./FR-017-age-based-access.md), ADR-054; delivered with E24)
 - **Gender**: Set during registration, cannot be changed
   - Options: man, woman, diverse, prefer not to say
 
@@ -98,7 +98,7 @@ The following fields shall be immutable after initial registration:
 
 ### Business Constraints
 
-- Date of birth and gender are immutable after registration
+- Date of birth and gender are immutable after registration, except adding a missing date of birth once and admin corrections (FR-017)
 - Weight must be positive and within reasonable range
 - Alias must meet content policy requirements
 
@@ -195,5 +195,5 @@ FR-009 covers ordinary profile and preference management completed under E1. The
 
 ---
 
-**Last Updated**: 2026-09-25  
-**Next Review**: N/A (completed scope)
+**Last Updated**: 2026-12-05  
+**Next Review**: N/A (completed scope; the date-of-birth amendment is tracked under FR-017)
