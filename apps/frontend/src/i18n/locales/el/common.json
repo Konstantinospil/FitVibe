@@ -998,8 +998,8 @@
     "news": {
       "unpublished": "Μη δημοσιευμένο",
       "sharedBy": "Κοινοποιήθηκε από {{name}}",
-      "addNod": "Δώσε ένα nod ({{nods}})",
-      "removeNod": "Απόσυρε το nod σου ({{nods}})",
+      "addNod": "{{nods}}, δώσε ένα nod",
+      "removeNod": "{{nods}}, απόσυρε το nod σου",
       "nods_one": "{{count}} nod",
       "nods_other": "{{count}} nods",
       "comments_one": "{{count}} σχόλιο",

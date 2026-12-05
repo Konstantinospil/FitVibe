@@ -988,8 +988,8 @@
     "news": {
       "unpublished": "Nicht veröffentlicht",
       "sharedBy": "Geteilt von {{name}}",
-      "addNod": "Nod geben ({{nods}})",
-      "removeNod": "Deinen Nod zurücknehmen ({{nods}})",
+      "addNod": "{{nods}}, Nod geben",
+      "removeNod": "{{nods}}, deinen Nod zurücknehmen",
       "nods_one": "{{count}} Nod",
       "nods_other": "{{count}} Nods",
       "comments_one": "{{count}} Kommentar",

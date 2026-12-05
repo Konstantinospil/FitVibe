@@ -7,6 +7,11 @@ import * as api from "../../src/services/api";
 import { useThemeStore } from "../../src/store/theme.store";
 import nodIcon from "../../src/assets/nod.svg";
 import nodIconDark from "../../src/assets/nod_dark.svg";
+import de from "../../src/i18n/locales/de/common.json";
+import el from "../../src/i18n/locales/el/common.json";
+import en from "../../src/i18n/locales/en/common.json";
+import es from "../../src/i18n/locales/es/common.json";
+import fr from "../../src/i18n/locales/fr/common.json";
 import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryClient";
 
 // Keys come back with their values, so the assertions see what was interpolated.
@@ -152,4 +157,21 @@ describe("NodButton", () => {
 
     expect(document.querySelector(".home-feed-card__nod-icon")).toHaveAttribute("src", nodIcon);
   });
+});
+
+/**
+ * WCAG 2.5.3 Label in Name: the button shows only the count, so its accessible
+ * name must start with that count. axe does not recognise it inside parentheses.
+ */
+describe("NodButton accessible name in every locale", () => {
+  const locales = { de, el, en, es, fr };
+
+  it.each(Object.entries(locales))(
+    "%s starts both nod labels with the visible count",
+    (_, messages) => {
+      for (const key of ["addNod", "removeNod"] as const) {
+        expect(messages.homeSurface.news[key]).toMatch(/^\{\{nods\}\},/);
+      }
+    },
+  );
 });

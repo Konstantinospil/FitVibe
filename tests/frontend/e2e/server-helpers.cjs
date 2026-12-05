@@ -504,6 +504,75 @@ async function preparePage(
   }
 }
 
+// Feed fixtures: Home's news feed shows completed public sessions (ADR-053), and a
+// nod must come from another athlete (self-nods are rejected with E.FEED.SELF_NOD).
+// Logged in the past, because a completed session cannot be logged in the future.
+const FEED_FIXTURE_LOGGED_AGO_MS = 60 * 60 * 1000;
+const FEED_FIXTURE_LOOKUP_LIMIT = 100;
+
+async function logPublicPerformance(request, title) {
+  const csrfToken = await getCsrfToken(request, "feed fixture session");
+  const response = await retryRateLimitedMutation(
+    () =>
+      request.post(`${APPLICATION_ORIGIN}/api/v1/sessions`, {
+        data: {
+          status: "completed",
+          visibility: "public",
+          title,
+          planned_at: new Date(Date.now() - FEED_FIXTURE_LOGGED_AGO_MS).toISOString(),
+        },
+        headers: { Origin: APPLICATION_ORIGIN, "X-CSRF-Token": csrfToken },
+      }),
+    "E2E feed fixture session",
+  );
+  if (response.status() !== 201) {
+    throw new Error(`Unable to log a public feed fixture session: HTTP ${response.status()}`);
+  }
+  return (await response.json()).id;
+}
+
+async function findOwnFeedItemId(request, sessionId) {
+  const response = await request.get(`${APPLICATION_ORIGIN}/api/v1/feed`, {
+    params: { scope: "me", limit: FEED_FIXTURE_LOOKUP_LIMIT },
+  });
+  if (!response.ok()) {
+    throw new Error(`Unable to read the fixture athlete's feed: HTTP ${response.status()}`);
+  }
+  const { items } = await response.json();
+  const item = items.find((entry) => entry.session?.id === sessionId);
+  if (!item) {
+    throw new Error("The public fixture session was not published to the feed");
+  }
+  return item.feedItemId;
+}
+
+async function nodFeedItem(request, feedItemId) {
+  const csrfToken = await getCsrfToken(request, "feed fixture nod");
+  const response = await retryRateLimitedMutation(
+    () =>
+      request.post(`${APPLICATION_ORIGIN}/api/v1/feed/item/${feedItemId}/nod`, {
+        headers: { Origin: APPLICATION_ORIGIN, "X-CSRF-Token": csrfToken },
+      }),
+    "E2E feed fixture nod",
+  );
+  if (!response.ok()) {
+    throw new Error(`Unable to nod the feed fixture performance: HTTP ${response.status()}`);
+  }
+}
+
+/**
+ * Puts both kinds of nod UI on the athlete's Home feed: their own shared
+ * performance with a nod from another athlete (read-only count and nod mark),
+ * and the other athlete's performance (the nod action).
+ */
+async function seedNoddedPerformances({ athleteRequest, otherAthleteRequest, label }) {
+  const athleteSessionId = await logPublicPerformance(athleteRequest, `${label} own`);
+  const otherSessionId = await logPublicPerformance(otherAthleteRequest, `${label} other`);
+  const athleteFeedItemId = await findOwnFeedItemId(athleteRequest, athleteSessionId);
+  await nodFeedItem(otherAthleteRequest, athleteFeedItemId);
+  return { athleteSessionId, otherSessionId, athleteFeedItemId };
+}
+
 function trackRequests(page, predicate) {
   const requests = [];
   const handler = (request) => {
@@ -624,4 +693,5 @@ module.exports = {
   prepareFullyOnboardedPage,
   prepareConsentRequiredPage,
   prepareFirstLoginState,
+  seedNoddedPerformances,
 };
