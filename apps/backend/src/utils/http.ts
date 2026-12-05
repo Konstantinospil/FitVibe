@@ -42,18 +42,52 @@ export function readRouteParam(value: string | string[], name: string): string {
   );
 }
 
-/**
- * The signed-in user's id from the access token, or null after answering 401.
- * Handlers return as soon as it is null.
- */
-export function requireUser(req: Request, res: Response): string | null {
-  const candidate = req.user;
+/** HTTP status, code and message of a request without a signed-in user (ADR-055). */
+export const UNAUTHENTICATED_STATUS = 401;
+export const UNAUTHENTICATED_CODE = "E.UNAUTHENTICATED";
+export const UNAUTHENTICATED_MESSAGE = "UNAUTHENTICATED";
+
+/** The `sub` claim of the verified access token, or null when there is none. */
+function authenticatedUserId(req: Request): string | null {
+  const candidate: unknown = req.user;
   if (candidate && typeof candidate === "object" && "sub" in candidate) {
     const sub = (candidate as { sub?: unknown }).sub;
-    if (typeof sub === "string") {
+    if (typeof sub === "string" && sub !== "") {
       return sub;
     }
   }
-  res.status(401).json({ error: "Unauthorized" });
   return null;
+}
+
+/**
+ * The signed-in user's id, or null after answering 401; handlers return as soon
+ * as it is null. The body is the error handler's envelope, so this 401 reads the
+ * same as one thrown with `requireUserId` (ADR-055).
+ */
+export function requireUser(req: Request, res: Response): string | null {
+  const userId = authenticatedUserId(req);
+  if (userId) {
+    return userId;
+  }
+  const requestId: unknown = res.locals?.requestId;
+  res.status(UNAUTHENTICATED_STATUS).json({
+    error: {
+      code: UNAUTHENTICATED_CODE,
+      message: UNAUTHENTICATED_MESSAGE,
+      ...(typeof requestId === "string" ? { requestId } : {}),
+    },
+  });
+  return null;
+}
+
+/**
+ * The signed-in user's id, or an HttpError (401) for the error handler to answer.
+ * For handlers that throw rather than return early (ADR-055).
+ */
+export function requireUserId(req: Request): string {
+  const userId = authenticatedUserId(req);
+  if (!userId) {
+    throw new HttpError(UNAUTHENTICATED_STATUS, UNAUTHENTICATED_CODE, UNAUTHENTICATED_MESSAGE);
+  }
+  return userId;
 }

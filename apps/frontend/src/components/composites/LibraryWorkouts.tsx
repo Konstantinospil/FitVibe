@@ -8,6 +8,9 @@ import { CalendarPlus, Eye, Globe, Lock, Pencil, Play, Trash2 } from "lucide-rea
 import OptionSwitch from "./OptionSwitch";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
 import { Modal } from "./Modal";
+import { Pager } from "./Pager";
+import { PlannedStartField } from "./PlannedStartField";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { RetryErrorPanel } from "./StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "./TrainingSurface";
 import { VibeMetricLabel } from "../domain/VibeMetricLabel";
@@ -19,6 +22,7 @@ import { blockCardProps } from "../../lib/sessions/blocks";
 import { plannedStartFromInput } from "../../lib/sessions/plannedStart";
 import { valuesSummary } from "../../lib/sessions/setSummary";
 import { LIBRARY_WORKOUTS_QUERY_KEY, workoutVibes } from "../../lib/workouts/workoutQuery";
+import { isValidWorkoutName } from "../../lib/workouts/workoutName";
 import { getScheduleConflictIds, updateSession } from "../../services/sessionApi";
 import {
   getWorkout,
@@ -111,7 +115,6 @@ export const LibraryWorkouts: React.FC = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const startInputId = useId();
   const nameInputId = useId();
   const [scope, setScope] = useState<WorkoutListScope>("mine");
   const [offset, setOffset] = useState(0);
@@ -187,9 +190,7 @@ export const LibraryWorkouts: React.FC = () => {
 
   const plannedAt = plannedStartFromInput(planStart);
   const trimmedName = newName.trim();
-  const validName =
-    trimmedName.length >= TRAINING_DATA_CONFIG.workoutNameMinLength &&
-    trimmedName.length <= TRAINING_DATA_CONFIG.workoutNameMaxLength;
+  const validName = isValidWorkoutName(newName);
 
   const data = workouts.data?.data ?? [];
   const total = workouts.data?.total ?? 0;
@@ -345,24 +346,7 @@ export const LibraryWorkouts: React.FC = () => {
             <FormFeedback tone="danger">{t("librarySurface.workouts.updateError")}</FormFeedback>
           ) : null}
 
-          <div data-component="library-pagination">
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-            >
-              {t("librarySurface.actions.previous")}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={!hasNext}
-              onClick={() => setOffset(offset + PAGE_SIZE)}
-            >
-              {t("librarySurface.actions.next")}
-            </Button>
-          </div>
+          <Pager offset={offset} pageSize={PAGE_SIZE} hasNext={hasNext} onChange={setOffset} />
         </>
       )}
 
@@ -387,14 +371,10 @@ export const LibraryWorkouts: React.FC = () => {
           <p className="typography-supporting text-secondary">
             {t("librarySurface.workouts.plan.description")}
           </p>
-          <label className="form-label" htmlFor={startInputId}>
-            <span className="form-label-text">{t("librarySurface.workouts.plan.start")}</span>
-          </label>
-          <InputControl
-            id={startInputId}
-            type="datetime-local"
+          <PlannedStartField
+            label={t("librarySurface.workouts.plan.start")}
             value={planStart}
-            onChange={(event) => setPlanStart(event.target.value)}
+            onChange={setPlanStart}
           />
           <FormActions>
             <Button
@@ -449,29 +429,24 @@ export const LibraryWorkouts: React.FC = () => {
         </FormStack>
       </Modal>
 
-      <Modal
-        open={Boolean(removeTarget)}
-        onClose={remove.isPending ? undefined : () => setRemoveTarget(null)}
+      <ConfirmDialog
+        isOpen={Boolean(removeTarget)}
         title={t("librarySurface.workouts.remove.title")}
-        footer={
-          <Button
-            variant="danger"
-            isLoading={remove.isPending}
-            onClick={() => {
-              if (removeTarget) {
-                remove.mutate(removeTarget.id);
-              }
-            }}
-          >
-            {t("librarySurface.workouts.remove.confirm")}
-          </Button>
-        }
-      >
-        <p>{t("librarySurface.workouts.remove.description", { name: removeTarget?.name ?? "" })}</p>
-        {remove.isError ? (
-          <FormFeedback tone="danger">{t("librarySurface.workouts.remove.error")}</FormFeedback>
-        ) : null}
-      </Modal>
+        message={t("librarySurface.workouts.remove.description", {
+          name: removeTarget?.name ?? "",
+        })}
+        confirmLabel={t("librarySurface.workouts.remove.confirm")}
+        cancelLabel={t("librarySurface.actions.cancel")}
+        variant="danger"
+        isConfirming={remove.isPending}
+        error={remove.isError ? t("librarySurface.workouts.remove.error") : null}
+        onConfirm={() => {
+          if (removeTarget) {
+            remove.mutate(removeTarget.id);
+          }
+        }}
+        onCancel={() => setRemoveTarget(null)}
+      />
     </TrainingPanel>
   );
 };

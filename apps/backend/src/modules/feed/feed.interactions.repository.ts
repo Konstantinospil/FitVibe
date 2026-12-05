@@ -1,4 +1,5 @@
 import { db } from "../../db/connection.js";
+import { whereNoBlockBetween } from "../common/visibility.query.js";
 
 const FEED_ITEMS_TABLE = "feed_items";
 const SESSIONS_TABLE = "sessions";
@@ -7,7 +8,6 @@ const PROFILES_TABLE = "profiles";
 const FEED_NODS_TABLE = "feed_nods";
 const SESSION_BOOKMARKS_TABLE = "session_bookmarks";
 const FEED_COMMENTS_TABLE = "feed_comments";
-const USER_BLOCKS_TABLE = "user_blocks";
 const FEED_REPORTS_TABLE = "feed_reports";
 
 /** Records one athlete's nod on a shared performance (ADR-053); a repeat changes nothing. */
@@ -152,7 +152,7 @@ export async function listBookmarkedSessions(
   limit = 50,
   offset = 0,
 ): Promise<BookmarkRow[]> {
-  return db(SESSION_BOOKMARKS_TABLE)
+  const query = db(SESSION_BOOKMARKS_TABLE)
     .join(SESSIONS_TABLE, `${SESSIONS_TABLE}.id`, `${SESSION_BOOKMARKS_TABLE}.session_id`)
     .leftJoin(FEED_ITEMS_TABLE, function joinActiveFeedItem() {
       this.on(
@@ -176,22 +176,9 @@ export async function listBookmarkedSessions(
       `${SESSIONS_TABLE}.points`,
     ])
     .where({ [`${SESSION_BOOKMARKS_TABLE}.user_id`]: userId })
-    .whereNull(`${SESSIONS_TABLE}.deleted_at`)
-    .whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocker_id`, userId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocked_id = ${SESSIONS_TABLE}.owner_id`),
-    )
-    .whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocked_id`, userId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocker_id = ${SESSIONS_TABLE}.owner_id`),
-    )
-    .orderBy(`${SESSION_BOOKMARKS_TABLE}.created_at`, "desc")
-    .limit(limit)
-    .offset(offset);
+    .whereNull(`${SESSIONS_TABLE}.deleted_at`);
+  whereNoBlockBetween(query, userId, `${SESSIONS_TABLE}.owner_id`);
+  return query.orderBy(`${SESSION_BOOKMARKS_TABLE}.created_at`, "desc").limit(limit).offset(offset);
 }
 
 export interface CommentRow {

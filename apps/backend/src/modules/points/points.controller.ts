@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
 
+import { requireUser } from "../../utils/http.js";
+
 import { getPointsHistory, getPointsSummary } from "./points.service.js";
 import type { PointsHistoryQuery } from "./points.types.js";
 import { getBadgeCatalog, getUserBadges } from "./points.repository.js";
@@ -12,21 +14,6 @@ const historyQuerySchema = z.object({
   from: z.string().optional(),
   to: z.string().optional(),
 });
-
-function requireUser(req: Request, res: Response): string | null {
-  const user = req.user as { sub?: string } | undefined;
-  if (!user?.sub) {
-    res.status(401).json({
-      error: {
-        code: "UNAUTHENTICATED",
-        message: "Missing authenticated user context",
-        requestId: res.locals.requestId,
-      },
-    });
-    return null;
-  }
-  return user.sub;
-}
 
 export async function getPointsSummaryHandler(req: Request, res: Response): Promise<void> {
   const userId = requireUser(req, res);

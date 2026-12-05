@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { requireUser } from "../../utils/http.js";
 import { z } from "zod";
 import {
   buildProgressReport,
@@ -26,22 +27,13 @@ const monthsEnum = z
   .transform((v) => parseInt(v, 10))
   .default(12);
 
-function requireUserId(req: Request, res: Response): string | null {
-  const userId = req.user?.sub;
-  if (!userId) {
-    res.status(401).json({ error: "Unauthorized" });
-    return null;
-  }
-  return userId;
-}
-
 export async function summaryHandler(req: Request, res: Response): Promise<void> {
   const parsed = rangeOnlyQuery.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -55,7 +47,7 @@ export async function trendsHandler(req: Request, res: Response): Promise<void> 
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -72,7 +64,7 @@ export async function exercisesHandler(req: Request, res: Response): Promise<voi
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -84,7 +76,7 @@ export async function exercisesHandler(req: Request, res: Response): Promise<voi
 }
 
 export async function plansHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -93,7 +85,7 @@ export async function plansHandler(req: Request, res: Response): Promise<void> {
 }
 
 export async function personalRecordsHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -106,7 +98,7 @@ export async function vibePointsHandler(req: Request, res: Response): Promise<vo
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -120,7 +112,7 @@ export async function vibeBalanceHandler(req: Request, res: Response): Promise<v
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }
@@ -154,7 +146,7 @@ export async function exportHandler(req: Request, res: Response): Promise<void> 
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const userId = requireUserId(req, res);
+  const userId = requireUser(req, res);
   if (!userId) {
     return;
   }

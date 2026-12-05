@@ -9,6 +9,8 @@ import { deleteExercise, listExercises, listExerciseTypes, type Exercise } from 
 import ExerciseCreator from "../components/composites/ExerciseCreator";
 import { FormActions } from "../components/composites/FormStack";
 import { Modal } from "../components/composites/Modal";
+import { Pager } from "../components/composites/Pager";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
@@ -47,6 +49,7 @@ const Library: React.FC = () => {
   const [archiveTarget, setArchiveTarget] = useState<Exercise | null>(null);
   const [workoutExercise, setWorkoutExercise] = useState<Exercise | null | undefined>(undefined);
   const [archiving, setArchiving] = useState(false);
+  const [archiveFailed, setArchiveFailed] = useState(false);
   // SSR markup can be visible before its event handlers have hydrated. Expose
   // readiness only after React has committed this interactive Library surface.
   const [clientHydrated, setClientHydrated] = useState(false);
@@ -123,10 +126,19 @@ const Library: React.FC = () => {
     }
 
     setArchiving(true);
+    setArchiveFailed(false);
     try {
       await deleteExercise(archiveTarget.id);
       setArchiveTarget(null);
       await refresh();
+    } catch (error) {
+      setArchiveFailed(true);
+      logger.apiError(
+        "Failed to archive a Library exercise",
+        error,
+        `/api/v1/exercises/${archiveTarget.id}`,
+        "DELETE",
+      );
     } finally {
       setArchiving(false);
     }
@@ -283,24 +295,12 @@ const Library: React.FC = () => {
                   ))}
                 </div>
 
-                <div data-component="library-pagination">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={offset === 0}
-                    onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-                  >
-                    {t("librarySurface.actions.previous")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={!hasNext}
-                    onClick={() => setOffset(offset + PAGE_SIZE)}
-                  >
-                    {t("librarySurface.actions.next")}
-                  </Button>
-                </div>
+                <Pager
+                  offset={offset}
+                  pageSize={PAGE_SIZE}
+                  hasNext={hasNext}
+                  onChange={setOffset}
+                />
               </>
             )}
           </TrainingPanel>
@@ -335,20 +335,23 @@ const Library: React.FC = () => {
         ) : null}
       </Modal>
 
-      <Modal
-        open={Boolean(archiveTarget)}
-        onClose={() => setArchiveTarget(null)}
+      <ConfirmDialog
+        isOpen={Boolean(archiveTarget)}
         title={t("librarySurface.archive.title")}
-        footer={
-          <Button variant="danger" isLoading={archiving} onClick={() => void archive()}>
-            {t("librarySurface.actions.confirmArchive")}
-          </Button>
-        }
-      >
-        {t("librarySurface.archive.description", {
+        message={t("librarySurface.archive.description", {
           name: archiveTarget?.name ?? "",
         })}
-      </Modal>
+        confirmLabel={t("librarySurface.actions.confirmArchive")}
+        cancelLabel={t("librarySurface.actions.cancel")}
+        variant="danger"
+        isConfirming={archiving}
+        error={archiveFailed ? t("librarySurface.archive.error") : null}
+        onConfirm={() => void archive()}
+        onCancel={() => {
+          setArchiveFailed(false);
+          setArchiveTarget(null);
+        }}
+      />
     </main>
   );
 };

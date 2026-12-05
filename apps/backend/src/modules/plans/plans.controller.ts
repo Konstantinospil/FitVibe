@@ -11,26 +11,15 @@ import {
   activateUserPlan,
 } from "./plans.service.js";
 import { validTimeZone } from "./plans.activation.schedule.js";
-import { HttpError, readRouteParam } from "../../utils/http.js";
+import { HttpError, readRouteParam, requireUserId } from "../../utils/http.js";
 import { planETag } from "./plans.etag.js";
-
-/**
- * Helper to get authenticated user ID from request
- */
-function requireUser(req: Request): string {
-  const userId = req.user?.sub;
-  if (!userId || typeof userId !== "string") {
-    throw new HttpError(401, "E.AUTH.REQUIRED", "Authentication required");
-  }
-  return userId;
-}
 
 /**
  * GET /api/v1/plans
  * List all plans for the authenticated user
  */
 export async function listPlansHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
 
   const statusValue = req.query.status;
   if (statusValue !== undefined && statusValue !== "active" && statusValue !== "completed") {
@@ -58,7 +47,7 @@ export async function listPlansHandler(req: Request, res: Response): Promise<voi
  * Get plan statistics for the authenticated user
  */
 export async function getPlanStatsHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
   const stats = await getUserPlanStats(userId);
   res.json(stats);
 }
@@ -68,7 +57,7 @@ export async function getPlanStatsHandler(req: Request, res: Response): Promise<
  * Get a single plan by ID
  */
 export async function getPlanHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
   const id = readRouteParam(req.params.id, "id");
 
   if (!id) {
@@ -94,7 +83,7 @@ const createPlanSchema = z.object({
  * Create a new plan
  */
 export async function createPlanHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
 
   const parsed = createPlanSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -121,7 +110,7 @@ const updatePlanSchema = z.object({
  * Update an existing plan
  */
 export async function updatePlanHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
   const id = readRouteParam(req.params.id, "id");
 
   if (!id) {
@@ -148,7 +137,7 @@ export async function updatePlanHandler(req: Request, res: Response): Promise<vo
  * Archive a plan (soft delete)
  */
 export async function archivePlanHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
   const id = readRouteParam(req.params.id, "id");
 
   if (!id) {
@@ -164,7 +153,7 @@ export async function archivePlanHandler(req: Request, res: Response): Promise<v
  * Soft delete a plan
  */
 export async function deletePlanHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
   const id = readRouteParam(req.params.id, "id");
 
   if (!id) {
@@ -177,7 +166,7 @@ export async function deletePlanHandler(req: Request, res: Response): Promise<vo
 
 /** POST /api/v1/plans/:id/activate */
 export async function activatePlanHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUser(req);
+  const userId = requireUserId(req);
   const id = readRouteParam(req.params.id, "id");
   const plan = await activateUserPlan(userId, id);
   res.json(plan);

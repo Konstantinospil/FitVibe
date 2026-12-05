@@ -68,7 +68,7 @@ export const NodButton: React.FC<NodButtonProps> = ({ item, viewerId }) => {
 
   if (!viewerId || item.user.id === viewerId) {
     return (
-      <span className="home-feed-card__nods">
+      <span className="home-feed-card__nods typography-supporting text-muted">
         <span className="home-feed-card__nod-mark">{icon}</span>
         {nods}
       </span>

@@ -168,6 +168,41 @@ describe("Library", () => {
     expect(await screen.findByText("workout-seeded")).toBeInTheDocument();
   });
 
+  describe("archiving an exercise (ADR-055)", () => {
+    const openArchive = async () => {
+      renderLibrary();
+      await screen.findByText("Mine");
+      fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.archive" }));
+      return screen.getByRole("dialog", { name: "librarySurface.archive.title" });
+    };
+
+    it("archives after confirming and closes the dialog", async () => {
+      vi.mocked(api.deleteExercise).mockResolvedValue(undefined as never);
+      await openArchive();
+      fireEvent.click(
+        screen.getByRole("button", { name: "librarySurface.actions.confirmArchive" }),
+      );
+
+      await waitFor(() => expect(api.deleteExercise).toHaveBeenCalledWith("m"));
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("dialog", { name: "librarySurface.archive.title" }),
+        ).not.toBeInTheDocument(),
+      );
+    });
+
+    it("keeps the dialog open with an error when archiving fails", async () => {
+      vi.mocked(api.deleteExercise).mockRejectedValue(new Error("network"));
+      await openArchive();
+      fireEvent.click(
+        screen.getByRole("button", { name: "librarySurface.actions.confirmArchive" }),
+      );
+
+      expect(await screen.findByText("librarySurface.archive.error")).toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "librarySurface.archive.title" })).toBeVisible();
+    });
+  });
+
   describe("tabs (ADR-052)", () => {
     it("switches between exercises and saved workouts", async () => {
       renderLibrary();

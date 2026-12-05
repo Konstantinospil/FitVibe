@@ -30,6 +30,8 @@ import { isVibeKey } from "../constants/vibes";
 import { plannedStartFromInput } from "../lib/sessions/plannedStart";
 import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
 import { LIBRARY_WORKOUTS_PATH, LIBRARY_WORKOUTS_QUERY_KEY } from "../lib/workouts/workoutQuery";
+import { isValidWorkoutName } from "../lib/workouts/workoutName";
+import { PlannedStartField } from "../components/composites/PlannedStartField";
 import { saveWorkout } from "../services/workoutApi";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
@@ -183,9 +185,7 @@ const SessionDetail: React.FC = () => {
   // The name starts as the session's title until the athlete edits it.
   const nameDraft = workoutName ?? session?.title ?? "";
   const trimmedWorkoutName = nameDraft.trim();
-  const validWorkoutName =
-    trimmedWorkoutName.length >= TRAINING_DATA_CONFIG.workoutNameMinLength &&
-    trimmedWorkoutName.length <= TRAINING_DATA_CONFIG.workoutNameMaxLength;
+  const validWorkoutName = isValidWorkoutName(nameDraft);
   const copyPlannedAt = plannedStartFromInput(copyDate);
 
   const scheduledRange = (value: SessionWithExercises) =>
@@ -330,14 +330,11 @@ const SessionDetail: React.FC = () => {
           <SessionExercises session={session} />
           {isOwner && session.status !== "canceled" ? (
             <TrainingPanel title={t("sessionDetail.reuse")}>
-              <label className="form-label">
-                <span className="form-label-text">{t("sessionDetail.reuseDate")}</span>
-                <InputControl
-                  type="datetime-local"
-                  value={copyDate}
-                  onChange={(event) => setCopyDate(event.target.value)}
-                />
-              </label>
+              <PlannedStartField
+                label={t("sessionDetail.reuseDate")}
+                value={copyDate}
+                onChange={setCopyDate}
+              />
               <Button
                 variant="secondary"
                 disabled={busy || copyPlannedAt === null}
