@@ -175,6 +175,13 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   user_update: { points: 20, duration: 60 },
   vibeforms_me_get: { points: 60, duration: 60 },
   vibeforms_me_preferences_put: { points: 20, duration: 60 },
+  // Reusable workouts (ADR-052): Library browsing, saving and planning.
+  workouts_create: { points: 20, duration: 60 },
+  workouts_delete: { points: 20, duration: 60 },
+  workouts_get: { points: 60, duration: 60 },
+  workouts_list: { points: 60, duration: 60 },
+  workouts_plan: { points: 20, duration: 60 },
+  workouts_update: { points: 30, duration: 60 },
 } satisfies Record<string, RateLimitPolicy>;
 
 export function getRouteRateLimitPolicy(key: string): RateLimitPolicy {

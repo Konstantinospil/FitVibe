@@ -94,6 +94,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     feedComments,
     bookmarks,
     reports,
+    workouts,
     twoFactorSettings,
   ] = await Promise.all([
     db<GenericRow>("bio_attribute_values").where({ user_id: userId }).orderBy("measured_at", "asc"),
@@ -120,6 +121,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     db<GenericRow>("feed_comments").where({ user_id: userId }),
     db<GenericRow>("session_bookmarks").where({ user_id: userId }),
     db<GenericRow>("feed_reports").where({ reporter_id: userId }),
+    db<GenericRow>("workout_templates").where({ owner_id: userId }).orderBy("created_at", "asc"),
     db<{ is_enabled: boolean; is_verified: boolean }>("user_2fa_settings")
       .where("user_id", userId)
       .select("is_enabled", "is_verified")
@@ -190,6 +192,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     sessionExercises: sessionExercises.length,
     sessionSets: exerciseSets.length,
     plans: plans.length,
+    workouts: workouts.length,
     personalExercises: exercises.length,
     personalRecords: personalRecords.length,
     metrics: metrics.bio.length + metrics.perf.length + metrics.consents.length,
@@ -243,6 +246,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
       sets: exerciseSets,
       blocks: sessionBlocks,
       intake: sessionIntake,
+      workouts,
     },
     points: {
       total: totalPoints,

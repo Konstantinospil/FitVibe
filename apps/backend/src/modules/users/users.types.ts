@@ -156,6 +156,8 @@ export interface UserDataExportBundle {
     blocks: Record<string, unknown>[];
     /** ADR-045: water and food energy recorded with workouts. */
     intake: Record<string, unknown>[];
+    /** ADR-052: workouts saved from the user's sessions. */
+    workouts: Record<string, unknown>[];
   };
   points: {
     total: number;

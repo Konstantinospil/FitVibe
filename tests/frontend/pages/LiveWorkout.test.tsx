@@ -526,6 +526,37 @@ describe("LiveWorkout", () => {
     expect(await screen.findByText("Home page")).toBeInTheDocument();
   });
 
+  it("warns that discarding also removes the Library workout saved from it (ADR-052)", async () => {
+    mocked.getSession.mockResolvedValue(
+      liveSession({ saved_workout: { id: "workout-1", name: "Leg day" } }),
+    );
+    renderLive();
+
+    await currentSet();
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.finish" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByText(/discardSavedWorkout/)).not.toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "liveWorkout.actions.discard" }));
+
+    expect(
+      await within(dialog).findByText(/liveWorkout\.finish\.discardSavedWorkout/),
+    ).toBeInTheDocument();
+  });
+
+  it("gives no workout warning when the session is not saved as one", async () => {
+    renderLive();
+
+    await currentSet();
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.finish" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "liveWorkout.actions.discard" }));
+
+    expect(
+      await within(dialog).findByText("liveWorkout.finish.discardWarning"),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/discardSavedWorkout/)).not.toBeInTheDocument();
+  });
+
   it("explains when the workout has ended elsewhere", async () => {
     mocked.recordSet.mockRejectedValue(conflict());
     renderLive();

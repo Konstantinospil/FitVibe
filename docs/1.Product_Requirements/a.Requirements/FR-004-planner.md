@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2025-11-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-04
 
 ---
 
@@ -48,6 +48,16 @@ The system shall provide training plan management with the following capabilitie
 - **Conflict Detection**: Client and server-side detection of overlapping sessions
 - **Calendar Views**: Support month/week/day views with proper time slots
 - **Mobile Support**: Touch gesture support for mobile devices (screen width ≥320px)
+
+### Reusable Workouts
+
+Added 2026-12-04 ([ADR-052](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-052-reusable-workouts.md), [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md)).
+
+- **Save as Workout**: Users can save one of their sessions as a named, reusable workout; it points to the session's planned structure and holds no exercises of its own
+- **Private by Default**: A workout is private until its owner makes it public; a public workout shows only its planned structure, never what was actually done
+- **Library**: The Library lists the user's own workouts and public ones, with Plan (at a chosen time) and Start (now)
+- **No Double Booking**: Planning a workout into a time that overlaps another session is refused
+- **Archive**: Owners can remove a workout from the Library; deleting the source session archives it
 
 ### Validation
 

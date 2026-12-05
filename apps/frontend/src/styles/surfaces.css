@@ -607,6 +607,17 @@
   display: grid;
   gap: var(--space-sm);
 }
+/* A saved workout (ADR-052), on .stack-list: the Vibes it trains in a row, and
+ * its planned sets packed closely in the details. */
+.stack-list[data-slot="workout-vibes"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+  padding-top: var(--space-xs);
+}
+.stack-list[data-slot="workout-sets"] {
+  gap: var(--space-xs);
+}
 
 /* Keep content fluid at narrow viewports and browser zoom. The typography
  * roles above remain token-driven; wrapping must not force horizontal scroll. */

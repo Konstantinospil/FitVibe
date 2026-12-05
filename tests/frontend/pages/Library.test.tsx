@@ -16,6 +16,9 @@ vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
   return { ...actual, listExercises: vi.fn(), listExerciseTypes: vi.fn(), deleteExercise: vi.fn() };
 });
+vi.mock("../../src/components/composites/LibraryWorkouts", () => ({
+  LibraryWorkouts: () => <div>library-workouts</div>,
+}));
 vi.mock("../../src/components/composites/ExerciseCreator", () => ({
   default: ({ open, exercise }: { open: boolean; exercise?: api.Exercise | null }) =>
     open ? <div>{exercise ? "creator-edit" : "creator-create"}</div> : null,
@@ -97,10 +100,10 @@ describe("Library", () => {
     vi.clearAllMocks();
   });
 
-  const renderLibrary = () =>
+  const renderLibrary = (entry = "/library") =>
     render(
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[entry]}>
           <Library />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -163,6 +166,35 @@ describe("Library", () => {
       screen.getAllByRole("button", { name: "librarySurface.actions.addToWorkout" })[0],
     );
     expect(await screen.findByText("workout-seeded")).toBeInTheDocument();
+  });
+
+  describe("tabs (ADR-052)", () => {
+    it("switches between exercises and saved workouts", async () => {
+      renderLibrary();
+      expect(await screen.findByText("Global")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "librarySurface.sections.exercises" }),
+      ).toHaveAttribute("aria-pressed", "true");
+
+      fireEvent.click(screen.getByRole("button", { name: "librarySurface.sections.workouts" }));
+
+      expect(await screen.findByText("library-workouts")).toBeInTheDocument();
+      expect(screen.queryByText("Global")).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("librarySurface.filters.search")).not.toBeInTheDocument();
+    });
+
+    it("opens on the workouts tab from its link, without loading exercises", async () => {
+      renderLibrary("/library?tab=workouts");
+
+      expect(await screen.findByText("library-workouts")).toBeInTheDocument();
+      expect(vi.mocked(api.listExercises)).not.toHaveBeenCalled();
+    });
+
+    it("falls back to exercises for an unknown tab", async () => {
+      renderLibrary("/library?tab=unknown");
+
+      expect(await screen.findByText("Global")).toBeInTheDocument();
+    });
   });
 });
 export {};

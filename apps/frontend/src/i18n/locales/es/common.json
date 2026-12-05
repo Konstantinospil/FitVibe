@@ -1252,7 +1252,17 @@
     "stoppedEarly": "Terminado antes de tiempo",
     "copiedFromFeed": "Copiado de un entrenamiento compartido en el feed.",
     "shareToFeed": "Compartir en el feed",
-    "stopSharing": "Dejar de compartir"
+    "stopSharing": "Dejar de compartir",
+    "workout": {
+      "title": "Biblioteca",
+      "description": "Guarda los ejercicios y las series planificadas de esta sesión como un entrenamiento que puedes volver a planificar o compartir.",
+      "name": "Nombre del entrenamiento",
+      "save": "Guardar como entrenamiento",
+      "saved": "Guardado en tu biblioteca como {{name}}.",
+      "open": "Abrir tus entrenamientos",
+      "needsExercises": "Añade al menos un ejercicio para guardar esta sesión como entrenamiento.",
+      "error": "No se pudo guardar el entrenamiento."
+    }
   },
   "sessionBlocks": {
     "kind": {
@@ -1267,9 +1277,11 @@
   "librarySurface": {
     "title": "Biblioteca",
     "description": "Descubre ejercicios, gestiona tu propia biblioteca y crea entrenamientos.",
+    "tabsLabel": "Sección de la biblioteca",
     "sections": {
       "search": "Búsqueda y filtros",
-      "exercises": "Ejercicios"
+      "exercises": "Ejercicios",
+      "workouts": "Entrenamientos"
     },
     "actions": {
       "createExercise": "Nuevo ejercicio",
@@ -1333,6 +1345,64 @@
         "update": "No se pudo actualizar el ejercicio.",
         "types": "No se pudieron cargar los tipos de ejercicio."
       }
+    },
+    "workouts": {
+      "scopeLabel": "Mostrar entrenamientos",
+      "scope": {
+        "mine": "Mis entrenamientos",
+        "public": "Públicos"
+      },
+      "visibility": {
+        "private": "Privado",
+        "public": "Público"
+      },
+      "by": "De {{name}}",
+      "summary": "{{minutes}} min · {{count}} ejercicio",
+      "summary_other": "{{minutes}} min · {{count}} ejercicios",
+      "vibesLabel": "Vibes que trabaja este entrenamiento",
+      "actions": {
+        "plan": "Planificar",
+        "start": "Empezar ahora",
+        "rename": "Cambiar nombre",
+        "makePublic": "Hacer público",
+        "makePrivate": "Hacer privado",
+        "remove": "Quitar"
+      },
+      "states": {
+        "loading": "Cargando entrenamientos…",
+        "error": "No se pudieron cargar los entrenamientos.",
+        "empty": {
+          "mine": "Aún no tienes entrenamientos guardados. Abre una de tus sesiones y elige Guardar como entrenamiento.",
+          "public": "Aún no hay entrenamientos públicos."
+        }
+      },
+      "details": {
+        "loading": "Cargando el entrenamiento…",
+        "error": "No se pudo cargar el entrenamiento.",
+        "sets": "{{count}} serie",
+        "sets_other": "{{count}} series",
+        "set": "Serie {{number}}: {{values}}",
+        "noTarget": "sin objetivo"
+      },
+      "plan": {
+        "title": "Planificar {{name}}",
+        "description": "El entrenamiento se añade a tu calendario como sesión privada. Allí puedes cambiarlo como cualquier otra sesión.",
+        "start": "Inicio",
+        "confirm": "Añadir al calendario",
+        "error": "No se pudo planificar el entrenamiento.",
+        "conflict": "Ya hay otra sesión planificada a esa hora. Elige otra hora."
+      },
+      "rename": {
+        "title": "Cambiar nombre del entrenamiento",
+        "name": "Nombre"
+      },
+      "remove": {
+        "title": "Quitar entrenamiento",
+        "description": "¿Quitar {{name}} de tu biblioteca? Las sesiones que planificaste con él y la sesión de la que se guardó se mantienen.",
+        "confirm": "Quitar entrenamiento",
+        "error": "No se pudo quitar el entrenamiento."
+      },
+      "updateError": "No se pudo cambiar el entrenamiento."
     }
   },
   "logSurface": {
@@ -1499,7 +1569,8 @@
       "remaining": "Series sin hacer",
       "scoring": "Solo las series que completaste cuentan para los puntos.",
       "discardTitle": "¿Descartar este entrenamiento?",
-      "discardWarning": "Se eliminarán el entrenamiento y todas las series registradas, y no se otorgarán puntos."
+      "discardWarning": "Se eliminarán el entrenamiento y todas las series registradas, y no se otorgarán puntos.",
+      "discardSavedWorkout": "Esta sesión está guardada en tu biblioteca como {{name}}. Si la descartas, también se quitará ese entrenamiento."
     },
     "actions": {
       "continue": "Continuar entrenamiento",
