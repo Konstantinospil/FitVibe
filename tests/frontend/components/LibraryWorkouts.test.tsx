@@ -364,7 +364,7 @@ describe("LibraryWorkouts (ADR-052, US-4.6)", () => {
     renderTab();
     await screen.findByText("Workout 0");
 
-    fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.next" }));
+    fireEvent.click(screen.getByRole("button", { name: "actions.next" }));
     expect(await screen.findByText("Workout 20")).toBeInTheDocument();
     expect(mocked.listWorkouts).toHaveBeenLastCalledWith({ scope: "mine", limit: 20, offset: 20 });
   });

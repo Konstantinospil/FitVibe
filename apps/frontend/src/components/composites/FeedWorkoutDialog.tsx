@@ -2,11 +2,12 @@ import type React from "react";
 import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Button, InputControl, TextareaControl } from "@fitvibe/ui";
+import { Button, TextareaControl } from "@fitvibe/ui";
 import { FeedComments } from "./FeedComments";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
 import { Modal } from "./Modal";
 import { NodButton } from "./NodButton";
+import { PlannedStartField } from "./PlannedStartField";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { FEED_QUERY_KEY } from "../../lib/feed/feedQuery";
 import { plannedStartFromInput } from "../../lib/sessions/plannedStart";
@@ -40,7 +41,6 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const startId = useId();
   const reasonId = useId();
   const ownWorkout = item.user.id === viewerId;
   const sessionId = item.session.id;
@@ -102,14 +102,10 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
             <p className="typography-supporting text-secondary">
               {t("feedWorkout.copy.description")}
             </p>
-            <label className="form-label" htmlFor={startId}>
-              <span className="form-label-text">{t("feedWorkout.copy.start")}</span>
-            </label>
-            <InputControl
-              id={startId}
-              type="datetime-local"
+            <PlannedStartField
+              label={t("feedWorkout.copy.start")}
               value={start}
-              onChange={(event) => setStart(event.target.value)}
+              onChange={setStart}
             />
             <FormActions>
               <Button

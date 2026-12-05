@@ -1010,26 +1010,10 @@
   display: block;
 }
 
-/* The nod count on one's own performance (ADR-053), with the nod mark beside it. */
-.home-feed-card__nods {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  color: var(--color-text-muted);
-  font-size: var(--type-supporting-size);
-  line-height: var(--type-supporting-line-height);
-}
-
 .home-feed-card__nod-mark {
   width: var(--space-lg);
   height: var(--space-lg);
   flex: none;
-}
-
-.home-feed-card__comments {
-  color: var(--color-text-muted);
-  font-size: var(--type-supporting-size);
-  line-height: var(--type-supporting-line-height);
 }
 
 

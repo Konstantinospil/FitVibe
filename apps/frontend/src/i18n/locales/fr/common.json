@@ -1211,7 +1211,9 @@
     }
   },
   "actions": {
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "sessionDetail": {
     "title": "Entraînement",
@@ -1290,8 +1292,6 @@
       "details": "Voir les détails",
       "edit": "Modifier",
       "archive": "Archiver",
-      "previous": "Précédent",
-      "next": "Suivant",
       "cancel": "Annuler",
       "save": "Enregistrer",
       "close": "Fermer",
@@ -1320,7 +1320,8 @@
     },
     "archive": {
       "title": "Archiver l’exercice",
-      "description": "Archiver {{name}} ? Il disparaîtra des sélecteurs actifs mais restera dans l’historique."
+      "description": "Archiver {{name}} ? Il disparaîtra des sélecteurs actifs mais restera dans l’historique.",
+      "error": "L'exercice n'a pas pu être archivé."
     },
     "creator": {
       "titleCreate": "Créer un exercice",
