@@ -58,6 +58,7 @@
 | ADR-052 | Reusable Workouts Are an Identity over a Session                                                  | Accepted   | 2026-12-03    | [ADR-052-reusable-workouts.md](./ADR-052-reusable-workouts.md)                                                                       |
 | ADR-053 | Nods Reward the Athlete's Performance                                                             | Accepted   | 2026-12-03    | [ADR-053-nods-reward-performances.md](./ADR-053-nods-reward-performances.md)                                                         |
 | ADR-054 | Challenges and Age-based Access                                                                   | Accepted   | 2026-12-05    | [ADR-054-challenges-and-age-based-access.md](./ADR-054-challenges-and-age-based-access.md)                                           |
+| ADR-055 | Shared Building Blocks for Repeated UI and Query Logic                                            | Proposed   | 2026-12-05    | [ADR-055-shared-building-blocks.md](./ADR-055-shared-building-blocks.md)                                                             |
 
 ## Numbering notes
 
@@ -91,3 +92,4 @@
 - ADR-052 makes a reusable workout a named pointer to one session's planned structure (`workout_templates`, `sessions.template_id`), saved on purpose and listed in a Library Workouts tab; it replaces the unbuilt TDD template tables.
 - ADR-053 attaches nods to the shared performance (the existing feed likes, renamed `feed_nods`), credited to the athlete who did it, and defines the monthly Billboard: top performances and the athlete of the month. It supersedes #361's nods-on-templates decision.
 - ADR-054 adds challenges (total, consistency, achievement; 1–12 months; locked targets; no money), phased solo fitness → lifestyle → community, and age-based access: minors and accounts without a date of birth can't share publicly, comment or use the fasting and bodyweight features; a missing date of birth can be added once and admins correct it with an audited reason. Age-based access, with notices telling users what is off and why, is in the vNext MVP (v1.1).
+- ADR-055 (proposed) gives each repeated piece one owner: `isValidWorkoutName`, `Pager`, `PlannedStartField` and `ConfirmDialog` (now with pending and error states) in the frontend; `whereNoBlockBetween` and `whereActiveAccount` for visibility queries, and `requireUser` / `requireUserId` with one 401 body, in the backend; and pins the feed limits the frontend mirrors.
