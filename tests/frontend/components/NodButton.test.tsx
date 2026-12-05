@@ -4,6 +4,9 @@ import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NodButton } from "../../src/components/composites/NodButton";
 import * as api from "../../src/services/api";
+import { useThemeStore } from "../../src/store/theme.store";
+import nodIcon from "../../src/assets/nod.svg";
+import nodIconDark from "../../src/assets/nod_dark.svg";
 import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryClient";
 
 // Keys come back with their values, so the assertions see what was interpolated.
@@ -55,6 +58,7 @@ const performance = (overrides: Partial<api.FeedItem> = {}): api.FeedItem => ({
  */
 describe("NodButton", () => {
   let queryClient: QueryClient;
+  const initialTheme = useThemeStore.getState().theme;
 
   const renderNod = (item = performance(), viewerId: string | undefined = VIEWER) =>
     render(
@@ -70,6 +74,7 @@ describe("NodButton", () => {
   afterEach(async () => {
     await cleanupQueryClient(queryClient);
     vi.clearAllMocks();
+    useThemeStore.setState({ theme: initialTheme });
   });
 
   it("gives a nod and counts it at once, with the nod mark", async () => {
@@ -131,5 +136,20 @@ describe("NodButton", () => {
 
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText("homeSurface.news.nods(2)")).toBeInTheDocument();
+  });
+
+  it("uses the inverted nod mark on the dark theme so it stays visible", () => {
+    expect(nodIconDark).not.toBe(nodIcon);
+    useThemeStore.setState({ theme: "dark" });
+    renderNod();
+
+    expect(screen.getByRole("button").querySelector("img")).toHaveAttribute("src", nodIconDark);
+  });
+
+  it("uses the original nod mark on the light theme", () => {
+    useThemeStore.setState({ theme: "light" });
+    renderNod(performance({ user: { id: VIEWER, username: "me" } }));
+
+    expect(document.querySelector(".home-feed-card__nod-icon")).toHaveAttribute("src", nodIcon);
   });
 });
