@@ -204,6 +204,15 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-4.5-AC02 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Proposed | Integration | [US-4.5-AC02.md](./US-4.5-AC02.md) |
 | US-4.5-AC03 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Proposed | E2E         | [US-4.5-AC03.md](./US-4.5-AC03.md) |
 
+#### US-4.6: Reusable Workouts
+
+| AC ID       | Story                                                   | Status   | Test Method             | File                               |
+| ----------- | ------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-4.6-AC01 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC01.md](./US-4.6-AC01.md) |
+| US-4.6-AC02 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC02.md](./US-4.6-AC02.md) |
+| US-4.6-AC03 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC03.md](./US-4.6-AC03.md) |
+| US-4.6-AC04 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC04.md](./US-4.6-AC04.md) |
+
 ### Epic 5: Logging & Import
 
 #### US-5.1: Manual Logging
@@ -507,7 +516,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 190
+**Total ACs**: 194
 
 ### Epic 13: WCAG 2.2 Compliance Update
 

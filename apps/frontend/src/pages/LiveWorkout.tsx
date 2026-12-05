@@ -247,7 +247,16 @@ const FinishDialog: React.FC<FinishDialogProps> = ({
       <FormStack as="div" className="live-finish">
         {error ? <FormFeedback tone="danger">{error}</FormFeedback> : null}
         {confirmDiscard ? (
-          <p>{t("liveWorkout.finish.discardWarning")}</p>
+          <>
+            <p>{t("liveWorkout.finish.discardWarning")}</p>
+            {session.saved_workout ? (
+              <p>
+                {t("liveWorkout.finish.discardSavedWorkout", {
+                  name: session.saved_workout.name,
+                })}
+              </p>
+            ) : null}
+          </>
         ) : (
           <>
             <div className="metric-card-grid">

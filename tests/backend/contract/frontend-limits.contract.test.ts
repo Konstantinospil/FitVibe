@@ -5,6 +5,10 @@ import {
   SESSION_TEXT_LIMITS,
 } from "../../../apps/backend/src/modules/sessions/sessions.normalization.js";
 import { SESSION_BLOCK_LIMITS } from "../../../apps/backend/src/modules/sessions/sessions.blocks.js";
+import {
+  WORKOUT_LIST_MAX_LIMIT,
+  WORKOUT_NAME_LIMITS,
+} from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
 import { BODY_WEIGHT_KG_LIMITS } from "../../../apps/backend/src/utils/units.js";
 import { ACCOUNT_LIMITS } from "../../../apps/frontend/src/config/account.js";
 import { TRAINING_DATA_CONFIG } from "../../../apps/frontend/src/config/trainingSurfaces.js";
@@ -44,6 +48,12 @@ describe("frontend limits mirror the server", () => {
     expect(TRAINING_DATA_CONFIG.blockCircuitMinExercises).toBe(
       SESSION_BLOCK_LIMITS.minCircuitMembers,
     );
+  });
+
+  it("workout name and Library page bounds match the workouts module (ADR-052)", () => {
+    expect(TRAINING_DATA_CONFIG.workoutNameMinLength).toBe(WORKOUT_NAME_LIMITS.minLength);
+    expect(TRAINING_DATA_CONFIG.workoutNameMaxLength).toBe(WORKOUT_NAME_LIMITS.maxLength);
+    expect(TRAINING_DATA_CONFIG.libraryWorkoutPageSize).toBeLessThanOrEqual(WORKOUT_LIST_MAX_LIMIT);
   });
 
   it("body weight bounds match the units module", () => {

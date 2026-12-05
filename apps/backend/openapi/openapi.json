@@ -46,6 +46,10 @@
       "description": "Planning and workout sessions"
     },
     {
+      "name": "Workouts",
+      "description": "Reusable workouts in the Library (ADR-052)"
+    },
+    {
       "name": "Vibeforms",
       "description": "Personalized Vibeform profiles and preferences"
     },
@@ -2019,6 +2023,484 @@
         }
       }
     },
+    "/workouts": {
+      "get": {
+        "summary": "List workouts in the Library",
+        "description": "`mine`: the athlete's own workouts, private and public. `public`: every public workout the athlete may see, their own included. Archived workouts and workouts whose source session was deleted are never listed. Newest first.",
+        "tags": ["Workouts"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["mine", "public"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.WORKOUT.NOT_FOUND`: no such workout, or one the athlete may not see (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Save a session as a workout",
+        "description": "Saves one of the athlete's sessions as a private workout named after the session's title unless `name` is given. Saving a session that already has a workout returns that workout with 200.",
+        "tags": ["Workouts"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveWorkoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The workout already saved from this session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutCard"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The new workout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutCard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.SESSION.NOT_FOUND`: not one of the athlete's sessions, or a canceled (deleted) one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.WORKOUT.NO_EXERCISES`, or `E.WORKOUT.NAME_REQUIRED` when the session has no usable title and no name was given.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workouts/{id}": {
+      "get": {
+        "summary": "A workout with its planned structure",
+        "description": "Exercises, prescribed sets and blocks. What the owner actually did and the session's notes are never included.",
+        "tags": ["Workouts"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.WORKOUT.NOT_FOUND`: no such workout, or one the athlete may not see (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Rename or share a workout (owner only)",
+        "tags": ["Workouts"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutCard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.WORKOUT.NOT_FOUND`: no such workout, or one the athlete may not see (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove a workout from the Library (owner only)",
+        "description": "Archives the workout. Its source session and every session planned from it stay as they are.",
+        "tags": ["Workouts"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.WORKOUT.NOT_FOUND`: no such workout, or one the athlete may not see (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workouts/{id}/plan": {
+      "post": {
+        "summary": "Plan a workout",
+        "description": "Creates a private planned session for the athlete at `planned_at` with the workout's exercises, prescribed sets and blocks, outside any plan, titled with the workout's name. Another athlete's notes are not copied. A time that overlaps another active session is refused.",
+        "tags": ["Workouts"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanWorkoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The planned session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionWithExercises"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.WORKOUT.NOT_FOUND`: no such workout, or one the athlete may not see (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.SESSION.SCHEDULE_CONFLICT`: the time overlaps other sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleConflictResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/vibeforms/me": {
       "get": {
         "summary": "Get the current user's normalized Vibeform",
@@ -3778,6 +4260,27 @@
             "description": "The shared workout this one was copied from (US-3.6); null otherwise.",
             "nullable": true
           },
+          "template_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The Library workout this session was planned from (ADR-052); null otherwise.",
+            "nullable": true
+          },
+          "saved_workout": {
+            "type": "object",
+            "description": "On the owner's reads, the active Library workout saved from this session (ADR-052); null when there is none or for anyone else.",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "name"],
+            "nullable": true
+          },
           "started_at": {
             "type": "string",
             "format": "date-time",
@@ -4106,6 +4609,249 @@
           "visibility",
           "exercises"
         ]
+      },
+      "SaveWorkoutRequest": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          }
+        },
+        "required": ["session_id"],
+        "additionalProperties": false
+      },
+      "UpdateWorkoutRequest": {
+        "type": "object",
+        "description": "At least one of name and visibility.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "public"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PlanWorkoutRequest": {
+        "type": "object",
+        "properties": {
+          "planned_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["planned_at"],
+        "additionalProperties": false
+      },
+      "WorkoutCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "public"]
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "username", "displayName"]
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "plannedDurationMin": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 720
+          },
+          "exerciseCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "typeCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Exercise type codes the workout trains, which the client maps to Vibes."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "visibility",
+          "owner",
+          "isOwner",
+          "plannedDurationMin",
+          "exerciseCount",
+          "typeCodes",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "WorkoutDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WorkoutCard"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "exercises": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "exerciseId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "typeCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blockId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    },
+                    "sets": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "order": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "planned": {
+                            "type": "object",
+                            "description": "The set's prescription (targets). Performed values are the top-level set fields.",
+                            "properties": {
+                              "reps": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "nullable": true
+                              },
+                              "weight_kg": {
+                                "type": "number",
+                                "minimum": 0,
+                                "nullable": true
+                              },
+                              "distance_m": {
+                                "type": "number",
+                                "minimum": 0,
+                                "nullable": true
+                              },
+                              "duration_sec": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "nullable": true
+                              },
+                              "rpe": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 10,
+                                "nullable": true
+                              },
+                              "rest_sec": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "nullable": true
+                              }
+                            },
+                            "additionalProperties": false,
+                            "nullable": true
+                          }
+                        },
+                        "required": ["order", "planned"]
+                      }
+                    }
+                  },
+                  "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+                }
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SessionBlock"
+                }
+              }
+            },
+            "required": ["exercises", "blocks"]
+          }
+        ]
+      },
+      "WorkoutListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkoutCard"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["data", "total", "limit", "offset"]
       },
       "ScheduleConflictResponse": {
         "type": "object",

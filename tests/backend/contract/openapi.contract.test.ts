@@ -38,6 +38,13 @@ import {
   SESSION_BLOCK_KINDS,
   SESSION_BLOCK_LIMITS,
 } from "../../../apps/backend/src/modules/sessions/sessions.blocks.js";
+import {
+  WORKOUT_LIST_MAX_LIMIT,
+  WORKOUT_NAME_LIMITS,
+  planWorkoutSchema,
+  saveWorkoutSchema,
+  updateWorkoutSchema,
+} from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
 import openApiSpec from "../../../apps/backend/openapi/openapi.json";
 
 type SchemaMapEntry = {
@@ -69,6 +76,9 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "CreateExerciseTypeRequest", schema: CreateExerciseTypeSchema },
   { name: "UpdateVibeformPreferencesRequest", schema: UpdateVibeformPreferencesSchema },
   { name: "ClientErrorReportRequest", schema: ClientErrorReportSchema },
+  { name: "SaveWorkoutRequest", schema: saveWorkoutSchema },
+  { name: "UpdateWorkoutRequest", schema: updateWorkoutSchema },
+  { name: "PlanWorkoutRequest", schema: planWorkoutSchema },
 ];
 
 type JsonSchemaObject = {
@@ -257,6 +267,31 @@ describe("OpenAPI contract alignment", () => {
       nullable: true,
       allOf: [{ $ref: "#/components/schemas/SessionPhoto" }],
     });
+  });
+
+  it("documents reusable workouts within the server's limits (ADR-052)", () => {
+    const schemas = (openApiSpec as any).components?.schemas ?? {};
+    for (const name of ["SaveWorkoutRequest", "UpdateWorkoutRequest", "WorkoutCard"]) {
+      expect(schemas[name]?.properties?.name).toMatchObject({
+        minLength: WORKOUT_NAME_LIMITS.minLength,
+        maxLength: WORKOUT_NAME_LIMITS.maxLength,
+      });
+    }
+    expect(schemas.WorkoutListResponse?.properties?.limit?.maximum).toBe(WORKOUT_LIST_MAX_LIMIT);
+
+    const paths = (openApiSpec as any).paths ?? {};
+    const listLimit = paths["/workouts"]?.get?.parameters?.find(
+      (parameter: { name: string }) => parameter.name === "limit",
+    );
+    expect(listLimit?.schema?.maximum).toBe(WORKOUT_LIST_MAX_LIMIT);
+    expect(Object.keys(paths["/workouts"]?.post?.responses ?? {})).toEqual(
+      expect.arrayContaining(["200", "201", "422"]),
+    );
+    expect(
+      paths["/workouts/{id}/plan"]?.post?.responses?.[422]?.content?.["application/json"]?.schema
+        ?.$ref,
+    ).toBe("#/components/schemas/ScheduleConflictResponse");
+    expect(Object.keys(paths["/workouts/{id}"] ?? {}).sort()).toEqual(["delete", "get", "patch"]);
   });
 
   it("keeps calculated Vibeform fields read-only on the preference update operation", () => {

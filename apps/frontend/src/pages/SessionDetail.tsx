@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button, InputControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import {
@@ -29,6 +29,8 @@ import { SessionIntakePanel } from "../components/composites/SessionIntakePanel"
 import { isVibeKey } from "../constants/vibes";
 import { plannedStartFromInput } from "../lib/sessions/plannedStart";
 import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
+import { LIBRARY_WORKOUTS_PATH, LIBRARY_WORKOUTS_QUERY_KEY } from "../lib/workouts/workoutQuery";
+import { saveWorkout } from "../services/workoutApi";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 
@@ -96,6 +98,7 @@ const SessionDetail: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [copyDate, setCopyDate] = useState("");
+  const [workoutName, setWorkoutName] = useState<string | null>(null);
   // The server decides who may read a session; ownership only decides which actions show.
   const queryKey = useMemo(() => ["session-detail", id] as const, [id]);
   const query = useQuery({
@@ -164,7 +167,25 @@ const SessionDetail: React.FC = () => {
     },
   });
 
-  const busy = start.isPending || reuse.isPending || share.isPending;
+  // ADR-052: keep this session's structure in the Library as a reusable workout.
+  const saveAsWorkout = useMutation({
+    mutationFn: ({ sessionId, name }: { sessionId: string; name: string }) =>
+      saveWorkout({ session_id: sessionId, name }),
+    onSuccess: async (workout) => {
+      queryClient.setQueryData<SessionWithExercises>(queryKey, (current) =>
+        current ? { ...current, saved_workout: { id: workout.id, name: workout.name } } : current,
+      );
+      await queryClient.invalidateQueries({ queryKey: LIBRARY_WORKOUTS_QUERY_KEY });
+    },
+  });
+
+  const busy = start.isPending || reuse.isPending || share.isPending || saveAsWorkout.isPending;
+  // The name starts as the session's title until the athlete edits it.
+  const nameDraft = workoutName ?? session?.title ?? "";
+  const trimmedWorkoutName = nameDraft.trim();
+  const validWorkoutName =
+    trimmedWorkoutName.length >= TRAINING_DATA_CONFIG.workoutNameMinLength &&
+    trimmedWorkoutName.length <= TRAINING_DATA_CONFIG.workoutNameMaxLength;
   const copyPlannedAt = plannedStartFromInput(copyDate);
 
   const scheduledRange = (value: SessionWithExercises) =>
@@ -332,6 +353,45 @@ const SessionDetail: React.FC = () => {
               {reuse.isError ? (
                 <FormFeedback tone="danger">{t("sessionDetail.saveError")}</FormFeedback>
               ) : null}
+            </TrainingPanel>
+          ) : null}
+          {isOwner && session.status !== "canceled" ? (
+            <TrainingPanel title={t("sessionDetail.workout.title")}>
+              {session.saved_workout ? (
+                <>
+                  <p>{t("sessionDetail.workout.saved", { name: session.saved_workout.name })}</p>
+                  <Link to={LIBRARY_WORKOUTS_PATH}>{t("sessionDetail.workout.open")}</Link>
+                </>
+              ) : session.exercises.length === 0 ? (
+                <p>{t("sessionDetail.workout.needsExercises")}</p>
+              ) : (
+                <>
+                  <p className="typography-supporting text-secondary">
+                    {t("sessionDetail.workout.description")}
+                  </p>
+                  <label className="form-label">
+                    <span className="form-label-text">{t("sessionDetail.workout.name")}</span>
+                    <InputControl
+                      value={nameDraft}
+                      maxLength={TRAINING_DATA_CONFIG.workoutNameMaxLength}
+                      onChange={(event) => setWorkoutName(event.target.value)}
+                    />
+                  </label>
+                  <Button
+                    variant="secondary"
+                    disabled={busy || !validWorkoutName}
+                    isLoading={saveAsWorkout.isPending}
+                    onClick={() =>
+                      saveAsWorkout.mutate({ sessionId: session.id, name: trimmedWorkoutName })
+                    }
+                  >
+                    {t("sessionDetail.workout.save")}
+                  </Button>
+                  {saveAsWorkout.isError ? (
+                    <FormFeedback tone="danger">{t("sessionDetail.workout.error")}</FormFeedback>
+                  ) : null}
+                </>
+              )}
             </TrainingPanel>
           ) : null}
         </>

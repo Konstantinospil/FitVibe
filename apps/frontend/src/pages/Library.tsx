@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, Eye, Pencil, Plus } from "lucide-react";
 import { Button, InputControl, SelectControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { deleteExercise, listExercises, listExerciseTypes, type Exercise } from "../services/api";
 import ExerciseCreator from "../components/composites/ExerciseCreator";
 import { FormActions } from "../components/composites/FormStack";
@@ -12,16 +12,30 @@ import { Modal } from "../components/composites/Modal";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
+import { LibraryWorkouts } from "../components/composites/LibraryWorkouts";
+import OptionSwitch from "../components/composites/OptionSwitch";
 import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
 import { logger } from "../utils/logger";
 
 const PAGE_SIZE = 20;
+
+/** The Library's tabs; `?tab=workouts` (LIBRARY_WORKOUTS_PATH) opens the saved workouts (ADR-052). */
+const LIBRARY_TABS = ["exercises", "workouts"] as const;
+type LibraryTab = (typeof LIBRARY_TABS)[number];
+
+const isLibraryTab = (value: string | null): value is LibraryTab =>
+  (LIBRARY_TABS as readonly (string | null)[]).includes(value);
 
 const Library: React.FC = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const userId = useCurrentUserId();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
+  const tab: LibraryTab = isLibraryTab(requestedTab) ? requestedTab : "exercises";
+  const chooseTab = (next: LibraryTab) =>
+    setSearchParams(next === "exercises" ? {} : { tab: next }, { replace: true });
   const [search, setSearch] = useState("");
   const [typeCode, setTypeCode] = useState("");
   const [muscleGroup, setMuscleGroup] = useState("");
@@ -61,6 +75,7 @@ const Library: React.FC = () => {
       tagList.join(","),
       offset,
     ],
+    enabled: tab === "exercises",
     queryFn: () =>
       listExercises({
         q: search.trim() || undefined,
@@ -148,132 +163,149 @@ const Library: React.FC = () => {
         </FormActions>
       </div>
 
-      <TrainingPanel title={t("librarySurface.sections.search")}>
-        <div data-component="library-filter-grid">
-          <label className="form-label">
-            <span className="form-label-text">{t("librarySurface.filters.search")}</span>
-            <InputControl value={search} onChange={(e) => setSearch(e.target.value)} />
-          </label>
+      <OptionSwitch
+        options={LIBRARY_TABS}
+        value={tab}
+        onChange={chooseTab}
+        label={t("librarySurface.tabsLabel")}
+        optionLabel={(option) => t(`librarySurface.sections.${option}`)}
+      />
 
-          <label className="form-label">
-            <span className="form-label-text">{t("librarySurface.filters.type")}</span>
-            <SelectControl value={typeCode} onChange={(e) => setTypeCode(e.target.value)}>
-              <option value="">{t("librarySurface.filters.allTypes")}</option>
-              {(types.data ?? []).map((type) => (
-                <option key={type.code} value={type.code}>
-                  {type.name}
-                </option>
-              ))}
-            </SelectControl>
-          </label>
+      {tab === "workouts" ? <LibraryWorkouts /> : null}
 
-          <label className="form-label">
-            <span className="form-label-text">{t("librarySurface.filters.muscleGroup")}</span>
-            <InputControl value={muscleGroup} onChange={(e) => setMuscleGroup(e.target.value)} />
-          </label>
+      {tab === "exercises" ? (
+        <>
+          <TrainingPanel title={t("librarySurface.sections.search")}>
+            <div data-component="library-filter-grid">
+              <label className="form-label">
+                <span className="form-label-text">{t("librarySurface.filters.search")}</span>
+                <InputControl value={search} onChange={(e) => setSearch(e.target.value)} />
+              </label>
 
-          <label className="form-label">
-            <span className="form-label-text">{t("librarySurface.filters.equipment")}</span>
-            <InputControl value={equipment} onChange={(e) => setEquipment(e.target.value)} />
-          </label>
+              <label className="form-label">
+                <span className="form-label-text">{t("librarySurface.filters.type")}</span>
+                <SelectControl value={typeCode} onChange={(e) => setTypeCode(e.target.value)}>
+                  <option value="">{t("librarySurface.filters.allTypes")}</option>
+                  {(types.data ?? []).map((type) => (
+                    <option key={type.code} value={type.code}>
+                      {type.name}
+                    </option>
+                  ))}
+                </SelectControl>
+              </label>
 
-          <label className="form-label">
-            <span className="form-label-text">{t("librarySurface.filters.tags")}</span>
-            <InputControl value={tags} onChange={(e) => setTags(e.target.value)} />
-          </label>
-        </div>
-      </TrainingPanel>
+              <label className="form-label">
+                <span className="form-label-text">{t("librarySurface.filters.muscleGroup")}</span>
+                <InputControl
+                  value={muscleGroup}
+                  onChange={(e) => setMuscleGroup(e.target.value)}
+                />
+              </label>
 
-      <TrainingPanel title={t("librarySurface.sections.exercises")}>
-        {exercises.isError ? (
-          <RetryErrorPanel
-            message={t("librarySurface.states.error")}
-            retryLabel={t("actions.retry")}
-            onRetry={() => void exercises.refetch()}
-            isRetrying={exercises.isFetching}
-          />
-        ) : exercises.isLoading ? (
-          <div className="training-empty">{t("librarySurface.states.loading")}</div>
-        ) : data.length === 0 ? (
-          <div className="training-empty">{t("librarySurface.states.noResults")}</div>
-        ) : (
-          <>
-            <div data-component="library-result-grid">
-              {data.map((exercise) => (
-                <TrainingSummaryCard
-                  key={exercise.id}
-                  title={exercise.name}
-                  meta={t(`librarySurface.source.${source(exercise)}`)}
-                  supporting={[exercise.type_code, exercise.muscle_group, exercise.equipment]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  trailing={
-                    <FormActions data-slot="library-card-actions">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        leadingIcon={<Eye />}
-                        onClick={() => setDetail(exercise)}
-                      >
-                        {t("librarySurface.actions.details")}
-                      </Button>
+              <label className="form-label">
+                <span className="form-label-text">{t("librarySurface.filters.equipment")}</span>
+                <InputControl value={equipment} onChange={(e) => setEquipment(e.target.value)} />
+              </label>
 
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        leadingIcon={<Plus />}
-                        onClick={() => setWorkoutExercise(exercise)}
-                      >
-                        {t("librarySurface.actions.addToWorkout")}
-                      </Button>
+              <label className="form-label">
+                <span className="form-label-text">{t("librarySurface.filters.tags")}</span>
+                <InputControl value={tags} onChange={(e) => setTags(e.target.value)} />
+              </label>
+            </div>
+          </TrainingPanel>
 
-                      {exercise.owner_id === userId ? (
-                        <>
+          <TrainingPanel title={t("librarySurface.sections.exercises")}>
+            {exercises.isError ? (
+              <RetryErrorPanel
+                message={t("librarySurface.states.error")}
+                retryLabel={t("actions.retry")}
+                onRetry={() => void exercises.refetch()}
+                isRetrying={exercises.isFetching}
+              />
+            ) : exercises.isLoading ? (
+              <div className="training-empty">{t("librarySurface.states.loading")}</div>
+            ) : data.length === 0 ? (
+              <div className="training-empty">{t("librarySurface.states.noResults")}</div>
+            ) : (
+              <>
+                <div data-component="library-result-grid">
+                  {data.map((exercise) => (
+                    <TrainingSummaryCard
+                      key={exercise.id}
+                      title={exercise.name}
+                      meta={t(`librarySurface.source.${source(exercise)}`)}
+                      supporting={[exercise.type_code, exercise.muscle_group, exercise.equipment]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      trailing={
+                        <FormActions data-slot="library-card-actions">
                           <Button
                             size="sm"
                             variant="ghost"
-                            leadingIcon={<Pencil />}
-                            onClick={() => setCreatorExercise(exercise)}
+                            leadingIcon={<Eye />}
+                            onClick={() => setDetail(exercise)}
                           >
-                            {t("librarySurface.actions.edit")}
+                            {t("librarySurface.actions.details")}
                           </Button>
+
                           <Button
                             size="sm"
-                            variant="danger"
-                            leadingIcon={<Archive />}
-                            onClick={() => setArchiveTarget(exercise)}
+                            variant="secondary"
+                            leadingIcon={<Plus />}
+                            onClick={() => setWorkoutExercise(exercise)}
                           >
-                            {t("librarySurface.actions.archive")}
+                            {t("librarySurface.actions.addToWorkout")}
                           </Button>
-                        </>
-                      ) : null}
-                    </FormActions>
-                  }
-                />
-              ))}
-            </div>
 
-            <div data-component="library-pagination">
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={offset === 0}
-                onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-              >
-                {t("librarySurface.actions.previous")}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                disabled={!hasNext}
-                onClick={() => setOffset(offset + PAGE_SIZE)}
-              >
-                {t("librarySurface.actions.next")}
-              </Button>
-            </div>
-          </>
-        )}
-      </TrainingPanel>
+                          {exercise.owner_id === userId ? (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                leadingIcon={<Pencil />}
+                                onClick={() => setCreatorExercise(exercise)}
+                              >
+                                {t("librarySurface.actions.edit")}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="danger"
+                                leadingIcon={<Archive />}
+                                onClick={() => setArchiveTarget(exercise)}
+                              >
+                                {t("librarySurface.actions.archive")}
+                              </Button>
+                            </>
+                          ) : null}
+                        </FormActions>
+                      }
+                    />
+                  ))}
+                </div>
+
+                <div data-component="library-pagination">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={offset === 0}
+                    onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+                  >
+                    {t("librarySurface.actions.previous")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!hasNext}
+                    onClick={() => setOffset(offset + PAGE_SIZE)}
+                  >
+                    {t("librarySurface.actions.next")}
+                  </Button>
+                </div>
+              </>
+            )}
+          </TrainingPanel>
+        </>
+      ) : null}
 
       <ExerciseCreator
         open={creatorExercise !== undefined}
