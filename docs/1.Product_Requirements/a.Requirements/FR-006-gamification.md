@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2025-11-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-05
 
 ---
 
@@ -108,8 +108,9 @@ The system shall provide a points system with the following capabilities:
 - [FR-004: Planner](./FR-004-planner.md) - Session planning
 - [FR-005: Logging & Import](./FR-005-logging-and-import.md) - Session completion
 - [FR-008: Admin & RBAC](./FR-008-admin-and-rbac.md) - Admin controls
+- [FR-016: Challenges](./FR-016-challenges.md) - Challenge badges (ADR-054)
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-05  
 **Next Review**: 2025-02-21

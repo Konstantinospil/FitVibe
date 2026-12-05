@@ -1,6 +1,6 @@
 # Epics Index
 
-**Last Updated**: 2026-11-29
+**Last Updated**: 2026-12-05
 
 | Epic ID                                         | Title                          | Requirement            | Status      | Priority | Gate   | Effort                            |
 | ----------------------------------------------- | ------------------------------ | ---------------------- | ----------- | -------- | ------ | --------------------------------- |
@@ -26,12 +26,16 @@
 | [E20](./E20-database-encryption.md)             | Database Encryption            | NFR-008                | Progressing | High     | GOLD   | 8-12 story points                 |
 | [E21](./E21-profile-measurements.md)            | Profile Measurements           | FR-014                 | Progressing | High     | SILVER | Re-estimate after code comparison |
 | [E22](./E22-vibe-balance.md)                    | Vibe Balance                   | FR-015                 | Done        | High     | GOLD   | 8-10 story points                 |
+| [E23](./E23-challenges.md)                      | Challenges                     | FR-016                 | Open        | Medium   | SILVER | 23 story points (phase 1)         |
+| [E24](./E24-age-based-access.md)                | Age-based Access               | FR-017                 | Open        | High     | SILVER | 11 story points                   |
 
 ## By Status
 
 ### Open
 
 - E12: Coach Training Unit Assignment
+- E23: Challenges
+- E24: Age-based Access
 
 ### Progressing
 
@@ -73,6 +77,7 @@
 - E16: Admin & RBAC
 - E17: Security
 - E20: Database Encryption
+- E24: Age-based Access
 - E6: Privacy & GDPR
 - E7: Performance Optimization
 - E8: Accessibility
@@ -83,6 +88,7 @@
 - E14: Gamification
 - E18: Internationalization
 - E2: Exercise Library
+- E23: Challenges
 - E3: Sharing & Community
 - E4: Planner Completion
 - E5: Logging & Import
@@ -109,8 +115,10 @@
 - E14: Gamification
 - E18: Internationalization
 - E2: Exercise Library
+- E23: Challenges
+- E24: Age-based Access
 - E3: Sharing & Community
 - E4: Planner Completion
 - E5: Logging & Import
 
-**Total Epics**: 21
+**Total Epics**: 24

@@ -187,7 +187,7 @@ All six original gates were decided on 2026-11-26 and 2026-12-01:
 | 5   | Vibeform user-facing placement | Shown at the centre of the Dashboard; base form chosen in Profile                             | #271, #348 |
 | 6   | Kudos interaction/mark         | Included as the nod mark; nods replace likes as the single appreciation action                | #273, #361 |
 
-Further scope decisions, 2026-12-03:
+Further scope decisions, 2026-12-03 and 2026-12-05:
 
 | Decision                                                                                         | Recorded                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -198,5 +198,6 @@ Further scope decisions, 2026-12-03:
 | Live app text from the database: accepted, implementation deferred past vNext                    | [ADR-047](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-047-database-as-live-source-of-app-text.md)        |
 | Reusable workouts: a named pointer to a session's planned structure, with a Library Workouts tab | [ADR-052](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-052-reusable-workouts.md)                          |
 | Nods reward the performance; the Billboard shows top performances and the athlete of the month   | [ADR-053](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)                   |
+| Challenges (FR-016) and age-based access (FR-017) are specified and come after vNext             | [ADR-054](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-054-challenges-and-age-based-access.md)            |
 
 Still open: the desktop Dashboard/Home layout, the level presentation, and the materialized views (#105, #106).
