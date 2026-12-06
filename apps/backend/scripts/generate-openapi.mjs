@@ -231,6 +231,18 @@ const workoutErrors = {
     ...jsonContent("#/components/schemas/ErrorResponse"),
   },
 };
+// FR-017 (ADR-054 §8, ADR-056): sharing beyond private, publishing, share links,
+// public workouts and comments are refused for minors and accounts without a
+// date of birth. Mirrors modules/users/users.age-policy.ts.
+const ageRestrictedDescription =
+  "`E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed.";
+const ageRestrictedError = {
+  403: {
+    description: ageRestrictedDescription,
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+
 const workoutValidationError = {
   400: {
     description: "Invalid body or query (`error` is the zod field report).",
@@ -504,6 +516,7 @@ const paths = {
       responses: {
         201: jsonContent("#/components/schemas/Session"),
         400: jsonContent("#/components/schemas/ErrorResponse"),
+        ...ageRestrictedError,
       },
     },
   },
@@ -547,7 +560,7 @@ const paths = {
           ...jsonContent("#/components/schemas/ErrorResponse"),
         },
         403: {
-          description: "CSRF check failed.",
+          description: `CSRF check failed, or ${ageRestrictedDescription} Sending \`visibility: "private"\` (stop sharing) is always allowed.`,
           ...jsonContent("#/components/schemas/ErrorResponse"),
         },
         404: {
@@ -881,6 +894,7 @@ const paths = {
       responses: {
         200: jsonContent("#/components/schemas/WorkoutCard"),
         ...workoutValidationError,
+        ...ageRestrictedError,
         ...workoutErrors,
       },
     },

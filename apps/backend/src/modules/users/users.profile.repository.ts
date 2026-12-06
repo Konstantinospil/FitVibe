@@ -160,6 +160,22 @@ export async function getProfileByUserId(
   return row ?? null;
 }
 
+/**
+ * The account's date of birth as `YYYY-MM-DD`, or null when it has none.
+ * Formatted by PostgreSQL so the value doesn't depend on the server's time zone
+ * (`pg` would otherwise parse a DATE as local midnight).
+ */
+export async function getDateOfBirth(
+  userId: string,
+  trx?: Knex.Transaction,
+): Promise<string | null> {
+  const row = await withDb(trx)(PROFILES_TABLE)
+    .select(withDb(trx).raw("to_char(date_of_birth, 'YYYY-MM-DD') as date_of_birth"))
+    .where({ user_id: userId })
+    .first<{ date_of_birth: string | null } | undefined>();
+  return row?.date_of_birth ?? null;
+}
+
 export async function checkAliasAvailable(
   alias: string,
   excludeUserId?: string,
