@@ -59,6 +59,7 @@
 | ADR-053 | Nods Reward the Athlete's Performance                                                             | Accepted   | 2026-12-03    | [ADR-053-nods-reward-performances.md](./ADR-053-nods-reward-performances.md)                                                         |
 | ADR-054 | Challenges and Age-based Access                                                                   | Accepted   | 2026-12-05    | [ADR-054-challenges-and-age-based-access.md](./ADR-054-challenges-and-age-based-access.md)                                           |
 | ADR-055 | Shared Building Blocks for Repeated UI and Query Logic                                            | Proposed   | 2026-12-05    | [ADR-055-shared-building-blocks.md](./ADR-055-shared-building-blocks.md)                                                             |
+| ADR-056 | How the Age Gate Is Enforced on the Server                                                        | Proposed   | 2026-12-06    | [ADR-056-age-gate-implementation.md](./ADR-056-age-gate-implementation.md)                                                           |
 
 ## Numbering notes
 

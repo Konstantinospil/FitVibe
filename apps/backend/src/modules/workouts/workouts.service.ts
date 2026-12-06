@@ -8,6 +8,7 @@ import {
   getSessionWithDetails,
 } from "../sessions/sessions.repository.js";
 import type { SessionWithExercises } from "../sessions/sessions.types.js";
+import { assertVisibilityAllowed } from "../users/users.age-policy.js";
 import {
   archiveWorkout,
   countSessionExercises,
@@ -189,6 +190,9 @@ export async function renameOrShareWorkout(
   changes: { name?: string; visibility?: WorkoutVisibility },
 ): Promise<WorkoutCard> {
   await loadOwnCard(ownerId, id);
+  // FR-017: sharing a workout publicly is for adults only; renaming and
+  // making it private stay open.
+  await assertVisibilityAllowed(ownerId, changes.visibility);
   const updated = await updateWorkout(id, ownerId, changes);
   if (!updated) {
     throw notFound();

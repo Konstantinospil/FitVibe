@@ -6,6 +6,9 @@ import type { Express } from "express";
 import { createUser } from "../../../apps/backend/src/modules/auth/auth.repository.js";
 import { getCurrentTermsVersion } from "../../../apps/backend/src/config/terms.js";
 import { getTestValidPassword } from "./test-passwords.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "./age.js";
+
+export { ADULT_TEST_DATE_OF_BIRTH };
 
 export interface SignedInAthlete {
   userId: string;
@@ -18,7 +21,16 @@ export interface SignedInAthlete {
  * Creates an active, verified athlete and signs in through the real login API.
  * Integration suites call this after `truncateAll()` and `ensureRolesSeeded()`.
  */
-export async function signInNewAthlete(app: Express, prefix: string): Promise<SignedInAthlete> {
+export async function signInNewAthlete(
+  app: Express,
+  prefix: string,
+  options: {
+    /** Defaults to an adult; null gives an account without a date of birth. */
+    dateOfBirth?: string | null;
+  } = {},
+): Promise<SignedInAthlete> {
+  const dateOfBirth =
+    options.dateOfBirth === undefined ? ADULT_TEST_DATE_OF_BIRTH : options.dateOfBirth;
   const password = getTestValidPassword();
   const userId = uuidv4();
   const email = `${prefix}-${userId}@example.com`;
@@ -34,6 +46,7 @@ export async function signInNewAthlete(app: Express, prefix: string): Promise<Si
     terms_accepted: true,
     terms_accepted_at: new Date().toISOString(),
     terms_version: getCurrentTermsVersion(),
+    ...(dateOfBirth === null ? {} : { date_of_birth: dateOfBirth }),
   });
   const login = await request(app).post("/api/v1/auth/login").send({ email, password });
   expect(login.status).toBe(200);

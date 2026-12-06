@@ -1,5 +1,6 @@
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
+import { assertAdultAccount } from "../users/users.age-policy.js";
 import { FEED_COMMENT_MAX_LENGTH } from "./feed.schemas.js";
 import {
   upsertFeedNod,
@@ -220,6 +221,8 @@ export async function createComment(
     feedItem.visibility,
     feedItem.session_id,
   );
+  // FR-017: commenting is for adults only; reading comments stays open.
+  await assertAdultAccount(userId);
 
   const trimmed = (body ?? "").trim();
   if (trimmed.length === 0) {

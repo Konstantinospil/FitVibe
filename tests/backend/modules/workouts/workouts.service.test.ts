@@ -1,4 +1,7 @@
 import * as workoutsService from "../../../../apps/backend/src/modules/workouts/workouts.service.js";
+import * as profileRepository from "../../../../apps/backend/src/modules/users/users.profile.repository.js";
+import { AGE_RESTRICTED_CODE } from "../../../../apps/backend/src/modules/users/users.age-policy.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "../../test-helpers/age.js";
 import * as workoutsRepository from "../../../../apps/backend/src/modules/workouts/workouts.repository.js";
 import * as sessionsRepository from "../../../../apps/backend/src/modules/sessions/sessions.repository.js";
 import * as cloneService from "../../../../apps/backend/src/modules/sessions/sessions.clone.service.js";
@@ -55,9 +58,12 @@ const templateRow = { id: "workout-1", name: "Leg day" } as Awaited<
   ReturnType<typeof workoutsRepository.insertWorkout>
 >;
 
+// FR-017: these suites run as an adult unless a test says otherwise.
+const mockDateOfBirth = jest.spyOn(profileRepository, "getDateOfBirth");
 describe("workouts service (ADR-052)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDateOfBirth.mockResolvedValue(ADULT_TEST_DATE_OF_BIRTH);
     audit.insertAudit.mockResolvedValue(undefined);
   });
 
@@ -289,6 +295,24 @@ describe("workouts service (ADR-052)", () => {
       expect(audit.insertAudit).toHaveBeenCalledWith(
         expect.objectContaining({ action: "workout.update" }),
       );
+    });
+
+    it("refuses sharing publicly for a restricted account and changes nothing (FR-017)", async () => {
+      repo.findVisibleWorkoutCard.mockResolvedValue(cardRow());
+      mockDateOfBirth.mockResolvedValueOnce(null);
+      await expect(
+        workoutsService.renameOrShareWorkout(OWNER, "workout-1", { visibility: "public" }),
+      ).rejects.toMatchObject({ status: 403, code: AGE_RESTRICTED_CODE });
+      expect(repo.updateWorkout).not.toHaveBeenCalled();
+      expect(audit.insertAudit).not.toHaveBeenCalled();
+    });
+
+    it("lets a restricted account rename without reading its date of birth", async () => {
+      repo.findVisibleWorkoutCard.mockResolvedValue(cardRow());
+      repo.updateWorkout.mockResolvedValue(templateRow);
+      await workoutsService.renameOrShareWorkout(OWNER, "workout-1", { name: "Renamed" });
+      expect(repo.updateWorkout).toHaveBeenCalledWith("workout-1", OWNER, { name: "Renamed" });
+      expect(mockDateOfBirth).not.toHaveBeenCalled();
     });
 
     it("hides another athlete's public workout from changes", async () => {

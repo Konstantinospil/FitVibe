@@ -786,6 +786,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -859,7 +869,7 @@
             }
           },
           "403": {
-            "description": "CSRF check failed.",
+            "description": "CSRF check failed, or `E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed. Sending `visibility: \"private\"` (stop sharing) is always allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2320,6 +2330,16 @@
           },
           "401": {
             "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed.",
             "content": {
               "application/json": {
                 "schema": {
