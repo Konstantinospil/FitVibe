@@ -9,9 +9,10 @@ import {
   createComment,
   deleteComment,
   followUserByAlias,
+  getBillboard,
   getFeed,
   getLeaderboard,
-  likeFeedItem,
+  nodFeedItem,
   listBookmarks,
   listComments,
   listUserFollowers,
@@ -20,11 +21,17 @@ import {
   removeBookmark,
   reportComment,
   reportFeedItem,
-  unlikeFeedItem,
+  unnodFeedItem,
   unfollowUserByAlias,
   unblockUserByAlias,
 } from "./feed.service.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
+import {
+  FEED_BILLBOARD_DEFAULT_LIMIT,
+  FEED_BILLBOARD_MAX_LIMIT,
+  FEED_COMMENT_PAGE_DEFAULT_LIMIT,
+  FEED_COMMENT_PAGE_MAX_LIMIT,
+} from "./feed.schemas.js";
 
 // Removed resolveViewerId - all feed endpoints now require authentication per FR-003 (privacy-by-default)
 // Authentication is enforced via requireAccessToken middleware in routes
@@ -110,7 +117,7 @@ export async function getFeedHandler(req: Request, res: Response): Promise<void>
   res.json(result);
 }
 
-export async function likeFeedItemHandler(req: Request, res: Response): Promise<void> {
+export async function nodFeedItemHandler(req: Request, res: Response): Promise<void> {
   const userId = req.user?.sub;
   if (!userId) {
     throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
@@ -122,21 +129,18 @@ export async function likeFeedItemHandler(req: Request, res: Response): Promise<
     userId,
     { feedItemId: readRouteParam(req.params.feedItemId, "feedItemId") },
     async () => {
-      const result = await likeFeedItem(
-        userId,
-        readRouteParam(req.params.feedItemId, "feedItemId"),
-      );
+      const result = await nodFeedItem(userId, readRouteParam(req.params.feedItemId, "feedItemId"));
       return { status: 200, body: result };
     },
   );
 
   if (!handled) {
-    const result = await likeFeedItem(userId, readRouteParam(req.params.feedItemId, "feedItemId"));
+    const result = await nodFeedItem(userId, readRouteParam(req.params.feedItemId, "feedItemId"));
     res.json(result);
   }
 }
 
-export async function unlikeFeedItemHandler(req: Request, res: Response): Promise<void> {
+export async function unnodFeedItemHandler(req: Request, res: Response): Promise<void> {
   const userId = req.user?.sub;
   if (!userId) {
     throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
@@ -148,7 +152,7 @@ export async function unlikeFeedItemHandler(req: Request, res: Response): Promis
     userId,
     { feedItemId: readRouteParam(req.params.feedItemId, "feedItemId") },
     async () => {
-      const result = await unlikeFeedItem(
+      const result = await unnodFeedItem(
         userId,
         readRouteParam(req.params.feedItemId, "feedItemId"),
       );
@@ -157,10 +161,7 @@ export async function unlikeFeedItemHandler(req: Request, res: Response): Promis
   );
 
   if (!handled) {
-    const result = await unlikeFeedItem(
-      userId,
-      readRouteParam(req.params.feedItemId, "feedItemId"),
-    );
+    const result = await unnodFeedItem(userId, readRouteParam(req.params.feedItemId, "feedItemId"));
     res.json(result);
   }
 }
@@ -228,7 +229,11 @@ export async function listCommentsHandler(req: Request, res: Response): Promise<
   if (!viewerId) {
     throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
   }
-  const limit = parseLimit(req.query.limit, 50, 200);
+  const limit = parseLimit(
+    req.query.limit,
+    FEED_COMMENT_PAGE_DEFAULT_LIMIT,
+    FEED_COMMENT_PAGE_MAX_LIMIT,
+  );
   const offset = parseOffset(req.query.offset, 0);
   const comments = await listComments(readRouteParam(req.params.feedItemId, "feedItemId"), {
     limit,
@@ -427,6 +432,16 @@ export async function reportCommentHandler(req: Request, res: Response): Promise
     );
     res.status(201).json(body);
   }
+}
+
+/** The monthly Home Billboard: top performances and the athlete of the month (ADR-053). */
+export async function getBillboardHandler(req: Request, res: Response): Promise<void> {
+  const viewerId = req.user?.sub;
+  if (!viewerId) {
+    throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
+  }
+  const limit = parseLimit(req.query.limit, FEED_BILLBOARD_DEFAULT_LIMIT, FEED_BILLBOARD_MAX_LIMIT);
+  res.json(await getBillboard(viewerId, { limit }));
 }
 
 export async function getLeaderboardHandler(req: Request, res: Response): Promise<void> {

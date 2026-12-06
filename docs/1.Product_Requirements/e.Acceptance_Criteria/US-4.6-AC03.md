@@ -1,0 +1,47 @@
+# US-4.6-AC03: Plan or Start a Workout
+
+---
+
+**AC ID**: US-4.6-AC03  
+**Story ID**: [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md)  
+**Status**: Approved  
+**Priority**: Medium  
+**Test Method**: Integration + component  
+**Created**: 2026-12-04  
+**Updated**: 2026-12-04
+
+---
+
+## Criterion
+
+From a workout the athlete can see, **Plan** creates a planned, private session at the chosen time (`POST /api/v1/workouts/:id/plan`) with the workout's exercises, planned sets and blocks and none of what was actually done, outside any plan, recording the workout (`sessions.template_id`). For another athlete's workout the session also records the source session, so the creator's name can show on it. A time that overlaps another of the athlete's sessions is refused with `422 E.SESSION.SCHEDULE_CONFLICT`, and the dialog says so. **Start** plans the workout now and opens the live workout.
+
+**SMART Criteria Checklist**:
+
+- **Specific**: What the new session contains and records, and the conflict rule
+- **Measurable**: Stored rows and status codes are asserted
+- **Achievable**: Reuses the existing session copy
+- **Relevant**: The point of a reusable workout
+- **Time-bound**: N/A
+
+## Test Method
+
+Integration + component.
+
+## Evidence Required
+
+- `tests/backend/integration/workouts.integration.test.ts` (copied structure without actuals, template and source recorded, overlap refusal)
+- `tests/frontend/components/LibraryWorkouts.test.tsx` (Plan dialog, conflict message, Start navigates to the live workout)
+
+## Related Artifacts
+
+- **Story**: [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md)
+- **Epic**: [E4](../b.Epics/E4-planner-completion.md)
+- **Requirement**: [FR-004](../a.Requirements/FR-004-planner.md)
+- **ADR**: [ADR-052](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-052-reusable-workouts.md)
+
+---
+
+**Last Updated**: 2026-12-04  
+**Verified By**: {Name/Team}  
+**Verified Date**: {YYYY-MM-DD}

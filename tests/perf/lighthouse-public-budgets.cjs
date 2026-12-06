@@ -23,7 +23,7 @@ function metric(report, name) {
 
 /**
  * Exactly match the canonical CI score/category/LCP/JS thresholds, using the
- * median of three independent runs for each public route AND consent scenario.
+ * median of the configured independent runs for each public route AND consent scenario.
  */
 function assertPublicMedianBudgets(rows, paths, scenarios, assertions, runCount) {
   const errors = [];

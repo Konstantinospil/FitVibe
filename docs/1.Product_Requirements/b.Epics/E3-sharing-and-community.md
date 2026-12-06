@@ -10,9 +10,9 @@
 **Gate**: SILVER  
 **Estimated Total Effort**: 15-20 story points  
 **Created**: 2025-01-20  
-**Updated**: 2026-11-29
+**Updated**: 2026-12-01
 
-> **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), but the active app has no `/feed` page: the old `Feed.tsx` is in `apps/frontend/archive/legacy-2026-09`, and Home shows read-only feed cards only. US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
+> **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), and the feed lives on Home (News feed and Billboard in the Figma Home; `/feed` is a retired route that redirects to Home). Home's feed cards open a dialog to copy, bookmark, comment and report (PR #714). US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
 
 ---
 
@@ -39,7 +39,7 @@ Fosters community engagement and knowledge sharing, increasing user retention an
 
 - [US-3.1: Public Feed](../d.User_stories/US-3.1-public-feed.md)
 - [US-3.2: Session Visibility](../d.User_stories/US-3.2-session-visibility.md)
-- [US-3.3: Likes & Bookmarks](../d.User_stories/US-3.3-likes-bookmarks.md)
+- [US-3.3: Nods & Bookmarks](../d.User_stories/US-3.3-likes-bookmarks.md)
 - [US-3.4: Comments](../d.User_stories/US-3.4-comments.md)
 - [US-3.5: User Following](../d.User_stories/US-3.5-user-following.md)
 - [US-3.6: Session Cloning](../d.User_stories/US-3.6-session-cloning.md)

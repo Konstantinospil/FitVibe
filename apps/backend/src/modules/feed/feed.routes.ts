@@ -10,9 +10,10 @@ import {
   createCommentHandler,
   deleteCommentHandler,
   followUserHandler,
+  getBillboardHandler,
   getFeedHandler,
   getLeaderboardHandler,
-  likeFeedItemHandler,
+  nodFeedItemHandler,
   listBookmarksHandler,
   listCommentsHandler,
   listFollowersHandler,
@@ -21,7 +22,7 @@ import {
   removeBookmarkHandler,
   reportCommentHandler,
   reportFeedItemHandler,
-  unlikeFeedItemHandler,
+  unnodFeedItemHandler,
   unfollowUserHandler,
   unblockUserHandler,
 } from "./feed.controller.js";
@@ -35,6 +36,14 @@ feedRouter.get(
   rateLimitByUser("feed_user"),
   rateLimit("feed_public"),
   asyncHandler(getFeedHandler),
+);
+
+feedRouter.get(
+  "/billboard",
+  requireAccessToken,
+  rateLimitByUser("feed_billboard_user"),
+  rateLimit("feed_billboard"),
+  asyncHandler(getBillboardHandler),
 );
 
 feedRouter.get(
@@ -94,19 +103,19 @@ feedRouter.get(
 );
 
 feedRouter.post(
-  "/item/:feedItemId/like",
+  "/item/:feedItemId/nod",
   requireAccessToken,
-  rateLimitByUser("feed_like_user"),
-  rateLimit("feed_like"),
-  asyncHandler(likeFeedItemHandler),
+  rateLimitByUser("feed_nod_user"),
+  rateLimit("feed_nod"),
+  asyncHandler(nodFeedItemHandler),
 );
 
 feedRouter.delete(
-  "/item/:feedItemId/like",
+  "/item/:feedItemId/nod",
   requireAccessToken,
-  rateLimitByUser("feed_like_user"),
-  rateLimit("feed_like"),
-  asyncHandler(unlikeFeedItemHandler),
+  rateLimitByUser("feed_nod_user"),
+  rateLimit("feed_nod"),
+  asyncHandler(unnodFeedItemHandler),
 );
 
 feedRouter.get(

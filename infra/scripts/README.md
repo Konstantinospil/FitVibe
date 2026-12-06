@@ -34,14 +34,20 @@ These scripts use the same environment variables as the backend application:
 ./infra/scripts/backup-database.sh
 ```
 
-Creates a timestamped backup file in the current directory or a specified backup location. The backup includes:
+Creates a timestamped, compressed and GPG-encrypted dump in `BACKUP_DIR` (default `/var/backups/fitvibe/postgres`). The backup includes:
 
 - Full database schema
 - All data
 - Custom types and functions
 - Materialized view definitions
 
-**Output**: `fitvibe_backup_YYYYMMDD_HHMMSS.sql`
+**Output**: `fitvibe_<environment>_YYYYMMDD_HHMMSS.sql.gz.gpg`, with `.sha256` and `.meta` files next to it.
+
+**No backups are scheduled.** FitVibe's MVP deployment runs no backup job ([ADR-050](../../docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)). If you take manual backups, a dump keeps deleted accounts until it is removed, so:
+
+- keep `RETENTION_DAYS` (default 14) at or below the `privacy.dsr_backup_purge_days` setting (default 14);
+- run the script often enough that its pruning happens (it only removes old dumps when it runs);
+- don't keep copies elsewhere for longer than that period.
 
 ### Database Restore
 

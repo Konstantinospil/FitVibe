@@ -968,7 +968,7 @@
     "title": "Accueil",
     "sections": {
       "recentActivity": "Activité récente",
-      "trending": "Entraînements tendance",
+      "billboard": "Billboard",
       "newsFeed": "Fil d’actualité",
       "previousActivities": "Activités précédentes"
     },
@@ -988,25 +988,71 @@
     "news": {
       "unpublished": "Non publié",
       "sharedBy": "Partagé par {{name}}",
-      "addNod": "Donner un nod",
-      "removeNod": "Retirer le nod",
-      "comments": "{{count}} commentaires",
+      "addNod": "{{nods}}, donner un nod",
+      "removeNod": "{{nods}}, retirer votre nod",
+      "nods_one": "{{count}} nod",
+      "nods_other": "{{count}} nods",
+      "comments_one": "{{count}} commentaire",
+      "comments_other": "{{count}} commentaires",
       "nodError": "Le nod n’a pas pu être mis à jour."
     },
+    "billboard": {
+      "athleteOfMonth": "Athlète du mois",
+      "rank": "#{{rank}} · {{nods}}",
+      "monthNods_one": "{{count}} nod ce mois-ci",
+      "monthNods_other": "{{count}} nods ce mois-ci"
+    },
     "loading": {
-      "trending": "Chargement des entraînements tendance…",
+      "billboard": "Chargement du Billboard…",
       "news": "Chargement du fil d’actualité…",
       "activities": "Chargement des activités précédentes…"
     },
     "empty": {
-      "trending": "Aucun entraînement tendance.",
+      "billboard": "Pas encore de nod ce mois-ci. Donnez un nod à un entraînement partagé et il apparaîtra ici.",
       "news": "Aucun entraînement partagé.",
       "activities": "Aucune activité précédente."
     },
     "errors": {
-      "trending": "Impossible de charger les entraînements tendance.",
+      "billboard": "Le Billboard n'a pas pu être chargé.",
       "news": "Impossible de charger le fil d’actualité.",
       "activities": "Impossible de charger les activités précédentes."
+    }
+  },
+  "feedWorkout": {
+    "open": "Détails",
+    "sharedOn": "Partagé par {{name}} · {{date}}",
+    "bookmarkError": "Le favori n’a pas pu être mis à jour.",
+    "actions": {
+      "copy": "Copier dans mon plan",
+      "bookmark": "Ajouter aux favoris",
+      "unbookmark": "Retirer des favoris",
+      "report": "Signaler"
+    },
+    "copy": {
+      "description": "La copie est privée et n’appartient qu’à vous. La modifier ne change jamais l’original.",
+      "start": "Début",
+      "confirm": "Copier dans mon plan",
+      "error": "L’entraînement n’a pas pu être copié."
+    },
+    "report": {
+      "title": "Signaler cet entraînement",
+      "description": "Dites aux modérateurs ce qui ne va pas. L’athlète ne verra pas qui l’a signalé.",
+      "reason": "Motif",
+      "confirm": "Envoyer le signalement",
+      "sent": "Merci. Les modérateurs vont l’examiner.",
+      "error": "Le signalement n’a pas pu être envoyé."
+    },
+    "comments": {
+      "title": "Commentaires",
+      "loading": "Chargement des commentaires…",
+      "loadError": "Les commentaires n’ont pas pu être chargés.",
+      "empty": "Aucun commentaire pour l’instant.",
+      "byline": "{{name}} · {{date}}",
+      "remove": "Supprimer",
+      "removeError": "Le commentaire n’a pas pu être supprimé.",
+      "add": "Ajouter un commentaire",
+      "submit": "Publier le commentaire",
+      "addError": "Le commentaire n’a pas pu être publié."
     }
   },
   "calendarSurface": {
@@ -1165,7 +1211,9 @@
     }
   },
   "actions": {
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "previous": "Précédent",
+    "next": "Suivant"
   },
   "sessionDetail": {
     "title": "Entraînement",
@@ -1203,7 +1251,20 @@
     "plannedRest": "Repos prévu : {{value}}",
     "skipped": "Sautée",
     "target": "objectif : {{value}}",
-    "stoppedEarly": "Arrêté avant la fin"
+    "stoppedEarly": "Arrêté avant la fin",
+    "copiedFromFeed": "Copié depuis un entraînement partagé dans le fil.",
+    "shareToFeed": "Partager dans le fil",
+    "stopSharing": "Ne plus partager",
+    "workout": {
+      "title": "Bibliothèque",
+      "description": "Enregistre les exercices et les séries prévues de cette séance comme un entraînement à replanifier ou à partager.",
+      "name": "Nom de l'entraînement",
+      "save": "Enregistrer comme entraînement",
+      "saved": "Enregistré dans ta bibliothèque sous le nom {{name}}.",
+      "open": "Ouvrir tes entraînements",
+      "needsExercises": "Ajoute au moins un exercice pour enregistrer cette séance comme entraînement.",
+      "error": "L'entraînement n'a pas pu être enregistré."
+    }
   },
   "sessionBlocks": {
     "kind": {
@@ -1218,9 +1279,11 @@
   "librarySurface": {
     "title": "Bibliothèque",
     "description": "Découvrez des exercices, gérez votre bibliothèque et créez des entraînements.",
+    "tabsLabel": "Section de la bibliothèque",
     "sections": {
       "search": "Recherche et filtres",
-      "exercises": "Exercices"
+      "exercises": "Exercices",
+      "workouts": "Entraînements"
     },
     "actions": {
       "createExercise": "Nouvel exercice",
@@ -1229,8 +1292,6 @@
       "details": "Voir les détails",
       "edit": "Modifier",
       "archive": "Archiver",
-      "previous": "Précédent",
-      "next": "Suivant",
       "cancel": "Annuler",
       "save": "Enregistrer",
       "close": "Fermer",
@@ -1259,7 +1320,8 @@
     },
     "archive": {
       "title": "Archiver l’exercice",
-      "description": "Archiver {{name}} ? Il disparaîtra des sélecteurs actifs mais restera dans l’historique."
+      "description": "Archiver {{name}} ? Il disparaîtra des sélecteurs actifs mais restera dans l’historique.",
+      "error": "L'exercice n'a pas pu être archivé."
     },
     "creator": {
       "titleCreate": "Créer un exercice",
@@ -1284,6 +1346,64 @@
         "update": "L’exercice n’a pas pu être mis à jour.",
         "types": "Les types d’exercice n’ont pas pu être chargés."
       }
+    },
+    "workouts": {
+      "scopeLabel": "Afficher les entraînements",
+      "scope": {
+        "mine": "Mes entraînements",
+        "public": "Publics"
+      },
+      "visibility": {
+        "private": "Privé",
+        "public": "Public"
+      },
+      "by": "Par {{name}}",
+      "summary": "{{minutes}} min · {{count}} exercice",
+      "summary_other": "{{minutes}} min · {{count}} exercices",
+      "vibesLabel": "Vibes travaillées par cet entraînement",
+      "actions": {
+        "plan": "Planifier",
+        "start": "Commencer maintenant",
+        "rename": "Renommer",
+        "makePublic": "Rendre public",
+        "makePrivate": "Rendre privé",
+        "remove": "Retirer"
+      },
+      "states": {
+        "loading": "Chargement des entraînements…",
+        "error": "Les entraînements n'ont pas pu être chargés.",
+        "empty": {
+          "mine": "Aucun entraînement enregistré pour l'instant. Ouvre une de tes séances et choisis Enregistrer comme entraînement.",
+          "public": "Aucun entraînement public pour l'instant."
+        }
+      },
+      "details": {
+        "loading": "Chargement de l'entraînement…",
+        "error": "L'entraînement n'a pas pu être chargé.",
+        "sets": "{{count}} série",
+        "sets_other": "{{count}} séries",
+        "set": "Série {{number}} : {{values}}",
+        "noTarget": "aucun objectif"
+      },
+      "plan": {
+        "title": "Planifier {{name}}",
+        "description": "L'entraînement est ajouté à ton calendrier comme séance privée. Tu peux le modifier là comme n'importe quelle autre séance.",
+        "start": "Début",
+        "confirm": "Ajouter au calendrier",
+        "error": "L'entraînement n'a pas pu être planifié.",
+        "conflict": "Une autre séance est déjà prévue à cette heure. Choisis une autre heure."
+      },
+      "rename": {
+        "title": "Renommer l'entraînement",
+        "name": "Nom"
+      },
+      "remove": {
+        "title": "Retirer l'entraînement",
+        "description": "Retirer {{name}} de ta bibliothèque ? Les séances planifiées à partir de lui et la séance d'où il a été enregistré restent telles quelles.",
+        "confirm": "Retirer l'entraînement",
+        "error": "L'entraînement n'a pas pu être retiré."
+      },
+      "updateError": "L'entraînement n'a pas pu être modifié."
     }
   },
   "logSurface": {
@@ -1450,7 +1570,8 @@
       "remaining": "Séries non faites",
       "scoring": "Seules les séries terminées comptent pour les points.",
       "discardTitle": "Abandonner cette séance ?",
-      "discardWarning": "La séance et toutes les séries enregistrées seront supprimées, et aucun point ne sera attribué."
+      "discardWarning": "La séance et toutes les séries enregistrées seront supprimées, et aucun point ne sera attribué.",
+      "discardSavedWorkout": "Cette séance est enregistrée dans ta bibliothèque sous le nom {{name}}. La supprimer retire aussi cet entraînement."
     },
     "actions": {
       "continue": "Reprendre la séance",

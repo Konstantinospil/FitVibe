@@ -37,6 +37,7 @@ Allows users to plan their training effectively, improving adherence and goal ac
 - [US-4.3: Drag-and-Drop Scheduling](../d.User_stories/US-4.3-drag-and-drop-scheduling.md)
 - [US-4.4: Mobile Touch Gestures](../d.User_stories/US-4.4-mobile-touch-gestures.md)
 - [US-4.5: Planner Testing](../d.User_stories/US-4.5-planner-testing.md)
+- [US-4.6: Reusable Workouts](../d.User_stories/US-4.6-reusable-workouts.md)
 
 ## Dependencies
 

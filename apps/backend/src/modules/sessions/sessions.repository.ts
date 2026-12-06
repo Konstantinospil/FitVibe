@@ -21,6 +21,7 @@ import type {
   SessionSetStatus,
   SessionWithExercises,
 } from "./sessions.types";
+import { findActiveWorkoutBySource } from "../workouts/workouts.repository.js";
 
 /** `media.target_type` of a workout photo (ADR-044). */
 export const SESSION_PHOTO_TARGET = "session";
@@ -563,7 +564,17 @@ export async function getSessionWithDetails(
     blocks: exercises.some((exercise) => exercise.block_id) ? await findSessionBlocks(id, trx) : [],
     photo: await findSessionPhoto(id, trx),
     intake: await findSessionIntake(id, trx),
+    saved_workout: await findSavedWorkout(id, trx),
   };
+}
+
+/** The active Library workout saved from a session (ADR-052), as the owner sees it. */
+async function findSavedWorkout(
+  sessionId: string,
+  trx?: Knex.Transaction,
+): Promise<{ id: string; name: string } | null> {
+  const workout = await findActiveWorkoutBySource(sessionId, trx);
+  return workout ? { id: workout.id, name: workout.name } : null;
 }
 
 export async function createSession(row: Session, trx?: Knex.Transaction): Promise<number> {

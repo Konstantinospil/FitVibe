@@ -427,33 +427,33 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
       expect(feedItem).toBeDefined();
       const feedItemId = feedItem.id;
 
-      // Step 3: User 2 likes the shared session
-      const likeResponse = await request(app)
-        .post(`/api/v1/feed/item/${feedItemId}/like`)
+      // Step 3: User 2 nods the shared session (ADR-053)
+      const nodResponse = await request(app)
+        .post(`/api/v1/feed/item/${feedItemId}/nod`)
         .set("Authorization", `Bearer ${user2.accessToken}`);
 
-      if (likeResponse.status !== 200) {
+      if (nodResponse.status !== 200) {
         throw new Error(
-          `Failed to like feed item: ${likeResponse.status} - ${JSON.stringify(likeResponse.body)}`,
+          `Failed to nod feed item: ${nodResponse.status} - ${JSON.stringify(nodResponse.body)}`,
         );
       }
 
-      // Verify like exists in database
+      // Verify the nod exists in the database
       // Add a small delay to ensure database write is committed
       await new Promise((resolve) => setTimeout(resolve, 50));
 
-      const like = await db("feed_likes")
+      const nod = await db("feed_nods")
         .where({
           feed_item_id: feedItemId,
           user_id: user2.id,
         })
         .first();
 
-      if (!like) {
-        // Debug: check what likes exist for this feed item
-        const allLikes = await db("feed_likes").where({ feed_item_id: feedItemId });
+      if (!nod) {
+        // Debug: check which nods exist for this feed item
+        const allNods = await db("feed_nods").where({ feed_item_id: feedItemId });
         throw new Error(
-          `Like not found in database. Feed item ID: ${feedItemId}, User ID: ${user2.id}. Existing likes: ${JSON.stringify(allLikes)}`,
+          `Nod not found in database. Feed item ID: ${feedItemId}, User ID: ${user2.id}. Existing nods: ${JSON.stringify(allNods)}`,
         );
       }
     } catch (error) {
@@ -528,14 +528,13 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
 
     const feedItemId = feedItem.id;
 
-    // User 1 tries to like their own post (might be allowed or prevented)
-    const likeResponse = await request(app)
-      .post(`/api/v1/feed/item/${feedItemId}/like`)
+    // User 1 tries to nod their own performance, which ADR-053 refuses
+    const nodResponse = await request(app)
+      .post(`/api/v1/feed/item/${feedItemId}/nod`)
       .set("Authorization", `Bearer ${user1.accessToken}`);
 
-    // This might be allowed or prevented depending on business logic
-    // Adjust expectation based on actual implementation
-    expect([200, 201, 400, 403, 404]).toContain(likeResponse.status);
+    expect(nodResponse.status).toBe(422);
+    expect(nodResponse.body.error.code).toBe("E.FEED.SELF_NOD");
   });
 
   it("should allow user to bookmark shared sessions", async () => {
@@ -613,5 +612,69 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
       .first();
 
     expect(bookmark).toBeDefined();
+  });
+  it("lets another athlete copy a shared workout into their own plan (US-3.6)", async () => {
+    const created = await request(app)
+      .post("/api/v1/sessions")
+      .set("Authorization", `Bearer ${user1.accessToken}`)
+      .send({
+        title: "Shared Workout",
+        planned_at: new Date().toISOString(),
+        exercises: [
+          { exercise_id: null, order: 1, sets: [{ order: 1, reps: 10, weight_kg: 100 }] },
+        ],
+      });
+    expect(created.status).toBe(201);
+    const sourceId: string = created.body.id;
+
+    const completed = await request(app)
+      .patch(`/api/v1/sessions/${sourceId}`)
+      .set("Authorization", `Bearer ${user1.accessToken}`)
+      .send({ status: "completed", completed_at: new Date().toISOString() });
+    expect(completed.status).toBe(200);
+
+    // Still private: another athlete may not copy it.
+    const refused = await request(app)
+      .post(`/api/v1/feed/session/${sourceId}/clone`)
+      .set("Authorization", `Bearer ${user2.accessToken}`)
+      .send({});
+    expect(refused.status).toBe(403);
+
+    const shared = await request(app)
+      .patch(`/api/v1/sessions/${sourceId}`)
+      .set("Authorization", `Bearer ${user1.accessToken}`)
+      .send({ visibility: "public" });
+    expect(shared.status).toBe(200);
+
+    const plannedAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const cloned = await request(app)
+      .post(`/api/v1/feed/session/${sourceId}/clone`)
+      .set("Authorization", `Bearer ${user2.accessToken}`)
+      .send({ planned_at: plannedAt, plan_id: uuidv4(), visibility: "public" });
+
+    expect(cloned.status).toBe(201);
+    expect(cloned.body).toMatchObject({
+      owner_id: user2.id,
+      status: "planned",
+      visibility: "private",
+      plan_id: null,
+      source_session_id: sourceId,
+      title: "Shared Workout",
+    });
+    expect(new Date(cloned.body.planned_at).toISOString()).toBe(plannedAt);
+    expect(cloned.body.exercises).toHaveLength(1);
+
+    // The copy is independent: editing it leaves the original untouched.
+    const renamed = await request(app)
+      .patch(`/api/v1/sessions/${cloned.body.id}`)
+      .set("Authorization", `Bearer ${user2.accessToken}`)
+      .send({ title: "My version" });
+    expect(renamed.status).toBe(200);
+    const original = await db("sessions").where({ id: sourceId }).first();
+    expect(original).toMatchObject({ owner_id: user1.id, title: "Shared Workout" });
+
+    // A copy is never published, so it doesn't appear in the feed.
+    const copyFeedItem = await db("feed_items").where({ session_id: cloned.body.id }).first();
+    expect(copyFeedItem).toBeUndefined();
   });
 });

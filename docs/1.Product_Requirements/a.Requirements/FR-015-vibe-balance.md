@@ -5,12 +5,14 @@
 **Requirement ID**: FR-015  
 **Type**: Functional Requirement  
 **Title**: Vibe Balance  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: High  
 **Gate**: GOLD  
 **Owner**: ENG/UX  
 **Created**: 2026-11-29  
-**Updated**: 2026-11-29
+**Updated**: 2026-12-03
+
+> **Done 2026-12-03.** Released to `main` in #709 (30 November). E22, US-22.1 and US-22.2 are Done, and all six acceptance criteria (US-22.1-AC01–AC03, US-22.2-AC01–AC03) are Verified against [CI run 46376372054](https://github.com/Konstantinospil/FitVibe/actions/runs/46376372054) on `feature` at `8ee6717a`, including the browser evidence in `insights.spec.cjs`.
 
 ---
 
@@ -79,5 +81,5 @@ Fitness is multidimensional and progress is personal. Balance means understandin
 
 ---
 
-**Last Updated**: 2026-11-29  
-**Next Review**: when the browser evidence has passed in CI on `feature`
+**Last Updated**: 2026-12-03  
+**Next Review**: when the Vibeform or the Vibe balance calculation changes

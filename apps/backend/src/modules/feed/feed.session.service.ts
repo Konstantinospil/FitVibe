@@ -1,17 +1,43 @@
 import { HttpError } from "../../utils/http.js";
 import { cloneOne } from "../sessions/sessions.clone.service.js";
 import type { SessionWithExercises } from "../sessions/sessions.types.js";
-import { loadSessionOrThrow } from "./feed.access.js";
+import { ensureSessionInteractionAllowed, loadSessionOrThrow } from "./feed.access.js";
+import { CloneFromFeedSchema } from "./feed.schemas.js";
 import { ensureSessionPublished } from "./feed.publication.service.js";
 
+/**
+ * Copies a workout from the feed into the athlete's own plan (US-3.6).
+ *
+ * The source may belong to someone else, so it is read only after the same
+ * visibility check as every other feed interaction. The copy is planned,
+ * private and outside any plan; it keeps only the planned exercises and
+ * credits its source. Only the start time can be chosen.
+ */
 export async function cloneSessionFromFeed(
   userId: string,
   sourceSessionId: string,
-  payload: Record<string, unknown> = {},
+  payload: unknown = {},
 ): Promise<SessionWithExercises> {
-  return cloneOne(userId, sourceSessionId, {
-    ...payload,
-  });
+  const parsed = CloneFromFeedSchema.safeParse(payload ?? {});
+  if (!parsed.success) {
+    throw new HttpError(400, "E.FEED.CLONE_INVALID", "FEED_CLONE_INVALID");
+  }
+
+  const session = await loadSessionOrThrow(sourceSessionId);
+  await ensureSessionInteractionAllowed(userId, session);
+
+  return cloneOne(
+    userId,
+    sourceSessionId,
+    {
+      planned_at: parsed.data.planned_at ?? new Date().toISOString(),
+      plan_id: null,
+      visibility: "private",
+      recurrence_rule: null,
+      include_actual: false,
+    },
+    { sharedSourceOwnerId: session.owner_id },
+  );
 }
 
 export async function publishSession(

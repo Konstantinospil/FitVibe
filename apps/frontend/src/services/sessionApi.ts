@@ -120,6 +120,10 @@ export interface Session {
   /** ADR-044: what the athlete wrote after the workout. */
   result_note?: string | null;
   recurrence_rule?: string | null;
+  /** The shared workout this one was copied from (US-3.6), if any. */
+  source_session_id?: string | null;
+  /** The Library workout this session was planned from (ADR-052), if any. */
+  template_id?: string | null;
   started_at?: string | null;
   completed_at?: string | null;
   completion_outcome?: SessionCompletionOutcome | null;
@@ -171,6 +175,8 @@ export interface SessionWithExercises extends Session {
   blocks?: SessionBlock[];
   photo?: SessionPhoto | null;
   intake?: SessionIntake | null;
+  /** ADR-052: on the owner's reads, the Library workout saved from this session, or null. */
+  saved_workout?: { id: string; name: string } | null;
 }
 
 export interface SessionQuery {

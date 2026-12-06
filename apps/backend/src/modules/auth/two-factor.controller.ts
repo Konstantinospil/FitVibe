@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import { HttpError } from "../../utils/http.js";
+import { HttpError, requireUserId } from "../../utils/http.js";
 import {
   beginTwoFactorSetup,
   dismissTwoFactorInvitation,
@@ -35,14 +35,6 @@ const RestartSetupSchema = z.object({
   password: z.string().min(1),
   code: z.string().min(1).optional(),
 });
-
-function requireUserId(req: Request): string {
-  const userId = req.user?.sub;
-  if (!userId) {
-    throw new HttpError(401, "E.UNAUTHENTICATED", "Authentication required");
-  }
-  return userId;
-}
 
 async function enableFromRequest(req: Request, res: Response): Promise<void> {
   const userId = requireUserId(req);

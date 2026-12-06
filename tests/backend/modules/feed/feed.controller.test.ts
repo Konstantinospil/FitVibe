@@ -3,6 +3,10 @@ import * as feedController from "../../../../apps/backend/src/modules/feed/feed.
 import * as feedService from "../../../../apps/backend/src/modules/feed/feed.service.js";
 import * as idempotencyService from "../../../../apps/backend/src/modules/common/idempotency.service.js";
 import { HttpError } from "../../../../apps/backend/src/utils/http.js";
+import {
+  FEED_BILLBOARD_DEFAULT_LIMIT,
+  FEED_BILLBOARD_MAX_LIMIT,
+} from "../../../../apps/backend/src/modules/feed/feed.schemas.js";
 
 // Mock dependencies
 jest.mock("../../../../apps/backend/src/modules/feed/feed.service.js");
@@ -234,16 +238,16 @@ describe("Feed Controller", () => {
     });
   });
 
-  describe("likeFeedItemHandler", () => {
-    it("should like feed item successfully", async () => {
+  describe("nodFeedItemHandler", () => {
+    it("should nod a feed item successfully", async () => {
       mockRequest.params = { feedItemId };
       mockRequest.method = "POST";
-      const mockResult = { liked: true };
-      mockFeedService.likeFeedItem.mockResolvedValue(mockResult);
+      const mockResult = { nodded: true };
+      mockFeedService.nodFeedItem.mockResolvedValue(mockResult);
 
-      await feedController.likeFeedItemHandler(mockRequest as Request, mockResponse as Response);
+      await feedController.nodFeedItemHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockFeedService.likeFeedItem).toHaveBeenCalledWith(userId, feedItemId);
+      expect(mockFeedService.nodFeedItem).toHaveBeenCalledWith(userId, feedItemId);
       expect(mockResponse.json).toHaveBeenCalledWith(mockResult);
     });
 
@@ -252,21 +256,21 @@ describe("Feed Controller", () => {
       mockRequest.params = { feedItemId };
 
       await expect(
-        feedController.likeFeedItemHandler(mockRequest as Request, mockResponse as Response),
+        feedController.nodFeedItemHandler(mockRequest as Request, mockResponse as Response),
       ).rejects.toThrow(HttpError);
     });
   });
 
-  describe("unlikeFeedItemHandler", () => {
-    it("should unlike feed item successfully", async () => {
+  describe("unnodFeedItemHandler", () => {
+    it("should take a nod back successfully", async () => {
       mockRequest.params = { feedItemId };
       mockRequest.method = "DELETE";
-      const mockResult = { liked: false };
-      mockFeedService.unlikeFeedItem.mockResolvedValue(mockResult);
+      const mockResult = { nodded: false };
+      mockFeedService.unnodFeedItem.mockResolvedValue(mockResult);
 
-      await feedController.unlikeFeedItemHandler(mockRequest as Request, mockResponse as Response);
+      await feedController.unnodFeedItemHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockFeedService.unlikeFeedItem).toHaveBeenCalledWith(userId, feedItemId);
+      expect(mockFeedService.unnodFeedItem).toHaveBeenCalledWith(userId, feedItemId);
       expect(mockResponse.json).toHaveBeenCalledWith(mockResult);
     });
 
@@ -275,7 +279,7 @@ describe("Feed Controller", () => {
       mockRequest.params = { feedItemId };
 
       await expect(
-        feedController.unlikeFeedItemHandler(mockRequest as Request, mockResponse as Response),
+        feedController.unnodFeedItemHandler(mockRequest as Request, mockResponse as Response),
       ).rejects.toThrow(HttpError);
     });
   });
@@ -570,6 +574,44 @@ describe("Feed Controller", () => {
 
       await expect(
         feedController.reportCommentHandler(mockRequest as Request, mockResponse as Response),
+      ).rejects.toThrow(HttpError);
+    });
+  });
+
+  describe("getBillboardHandler (ADR-053)", () => {
+    const emptyBoard = {
+      period: { start: "2026-12-01T00:00:00.000Z", end: "2027-01-01T00:00:00.000Z" },
+      performances: [],
+      athleteOfMonth: null,
+    };
+
+    it("returns the viewer's Billboard with the default number of performances", async () => {
+      mockFeedService.getBillboard.mockResolvedValue(emptyBoard);
+
+      await feedController.getBillboardHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockFeedService.getBillboard).toHaveBeenCalledWith(userId, {
+        limit: FEED_BILLBOARD_DEFAULT_LIMIT,
+      });
+      expect(mockResponse.json).toHaveBeenCalledWith(emptyBoard);
+    });
+
+    it("caps the requested number of performances", async () => {
+      mockRequest.query = { limit: String(FEED_BILLBOARD_MAX_LIMIT + 1) };
+      mockFeedService.getBillboard.mockResolvedValue(emptyBoard);
+
+      await feedController.getBillboardHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockFeedService.getBillboard).toHaveBeenCalledWith(userId, {
+        limit: FEED_BILLBOARD_MAX_LIMIT,
+      });
+    });
+
+    it("requires a signed-in viewer", async () => {
+      mockRequest.user = undefined;
+
+      await expect(
+        feedController.getBillboardHandler(mockRequest as Request, mockResponse as Response),
       ).rejects.toThrow(HttpError);
     });
   });

@@ -8,15 +8,30 @@ const {
   ensureEssentialCookieConsent,
   setAccountLanguage,
   waitForApp,
+  seedNoddedPerformances,
 } = require("./server-helpers.cjs");
+const { assertNonTextContrast } = require("./non-text-contrast.cjs");
 
 const APPLICATION_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4173")
   .origin;
 
+// Every page is scanned in both themes: the app follows the system colour scheme.
+const THEMES = ["light", "dark"];
+// Icons axe cannot judge (WCAG 1.4.11 non-text contrast), checked separately.
+const NOD_ICON = ".home-feed-card__nod-icon";
+
 const accessibilityPages = [
   { name: "Login", path: "/login" },
   { name: "Register", path: "/register" },
-  { name: "Home", path: "/", requiresAuth: true },
+  // The seeded feed puts both nod UIs on Home: the read-only mark on the
+  // athlete's own performance and the nod action on another athlete's.
+  {
+    name: "Home",
+    path: "/",
+    requiresAuth: true,
+    ready: [".home-feed-card__nod-mark " + NOD_ICON, "button " + NOD_ICON],
+    nonTextContrast: NOD_ICON,
+  },
   { name: "Calendar", path: "/calendar", requiresAuth: true },
   { name: "Insights", path: "/insights", requiresAuth: true },
   { name: "Library", path: "/library", requiresAuth: true },
@@ -74,22 +89,55 @@ test.describe("Accessibility and localized UI acceptance", () => {
         repeatEachIndex: 0,
       });
       await ensureSeededOnboardingComplete(setupPage);
+      await ensureEssentialCookieConsent(setupPage);
+      // A second registered athlete shares a performance and nods the suite
+      // athlete's, so Home is scanned with real feed content. (The seeded
+      // administrator cannot be used: administrators must enable 2FA.)
+      const otherAthletePage = await browser.newPage();
+      try {
+        await createFirstLoginAccount(otherAthletePage, {
+          testId: "axe-suite-other-athlete",
+          retry: 0,
+          repeatEachIndex: 0,
+        });
+        await ensureSeededOnboardingComplete(otherAthletePage);
+        await ensureEssentialCookieConsent(otherAthletePage);
+        await seedNoddedPerformances({
+          athleteRequest: setupPage.context().request,
+          otherAthleteRequest: otherAthletePage.context().request,
+          label: "Axe feed",
+        });
+      } finally {
+        await otherAthletePage.close();
+      }
     } finally {
       await setupPage.close();
     }
   });
   // The real consent API can require a full rate-limit recovery window.
   test.describe.configure({ timeout: 120_000 });
-  for (const scenario of accessibilityPages) {
-    test(`has no WCAG A/AA violations on ${scenario.name}`, async ({ page }) => {
-      await preparePage(page, {
-        authenticated: Boolean(scenario.requiresAuth),
-        account: athleteAccount,
-      });
-      await page.goto(scenario.path);
-      await waitForApp(page);
-      await page.locator("h1, h2, h3").first().waitFor({ state: "visible" });
-      await assertAccessible(page);
+  for (const theme of THEMES) {
+    test.describe(`${theme} theme`, () => {
+      test.use({ colorScheme: theme });
+      for (const scenario of accessibilityPages) {
+        test(`has no WCAG A/AA violations on ${scenario.name}`, async ({ page }) => {
+          await preparePage(page, {
+            authenticated: Boolean(scenario.requiresAuth),
+            account: athleteAccount,
+          });
+          await page.goto(scenario.path);
+          await waitForApp(page);
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+          await page.locator("h1, h2, h3").first().waitFor({ state: "visible" });
+          for (const selector of scenario.ready ?? []) {
+            await expect(page.locator(selector).first()).toBeVisible();
+          }
+          await assertAccessible(page);
+          if (scenario.nonTextContrast) {
+            await assertNonTextContrast(page, scenario.nonTextContrast);
+          }
+        });
+      }
     });
   }
 

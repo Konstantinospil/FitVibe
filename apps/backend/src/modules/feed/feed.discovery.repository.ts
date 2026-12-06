@@ -1,12 +1,12 @@
 import { db } from "../../db/connection.js";
+import { whereNoBlockBetween } from "../common/visibility.query.js";
 
 const FEED_ITEMS_TABLE = "feed_items";
 const SESSIONS_TABLE = "sessions";
 const USERS_TABLE = "users";
 const PROFILES_TABLE = "profiles";
 const FOLLOWERS_TABLE = "followers";
-const FEED_LIKES_TABLE = "feed_likes";
-const USER_BLOCKS_TABLE = "user_blocks";
+const FEED_NODS_TABLE = "feed_nods";
 const SESSION_EXERCISES_TABLE = "session_exercises";
 
 export type FeedScope = "public" | "me" | "following";
@@ -47,9 +47,9 @@ export async function listFeedSessions({
     .leftJoin(USERS_TABLE, `${USERS_TABLE}.id`, `${FEED_ITEMS_TABLE}.owner_id`)
     .leftJoin(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${FEED_ITEMS_TABLE}.owner_id`);
 
-  // For popularity sorting, we need to join with feed_likes to count likes
+  // Popularity sorting counts each item's nods (ADR-053).
   if (sort === "popularity") {
-    query.leftJoin(FEED_LIKES_TABLE, `${FEED_LIKES_TABLE}.feed_item_id`, `${FEED_ITEMS_TABLE}.id`);
+    query.leftJoin(FEED_NODS_TABLE, `${FEED_NODS_TABLE}.feed_item_id`, `${FEED_ITEMS_TABLE}.id`);
   }
 
   // For search, we need to join with session_exercises to search exercise names
@@ -105,7 +105,7 @@ export async function listFeedSessions({
         `${SESSIONS_TABLE}.completed_at`,
         `${SESSIONS_TABLE}.points`,
       ])
-      .orderByRaw(`COUNT(${FEED_LIKES_TABLE}.feed_item_id) DESC`)
+      .orderByRaw(`COUNT(${FEED_NODS_TABLE}.feed_item_id) DESC`)
       .orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc");
   } else if (sort === "relevance") {
     // Relevance sorting: prioritize matches in title, then exercise names, then user aliases
@@ -121,18 +121,7 @@ export async function listFeedSessions({
   query.limit(limit).offset(offset);
 
   if (viewerId) {
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocker_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocked_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocked_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocker_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
+    whereNoBlockBetween(query, viewerId, `${FEED_ITEMS_TABLE}.owner_id`);
   }
 
   if (scope === "public") {
@@ -196,18 +185,7 @@ export async function countFeedSessions({
   }
 
   if (viewerId) {
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocker_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocked_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
-    query.whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocked_id`, viewerId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocker_id = ${FEED_ITEMS_TABLE}.owner_id`),
-    );
+    whereNoBlockBetween(query, viewerId, `${FEED_ITEMS_TABLE}.owner_id`);
   }
 
   if (scope === "public") {

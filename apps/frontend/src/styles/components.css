@@ -1010,10 +1010,10 @@
   display: block;
 }
 
-.home-feed-card__comments {
-  color: var(--color-text-muted);
-  font-size: var(--type-supporting-size);
-  line-height: var(--type-supporting-line-height);
+.home-feed-card__nod-mark {
+  width: var(--space-lg);
+  height: var(--space-lg);
+  flex: none;
 }
 
 

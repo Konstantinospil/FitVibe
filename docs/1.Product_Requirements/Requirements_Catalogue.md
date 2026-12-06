@@ -1,7 +1,7 @@
 # FitVibe Requirements Catalogue
 
 **Version**: 3.0  
-**Last Updated**: 2026-11-29  
+**Last Updated**: 2026-12-05  
 **Status**: Active
 
 ---
@@ -30,7 +30,9 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-012 | Coach Training Unit Assignment        | Open        | High     | SILVER | [FR-012-coach-training-unit-assignment.md](a.Requirements/FR-012-coach-training-unit-assignment.md) |
 | FR-013 | Lockout UI Feedback & Countdown Timer | Superseded  | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](a.Requirements/FR-013-lockout-ui-feedback.md)                       |
 | FR-014 | Profile Measurements                  | Progressing | High     | SILVER | [FR-014-profile-measurements.md](a.Requirements/FR-014-profile-measurements.md)                     |
-| FR-015 | Vibe Balance                          | Progressing | High     | GOLD   | [FR-015-vibe-balance.md](a.Requirements/FR-015-vibe-balance.md)                                     |
+| FR-015 | Vibe Balance                          | Done        | High     | GOLD   | [FR-015-vibe-balance.md](a.Requirements/FR-015-vibe-balance.md)                                     |
+| FR-016 | Challenges                            | Open        | Medium   | SILVER | [FR-016-challenges.md](a.Requirements/FR-016-challenges.md)                                         |
+| FR-017 | Age-based Access                      | Open        | High     | SILVER | [FR-017-age-based-access.md](a.Requirements/FR-017-age-based-access.md)                             |
 
 ## Non-Functional Requirements
 
@@ -55,9 +57,9 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 
 - **Done**: 11
 - **Progressing**: 11
-- **Open**: 1
+- **Open**: 3
 - **Superseded**: 1
-- **Total**: 24
+- **Total**: 26
 
 ## Maintenance
 

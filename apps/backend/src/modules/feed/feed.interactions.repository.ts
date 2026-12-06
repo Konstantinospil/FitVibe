@@ -1,17 +1,18 @@
 import { db } from "../../db/connection.js";
+import { whereNoBlockBetween } from "../common/visibility.query.js";
 
 const FEED_ITEMS_TABLE = "feed_items";
 const SESSIONS_TABLE = "sessions";
 const USERS_TABLE = "users";
 const PROFILES_TABLE = "profiles";
-const FEED_LIKES_TABLE = "feed_likes";
+const FEED_NODS_TABLE = "feed_nods";
 const SESSION_BOOKMARKS_TABLE = "session_bookmarks";
 const FEED_COMMENTS_TABLE = "feed_comments";
-const USER_BLOCKS_TABLE = "user_blocks";
 const FEED_REPORTS_TABLE = "feed_reports";
 
-export async function upsertFeedLike(feedItemId: string, userId: string): Promise<boolean> {
-  const insertQuery = db(FEED_LIKES_TABLE)
+/** Records one athlete's nod on a shared performance (ADR-053); a repeat changes nothing. */
+export async function upsertFeedNod(feedItemId: string, userId: string): Promise<boolean> {
+  const insertQuery = db(FEED_NODS_TABLE)
     .insert({
       feed_item_id: feedItemId,
       user_id: userId,
@@ -28,12 +29,12 @@ export async function upsertFeedLike(feedItemId: string, userId: string): Promis
   return true;
 }
 
-export async function deleteFeedLike(feedItemId: string, userId: string): Promise<number> {
-  return db(FEED_LIKES_TABLE).where({ feed_item_id: feedItemId, user_id: userId }).del();
+export async function deleteFeedNod(feedItemId: string, userId: string): Promise<number> {
+  return db(FEED_NODS_TABLE).where({ feed_item_id: feedItemId, user_id: userId }).del();
 }
 
 export interface FeedItemStats {
-  likes: number;
+  nods: number;
   comments: number;
 }
 
@@ -43,19 +44,19 @@ export async function getFeedItemStats(feedItemIds: string[]): Promise<Map<strin
     return map;
   }
   for (const id of feedItemIds) {
-    map.set(id, { likes: 0, comments: 0 });
+    map.set(id, { nods: 0, comments: 0 });
   }
-  const likeRows = await db(FEED_LIKES_TABLE)
+  const nodRows = await db(FEED_NODS_TABLE)
     .whereIn("feed_item_id", feedItemIds)
     .groupBy("feed_item_id")
     .select<{ feed_item_id: string; count: string | number }[]>([
       "feed_item_id",
       db.raw("COUNT(*) as count"),
     ]);
-  for (const row of likeRows) {
+  for (const row of nodRows) {
     const stats = map.get(row.feed_item_id);
     if (stats) {
-      stats.likes = Number(row.count ?? 0);
+      stats.nods = Number(row.count ?? 0);
     }
   }
   const commentRows = await db(FEED_COMMENTS_TABLE)
@@ -75,14 +76,14 @@ export async function getFeedItemStats(feedItemIds: string[]): Promise<Map<strin
   return map;
 }
 
-export async function findUserLikedFeedItems(
+export async function findUserNoddedFeedItems(
   userId: string,
   feedItemIds: string[],
 ): Promise<Set<string>> {
   if (!userId || feedItemIds.length === 0) {
     return new Set();
   }
-  const rows = await db(FEED_LIKES_TABLE)
+  const rows = await db(FEED_NODS_TABLE)
     .where({ user_id: userId })
     .whereIn("feed_item_id", feedItemIds)
     .select<{ feed_item_id: string }[]>("feed_item_id");
@@ -151,7 +152,7 @@ export async function listBookmarkedSessions(
   limit = 50,
   offset = 0,
 ): Promise<BookmarkRow[]> {
-  return db(SESSION_BOOKMARKS_TABLE)
+  const query = db(SESSION_BOOKMARKS_TABLE)
     .join(SESSIONS_TABLE, `${SESSIONS_TABLE}.id`, `${SESSION_BOOKMARKS_TABLE}.session_id`)
     .leftJoin(FEED_ITEMS_TABLE, function joinActiveFeedItem() {
       this.on(
@@ -175,22 +176,9 @@ export async function listBookmarkedSessions(
       `${SESSIONS_TABLE}.points`,
     ])
     .where({ [`${SESSION_BOOKMARKS_TABLE}.user_id`]: userId })
-    .whereNull(`${SESSIONS_TABLE}.deleted_at`)
-    .whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocker_id`, userId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocked_id = ${SESSIONS_TABLE}.owner_id`),
-    )
-    .whereNotExists(
-      db(USER_BLOCKS_TABLE)
-        .select(1)
-        .where(`${USER_BLOCKS_TABLE}.blocked_id`, userId)
-        .whereRaw(`${USER_BLOCKS_TABLE}.blocker_id = ${SESSIONS_TABLE}.owner_id`),
-    )
-    .orderBy(`${SESSION_BOOKMARKS_TABLE}.created_at`, "desc")
-    .limit(limit)
-    .offset(offset);
+    .whereNull(`${SESSIONS_TABLE}.deleted_at`);
+  whereNoBlockBetween(query, userId, `${SESSIONS_TABLE}.owner_id`);
+  return query.orderBy(`${SESSION_BOOKMARKS_TABLE}.created_at`, "desc").limit(limit).offset(offset);
 }
 
 export interface CommentRow {

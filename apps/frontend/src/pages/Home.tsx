@@ -1,14 +1,24 @@
 import type React from "react";
-import { useEffect, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@fitvibe/ui";
-import { getFeed, listSessions, type SessionListItem } from "../services/api";
+import {
+  getBillboard,
+  getFeed,
+  listSessions,
+  type FeedItem,
+  type SessionListItem,
+} from "../services/api";
+import { FeedWorkoutDialog } from "../components/composites/FeedWorkoutDialog";
 import HomeFeedCard from "../components/composites/HomeFeedCard";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
+import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
+import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
+import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
 import { logger } from "../utils/logger";
 
 const sessionSummary = (session: SessionListItem, t: ReturnType<typeof useTranslation>["t"]) =>
@@ -20,9 +30,13 @@ const sessionSummary = (session: SessionListItem, t: ReturnType<typeof useTransl
 const Home: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const viewerId = useCurrentUserId();
+  // The shared workout open in the feed dialog, if any.
+  const [openWorkout, setOpenWorkout] = useState<FeedItem | null>(null);
 
   const recentFeed = useQuery({
-    queryKey: ["home", "feed", "date"],
+    queryKey: [...FEED_QUERY_KEY, "date"],
     queryFn: () =>
       getFeed({
         scope: "public",
@@ -32,14 +46,10 @@ const Home: React.FC = () => {
     staleTime: TRAINING_DATA_CONFIG.standardQueryStaleMs,
   });
 
-  const trendingFeed = useQuery({
-    queryKey: ["home", "feed", "popularity"],
-    queryFn: () =>
-      getFeed({
-        scope: "public",
-        limit: TRAINING_DATA_CONFIG.homeTrendingFeedLimit,
-        sort: "popularity",
-      }),
+  // The monthly Billboard (ADR-053): top performances and the athlete of the month.
+  const billboard = useQuery({
+    queryKey: [...FEED_QUERY_KEY, "billboard"],
+    queryFn: () => getBillboard({ limit: TRAINING_DATA_CONFIG.homeBillboardLimit }),
     staleTime: TRAINING_DATA_CONFIG.standardQueryStaleMs,
   });
 
@@ -60,15 +70,15 @@ const Home: React.FC = () => {
   }, [recentFeed.error]);
 
   useEffect(() => {
-    if (trendingFeed.error) {
+    if (billboard.error) {
       logger.apiError(
-        "Failed to load Home trending workouts",
-        trendingFeed.error,
-        "/api/v1/feed",
+        "Failed to load the Home Billboard",
+        billboard.error,
+        "/api/v1/feed/billboard",
         "GET",
       );
     }
-  }, [trendingFeed.error]);
+  }, [billboard.error]);
 
   useEffect(() => {
     if (sessions.error) {
@@ -144,28 +154,50 @@ const Home: React.FC = () => {
         </TrainingPanel>
 
         <TrainingPanel
-          title={t("homeSurface.sections.trending")}
-          className="home-surface__trending"
+          title={t("homeSurface.sections.billboard")}
+          className="home-surface__billboard"
         >
-          {trendingFeed.isError ? (
+          {billboard.isError ? (
             <RetryErrorPanel
-              message={t("homeSurface.errors.trending")}
+              message={t("homeSurface.errors.billboard")}
               retryLabel={t("actions.retry")}
               onRetry={() => {
-                void trendingFeed.refetch();
+                void billboard.refetch();
               }}
-              isRetrying={trendingFeed.isFetching}
+              isRetrying={billboard.isFetching}
             />
-          ) : trendingFeed.isLoading ? (
-            <div className="training-empty">{t("homeSurface.loading.trending")}</div>
-          ) : (trendingFeed.data?.items.length ?? 0) === 0 ? (
-            <div className="training-empty">{t("homeSurface.empty.trending")}</div>
+          ) : billboard.isLoading ? (
+            <div className="training-empty">{t("homeSurface.loading.billboard")}</div>
+          ) : (billboard.data?.performances.length ?? 0) === 0 ? (
+            <div className="training-empty">{t("homeSurface.empty.billboard")}</div>
           ) : (
-            <div className="home-surface__trending-list">
-              {trendingFeed.data?.items.map((item) => (
-                <HomeFeedCard key={item.feedItemId} item={item} />
-              ))}
-            </div>
+            <>
+              {billboard.data?.athleteOfMonth ? (
+                <TrainingSummaryCard
+                  className="home-surface__athlete-of-month"
+                  meta={t("homeSurface.billboard.athleteOfMonth")}
+                  title={
+                    billboard.data.athleteOfMonth.user.displayName ||
+                    billboard.data.athleteOfMonth.user.username
+                  }
+                  supporting={t("homeSurface.billboard.monthNods", {
+                    count: billboard.data.athleteOfMonth.periodNods,
+                  })}
+                />
+              ) : null}
+              <ol className="home-surface__billboard-list">
+                {billboard.data?.performances.map((item) => (
+                  <li key={item.feedItemId}>
+                    <HomeFeedCard
+                      item={item}
+                      viewerId={viewerId}
+                      billboard={{ rank: item.rank, periodNods: item.periodNods }}
+                      onOpen={setOpenWorkout}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </>
           )}
         </TrainingPanel>
 
@@ -187,7 +219,12 @@ const Home: React.FC = () => {
             ) : (
               <div className="home-surface__news-list">
                 {recentFeed.data?.items.map((item) => (
-                  <HomeFeedCard key={item.feedItemId} item={item} />
+                  <HomeFeedCard
+                    key={item.feedItemId}
+                    item={item}
+                    viewerId={viewerId}
+                    onOpen={setOpenWorkout}
+                  />
                 ))}
               </div>
             )}
@@ -243,6 +280,18 @@ const Home: React.FC = () => {
           )}
         </TrainingPanel>
       </div>
+      {openWorkout ? (
+        <FeedWorkoutDialog
+          item={openWorkout}
+          viewerId={viewerId}
+          onClose={() => setOpenWorkout(null)}
+          onCopied={async (copyId) => {
+            setOpenWorkout(null);
+            await queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+            void navigate(`/sessions/${copyId}`);
+          }}
+        />
+      ) : null}
     </main>
   );
 };

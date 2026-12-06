@@ -241,4 +241,43 @@ describe("ConfirmDialog", () => {
     const title = Array.from(titles).find((el) => container.contains(el)) || titles[0];
     expect(title).toBeInTheDocument();
   });
+
+  it("blocks cancelling and a second confirm while the action runs (ADR-055)", () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <ConfirmDialog
+        isOpen={true}
+        title="Remove workout"
+        message="Remove Leg day?"
+        confirmLabel="Remove"
+        cancelLabel="Keep"
+        variant="danger"
+        isConfirming={true}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: /Remove/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Keep" })).toBeDisabled();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("shows why the action failed and stays open (ADR-055)", () => {
+    render(
+      <ConfirmDialog
+        isOpen={true}
+        title="Remove workout"
+        message="Remove Leg day?"
+        error="The workout could not be removed."
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Remove workout" })).toBeInTheDocument();
+    expect(screen.getByText("The workout could not be removed.")).toBeInTheDocument();
+  });
 });

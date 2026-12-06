@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: FitVibe Feed & Community API
   version: 1.0.0
-  description: API for social feed and community features (Epic 3: Sharing & Community)
+  description: "API for social feed and community features (Epic 3: Sharing & Community)"
 servers:
   - url: /api/v1
     description: API v1
@@ -13,14 +13,14 @@ paths:
       summary: Get feed
       description: |
         Get the public feed, personal feed, or following feed.
-        
+
         **Authentication:** Required for all feed access (privacy-by-default)
-        
+
         **Scopes:**
         - `public`: Public sessions from all users (default)
         - `me`: Only sessions from the authenticated user
         - `following`: Only sessions from users the authenticated user follows
-        
+
         **Rate Limiting:** 120 requests per 60 seconds
       operationId: getFeed
       tags:
@@ -49,7 +49,7 @@ paths:
             default: date
         - name: limit
           in: query
-          description: Number of results per page (default: 20, max: 100)
+          description: "Number of results per page (default: 20, max: 100)"
           schema:
             type: integer
             minimum: 1
@@ -57,7 +57,7 @@ paths:
             default: 20
         - name: offset
           in: query
-          description: Number of results to skip (default: 0)
+          description: "Number of results to skip (default: 0)"
           schema:
             type: integer
             minimum: 0
@@ -76,11 +76,11 @@ paths:
       summary: Get leaderboard
       description: |
         Get the points leaderboard for users.
-        
+
         **Scopes:**
         - `global`: Global leaderboard (default)
         - `friends`: Leaderboard of users you follow
-        
+
         **Rate Limiting:** 60 requests per 60 seconds
       operationId: getLeaderboard
       tags:
@@ -104,7 +104,7 @@ paths:
             default: week
         - name: limit
           in: query
-          description: Number of results (default: 25, max: 100)
+          description: "Number of results (default: 25, max: 100)"
           schema:
             type: integer
             minimum: 1
@@ -119,58 +119,53 @@ paths:
                 $ref: "#/components/schemas/LeaderboardResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
-  /feed/item/{feedItemId}/like:
-    post:
-      summary: Like a feed item
+  /feed/billboard:
+    get:
+      summary: Monthly Billboard
       description: |
-        Like a feed item (session). Idempotent operation.
-        
-        **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
-        **Rate Limiting:** 100 requests per 300 seconds
-      operationId: likeFeedItem
+        The Home Billboard (ADR-053): shared performances ranked by nods received in the
+        current calendar month (UTC), and the athlete of the month. Only performances
+        currently shared publicly by active accounts count, with no block between viewer
+        and owner, and nods on one's own performance never count. Ties go to the
+        performance that reached its count first, then to the lower id.
+
+        **Rate Limiting:** 60 requests per 60 seconds
+      operationId: getBillboard
       tags:
         - Feed
       security:
         - cookieAuth: []
       parameters:
-        - name: feedItemId
-          in: path
-          required: true
-          description: Feed item ID
+        - name: limit
+          in: query
+          description: Number of performances
           schema:
-            type: string
-            format: uuid
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
       responses:
         "200":
-          description: Feed item liked successfully
-          headers:
-            Idempotency-Key:
-              description: The idempotency key used for this request
-              schema:
-                type: string
-            Idempotent-Replayed:
-              description: Indicates if this is a replayed response
-              schema:
-                type: string
-                enum: ["true"]
+          description: Successful response
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LikeResponse"
+                $ref: "#/components/schemas/BillboardResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
-        "404":
-          $ref: "#/components/responses/NotFound"
-    delete:
-      summary: Unlike a feed item
+  /feed/item/{feedItemId}/nod:
+    post:
+      summary: Nod a shared performance
       description: |
-        Remove like from a feed item. Idempotent operation.
-        
+        Give a nod to another athlete's shared, completed session (ADR-053). The nod is
+        credited to the athlete who did it. One nod per athlete per performance; repeating
+        it changes nothing. Only performances the athlete can currently see can be nodded
+        (public, or followers-only for followers; no block either way), and never one's own.
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 100 requests per 300 seconds
-      operationId: unlikeFeedItem
+      operationId: nodFeedItem
       tags:
         - Feed
       security:
@@ -185,7 +180,7 @@ paths:
             format: uuid
       responses:
         "200":
-          description: Feed item unliked successfully
+          description: Nod recorded
           headers:
             Idempotency-Key:
               description: The idempotency key used for this request
@@ -199,7 +194,53 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LikeResponse"
+                $ref: "#/components/schemas/NodResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The performance is not visible to this athlete (E.FEED.NOT_PUBLIC) or a block stands between them (E.FEED.BLOCKED)
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          description: Athletes cannot nod their own performance (E.FEED.SELF_NOD)
+    delete:
+      summary: Take a nod back
+      description: |
+        Remove the athlete's own nod from a shared performance. Idempotent operation.
+
+        **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
+
+        **Rate Limiting:** 100 requests per 300 seconds
+      operationId: unnodFeedItem
+      tags:
+        - Feed
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: feedItemId
+          in: path
+          required: true
+          description: Feed item ID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Nod removed
+          headers:
+            Idempotency-Key:
+              description: The idempotency key used for this request
+              schema:
+                type: string
+            Idempotent-Replayed:
+              description: Indicates if this is a replayed response
+              schema:
+                type: string
+                enum: ["true"]
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NodResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
@@ -209,9 +250,9 @@ paths:
       summary: Bookmark a session
       description: |
         Bookmark a session for later reference. Idempotent operation.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 100 requests per 300 seconds
       operationId: bookmarkSession
       tags:
@@ -251,9 +292,9 @@ paths:
       summary: Remove bookmark
       description: |
         Remove bookmark from a session. Idempotent operation.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 100 requests per 300 seconds
       operationId: removeBookmark
       tags:
@@ -294,7 +335,7 @@ paths:
       summary: List bookmarked sessions
       description: |
         Get paginated list of bookmarked sessions for the authenticated user.
-        
+
         **Rate Limiting:** 60 requests per 60 seconds
       operationId: listBookmarks
       tags:
@@ -304,7 +345,7 @@ paths:
       parameters:
         - name: limit
           in: query
-          description: Number of results per page (default: 50, max: 100)
+          description: "Number of results per page (default: 50, max: 100)"
           schema:
             type: integer
             minimum: 1
@@ -312,7 +353,7 @@ paths:
             default: 50
         - name: offset
           in: query
-          description: Number of results to skip (default: 0)
+          description: "Number of results to skip (default: 0)"
           schema:
             type: integer
             minimum: 0
@@ -331,7 +372,7 @@ paths:
       summary: List comments for a feed item
       description: |
         Get paginated list of comments for a feed item.
-        
+
         **Rate Limiting:** 120 requests per 60 seconds
       operationId: listComments
       tags:
@@ -348,7 +389,7 @@ paths:
             format: uuid
         - name: limit
           in: query
-          description: Number of results per page (default: 50, max: 200)
+          description: "Number of results per page (default: 50, max: 200)"
           schema:
             type: integer
             minimum: 1
@@ -356,7 +397,7 @@ paths:
             default: 50
         - name: offset
           in: query
-          description: Number of results to skip (default: 0)
+          description: "Number of results to skip (default: 0)"
           schema:
             type: integer
             minimum: 0
@@ -376,9 +417,9 @@ paths:
       summary: Create a comment
       description: |
         Create a comment on a feed item.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 20 requests per 3600 seconds (1 hour)
       operationId: createComment
       tags:
@@ -427,9 +468,9 @@ paths:
       summary: Delete a comment
       description: |
         Delete a comment. Users can delete their own comments, session owners can delete any comment on their sessions.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 60 requests per 3600 seconds (1 hour)
       operationId: deleteComment
       tags:
@@ -472,9 +513,9 @@ paths:
       summary: Report a feed item
       description: |
         Report inappropriate content in a feed item.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 20 requests per 3600 seconds (1 hour)
       operationId: reportFeedItem
       tags:
@@ -523,9 +564,9 @@ paths:
       summary: Report a comment
       description: |
         Report inappropriate content in a comment.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 20 requests per 3600 seconds (1 hour)
       operationId: reportComment
       tags:
@@ -574,9 +615,9 @@ paths:
       summary: Follow a user
       description: |
         Follow a user by alias. Idempotent operation.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 50 requests per 86400 seconds (24 hours)
       operationId: followUser
       tags:
@@ -617,9 +658,9 @@ paths:
       summary: Unfollow a user
       description: |
         Unfollow a user by alias. Idempotent operation.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 50 requests per 86400 seconds (24 hours)
       operationId: unfollowUser
       tags:
@@ -661,7 +702,7 @@ paths:
       summary: List user followers
       description: |
         Get list of users following the specified user.
-        
+
         **Rate Limiting:** 120 requests per 60 seconds
       operationId: listFollowers
       tags:
@@ -693,7 +734,7 @@ paths:
       summary: List users being followed
       description: |
         Get list of users that the specified user is following.
-        
+
         **Rate Limiting:** 120 requests per 60 seconds
       operationId: listFollowing
       tags:
@@ -725,9 +766,9 @@ paths:
       summary: Block a user
       description: |
         Block a user by alias. Idempotent operation.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 50 requests per 86400 seconds (24 hours)
       operationId: blockUser
       tags:
@@ -768,9 +809,9 @@ paths:
       summary: Unblock a user
       description: |
         Unblock a user by alias. Idempotent operation.
-        
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 50 requests per 86400 seconds (24 hours)
       operationId: unblockUser
       tags:
@@ -809,12 +850,17 @@ paths:
           $ref: "#/components/responses/NotFound"
   /feed/session/{sessionId}/clone:
     post:
-      summary: Clone a session from feed
+      summary: Copy a shared workout into your plan
       description: |
-        Clone a public session from the feed to create a new session for the authenticated user.
-        
+        Copies a workout you can see in the feed (yours, public, followers-only
+        when you follow its owner, or bookmarked) into your own plan (US-3.6).
+
+        The copy is planned, private and outside any plan. It keeps the planned
+        exercises only, not what the source athlete actually did, and records
+        `source_session_id`. Editing the copy never changes the source.
+
         **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
-        
+
         **Rate Limiting:** 20 requests per 60 seconds
       operationId: cloneSessionFromFeed
       tags:
@@ -836,9 +882,10 @@ paths:
             schema:
               type: object
               properties:
-                title:
+                planned_at:
                   type: string
-                  description: Optional custom title for cloned session
+                  format: date-time
+                  description: When the copy is planned to start. Defaults to now.
       responses:
         "201":
           description: Session cloned successfully
@@ -856,8 +903,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ClonedSessionResponse"
+        "400":
+          description: "`planned_at` is not a valid date-time (E.FEED.CLONE_INVALID)."
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: The workout isn't visible to you, or one of you blocked the other.
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -920,22 +971,22 @@ components:
     FeedItemStats:
       type: object
       required:
-        - likes
+        - nods
         - comments
-        - viewerHasLiked
+        - viewerHasNodded
         - viewerHasBookmarked
       properties:
-        likes:
+        nods:
           type: integer
           minimum: 0
-          description: Number of likes
+          description: Number of nods the performance has received
         comments:
           type: integer
           minimum: 0
           description: Number of comments
-        viewerHasLiked:
+        viewerHasNodded:
           type: boolean
-          description: Whether the authenticated user has liked this item
+          description: Whether the authenticated user has nodded this performance
         viewerHasBookmarked:
           type: boolean
           description: Whether the authenticated user has bookmarked this session
@@ -1012,19 +1063,90 @@ components:
       properties:
         deleted:
           type: boolean
-    LikeResponse:
+    NodResponse:
       type: object
       required:
-        - liked
-        - likesCount
+        - nodded
+        - stats
       properties:
-        liked:
+        nodded:
           type: boolean
-          description: Whether the item is now liked
-        likesCount:
-          type: integer
-          minimum: 0
-          description: Total number of likes
+          description: Whether the athlete's nod is now recorded
+        stats:
+          type: object
+          required:
+            - nods
+            - comments
+          properties:
+            nods:
+              type: integer
+              minimum: 0
+            comments:
+              type: integer
+              minimum: 0
+    BillboardResponse:
+      type: object
+      required:
+        - period
+        - performances
+        - athleteOfMonth
+      properties:
+        period:
+          type: object
+          description: The current calendar month in UTC, as a half-open interval
+          required:
+            - start
+            - end
+          properties:
+            start:
+              type: string
+              format: date-time
+            end:
+              type: string
+              format: date-time
+        performances:
+          type: array
+          description: Public performances ranked by nods received this month
+          items:
+            allOf:
+              - $ref: "#/components/schemas/FeedItem"
+              - type: object
+                required:
+                  - rank
+                  - periodNods
+                properties:
+                  rank:
+                    type: integer
+                    minimum: 1
+                  periodNods:
+                    type: integer
+                    minimum: 1
+                    description: Nods received this month
+        athleteOfMonth:
+          type: object
+          nullable: true
+          description: The athlete whose public performances received the most nods this month
+          required:
+            - user
+            - periodNods
+          properties:
+            user:
+              type: object
+              required:
+                - id
+                - username
+                - displayName
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                username:
+                  type: string
+                displayName:
+                  type: string
+            periodNods:
+              type: integer
+              minimum: 1
     BookmarkResponse:
       type: object
       required:
@@ -1182,17 +1304,28 @@ components:
           enum: [week, month]
     ClonedSessionResponse:
       type: object
+      description: The new session, in the same shape as GET /sessions/{id}.
+      additionalProperties: true
       required:
         - id
-        - clonedAt
+        - status
+        - visibility
+        - source_session_id
       properties:
         id:
           type: string
           format: uuid
-          description: ID of the newly created cloned session
-        clonedAt:
+          description: ID of the copy
+        status:
           type: string
-          format: date-time
+          enum: ["planned"]
+        visibility:
+          type: string
+          enum: ["private"]
+        source_session_id:
+          type: string
+          format: uuid
+          description: The workout it was copied from
     Error:
       type: object
       required:

@@ -1,6 +1,6 @@
 # User Stories Index
 
-**Last Updated**: 2026-10-03
+**Last Updated**: 2026-12-05
 
 Statuses summarize the canonical story files. Canonical lifecycle: Open / Progressing / Done / Superseded. Legacy `Proposed` story metadata is interpreted as Open until mechanically normalized; it does not represent a separate lifecycle state.
 
@@ -28,26 +28,27 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 
 ### Epic 3: Sharing & Community
 
-| ID     | Title              | Epic                                         | Status | Story Points | File                                                           |
-| ------ | ------------------ | -------------------------------------------- | ------ | ------------ | -------------------------------------------------------------- |
-| US-3.1 | Public Feed        | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.1-public-feed.md](./US-3.1-public-feed.md)               |
-| US-3.2 | Session Visibility | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.2-session-visibility.md](./US-3.2-session-visibility.md) |
-| US-3.3 | Likes & Bookmarks  | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 5            | [US-3.3-likes-bookmarks.md](./US-3.3-likes-bookmarks.md)       |
-| US-3.4 | Comments           | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 5            | [US-3.4-comments.md](./US-3.4-comments.md)                     |
-| US-3.5 | User Following     | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.5-user-following.md](./US-3.5-user-following.md)         |
-| US-3.6 | Session Cloning    | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 5            | [US-3.6-session-cloning.md](./US-3.6-session-cloning.md)       |
-| US-3.7 | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
-| US-3.8 | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
+| ID     | Title              | Epic                                         | Status      | Story Points | File                                                           |
+| ------ | ------------------ | -------------------------------------------- | ----------- | ------------ | -------------------------------------------------------------- |
+| US-3.1 | Public Feed        | [E3](../b.Epics/E3-sharing-and-community.md) | Done        | 5            | [US-3.1-public-feed.md](./US-3.1-public-feed.md)               |
+| US-3.2 | Session Visibility | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.2-session-visibility.md](./US-3.2-session-visibility.md) |
+| US-3.3 | Nods & Bookmarks   | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 5            | [US-3.3-likes-bookmarks.md](./US-3.3-likes-bookmarks.md)       |
+| US-3.4 | Comments           | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 5            | [US-3.4-comments.md](./US-3.4-comments.md)                     |
+| US-3.5 | User Following     | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.5-user-following.md](./US-3.5-user-following.md)         |
+| US-3.6 | Session Cloning    | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 5            | [US-3.6-session-cloning.md](./US-3.6-session-cloning.md)       |
+| US-3.7 | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
+| US-3.8 | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
 
 ### Epic 4: Planner Completion
 
-| ID     | Title                      | Epic                                      | Status | Story Points | File                                                                       |
-| ------ | -------------------------- | ----------------------------------------- | ------ | ------------ | -------------------------------------------------------------------------- |
-| US-4.1 | Plan CRUD                  | [E4](../b.Epics/E4-planner-completion.md) | Open   | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                               |
-| US-4.2 | Plan Activation & Progress | [E4](../b.Epics/E4-planner-completion.md) | Open   | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md) |
-| US-4.3 | Drag-and-Drop Scheduling   | [E4](../b.Epics/E4-planner-completion.md) | Open   | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md) |
-| US-4.4 | Mobile Touch Gestures      | [E4](../b.Epics/E4-planner-completion.md) | Open   | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)       |
-| US-4.5 | Planner Testing            | [E4](../b.Epics/E4-planner-completion.md) | Open   | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                   |
+| ID     | Title                      | Epic                                      | Status      | Story Points | File                                                                       |
+| ------ | -------------------------- | ----------------------------------------- | ----------- | ------------ | -------------------------------------------------------------------------- |
+| US-4.1 | Plan CRUD                  | [E4](../b.Epics/E4-planner-completion.md) | Open        | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                               |
+| US-4.2 | Plan Activation & Progress | [E4](../b.Epics/E4-planner-completion.md) | Open        | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md) |
+| US-4.3 | Drag-and-Drop Scheduling   | [E4](../b.Epics/E4-planner-completion.md) | Open        | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md) |
+| US-4.4 | Mobile Touch Gestures      | [E4](../b.Epics/E4-planner-completion.md) | Open        | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)       |
+| US-4.5 | Planner Testing            | [E4](../b.Epics/E4-planner-completion.md) | Open        | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                   |
+| US-4.6 | Reusable Workouts          | [E4](../b.Epics/E4-planner-completion.md) | Progressing | 5            | [US-4.6-reusable-workouts.md](./US-4.6-reusable-workouts.md)               |
 
 ### Epic 5: Logging & Import
 
@@ -171,6 +172,32 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-21.3 | Measurement Discovery & Profile Presentation | [E21](../b.Epics/E21-profile-measurements.md) | Open   | 5            | [US-21.3-measurement-discovery-profile-presentation.md](./US-21.3-measurement-discovery-profile-presentation.md) |
 | US-21.4 | Derived Measurements                         | [E21](../b.Epics/E21-profile-measurements.md) | Open   | 5            | [US-21.4-derived-measurements.md](./US-21.4-derived-measurements.md)                                             |
 
+### Epic 22: Vibe Balance
+
+| ID      | Title                 | Epic                                  | Status | Story Points | File                                                                   |
+| ------- | --------------------- | ------------------------------------- | ------ | ------------ | ---------------------------------------------------------------------- |
+| US-22.1 | Vibe Balance View     | [E22](../b.Epics/E22-vibe-balance.md) | Done   | 5            | [US-22.1-vibe-balance-view.md](./US-22.1-vibe-balance-view.md)         |
+| US-22.2 | Vibe Capability Model | [E22](../b.Epics/E22-vibe-balance.md) | Done   | 5            | [US-22.2-vibe-capability-model.md](./US-22.2-vibe-capability-model.md) |
+
+### Epic 23: Challenges
+
+| ID      | Title                             | Epic                                | Status | Story Points | File                                                                                         |
+| ------- | --------------------------------- | ----------------------------------- | ------ | ------------ | -------------------------------------------------------------------------------------------- |
+| US-23.1 | Create a Challenge                | [E23](../b.Epics/E23-challenges.md) | Open   | 8            | [US-23.1-create-a-challenge.md](./US-23.1-create-a-challenge.md)                             |
+| US-23.2 | Follow a Challenge                | [E23](../b.Epics/E23-challenges.md) | Open   | 5            | [US-23.2-follow-a-challenge.md](./US-23.2-follow-a-challenge.md)                             |
+| US-23.3 | Finish, Miss or Abort a Challenge | [E23](../b.Epics/E23-challenges.md) | Open   | 5            | [US-23.3-finish-miss-or-abort-a-challenge.md](./US-23.3-finish-miss-or-abort-a-challenge.md) |
+| US-23.4 | Challenge Badges                  | [E23](../b.Epics/E23-challenges.md) | Open   | 3            | [US-23.4-challenge-badges.md](./US-23.4-challenge-badges.md)                                 |
+| US-23.5 | Challenges in Privacy Flows       | [E23](../b.Epics/E23-challenges.md) | Open   | 2            | [US-23.5-challenges-in-privacy-flows.md](./US-23.5-challenges-in-privacy-flows.md)           |
+
+### Epic 24: Age-based Access
+
+| ID      | Title                                     | Epic                                      | Status | Story Points | File                                                                                                           |
+| ------- | ----------------------------------------- | ----------------------------------------- | ------ | ------------ | -------------------------------------------------------------------------------------------------------------- |
+| US-24.1 | Add a Missing Date of Birth               | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.1-add-a-missing-date-of-birth.md](./US-24.1-add-a-missing-date-of-birth.md)                             |
+| US-24.2 | Adult-only Features                       | [E24](../b.Epics/E24-age-based-access.md) | Open   | 5            | [US-24.2-adult-only-features.md](./US-24.2-adult-only-features.md)                                             |
+| US-24.3 | Correct a Date of Birth in the Backoffice | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.3-correct-a-date-of-birth-in-the-backoffice.md](./US-24.3-correct-a-date-of-birth-in-the-backoffice.md) |
+| US-24.4 | Explain the Age Rule                      | [E24](../b.Epics/E24-age-based-access.md) | Open   | 3            | [US-24.4-explain-the-age-rule.md](./US-24.4-explain-the-age-rule.md)                                           |
+
 ---
 
-**Total stories**: 85
+**Total stories**: 96

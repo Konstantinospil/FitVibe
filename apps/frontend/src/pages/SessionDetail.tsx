@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button, InputControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import {
@@ -27,6 +27,12 @@ import { VibeChangeList } from "../components/domain/VibeChangeList";
 import { SessionResultPanel } from "../components/composites/SessionResultPanel";
 import { SessionIntakePanel } from "../components/composites/SessionIntakePanel";
 import { isVibeKey } from "../constants/vibes";
+import { plannedStartFromInput } from "../lib/sessions/plannedStart";
+import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
+import { LIBRARY_WORKOUTS_PATH, LIBRARY_WORKOUTS_QUERY_KEY } from "../lib/workouts/workoutQuery";
+import { isValidWorkoutName } from "../lib/workouts/workoutName";
+import { PlannedStartField } from "../components/composites/PlannedStartField";
+import { saveWorkout } from "../services/workoutApi";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
 
@@ -94,6 +100,7 @@ const SessionDetail: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [copyDate, setCopyDate] = useState("");
+  const [workoutName, setWorkoutName] = useState<string | null>(null);
   // The server decides who may read a session; ownership only decides which actions show.
   const queryKey = useMemo(() => ["session-detail", id] as const, [id]);
   const query = useQuery({
@@ -151,9 +158,35 @@ const SessionDetail: React.FC = () => {
     },
   });
 
-  const busy = start.isPending || reuse.isPending;
-  const parsedCopyDate = new Date(copyDate);
-  const validCopyDate = copyDate !== "" && Number.isFinite(parsedCopyDate.getTime());
+  // Sharing is the session's visibility: the server publishes a public workout
+  // to the feed and withdraws it as soon as it is private again (US-3.2).
+  const share = useMutation({
+    mutationFn: ({ sessionId, shared }: { sessionId: string; shared: boolean }) =>
+      updateSession(sessionId, { visibility: shared ? "public" : "private" }),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(queryKey, updated);
+      await queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
+    },
+  });
+
+  // ADR-052: keep this session's structure in the Library as a reusable workout.
+  const saveAsWorkout = useMutation({
+    mutationFn: ({ sessionId, name }: { sessionId: string; name: string }) =>
+      saveWorkout({ session_id: sessionId, name }),
+    onSuccess: async (workout) => {
+      queryClient.setQueryData<SessionWithExercises>(queryKey, (current) =>
+        current ? { ...current, saved_workout: { id: workout.id, name: workout.name } } : current,
+      );
+      await queryClient.invalidateQueries({ queryKey: LIBRARY_WORKOUTS_QUERY_KEY });
+    },
+  });
+
+  const busy = start.isPending || reuse.isPending || share.isPending || saveAsWorkout.isPending;
+  // The name starts as the session's title until the athlete edits it.
+  const nameDraft = workoutName ?? session?.title ?? "";
+  const trimmedWorkoutName = nameDraft.trim();
+  const validWorkoutName = isValidWorkoutName(nameDraft);
+  const copyPlannedAt = plannedStartFromInput(copyDate);
 
   const scheduledRange = (value: SessionWithExercises) =>
     dateTimeFormat.formatRange(
@@ -196,6 +229,30 @@ const SessionDetail: React.FC = () => {
                 value: t(`visibility.labels.${session.visibility}`),
               })}
             </p>
+            {session.source_session_id ? <p>{t("sessionDetail.copiedFromFeed")}</p> : null}
+            {isOwner && session.status === "completed" ? (
+              <>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  isLoading={share.isPending}
+                  aria-pressed={session.visibility !== "private"}
+                  onClick={() =>
+                    share.mutate({
+                      sessionId: session.id,
+                      shared: session.visibility === "private",
+                    })
+                  }
+                >
+                  {session.visibility === "private"
+                    ? t("sessionDetail.shareToFeed")
+                    : t("sessionDetail.stopSharing")}
+                </Button>
+                {share.isError ? (
+                  <FormFeedback tone="danger">{t("sessionDetail.saveError")}</FormFeedback>
+                ) : null}
+              </>
+            ) : null}
             {session.notes ? <p>{session.notes}</p> : null}
             {session.completion_outcome === "stopped_early" ? (
               <p>{t("sessionDetail.stoppedEarly")}</p>
@@ -273,27 +330,65 @@ const SessionDetail: React.FC = () => {
           <SessionExercises session={session} />
           {isOwner && session.status !== "canceled" ? (
             <TrainingPanel title={t("sessionDetail.reuse")}>
-              <label className="form-label">
-                <span className="form-label-text">{t("sessionDetail.reuseDate")}</span>
-                <InputControl
-                  type="datetime-local"
-                  value={copyDate}
-                  onChange={(event) => setCopyDate(event.target.value)}
-                />
-              </label>
+              <PlannedStartField
+                label={t("sessionDetail.reuseDate")}
+                value={copyDate}
+                onChange={setCopyDate}
+              />
               <Button
                 variant="secondary"
-                disabled={busy || !validCopyDate}
+                disabled={busy || copyPlannedAt === null}
                 isLoading={reuse.isPending}
-                onClick={() =>
-                  reuse.mutate({ sessionId: session.id, plannedAt: parsedCopyDate.toISOString() })
-                }
+                onClick={() => {
+                  if (copyPlannedAt) {
+                    reuse.mutate({ sessionId: session.id, plannedAt: copyPlannedAt });
+                  }
+                }}
               >
                 {t("sessionDetail.reuse")}
               </Button>
               {reuse.isError ? (
                 <FormFeedback tone="danger">{t("sessionDetail.saveError")}</FormFeedback>
               ) : null}
+            </TrainingPanel>
+          ) : null}
+          {isOwner && session.status !== "canceled" ? (
+            <TrainingPanel title={t("sessionDetail.workout.title")}>
+              {session.saved_workout ? (
+                <>
+                  <p>{t("sessionDetail.workout.saved", { name: session.saved_workout.name })}</p>
+                  <Link to={LIBRARY_WORKOUTS_PATH}>{t("sessionDetail.workout.open")}</Link>
+                </>
+              ) : session.exercises.length === 0 ? (
+                <p>{t("sessionDetail.workout.needsExercises")}</p>
+              ) : (
+                <>
+                  <p className="typography-supporting text-secondary">
+                    {t("sessionDetail.workout.description")}
+                  </p>
+                  <label className="form-label">
+                    <span className="form-label-text">{t("sessionDetail.workout.name")}</span>
+                    <InputControl
+                      value={nameDraft}
+                      maxLength={TRAINING_DATA_CONFIG.workoutNameMaxLength}
+                      onChange={(event) => setWorkoutName(event.target.value)}
+                    />
+                  </label>
+                  <Button
+                    variant="secondary"
+                    disabled={busy || !validWorkoutName}
+                    isLoading={saveAsWorkout.isPending}
+                    onClick={() =>
+                      saveAsWorkout.mutate({ sessionId: session.id, name: trimmedWorkoutName })
+                    }
+                  >
+                    {t("sessionDetail.workout.save")}
+                  </Button>
+                  {saveAsWorkout.isError ? (
+                    <FormFeedback tone="danger">{t("sessionDetail.workout.error")}</FormFeedback>
+                  ) : null}
+                </>
+              )}
             </TrainingPanel>
           ) : null}
         </>

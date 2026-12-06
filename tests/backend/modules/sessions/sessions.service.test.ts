@@ -6,6 +6,7 @@ import * as gamificationProjection from "../../../../apps/backend/src/modules/po
 import * as auditUtil from "../../../../apps/backend/src/modules/common/audit.util.js";
 import * as publicationService from "../../../../apps/backend/src/modules/feed/feed.publication.service.js";
 import * as feedAccess from "../../../../apps/backend/src/modules/feed/feed.access.js";
+import * as workoutsRepository from "../../../../apps/backend/src/modules/workouts/workouts.repository.js";
 import { HttpError } from "../../../../apps/backend/src/utils/http.js";
 import type {
   CreateSessionDTO,
@@ -24,6 +25,7 @@ jest.mock("../../../../apps/backend/src/modules/points/gamification-projection.s
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js");
 jest.mock("../../../../apps/backend/src/modules/feed/feed.publication.service.js");
 jest.mock("../../../../apps/backend/src/modules/feed/feed.access.js");
+jest.mock("../../../../apps/backend/src/modules/workouts/workouts.repository.js");
 
 const mockSessionsRepo = jest.mocked(sessionsRepository);
 const mockPlansService = jest.mocked(plansService);
@@ -31,6 +33,7 @@ const mockGamificationProjection = jest.mocked(gamificationProjection);
 const mockAuditUtil = jest.mocked(auditUtil);
 const mockPublicationService = jest.mocked(publicationService);
 const mockFeedAccess = jest.mocked(feedAccess);
+const mockWorkoutsRepo = jest.mocked(workoutsRepository);
 
 // Mock db
 jest.mock("../../../../apps/backend/src/db/connection.js", () => {
@@ -128,6 +131,24 @@ describe("Sessions Service", () => {
 
       expect(result).toEqual(mockSession);
       expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith(sessionId, userId);
+    });
+
+    it("hides the saved Library workout from anyone but the owner (ADR-052)", async () => {
+      const mockSession = {
+        id: sessionId,
+        owner_id: "another-athlete",
+        planned_at: new Date().toISOString(),
+        status: "completed",
+        visibility: "public",
+        exercises: [],
+        saved_workout: { id: "workout-1", name: "Leg day" },
+      } as unknown as SessionWithExercises;
+      mockFeedAccess.loadSessionOrThrow.mockResolvedValue(mockSession);
+      mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockSession);
+
+      const result = await sessionsService.getOne(userId, sessionId);
+
+      expect(result.saved_workout).toBeNull();
     });
 
     it("should throw 404 when session not found", async () => {
@@ -912,6 +933,11 @@ describe("Sessions Service", () => {
       expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith(sessionId, userId, {
         includeDeleted: true,
       });
+      // Canceling deletes the session and archives its saved workout (ADR-052).
+      expect(mockWorkoutsRepo.archiveWorkoutsForSession).toHaveBeenCalledWith(
+        sessionId,
+        expect.anything(),
+      );
     });
 
     it("should handle status transition to completed with existing completed_at", async () => {
@@ -1377,7 +1403,15 @@ describe("Sessions Service", () => {
 
       await sessionsService.cancelOne(userId, sessionId);
 
-      expect(mockSessionsRepo.cancelSession).toHaveBeenCalledWith(sessionId, userId);
+      expect(mockSessionsRepo.cancelSession).toHaveBeenCalledWith(
+        sessionId,
+        userId,
+        expect.anything(),
+      );
+      expect(mockWorkoutsRepo.archiveWorkoutsForSession).toHaveBeenCalledWith(
+        sessionId,
+        expect.anything(),
+      );
       expect(mockAuditUtil.insertAudit).toHaveBeenCalled();
     });
 
