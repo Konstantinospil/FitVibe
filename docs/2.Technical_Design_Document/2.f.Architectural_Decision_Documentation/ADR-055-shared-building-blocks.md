@@ -1,7 +1,7 @@
 # ADR-055: Shared building blocks for repeated UI and query logic
 
 **Date:** 2026-12-05
-**Status:** Proposed
+**Status:** Accepted
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-052 (reusable workouts), ADR-053 (nods and the Billboard), NFR-006 (internationalization), Issue #302 (hardcoding and reuse audit), skill `fitvibe-reuse-no-hardcoding`, `tests/qa/audit-maintainability.mjs`, `tests/backend/contract/frontend-limits.contract.test.ts`, `tests/backend/contract/openapi.contract.test.ts`
 
@@ -104,6 +104,7 @@ Each repeated piece gets one owner. New code that needs the same behaviour uses 
 
 ## Status Log
 
-| Version | Date       | Change        | Author                             |
-| ------- | ---------- | ------------- | ---------------------------------- |
-| v1.0    | 2026-12-05 | Initial draft | FitVibe team (drafted with Claude) |
+| Version | Date       | Change                                                            | Author                             |
+| ------- | ---------- | ----------------------------------------------------------------- | ---------------------------------- |
+| v1.0    | 2026-12-05 | Initial draft                                                     | FitVibe team (drafted with Claude) |
+| v1.1    | 2026-12-06 | Accepted as implemented in PR #745 (decision D10 in the MVP plan) | FitVibe team (with Claude)         |
