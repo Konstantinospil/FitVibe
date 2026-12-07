@@ -49,6 +49,8 @@ const DEFAULT_USER = {
     weightUnit: "kg",
     fitnessLevel: "intermediate",
     trainingFrequency: "3_4_per_week",
+    // Owner-only in /users/me (ADR-056 §6); null shows Settings' set-once field.
+    dateOfBirth: null as string | null,
   },
   avatar: {
     url: "https://example.com/avatar.png",
@@ -358,12 +360,21 @@ export async function mockRegistrationIntent(page: Page) {
   });
 }
 
-export async function mockCurrentUser(page: Page, overrides?: Partial<typeof DEFAULT_USER>) {
+type CurrentUserOverrides = Partial<Omit<typeof DEFAULT_USER, "profile">> & {
+  profile?: Partial<(typeof DEFAULT_USER)["profile"]>;
+};
+
+/** The signed-in user; profile overrides are merged into the default profile. */
+export async function mockCurrentUser(page: Page, overrides?: CurrentUserOverrides) {
   await page.route("**/api/v1/users/me", async (route) => {
     if (route.request().method() !== "GET") {
       return route.fallback();
     }
-    return fulfillJson(route, { ...DEFAULT_USER, ...overrides });
+    return fulfillJson(route, {
+      ...DEFAULT_USER,
+      ...overrides,
+      profile: { ...DEFAULT_USER.profile, ...overrides?.profile },
+    });
   });
 }
 

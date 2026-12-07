@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button, InputControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../ConfirmDialog";
-import { FormFeedback } from "../composites/FormStack";
+import { FormFeedback, FormStack } from "../composites/FormStack";
 import { dateOfBirthBounds, isDateOfBirthInRange } from "../../lib/account/dateOfBirth";
 import { CURRENT_USER_QUERY_KEY } from "../../lib/auth/useCurrentUserId";
 import { apiErrorCode, setDateOfBirth, type UserProfile } from "../../services/api";
@@ -44,7 +44,7 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
 
   if (dateOfBirth) {
     return (
-      <>
+      <FormStack as="div">
         <label className="form-label">
           <span className="form-label-text">{t("settings.profile.dateOfBirth.label")}</span>
           <InputControl type="date" value={dateOfBirth} readOnly aria-describedby={helpId} />
@@ -52,7 +52,7 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
         <p id={helpId} className="typography-supporting text-secondary">
           {t("settings.profile.dateOfBirth.locked")}
         </p>
-      </>
+      </FormStack>
     );
   }
 
@@ -68,7 +68,7 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
   const bounds = dateOfBirthBounds();
 
   return (
-    <>
+    <FormStack as="div">
       <label className="form-label">
         <span className="form-label-text">{t("settings.profile.dateOfBirth.label")}</span>
         <InputControl
@@ -115,6 +115,6 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
         onConfirm={() => save.mutate(value)}
         onCancel={() => setConfirming(false)}
       />
-    </>
+    </FormStack>
   );
 };
