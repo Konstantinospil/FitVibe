@@ -139,13 +139,13 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 
 | ID      | Title                              | Epic                                                | Status | Story Points | File                                                                                                 |
 | ------- | ---------------------------------- | --------------------------------------------------- | ------ | ------------ | ---------------------------------------------------------------------------------------------------- |
-| US-13.1 | WCAG 2.2 Documentation Alignment   | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 2            | [US-13.1-wcag-documentation-alignment.md](./US-13.1-wcag-documentation-alignment.md)                 |
+| US-13.1 | WCAG 2.2 Documentation Alignment   | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Done   | 2            | [US-13.1-wcag-documentation-alignment.md](./US-13.1-wcag-documentation-alignment.md)                 |
 | US-13.2 | Focus Not Obscured                 | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 2            | [US-13.2-focus-not-obscured.md](./US-13.2-focus-not-obscured.md)                                     |
 | US-13.3 | Keyboard Alternatives for Dragging | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 3            | [US-13.3-dragging-alternatives.md](./US-13.3-dragging-alternatives.md)                               |
 | US-13.4 | Pointer Target Size                | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 2            | [US-13.4-target-size.md](./US-13.4-target-size.md)                                                   |
 | US-13.5 | Consistent Help                    | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 2            | [US-13.5-consistent-help.md](./US-13.5-consistent-help.md)                                           |
 | US-13.6 | Redundant Entry & Form Persistence | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 2            | [US-13.6-redundant-entry-and-form-persistence.md](./US-13.6-redundant-entry-and-form-persistence.md) |
-| US-13.7 | Accessible Authentication          | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 2            | [US-13.7-accessible-authentication.md](./US-13.7-accessible-authentication.md)                       |
+| US-13.7 | Accessible Authentication          | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Done   | 2            | [US-13.7-accessible-authentication.md](./US-13.7-accessible-authentication.md)                       |
 | US-13.8 | Programmatic Status Messages       | [E13](../b.Epics/E13-wcag-2-2-compliance-update.md) | Open   | 2            | [US-13.8-status-messages.md](./US-13.8-status-messages.md)                                           |
 
 ### Epic 19: Terms and Conditions

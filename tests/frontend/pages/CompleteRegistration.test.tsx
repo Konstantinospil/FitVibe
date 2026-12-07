@@ -5,6 +5,7 @@ import { I18nextProvider, initReactI18next } from "react-i18next";
 import i18n from "i18next";
 import CompleteRegistration from "../../src/pages/CompleteRegistration";
 import * as api from "../../src/services/api";
+import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
@@ -150,6 +151,21 @@ describe("CompleteRegistration (email-first step 2)", () => {
     expect(email).toHaveValue("jamie.runner@example.com");
     expect(email).toHaveAttribute("readonly");
     expect(screen.getByRole("textbox", { name: /username/i })).toHaveValue("jamie.runner");
+  });
+
+  it("lets password managers and pasting fill the new password (WCAG 3.3.8)", async () => {
+    renderPage();
+    await screen.findByRole("textbox", { name: /email/i });
+
+    expectAccessibleAuthField(screen.getByRole("textbox", { name: /username/i }), "username");
+    expectAccessibleAuthField(
+      screen.getByPlaceholderText(/create a strong password/i),
+      "new-password",
+    );
+    expectAccessibleAuthField(
+      screen.getByPlaceholderText(/confirm your password/i),
+      "new-password",
+    );
   });
 
   it("gives the username a pattern browsers can compile with the v flag", async () => {
