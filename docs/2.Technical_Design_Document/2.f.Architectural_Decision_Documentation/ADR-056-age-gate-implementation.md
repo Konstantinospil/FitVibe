@@ -16,6 +16,7 @@ ADR-054 §8 decides _what_ the age rule closes: minors and accounts without a da
 3. Copies that inherit a visibility. Copying a session (`POST /sessions/:id/clone`), repeating it (`POST /sessions/:id/recurrence`) and planning a workout keep the source's visibility unless the request names one. A restricted account copying its own session shared before the gate would share again without asking.
 4. Sessions shared before the gate. Completing or reopening a session already set to `public` or `followers` publishes it to the feed (`reconcileSessionPublication`), without a publish request.
 5. Where the rule lives, so the read-side filters of #736 use the same rule.
+6. How an account without a date of birth adds one (US-24.1, #733, #734), and who sees it. The profile responses carried no date of birth, so Settings couldn't tell whether one was set, and `GET /users/:id` (admins) is built by the same `getMe` as `GET /users/me`.
 
 ## Decision
 
@@ -53,6 +54,15 @@ When a copy would inherit a visibility other than private and the account is res
 
 `reconcileSessionPublication` publishes a completed `public` or `followers` session only when its owner is an adult. A feed item that already exists is neither retired nor changed: ADR-054 §8 keeps earlier shares and hides them at read time (#736), so they show again at adulthood.
 
+### 6. Set-once date of birth, shown to its owner only
+
+- `PUT /api/v1/users/me/date-of-birth` with `{ "date_of_birth": "YYYY-MM-DD" }`. It validates with `dateOfBirthSchema`, the registration rule moved into one exported schema (an age within `minAgeYears`–`maxAgeYears`, so never in the future). An invalid date or an extra field gets `422 E.VALIDATION_ERROR`.
+- One conditional update (`WHERE date_of_birth IS NULL`) stores it, so two simultaneous requests can't both succeed. When nothing changed: `409 E.USER.DATE_OF_BIRTH_ALREADY_SET`, or `404` without a profile. The profile update keeps refusing the field (`E.USER.IMMUTABLE_FIELD`).
+- Audit action `date_of_birth_set` with actor and time and empty metadata, never the date. No state-history row, which would store the date.
+- Rate limit `user_date_of_birth`: 5 an hour. The value is set once; the limit only leaves room for retries.
+- `profile.dateOfBirth` is added only to the owner's own responses: `GET` and `PATCH /users/me` and the set-once route (`withOwnDateOfBirth`). `getMe`, which also answers `GET /users/:id` for admins, leaves it out; the backoffice (#737) is to show only whether a date is set and whether the account is an adult.
+- Settings shows the field only while the account has none, asks for confirmation before saving (the user can't undo it), and then shows the date read-only. It updates the shared profile query (`CURRENT_USER_QUERY_KEY`), so anything reading it, such as the notice of #740, updates without a reload.
+
 ## Consequences
 
 **Positive:**
@@ -75,6 +85,8 @@ When a copy would inherit a visibility other than private and the account is res
 | 29 February birthdays count from 28 February                                        | Grants adult features a day early, and doesn't match the `<=` comparison against PostgreSQL's clamped date |
 | Route middleware that refuses every request of a restricted account on these routes | Would also refuse `visibility: "private"` (stop sharing) and renames                                       |
 | Refuse copies that would inherit a shared visibility                                | Copying is open to restricted accounts; the athlete didn't ask to share                                    |
+| Set the date of birth through `PATCH /users/me`                                     | The profile update refuses immutable fields by design; a separate route keeps "once" explicit and testable |
+| Add the date of birth to every user view                                            | Admins and other users don't need the date; showing it only to its owner limits who sees personal data     |
 | Retire a restricted account's existing feed items                                   | ADR-054 §8 hides earlier shares at read time and keeps them                                                |
 
 ## References
@@ -85,6 +97,7 @@ When a copy would inherit a visibility other than private and the account is res
 
 ## Status Log
 
-| Version | Date       | Change        | Author                             |
-| ------- | ---------- | ------------- | ---------------------------------- |
-| v1.0    | 2026-12-06 | Initial draft | FitVibe team (drafted with Claude) |
+| Version | Date       | Change                                                           | Author                             |
+| ------- | ---------- | ---------------------------------------------------------------- | ---------------------------------- |
+| v1.0    | 2026-12-06 | Initial draft                                                    | FitVibe team (drafted with Claude) |
+| v1.1    | 2026-12-07 | §6: set-once date of birth, owner-only in responses (#733, #734) | FitVibe team (drafted with Claude) |

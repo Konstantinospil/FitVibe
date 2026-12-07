@@ -549,7 +549,20 @@
       "saveError": "Profil konnte nicht gespeichert werden",
       "loadError": "Profil konnte nicht geladen werden",
       "fitnessLevelPlaceholder": "Fitness-Level auswählen",
-      "trainingFrequencyPlaceholder": "Trainingshäufigkeit auswählen"
+      "trainingFrequencyPlaceholder": "Trainingshäufigkeit auswählen",
+      "dateOfBirth": {
+        "label": "Geburtsdatum",
+        "help": "Du kannst es einmal hinzufügen. Wende dich für spätere Korrekturen an einen Admin.",
+        "locked": "Nur ein Admin kann dein Geburtsdatum korrigieren.",
+        "save": "Geburtsdatum speichern",
+        "confirmTitle": "Geburtsdatum speichern?",
+        "confirmMessage": "Du kannst es danach nicht mehr selbst ändern. Prüfe also, ob es stimmt.",
+        "confirm": "Speichern",
+        "saved": "Dein Geburtsdatum wurde gespeichert.",
+        "invalid": "Gib ein gültiges Geburtsdatum ein.",
+        "alreadySet": "Dein Konto hat bereits ein Geburtsdatum.",
+        "saveError": "Dein Geburtsdatum konnte nicht gespeichert werden. Versuche es erneut."
+      }
     },
     "preferences": {
       "title": "Präferenzen",

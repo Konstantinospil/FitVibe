@@ -665,7 +665,20 @@
       "saveError": "Échec de l'enregistrement du profil",
       "loadError": "Échec du chargement du profil",
       "fitnessLevelPlaceholder": "Sélectionnez le niveau de fitness",
-      "trainingFrequencyPlaceholder": "Sélectionnez la fréquence d'entraînement"
+      "trainingFrequencyPlaceholder": "Sélectionnez la fréquence d'entraînement",
+      "dateOfBirth": {
+        "label": "Date de naissance",
+        "help": "Vous pouvez l’ajouter une seule fois. Pour la corriger plus tard, contactez un administrateur.",
+        "locked": "Seul un administrateur peut corriger votre date de naissance.",
+        "save": "Enregistrer la date de naissance",
+        "confirmTitle": "Enregistrer votre date de naissance ?",
+        "confirmMessage": "Vous ne pourrez plus la modifier vous-même ensuite : vérifiez qu’elle est correcte.",
+        "confirm": "Enregistrer",
+        "saved": "Votre date de naissance a été enregistrée.",
+        "invalid": "Saisissez une date de naissance valide.",
+        "alreadySet": "Votre compte a déjà une date de naissance.",
+        "saveError": "Impossible d’enregistrer votre date de naissance. Réessayez."
+      }
     },
     "preferences": {
       "title": "Préférences",

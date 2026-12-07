@@ -176,6 +176,31 @@ export async function getDateOfBirth(
   return row?.date_of_birth ?? null;
 }
 
+/**
+ * Stores a date of birth only when the profile has none (US-24.1). One
+ * conditional update, so two requests can't both set it. Returns whether a row
+ * changed.
+ */
+export async function setDateOfBirthIfMissing(
+  userId: string,
+  dateOfBirth: string,
+  trx?: Knex.Transaction,
+): Promise<boolean> {
+  const updated = await withDb(trx)(PROFILES_TABLE)
+    .where({ user_id: userId })
+    .whereNull("date_of_birth")
+    .update({ date_of_birth: dateOfBirth, updated_at: new Date().toISOString() });
+  return updated > 0;
+}
+
+/** Whether the user has a profile row. */
+export async function profileExists(userId: string, trx?: Knex.Transaction): Promise<boolean> {
+  const row = await withDb(trx)(PROFILES_TABLE)
+    .where({ user_id: userId })
+    .first<{ user_id: string } | undefined>("user_id");
+  return Boolean(row);
+}
+
 export async function checkAliasAvailable(
   alias: string,
   excludeUserId?: string,

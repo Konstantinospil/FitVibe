@@ -20,6 +20,7 @@ import {
   updatePrivacy,
   getPreferences,
   updatePreferences,
+  setMyDateOfBirth,
 } from "./users.controller.js";
 import { requireAccessToken } from "../auth/auth.middleware.js";
 import { requireRole } from "../common/rbac.middleware.js";
@@ -43,6 +44,13 @@ usersRouter.use(usersBodyProgressRouter);
 // An authenticated profile read is scoped to its user, not to other users behind the same IP.
 usersRouter.get("/me", requireAccessToken, rateLimitByUser("user_me"), asyncHandler(me));
 usersRouter.patch("/me", rateLimit("user_update"), requireAccessToken, asyncHandler(updateMe));
+// Set-once date of birth for accounts without one (US-24.1).
+usersRouter.put(
+  "/me/date-of-birth",
+  rateLimit("user_date_of_birth"),
+  requireAccessToken,
+  asyncHandler(setMyDateOfBirth),
+);
 usersRouter.post(
   "/change-password",
   rateLimit("user_pw"),
