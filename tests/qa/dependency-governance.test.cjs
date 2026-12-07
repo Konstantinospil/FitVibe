@@ -215,17 +215,35 @@ test("resolved dependency contract accepts a compatible direct dependency", () =
     assert.match(out, /satisfy supported manifest ranges/);
   }));
 
-test("Lighthouse 13.6.0 comes from @lhci/cli natively, without Lighthouse, Zod or Jest overrides", () => {
+test("Lighthouse versions come only from the root pin and @lhci's own pin, without Lighthouse, Zod or Jest overrides", () => {
+  // ADR-056: the root lighthouse devDependency (used by the tests/perf runners that
+  // import "lighthouse") follows Dependabot; @lhci/utils keeps the exact version it pins.
   const workspace = fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const inventory = JSON.parse(
     fs.readFileSync(path.join(root, "docs/dependency-overrides.json"), "utf8"),
   );
   const lock = fs.readFileSync(path.join(root, "pnpm-lock.yaml"), "utf8");
-  assert.equal(manifest.devDependencies.lighthouse, "13.6.0");
-  // @lhci/cli 0.16.x pins lighthouse 13.6.0 itself, so the former override was a no-op.
+  const rootPin = manifest.devDependencies.lighthouse;
+  assert.match(rootPin, /^\d+\.\d+\.\d+$/, "root lighthouse must be an exact version");
+  assert.match(
+    lock,
+    new RegExp(
+      `\\n      lighthouse:\\n        specifier: ${rootPin.replace(/\./g, "\\.")}\\n        version: ${rootPin.replace(/\./g, "\\.")}\\(`,
+    ),
+    "the root importer must resolve exactly the pinned lighthouse version",
+  );
   assert.match(lock, /^  '?@lhci\/cli@0\.16\./m);
-  assert.doesNotMatch(lock, /^  '?lighthouse@(?!13\.6\.0)/m);
+  const lhciUtils =
+    /^  '@lhci\/utils@[^\n]+\n    dependencies:\n(?:      [^\n]+\n)*?      lighthouse: (\d+\.\d+\.\d+)\(/m.exec(
+      lock,
+    );
+  assert.ok(lhciUtils, "@lhci/utils must declare its own lighthouse dependency");
+  const allowed = new Set([rootPin, lhciUtils[1]]);
+  const resolved = [...lock.matchAll(/^  '?lighthouse@(\d+\.\d+\.\d+)/gm)].map((m) => m[1]);
+  assert.ok(resolved.length > 0, "lighthouse must be in the lockfile");
+  for (const version of resolved)
+    assert.ok(allowed.has(version), `unexpected lighthouse ${version} in the lockfile`);
   assert.doesNotMatch(workspace, /^  ['"]?(?:lighthouse|zod|chromium-bidi>zod|jest)['"]?:/m);
   assert.ok(
     !inventory.overrides.some((item) =>
