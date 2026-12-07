@@ -38,6 +38,7 @@ import {
 } from "./sessions.normalization.js";
 import { DEFAULT_SESSION_DURATION_MIN, type ScheduleWindow } from "./sessions.schedule.js";
 import { closedPause } from "./sessions.execution.service.js";
+import { assertVisibilityAllowed } from "../users/users.age-policy.js";
 import { archiveWorkoutsForSession } from "../workouts/workouts.repository.js";
 import { listActiveSessionVibeChanges } from "../points/vibe-level.repository.js";
 import { insertLoggedIntake } from "./sessions.intake.service.js";
@@ -153,6 +154,8 @@ export async function createOne(
   userId: string,
   dto: CreateSessionDTO,
 ): Promise<SessionWithExercises> {
+  // FR-017: sharing beyond private is for adults only; refuse before any write.
+  await assertVisibilityAllowed(userId, dto.visibility);
   const structure = normalizeSessionStructure(dto.exercises, dto.blocks);
   const sessionId = uuidv4();
   const now = new Date();
@@ -268,6 +271,8 @@ export async function updateOne(
   if (!current) {
     throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
   }
+  // FR-017: sharing beyond private is for adults only; "Stop sharing" stays open.
+  await assertVisibilityAllowed(userId, dto.visibility);
 
   const correctionFieldsTouched =
     dto.plan_id !== undefined ||

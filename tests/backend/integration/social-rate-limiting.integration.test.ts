@@ -24,6 +24,7 @@ import { describeWithTestDatabase } from "../../setup/db-availability.js";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentTermsVersion } from "../../../apps/backend/src/config/terms.js";
 import { clearRateLimiters } from "../../../apps/backend/src/middlewares/rate-limit.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "../test-helpers/athlete-session.js";
 
 jest.setTimeout(120_000);
 
@@ -60,6 +61,7 @@ describeWithTestDatabase("Integration: Social Features Rate Limiting", () => {
         id: uuidv4(),
         username: testUsername,
         display_name: "Test User",
+        date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
         password_hash: hashedPassword,
         primaryEmail: testEmail,
         emailVerified: true,
@@ -91,6 +93,7 @@ describeWithTestDatabase("Integration: Social Features Rate Limiting", () => {
         id: uuidv4(),
         username: otherUsername,
         display_name: "Other User",
+        date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
         password_hash: hashedPassword,
         primaryEmail: otherEmail,
         emailVerified: true,
@@ -227,6 +230,7 @@ describeWithTestDatabase("Integration: Social Features Rate Limiting", () => {
           id: uuidv4(),
           username,
           display_name: `Follow User ${i}`,
+          date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
           password_hash: hashedPassword,
           primaryEmail: email,
           emailVerified: true,

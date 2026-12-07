@@ -522,13 +522,13 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID        | Story                                                                        | Status   | Test Method                         | File                                 |
 | ------------ | ---------------------------------------------------------------------------- | -------- | ----------------------------------- | ------------------------------------ |
-| US-13.1-AC01 | [US-13.1](../d.User_stories/US-13.1-wcag-documentation-alignment.md)         | Approved | Accessibility audit + automated/E2E | [US-13.1-AC01.md](./US-13.1-AC01.md) |
+| US-13.1-AC01 | [US-13.1](../d.User_stories/US-13.1-wcag-documentation-alignment.md)         | Verified | Accessibility audit + automated/E2E | [US-13.1-AC01.md](./US-13.1-AC01.md) |
 | US-13.2-AC01 | [US-13.2](../d.User_stories/US-13.2-focus-not-obscured.md)                   | Approved | Accessibility audit + automated/E2E | [US-13.2-AC01.md](./US-13.2-AC01.md) |
 | US-13.3-AC01 | [US-13.3](../d.User_stories/US-13.3-dragging-alternatives.md)                | Approved | Accessibility audit + automated/E2E | [US-13.3-AC01.md](./US-13.3-AC01.md) |
 | US-13.4-AC01 | [US-13.4](../d.User_stories/US-13.4-target-size.md)                          | Approved | Accessibility audit + automated/E2E | [US-13.4-AC01.md](./US-13.4-AC01.md) |
 | US-13.5-AC01 | [US-13.5](../d.User_stories/US-13.5-consistent-help.md)                      | Approved | Accessibility audit + automated/E2E | [US-13.5-AC01.md](./US-13.5-AC01.md) |
 | US-13.6-AC01 | [US-13.6](../d.User_stories/US-13.6-redundant-entry-and-form-persistence.md) | Approved | Accessibility audit + automated/E2E | [US-13.6-AC01.md](./US-13.6-AC01.md) |
-| US-13.7-AC01 | [US-13.7](../d.User_stories/US-13.7-accessible-authentication.md)            | Approved | Accessibility audit + automated/E2E | [US-13.7-AC01.md](./US-13.7-AC01.md) |
+| US-13.7-AC01 | [US-13.7](../d.User_stories/US-13.7-accessible-authentication.md)            | Verified | Accessibility audit + automated/E2E | [US-13.7-AC01.md](./US-13.7-AC01.md) |
 | US-13.8-AC01 | [US-13.8](../d.User_stories/US-13.8-status-messages.md)                      | Approved | Accessibility audit + automated/E2E | [US-13.8-AC01.md](./US-13.8-AC01.md) |
 
 ### Epic 19: Terms and Conditions
@@ -630,10 +630,10 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 #### US-24.1: Add a Missing Date of Birth
 
-| AC ID        | Story                                                               | Status   | Test Method             | File                                 |
-| ------------ | ------------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
-| US-24.1-AC01 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Approved | Integration + component | [US-24.1-AC01.md](./US-24.1-AC01.md) |
-| US-24.1-AC02 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Approved | API negative            | [US-24.1-AC02.md](./US-24.1-AC02.md) |
+| AC ID        | Story                                                               | Status | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------------- | ------ | ----------------------- | ------------------------------------ |
+| US-24.1-AC01 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Done   | Integration + component | [US-24.1-AC01.md](./US-24.1-AC01.md) |
+| US-24.1-AC02 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Done   | API negative            | [US-24.1-AC02.md](./US-24.1-AC02.md) |
 
 #### US-24.2: Adult-only Features
 
@@ -655,6 +655,6 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 | AC ID        | Story                                                        | Status   | Test Method            | File                                 |
 | ------------ | ------------------------------------------------------------ | -------- | ---------------------- | ------------------------------------ |
-| US-24.4-AC01 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Component + i18n check | [US-24.4-AC01.md](./US-24.4-AC01.md) |
+| US-24.4-AC01 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Done     | Component + i18n check | [US-24.4-AC01.md](./US-24.4-AC01.md) |
 | US-24.4-AC02 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Component + E2E        | [US-24.4-AC02.md](./US-24.4-AC02.md) |
 | US-24.4-AC03 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Review                 | [US-24.4-AC03.md](./US-24.4-AC03.md) |

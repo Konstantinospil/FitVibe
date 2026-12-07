@@ -6,6 +6,7 @@ import { I18nextProvider } from "react-i18next";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import * as api from "../../src/services/api";
+import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 // Mock API
 vi.mock("../../src/services/api", async () => {
@@ -61,6 +62,12 @@ describe("ForgotPassword", () => {
     expect(screen.getByText("Enter your email to reset your password")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: /email/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /send reset link/i })).toBeInTheDocument();
+  });
+
+  it("lets the browser and pasting fill the email (WCAG 3.3.8)", () => {
+    renderWithProviders(<ForgotPassword />);
+
+    expectAccessibleAuthField(screen.getByRole("textbox", { name: /email/i }), "email");
   });
 
   it("renders back to login link", () => {

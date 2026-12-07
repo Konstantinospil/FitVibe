@@ -23,6 +23,7 @@ import {
   trimToNull,
 } from "./sessions.normalization.js";
 import { blockInputsOf, normalizeSessionStructure } from "./sessions.blocks.js";
+import { assertVisibilityAllowed, visibilityForAccount } from "../users/users.age-policy.js";
 
 /** Who owns the source when it isn't the athlete making the copy (issue 366). */
 export interface CloneSourceOptions {
@@ -74,6 +75,16 @@ export async function cloneOne(
     plannedAt = new Date(source.planned_at).toISOString();
   }
 
+  // FR-017: a requested visibility beyond private is for adults only; an
+  // inherited one falls back to private for a restricted account (ADR-056).
+  await assertVisibilityAllowed(userId, dto.visibility);
+  const visibility =
+    dto.visibility ??
+    (await visibilityForAccount(
+      userId,
+      (isSharedSource ? "private" : source.visibility) ?? "private",
+    ));
+
   const sessionId = uuidv4();
   const timestamp = new Date().toISOString();
   const row: Session = {
@@ -84,7 +95,7 @@ export async function cloneOne(
     planned_at: plannedAt,
     planned_duration_min: source.planned_duration_min,
     status: "planned",
-    visibility: dto.visibility ?? (isSharedSource ? "private" : source.visibility) ?? "private",
+    visibility,
     notes: dto.notes !== undefined ? trimToNull(dto.notes) : trimToNull(source.notes ?? null),
     recurrence_rule:
       dto.recurrence_rule !== undefined
@@ -235,6 +246,11 @@ export async function applyRecurrence(
     );
   }
 
+  // FR-017, as in cloneOne.
+  await assertVisibilityAllowed(userId, dto.visibility);
+  const visibility =
+    dto.visibility ?? (await visibilityForAccount(userId, source.visibility ?? "private"));
+
   const createdSessionIds: string[] = [];
   const timestamp = new Date().toISOString();
 
@@ -253,7 +269,7 @@ export async function applyRecurrence(
         planned_at: plannedAt,
         planned_duration_min: source.planned_duration_min,
         status: "planned",
-        visibility: dto.visibility ?? source.visibility ?? "private",
+        visibility,
         notes: dto.notes !== undefined ? trimToNull(dto.notes) : trimToNull(source.notes ?? null),
         recurrence_rule:
           dto.recurrence_rule !== undefined

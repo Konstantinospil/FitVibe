@@ -49,7 +49,7 @@ NFR-SupplyChain,SBOM per build; cosign sign & verify; pinned digests,SC-SBOM,TDD
 NFR-Perf,API group budgets (auth≤200ms crud≤300ms feed≤400ms analytics≤600ms),PERF-BUDGETS,TDD §10 Perf,,PERF-BUDGETS,tests/perf/k6/budgets.js,perf,reports/perf/k6_budgets.json,DevOps,pending,,High,
 NFR-Perf,Regression guard: fail on >10% p95 baseline regression,PERF-GUARD,TDD §10 Perf,,PERF-GUARD,tests/perf/k6/regression_guard.js,perf,reports/perf/regression.json,DevOps,pending,,High,
 NFR-WebPerf,LCP P75 <2.5s; ≤5 API calls on first paint,WEBPERF-LCP,TDD §10 FE Perf,,WEBPERF-LCP,tests/webperf/lighthouse.budget.js,a11y/perf,reports/webperf/lighthouse.json,FE,pending,,Medium,
-NFR-A11y,WCAG 2.1 AA; axe/Lighthouse ≥90,A11Y-CORE,TDD §8.5 Accessibility,,A11Y-CORE,tests/accessibility/axe.lh.spec.ts,a11y,reports/a11y/summary.json,UX/QA,pending,,Medium,
+NFR-A11y,WCAG 2.2 AA; axe/Lighthouse ≥90,A11Y-CORE,TDD §8.5 Accessibility,,A11Y-CORE,tests/frontend/e2e/accessibility.spec.cjs,a11y,reports/a11y/summary.json,UX/QA,pending,,Medium,
 NFR-Obs,"/metrics exposes histograms with {method,route,status_code}",OBS-METRICS,TDD §13 Observability,,OBS-METRICS,tests/metrics/prom_exposure.test.ts,observability,reports/metrics/exposure.json,DevOps,pending,,Medium,
 NFR-Obs,DB histogram db_query_duration_ms present,OBS-DB,TDD §13 Observability,,OBS-DB,tests/metrics/db_histogram.test.ts,observability,reports/metrics/db_hist.json,DevOps,pending,,Medium,
 NFR-Obs,RUM gauge frontend_lcp_ms present & scraped,OBS-RUM,TDD §13 Observability,,OBS-RUM,tests/metrics/rum_gauge.test.ts,observability,reports/metrics/rum.json,FE,pending,,Low,
