@@ -1,4 +1,7 @@
 import { db } from "../../../../apps/backend/src/db/connection.js";
+import * as profileRepository from "../../../../apps/backend/src/modules/users/users.profile.repository.js";
+import { AGE_RESTRICTED_CODE } from "../../../../apps/backend/src/modules/users/users.age-policy.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "../../test-helpers/age.js";
 import * as sessionsService from "../../../../apps/backend/src/modules/sessions/sessions.service.js";
 import * as sessionsRepository from "../../../../apps/backend/src/modules/sessions/sessions.repository.js";
 import * as plansService from "../../../../apps/backend/src/modules/plans/plans.service.js";
@@ -83,12 +86,15 @@ jest.mock("../../../../apps/backend/src/db/connection.js", () => {
 
 const mockDb = jest.mocked(db);
 
+// FR-017: these suites run as an adult unless a test says otherwise.
+const mockDateOfBirth = jest.spyOn(profileRepository, "getDateOfBirth");
 describe("Sessions Service", () => {
   const userId = "user-123";
   const sessionId = "session-123";
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDateOfBirth.mockResolvedValue(ADULT_TEST_DATE_OF_BIRTH);
     mockGamificationProjection.markGamificationStale.mockResolvedValue(undefined);
   });
 
@@ -194,6 +200,17 @@ describe("Sessions Service", () => {
       expect(mockSessionsRepo.createSession).toHaveBeenCalled();
       expect(mockAuditUtil.insertAudit).toHaveBeenCalled();
     });
+
+    it.each(["public", "followers", "link"] as const)(
+      "refuses visibility %s for a restricted account before any write (FR-017)",
+      async (visibility) => {
+        mockDateOfBirth.mockResolvedValueOnce(null);
+        await expect(
+          sessionsService.createOne(userId, { ...validDto, visibility }),
+        ).rejects.toMatchObject({ status: 403, code: AGE_RESTRICTED_CODE });
+        expect(mockSessionsRepo.createSession).not.toHaveBeenCalled();
+      },
+    );
 
     it("should create a session with exercises", async () => {
       const dtoWithExercises: CreateSessionDTO = {
@@ -875,6 +892,20 @@ describe("Sessions Service", () => {
         "completed",
         "followers",
       );
+    });
+
+    it("refuses sharing for a restricted account and changes nothing (FR-017)", async () => {
+      mockSessionsRepo.getSessionById.mockResolvedValue({
+        ...existingSession,
+        visibility: "private",
+      });
+      mockDateOfBirth.mockResolvedValueOnce(null);
+
+      await expect(
+        sessionsService.updateOne(userId, sessionId, { visibility: "public" }),
+      ).rejects.toMatchObject({ status: 403, code: AGE_RESTRICTED_CODE });
+      expect(mockSessionsRepo.updateSession).not.toHaveBeenCalled();
+      expect(mockPublicationService.reconcileSessionPublication).not.toHaveBeenCalled();
     });
 
     it("retires feed publication when a completed public session becomes private", async () => {

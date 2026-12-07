@@ -5,6 +5,8 @@ import { I18nextProvider, initReactI18next } from "react-i18next";
 import i18n from "i18next";
 import CompleteRegistration from "../../src/pages/CompleteRegistration";
 import * as api from "../../src/services/api";
+import { ACCOUNT_LIMITS } from "../../src/config/account";
+import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
@@ -42,6 +44,7 @@ void testI18n.use(initReactI18next).init({
         "auth.register.nameLabel": "Full Name",
         "auth.register.weightLabel": "Weight (kg)",
         "auth.register.dateOfBirthLabel": "Date of birth",
+        "auth.register.dateOfBirthHelp": "Some features are for members aged {{adultAge}} or over.",
         "auth.register.genderLabel": "Gender",
         "auth.register.activityIntensityLabel": "Current activity intensity",
         "auth.register.activityIntensityHelp": "Choose current training activity",
@@ -152,6 +155,21 @@ describe("CompleteRegistration (email-first step 2)", () => {
     expect(screen.getByRole("textbox", { name: /username/i })).toHaveValue("jamie.runner");
   });
 
+  it("lets password managers and pasting fill the new password (WCAG 3.3.8)", async () => {
+    renderPage();
+    await screen.findByRole("textbox", { name: /email/i });
+
+    expectAccessibleAuthField(screen.getByRole("textbox", { name: /username/i }), "username");
+    expectAccessibleAuthField(
+      screen.getByPlaceholderText(/create a strong password/i),
+      "new-password",
+    );
+    expectAccessibleAuthField(
+      screen.getByPlaceholderText(/confirm your password/i),
+      "new-password",
+    );
+  });
+
   it("gives the username a pattern browsers can compile with the v flag", async () => {
     renderPage();
     const username = await screen.findByRole("textbox", { name: /username/i });
@@ -164,6 +182,16 @@ describe("CompleteRegistration (email-first step 2)", () => {
     expect(regex.test("jamie.runner_01-x")).toBe(true);
     expect(regex.test("jamie runner")).toBe(false);
     expect(regex.test("jamie@runner")).toBe(false);
+  });
+
+  it("explains why the date of birth is asked for, and keeps it required (US-24.4-AC01)", async () => {
+    renderPage();
+    const dateOfBirth = await screen.findByLabelText(/date of birth/i);
+
+    expect(dateOfBirth).toBeRequired();
+    expect(dateOfBirth).toHaveAccessibleDescription(
+      `Some features are for members aged ${ACCOUNT_LIMITS.adultAgeYears} or over.`,
+    );
   });
 
   it("treats a missing token as an unusable link without calling the API", async () => {

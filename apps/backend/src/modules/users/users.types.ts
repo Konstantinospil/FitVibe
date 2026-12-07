@@ -67,6 +67,12 @@ export interface UserDetail extends UserSafe {
     weightUnit: string | null;
     fitnessLevel: string | null;
     trainingFrequency: string | null;
+    /**
+     * `YYYY-MM-DD`, or null when the account has none. Only in the account
+     * owner's own responses (`/users/me`), never in another user's or an
+     * admin's view (ADR-056 §6).
+     */
+    dateOfBirth?: string | null;
   };
 }
 
