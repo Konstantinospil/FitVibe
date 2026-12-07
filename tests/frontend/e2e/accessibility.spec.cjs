@@ -9,8 +9,11 @@ const {
   setAccountLanguage,
   waitForApp,
   seedNoddedPerformances,
+  getCsrfToken,
+  retryRateLimitedMutation,
 } = require("./server-helpers.cjs");
 const { assertNonTextContrast } = require("./non-text-contrast.cjs");
+const { DAY_MS, at, createPlannedSession, scheduleDays } = require("./schedule-helpers.cjs");
 
 const APPLICATION_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4173")
   .origin;
@@ -19,6 +22,61 @@ const APPLICATION_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL || "http://12
 const THEMES = ["light", "dark"];
 // Icons axe cannot judge (WCAG 1.4.11 non-text contrast), checked separately.
 const NOD_ICON = ".home-feed-card__nod-icon";
+
+// MVP step 2 pages (#114): a logged workout and a live one, seeded in beforeAll.
+// One planned exercise with two sets, so the target and set rows render.
+const STEP_TWO_EXERCISE = {
+  exercises: [
+    {
+      order: 1,
+      exercise_id: null,
+      planned: { sets: 2, reps: 5, load: 60 },
+      sets: [
+        { order: 1, reps: 5, weight_kg: 60, rest_sec: 90 },
+        { order: 2, reps: 5, weight_kg: 60, rest_sec: 90 },
+      ],
+    },
+  ],
+};
+const STEP_TWO_HOUR = 9;
+const STEP_TWO_DURATION_MIN = 30;
+const stepTwoSessions = { completedId: null, liveId: null };
+
+async function patchSessionStatus(request, sessionId, status) {
+  const csrfToken = await getCsrfToken(request, `axe session ${status}`);
+  const response = await retryRateLimitedMutation(
+    () =>
+      request.patch(`${APPLICATION_ORIGIN}/api/v1/sessions/${sessionId}`, {
+        data: { status },
+        headers: { Origin: APPLICATION_ORIGIN, "X-CSRF-Token": csrfToken },
+      }),
+    `axe session ${status}`,
+  );
+  if (!response.ok()) {
+    throw new Error(`Unable to set the axe session to ${status}: HTTP ${response.status()}`);
+  }
+}
+
+/** A completed workout for /sessions/:id and a started one for /start/:id. */
+async function seedStepTwoSessions(page) {
+  const { today } = scheduleDays();
+  const completed = await createPlannedSession(page, {
+    title: "Axe logged workout",
+    plannedAt: at(new Date(today.getTime() - DAY_MS), STEP_TWO_HOUR, 0),
+    durationMin: STEP_TWO_DURATION_MIN,
+    extra: STEP_TWO_EXERCISE,
+  });
+  await patchSessionStatus(page.context().request, completed.id, "completed");
+  const live = await createPlannedSession(page, {
+    title: "Axe live workout",
+    plannedAt: at(new Date(today.getTime() + DAY_MS), STEP_TWO_HOUR, 0),
+    durationMin: STEP_TWO_DURATION_MIN,
+    extra: STEP_TWO_EXERCISE,
+  });
+  await patchSessionStatus(page.context().request, live.id, "in_progress");
+  stepTwoSessions.completedId = completed.id;
+  stepTwoSessions.liveId = live.id;
+}
 
 const accessibilityPages = [
   { name: "Login", path: "/login" },
@@ -37,6 +95,20 @@ const accessibilityPages = [
   { name: "Library", path: "/library", requiresAuth: true },
   { name: "Dashboard", path: "/dashboard", requiresAuth: true },
   { name: "Settings", path: "/settings", requiresAuth: true },
+  // MVP step 2 (#114): manual log, a logged workout, and a workout in progress.
+  { name: "Log", path: "/log", requiresAuth: true },
+  {
+    name: "Session details",
+    path: () => `/sessions/${stepTwoSessions.completedId}`,
+    requiresAuth: true,
+    ready: ["h1:has-text('Axe logged workout')"],
+  },
+  {
+    name: "Live workout",
+    path: () => `/start/${stepTwoSessions.liveId}`,
+    requiresAuth: true,
+    ready: ["h1:has-text('Axe live workout')", "form.live-set"],
+  },
 ];
 
 const supportedLocales = ["en", "de", "es", "fr", "el"];
@@ -107,6 +179,7 @@ test.describe("Accessibility and localized UI acceptance", () => {
           otherAthleteRequest: otherAthletePage.context().request,
           label: "Axe feed",
         });
+        await seedStepTwoSessions(setupPage);
       } finally {
         await otherAthletePage.close();
       }
@@ -125,7 +198,7 @@ test.describe("Accessibility and localized UI acceptance", () => {
             authenticated: Boolean(scenario.requiresAuth),
             account: athleteAccount,
           });
-          await page.goto(scenario.path);
+          await page.goto(typeof scenario.path === "function" ? scenario.path() : scenario.path);
           await waitForApp(page);
           await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
           await page.locator("h1, h2, h3").first().waitFor({ state: "visible" });
