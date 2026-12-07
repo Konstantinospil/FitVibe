@@ -216,7 +216,7 @@ test("resolved dependency contract accepts a compatible direct dependency", () =
   }));
 
 test("Lighthouse versions come only from the root pin and @lhci's own pin, without Lighthouse, Zod or Jest overrides", () => {
-  // ADR-056: the root lighthouse devDependency (used by the tests/perf runners that
+  // ADR-057: the root lighthouse devDependency (used by the tests/perf runners that
   // import "lighthouse") follows Dependabot; @lhci/utils keeps the exact version it pins.
   const workspace = fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));

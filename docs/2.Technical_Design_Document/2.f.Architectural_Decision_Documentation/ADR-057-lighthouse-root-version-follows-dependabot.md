@@ -1,4 +1,4 @@
-# ADR-056: The root Lighthouse version follows Dependabot, apart from @lhci's pin
+# ADR-057: The root Lighthouse version follows Dependabot, apart from @lhci's pin
 
 **Date:** 2026-12-07
 **Status:** Accepted
