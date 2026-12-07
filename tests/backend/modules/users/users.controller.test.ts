@@ -4,17 +4,26 @@ import * as usersService from "../../../../apps/backend/src/modules/users/users.
 import * as usersRepository from "../../../../apps/backend/src/modules/users/users.repository.js";
 import * as userDataArchive from "../../../../apps/backend/src/modules/users/user-data-archive.service.js";
 import * as idempotencyService from "../../../../apps/backend/src/modules/common/idempotency.service.js";
+import * as dateOfBirthService from "../../../../apps/backend/src/modules/users/users.date-of-birth.service.js";
+import { HttpError } from "../../../../apps/backend/src/utils/http.js";
 
 // Mock dependencies
 jest.mock("../../../../apps/backend/src/modules/users/users.service.js");
 jest.mock("../../../../apps/backend/src/modules/users/users.repository.js");
 jest.mock("../../../../apps/backend/src/modules/common/idempotency.service.js");
 jest.mock("../../../../apps/backend/src/modules/users/user-data-archive.service.js");
+jest.mock("../../../../apps/backend/src/modules/users/users.date-of-birth.service.js");
 
 const mockUsersService = jest.mocked(usersService);
 const mockUsersRepository = jest.mocked(usersRepository);
 const mockIdempotencyService = jest.mocked(idempotencyService);
 const mockUserDataArchive = jest.mocked(userDataArchive);
+const mockDateOfBirthService = jest.mocked(dateOfBirthService);
+// The owner's own views add their date of birth (ADR-056 §6).
+const OWN_DATE_OF_BIRTH = "1990-01-01";
+function withOwnDate<T extends object>(user: T): T & { profile: { dateOfBirth: string } } {
+  return { ...user, profile: { dateOfBirth: OWN_DATE_OF_BIRTH } };
+}
 
 describe("Users Controller", () => {
   let mockRequest: Partial<Request>;
@@ -24,6 +33,7 @@ describe("Users Controller", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDateOfBirthService.withOwnDateOfBirth.mockImplementation(async (user) => withOwnDate(user));
 
     mockRequest = {
       user: { sub: userId, role: "user" },
@@ -60,7 +70,8 @@ describe("Users Controller", () => {
       await usersController.me(mockRequest as Request, mockResponse as Response);
 
       expect(mockUsersService.getMe).toHaveBeenCalledWith(userId);
-      expect(mockResponse.json).toHaveBeenCalledWith(mockUser);
+      expect(mockDateOfBirthService.withOwnDateOfBirth).toHaveBeenCalledWith(mockUser);
+      expect(mockResponse.json).toHaveBeenCalledWith(withOwnDate(mockUser));
     });
 
     it("should return 401 when not authenticated", async () => {
@@ -247,6 +258,57 @@ describe("Users Controller", () => {
     });
   });
 
+  describe("setMyDateOfBirth (US-24.1)", () => {
+    it("stores a valid date and answers with the owner's view", async () => {
+      const ownView = withOwnDate({ id: userId, username: "testuser" });
+      mockRequest.body = { date_of_birth: OWN_DATE_OF_BIRTH };
+      mockDateOfBirthService.setOwnDateOfBirth.mockResolvedValue(ownView as never);
+
+      await usersController.setMyDateOfBirth(mockRequest as Request, mockResponse as Response);
+
+      expect(mockDateOfBirthService.setOwnDateOfBirth).toHaveBeenCalledWith(
+        userId,
+        OWN_DATE_OF_BIRTH,
+        null,
+      );
+      expect(mockResponse.json).toHaveBeenCalledWith(ownView);
+    });
+
+    it.each([
+      ["a missing date", {}],
+      ["a malformed date", { date_of_birth: "01/01/1990" }],
+      ["a date in the future", { date_of_birth: "2999-01-01" }],
+      ["an extra field", { date_of_birth: OWN_DATE_OF_BIRTH, gender: "female" }],
+    ])("answers 422 for %s without storing anything", async (_label, body) => {
+      mockRequest.body = body;
+
+      await usersController.setMyDateOfBirth(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(422);
+      expect(mockDateOfBirthService.setOwnDateOfBirth).not.toHaveBeenCalled();
+    });
+
+    it("answers 401 without a signed-in user", async () => {
+      mockRequest.user = undefined;
+      mockRequest.body = { date_of_birth: OWN_DATE_OF_BIRTH };
+
+      await usersController.setMyDateOfBirth(mockRequest as Request, mockResponse as Response);
+
+      expect(mockResponse.status).toHaveBeenCalledWith(401);
+      expect(mockDateOfBirthService.setOwnDateOfBirth).not.toHaveBeenCalled();
+    });
+
+    it("lets the 409 from the service reach the error handler", async () => {
+      mockRequest.body = { date_of_birth: OWN_DATE_OF_BIRTH };
+      const conflict = new HttpError(409, "E.USER.DATE_OF_BIRTH_ALREADY_SET", "SET");
+      mockDateOfBirthService.setOwnDateOfBirth.mockRejectedValue(conflict);
+
+      await expect(
+        usersController.setMyDateOfBirth(mockRequest as Request, mockResponse as Response),
+      ).rejects.toBe(conflict);
+    });
+  });
+
   describe("updateMe", () => {
     it("should update profile successfully without idempotency", async () => {
       const updateData = {
@@ -268,7 +330,7 @@ describe("Users Controller", () => {
       await usersController.updateMe(mockRequest as Request, mockResponse as Response);
 
       expect(mockUsersService.updateProfile).toHaveBeenCalledWith(userId, updateData);
-      expect(mockResponse.json).toHaveBeenCalledWith(mockUser);
+      expect(mockResponse.json).toHaveBeenCalledWith(withOwnDate(mockUser));
     });
 
     it("should update profile with idempotency", async () => {
@@ -296,7 +358,7 @@ describe("Users Controller", () => {
       await usersController.updateMe(mockRequest as Request, mockResponse as Response);
 
       expect(mockResponse.set).toHaveBeenCalledWith("Idempotency-Key", idempotencyKey);
-      expect(mockResponse.json).toHaveBeenCalledWith(mockUser);
+      expect(mockResponse.json).toHaveBeenCalledWith(withOwnDate(mockUser));
     });
 
     it("should return 401 when not authenticated", async () => {

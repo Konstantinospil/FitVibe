@@ -140,7 +140,6 @@
     "apps/frontend/src/lib/vibeform/templates/FlowVibeform.tsx": 3,
     "apps/frontend/src/main.tsx": 2,
     "apps/frontend/src/pages/Calendar.tsx": 16,
-    "apps/frontend/src/pages/CompleteRegistration.tsx": 1,
     "apps/frontend/src/pages/Contact.tsx": 4,
     "apps/frontend/src/pages/Dashboard.tsx": 1,
     "apps/frontend/src/pages/Home.tsx": 3,

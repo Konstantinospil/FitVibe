@@ -31,6 +31,7 @@ describe("frontend limits mirror the server", () => {
       usernameMaxLength: account.usernameMaxLength,
       minAgeYears: account.minAgeYears,
       maxAgeYears: account.maxAgeYears,
+      adultAgeYears: account.adultAgeYears,
     });
   });
 

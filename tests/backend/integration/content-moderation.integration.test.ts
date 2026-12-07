@@ -27,6 +27,7 @@ import {
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentTermsVersion } from "../../../apps/backend/src/config/terms.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "../test-helpers/athlete-session.js";
 
 describeWithTestDatabase("Integration: Content Moderation", () => {
   // Increase timeout for integration tests with multiple operations
@@ -60,6 +61,7 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
         id: userId1,
         username: "creator",
         display_name: "Content Creator",
+        date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
         status: "active",
         role_code: "athlete",
         password_hash: passwordHash,
@@ -87,6 +89,7 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
         id: userId2,
         username: "reporter",
         display_name: "Reporter",
+        date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
         status: "active",
         role_code: "athlete",
         password_hash: passwordHash,
@@ -114,6 +117,7 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
         id: adminId,
         username: "admin",
         display_name: "Admin",
+        date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
         status: "active",
         role_code: "admin",
         password_hash: passwordHash,
@@ -160,10 +164,12 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
         pendingSessionId: expect.any(String),
       });
 
-      const verification = await request(app).post("/api/v1/auth/login/verify-2fa").send({
-        pendingSessionId: loginWithMfa.body.pendingSessionId,
-        code: authenticator.generate(secret),
-      });
+      const verification = await request(app)
+        .post("/api/v1/auth/login/verify-2fa")
+        .send({
+          pendingSessionId: loginWithMfa.body.pendingSessionId,
+          code: authenticator.generate(secret),
+        });
       expect(verification.status).toBe(200);
       const nextPassword = "Moonlit Cedar River Lantern 2026!";
       const changed = await request(app)
