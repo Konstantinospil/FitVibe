@@ -1,12 +1,15 @@
 import * as publication from "../../../../apps/backend/src/modules/feed/feed.publication.service.js";
 import * as repo from "../../../../apps/backend/src/modules/feed/feed.publication.repository.js";
 import * as audit from "../../../../apps/backend/src/modules/common/audit.util.js";
+import * as profileRepository from "../../../../apps/backend/src/modules/users/users.profile.repository.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "../../test-helpers/age.js";
 
 jest.mock("../../../../apps/backend/src/modules/feed/feed.publication.repository.js");
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js");
 
 const mockRepo = jest.mocked(repo);
 const mockAudit = jest.mocked(audit);
+const mockDateOfBirth = jest.spyOn(profileRepository, "getDateOfBirth");
 
 describe("feed.publication.service", () => {
   beforeEach(() => {
@@ -25,11 +28,7 @@ describe("feed.publication.service", () => {
       created: true,
     });
 
-    const result = await publication.ensureSessionPublished(
-      "user-1",
-      "session-1",
-      "followers",
-    );
+    const result = await publication.ensureSessionPublished("user-1", "session-1", "followers");
 
     expect(result).toEqual({ feedItemId: "feed-1", created: true });
     expect(mockRepo.insertSessionFeedItemAtomic).toHaveBeenCalledWith({
@@ -61,5 +60,47 @@ describe("feed.publication.service", () => {
     await publication.ensureSessionPublished("user-1", "session-1", "public");
 
     expect(mockAudit.insertAudit).not.toHaveBeenCalled();
+  });
+
+  describe("reconcileSessionPublication (FR-017, ADR-056)", () => {
+    const feedRow = {
+      row: {
+        id: "feed-1",
+        owner_id: "user-1",
+        session_id: "session-1",
+        visibility: "public",
+        published_at: "2026-12-06T10:00:00.000Z",
+      },
+      created: true,
+    };
+
+    it("publishes a completed public session of an adult", async () => {
+      mockDateOfBirth.mockResolvedValueOnce(ADULT_TEST_DATE_OF_BIRTH);
+      mockRepo.insertSessionFeedItemAtomic.mockResolvedValue(feedRow);
+
+      await publication.reconcileSessionPublication("user-1", "session-1", "completed", "public");
+
+      expect(mockRepo.insertSessionFeedItemAtomic).toHaveBeenCalledWith({
+        ownerId: "user-1",
+        sessionId: "session-1",
+        visibility: "public",
+      });
+    });
+
+    it("neither publishes nor retires a restricted account's shared session", async () => {
+      mockDateOfBirth.mockResolvedValueOnce(null);
+
+      await publication.reconcileSessionPublication("user-1", "session-1", "completed", "public");
+
+      expect(mockRepo.insertSessionFeedItemAtomic).not.toHaveBeenCalled();
+      expect(mockRepo.retireSessionFeedItem).not.toHaveBeenCalled();
+    });
+
+    it("retires a session that is no longer shared without reading the date of birth", async () => {
+      await publication.reconcileSessionPublication("user-1", "session-1", "completed", "private");
+
+      expect(mockRepo.retireSessionFeedItem).toHaveBeenCalledWith("session-1");
+      expect(mockDateOfBirth).not.toHaveBeenCalled();
+    });
   });
 });

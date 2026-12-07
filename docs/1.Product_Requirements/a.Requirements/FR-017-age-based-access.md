@@ -5,7 +5,7 @@
 **Requirement ID**: FR-017  
 **Type**: Functional Requirement  
 **Title**: Age-based Access  
-**Status**: Open  
+**Status**: Progressing  
 **Priority**: High  
 **Gate**: SILVER  
 **Owner**: ENG  

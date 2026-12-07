@@ -27,6 +27,7 @@ import {
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentTermsVersion } from "../../../apps/backend/src/config/terms.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "../test-helpers/athlete-session.js";
 
 describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
   let user1: { id: string; email: string; accessToken: string };
@@ -60,6 +61,7 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
           id: userId1,
           username: "sharer",
           display_name: "Session Sharer",
+          date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
           status: "active",
           role_code: "athlete",
           password_hash: passwordHash,
@@ -180,6 +182,7 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
           id: userId2,
           username: "reactor",
           display_name: "Reaction User",
+          date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
           status: "active",
           role_code: "athlete",
           password_hash: passwordHash,

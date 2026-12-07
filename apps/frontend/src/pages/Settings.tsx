@@ -19,6 +19,8 @@ import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
 import { TwoFactorManagement } from "../components/profile/TwoFactorManagement";
+import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
+import { CURRENT_USER_QUERY_KEY } from "../lib/auth/useCurrentUserId";
 import {
   BODY_WEIGHT_INPUT_DECIMALS,
   bodyWeightBounds,
@@ -31,7 +33,7 @@ const Settings: React.FC = () => {
   const queryClient = useQueryClient();
 
   const profileQuery = useQuery({
-    queryKey: ["settings", "profile"],
+    queryKey: CURRENT_USER_QUERY_KEY,
     queryFn: getCurrentUser,
   });
   const preferencesQuery = useQuery({
@@ -148,7 +150,7 @@ const Settings: React.FC = () => {
           ? (trainingFrequency as "rarely" | "1_2_per_week" | "3_4_per_week" | "5_plus_per_week")
           : undefined,
       });
-      await queryClient.invalidateQueries({ queryKey: ["settings", "profile"] });
+      await queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
       setFeedback(t("settings.profile.savedMessage"));
     } catch {
       setFeedback(t("settings.profile.saveError"));
@@ -347,6 +349,10 @@ const Settings: React.FC = () => {
               >
                 {t("common.save")}
               </Button>
+              <DateOfBirthSetting
+                dateOfBirth={profileQuery.data?.dateOfBirth}
+                onSaved={() => setFeedback(t("settings.profile.dateOfBirth.saved"))}
+              />
             </div>
           )}
         </TrainingPanel>
