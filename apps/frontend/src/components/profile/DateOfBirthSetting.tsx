@@ -1,10 +1,10 @@
 import type React from "react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button, InputField } from "@fitvibe/ui";
+import { Button, InputControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../ConfirmDialog";
-import { FormActions } from "../composites/FormStack";
+import { FormFeedback } from "../composites/FormStack";
 import { dateOfBirthBounds, isDateOfBirthInRange } from "../../lib/account/dateOfBirth";
 import { CURRENT_USER_QUERY_KEY } from "../../lib/auth/useCurrentUserId";
 import { apiErrorCode, setDateOfBirth, type UserProfile } from "../../services/api";
@@ -29,6 +29,8 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
   const [value, setValue] = useState("");
   const [invalid, setInvalid] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const helpId = useId();
+  const errorId = useId();
 
   const save = useMutation({
     mutationFn: (date: string) => setDateOfBirth(date),
@@ -42,13 +44,15 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
 
   if (dateOfBirth) {
     return (
-      <InputField
-        label={t("settings.profile.dateOfBirth.label")}
-        type="date"
-        value={dateOfBirth}
-        readOnly
-        helperText={t("settings.profile.dateOfBirth.locked")}
-      />
+      <>
+        <label className="form-label">
+          <span className="form-label-text">{t("settings.profile.dateOfBirth.label")}</span>
+          <InputControl type="date" value={dateOfBirth} readOnly aria-describedby={helpId} />
+        </label>
+        <p id={helpId} className="typography-supporting text-secondary">
+          {t("settings.profile.dateOfBirth.locked")}
+        </p>
+      </>
     );
   }
 
@@ -65,40 +69,42 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
 
   return (
     <>
-      <InputField
-        label={t("settings.profile.dateOfBirth.label")}
-        type="date"
-        name="dateOfBirth"
-        min={bounds.min}
-        max={bounds.max}
-        value={value}
-        error={invalid}
-        helperText={
-          invalid
-            ? t("settings.profile.dateOfBirth.invalid")
-            : t("settings.profile.dateOfBirth.help")
-        }
-        onChange={(event) => {
-          setValue(event.target.value);
-          setInvalid(false);
-        }}
-      />
-      <FormActions>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            if (!isDateOfBirthInRange(value)) {
-              setInvalid(true);
-              return;
-            }
-            save.reset();
-            setConfirming(true);
+      <label className="form-label">
+        <span className="form-label-text">{t("settings.profile.dateOfBirth.label")}</span>
+        <InputControl
+          type="date"
+          name="dateOfBirth"
+          min={bounds.min}
+          max={bounds.max}
+          value={value}
+          variant={invalid ? "error" : "default"}
+          aria-invalid={invalid ? "true" : undefined}
+          aria-describedby={invalid ? `${errorId} ${helpId}` : helpId}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setInvalid(false);
           }}
-        >
-          {t("settings.profile.dateOfBirth.save")}
-        </Button>
-      </FormActions>
+        />
+      </label>
+      {invalid ? (
+        <FormFeedback id={errorId}>{t("settings.profile.dateOfBirth.invalid")}</FormFeedback>
+      ) : null}
+      <p id={helpId} className="typography-supporting text-secondary">
+        {t("settings.profile.dateOfBirth.help")}
+      </p>
+      <Button
+        type="button"
+        onClick={() => {
+          if (!isDateOfBirthInRange(value)) {
+            setInvalid(true);
+            return;
+          }
+          save.reset();
+          setConfirming(true);
+        }}
+      >
+        {t("settings.profile.dateOfBirth.save")}
+      </Button>
       <ConfirmDialog
         isOpen={confirming}
         title={t("settings.profile.dateOfBirth.confirmTitle")}

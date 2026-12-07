@@ -106,7 +106,10 @@ describe("DateOfBirthSetting (US-24.1-AC01)", () => {
     fireEvent.click(screen.getByRole("button", { name: "settings.profile.dateOfBirth.save" }));
 
     expect(field).toHaveAttribute("aria-invalid", "true");
-    expect(field).toHaveAccessibleDescription("settings.profile.dateOfBirth.invalid");
+    expect(field).toHaveAccessibleDescription(
+      "settings.profile.dateOfBirth.invalid settings.profile.dateOfBirth.help",
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("settings.profile.dateOfBirth.invalid");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(api.setDateOfBirth).not.toHaveBeenCalled();
   });
