@@ -366,6 +366,9 @@ const CompleteRegistration: React.FC = () => {
 
         <InputField
           label={t("auth.register.dateOfBirthLabel")}
+          helperText={t("auth.register.dateOfBirthHelp", {
+            adultAge: ACCOUNT_LIMITS.adultAgeYears,
+          })}
           name="dateOfBirth"
           type="date"
           min={dateOfBirthBounds().min}

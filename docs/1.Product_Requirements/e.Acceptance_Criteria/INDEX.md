@@ -655,6 +655,6 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 | AC ID        | Story                                                        | Status   | Test Method            | File                                 |
 | ------------ | ------------------------------------------------------------ | -------- | ---------------------- | ------------------------------------ |
-| US-24.4-AC01 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Component + i18n check | [US-24.4-AC01.md](./US-24.4-AC01.md) |
+| US-24.4-AC01 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Done     | Component + i18n check | [US-24.4-AC01.md](./US-24.4-AC01.md) |
 | US-24.4-AC02 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Component + E2E        | [US-24.4-AC02.md](./US-24.4-AC02.md) |
 | US-24.4-AC03 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Review                 | [US-24.4-AC03.md](./US-24.4-AC03.md) |
