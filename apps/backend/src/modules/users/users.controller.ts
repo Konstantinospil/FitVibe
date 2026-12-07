@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { readRouteParam } from "../../utils/http.js";
+import { readRouteParam, requireUser } from "../../utils/http.js";
 import { z } from "zod";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { ADMIN_CREATABLE_ROLES } from "./users.types.js";
@@ -24,7 +24,8 @@ import {
   updateUserPreferences,
 } from "./users.service.js";
 import { getContactById, getUserMetrics } from "./users.repository.js";
-import { passwordPolicy } from "../auth/auth.schemas.js";
+import { dateOfBirthSchema, passwordPolicy } from "../auth/auth.schemas.js";
+import { setOwnDateOfBirth, withOwnDateOfBirth } from "./users.date-of-birth.service.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
 import { writeUserDataArchive } from "./user-data-archive.service.js";
 import { BODY_WEIGHT_KG_LIMITS, lbToKg } from "../../utils/units.js";
@@ -170,8 +171,39 @@ export async function me(req: Request, res: Response): Promise<void> {
     res.status(404).json({ error: "User not found" });
     return;
   }
-  res.json(user);
+  res.json(await withOwnDateOfBirth(user));
   return;
+}
+
+const setDateOfBirthSchema = z.object({ date_of_birth: dateOfBirthSchema }).strict();
+
+/**
+ * PUT /users/me/date-of-birth: an account without a date of birth adds one,
+ * once (US-24.1). Same rules as registration; 409 when one is already set.
+ */
+export async function setMyDateOfBirth(req: Request, res: Response): Promise<void> {
+  const userId = requireUser(req, res);
+  if (!userId) {
+    return;
+  }
+  const parsed = setDateOfBirthSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(422).json({
+      error: {
+        code: "E.VALIDATION_ERROR",
+        message: "Invalid date of birth",
+        details: parsed.error.flatten(),
+      },
+    });
+    return;
+  }
+  const requestId: unknown = res.locals?.requestId;
+  const body = await setOwnDateOfBirth(
+    userId,
+    parsed.data.date_of_birth,
+    typeof requestId === "string" ? requestId : null,
+  );
+  res.json(body);
 }
 
 export async function list(req: Request, res: Response): Promise<void> {
@@ -240,12 +272,12 @@ export async function updateMe(req: Request, res: Response): Promise<void> {
   }
 
   const handled = await handleIdempotentRequest(req, res, userId, parsed.data, async () => {
-    const body = await updateProfile(userId, parsed.data);
+    const body = await withOwnDateOfBirth(await updateProfile(userId, parsed.data));
     return { status: 200, body };
   });
 
   if (!handled) {
-    const body = await updateProfile(userId, parsed.data);
+    const body = await withOwnDateOfBirth(await updateProfile(userId, parsed.data));
     res.json(body);
   }
 }

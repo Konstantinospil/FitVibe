@@ -156,6 +156,8 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   user_contacts_verify: { points: 10, duration: 300 },
   user_contacts_verify_request: { points: 5, duration: 300 },
   user_create: { points: 5, duration: 60 },
+  // Set-once date of birth (US-24.1): a few tries for typos, not a brute-force oracle.
+  user_date_of_birth: { points: 5, duration: 3600 },
   user_delete: { points: 10, duration: 60 },
   user_export: { points: 2, duration: 3600 },
   user_follow: { points: 50, duration: 86400 },

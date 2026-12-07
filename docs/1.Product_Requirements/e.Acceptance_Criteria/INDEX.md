@@ -630,10 +630,10 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 #### US-24.1: Add a Missing Date of Birth
 
-| AC ID        | Story                                                               | Status   | Test Method             | File                                 |
-| ------------ | ------------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
-| US-24.1-AC01 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Approved | Integration + component | [US-24.1-AC01.md](./US-24.1-AC01.md) |
-| US-24.1-AC02 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Approved | API negative            | [US-24.1-AC02.md](./US-24.1-AC02.md) |
+| AC ID        | Story                                                               | Status | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------------- | ------ | ----------------------- | ------------------------------------ |
+| US-24.1-AC01 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Done   | Integration + component | [US-24.1-AC01.md](./US-24.1-AC01.md) |
+| US-24.1-AC02 | [US-24.1](../d.User_stories/US-24.1-add-a-missing-date-of-birth.md) | Done   | API negative            | [US-24.1-AC02.md](./US-24.1-AC02.md) |
 
 #### US-24.2: Adult-only Features
 

@@ -665,7 +665,20 @@
       "saveError": "No se pudo guardar el perfil",
       "loadError": "No se pudo cargar el perfil",
       "fitnessLevelPlaceholder": "Selecciona el nivel de condición física",
-      "trainingFrequencyPlaceholder": "Selecciona la frecuencia de entrenamiento"
+      "trainingFrequencyPlaceholder": "Selecciona la frecuencia de entrenamiento",
+      "dateOfBirth": {
+        "label": "Fecha de nacimiento",
+        "help": "Puedes añadirla una vez. Para corregirla más adelante, contacta con un administrador.",
+        "locked": "Solo un administrador puede corregir tu fecha de nacimiento.",
+        "save": "Guardar fecha de nacimiento",
+        "confirmTitle": "¿Guardar tu fecha de nacimiento?",
+        "confirmMessage": "Después no podrás cambiarla tú, así que comprueba que es correcta.",
+        "confirm": "Guardar",
+        "saved": "Tu fecha de nacimiento se ha guardado.",
+        "invalid": "Introduce una fecha de nacimiento válida.",
+        "alreadySet": "Tu cuenta ya tiene una fecha de nacimiento.",
+        "saveError": "No se pudo guardar tu fecha de nacimiento. Inténtalo de nuevo."
+      }
     },
     "preferences": {
       "title": "Preferencias",
