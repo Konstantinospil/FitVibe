@@ -200,4 +200,4 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 
 ---
 
-**Total stories**: 96
+**Total stories**: 97
