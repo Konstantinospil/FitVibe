@@ -1,0 +1,45 @@
+# ADR-058: The app shell adapts to its content, owns the main landmark and contains page failures
+
+**Date:** 2026-12-14
+**Status:** Proposed
+**Author:** FitVibe team (drafted with Claude)
+**Cross-References:** ADR-020 (accessibility, WCAG 2.2 AA), ADR-023 (SSR), QA Plan VIZ-RESP-05 (Appendix D.13), `apps/frontend/src/components/AppHeader.tsx`, `apps/frontend/src/hooks/useCompactOnOverflow.ts`, `apps/frontend/src/layouts/PageShell.tsx`, `apps/frontend/src/routes/ProtectedRoutes.tsx`, `tests/frontend/visual/pages/layout-guards.spec.ts`
+
+---
+
+## Context
+
+A hygiene pass on `feature` (2026-12-14) found the app shell broke at many window widths:
+
+- The header showed its labels from 1280px, a breakpoint chosen for English. In French the sign-out button was cut off by up to 114px at 1280px and 28px at 1366px; Greek and German overflowed too. The rule meant to hide the sign-out label below 1280px targeted `.app-header__logout-label`, which was never rendered, so the label never hid and the phone header took three rows.
+- Action rows (panel footers, dialog footers) did not wrap, and panels clipped with `overflow: hidden`. Focusing a clipped button scrolled the panel sideways with no way back.
+- Every page rendered its own `<main>` inside the shell's `<main>`: two main landmarks on every app page.
+- A page that threw while rendering replaced the whole screen, header and navigation included, with the router-level error boundary, which showed the raw JavaScript error.
+- The responsive guard only ran from 1024px, measured `document.body` (which cannot overflow: the page scrolls inside the shell), and its long-string mode set a flag the app never read.
+
+## Decision
+
+1. **Header labels collapse when they do not fit, not at a fixed width.** Below 1280px CSS alone collapses them, as before, so server-rendered HTML is right for English at every width. From 1280px, `useCompactOnOverflow` measures the labelled header; when it is wider than the window it sets `data-compact` and the same collapse rules apply. The measurement reads the full layout (it removes `data-compact` for the read), so the header cannot flip back and forth. Sign-out keeps its name through `aria-label` when its label is hidden.
+2. **On phones the header has two rows**: brand and utilities, then the six navigation targets sharing the width evenly, from 320px.
+3. **Action rows wrap.** Panel and dialog footers wrap their buttons to new rows; a full-width button, or a cookie action alone on its row, wraps its label instead of overflowing. Panels clip with `overflow: clip`, so they are not scroll containers a focus change can shift.
+4. **The shell owns the only `<main>`** (the skip link's target). Pages render a `<section aria-labelledby>` named by their heading.
+5. **Each page has its own error boundary inside the layout.** A failing page shows the boundary in the content area; header and navigation keep working. The boundary shows translated copy; the error itself is logged and reported as before.
+6. **The responsive guard measures what users see**: at every width, in every shipped locale, no control or heading may extend past the viewport or past an ancestor that clips it (`layout-guards.spec.ts`, QA Plan D.13). It also checks the main landmark.
+
+## Consequences
+
+- Long translations get an icon-only header on wide windows where English keeps its labels. Adding a locale needs no CSS change.
+- A small layout cost: one ResizeObserver on the header, measuring only when its width or labels change.
+- Server-rendered HTML for a long locale at 1280px or wider shows labels until the client measures, which can shift the header once on load. English, the default, is unaffected.
+- Users no longer see raw error text on a page crash; support relies on the reported error instead.
+- Page tests that looked for a named `main` now look for a named `region`.
+- Visual baselines at phone widths change (two-row header).
+
+## Alternatives Considered
+
+| Option                        | Description                                           | Reason Rejected                                                                              |
+| ----------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Raise the breakpoint          | Show labels only from about 1400px, where French fits | English loses labels it has room for, and the next translation can break it again            |
+| Ellipsize navigation labels   | Let labels shrink with `text-overflow: ellipsis`      | "Tableau de b…" style labels are harder to read than icons with names                        |
+| Let every `Button` label wrap | Drop `white-space: nowrap` from the UI package        | Rows would squeeze labels onto two lines before wrapping buttons to new rows                 |
+| Keep the raw error message    | Show `error.message` in the boundary                  | Internals such as "reading 'map'" mean nothing to users and can expose implementation detail |
