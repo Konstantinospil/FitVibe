@@ -205,7 +205,7 @@ const Insights: React.FC = () => {
     ].filter((line): line is string => line !== null);
 
   return (
-    <main
+    <section
       className="training-page insights-surface"
       aria-labelledby="insights-title"
       data-app-surface="insights"
@@ -435,7 +435,7 @@ const Insights: React.FC = () => {
           </ul>
         )}
       </TrainingPanel>
-    </main>
+    </section>
   );
 };
 

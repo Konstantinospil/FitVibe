@@ -100,6 +100,10 @@
   line-height: var(--typography-primary-metric-line-height);
   letter-spacing: var(--type-primary-metric-letter-spacing);
   font-weight: var(--font-weight-semibold);
+  /* Metric-size words such as "δραστηριότητα" are wider than the narrow column:
+     hyphenate where the browser can (html lang follows the locale), else break. */
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .calendar-surface__grid {
@@ -458,11 +462,9 @@
   color: var(--color-text-secondary);
 }
 
+/* FormActions row, aligned to the end of the clock card. */
 .live-clock__actions {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-sm);
 }
 
 .live-surface__grid {
@@ -598,7 +600,8 @@
 }
 [data-component="library-result-grid"] {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  /* min(…, 100%): one column on phones instead of a column wider than the card. */
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: var(--space-md);
 }
 [data-component="pager"] {

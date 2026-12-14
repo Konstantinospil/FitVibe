@@ -123,7 +123,7 @@ const Home: React.FC = () => {
   };
 
   return (
-    <main
+    <section
       className="training-page home-surface"
       aria-labelledby="home-title"
       data-app-surface="home"
@@ -148,7 +148,7 @@ const Home: React.FC = () => {
                 })
               : t("homeSurface.activity.startHint")}
           </p>
-          <Button variant="secondary" onClick={() => void navigate("/log")}>
+          <Button variant="secondary" fullWidth onClick={() => void navigate("/log")}>
             {t("logSurface.title")}
           </Button>
         </TrainingPanel>
@@ -292,7 +292,7 @@ const Home: React.FC = () => {
           }}
         />
       ) : null}
-    </main>
+    </section>
   );
 };
 

@@ -414,7 +414,7 @@ const CalendarPage: React.FC = () => {
   };
 
   return (
-    <main className="training-page calendar-surface" aria-labelledby="calendar-title">
+    <section className="training-page calendar-surface" aria-labelledby="calendar-title">
       <h1 id="calendar-title" className="sr-only">
         {t("calendarSurface.title")}
       </h1>
@@ -735,7 +735,7 @@ const CalendarPage: React.FC = () => {
           }
         }}
       />
-    </main>
+    </section>
   );
 };
 
