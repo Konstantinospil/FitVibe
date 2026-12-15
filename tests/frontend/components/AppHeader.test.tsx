@@ -60,10 +60,7 @@ describe("AppHeader", () => {
     expect(screen.getByText("Balance is not a state")).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("link", { name: "Library" })).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
       "aria-disabled",
@@ -95,19 +92,51 @@ describe("AppHeader", () => {
   it("activates a navigation destination when its page is available", () => {
     render(
       <MemoryRouter initialEntries={["/calendar"]}>
-        <AppHeader
-          variant="writing"
-          availablePaths={["/", "/calendar"]}
-          onSignOut={vi.fn()}
-        />
+        <AppHeader variant="writing" availablePaths={["/", "/calendar"]} onSignOut={vi.fn()} />
       </MemoryRouter>,
     );
 
     expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute("href", "/calendar");
-    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute(
-      "aria-current",
-      "page",
+    expect(screen.getByRole("link", { name: "Calendar" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("keeps the sign-out name when its label collapses to an icon", () => {
+    render(
+      <MemoryRouter>
+        <AppHeader variant="writing" onSignOut={vi.fn()} />
+      </MemoryRouter>,
     );
+
+    const logout = screen.getByRole("button", { name: "Logout" });
+    expect(logout).toHaveAttribute("aria-label", "Logout");
+    // The collapse rules hide exactly this element below 1280px or when compact.
+    expect(logout.querySelector(".app-header__logout-label")).toHaveTextContent("Logout");
+  });
+
+  it("collapses to icons when the labelled header is wider than the window", () => {
+    const widths = vi
+      .spyOn(HTMLElement.prototype, "scrollWidth", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains("app-header__inner") && this.dataset.compact !== "true"
+          ? 2
+          : 0;
+      });
+    const clientWidths = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(1);
+
+    try {
+      render(
+        <MemoryRouter>
+          <AppHeader variant="writing" onSignOut={vi.fn()} />
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole("banner").querySelector(".app-header__inner")).toHaveAttribute(
+        "data-compact",
+        "true",
+      );
+    } finally {
+      widths.mockRestore();
+      clientWidths.mockRestore();
+    }
   });
 
   it("delegates logout and prevents duplicate submissions while it is pending", async () => {

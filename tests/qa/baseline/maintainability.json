@@ -230,9 +230,6 @@
     "packages/ui/src/styles.css": 6
   },
   "css-design-authority:unresolved-token": {
-    "apps/backoffice/src/styles/global.css": 1,
-    "apps/frontend/src/lib/vibeform/templates/FlowVibeform.css": 2,
-    "apps/frontend/src/styles/components.css": 1,
-    "apps/frontend/src/styles/primitives.css": 1
+    "apps/frontend/src/lib/vibeform/templates/FlowVibeform.css": 2
   }
 }

@@ -18,6 +18,8 @@ import { readDehydratedStateFromDocument } from "../ssr/dehydratedState";
 // page chunk can never discard a settled guard (issue 634).
 import ProtectedRoute from "../components/ProtectedRoute";
 import MainLayout from "../layouts/MainLayout";
+import { ErrorBoundary } from "../components/ErrorBoundary";
+import { LoadingFallback } from "../components/LoadingFallback";
 import {
   loadAdminPasswordUpdate,
   loadCalendar,
@@ -50,35 +52,20 @@ const Cookie = lazy(loadCookie);
 const TermsReacceptance = lazy(loadTermsReacceptance);
 const AdminPasswordUpdate = lazy(loadAdminPasswordUpdate);
 
-// `data-ssr-loading-fallback` tells main.tsx that server HTML is incomplete and
-// must be mounted fresh rather than hydrated, for both fallbacks.
-const fallback = (
-  <div
-    className="flex h-screen w-full items-center justify-center text-primary-500"
-    data-ssr-loading-fallback="true"
-    role="status"
-    aria-live="polite"
-  >
-    {i18n.t("loading.app")}
-  </div>
-);
+const fallback = <LoadingFallback />;
 
 // Page chunks usually arrive before the guard settles (bootstrap.ts prefetches
 // the current route), so this rarely shows. When it does, it fills only the
 // content area inside MainLayout instead of replacing the whole screen.
-const pageFallback = (
-  <div
-    className="flex min-h-[50vh] w-full items-center justify-center text-primary-500"
-    data-ssr-loading-fallback="true"
-    role="status"
-    aria-live="polite"
-  >
-    {i18n.t("loading.app")}
-  </div>
-);
+const pageFallback = <LoadingFallback fill="content" />;
 
+// Each page gets its own error boundary inside MainLayout, so a page that fails
+// to render leaves the header and navigation usable instead of replacing the
+// whole screen with the router-level boundary.
 const page = (element: React.ReactElement) => (
-  <Suspense fallback={pageFallback}>{element}</Suspense>
+  <ErrorBoundary>
+    <Suspense fallback={pageFallback}>{element}</Suspense>
+  </ErrorBoundary>
 );
 
 type ProtectedRoutesProps = {
@@ -162,8 +149,8 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
 
   const dehydratedState = propDehydratedState ?? getDehydratedState();
 
-  // Every lazy element has its own boundary below ProtectedRoute/MainLayout.
-  // The outer boundary is only a safety net; nothing above the guard suspends.
+  // Every lazy page has its own Suspense and error boundary (see `page`). The
+  // outer Suspense is only a safety net; nothing above the guard suspends.
   const routesContent = (
     <Suspense fallback={fallback}>
       <Routes>

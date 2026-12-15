@@ -195,7 +195,7 @@ const SessionDetail: React.FC = () => {
     );
 
   return (
-    <main className="training-page" aria-labelledby="session-detail-title">
+    <section className="training-page" aria-labelledby="session-detail-title">
       <h1 id="session-detail-title">{session?.title || t("sessionDetail.title")}</h1>
       {query.isLoading ? <StatusPanel kind="loading">{t("loading.app")}</StatusPanel> : null}
       {query.isError ? (
@@ -393,7 +393,7 @@ const SessionDetail: React.FC = () => {
           ) : null}
         </>
       ) : null}
-    </main>
+    </section>
   );
 };
 
