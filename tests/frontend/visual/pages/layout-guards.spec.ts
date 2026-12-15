@@ -30,6 +30,55 @@ const HEIGHT = 900;
 const APP_ROUTES = ["/", "/calendar", "/log", "/insights", "/library", "/dashboard", "/settings"];
 const PUBLIC_ROUTES = ["/login", "/register", "/forgot-password", "/terms"];
 
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+/**
+ * Workout history and a plan for today, so the narrow history columns (Home's
+ * previous activities, Calendar's history and day view) render real cards.
+ * Titles are long on purpose: users type them, and one is a single unbroken
+ * token like the generated titles in E2E.
+ */
+async function useWorkoutHistory(page: Page) {
+  const now = Date.now();
+  const session = (id: string, title: string, offsetMs: number, completed: boolean) => ({
+    id,
+    owner_id: "user-123",
+    title,
+    planned_at: new Date(now + offsetMs).toISOString(),
+    planned_duration_min: 60,
+    status: completed ? "completed" : "planned",
+    visibility: "private",
+    completed_at: completed ? new Date(now + offsetMs + HOUR_MS).toISOString() : null,
+    points: completed ? 120 : null,
+    exercise_count: 6,
+  });
+  const data = [
+    session(
+      "guard-1",
+      "Upper-body strength and conditioning with a mobility finisher",
+      -DAY_MS,
+      true,
+    ),
+    session("guard-2", "Done 2ff532f696b27b61e829-e815abe678e928576b65", -3 * DAY_MS, true),
+    session(
+      "guard-3",
+      "Long intervals, tempo and threshold work before the race",
+      2 * HOUR_MS,
+      false,
+    ),
+  ];
+  await page.route(/\/api\/v1\/sessions(\?|$)/, (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ data, total: data.length, limit: 20, offset: 0 }),
+        })
+      : route.fallback(),
+  );
+}
+
 async function useLocale(page: Page, locale: string) {
   // Registered after prepareVisualPage, so these run last and win.
   await page.addInitScript((code: string) => {
@@ -77,6 +126,7 @@ for (const locale of LOCALES) {
       test.setTimeout(180_000);
       await prepareVisualPage(page, testInfo, { authenticated: surface.authenticated });
       await useLocale(page, locale);
+      await useWorkoutHistory(page);
 
       const failures: string[] = [];
       for (const route of surface.routes) {
