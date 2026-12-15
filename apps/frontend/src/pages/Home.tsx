@@ -266,11 +266,12 @@ const Home: React.FC = () => {
                         <Button
                           size="sm"
                           variant="secondary"
-                          onClick={() => void navigate(`/sessions/${session.id}`)}
-                        >
-                          {t("sessionDetail.details", {
+                          aria-label={t("sessionDetail.details", {
                             title: session.title || t("homeSurface.session.workoutSummary"),
                           })}
+                          onClick={() => void navigate(`/sessions/${session.id}`)}
+                        >
+                          {t("feedWorkout.open")}
                         </Button>
                       </>
                     }

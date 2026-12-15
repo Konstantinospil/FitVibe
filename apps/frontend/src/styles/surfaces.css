@@ -101,13 +101,18 @@
   letter-spacing: var(--type-primary-metric-letter-spacing);
   font-weight: var(--font-weight-semibold);
   /* Metric-size words such as "δραστηριότητα" are wider than the narrow column:
-     hyphenate where the browser can (html lang follows the locale), else break. */
+     hyphenate where the browser can (html lang follows the locale), else break
+     the word only where it does not fit. */
   hyphens: auto;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .calendar-surface__grid {
-  grid-template-columns: minmax(0, 4fr) minmax(0, 1fr) minmax(0, 2fr);
+  /* Like Home: the side columns keep room for a card and its button, so history
+     is not squeezed to a seventh of the width between 769px and 1280px. */
+  grid-template-columns:
+    minmax(0, 4fr) minmax(calc(var(--space-3xl) * 4), 1fr)
+    minmax(calc(var(--space-3xl) * 4), 2fr);
 }
 
 .calendar-month__heading,

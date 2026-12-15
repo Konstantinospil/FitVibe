@@ -427,6 +427,8 @@
 .training-panel__body {
   min-width: 0;
   display: grid;
+  /* Content cannot widen the panel; long text wraps inside it instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-sm);
   padding: var(--space-sm);
 }
@@ -473,6 +475,7 @@
 .training-summary-card__copy {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
 }
 
@@ -493,25 +496,35 @@
   line-height: var(--type-card-title-line-height);
   letter-spacing: var(--type-card-title-letter-spacing);
   font-weight: var(--font-weight-semibold);
+  /* Titles are typed by users and can hold long unbroken tokens: break one
+     only where it does not fit, keeping ordinary words whole. */
+  overflow-wrap: break-word;
 }
 
 /* Movable planned session (ScheduleSessionCard) and its drag preview.
  * The move handle sits in its own column, vertically centred beside the content. */
+/* The title shares its row with the actions while it keeps room for a few
+ * words; in narrow columns (Calendar's weekly plan) the actions move below it
+ * instead of crushing it to one letter per line. */
 .training-summary-card.schedule-session-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-sm);
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
+  column-gap: var(--space-sm);
 }
 
-.schedule-session-card > .training-summary-card__copy,
-.schedule-session-card > .training-summary-card__supporting {
-  grid-column: 1;
+.schedule-session-card > .training-summary-card__copy {
+  flex: 1 1 calc(var(--space-3xl) * 2);
 }
 
 .schedule-session-card > .training-summary-card__trailing {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+  flex: 0 0 auto;
+  order: 1;
+}
+
+.schedule-session-card > .training-summary-card__supporting {
+  flex-basis: 100%;
+  order: 2;
 }
 
 .schedule-session-card--conflict {
