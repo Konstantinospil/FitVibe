@@ -233,7 +233,16 @@ test("Lighthouse versions come only from the root pin and @lhci's own pin, witho
     ),
     "the root importer must resolve exactly the pinned lighthouse version",
   );
-  assert.match(lock, /^  '?@lhci\/cli@0\.16\./m);
+  // @lhci/cli follows Dependabot as well, so derive its version from the manifest range and the
+  // root importer instead of pinning a release line here (ADR-057 §4: no hard-coded version).
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const lhciRange = manifest.devDependencies["@lhci/cli"];
+  assert.ok(lhciRange, "@lhci/cli must be a root devDependency");
+  const lhciCli = new RegExp(
+    `\\n      '@lhci/cli':\\n        specifier: ${escapeRegExp(lhciRange)}\\n        version: (\\d+\\.\\d+\\.\\d+)\\(`,
+  ).exec(lock);
+  assert.ok(lhciCli, "the root importer must resolve @lhci/cli from its manifest range");
+  assert.match(lock, new RegExp(`^  '@lhci/cli@${escapeRegExp(lhciCli[1])}':$`, "m"));
   const lhciUtils =
     /^  '@lhci\/utils@[^\n]+\n    dependencies:\n(?:      [^\n]+\n)*?      lighthouse: (\d+\.\d+\.\d+)\(/m.exec(
       lock,
