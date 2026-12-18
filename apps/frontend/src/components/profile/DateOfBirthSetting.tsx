@@ -94,6 +94,7 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
       </p>
       <Button
         type="button"
+        fullWidth
         onClick={() => {
           if (!isDateOfBirthInRange(value)) {
             setInvalid(true);

@@ -1,10 +1,11 @@
 "use strict";
 
-// Reuse production component landmarks. Calendar intentionally uses the semantic
-// <main> and role=grid rather than the data-app-surface marker of other pages.
+// Reuse production component landmarks. Calendar is marked by its surface class
+// and labelled region (ADR-058: the app shell owns the only <main>) rather than
+// the data-app-surface marker of other pages.
 const surfaceSelectors = Object.freeze({
   "/": '[data-app-surface="home"]',
-  "/calendar": "main.calendar-surface[aria-labelledby='calendar-title']",
+  "/calendar": ".calendar-surface[aria-labelledby='calendar-title']",
   "/log": '[data-app-surface="log"]',
   "/insights": '[data-app-surface="insights"]',
   "/library": '[data-app-surface="library"]',

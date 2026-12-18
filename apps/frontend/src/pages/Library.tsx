@@ -149,7 +149,7 @@ const Library: React.FC = () => {
   const hasNext = offset + data.length < total;
 
   return (
-    <main
+    <section
       className="training-page"
       aria-labelledby="library-title"
       data-app-surface="library"
@@ -352,7 +352,7 @@ const Library: React.FC = () => {
           setArchiveTarget(null);
         }}
       />
-    </main>
+    </section>
   );
 };
 

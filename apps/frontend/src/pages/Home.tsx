@@ -123,7 +123,7 @@ const Home: React.FC = () => {
   };
 
   return (
-    <main
+    <section
       className="training-page home-surface"
       aria-labelledby="home-title"
       data-app-surface="home"
@@ -148,7 +148,7 @@ const Home: React.FC = () => {
                 })
               : t("homeSurface.activity.startHint")}
           </p>
-          <Button variant="secondary" onClick={() => void navigate("/log")}>
+          <Button variant="secondary" fullWidth onClick={() => void navigate("/log")}>
             {t("logSurface.title")}
           </Button>
         </TrainingPanel>
@@ -266,11 +266,12 @@ const Home: React.FC = () => {
                         <Button
                           size="sm"
                           variant="secondary"
-                          onClick={() => void navigate(`/sessions/${session.id}`)}
-                        >
-                          {t("sessionDetail.details", {
+                          aria-label={t("sessionDetail.details", {
                             title: session.title || t("homeSurface.session.workoutSummary"),
                           })}
+                          onClick={() => void navigate(`/sessions/${session.id}`)}
+                        >
+                          {t("feedWorkout.open")}
                         </Button>
                       </>
                     }
@@ -292,7 +293,7 @@ const Home: React.FC = () => {
           }}
         />
       ) : null}
-    </main>
+    </section>
   );
 };
 
