@@ -305,11 +305,14 @@
 [data-slot="modal-footer"]{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--space-sm);padding:var(--space-md);border-top:var(--control-border-width) solid var(--color-border)}
 
 [data-component="form-stack"],[data-component="section"]{width:100%;display:grid;gap:var(--space-md)}
-[data-component="form-feedback"]{padding:var(--space-sm) var(--space-md);border:var(--control-border-width) solid;border-radius:var(--radius-md);font-family:var(--font-family-body);font-size:var(--type-supporting-size);line-height:var(--type-supporting-line-height)}
-[data-component="form-feedback"][data-tone="info"]{color:var(--color-info-text);background:var(--surface-info-subtle);border-color:var(--border-info-subtle)}
-[data-component="form-feedback"][data-tone="success"]{color:var(--color-success-text);background:var(--surface-success-subtle);border-color:var(--border-success-subtle)}
-[data-component="form-feedback"][data-tone="warning"]{color:var(--color-warning-text);background:var(--surface-warning-subtle);border-color:var(--border-warning-subtle)}
-[data-component="form-feedback"][data-tone="danger"]{color:var(--color-danger-text);background:var(--surface-danger-subtle);border-color:var(--border-danger-subtle)}
+/* Figma Alert (01 - Components): the message is secondary text on the plain surface and the
+ * tone lives on the border (StatusPanel adds the tone icon). Tone-coloured text on a tone-tinted
+ * fill stayed under WCAG 1.4.3's 4.5:1 for every tone in both themes. */
+[data-component="form-feedback"]{padding:var(--space-sm) var(--space-md);border:var(--control-border-width) solid;border-radius:var(--radius-md);color:var(--color-text-secondary);background:var(--color-surface);font-family:var(--font-family-body);font-size:var(--type-supporting-size);line-height:var(--type-supporting-line-height)}
+[data-component="form-feedback"][data-tone="info"]{border-color:var(--border-info-subtle)}
+[data-component="form-feedback"][data-tone="success"]{border-color:var(--border-success-subtle)}
+[data-component="form-feedback"][data-tone="warning"]{border-color:var(--border-warning-subtle)}
+[data-component="form-feedback"][data-tone="danger"]{border-color:var(--border-danger-subtle)}
 [data-component="form-actions"]{display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap}
 
 [data-component="section-header"]{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-md);align-items:start}
