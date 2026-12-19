@@ -14,6 +14,7 @@ const suspenseExperiment = vi.hoisted(() => ({
   guardUnmounts: vi.fn(),
   suspendHome: false,
   homePromise: Promise.resolve(),
+  failInsights: false,
 }));
 
 vi.mock("../../../apps/frontend/src/contexts/AuthContext");
@@ -73,7 +74,12 @@ vi.mock("../../../apps/frontend/src/pages/Calendar", () => ({
 }));
 
 vi.mock("../../../apps/frontend/src/pages/Insights", () => ({
-  default: () => <div>Insights Page</div>,
+  default: () => {
+    if (suspenseExperiment.failInsights) {
+      throw new Error("Cannot read properties of undefined (reading 'map')");
+    }
+    return <div>Insights Page</div>;
+  },
 }));
 vi.mock("../../../apps/frontend/src/pages/Library", () => ({
   default: () => <div>Library Page</div>,
@@ -108,6 +114,7 @@ describe("ProtectedRoutes", () => {
     vi.clearAllMocks();
     suspenseExperiment.suspendHome = false;
     suspenseExperiment.homePromise = Promise.resolve();
+    suspenseExperiment.failInsights = false;
     vi.mocked(useAuth).mockReturnValue({
       user: { id: "user-1", username: "test", email: "test@example.com" },
       isAuthenticated: true,
@@ -267,6 +274,19 @@ describe("ProtectedRoutes", () => {
     renderRoute("/");
     expect(await screen.findByText("Home Page")).toBeInTheDocument();
     expect(i18n.changeLanguage).not.toHaveBeenCalled();
+  });
+
+  it("contains a page that fails to render inside the layout", async () => {
+    suspenseExperiment.failInsights = true;
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    renderRoute("/insights");
+
+    const layout = await screen.findByTestId("main-layout");
+    await waitFor(() =>
+      expect(layout.querySelector('[data-component="error-boundary"]')).toBeInTheDocument(),
+    );
+    expect(screen.queryByText(/reading 'map'/)).not.toBeInTheDocument();
   });
 
   it("renders Home at the authenticated root", async () => {

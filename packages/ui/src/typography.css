@@ -2,6 +2,9 @@
 :root {
   --font-family-body: "Inter", system-ui, sans-serif;
   --font-family-heading: "Roboto Flex", "Inter", system-ui, sans-serif;
+  /* Visual Design System 3.b: IBM Plex Mono, falling back to the platform monospace
+     face (the web font is not shipped, so the fallback is what renders today). */
+  --font-family-mono: "IBM Plex Mono", monospace;
   --font-weight-regular: 400;
   --font-weight-control-large: 582;
   --font-weight-semibold: 600;
