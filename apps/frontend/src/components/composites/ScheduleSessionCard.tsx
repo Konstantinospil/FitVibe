@@ -23,7 +23,10 @@ export interface ScheduleSessionCardProps {
   /** Opens the non-drag move dialog (click, Enter or Space on the handle). */
   onMove?: () => void;
   onDetails?: () => void;
+  /** Accessible name of the details button; names the session. */
   detailsLabel?: string;
+  /** Short visible text of the details button; the title is already on the card. */
+  detailsText?: string;
   /** Visible label shown when the session takes part in a schedule conflict. */
   conflictLabel?: string;
   /** Being dragged or picked up with the keyboard. */
@@ -46,6 +49,7 @@ const ScheduleSessionCard: React.FC<ScheduleSessionCardProps> = ({
   onMove,
   onDetails,
   detailsLabel,
+  detailsText,
   conflictLabel,
   dragging = false,
 }) => {
@@ -76,8 +80,8 @@ const ScheduleSessionCard: React.FC<ScheduleSessionCardProps> = ({
       trailing={
         <>
           {onDetails ? (
-            <Button size="sm" variant="secondary" onClick={onDetails}>
-              {detailsLabel}
+            <Button size="sm" variant="secondary" aria-label={detailsLabel} onClick={onDetails}>
+              {detailsText ?? detailsLabel}
             </Button>
           ) : null}
           {movable ? (

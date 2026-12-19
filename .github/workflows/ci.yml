@@ -1473,16 +1473,16 @@ jobs:
           fetch-depth: 0
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           languages: javascript
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Autobuild
-        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/autobuild@819595899d1cfe1cc8699600736abce75d59edb3 # v4
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           category: "/language:javascript"
           output: codeql-sarif
@@ -2242,7 +2242,7 @@ jobs:
     # Pin the browser runtime and OS dependencies to the same Playwright version
     # as @playwright/test. Do not provision browsers/apt packages at runtime.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
     steps:
       - name: Checkout
@@ -2384,7 +2384,7 @@ jobs:
     # Same Playwright Linux image used by `pnpm test:visual:linux` so font
     # rasterization matches the committed *-linux.png baselines.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --ipc=host
     steps:
       - name: Checkout
@@ -2429,30 +2429,35 @@ jobs:
           pnpm exec vite preview --host 0.0.0.0 --port 4173 --strictPort --outDir dist/client &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
-          python3 - <<'PY'
-          import http.client
-          import sys
-          import time
-
-          last = "no attempt"
-          for _ in range(60):
-              try:
-                  conn = http.client.HTTPConnection("127.0.0.1", 4173, timeout=2)
-                  conn.request("GET", "/")
-                  response = conn.getresponse()
-                  status = response.status
-                  response.read()
-                  conn.close()
-                  if 200 <= status < 400:
-                      print(f"Preview server started (HTTP {status})")
-                      sys.exit(0)
-                  last = f"HTTP {status}"
-              except Exception as exc:
-                  last = str(exc)
-              time.sleep(2)
-          print(f"Preview server did not start in time ({last})", file=sys.stderr)
-          sys.exit(1)
-          PY
+          # The Playwright image ships Node but not Python (dropped in v1.66), so probe with Node.
+          node - <<'JS'
+          const http = require("node:http");
+          const attempts = 60;
+          const intervalMs = 2000;
+          const probe = () =>
+            new Promise((resolve) => {
+              const request = http.get({ host: "127.0.0.1", port: 4173, path: "/", timeout: intervalMs }, (response) => {
+                response.resume();
+                resolve(`HTTP ${response.statusCode}`);
+              });
+              request.on("timeout", () => request.destroy(new Error("timeout")));
+              request.on("error", (error) => resolve(error.message));
+            });
+          (async () => {
+            let last = "no attempt";
+            for (let attempt = 0; attempt < attempts; attempt += 1) {
+              last = await probe();
+              const status = Number(last.replace("HTTP ", ""));
+              if (status >= 200 && status < 400) {
+                console.log(`Preview server started (${last})`);
+                return;
+              }
+              await new Promise((resolve) => setTimeout(resolve, intervalMs));
+            }
+            console.error(`Preview server did not start in time (${last})`);
+            process.exit(1);
+          })();
+          JS
           cd "$GITHUB_WORKSPACE"
           pnpm test:visual:ci
 

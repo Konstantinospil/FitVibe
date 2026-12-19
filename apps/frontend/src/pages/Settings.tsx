@@ -225,7 +225,7 @@ const Settings: React.FC = () => {
 
   if (primaryError) {
     return (
-      <main className="training-page" data-app-surface="settings">
+      <section className="training-page" data-app-surface="settings">
         <RetryErrorPanel
           message={t("settings.description")}
           retryLabel={t("actions.retry")}
@@ -246,12 +246,12 @@ const Settings: React.FC = () => {
             vibeformQuery.isFetching
           }
         />
-      </main>
+      </section>
     );
   }
 
   return (
-    <main className="training-page" aria-labelledby="settings-title" data-app-surface="settings">
+    <section className="training-page" aria-labelledby="settings-title" data-app-surface="settings">
       <div>
         <h1 id="settings-title">{t("settings.title")}</h1>
         <p>{t("settings.introDescription")}</p>
@@ -509,7 +509,7 @@ const Settings: React.FC = () => {
           )}
         </TrainingPanel>
       </div>
-    </main>
+    </section>
   );
 };
 
