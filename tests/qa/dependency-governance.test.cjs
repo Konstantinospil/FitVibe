@@ -352,3 +352,44 @@ test("Dockerfiles take pnpm from packageManager and deploy in legacy mode", () =
     "pnpm 12 ignores .npmrc settings; configure pnpm-workspace.yaml",
   );
 });
+
+test("Playwright container images match the resolved @playwright/test version", () => {
+  // Browser builds ship inside the image, so a Dependabot bump of @playwright/test without the
+  // matching image fails every containerised job with "Executable doesn't exist".
+  const lock = fs.readFileSync(path.join(root, "pnpm-lock.yaml"), "utf8");
+  const playwrightVersions = new Set(
+    [
+      ...lock.matchAll(
+        /\n      '@playwright\/test':\n        specifier: [^\n]+\n        version: (\d+\.\d+\.\d+)/g,
+      ),
+    ].map((match) => match[1]),
+  );
+  assert.equal(
+    playwrightVersions.size,
+    1,
+    "every importer must resolve the same @playwright/test version",
+  );
+  const [playwrightVersion] = playwrightVersions;
+  const workflowDir = path.join(root, ".github/workflows");
+  const sources = [
+    ...fs
+      .readdirSync(workflowDir)
+      .filter((name) => /\.ya?ml$/.test(name))
+      .map((name) => path.join(workflowDir, name)),
+    path.join(root, "tests/frontend/visual/scripts/update-linux-baselines.mjs"),
+  ];
+  const pins = sources.flatMap((file) =>
+    [
+      ...fs
+        .readFileSync(file, "utf8")
+        .matchAll(/mcr\.microsoft\.com\/playwright:v(\d+\.\d+\.\d+)/g),
+    ].map((match) => ({ file: path.relative(root, file), version: match[1] })),
+  );
+  assert.ok(pins.length > 0, "expected at least one pinned Playwright image");
+  for (const pin of pins)
+    assert.equal(
+      pin.version,
+      playwrightVersion,
+      `${pin.file} pins Playwright image v${pin.version}`,
+    );
+});
