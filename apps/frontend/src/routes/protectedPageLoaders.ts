@@ -8,6 +8,8 @@
  * This module only holds import thunks. It must stay free of React, stores and
  * application state because `bootstrap.ts` imports it before the app loads.
  */
+import { detectLanguage } from "../i18n/language";
+import { hasOwnLegalStrings, loadLegalStrings, type LegalDocumentType } from "../i18n/legalStrings";
 
 type ModuleWithDefault = { default: unknown };
 
@@ -59,6 +61,12 @@ const PAGE_LOADERS_BY_PATH: Readonly<Record<string, () => Promise<ModuleWithDefa
   "/admin/password-update": loadAdminPasswordUpdate,
 };
 
+const LEGAL_DOCUMENTS_BY_PATH: Readonly<Record<string, LegalDocumentType>> = {
+  "/terms": "terms",
+  "/privacy": "privacy",
+  "/cookie": "cookie",
+};
+
 // Pages whose path carries an id.
 const DYNAMIC_PAGE_LOADERS: ReadonlyArray<{
   pattern: RegExp;
@@ -87,5 +95,12 @@ export function prefetchProtectedEntry(pathname: string): void {
     PAGE_LOADERS_BY_PATH[path];
   if (loadPage) {
     void loadPage().catch(swallow);
+  }
+  // An unpublished legal document renders from its strings bundle, which the page
+  // only requests once the app bundle has run. Start it with the page chunk; the
+  // page then registers the same module without a second download (issue 634).
+  const legalDocument = LEGAL_DOCUMENTS_BY_PATH[path];
+  if (legalDocument && hasOwnLegalStrings(legalDocument)) {
+    void loadLegalStrings(legalDocument, detectLanguage()).catch(swallow);
   }
 }

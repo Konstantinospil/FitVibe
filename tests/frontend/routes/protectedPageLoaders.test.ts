@@ -15,6 +15,14 @@ vi.mock("../../src/pages/Cookie", () => ({ default: "Cookie" }));
 vi.mock("../../src/pages/TermsReacceptance", () => ({ default: "TermsReacceptance" }));
 vi.mock("../../src/pages/AdminPasswordUpdate", () => ({ default: "AdminPasswordUpdate" }));
 
+const { loadLegalStrings } = vi.hoisted(() => ({
+  loadLegalStrings: vi.fn().mockResolvedValue({ default: {} }),
+}));
+vi.mock("../../src/i18n/legalStrings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../src/i18n/legalStrings")>()),
+  loadLegalStrings,
+}));
+
 import {
   loadDashboard,
   loadLiveWorkout,
@@ -61,6 +69,24 @@ describe("protectedPageLoaders (#634)", () => {
     await expect(memoized()).rejects.toThrow("chunk offline");
     await expect(memoized()).resolves.toEqual({ default: "ok" });
     expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts a legal page's own strings bundle with its chunk, in the start-up language", () => {
+    window.localStorage.setItem("fitvibe:language", "de");
+    loadLegalStrings.mockClear();
+    try {
+      prefetchProtectedEntry("/terms");
+      expect(loadLegalStrings).toHaveBeenCalledWith("terms", "de");
+      prefetchProtectedEntry("/Privacy/");
+      expect(loadLegalStrings).toHaveBeenLastCalledWith("privacy", "de");
+      // The cookie policy renders from the app strings: nothing extra to fetch.
+      loadLegalStrings.mockClear();
+      prefetchProtectedEntry("/cookie");
+      prefetchProtectedEntry("/dashboard");
+      expect(loadLegalStrings).not.toHaveBeenCalled();
+    } finally {
+      window.localStorage.removeItem("fitvibe:language");
+    }
   });
 
   it("prefetches the matching page for normalized paths and ignores unknown paths", async () => {
