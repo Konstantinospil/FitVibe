@@ -62,6 +62,7 @@
 | ADR-056 | How the Age Gate Is Enforced on the Server                                                        | Proposed   | 2026-12-06    | [ADR-056-age-gate-implementation.md](./ADR-056-age-gate-implementation.md)                                                           |
 | ADR-057 | The Root Lighthouse Version Follows Dependabot, Apart from @lhci's Pin                            | Accepted   | 2026-12-07    | [ADR-057-lighthouse-root-version-follows-dependabot.md](./ADR-057-lighthouse-root-version-follows-dependabot.md)                     |
 | ADR-058 | The App Shell Adapts to Its Content, Owns the Main Landmark and Contains Page Failures            | Proposed   | 2026-12-14    | [ADR-058-responsive-app-shell.md](./ADR-058-responsive-app-shell.md)                                                                 |
+| ADR-059 | Lighthouse Gates Layout Shift, and the Real-Backend Public Audit Blocks                           | Accepted   | 2026-12-20    | [ADR-059-lighthouse-cls-and-public-gate.md](./ADR-059-lighthouse-cls-and-public-gate.md)                                             |
 
 ## Numbering notes
 
@@ -98,3 +99,4 @@
 - ADR-055 (accepted, implemented in #745) gives each repeated piece one owner: `isValidWorkoutName`, `Pager`, `PlannedStartField` and `ConfirmDialog` (now with pending and error states) in the frontend; `whereNoBlockBetween` and `whereActiveAccount` for visibility queries, and `requireUser` / `requireUserId` with one 401 body, in the backend; and pins the feed limits the frontend mirrors.
 - ADR-057 lets the root `lighthouse` devDependency (used by the CI budget runners) follow Dependabot while `@lhci/utils` keeps its own exact pin, allows only those two Lighthouse versions in the lockfile, and raises the `chrome-launcher` override to `^1.2.3` so both versions get their declared range.
 - ADR-058 (proposed) collapses header labels when they do not fit rather than at a fixed width, gives phones a two-row header, makes action rows wrap and panels clip without scrolling, keeps cards and their actions inside narrow columns, keeps a single shell-owned `main`, contains page render failures in a per-page error boundary with translated copy, and makes the VIZ-RESP-05 guard check every width in every locale.
+- ADR-059 asserts a median CLS of at most 0.1 in every Lighthouse runner, makes the real-backend public audit blocking, and re-collects once an authenticated run whose text LCP Lantern simulated from the FCP graph (no scripts).
