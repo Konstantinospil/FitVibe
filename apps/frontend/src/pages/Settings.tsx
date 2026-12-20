@@ -1,5 +1,5 @@
 import type React from "react";
-import { useDeferredValue, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, InputControl, SelectControl, Switch, TextareaControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
@@ -232,10 +232,6 @@ const Settings: React.FC = () => {
     privacyQuery.isLoading ||
     twoFactorQuery.isLoading ||
     vibeformQuery.isLoading;
-  // The five panels are one large render. Deferred, React renders them in slices
-  // that yield to the browser, so data that arrives before the page's first
-  // frame cannot hold that frame (and the header in it) back.
-  const showPanels = useDeferredValue(!panelsLoading);
 
   if (primaryError) {
     return (
@@ -277,7 +273,7 @@ const Settings: React.FC = () => {
         </div>
       ) : null}
 
-      {!showPanels ? (
+      {panelsLoading ? (
         <StatusPanel kind="loading">{t("common.loading")}</StatusPanel>
       ) : (
         <div className="training-grid">
