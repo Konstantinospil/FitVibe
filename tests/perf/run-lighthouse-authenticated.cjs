@@ -22,7 +22,11 @@ const { runChromeCriticalPathDiagnostics } = require("./chrome-critical-path.cjs
 const { shouldRetryConsentRateLimit } = require("./lighthouse-consent-recovery.cjs");
 const { shouldRetryTraceFailure, traceFailureCode } = require("./lighthouse-trace-recovery.cjs");
 const { shouldRetrySameFrameClientLcp } = require("./lighthouse-client-lcp-recovery.cjs");
-const { formatLcpWindow, lcpBreachedPaths } = require("./lighthouse-lcp-window.cjs");
+const {
+  formatLcpWindow,
+  lcpBreachedPaths,
+  simulatedLcpTail,
+} = require("./lighthouse-lcp-window.cjs");
 const {
   createFirstLoginAccount,
   ensureSeededOnboardingComplete,
@@ -35,6 +39,8 @@ const {
 const origin = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4180";
 const auditDir = path.resolve(__dirname, "lhci-output/authenticated");
 const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "lighthouserc.ci.json"), "utf8"));
+const LCP_AUDIT = "largest-contentful-paint";
+const lcpBudgetMs = config.ci.assert.assertions[LCP_AUDIT][1].maxNumericValue;
 const runCount = config.ci.collect.numberOfRuns;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_CONSENT_RATE_LIMIT_RETRIES = 1;
@@ -412,7 +418,14 @@ async function main() {
                 );
                 continue;
               }
-              results.push({ path: pathName, report, valid: true });
+              // A run over the LCP budget keeps its simulated tail for the breach log.
+              let lcpTail;
+              if (report.audits?.[LCP_AUDIT]?.numericValue > lcpBudgetMs) {
+                lcpTail = await simulatedLcpTail(output.artifacts, report).catch(
+                  (error) => "simulated tail unavailable: " + error.message,
+                );
+              }
+              results.push({ path: pathName, report, valid: true, lcpTail });
               break;
             }
 
@@ -540,12 +553,12 @@ async function main() {
       console.error("Median-run budget breaches:\n" + budgetErrors.join("\n"));
     // What Lantern simulated for each run of a route over its LCP budget.
     for (const pathName of lcpBreachedPaths(budgetErrors, athleteRoutes)) {
-      const url = auditUrl({ mode: "athlete", path: pathName }, origin);
-      validReports
-        .filter((report) => report.requestedUrl === url)
-        .forEach((report, index) =>
-          console.error(formatLcpWindow(pathName + " run " + (index + 1), report)),
-        );
+      results
+        .filter((entry) => entry.valid && entry.path === pathName)
+        .forEach((entry, index) => {
+          console.error(formatLcpWindow(pathName + " run " + (index + 1), entry.report));
+          if (entry.lcpTail) console.error("  " + entry.lcpTail);
+        });
     }
     if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
     bootstrap?.close();

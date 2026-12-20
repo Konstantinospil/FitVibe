@@ -4,7 +4,9 @@ const { test } = require("node:test");
 const {
   LANTERN_SIGNIFICANT_TASK_MS,
   describeLcpWindow,
+  describeSimulatedTail,
   formatLcpWindow,
+  formatSimulatedTail,
   lcpBreachedPaths,
 } = require("./lighthouse-lcp-window.cjs");
 const { assertMedianRunBudgets } = require("./lighthouse-score-contract.cjs");
@@ -48,6 +50,12 @@ function report({ lcp = 3020, observedLcp = 412, requests, tasks, url } = {}) {
               url: ORIGIN + "/assets/fonts/inter.woff2",
               networkRequestTime: 300,
               networkEndTime: -1,
+            },
+            {
+              url: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0i",
+              protocol: "data",
+              networkRequestTime: 408,
+              networkEndTime: 408,
             },
           ],
         },
@@ -94,6 +102,30 @@ test("says so when a report has no observed LCP", () => {
 
   assert.equal(describeLcpWindow(broken), null);
   assert.equal(formatLcpWindow("/log run 2", broken), "/log run 2: no observed LCP in the report");
+});
+
+test("lists the nodes that end last in the simulation, latest first", () => {
+  // Node shapes of Lantern's graph: network nodes carry the request, CPU nodes the trace event.
+  const network = (url) => ({ type: "network", request: { url } });
+  const cpu = (durMicroseconds) => ({ type: "cpu", event: { dur: durMicroseconds } });
+  const timings = new Map([
+    [network(ORIGIN + "/settings?lhci=athlete"), { startTime: 0, endTime: 754 }],
+    [network(ORIGIN + "/assets/js/common-D8dkcxPQ.js"), { startTime: 2461, endTime: 3067 }],
+    [network(ORIGIN + "/api/v1/auth/2fa/status"), { startTime: 2908, endTime: 3064 }],
+    [cpu(29_400), { startTime: 2969, endTime: 3027 }],
+  ]);
+
+  const tail = describeSimulatedTail(timings, 3);
+
+  assert.deepEqual(
+    tail.map((node) => node.label),
+    ["/assets/js/common-D8dkcxPQ.js", "/api/v1/auth/2fa/status", "CPU task (observed 29 ms)"],
+  );
+  assert.equal(
+    formatSimulatedTail(tail),
+    "simulated tail (start-end): /assets/js/common-D8dkcxPQ.js 2461-3067, " +
+      "/api/v1/auth/2fa/status 2908-3064, CPU task (observed 29 ms) 2969-3027",
+  );
 });
 
 test("finds the LCP breaches in the median budget check's own messages", () => {

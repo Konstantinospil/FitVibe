@@ -1,4 +1,6 @@
 "use strict";
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 /**
  * The observed window that Lantern simulates for a run's LCP, read from its report.
  *
@@ -33,10 +35,13 @@ function describeLcpWindow(report) {
   if (!isNumber(observedLcp)) return null;
 
   const requests = report.audits["network-requests"]?.details?.items ?? [];
-  // An unfinished request has a negative end time (as Lantern treats it).
+  // An unfinished request has a negative end time (as Lantern treats it), and an
+  // inline data: URL never reaches the network.
   const ended = requests
     .filter(
       (request) =>
+        request.protocol !== "data" &&
+        !String(request.url).startsWith("data:") &&
         request.finished !== false &&
         isNumber(request.networkEndTime) &&
         request.networkEndTime >= 0 &&
@@ -99,6 +104,69 @@ function formatLcpWindow(label, report) {
   );
 }
 
+// The nodes that end last in the simulation decide the simulated LCP.
+const SIMULATED_TAIL_NODES_SHOWN = 6;
+
+function nodeLabel(node) {
+  if (node.type === "network") return requestPath(node.request?.url ?? "");
+  return "CPU task (observed " + ms((node.event?.dur ?? 0) / 1000) + " ms)";
+}
+
+/**
+ * The last nodes of Lantern's pessimistic LCP simulation, latest end first.
+ * `nodeTimings` is the simulation's Map of graph node to { startTime, endTime }.
+ */
+function describeSimulatedTail(nodeTimings, limit = SIMULATED_TAIL_NODES_SHOWN) {
+  return [...nodeTimings]
+    .sort((a, b) => b[1].endTime - a[1].endTime)
+    .slice(0, limit)
+    .map(([node, timing]) => ({
+      label: nodeLabel(node),
+      start: timing.startTime,
+      end: timing.endTime,
+    }));
+}
+
+function formatSimulatedTail(tail) {
+  return (
+    "simulated tail (start-end): " +
+    tail.map((node) => node.label + " " + ms(node.start) + "-" + ms(node.end)).join(", ")
+  );
+}
+
+/**
+ * Replays Lantern's LCP for one run from its artifacts, as Lighthouse computed it
+ * for the report, and returns the simulated tail as one line.
+ */
+async function simulatedLcpTail(artifacts, report) {
+  const lighthouseDir = path.dirname(require.resolve("lighthouse/package.json"));
+  const { LanternLargestContentfulPaint } = await import(
+    pathToFileURL(
+      path.join(lighthouseDir, "core/computed/metrics/lantern-largest-contentful-paint.js"),
+    ).href
+  );
+  const settings = report.configSettings;
+  const result = await LanternLargestContentfulPaint.request(
+    {
+      trace: artifacts.Trace,
+      devtoolsLog: artifacts.DevtoolsLog,
+      gatherContext: artifacts.GatherContext,
+      settings,
+      URL: artifacts.URL,
+      SourceMaps: artifacts.SourceMaps,
+      HostDPR: artifacts.HostDPR,
+      simulator: null,
+    },
+    { computedCache: new Map(), settings },
+  );
+  return (
+    "replayed LCP " +
+    ms(result.timing) +
+    " ms; " +
+    formatSimulatedTail(describeSimulatedTail(result.pessimisticEstimate.nodeTimings))
+  );
+}
+
 /** Routes whose median LCP breached, from assertMedianRunBudgets' messages. */
 function lcpBreachedPaths(budgetErrors, paths) {
   return paths.filter((pathname) =>
@@ -109,6 +177,9 @@ function lcpBreachedPaths(budgetErrors, paths) {
 module.exports = {
   LANTERN_SIGNIFICANT_TASK_MS,
   describeLcpWindow,
+  describeSimulatedTail,
   formatLcpWindow,
+  formatSimulatedTail,
   lcpBreachedPaths,
+  simulatedLcpTail,
 };
