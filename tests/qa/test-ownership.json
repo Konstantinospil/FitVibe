@@ -423,6 +423,24 @@
       "status": "active"
     },
     {
+      "name": "lighthouse-lcp-window-diagnostic",
+      "patterns": ["^tests/perf/lighthouse-lcp-window\\.test\\.cjs$"],
+      "owner": "Frontend performance / QA",
+      "ci_job_ids": ["lighthouse"],
+      "contract_sources": [
+        ".github/workflows/ci.yml",
+        "tests/perf/lighthouse-lcp-window.cjs",
+        "tests/perf/run-lighthouse-authenticated.cjs"
+      ],
+      "fixture_dependencies": [
+        "Synthetic Lighthouse network-requests, main-thread-tasks and metrics reports"
+      ],
+      "isolation_model": "node:test pure predicate contract",
+      "expected_artifacts": ["Lighthouse CI contract test log"],
+      "severity": "blocking",
+      "status": "active"
+    },
+    {
       "name": "lighthouse-authenticated-score-regression",
       "patterns": ["^tests/perf/lighthouse-score-contract\\.test\\.cjs$"],
       "owner": "Frontend performance / QA",

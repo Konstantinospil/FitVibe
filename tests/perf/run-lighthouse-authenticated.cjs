@@ -22,6 +22,7 @@ const { runChromeCriticalPathDiagnostics } = require("./chrome-critical-path.cjs
 const { shouldRetryConsentRateLimit } = require("./lighthouse-consent-recovery.cjs");
 const { shouldRetryTraceFailure, traceFailureCode } = require("./lighthouse-trace-recovery.cjs");
 const { shouldRetrySameFrameClientLcp } = require("./lighthouse-client-lcp-recovery.cjs");
+const { formatLcpWindow, lcpBreachedPaths } = require("./lighthouse-lcp-window.cjs");
 const {
   createFirstLoginAccount,
   ensureSeededOnboardingComplete,
@@ -537,6 +538,15 @@ async function main() {
     if (technicalErrors.length) console.error(technicalErrors.join("\n"));
     if (budgetErrors.length)
       console.error("Median-run budget breaches:\n" + budgetErrors.join("\n"));
+    // What Lantern simulated for each run of a route over its LCP budget.
+    for (const pathName of lcpBreachedPaths(budgetErrors, athleteRoutes)) {
+      const url = auditUrl({ mode: "athlete", path: pathName }, origin);
+      validReports
+        .filter((report) => report.requestedUrl === url)
+        .forEach((report, index) =>
+          console.error(formatLcpWindow(pathName + " run " + (index + 1), report)),
+        );
+    }
     if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
     bootstrap?.close();
     if (cacheSession) await cacheSession.detach().catch(() => undefined);

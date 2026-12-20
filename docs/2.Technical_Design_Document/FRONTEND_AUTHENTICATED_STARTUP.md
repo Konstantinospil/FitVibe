@@ -110,6 +110,8 @@ A run counts only if it is valid: right route and identity, same-navigation cont
 
 Every attempt's report is kept (`-retry-N`), and recoveries are logged and written to `consent-recovery-events.json` / `trace-recoveries.json` / `client-lcp-recoveries.json`. Since a recovered run measured nothing, re-collecting it cannot select a faster result; a same-frame run scored about 850 ms for pages that need about 2,900 ms, so its replacement can only be equal or slower. The cap keeps systematic breakage failing.
 
+When a route's median LCP breaches its budget, the authenticated runner also logs, for each valid run of that route, what Lantern simulated from: the observed FCP and LCP, how many requests (and API reads) ended before the observed LCP with the latest five, and the main-thread tasks of 10 ms or more that started before it (`tests/perf/lighthouse-lcp-window.cjs`). The cause of a breach is then in the job log, not only in the report artifacts.
+
 The job log and step summary print each runner's full table: the median per route, every run's LCP, and the median run's LCP element.
 
 **Aggregation (since 2026-11-28):** every Lighthouse budget (LHCI config, authenticated, public and backoffice runners) judges the **median** of the valid runs, defined once in `tests/perf/lighthouse-aggregation.cjs`. The worst-of-three gate it replaces failed on single outlier runs: routes sit within about ±60 ms of the LCP budget (§3), so one slow run out of three decided pass/fail. Historical figures in this document are route-worst values and are kept as measured.
