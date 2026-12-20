@@ -12,6 +12,7 @@ import i18n, { ensurePrivateTranslationsLoaded, loadLanguageTranslations } from 
 import { getUserPreferences } from "../services/api";
 import { takePrefetched } from "../utils/authenticatedPrefetch";
 import { readDehydratedStateFromDocument } from "../ssr/dehydratedState";
+import { useAfterLargestPaint } from "../hooks/useAfterLargestPaint";
 // The guard (~1 KB) and layout (~2 KB) are on every authenticated route.
 // Importing them eagerly removes two sequential chunk round trips from the
 // critical path and means nothing above the guard can suspend, so a pending
@@ -130,22 +131,17 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
 
   // Authenticated pages re-render their content in the signed-in layout, and
   // that paint is their LCP. Font downloads that start earlier sit on the LCP
-  // critical path even though font-display never blocks it, so register the
-  // faces after the content has painted (two frames after the commit).
-  useEffect(() => {
-    if (!translationsReady) {
-      return;
-    }
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        void import("../utils/fontLoader").then(({ loadPublicFonts, loadAppFonts }) => {
-          loadPublicFonts();
-          loadAppFonts();
-        });
-      });
+  // critical path even though font-display never blocks it. The loader chunk
+  // itself counts too: requested two frames after the commit, it landed before
+  // the legal pages' text (which waits for its document) and was the last node
+  // of their simulated LCP (H18c). So import it once the largest paint has
+  // settled; the loader then registers the faces at idle after its own wait.
+  useAfterLargestPaint(translationsReady, () => {
+    void import("../utils/fontLoader").then(({ loadPublicFonts, loadAppFonts }) => {
+      loadPublicFonts();
+      loadAppFonts();
     });
-    return () => cancelAnimationFrame(frame);
-  }, [translationsReady]);
+  });
 
   const dehydratedState = propDehydratedState ?? getDehydratedState();
 

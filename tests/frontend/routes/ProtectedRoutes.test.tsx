@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { MemoryRouter, Outlet } from "react-router-dom";
 import ProtectedRoutes from "../../../apps/frontend/src/routes/ProtectedRoutes";
+import { LARGEST_PAINT_QUIET_MS } from "../../../apps/frontend/src/hooks/useAfterLargestPaint";
 import { useAuth } from "../../../apps/frontend/src/contexts/AuthContext";
 import {
   DEHYDRATED_STATE_ELEMENT_ID,
@@ -187,6 +188,30 @@ describe("ProtectedRoutes", () => {
       expect(fontLoaderMock.loadPublicFonts).toHaveBeenCalledTimes(1);
       expect(fontLoaderMock.loadAppFonts).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("imports the font loader only once the largest paint has settled", async () => {
+    // A browser that reports LCP candidates: the loader chunk waits for them to stop.
+    class LargestPaintObserver {
+      static supportedEntryTypes = ["largest-contentful-paint"];
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("PerformanceObserver", LargestPaintObserver);
+    try {
+      renderRoute("/");
+      await new Promise((resolve) => setTimeout(resolve, LARGEST_PAINT_QUIET_MS / 2));
+      expect(fontLoaderMock.loadPublicFonts).not.toHaveBeenCalled();
+      await waitFor(
+        () => {
+          expect(fontLoaderMock.loadPublicFonts).toHaveBeenCalledTimes(1);
+          expect(fontLoaderMock.loadAppFonts).toHaveBeenCalledTimes(1);
+        },
+        { timeout: LARGEST_PAINT_QUIET_MS * 2 },
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("loads private translations on mount", async () => {
