@@ -407,6 +407,22 @@
       "status": "active"
     },
     {
+      "name": "lighthouse-client-lcp-recovery-regression",
+      "patterns": ["^tests/perf/lighthouse-client-lcp-recovery\\.test\\.cjs$"],
+      "owner": "Frontend performance / QA",
+      "ci_job_ids": ["lighthouse"],
+      "contract_sources": [
+        ".github/workflows/ci.yml",
+        "tests/perf/lighthouse-client-lcp-recovery.cjs",
+        "tests/perf/run-lighthouse-authenticated.cjs"
+      ],
+      "fixture_dependencies": ["Synthetic Lighthouse metrics and LCP breakdown reports"],
+      "isolation_model": "node:test pure predicate contract",
+      "expected_artifacts": ["Lighthouse CI contract test log"],
+      "severity": "blocking",
+      "status": "active"
+    },
+    {
       "name": "lighthouse-authenticated-score-regression",
       "patterns": ["^tests/perf/lighthouse-score-contract\\.test\\.cjs$"],
       "owner": "Frontend performance / QA",

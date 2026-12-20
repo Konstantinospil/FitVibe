@@ -21,6 +21,7 @@ const {
 const { runChromeCriticalPathDiagnostics } = require("./chrome-critical-path.cjs");
 const { shouldRetryConsentRateLimit } = require("./lighthouse-consent-recovery.cjs");
 const { shouldRetryTraceFailure, traceFailureCode } = require("./lighthouse-trace-recovery.cjs");
+const { shouldRetrySameFrameClientLcp } = require("./lighthouse-client-lcp-recovery.cjs");
 const {
   createFirstLoginAccount,
   ensureSeededOnboardingComplete,
@@ -233,6 +234,7 @@ async function main() {
   const technicalErrors = [];
   const recoveryEvents = [];
   const traceRecoveries = [];
+  const clientLcpRecoveries = [];
   const navigationDiagnostics = [];
   let budgetErrors = [];
   let chrome;
@@ -387,6 +389,28 @@ async function main() {
             }
 
             if (!errorMessage) {
+              if (shouldRetrySameFrameClientLcp(report, attempt, clientLcpRecoveries.length)) {
+                // Lantern simulated this client-rendered LCP without its scripts.
+                const event = {
+                  path: pathName,
+                  run,
+                  attempt,
+                  report: filename,
+                  lighthouseLcpMs:
+                    report.audits?.["largest-contentful-paint"]?.numericValue ?? null,
+                };
+                clientLcpRecoveries.push(event);
+                console.warn(
+                  "Authenticated Lighthouse same-frame LCP recovery: " +
+                    pathName +
+                    " run " +
+                    run +
+                    " (attempt " +
+                    attempt +
+                    ")",
+                );
+                continue;
+              }
               results.push({ path: pathName, report, valid: true });
               break;
             }
@@ -484,6 +508,10 @@ async function main() {
     fs.writeFileSync(
       path.join(auditDir, "trace-recoveries.json"),
       JSON.stringify(traceRecoveries, null, 2) + "\n",
+    );
+    fs.writeFileSync(
+      path.join(auditDir, "client-lcp-recoveries.json"),
+      JSON.stringify(clientLcpRecoveries, null, 2) + "\n",
     );
     fs.writeFileSync(
       path.join(auditDir, "consent-recovery-events.json"),
