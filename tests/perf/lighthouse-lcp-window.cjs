@@ -104,8 +104,8 @@ function formatLcpWindow(label, report) {
   );
 }
 
-// The nodes that end last in the simulation decide the simulated LCP.
-const SIMULATED_TAIL_NODES_SHOWN = 6;
+// A wait under this is the simulator's own scheduling step, not a queue.
+const CONNECTION_WAIT_SHOWN_MS = 1;
 
 function nodeLabel(node) {
   if (node.type === "network") return requestPath(node.request?.url ?? "");
@@ -113,30 +113,70 @@ function nodeLabel(node) {
 }
 
 /**
- * The last nodes of Lantern's pessimistic LCP simulation, latest end first.
+ * The critical chain of Lantern's pessimistic LCP simulation, from the node
+ * that ends last back to the document: each node's dependency that ended last.
+ * `wait` is the time a node, once ready, spent before it started (a network
+ * request waiting for a connection). For the first node of the chain, `busy`
+ * lists the requests that held connections when it became ready.
  * `nodeTimings` is the simulation's Map of graph node to { startTime, endTime }.
  */
-function describeSimulatedTail(nodeTimings, limit = SIMULATED_TAIL_NODES_SHOWN) {
-  return [...nodeTimings]
-    .sort((a, b) => b[1].endTime - a[1].endTime)
-    .slice(0, limit)
+function describeCriticalChain(nodeTimings) {
+  if (nodeTimings.size === 0) return { chain: [], busy: [] };
+  const last = [...nodeTimings].sort((a, b) => b[1].endTime - a[1].endTime)[0][0];
+  const chain = [];
+  let readyAtLast;
+  for (let node = last; node;) {
+    const timing = nodeTimings.get(node);
+    const dependency = (node.getDependencies?.() ?? [])
+      .filter((candidate) => nodeTimings.has(candidate))
+      .sort((a, b) => nodeTimings.get(b).endTime - nodeTimings.get(a).endTime)[0];
+    const ready = dependency ? nodeTimings.get(dependency).endTime : timing.startTime;
+    if (node === last) readyAtLast = ready;
+    chain.push({
+      label: nodeLabel(node),
+      start: timing.startTime,
+      end: timing.endTime,
+      wait: Math.max(0, timing.startTime - ready),
+    });
+    node = dependency;
+  }
+  const busy = [...nodeTimings]
+    .filter(
+      ([node, timing]) =>
+        node !== last &&
+        node.type === "network" &&
+        timing.startTime <= readyAtLast &&
+        timing.endTime > readyAtLast,
+    )
+    .sort((a, b) => a[1].startTime - b[1].startTime)
     .map(([node, timing]) => ({
       label: nodeLabel(node),
       start: timing.startTime,
       end: timing.endTime,
     }));
+  return { chain, busy };
 }
 
-function formatSimulatedTail(tail) {
+function formatCriticalChain({ chain, busy }) {
+  const span = (node) => node.label + " " + ms(node.start) + "-" + ms(node.end);
+  const links = chain.map(
+    (node) =>
+      span(node) + (node.wait >= CONNECTION_WAIT_SHOWN_MS ? " (waited " + ms(node.wait) + ")" : ""),
+  );
+  const head = chain[0]?.label ?? "the last node";
   return (
-    "simulated tail (start-end): " +
-    tail.map((node) => node.label + " " + ms(node.start) + "-" + ms(node.end)).join(", ")
+    "simulated critical chain (start-end): " +
+    links.join(" <- ") +
+    "; in flight when " +
+    head +
+    " was ready: " +
+    (busy.length ? busy.map(span).join(", ") : "none")
   );
 }
 
 /**
  * Replays Lantern's LCP for one run from its artifacts, as Lighthouse computed it
- * for the report, and returns the simulated tail as one line.
+ * for the report, and returns its simulated critical chain as one line.
  */
 async function simulatedLcpTail(artifacts, report) {
   const lighthouseDir = path.dirname(require.resolve("lighthouse/package.json"));
@@ -163,7 +203,7 @@ async function simulatedLcpTail(artifacts, report) {
     "replayed LCP " +
     ms(result.timing) +
     " ms; " +
-    formatSimulatedTail(describeSimulatedTail(result.pessimisticEstimate.nodeTimings))
+    formatCriticalChain(describeCriticalChain(result.pessimisticEstimate.nodeTimings))
   );
 }
 
@@ -177,9 +217,9 @@ function lcpBreachedPaths(budgetErrors, paths) {
 module.exports = {
   LANTERN_SIGNIFICANT_TASK_MS,
   describeLcpWindow,
-  describeSimulatedTail,
+  describeCriticalChain,
   formatLcpWindow,
-  formatSimulatedTail,
+  formatCriticalChain,
   lcpBreachedPaths,
   simulatedLcpTail,
 };

@@ -4,9 +4,9 @@ const { test } = require("node:test");
 const {
   LANTERN_SIGNIFICANT_TASK_MS,
   describeLcpWindow,
-  describeSimulatedTail,
+  describeCriticalChain,
   formatLcpWindow,
-  formatSimulatedTail,
+  formatCriticalChain,
   lcpBreachedPaths,
 } = require("./lighthouse-lcp-window.cjs");
 const { assertMedianRunBudgets } = require("./lighthouse-score-contract.cjs");
@@ -104,28 +104,62 @@ test("says so when a report has no observed LCP", () => {
   assert.equal(formatLcpWindow("/log run 2", broken), "/log run 2: no observed LCP in the report");
 });
 
-test("lists the nodes that end last in the simulation, latest first", () => {
-  // Node shapes of Lantern's graph: network nodes carry the request, CPU nodes the trace event.
-  const network = (url) => ({ type: "network", request: { url } });
-  const cpu = (durMicroseconds) => ({ type: "cpu", event: { dur: durMicroseconds } });
+test("walks the simulated critical chain back and names what held the connections", () => {
+  // Node shapes of Lantern's graph: network nodes carry the request, CPU nodes the
+  // trace event, and every node its dependencies.
+  const node = (fields, dependencies = []) => ({ ...fields, getDependencies: () => dependencies });
+  const document = node({ type: "network", request: { url: ORIGIN + "/settings?lhci=athlete" } });
+  const main = node({ type: "network", request: { url: ORIGIN + "/assets/js/main-Doc28j50.js" } }, [
+    document,
+  ]);
+  const evaluate = node({ type: "cpu", event: { dur: 62_400 } }, [main]);
+  const common = node(
+    { type: "network", request: { url: ORIGIN + "/assets/js/common-D8dkcxPQ.js" } },
+    [evaluate],
+  );
+  const picker = node(
+    { type: "network", request: { url: ORIGIN + "/assets/js/ImageFilePicker-NF5hoT7j.js" } },
+    [evaluate],
+  );
+  const framework = node(
+    { type: "network", request: { url: ORIGIN + "/assets/js/api-CXneYNTR.js" } },
+    [document],
+  );
   const timings = new Map([
-    [network(ORIGIN + "/settings?lhci=athlete"), { startTime: 0, endTime: 754 }],
-    [network(ORIGIN + "/assets/js/common-D8dkcxPQ.js"), { startTime: 2461, endTime: 3067 }],
-    [network(ORIGIN + "/api/v1/auth/2fa/status"), { startTime: 2908, endTime: 3064 }],
-    [cpu(29_400), { startTime: 2969, endTime: 3027 }],
+    [document, { startTime: 0, endTime: 755 }],
+    [main, { startTime: 1606, endTime: 1911 }],
+    [framework, { startTime: 838, endTime: 2492 }],
+    [evaluate, { startTime: 1911, endTime: 2160 }],
+    [picker, { startTime: 2160, endTime: 2315 }],
+    [common, { startTime: 2465, endTime: 3069 }],
   ]);
 
-  const tail = describeSimulatedTail(timings, 3);
+  const { chain, busy } = describeCriticalChain(timings);
 
   assert.deepEqual(
-    tail.map((node) => node.label),
-    ["/assets/js/common-D8dkcxPQ.js", "/api/v1/auth/2fa/status", "CPU task (observed 29 ms)"],
+    chain.map((link) => [link.label, Math.round(link.wait)]),
+    [
+      ["/assets/js/common-D8dkcxPQ.js", 305],
+      ["CPU task (observed 62 ms)", 0],
+      ["/assets/js/main-Doc28j50.js", 851],
+      ["/settings", 0],
+    ],
+  );
+  assert.deepEqual(
+    busy.map((request) => request.label),
+    ["/assets/js/api-CXneYNTR.js", "/assets/js/ImageFilePicker-NF5hoT7j.js"],
   );
   assert.equal(
-    formatSimulatedTail(tail),
-    "simulated tail (start-end): /assets/js/common-D8dkcxPQ.js 2461-3067, " +
-      "/api/v1/auth/2fa/status 2908-3064, CPU task (observed 29 ms) 2969-3027",
+    formatCriticalChain({ chain, busy }),
+    "simulated critical chain (start-end): /assets/js/common-D8dkcxPQ.js 2465-3069 (waited 305)" +
+      " <- CPU task (observed 62 ms) 1911-2160 <- /assets/js/main-Doc28j50.js 1606-1911 (waited 851)" +
+      " <- /settings 0-755; in flight when /assets/js/common-D8dkcxPQ.js was ready:" +
+      " /assets/js/api-CXneYNTR.js 838-2492, /assets/js/ImageFilePicker-NF5hoT7j.js 2160-2315",
   );
+});
+
+test("describes an empty simulation without failing", () => {
+  assert.deepEqual(describeCriticalChain(new Map()), { chain: [], busy: [] });
 });
 
 test("finds the LCP breaches in the median budget check's own messages", () => {

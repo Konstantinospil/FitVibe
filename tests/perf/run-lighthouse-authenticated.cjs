@@ -418,11 +418,11 @@ async function main() {
                 );
                 continue;
               }
-              // A run over the LCP budget keeps its simulated tail for the breach log.
+              // A run over the LCP budget keeps its simulated critical chain for the log.
               let lcpTail;
               if (report.audits?.[LCP_AUDIT]?.numericValue > lcpBudgetMs) {
                 lcpTail = await simulatedLcpTail(output.artifacts, report).catch(
-                  (error) => "simulated tail unavailable: " + error.message,
+                  (error) => "simulated critical chain unavailable: " + error.message,
                 );
               }
               results.push({ path: pathName, report, valid: true, lcpTail });
@@ -551,13 +551,20 @@ async function main() {
     if (technicalErrors.length) console.error(technicalErrors.join("\n"));
     if (budgetErrors.length)
       console.error("Median-run budget breaches:\n" + budgetErrors.join("\n"));
-    // What Lantern simulated for each run of a route over its LCP budget.
-    for (const pathName of lcpBreachedPaths(budgetErrors, athleteRoutes)) {
+    // What Lantern simulated: every run of a route whose median LCP breached, and
+    // each single run over the budget on a route whose median held (a near miss).
+    const lcpBreached = new Set(lcpBreachedPaths(budgetErrors, athleteRoutes));
+    for (const pathName of athleteRoutes) {
+      const breached = lcpBreached.has(pathName);
+      const log = breached ? console.error : console.log;
       results
         .filter((entry) => entry.valid && entry.path === pathName)
         .forEach((entry, index) => {
-          console.error(formatLcpWindow(pathName + " run " + (index + 1), entry.report));
-          if (entry.lcpTail) console.error("  " + entry.lcpTail);
+          if (!breached && !entry.lcpTail) return;
+          const label =
+            pathName + " run " + (index + 1) + (breached ? "" : " (over the LCP budget)");
+          log(formatLcpWindow(label, entry.report));
+          if (entry.lcpTail) log("  " + entry.lcpTail);
         });
     }
     if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
