@@ -8,7 +8,7 @@ import { Button, PasswordField, TextLink } from "@fitvibe/ui";
 import { FormFeedback, FormStack } from "../components/composites/FormStack";
 import { resetPassword } from "../services/api";
 import { useRequiredFieldValidation } from "../hooks/useRequiredFieldValidation";
-import i18n, { ensureLegalTranslationsLoaded, minimalTranslationsReady } from "../i18n/config";
+import i18n, { loadFullTranslations, minimalTranslationsReady } from "../i18n/config";
 import { ACCOUNT_LIMITS } from "../config/account";
 
 const ResetPassword: React.FC = () => {
@@ -22,7 +22,7 @@ const ResetPassword: React.FC = () => {
     // Public recovery is reachable without login. Await the minimal login
     // bundle before requesting the full translations, then trigger a rerender.
     void minimalTranslationsReady
-      .then(() => ensureLegalTranslationsLoaded())
+      .then(() => loadFullTranslations())
       .then(() => {
         if (!i18n.exists("resetPassword.title")) {
           throw new Error("Password reset translations are unavailable");

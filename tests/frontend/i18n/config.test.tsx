@@ -34,7 +34,10 @@ describe("i18n config", () => {
   it("nests terms and privacy JSON so list keys return arrays", async () => {
     await loadFullTranslations();
     await i18n.changeLanguage("en");
-    await ensureLegalTranslationsLoaded();
+    await Promise.all([
+      ensureLegalTranslationsLoaded("terms"),
+      ensureLegalTranslationsLoaded("privacy"),
+    ]);
     // Once a legal page has needed them, switching language brings them along.
     await loadLanguageTranslations("el");
 

@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ensureLegalTranslationsLoaded } from "../i18n/config";
+import type { LegalDocumentType } from "../i18n/legalStrings";
 import { getPublishedLegalDocument, type PublishedLegalDocumentContent } from "../services/api";
 import LegalDocumentShell from "./LegalDocumentShell";
 import { takePrefetchedLegalDocument } from "../utils/authenticatedPrefetch";
-
-type LegalDocumentType = "terms" | "privacy" | "cookie";
 
 interface PublishedLegalDocumentProps {
   documentType: LegalDocumentType;
@@ -224,7 +223,7 @@ export const PublishedLegalDocument: React.FC<PublishedLegalDocumentProps> = ({
         setPublication(current);
 
         if (current.legacyWithoutSnapshot || !current.content) {
-          await ensureLegalTranslationsLoaded();
+          await ensureLegalTranslationsLoaded(documentType);
           if (cancelled) {
             return;
           }
