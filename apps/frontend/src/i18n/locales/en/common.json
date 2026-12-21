@@ -570,7 +570,20 @@
       "saveError": "Failed to save profile",
       "loadError": "Failed to load profile",
       "fitnessLevelPlaceholder": "Select fitness level",
-      "trainingFrequencyPlaceholder": "Select training frequency"
+      "trainingFrequencyPlaceholder": "Select training frequency",
+      "dateOfBirth": {
+        "label": "Date of birth",
+        "help": "You can add it once. To correct it later, contact an admin.",
+        "locked": "Only an admin can correct your date of birth.",
+        "save": "Save date of birth",
+        "confirmTitle": "Save your date of birth?",
+        "confirmMessage": "You can't change it yourself afterwards, so check that it's correct.",
+        "confirm": "Save",
+        "saved": "Your date of birth has been saved.",
+        "invalid": "Enter a valid date of birth.",
+        "alreadySet": "Your account already has a date of birth.",
+        "saveError": "Couldn't save your date of birth. Try again."
+      }
     },
     "preferences": {
       "title": "Preferences",

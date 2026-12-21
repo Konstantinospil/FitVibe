@@ -17,14 +17,20 @@ const ResetPassword = lazy(async () => {
   const [module] = await Promise.all([import("../pages/ResetPassword"), loadFullTranslations()]);
   return module;
 });
-// The legal pages' consent strings live in the legal bundles (terms.json,
-// privacy.json), which no other page loads. Fetch them with the page chunk.
+// Each legal page's consent strings live in its own bundle (terms.json,
+// privacy.json), which no other page loads. Fetch it with the page chunk.
 const Terms = lazy(async () => {
-  const [module] = await Promise.all([import("../pages/Terms"), ensureLegalTranslationsLoaded()]);
+  const [module] = await Promise.all([
+    import("../pages/Terms"),
+    ensureLegalTranslationsLoaded("terms"),
+  ]);
   return module;
 });
 const Privacy = lazy(async () => {
-  const [module] = await Promise.all([import("../pages/Privacy"), ensureLegalTranslationsLoaded()]);
+  const [module] = await Promise.all([
+    import("../pages/Privacy"),
+    ensureLegalTranslationsLoaded("privacy"),
+  ]);
   return module;
 });
 const Cookie = lazy(() => import("../pages/Cookie"));

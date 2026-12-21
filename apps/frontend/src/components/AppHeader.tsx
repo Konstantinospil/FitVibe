@@ -1,5 +1,5 @@
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   CalendarDays,
@@ -18,6 +18,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
 import { useThemeStore } from "../store/theme.store";
 import { AppNavigationItem } from "./composites/AppNavigationItem";
+import { useCompactOnOverflow } from "../hooks/useCompactOnOverflow";
 import "./AppHeader.css";
 
 export type AppHeaderVariant = "standard" | "writing";
@@ -84,6 +85,16 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 
   const brandSlogan = slogan ?? t("brand.slogan");
   const signOutLabel = t("navigation.signOut");
+  const navLabels = NAV_ITEMS.map((item) => t(item.labelKey));
+
+  // Labels collapse to icons below 1280px by CSS alone (the server-rendered
+  // default). Above that, long locales (fr, el) can still overflow, so the
+  // header also collapses whenever its labelled layout is measured too wide.
+  const innerRef = useRef<HTMLDivElement>(null);
+  const compact = useCompactOnOverflow(
+    innerRef,
+    JSON.stringify([variant, brandSlogan, signOutLabel, navLabels]),
+  );
 
   const handleSignOut = async () => {
     if (isSigningOut) {
@@ -105,15 +116,15 @@ const AppHeader: React.FC<AppHeaderProps> = ({
       data-variant={variant}
       data-theme={theme}
     >
-      <div className="app-header__inner">
+      <div ref={innerRef} className="app-header__inner" data-compact={compact ? "true" : undefined}>
         <div className="app-header__brand">
           <BrandLogo size="sm" priority />
           {variant === "writing" ? <span className="app-header__slogan">{brandSlogan}</span> : null}
         </div>
 
         <nav className="app-header__navigation" aria-label={t("navigation.main")}>
-          {NAV_ITEMS.map((item) => {
-            const label = t(item.labelKey);
+          {NAV_ITEMS.map((item, index) => {
+            const label = navLabels[index];
             const Icon = item.icon;
             const enabled = enabledPaths.has(item.to);
             const active = enabled && isActivePath(location.pathname, item.to);
@@ -156,9 +167,11 @@ const AppHeader: React.FC<AppHeaderProps> = ({
                 void handleSignOut();
               }}
               className="app-header__logout"
-              leftIcon={<LogOut aria-hidden="true" />}
+              aria-label={signOutLabel}
+              title={signOutLabel}
+              leadingIcon={<LogOut aria-hidden="true" />}
             >
-              {signOutLabel}
+              <span className="app-header__logout-label">{signOutLabel}</span>
             </Button>
           )}
         </div>

@@ -11,7 +11,7 @@ function metric(report, name) {
   if (name.startsWith("categories:")) {
     return report.categories?.[name.slice("categories:".length)]?.score;
   }
-  if (name === "largest-contentful-paint") {
+  if (name === "largest-contentful-paint" || name === "cumulative-layout-shift") {
     return report.audits?.[name]?.numericValue;
   }
   if (name === "resource-summary:script.size") {

@@ -10,4 +10,6 @@ export const ACCOUNT_LIMITS = {
   usernameMaxLength: 50,
   minAgeYears: 13,
   maxAgeYears: 120,
+  /** Age from which adult-only features open (FR-017, ADR-054 §8). */
+  adultAgeYears: 18,
 } as const;

@@ -319,6 +319,7 @@ const CalendarPage: React.FC = () => {
         onMove={movable ? () => scheduling.openDialog(session) : undefined}
         onDetails={() => openDetails(session)}
         detailsLabel={t("sessionDetail.details", { title: sessionTitle(session) })}
+        detailsText={t("feedWorkout.open")}
         conflictLabel={conflictLabelFor(session)}
         dragging={scheduling.isMoving(session)}
       />
@@ -414,7 +415,7 @@ const CalendarPage: React.FC = () => {
   };
 
   return (
-    <main className="training-page calendar-surface" aria-labelledby="calendar-title">
+    <section className="training-page calendar-surface" aria-labelledby="calendar-title">
       <h1 id="calendar-title" className="sr-only">
         {t("calendarSurface.title")}
       </h1>
@@ -673,8 +674,13 @@ const CalendarPage: React.FC = () => {
                     })
                   }
                   trailing={
-                    <Button size="sm" variant="secondary" onClick={() => openDetails(session)}>
-                      {t("sessionDetail.details", { title: sessionTitle(session) })}
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={t("sessionDetail.details", { title: sessionTitle(session) })}
+                      onClick={() => openDetails(session)}
+                    >
+                      {t("feedWorkout.open")}
                     </Button>
                   }
                 />
@@ -735,7 +741,7 @@ const CalendarPage: React.FC = () => {
           }
         }}
       />
-    </main>
+    </section>
   );
 };
 

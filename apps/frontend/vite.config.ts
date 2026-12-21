@@ -20,18 +20,26 @@ export function shouldInlineAsset(filePath: string, content: Buffer): boolean | 
 }
 
 // "shared-small" groups small, shared leaf modules (icons, layout, form pieces,
-// constants, math helpers) into one chunk that every page loads with the shell,
-// to save round trips (issue 634).
+// constants, math and unit helpers) into one chunk that every page loads with the
+// shell, to save round trips (issue 634). The unit helpers import only
+// config/trainingSurfaces and lib/math, which the shell already loads, so they add
+// no request; outside it, Settings downloaded the whole "workout-editing" chunk
+// for its body-weight field.
 const SHARED_SMALL_MODULES =
-  /[\\/](src[\\/](components|contexts|hooks|layouts|constants|lib[\\/]math)|node_modules[\\/].*lucide-react)[\\/]/;
-// Small modules that import training or media libraries (units, set metrics,
+  /[\\/](src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]/;
+// Small modules that import training or media libraries (set metrics,
 // photo helpers, the exercise catalogue) stay out of it, so their imports are not
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
 // over the LCP budget; Rolldown now places them with the pages that use them.
 const WORKOUT_EDITING_MODULES =
-  /[\\/]src[\\/](components[\\/]composites[\\/]ExercisePicker\.|hooks[\\/]useLoadUnit\.|lib[\\/](units|forms)[\\/])/;
+  /[\\/]src[\\/](components[\\/]composites[\\/]ExercisePicker\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/])/;
 const SHARED_MODULES_WITH_IMPORTS =
   /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor)\.|profile[\\/])|hooks[\\/]useLoadUnit\.)/;
+
+// The account form pieces Settings and Complete registration load together (image
+// picker, date of birth, account limits), as one request instead of three.
+const ACCOUNT_FORM_MODULES =
+  /[\\/]src[\\/](components[\\/]composites[\\/]ImageFilePicker\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile)\.)/;
 
 export default defineConfig(() => {
   const isVitest = process.env.VITEST === "true";
@@ -260,6 +268,12 @@ export default defineConfig(() => {
                     {
                       name: "workout-editing",
                       test: WORKOUT_EDITING_MODULES,
+                      minShareCount: 2,
+                      maxModuleSize: 4096,
+                    },
+                    {
+                      name: "account-forms",
+                      test: ACCOUNT_FORM_MODULES,
                       minShareCount: 2,
                       maxModuleSize: 4096,
                     },

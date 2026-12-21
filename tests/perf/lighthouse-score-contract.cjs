@@ -49,8 +49,8 @@ function assertMedianRunBudgets(
       if (name.startsWith("categories:")) {
         const category = name.slice("categories:".length);
         values = group.map((report) => report.categories?.[category]?.score);
-      } else if (name === "largest-contentful-paint") {
-        values = group.map((report) => report.audits?.["largest-contentful-paint"]?.numericValue);
+      } else if (name === "largest-contentful-paint" || name === "cumulative-layout-shift") {
+        values = group.map((report) => report.audits?.[name]?.numericValue);
       } else if (name === "resource-summary:script.size") {
         values = group.map(scriptBytes);
       } else {

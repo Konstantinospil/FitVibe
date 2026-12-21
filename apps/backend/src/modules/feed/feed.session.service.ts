@@ -4,6 +4,7 @@ import type { SessionWithExercises } from "../sessions/sessions.types.js";
 import { ensureSessionInteractionAllowed, loadSessionOrThrow } from "./feed.access.js";
 import { CloneFromFeedSchema } from "./feed.schemas.js";
 import { ensureSessionPublished } from "./feed.publication.service.js";
+import { assertAdultAccount } from "../users/users.age-policy.js";
 
 /**
  * Copies a workout from the feed into the athlete's own plan (US-3.6).
@@ -49,6 +50,9 @@ export async function publishSession(
   if (session.owner_id !== userId) {
     throw new HttpError(403, "E.FEED.NOT_OWNER", "FEED_NOT_OWNER");
   }
+
+  // FR-017: publishing and share links are for adults only.
+  await assertAdultAccount(userId);
 
   if (session.status !== "completed") {
     throw new HttpError(400, "E.FEED.SESSION_NOT_COMPLETED", "FEED_SESSION_NOT_COMPLETED");

@@ -7,8 +7,13 @@
  *
  * This module only holds import thunks. It must stay free of React, stores and
  * application state because `bootstrap.ts` imports it before the app loads.
+ *
+ * It must stay small too: it ships in the entry chunk, which every other start-up
+ * chunk waits for. Above about 4.3 KB transferred (three TCP segments, one
+ * connection's share of a round trip under the Lighthouse profile), that chunk
+ * costs every page another round trip. Prefetches that only need the app bundle
+ * belong in `main.tsx`, which runs in the same task.
  */
-
 type ModuleWithDefault = { default: unknown };
 
 export function memoizeImport<T extends ModuleWithDefault>(
@@ -68,7 +73,7 @@ const DYNAMIC_PAGE_LOADERS: ReadonlyArray<{
   { pattern: /^\/start\/[^/]+$/, load: loadLiveWorkout },
 ];
 
-function normalizePath(pathname: string): string {
+export function normalizePath(pathname: string): string {
   const lower = pathname.toLowerCase();
   return lower.length > 1 && lower.endsWith("/") ? lower.slice(0, -1) : lower;
 }

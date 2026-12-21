@@ -17,7 +17,8 @@
 [data-ui="button"][data-variant="danger"]:hover:not(:disabled){background:var(--color-danger-hover)}
 [data-ui="button"][data-variant="ghost"]{background:transparent;color:var(--color-text-secondary);box-shadow:none}
 [data-ui="button"][data-variant="ghost"]:hover:not(:disabled){background:var(--color-surface-muted);color:var(--color-text-primary)}
-[data-ui="button"][data-full-width="true"]{width:100%}
+/* A full-width button cannot grow, so a long label wraps instead of overflowing. */
+[data-ui="button"][data-full-width="true"]{width:100%;white-space:normal}
 [data-ui="button"]:disabled{opacity:var(--opacity-disabled);cursor:not-allowed;box-shadow:none}
 [data-ui="button"] [data-slot="content"],[data-ui="button"] [data-slot$="icon"]{display:inline-flex;align-items:center;justify-content:center}
 [data-ui="button"] [data-slot="content"]{gap:var(--space-xs)}

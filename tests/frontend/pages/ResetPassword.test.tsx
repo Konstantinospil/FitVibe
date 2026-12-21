@@ -6,6 +6,7 @@ import { I18nextProvider } from "react-i18next";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import * as api from "../../src/services/api";
+import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 const mockNavigate = vi.fn();
 
@@ -80,6 +81,13 @@ describe("ResetPassword", () => {
 
     expect(screen.getByText("Reset Your Password")).toBeInTheDocument();
     expect(screen.getByText("Choose a new password for your account")).toBeInTheDocument();
+  });
+
+  it("lets password managers and pasting fill both new-password fields (WCAG 3.3.8)", () => {
+    renderWithProviders();
+
+    expectAccessibleAuthField(screen.getByLabelText(/^new password$/i), "new-password");
+    expectAccessibleAuthField(screen.getByLabelText(/^confirm password$/i), "new-password");
   });
 
   it("displays password requirements", () => {

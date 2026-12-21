@@ -27,7 +27,10 @@ describe("loadFullTranslations concurrency", () => {
   it("loads the legal documents only when a legal page asks for them", async () => {
     const config = await import("../../src/i18n/config");
     await Promise.all([config.ensurePrivateTranslationsLoaded(), config.minimalTranslationsReady]);
-    await config.ensureLegalTranslationsLoaded();
+    await Promise.all([
+      config.ensureLegalTranslationsLoaded("terms"),
+      config.ensureLegalTranslationsLoaded("privacy"),
+    ]);
 
     const terms = config.default.getResource("en", "translation", "terms") as Record<
       string,
@@ -41,6 +44,40 @@ describe("loadFullTranslations concurrency", () => {
     expect("consent" in privacy).toBe(true);
     // The app's own short entries for the legal pages are kept, not replaced.
     expect(terms.title).toBeTruthy();
+  });
+
+  it("loads only the asked document's strings, and none for the cookie policy", async () => {
+    const config = await import("../../src/i18n/config");
+    await Promise.all([config.ensurePrivateTranslationsLoaded(), config.minimalTranslationsReady]);
+    const hasDocumentBody = (documentType: string) => {
+      const strings = config.default.getResource("en", "translation", documentType) as
+        Record<string, unknown> | undefined;
+      return Boolean(strings && "section1" in strings);
+    };
+
+    // The cookie policy renders from the app strings, which are already there.
+    expect(hasDocumentBody("cookie")).toBe(true);
+    await config.ensureLegalTranslationsLoaded("cookie");
+    expect(hasDocumentBody("terms")).toBe(false);
+    expect(hasDocumentBody("privacy")).toBe(false);
+
+    await config.ensureLegalTranslationsLoaded("terms");
+    expect(hasDocumentBody("terms")).toBe(true);
+    expect(hasDocumentBody("privacy")).toBe(false);
+  });
+
+  it("brings only the documents in use along on a language switch", async () => {
+    const config = await import("../../src/i18n/config");
+    await Promise.all([config.ensurePrivateTranslationsLoaded(), config.minimalTranslationsReady]);
+    await config.ensureLegalTranslationsLoaded("privacy");
+    await config.loadLanguageTranslations("de");
+
+    const germanPrivacy = config.default.getResource("de", "translation", "privacy") as
+      Record<string, unknown> | undefined;
+    const germanTerms = config.default.getResource("de", "translation", "terms") as
+      Record<string, unknown> | undefined;
+    expect(germanPrivacy && "consent" in germanPrivacy).toBe(true);
+    expect(germanTerms && "section1" in germanTerms).toBeFalsy();
   });
 
   it("registers the full bundle even when started before the login strings finish", async () => {

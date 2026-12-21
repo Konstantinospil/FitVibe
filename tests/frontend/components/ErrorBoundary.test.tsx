@@ -4,15 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("react-i18next", () => ({
   withTranslation:
-    () =>
-    (Component: React.ComponentType<any>) =>
-    (props: Record<string, unknown>) => (
-      <Component
-        {...props}
-        t={(key: string) => key}
-        i18n={{}}
-        tReady={true}
-      />
+    () => (Component: React.ComponentType<any>) => (props: Record<string, unknown>) => (
+      <Component {...props} t={(key: string) => key} i18n={{}} tReady={true} />
     ),
 }));
 
@@ -51,8 +44,12 @@ describe("ErrorBoundary", () => {
     );
 
     expect(screen.getByText("components.errorBoundary.title")).toBeInTheDocument();
-    expect(screen.getByText("Workout card failed")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "components.errorBoundary.tryAgain" })).toBeInTheDocument();
+    // Internals stay in the log; the user sees translated copy.
+    expect(screen.queryByText("Workout card failed")).not.toBeInTheDocument();
+    expect(screen.getByText("components.errorBoundary.message")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "components.errorBoundary.tryAgain" }),
+    ).toBeInTheDocument();
     expect(onError).toHaveBeenCalled();
     expect(logger.error).toHaveBeenCalledWith(
       "ErrorBoundary caught an error",
@@ -103,7 +100,7 @@ describe("ErrorBoundary", () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText("Temporary failure")).toBeInTheDocument();
+    expect(screen.getByText("components.errorBoundary.message")).toBeInTheDocument();
 
     shouldThrow = false;
     fireEvent.click(screen.getByRole("button", { name: "components.errorBoundary.tryAgain" }));

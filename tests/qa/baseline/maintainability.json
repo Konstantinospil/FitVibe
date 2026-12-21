@@ -140,7 +140,6 @@
     "apps/frontend/src/lib/vibeform/templates/FlowVibeform.tsx": 3,
     "apps/frontend/src/main.tsx": 2,
     "apps/frontend/src/pages/Calendar.tsx": 16,
-    "apps/frontend/src/pages/CompleteRegistration.tsx": 1,
     "apps/frontend/src/pages/Contact.tsx": 4,
     "apps/frontend/src/pages/Dashboard.tsx": 1,
     "apps/frontend/src/pages/Home.tsx": 3,
@@ -207,7 +206,7 @@
     "apps/frontend/src/styles/components.css": 16,
     "apps/backoffice/src/styles/global.css": 1,
     "apps/frontend/src/styles/primitives.css": 11,
-    "packages/ui/src/styles.css": 6,
+    "packages/ui/src/styles.css": 5,
     "apps/frontend/src/styles/surfaces.css": 1
   },
   "css-reimplements-component": {
@@ -231,9 +230,6 @@
     "packages/ui/src/styles.css": 6
   },
   "css-design-authority:unresolved-token": {
-    "apps/backoffice/src/styles/global.css": 1,
-    "apps/frontend/src/lib/vibeform/templates/FlowVibeform.css": 2,
-    "apps/frontend/src/styles/components.css": 1,
-    "apps/frontend/src/styles/primitives.css": 1
+    "apps/frontend/src/lib/vibeform/templates/FlowVibeform.css": 2
   }
 }

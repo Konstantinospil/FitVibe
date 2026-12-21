@@ -25,7 +25,11 @@ import {
   truncateAll,
 } from "../../setup/test-helpers.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
-import { signInNewAthlete, type SignedInAthlete } from "../test-helpers/athlete-session.js";
+import {
+  signInNewAthlete,
+  type SignedInAthlete,
+  ADULT_TEST_DATE_OF_BIRTH,
+} from "../test-helpers/athlete-session.js";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -37,6 +41,7 @@ async function createAthlete(prefix: string): Promise<string> {
     id,
     username: `${prefix}-${id.slice(0, 8)}`,
     display_name: `${prefix} athlete`,
+    date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
     password_hash: "not-used",
     primaryEmail: `${prefix}-${id}@example.com`,
     emailVerified: true,

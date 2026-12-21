@@ -32,7 +32,7 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-014 | Profile Measurements                  | Progressing | High     | SILVER | [FR-014-profile-measurements.md](a.Requirements/FR-014-profile-measurements.md)                     |
 | FR-015 | Vibe Balance                          | Done        | High     | GOLD   | [FR-015-vibe-balance.md](a.Requirements/FR-015-vibe-balance.md)                                     |
 | FR-016 | Challenges                            | Open        | Medium   | SILVER | [FR-016-challenges.md](a.Requirements/FR-016-challenges.md)                                         |
-| FR-017 | Age-based Access                      | Open        | High     | SILVER | [FR-017-age-based-access.md](a.Requirements/FR-017-age-based-access.md)                             |
+| FR-017 | Age-based Access                      | Progressing | High     | SILVER | [FR-017-age-based-access.md](a.Requirements/FR-017-age-based-access.md)                             |
 
 ## Non-Functional Requirements
 

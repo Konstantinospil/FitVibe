@@ -244,7 +244,7 @@ const Log: React.FC = () => {
   const busy = save.isPending;
 
   return (
-    <main className="training-page" aria-labelledby="log-title" data-app-surface="log">
+    <section className="training-page" aria-labelledby="log-title" data-app-surface="log">
       <h1 id="log-title">{t("logSurface.title")}</h1>
 
       <form className="training-grid log-surface__grid" noValidate onSubmit={submit}>
@@ -416,7 +416,7 @@ const Log: React.FC = () => {
           )}
         </TrainingPanel>
       </form>
-    </main>
+    </section>
   );
 };
 

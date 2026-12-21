@@ -97,3 +97,39 @@ test("Lighthouse does not accept a missing result, wrong URL or incomplete metri
     ),
   );
 });
+test("Authenticated budgets judge the median layout shift", () => {
+  const layoutShift = {
+    "cumulative-layout-shift": [
+      "error",
+      { maxNumericValue: 0.1, aggregationMethod: BUDGET_AGGREGATION_METHOD },
+    ],
+  };
+  const withShift = (cls) => {
+    const value = report();
+    value.audits["cumulative-layout-shift"] = { numericValue: cls };
+    return value;
+  };
+  // The /settings shift seen in CI: present in half the runs.
+  assert.deepEqual(
+    assertMedianRunBudgets(
+      [withShift(0), withShift(0.373), withShift(0)],
+      [route.path],
+      origin,
+      layoutShift,
+    ),
+    [],
+  );
+  assert.ok(
+    assertMedianRunBudgets(
+      [withShift(0.373), withShift(0.373), withShift(0)],
+      [route.path],
+      origin,
+      layoutShift,
+    ).some((message) => message.includes("cumulative-layout-shift median 0.373 exceeds 0.1")),
+  );
+  assert.ok(
+    assertMedianRunBudgets([report(), report(), report()], [route.path], origin, layoutShift).some(
+      (message) => message.includes("cumulative-layout-shift has missing measurements"),
+    ),
+  );
+});
