@@ -1,9 +1,14 @@
 import { defineConfig } from "vite";
-import preact from "@preact/preset-vite";
+import prefresh from "@prefresh/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { configDefaults } from "vitest/config";
 import { resolve as pathResolve } from "node:path";
+
+// JSX for the Preact builds (client-only build, dev server, Preact test pilot).
+// Set explicitly: without a runtime, @prefresh/vite falls back to classic JSX,
+// which calls an `h` that no component imports.
+export const PREACT_JSX = { runtime: "automatic", importSource: "preact" } as const;
 
 // Font files are never inlined. Their @font-face rules use unicode-range, so the
 // browser fetches a subset only when text in that range is rendered. Inlined as
@@ -41,7 +46,7 @@ const SHARED_MODULES_WITH_IMPORTS =
 const ACCOUNT_FORM_MODULES =
   /[\\/]src[\\/](components[\\/]composites[\\/]ImageFilePicker\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile)\.)/;
 
-export default defineConfig(() => {
+export default defineConfig(async () => {
   const isVitest = process.env.VITEST === "true";
   const isSSR = process.env.SSR === "true";
   const coverageEnabled =
@@ -68,7 +73,16 @@ export default defineConfig(() => {
 
   return {
     root,
-    plugins: useReact ? [react()] : [preact()],
+    // Prefresh adds hot reload to the dev server; it does not change the build (ADR-060).
+    plugins: useReact ? [react()] : [await prefresh()],
+    ...(useReact
+      ? {}
+      : {
+          oxc: { jsx: PREACT_JSX },
+          // The app imports only preact/compat. Without this, Prefresh hooks into a
+          // second, unbundled copy of preact and hot updates never reach the page.
+          optimizeDeps: { include: ["preact"] },
+        }),
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),

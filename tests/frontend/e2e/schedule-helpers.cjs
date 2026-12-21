@@ -1,4 +1,4 @@
-// Shared by the planner E2E specs: calendar dates in UTC, a quiet hour to schedule
+// Shared by the planner E2E specs: calendar dates in UTC, the hour to schedule
 // around, and API helpers for planned sessions on the worker's athlete account.
 const { expect } = require("./fixtures.cjs");
 const {
@@ -28,24 +28,13 @@ const scheduleDays = () => {
 };
 
 /**
- * The hour the planner specs schedule around: the hour between 09:00 and 19:00 UTC
- * that is furthest from now. Other specs on the worker's account create workouts
- * "now" or at midnight, and sessions occupy time, so these specs stay well clear of
- * both. The calendar spec uses three hours before to two hours after it, and the
- * planner workflow the third hour after it: all inside the week view's default
- * 06:00–22:00 rows, so every target slot is on screen.
+ * The hour the planner specs schedule around: fixed, so every run lays out the same page.
+ * An hour derived from the clock, to stay clear of workouts other specs log "now", put one
+ * drop point under the page footer in runs between 02:00 and 03:00 UTC. Specs that schedule today use the "planner" athlete instead (fixtures.cjs),
+ * whose calendar holds nothing else. They use three hours before to four hours after it,
+ * inside the week view's default 06:00–22:00 rows, so every target slot is on screen.
  */
-const BASE_HOUR = (() => {
-  const now = new Date().getUTCHours();
-  const distance = (hour) => Math.min(Math.abs(hour - now), 24 - Math.abs(hour - now));
-  let best = 9;
-  for (let hour = 9; hour <= 19; hour += 1) {
-    if (distance(hour) > distance(best)) {
-      best = hour;
-    }
-  }
-  return best;
-})();
+const BASE_HOUR = 12;
 
 // Test workouts last a few minutes; every test uses its own minute, so sessions left
 // by other tests on the worker's account never overlap.

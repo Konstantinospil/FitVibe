@@ -3,11 +3,7 @@
 // Authenticated Lighthouse audits run inside the already-provisioned real E2E
 // stack. They do not start, mock or reset the backend or its database.
 const fs = require("node:fs");
-const os = require("node:os");
 const path = require("node:path");
-const net = require("node:net");
-const { spawn } = require("node:child_process");
-const { chromium } = require("@playwright/test");
 const { athleteRoutes, auditUrl } = require("./lighthouse-routes.cjs");
 const { verifyRouteIdentity } = require("./lighthouse-report-contract.cjs");
 const { validateMeasurement } = require("./lighthouse-measurement-validity.cjs");
@@ -18,6 +14,7 @@ const {
   observeNavigation,
   collectNavigationDiagnostics,
 } = require("./lighthouse-observe-navigation.cjs");
+const { launchLighthouseChrome } = require("./lighthouse-chrome-runtime.cjs");
 const { runChromeCriticalPathDiagnostics } = require("./chrome-critical-path.cjs");
 const { shouldRetryConsentRateLimit } = require("./lighthouse-consent-recovery.cjs");
 const { shouldRetryTraceFailure, traceFailureCode } = require("./lighthouse-trace-recovery.cjs");
@@ -43,36 +40,7 @@ const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "lighthouserc.
 const LCP_AUDIT = "largest-contentful-paint";
 const lcpBudgetMs = config.ci.assert.assertions[LCP_AUDIT][1].maxNumericValue;
 const runCount = config.ci.collect.numberOfRuns;
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_CONSENT_RATE_LIMIT_RETRIES = 1;
-
-function findAvailablePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      server.close(() => resolve(address.port));
-    });
-  });
-}
-
-async function connectDebugger(port, chrome) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    if (chrome.exitCode !== null) throw new Error("Chrome exited before its debugger was ready");
-    try {
-      const response = await fetch("http://127.0.0.1:" + port + "/json/version");
-      if (response.ok) {
-        const data = await response.json();
-        if (data.webSocketDebuggerUrl) return data.webSocketDebuggerUrl;
-      }
-    } catch {
-      // Chrome is not listening yet.
-    }
-    await delay(500);
-  }
-  throw new Error("Chrome CDP endpoint did not become ready");
-}
 
 function installSessionBootstrap(browserEndpoint) {
   // Lighthouse creates a new tab for a navigation audit. FitVibe legitimately
@@ -157,9 +125,7 @@ function installSessionBootstrap(browserEndpoint) {
   });
 }
 
-async function prepareAthlete(browser) {
-  const context = browser.contexts()[0];
-  if (!context) throw new Error("Browser does not expose the default session context");
+async function prepareAthlete(context) {
   const page = await context.newPage();
   try {
     const athlete = await createFirstLoginAccount(page, {
@@ -246,11 +212,7 @@ async function main() {
   const navigationDiagnostics = [];
   let budgetErrors = [];
   let chrome;
-  let browser;
   let bootstrap;
-  let profile;
-  let cachePage;
-  let cacheSession;
 
   try {
     if (!process.env.PLAYWRIGHT_BASE_URL) {
@@ -263,35 +225,9 @@ async function main() {
       throw new Error("Expected at least three Lighthouse runs");
     }
 
-    const port = await findAvailablePort();
-    profile = fs.mkdtempSync(path.join(os.tmpdir(), "fitvibe-lighthouse-"));
-    chrome = spawn(
-      chromium.executablePath(),
-      [
-        "--headless=new",
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-extensions",
-        "--disable-gpu",
-        "--remote-debugging-address=127.0.0.1",
-        "--remote-allow-origins=*",
-        "--remote-debugging-port=" + port,
-        "--user-data-dir=" + profile,
-        "about:blank",
-      ],
-      { stdio: "ignore" },
-    );
-
-    const endpoint = await connectDebugger(port, chrome);
-    browser = await chromium.connectOverCDP(endpoint);
-    await prepareAthlete(browser);
-    // Preserve the server-verified HttpOnly session and consent cookies, but
-    // prevent cached application scripts from masquerading as a 0-byte audit.
-    const auditContext = browser.contexts()[0];
-    cachePage = await auditContext.newPage();
-    cacheSession = await auditContext.newCDPSession(cachePage);
-    await cacheSession.send("Network.enable");
+    chrome = await launchLighthouseChrome();
+    const { context: auditContext, endpoint, port } = chrome;
+    await prepareAthlete(auditContext);
     bootstrap = await installSessionBootstrap(endpoint);
     const { default: lighthouse } = await import("lighthouse");
 
@@ -301,8 +237,10 @@ async function main() {
         const url = auditUrl(route, origin);
         for (let attempt = 1; attempt <= MAX_CONSENT_RATE_LIMIT_RETRIES + 1; attempt += 1) {
           try {
-            // Clear resource cache only. Do not clear cookies/storage or mock APIs.
-            await cacheSession.send("Network.clearBrowserCache");
+            // Clear the resource cache only, so cached application scripts cannot pass
+            // for a 0-byte audit. The verified session and consent cookies stay; no API
+            // is mocked.
+            await chrome.clearCache();
             const observer = observeNavigation(
               auditContext,
               url,
@@ -490,7 +428,7 @@ async function main() {
     // measurements. Never modifies the median budget calculations.
     try {
       await runChromeCriticalPathDiagnostics({
-        browser,
+        browser: chrome.browser,
         origin,
         authFlag: AUTH_FLAG_KEY,
         outputDir: path.join(auditDir, "chrome-critical-path"),
@@ -578,17 +516,7 @@ async function main() {
     }
     if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
     bootstrap?.close();
-    if (cacheSession) await cacheSession.detach().catch(() => undefined);
-    if (cachePage) await cachePage.close().catch(() => undefined);
-    if (browser) await browser.close().catch(() => undefined);
-    chrome?.kill("SIGTERM");
-    if (profile) {
-      try {
-        fs.rmSync(profile, { recursive: true, force: true });
-      } catch {
-        // OS cleans isolated Chrome temporary profiles.
-      }
-    }
+    await chrome?.close();
   }
 }
 

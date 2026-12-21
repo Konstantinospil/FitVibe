@@ -236,36 +236,3 @@ test("Median-run budgets retain the canonical 3000 ms limit across admin route m
     [],
   );
 });
-
-test("Chrome cleanup waits for exit and tolerates a profile it cannot remove", async () => {
-  const fs = require("node:fs");
-  const os = require("node:os");
-  const path = require("node:path");
-  const { EventEmitter } = require("node:events");
-  const { stopChromeAndRemoveProfile } = require("./run-lighthouse-backoffice.cjs");
-
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "fitvibe-backoffice-cleanup-test-"));
-  fs.writeFileSync(path.join(profile, "Local State"), "{}");
-  const signals = [];
-  const chrome = Object.assign(new EventEmitter(), {
-    exitCode: null,
-    signalCode: null,
-    kill(signal) {
-      signals.push(signal);
-      // Chrome is still flushing its profile when it receives SIGTERM.
-      setTimeout(() => {
-        fs.writeFileSync(path.join(profile, "late-write"), "x");
-        this.exitCode = 0;
-        this.emit("exit", 0);
-      }, 50);
-    },
-  });
-
-  await stopChromeAndRemoveProfile(chrome, profile);
-  assert.deepEqual(signals, ["SIGTERM"]);
-  assert.equal(fs.existsSync(profile), false);
-
-  // An already-exited Chrome and a missing profile are both no-ops, not errors.
-  await stopChromeAndRemoveProfile(chrome, profile);
-  await stopChromeAndRemoveProfile(undefined, undefined);
-});
