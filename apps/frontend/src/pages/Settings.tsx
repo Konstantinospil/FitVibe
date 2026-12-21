@@ -13,7 +13,7 @@ import {
   updateProfile,
   updateUserPreferences,
 } from "../services/api";
-import { RetryErrorPanel } from "../components/composites/StatusPanel";
+import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
 import { getMyVibeformProfile, updateMyVibeformPreferences } from "../lib/vibeform/api";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
@@ -223,6 +223,16 @@ const Settings: React.FC = () => {
     twoFactorQuery.isError ||
     vibeformQuery.isError;
 
+  // The panels appear together: one that resolved early must not be painted and
+  // then pushed down when a panel above it grows from its loading line into a
+  // form (the Lighthouse /settings CLS of ~0.4).
+  const panelsLoading =
+    profileQuery.isLoading ||
+    preferencesQuery.isLoading ||
+    privacyQuery.isLoading ||
+    twoFactorQuery.isLoading ||
+    vibeformQuery.isLoading;
+
   if (primaryError) {
     return (
       <section className="training-page" data-app-surface="settings">
@@ -263,11 +273,11 @@ const Settings: React.FC = () => {
         </div>
       ) : null}
 
-      <div className="training-grid">
-        <TrainingPanel title={t("settings.profile.title")}>
-          {profileQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+      {panelsLoading ? (
+        <StatusPanel kind="loading">{t("common.loading")}</StatusPanel>
+      ) : (
+        <div className="training-grid">
+          <TrainingPanel title={t("settings.profile.title")}>
             <div className="form">
               <AvatarEditor
                 currentAvatarUrl={profileQuery.data?.avatarUrl}
@@ -354,13 +364,9 @@ const Settings: React.FC = () => {
                 onSaved={() => setFeedback(t("settings.profile.dateOfBirth.saved"))}
               />
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.preferences.title")}>
-          {preferencesQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.preferences.title")}>
             <div className="form">
               <label className="form-label">
                 <span className="form-label-text">{t("settings.preferences.language")}</span>
@@ -393,13 +399,9 @@ const Settings: React.FC = () => {
                 {t("settings.preferences.saveButton")}
               </Button>
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.vibeform.title")}>
-          {vibeformQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.vibeform.title")}>
             <div className="form">
               <label className="form-label">
                 <span className="form-label-text">{t("settings.vibeform.template")}</span>
@@ -443,13 +445,9 @@ const Settings: React.FC = () => {
                 {t("common.save")}
               </Button>
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.privacy.title")}>
-          {privacyQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.privacy.title")}>
             <div className="form">
               <label className="form-label">
                 <span className="form-label-text">{t("settings.privacy.defaultVisibility")}</span>
@@ -491,24 +489,20 @@ const Settings: React.FC = () => {
                 {t("common.save")}
               </Button>
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("cookie.title")}>
-          <CookiePreferences />
-        </TrainingPanel>
+          <TrainingPanel title={t("cookie.title")}>
+            <CookiePreferences />
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.security.title")}>
-          {twoFactorQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.security.title")}>
             <TwoFactorManagement
               enabled={twoFactorQuery.data?.enabled ?? false}
               onStatusChanged={() => twoFactorQuery.refetch()}
             />
-          )}
-        </TrainingPanel>
-      </div>
+          </TrainingPanel>
+        </div>
+      )}
     </section>
   );
 };

@@ -451,12 +451,7 @@
     var(--color-warning) var(--transparency-disabled),
     var(--color-surface)
   );
-  --surface-info-subtle: color-mix(
-    in srgb,
-    var(--color-focus) var(--transparency-disabled),
-    var(--color-surface)
-  );
-  /* Info tones are built on the focus colour, like --surface-info-subtle above. */
+  /* Info tones are built on the focus colour. */
   --border-info-subtle: var(--border-focus-subtle);
   --color-warning-icon: var(--color-warning);
   --color-info-icon: var(--color-focus);

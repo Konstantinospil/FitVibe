@@ -2748,13 +2748,12 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # Diagnostic only: 8 real public routes x 2 persisted consent scenarios
-      # x 3 measurements judged on the median run, checked in the Lighthouse-created tab.
-      # Preserve the existing blocking gate and budgets until proven by CI.
-      - name: Diagnose public Lighthouse through real E2E ingress
+      # Blocking: 8 real public routes x 2 persisted consent scenarios x the
+      # configured runs, judged on the median run, checked in the Lighthouse-created
+      # tab. Runs even when the athlete audit failed, so its evidence is never lost.
+      - name: Audit public pages with Lighthouse through real E2E ingress
         if: always() && matrix.shard == 1
         timeout-minutes: 25
-        continue-on-error: true
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4180
         run: node tests/perf/run-lighthouse-public-real.cjs

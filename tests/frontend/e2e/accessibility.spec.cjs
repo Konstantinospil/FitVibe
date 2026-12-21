@@ -42,6 +42,37 @@ const STEP_TWO_HOUR = 9;
 const STEP_TWO_DURATION_MIN = 30;
 const stepTwoSessions = { completedId: null, liveId: null };
 
+// Insights panels show a loading or retry state while their progress requests are
+// in flight or fail. A scan of the settled page only meets those states when the
+// backend happens to be slow, so hold the real requests, or drop them as a lost
+// connection would, to scan each state on purpose.
+const PROGRESS_REQUESTS = "**/api/v1/progress/**";
+const statusPanel = (kind) => `[data-component="status-panel"][data-kind="${kind}"]`;
+
+/** Returns a release function; call it before the page closes. */
+async function controlProgressRequests(page, mode) {
+  if (!mode) {
+    return async () => {};
+  }
+  let release;
+  const released = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(PROGRESS_REQUESTS, async (route) => {
+    if (mode === "dropped") {
+      await route.abort("internetdisconnected");
+      return;
+    }
+    await released;
+    await route.continue();
+  });
+  return async () => {
+    release();
+    // Held requests may resume after the page is gone; that is expected here.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  };
+}
+
 async function patchSessionStatus(request, sessionId, status) {
   const csrfToken = await getCsrfToken(request, `axe session ${status}`);
   const response = await retryRateLimitedMutation(
@@ -92,6 +123,21 @@ const accessibilityPages = [
   },
   { name: "Calendar", path: "/calendar", requiresAuth: true },
   { name: "Insights", path: "/insights", requiresAuth: true },
+  {
+    name: "Insights while loading",
+    path: "/insights",
+    requiresAuth: true,
+    progressRequests: "held",
+    ready: [statusPanel("loading")],
+  },
+  {
+    name: "Insights after a failed load",
+    path: "/insights",
+    requiresAuth: true,
+    progressRequests: "dropped",
+    ready: [statusPanel("error")],
+    absent: [statusPanel("loading")],
+  },
   { name: "Library", path: "/library", requiresAuth: true },
   { name: "Dashboard", path: "/dashboard", requiresAuth: true },
   { name: "Settings", path: "/settings", requiresAuth: true },
@@ -198,16 +244,27 @@ test.describe("Accessibility and localized UI acceptance", () => {
             authenticated: Boolean(scenario.requiresAuth),
             account: athleteAccount,
           });
-          await page.goto(typeof scenario.path === "function" ? scenario.path() : scenario.path);
-          await waitForApp(page);
-          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-          await page.locator("h1, h2, h3").first().waitFor({ state: "visible" });
-          for (const selector of scenario.ready ?? []) {
-            await expect(page.locator(selector).first()).toBeVisible();
-          }
-          await assertAccessible(page);
-          if (scenario.nonTextContrast) {
-            await assertNonTextContrast(page, scenario.nonTextContrast);
+          const releaseProgressRequests = await controlProgressRequests(
+            page,
+            scenario.progressRequests,
+          );
+          try {
+            await page.goto(typeof scenario.path === "function" ? scenario.path() : scenario.path);
+            await waitForApp(page);
+            await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+            await page.locator("h1, h2, h3").first().waitFor({ state: "visible" });
+            for (const selector of scenario.ready ?? []) {
+              await expect(page.locator(selector).first()).toBeVisible();
+            }
+            for (const selector of scenario.absent ?? []) {
+              await expect(page.locator(selector)).toHaveCount(0);
+            }
+            await assertAccessible(page);
+            if (scenario.nonTextContrast) {
+              await assertNonTextContrast(page, scenario.nonTextContrast);
+            }
+          } finally {
+            await releaseProgressRequests();
           }
         });
       }

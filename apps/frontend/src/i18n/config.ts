@@ -1,5 +1,18 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import {
+  detectLanguage,
+  FALLBACK_LANGUAGE,
+  isSupportedLanguage,
+  LANGUAGE_STORAGE_KEY,
+  type SupportedLanguage,
+} from "./language";
+import {
+  hasOwnLegalStrings,
+  loadLegalStrings,
+  type LegalDocumentType,
+  type LegalStringsDocument,
+} from "./legalStrings";
 // Load minimal English translations for login page only
 // This reduces initial bundle size significantly
 export const loadMinimalLoginTranslations = async () => {
@@ -19,9 +32,9 @@ export const loadMinimalLoginTranslations = async () => {
   });
 };
 
-// The app's strings for signed-in pages: everything but the legal documents, which
-// only the Terms and Privacy pages need (ensureLegalTranslationsLoaded). Loading
-// them on every page cost two requests and 9.5 KB compressed at boot.
+// The app's strings for signed-in pages: everything but the Terms and Privacy
+// documents, which only their own pages need (ensureLegalTranslationsLoaded).
+// Loading them on every page cost two requests and 9.5 KB compressed at boot.
 const loadAppBundle = async (lng: SupportedLanguage): Promise<Record<string, unknown>> => {
   const [commonModule, authModule, cookieModule] = (await Promise.all([
     import(`./locales/${lng}/common.json`),
@@ -33,27 +46,18 @@ const loadAppBundle = async (lng: SupportedLanguage): Promise<Record<string, unk
   });
 };
 
-const loadLegalBundle = async (lng: SupportedLanguage): Promise<Record<string, unknown>> => {
-  const [termsModule, privacyModule] = (await Promise.all([
-    import(`./locales/${lng}/terms.json`),
-    import(`./locales/${lng}/privacy.json`),
-  ])) as { default: Record<string, unknown> }[];
-  return { terms: termsModule.default, privacy: privacyModule.default };
-};
-
-type SupportedLanguage = "en" | "de" | "fr" | "es" | "el";
-
-const isSupportedLanguage = (value: string | null | undefined): value is SupportedLanguage =>
-  value === "en" || value === "de" || value === "fr" || value === "es" || value === "el";
-
 const mergeTranslations = <T extends Record<string, unknown>, U extends Record<string, unknown>>(
   base: T,
   extra: U,
 ) => ({ ...base, ...extra });
 
-// Languages whose app strings and legal documents are registered.
+// Languages whose app strings are registered, and the legal documents registered
+// per language.
 const appBundles = new Set<SupportedLanguage>();
-const legalBundles = new Set<SupportedLanguage>();
+const legalBundles = new Map<SupportedLanguage, Set<LegalStringsDocument>>();
+// Legal documents a page has needed in this session; a language switch brings
+// them along in the new language.
+const legalDocumentsInUse = new Set<LegalStringsDocument>();
 
 const RESOURCE_NAMESPACES = ["translation", "common"] as const;
 
@@ -61,26 +65,6 @@ const addAppResourceBundle = (lng: SupportedLanguage, translations: Record<strin
   for (const ns of RESOURCE_NAMESPACES) {
     i18n.addResourceBundle(lng, ns, translations, true, true);
   }
-};
-
-const FALLBACK_LANGUAGE: SupportedLanguage = "en";
-
-const detectLanguage = (): SupportedLanguage => {
-  if (typeof window === "undefined") {
-    return FALLBACK_LANGUAGE;
-  }
-
-  const stored = window.localStorage.getItem("fitvibe:language");
-  if (isSupportedLanguage(stored)) {
-    return stored;
-  }
-
-  const browser = window.navigator?.language?.slice(0, 2);
-  if (isSupportedLanguage(browser)) {
-    return browser;
-  }
-
-  return FALLBACK_LANGUAGE;
 };
 
 const initialLanguage = detectLanguage();
@@ -94,7 +78,7 @@ const loadLanguage = async (lng: SupportedLanguage): Promise<void> => {
     // A legal page in this session needs its strings in the new language too.
     const [appTranslations] = await Promise.all([
       loadAppBundle(lng),
-      legalBundles.size > 0 ? loadLegal(lng) : Promise.resolve(),
+      loadLegal(lng, [...legalDocumentsInUse]),
     ]);
     addAppResourceBundle(lng, appTranslations);
     appBundles.add(lng);
@@ -172,13 +156,29 @@ export const loadFullTranslations = (): Promise<void> => {
   return fullTranslationsInFlight;
 };
 
-const loadLegal = async (lng: SupportedLanguage): Promise<void> => {
-  if (legalBundles.has(lng)) {
+const loadLegal = async (
+  lng: SupportedLanguage,
+  documents: readonly LegalStringsDocument[],
+): Promise<void> => {
+  const registered = legalBundles.get(lng) ?? new Set<LegalStringsDocument>();
+  const missing = documents.filter((documentType) => !registered.has(documentType));
+  if (missing.length === 0) {
     return;
   }
   try {
-    addAppResourceBundle(lng, await loadLegalBundle(lng));
-    legalBundles.add(lng);
+    const modules = await Promise.all(
+      missing.map((documentType) => loadLegalStrings(documentType, lng)),
+    );
+    addAppResourceBundle(
+      lng,
+      Object.fromEntries(
+        missing.map((documentType, index) => [documentType, modules[index].default]),
+      ),
+    );
+    for (const documentType of missing) {
+      registered.add(documentType);
+    }
+    legalBundles.set(lng, registered);
   } catch (error) {
     if (process.env.NODE_ENV !== "production") {
       console.warn(`Failed to load legal documents for ${lng}:`, error);
@@ -186,10 +186,19 @@ const loadLegal = async (lng: SupportedLanguage): Promise<void> => {
   }
 };
 
-/** The Terms and Privacy documents of the current language; nothing else. */
-export const ensureLegalTranslationsLoaded = async (): Promise<void> => {
+/**
+ * The strings `documentType`'s page renders, in the current language. Only that
+ * document's bundle: the cookie policy needs none beyond the app strings.
+ */
+export const ensureLegalTranslationsLoaded = async (
+  documentType: LegalDocumentType,
+): Promise<void> => {
+  if (!hasOwnLegalStrings(documentType)) {
+    return;
+  }
+  legalDocumentsInUse.add(documentType);
   const code = i18n.language?.slice(0, 2);
-  await loadLegal(isSupportedLanguage(code) ? code : FALLBACK_LANGUAGE);
+  await loadLegal(isSupportedLanguage(code) ? code : FALLBACK_LANGUAGE, [documentType]);
 };
 
 // Export function to load languages on-demand
@@ -204,7 +213,7 @@ export const translationsLoadingPromise: Promise<void> = minimalTranslationsRead
 
 if (typeof window !== "undefined") {
   i18n.on("languageChanged", (lng) => {
-    window.localStorage.setItem("fitvibe:language", lng);
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lng);
     const code = lng.slice(0, 2);
     if (isSupportedLanguage(code)) {
       document.documentElement.lang = code;

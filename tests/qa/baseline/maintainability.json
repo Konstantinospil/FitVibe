@@ -206,7 +206,7 @@
     "apps/frontend/src/styles/components.css": 16,
     "apps/backoffice/src/styles/global.css": 1,
     "apps/frontend/src/styles/primitives.css": 11,
-    "packages/ui/src/styles.css": 6,
+    "packages/ui/src/styles.css": 5,
     "apps/frontend/src/styles/surfaces.css": 1
   },
   "css-reimplements-component": {

@@ -17,6 +17,7 @@ function goodReport() {
     ),
     audits: {
       "largest-contentful-paint": { numericValue: 1800 },
+      "cumulative-layout-shift": { numericValue: 0.02 },
       "resource-summary": {
         details: { items: [{ resourceType: "script", transferSize: 125000 }] },
       },
@@ -78,8 +79,28 @@ test("missing/invalid measurements and median JavaScript transfer are blocking",
     /missing metric resource-summary:script.size/,
   );
 });
-test("real public diagnostic must observe the measured tab and collect both states", () => {
+test("median layout shift above 0.1 is blocking", () => {
+  const result = rows();
+  for (const run of result.slice(0, 2)) {
+    run.report.audits["cumulative-layout-shift"].numericValue = 0.4;
+  }
+  assert.match(
+    assertPublicMedianBudgets(result, publicRoutes, scenarios, config, 3).join("; "),
+    /first-visit \/: cumulative-layout-shift median 0.4 exceeds 0.1/,
+  );
+  delete result[0].report.audits["cumulative-layout-shift"];
+  assert.match(
+    assertPublicMedianBudgets(result, publicRoutes, scenarios, config, 3).join("; "),
+    /missing metric cumulative-layout-shift/,
+  );
+});
+test("real public audit must observe the measured tab, collect both states and fail on breaches", () => {
   const source = fs.readFileSync(path.join(__dirname, "run-lighthouse-public-real.cjs"), "utf8");
+  assert.match(
+    source,
+    /if \(technicalErrors\.length \|\| budgetErrors\.length\) process\.exitCode = 1;/,
+  );
+  assert.doesNotMatch(source, /Remain diagnostic/);
   assert.match(source, /const scenarios = \["first-visit", "consented"\]/);
   assert.match(source, /observeNavigation\(chrome\.context, target/);
   assert.match(source, /verifyPublicContent\(page, pathname, scenario\)/);

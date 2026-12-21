@@ -21,6 +21,13 @@ const {
 const { runChromeCriticalPathDiagnostics } = require("./chrome-critical-path.cjs");
 const { shouldRetryConsentRateLimit } = require("./lighthouse-consent-recovery.cjs");
 const { shouldRetryTraceFailure, traceFailureCode } = require("./lighthouse-trace-recovery.cjs");
+const { shouldRetrySameFrameClientLcp } = require("./lighthouse-client-lcp-recovery.cjs");
+const { medianEntry } = require("./lighthouse-aggregation.cjs");
+const {
+  formatLcpWindow,
+  lcpBreachedPaths,
+  simulatedLcpChain,
+} = require("./lighthouse-lcp-window.cjs");
 const {
   createFirstLoginAccount,
   ensureSeededOnboardingComplete,
@@ -33,6 +40,8 @@ const {
 const origin = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4180";
 const auditDir = path.resolve(__dirname, "lhci-output/authenticated");
 const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "lighthouserc.ci.json"), "utf8"));
+const LCP_AUDIT = "largest-contentful-paint";
+const lcpBudgetMs = config.ci.assert.assertions[LCP_AUDIT][1].maxNumericValue;
 const runCount = config.ci.collect.numberOfRuns;
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const MAX_CONSENT_RATE_LIMIT_RETRIES = 1;
@@ -233,6 +242,7 @@ async function main() {
   const technicalErrors = [];
   const recoveryEvents = [];
   const traceRecoveries = [];
+  const clientLcpRecoveries = [];
   const navigationDiagnostics = [];
   let budgetErrors = [];
   let chrome;
@@ -387,7 +397,33 @@ async function main() {
             }
 
             if (!errorMessage) {
-              results.push({ path: pathName, report, valid: true });
+              if (shouldRetrySameFrameClientLcp(report, attempt, clientLcpRecoveries.length)) {
+                // Lantern simulated this client-rendered LCP without its scripts.
+                const event = {
+                  path: pathName,
+                  run,
+                  attempt,
+                  report: filename,
+                  lighthouseLcpMs:
+                    report.audits?.["largest-contentful-paint"]?.numericValue ?? null,
+                };
+                clientLcpRecoveries.push(event);
+                console.warn(
+                  "Authenticated Lighthouse same-frame LCP recovery: " +
+                    pathName +
+                    " run " +
+                    run +
+                    " (attempt " +
+                    attempt +
+                    ")",
+                );
+                continue;
+              }
+              // Each run keeps its simulated critical chain for the log.
+              const lcpChain = await simulatedLcpChain(output.artifacts, report).catch(
+                (error) => "simulated critical chain unavailable: " + error.message,
+              );
+              results.push({ path: pathName, report, valid: true, lcpChain });
               break;
             }
 
@@ -486,6 +522,10 @@ async function main() {
       JSON.stringify(traceRecoveries, null, 2) + "\n",
     );
     fs.writeFileSync(
+      path.join(auditDir, "client-lcp-recoveries.json"),
+      JSON.stringify(clientLcpRecoveries, null, 2) + "\n",
+    );
+    fs.writeFileSync(
       path.join(auditDir, "consent-recovery-events.json"),
       JSON.stringify(recoveryEvents, null, 2),
     );
@@ -509,6 +549,33 @@ async function main() {
     if (technicalErrors.length) console.error(technicalErrors.join("\n"));
     if (budgetErrors.length)
       console.error("Median-run budget breaches:\n" + budgetErrors.join("\n"));
+    // What Lantern simulated. Every route logs its median run; a route whose median
+    // LCP breached logs every run, and one whose median held also logs each single
+    // run over the budget (a near miss).
+    const lcpBreached = new Set(lcpBreachedPaths(budgetErrors, athleteRoutes));
+    console.log("Simulated LCP per route (window and critical chain):");
+    for (const pathName of athleteRoutes) {
+      const breached = lcpBreached.has(pathName);
+      const log = breached ? console.error : console.log;
+      const runs = results.filter((entry) => entry.valid && entry.path === pathName);
+      const medianRun = medianEntry(
+        runs,
+        (entry) => entry.report.audits?.[LCP_AUDIT]?.numericValue,
+      );
+      runs.forEach((entry, index) => {
+        const lcp = entry.report.audits?.[LCP_AUDIT]?.numericValue;
+        const overBudget = lcp > lcpBudgetMs;
+        if (!breached && entry !== medianRun && !overBudget) return;
+        const notes = [
+          entry === medianRun ? "median run" : "",
+          !breached && overBudget ? "over the LCP budget" : "",
+        ].filter(Boolean);
+        const label =
+          pathName + " run " + (index + 1) + (notes.length ? " (" + notes.join(", ") + ")" : "");
+        log(formatLcpWindow(label, entry.report));
+        log("  " + entry.lcpChain);
+      });
+    }
     if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
     bootstrap?.close();
     if (cacheSession) await cacheSession.detach().catch(() => undefined);
