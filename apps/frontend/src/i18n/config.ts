@@ -7,7 +7,6 @@ import {
   LANGUAGE_STORAGE_KEY,
   type SupportedLanguage,
 } from "./language";
-import { loadAppStrings } from "./appStrings";
 import {
   hasOwnLegalStrings,
   loadLegalStrings,
@@ -37,7 +36,11 @@ export const loadMinimalLoginTranslations = async () => {
 // documents, which only their own pages need (ensureLegalTranslationsLoaded).
 // Loading them on every page cost two requests and 9.5 KB compressed at boot.
 const loadAppBundle = async (lng: SupportedLanguage): Promise<Record<string, unknown>> => {
-  const [commonModule, authModule, cookieModule] = await loadAppStrings(lng);
+  const [commonModule, authModule, cookieModule] = (await Promise.all([
+    import(`./locales/${lng}/common.json`),
+    import(`./locales/${lng}/auth.json`),
+    import(`./locales/${lng}/cookie.json`),
+  ])) as { default: Record<string, unknown> }[];
   return mergeTranslations(mergeTranslations(commonModule.default, authModule.default), {
     cookie: cookieModule.default,
   });
