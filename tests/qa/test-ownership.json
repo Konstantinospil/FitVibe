@@ -407,6 +407,24 @@
       "status": "active"
     },
     {
+      "name": "lighthouse-chrome-runtime-contract",
+      "patterns": ["^tests/perf/lighthouse-chrome-runtime\\.test\\.cjs$"],
+      "owner": "Frontend performance / QA",
+      "ci_job_ids": ["lighthouse"],
+      "contract_sources": [
+        ".github/workflows/ci.yml",
+        "tests/perf/lighthouse-chrome-runtime.cjs",
+        "tests/perf/run-lighthouse-authenticated.cjs",
+        "tests/perf/run-lighthouse-backoffice.cjs",
+        "tests/perf/run-lighthouse-public-real.cjs"
+      ],
+      "fixture_dependencies": ["Simulated Chrome process and temporary profile directory"],
+      "isolation_model": "node:test process-lifecycle and source contract",
+      "expected_artifacts": ["Lighthouse CI contract test log"],
+      "severity": "blocking",
+      "status": "active"
+    },
+    {
       "name": "lighthouse-client-lcp-recovery-regression",
       "patterns": ["^tests/perf/lighthouse-client-lcp-recovery\\.test\\.cjs$"],
       "owner": "Frontend performance / QA",
