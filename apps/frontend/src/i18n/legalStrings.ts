@@ -6,10 +6,13 @@
  * each has its own bundle (`terms.json`, `privacy.json`). The cookie policy ships
  * with the app strings (`cookie.json`), which every page already has.
  *
- * Kept free of i18next and app state so code that runs before the app loads can
- * start a download; `i18n/config` registers the same module, so the browser
- * fetches each bundle once.
+ * Kept free of i18next and app state so `main.tsx` can start a download before the
+ * app mounts; `i18n/config` registers the same module, so the browser fetches each
+ * bundle once.
  */
+import { normalizePath } from "../routes/protectedPageLoaders";
+import { detectLanguage } from "./language";
+
 export type LegalDocumentType = "terms" | "privacy" | "cookie";
 export type LegalStringsDocument = Exclude<LegalDocumentType, "cookie">;
 
@@ -33,4 +36,22 @@ export function loadLegalStrings(
   language: string,
 ): Promise<StringsModule> {
   return LEGAL_STRINGS[documentType](language);
+}
+
+const LEGAL_STRINGS_BY_PATH: Readonly<Record<string, LegalStringsDocument>> = {
+  "/terms": "terms",
+  "/privacy": "privacy",
+};
+
+/**
+ * Starts the strings bundle of the legal page at `pathname`, in the start-up
+ * language. An unpublished legal document renders from it, and the page only asks
+ * for it once it has mounted; it then gets the same module without a second
+ * download (issue 634).
+ */
+export function prefetchLegalStrings(pathname: string): void {
+  const documentType = LEGAL_STRINGS_BY_PATH[normalizePath(pathname)];
+  if (documentType) {
+    void loadLegalStrings(documentType, detectLanguage()).catch(() => undefined);
+  }
 }

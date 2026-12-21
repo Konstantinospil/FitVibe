@@ -7,10 +7,13 @@
  *
  * This module only holds import thunks. It must stay free of React, stores and
  * application state because `bootstrap.ts` imports it before the app loads.
+ *
+ * It must stay small too: it ships in the entry chunk, which every other start-up
+ * chunk waits for. Above about 4.3 KB transferred (three TCP segments, one
+ * connection's share of a round trip under the Lighthouse profile), that chunk
+ * costs every page another round trip. Prefetches that only need the app bundle
+ * belong in `main.tsx`, which runs in the same task.
  */
-import { detectLanguage } from "../i18n/language";
-import { hasOwnLegalStrings, loadLegalStrings, type LegalDocumentType } from "../i18n/legalStrings";
-
 type ModuleWithDefault = { default: unknown };
 
 export function memoizeImport<T extends ModuleWithDefault>(
@@ -61,12 +64,6 @@ const PAGE_LOADERS_BY_PATH: Readonly<Record<string, () => Promise<ModuleWithDefa
   "/admin/password-update": loadAdminPasswordUpdate,
 };
 
-const LEGAL_DOCUMENTS_BY_PATH: Readonly<Record<string, LegalDocumentType>> = {
-  "/terms": "terms",
-  "/privacy": "privacy",
-  "/cookie": "cookie",
-};
-
 // Pages whose path carries an id.
 const DYNAMIC_PAGE_LOADERS: ReadonlyArray<{
   pattern: RegExp;
@@ -76,7 +73,7 @@ const DYNAMIC_PAGE_LOADERS: ReadonlyArray<{
   { pattern: /^\/start\/[^/]+$/, load: loadLiveWorkout },
 ];
 
-function normalizePath(pathname: string): string {
+export function normalizePath(pathname: string): string {
   const lower = pathname.toLowerCase();
   return lower.length > 1 && lower.endsWith("/") ? lower.slice(0, -1) : lower;
 }
@@ -95,12 +92,5 @@ export function prefetchProtectedEntry(pathname: string): void {
     PAGE_LOADERS_BY_PATH[path];
   if (loadPage) {
     void loadPage().catch(swallow);
-  }
-  // An unpublished legal document renders from its strings bundle, which the page
-  // only requests once the app bundle has run. Start it with the page chunk; the
-  // page then registers the same module without a second download (issue 634).
-  const legalDocument = LEGAL_DOCUMENTS_BY_PATH[path];
-  if (legalDocument && hasOwnLegalStrings(legalDocument)) {
-    void loadLegalStrings(legalDocument, detectLanguage()).catch(swallow);
   }
 }
