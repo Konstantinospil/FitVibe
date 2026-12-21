@@ -1,8 +1,8 @@
 import { defineConfig } from "vitest/config";
-import preact from "@preact/preset-vite";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { createRequire } from "node:module";
+import { PREACT_JSX } from "./vite.config";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const requireFromFrontend = createRequire(resolve(root, "package.json"));
@@ -13,7 +13,7 @@ const requireFromFrontend = createRequire(resolve(root, "package.json"));
  */
 export default defineConfig({
   root,
-  plugins: [preact()],
+  oxc: { jsx: PREACT_JSX },
   resolve: {
     // Exact-match aliases avoid the "preact" prefix rewriting subpath imports.
     // Resolve exports from the frontend package rather than tests/frontend/.

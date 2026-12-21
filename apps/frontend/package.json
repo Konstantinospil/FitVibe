@@ -41,7 +41,7 @@
     "@fitvibe/ui": "workspace:*"
   },
   "devDependencies": {
-    "@preact/preset-vite": "^2.10.6",
+    "@prefresh/vite": "^4.0.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
