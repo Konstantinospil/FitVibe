@@ -22,10 +22,11 @@ const { runChromeCriticalPathDiagnostics } = require("./chrome-critical-path.cjs
 const { shouldRetryConsentRateLimit } = require("./lighthouse-consent-recovery.cjs");
 const { shouldRetryTraceFailure, traceFailureCode } = require("./lighthouse-trace-recovery.cjs");
 const { shouldRetrySameFrameClientLcp } = require("./lighthouse-client-lcp-recovery.cjs");
+const { medianEntry } = require("./lighthouse-aggregation.cjs");
 const {
   formatLcpWindow,
   lcpBreachedPaths,
-  simulatedLcpTail,
+  simulatedLcpChain,
 } = require("./lighthouse-lcp-window.cjs");
 const {
   createFirstLoginAccount,
@@ -418,14 +419,11 @@ async function main() {
                 );
                 continue;
               }
-              // A run over the LCP budget keeps its simulated critical chain for the log.
-              let lcpTail;
-              if (report.audits?.[LCP_AUDIT]?.numericValue > lcpBudgetMs) {
-                lcpTail = await simulatedLcpTail(output.artifacts, report).catch(
-                  (error) => "simulated critical chain unavailable: " + error.message,
-                );
-              }
-              results.push({ path: pathName, report, valid: true, lcpTail });
+              // Each run keeps its simulated critical chain for the log.
+              const lcpChain = await simulatedLcpChain(output.artifacts, report).catch(
+                (error) => "simulated critical chain unavailable: " + error.message,
+              );
+              results.push({ path: pathName, report, valid: true, lcpChain });
               break;
             }
 
@@ -551,21 +549,32 @@ async function main() {
     if (technicalErrors.length) console.error(technicalErrors.join("\n"));
     if (budgetErrors.length)
       console.error("Median-run budget breaches:\n" + budgetErrors.join("\n"));
-    // What Lantern simulated: every run of a route whose median LCP breached, and
-    // each single run over the budget on a route whose median held (a near miss).
+    // What Lantern simulated. Every route logs its median run; a route whose median
+    // LCP breached logs every run, and one whose median held also logs each single
+    // run over the budget (a near miss).
     const lcpBreached = new Set(lcpBreachedPaths(budgetErrors, athleteRoutes));
+    console.log("Simulated LCP per route (window and critical chain):");
     for (const pathName of athleteRoutes) {
       const breached = lcpBreached.has(pathName);
       const log = breached ? console.error : console.log;
-      results
-        .filter((entry) => entry.valid && entry.path === pathName)
-        .forEach((entry, index) => {
-          if (!breached && !entry.lcpTail) return;
-          const label =
-            pathName + " run " + (index + 1) + (breached ? "" : " (over the LCP budget)");
-          log(formatLcpWindow(label, entry.report));
-          if (entry.lcpTail) log("  " + entry.lcpTail);
-        });
+      const runs = results.filter((entry) => entry.valid && entry.path === pathName);
+      const medianRun = medianEntry(
+        runs,
+        (entry) => entry.report.audits?.[LCP_AUDIT]?.numericValue,
+      );
+      runs.forEach((entry, index) => {
+        const lcp = entry.report.audits?.[LCP_AUDIT]?.numericValue;
+        const overBudget = lcp > lcpBudgetMs;
+        if (!breached && entry !== medianRun && !overBudget) return;
+        const notes = [
+          entry === medianRun ? "median run" : "",
+          !breached && overBudget ? "over the LCP budget" : "",
+        ].filter(Boolean);
+        const label =
+          pathName + " run " + (index + 1) + (notes.length ? " (" + notes.join(", ") + ")" : "");
+        log(formatLcpWindow(label, entry.report));
+        log("  " + entry.lcpChain);
+      });
     }
     if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
     bootstrap?.close();

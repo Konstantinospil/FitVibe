@@ -178,7 +178,7 @@ function formatCriticalChain({ chain, busy }) {
  * Replays Lantern's LCP for one run from its artifacts, as Lighthouse computed it
  * for the report, and returns its simulated critical chain as one line.
  */
-async function simulatedLcpTail(artifacts, report) {
+async function simulatedLcpChain(artifacts, report) {
   const lighthouseDir = path.dirname(require.resolve("lighthouse/package.json"));
   const { LanternLargestContentfulPaint } = await import(
     pathToFileURL(
@@ -221,5 +221,5 @@ module.exports = {
   formatLcpWindow,
   formatCriticalChain,
   lcpBreachedPaths,
-  simulatedLcpTail,
+  simulatedLcpChain,
 };
