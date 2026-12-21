@@ -12,6 +12,11 @@ vi.mock("../../src/main", () => ({
 const { prefetchProtectedEntry } = vi.hoisted(() => ({ prefetchProtectedEntry: vi.fn() }));
 vi.mock("../../src/routes/protectedPageLoaders", () => ({ prefetchProtectedEntry }));
 
+const { loadAppStrings } = vi.hoisted(() => ({
+  loadAppStrings: vi.fn(() => Promise.resolve()),
+}));
+vi.mock("../../src/i18n/appStrings", () => ({ loadAppStrings }));
+
 const originalLocation = window.location;
 const originalSessionStorage = window.sessionStorage;
 
@@ -98,14 +103,33 @@ describe("bootstrap entrypoint", () => {
     }
   });
 
+  it("requests the English app strings before the page's code when a session exists (#634)", async () => {
+    prefetchProtectedEntry.mockClear();
+    loadAppStrings.mockClear();
+    setSessionFlag("1");
+    setWindowPath("/settings");
+
+    await importBootstrap();
+    await Promise.resolve();
+
+    expect(loadAppStrings).toHaveBeenCalledWith("en");
+    expect(prefetchProtectedEntry).toHaveBeenCalledWith("/settings");
+    expect(loadAppStrings.mock.invocationCallOrder[0]).toBeLessThan(
+      prefetchProtectedEntry.mock.invocationCallOrder[0],
+    );
+  });
+
   it("does not prefetch authenticated route code without a session (#634)", async () => {
     prefetchProtectedEntry.mockClear();
+    loadAppStrings.mockClear();
     setSessionFlag(undefined);
     setWindowPath("/terms");
 
     await importBootstrap();
+    await Promise.resolve();
 
     expect(prefetchProtectedEntry).not.toHaveBeenCalled();
+    expect(loadAppStrings).not.toHaveBeenCalled();
   });
 
   it("redirects unauthenticated users away from private routes", async () => {

@@ -1,3 +1,5 @@
+import { loadAppStrings } from "./i18n/appStrings";
+import { FALLBACK_LANGUAGE } from "./i18n/language";
 import { prefetchProtectedEntry } from "./routes/protectedPageLoaders";
 import { registerInlinedStylesheets } from "./ssr/registerInlinedStylesheets";
 
@@ -54,10 +56,19 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     registerInlinedStylesheets();
     void import("./main");
     if (hasSessionFlag) {
+      // The English app strings, which ProtectedRoutes waits for (main.tsx starts
+      // the same load), are requested before the page's code. A page with many
+      // chunks of its own otherwise takes every free connection first, and the
+      // strings, the last download before the page can render, queue behind
+      // them (Lighthouse /settings: 308 ms in CI; issue 634).
+      void loadAppStrings(FALLBACK_LANGUAGE).catch(() => undefined);
       // Download the authenticated route tree and the current page in parallel
       // with main instead of discovering them one lazy boundary at a time.
       // Code only: authorization still happens in ProtectedRoute (issue 634).
-      prefetchProtectedEntry(currentPath);
+      // Vite's preload helper issues each import() from a microtask but adds a
+      // chunk's dependency preloads at once, so the prefetch waits one
+      // microtask to stay behind the strings requested above.
+      queueMicrotask(() => prefetchProtectedEntry(currentPath));
     }
   }
 }
