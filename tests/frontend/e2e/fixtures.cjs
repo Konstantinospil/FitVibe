@@ -12,14 +12,19 @@ const {
 } = require("./server-helpers.cjs");
 
 const test = base.extend({
-  // Test ownership: #557. A registered athlete per Playwright worker.
+  // Whose workouts a spec file shares. Sessions occupy time on their athlete's calendar,
+  // so files that schedule at fixed hours today name an athlete of their own
+  // (`test.use({ athleteGroup: "planner" })`, at the top of the file): Playwright then runs
+  // them in a separate worker, away from specs that log workouts "now".
+  athleteGroup: ["shared", { scope: "worker", option: true }],
+  // Test ownership: #557. A registered athlete per Playwright worker and athlete group.
   // Reuse only its verified session cookies in test-isolated browser contexts.
   // Explicit registration, 2FA, logout, and revocation tests use separate flows.
-  athleteAccount: [async ({ browser }, use, workerInfo) => {
+  athleteAccount: [async ({ browser, athleteGroup }, use, workerInfo) => {
     const setupPage = await browser.newPage();
     try {
       const account = await createFirstLoginAccount(setupPage, {
-        testId: `worker-athlete-${workerInfo.parallelIndex}`,
+        testId: `worker-athlete-${athleteGroup}-${workerInfo.parallelIndex}`,
         retry: workerInfo.workerIndex,
         repeatEachIndex: 0,
       });

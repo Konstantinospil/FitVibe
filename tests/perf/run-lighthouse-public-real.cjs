@@ -424,10 +424,7 @@ async function main() {
   } catch (error) {
     technicalErrors.push("Real-backend public Lighthouse setup: " + error.message);
   } finally {
-    if (chrome)
-      await chrome.close().catch((error) => {
-        technicalErrors.push("Lighthouse Chrome cleanup: " + error.message);
-      });
+    await chrome?.close();
 
     fs.writeFileSync(
       path.join(outputDir, "observations.json"),

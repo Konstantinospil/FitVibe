@@ -30,7 +30,8 @@ const {
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
 
 // Dates below are computed in UTC, so the browser renders the same calendar days.
-test.use({ timezoneId: "UTC" });
+// These workouts have fixed hours today, on a calendar no other spec writes to.
+test.use({ timezoneId: "UTC", athleteGroup: "planner" });
 
 const PLAN_HOUR = BASE_HOUR + 3;
 

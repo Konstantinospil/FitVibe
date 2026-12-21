@@ -3,18 +3,16 @@
 // #614: real backoffice audits share shard 1's disposable backend/database.
 // Never run against an external or deployed database. No role/API mocks.
 const fs = require("node:fs");
-const os = require("node:os");
-const net = require("node:net");
 const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { createRequire } = require("node:module");
-const { chromium } = require("@playwright/test");
 const { backofficeRoutes, auditUrl } = require("./lighthouse-routes.cjs");
 const { verifyRouteIdentity } = require("./lighthouse-report-contract.cjs");
 const { scriptTransfer, networkRequests } = require("./lighthouse-measurement-validity.cjs");
 const { observeNavigation } = require("./lighthouse-observe-navigation.cjs");
 const { assertMedianRunBudgets } = require("./lighthouse-score-contract.cjs");
 const { writePerformanceReport } = require("./lighthouse-performance-report.cjs");
+const { launchLighthouseChrome } = require("./lighthouse-chrome-runtime.cjs");
 const {
   routeContracts,
   verifyBackofficeContent,
@@ -34,7 +32,6 @@ const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "lighthouserc.
 // and gets HTTP 429. Revisit when that page stops loading every row.
 const BACKOFFICE_RUNS = 3;
 const numberOfRuns = Math.min(config.ci.collect.numberOfRuns, BACKOFFICE_RUNS);
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function assertDisposableRuntime() {
   const database = new URL(process.env.DATABASE_URL || "postgres://invalid/invalid");
@@ -53,34 +50,6 @@ function assertDisposableRuntime() {
   if (!Number.isInteger(numberOfRuns) || numberOfRuns < 3) {
     throw new Error("Backoffice Lighthouse requires three or more independent runs");
   }
-}
-
-function availablePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      server.close(() => resolve(address.port));
-    });
-  });
-}
-
-async function waitForDebugger(port, child) {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    if (child.exitCode !== null) throw new Error("Chrome exited before CDP startup");
-    try {
-      const response = await fetch("http://127.0.0.1:" + port + "/json/version");
-      if (response.ok) {
-        const data = await response.json();
-        if (data.webSocketDebuggerUrl) return data.webSocketDebuggerUrl;
-      }
-    } catch {
-      // Chrome has not bound its debugger.
-    }
-    await delay(500);
-  }
-  throw new Error("Backoffice Chrome debugger never became ready");
 }
 
 async function csrf(request) {
@@ -195,39 +164,12 @@ async function main() {
   const technicalErrors = [];
   const budgetErrors = [];
   let chrome;
-  let browser;
-  let cachePage;
-  let cacheSession;
-  let profile;
   let currentRole = "anonymous";
   let phaseError = null;
   try {
     assertDisposableRuntime();
-    const port = await availablePort();
-    profile = fs.mkdtempSync(path.join(os.tmpdir(), "fitvibe-backoffice-lighthouse-"));
-    chrome = spawn(
-      chromium.executablePath(),
-      [
-        "--headless=new",
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-extensions",
-        "--disable-gpu",
-        "--remote-debugging-address=127.0.0.1",
-        "--remote-allow-origins=*",
-        "--remote-debugging-port=" + port,
-        "--user-data-dir=" + profile,
-        "about:blank",
-      ],
-      { stdio: "ignore" },
-    );
-    browser = await chromium.connectOverCDP(await waitForDebugger(port, chrome));
-    const context = browser.contexts()[0];
-    if (!context) throw new Error("No default Chrome session context");
-    cachePage = await context.newPage();
-    cacheSession = await context.newCDPSession(cachePage);
-    await cacheSession.send("Network.enable");
+    chrome = await launchLighthouseChrome();
+    const { context, port } = chrome;
     const { default: lighthouse } = await import("lighthouse");
 
     const audit = async (route) => {
@@ -238,7 +180,7 @@ async function main() {
         let sameNavigationReady = false;
         let observer;
         try {
-          await cacheSession.send("Network.clearBrowserCache");
+          await chrome.clearCache();
           observer = observeNavigation(context, requested, (page) =>
             checkActualPage(page, route.path),
           );
@@ -397,33 +339,7 @@ async function main() {
     if (budgetErrors.length)
       console.error("Median-run budget breaches:\n" + budgetErrors.join("\n"));
     if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
-    if (cacheSession) await cacheSession.detach().catch(() => undefined);
-    if (cachePage) await cachePage.close().catch(() => undefined);
-    if (browser) await browser.close().catch(() => undefined);
-    await stopChromeAndRemoveProfile(chrome, profile);
-  }
-}
-
-/**
- * Chrome keeps writing to its profile for a moment after SIGTERM; deleting the directory
- * straight away raced it (ENOTEMPTY) and failed the step after every page had measured.
- * Wait for exit, retry the removal, and never let temp-dir cleanup change the result.
- */
-async function stopChromeAndRemoveProfile(chrome, profile) {
-  if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
-    const exited = new Promise((resolve) => chrome.once("exit", resolve));
-    chrome.kill("SIGTERM");
-    const timer = setTimeout(() => chrome.kill("SIGKILL"), 5000);
-    await exited;
-    clearTimeout(timer);
-  }
-  if (!profile) return;
-  try {
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  } catch (error) {
-    console.warn(
-      "Backoffice Lighthouse: could not remove Chrome profile " + profile + ": " + error.message,
-    );
+    await chrome?.close();
   }
 }
 
@@ -434,4 +350,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { assertDisposableRuntime, stopChromeAndRemoveProfile };
+module.exports = { assertDisposableRuntime };
