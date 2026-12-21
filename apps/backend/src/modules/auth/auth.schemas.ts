@@ -16,48 +16,43 @@ const aliasSchema = z
   .max(account.usernameMaxLength)
   .regex(/^[a-zA-Z0-9_\-.]+$/, "usernameFormat");
 
+/** Whether a date of birth gives an age within `minAgeYears`–`maxAgeYears` today (UTC). */
+function isDateOfBirthInRange(dateOfBirth: string): boolean {
+  const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
+  const today = new Date();
+  const minimumBirthDate = new Date(
+    Date.UTC(today.getUTCFullYear() - account.minAgeYears, today.getUTCMonth(), today.getUTCDate()),
+  );
+  const maximumBirthDate = new Date(
+    Date.UTC(today.getUTCFullYear() - account.maxAgeYears, today.getUTCMonth(), today.getUTCDate()),
+  );
+  return birthDate <= minimumBirthDate && birthDate >= maximumBirthDate;
+}
+
+/**
+ * A date of birth as registration accepts it: an ISO date (`YYYY-MM-DD`) that
+ * gives an age within the account limits, so never in the future. Shared by
+ * registration and the set-once route (US-24.1).
+ */
+export const dateOfBirthSchema = z
+  .string()
+  .date()
+  .refine(isDateOfBirthInRange, { message: "DATE_OF_BIRTH_OUT_OF_RANGE" });
+
 const registerProfileSchema = z
   .object({
     display_name: z.string().min(1).max(100).optional(),
     sex: z.string().trim().min(1).max(100).optional(),
     weight_kg: z.number().finite().optional(),
     fitness_level: z.string().trim().min(1).max(100).optional(),
-    date_of_birth: z.string().date().optional(),
+    date_of_birth: dateOfBirthSchema.optional(),
     /** @deprecated Send date_of_birth instead. */
     age: z.number().int().min(account.minAgeYears).max(account.maxAgeYears).optional(),
   })
   .refine((profile) => !(profile.date_of_birth && profile.age !== undefined), {
     message: "DATE_OF_BIRTH_AGE_CONFLICT",
     path: ["date_of_birth"],
-  })
-  .refine(
-    (profile) => {
-      if (!profile.date_of_birth) {
-        return true;
-      }
-      const birthDate = new Date(`${profile.date_of_birth}T00:00:00.000Z`);
-      const today = new Date();
-      const minimumBirthDate = new Date(
-        Date.UTC(
-          today.getUTCFullYear() - account.minAgeYears,
-          today.getUTCMonth(),
-          today.getUTCDate(),
-        ),
-      );
-      const maximumBirthDate = new Date(
-        Date.UTC(
-          today.getUTCFullYear() - account.maxAgeYears,
-          today.getUTCMonth(),
-          today.getUTCDate(),
-        ),
-      );
-      return birthDate <= minimumBirthDate && birthDate >= maximumBirthDate;
-    },
-    {
-      message: "DATE_OF_BIRTH_OUT_OF_RANGE",
-      path: ["date_of_birth"],
-    },
-  );
+  });
 
 // One-time link token: linkToken.randomBytes random bytes, base64url.
 const registrationTokenSchema = z

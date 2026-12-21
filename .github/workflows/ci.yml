@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -182,7 +182,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -242,7 +242,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -443,7 +443,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -544,7 +544,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -622,7 +622,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -701,7 +701,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -789,7 +789,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -874,7 +874,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -932,7 +932,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -976,7 +976,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1076,7 +1076,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1200,7 +1200,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1255,7 +1255,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1286,7 +1286,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1303,7 +1303,7 @@ jobs:
         id: osv
         continue-on-error: true
         timeout-minutes: 10
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           scan-args: |-
             --lockfile=pnpm-lock.yaml
@@ -1384,7 +1384,7 @@ jobs:
         id: trufflehog
         continue-on-error: true
         timeout-minutes: 5
-        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
         with:
           path: "./"
           base: ${{ steps.trufflehog_range.outputs.base }}
@@ -1473,16 +1473,16 @@ jobs:
           fetch-depth: 0
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: javascript
           config-file: ./.github/codeql/codeql-config.yml
 
       - name: Autobuild
-        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           category: "/language:javascript"
           output: codeql-sarif
@@ -1516,7 +1516,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1715,7 +1715,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -1878,7 +1878,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -2111,7 +2111,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -2242,7 +2242,7 @@ jobs:
     # Pin the browser runtime and OS dependencies to the same Playwright version
     # as @playwright/test. Do not provision browsers/apt packages at runtime.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
     steps:
       - name: Checkout
@@ -2255,7 +2255,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -2384,7 +2384,7 @@ jobs:
     # Same Playwright Linux image used by `pnpm test:visual:linux` so font
     # rasterization matches the committed *-linux.png baselines.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
     steps:
       - name: Checkout
@@ -2399,7 +2399,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -2429,30 +2429,35 @@ jobs:
           pnpm exec vite preview --host 0.0.0.0 --port 4173 --strictPort --outDir dist/client &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
-          python3 - <<'PY'
-          import http.client
-          import sys
-          import time
-
-          last = "no attempt"
-          for _ in range(60):
-              try:
-                  conn = http.client.HTTPConnection("127.0.0.1", 4173, timeout=2)
-                  conn.request("GET", "/")
-                  response = conn.getresponse()
-                  status = response.status
-                  response.read()
-                  conn.close()
-                  if 200 <= status < 400:
-                      print(f"Preview server started (HTTP {status})")
-                      sys.exit(0)
-                  last = f"HTTP {status}"
-              except Exception as exc:
-                  last = str(exc)
-              time.sleep(2)
-          print(f"Preview server did not start in time ({last})", file=sys.stderr)
-          sys.exit(1)
-          PY
+          # The Playwright image ships Node but not Python (dropped in v1.66), so probe with Node.
+          node - <<'JS'
+          const http = require("node:http");
+          const attempts = 60;
+          const intervalMs = 2000;
+          const probe = () =>
+            new Promise((resolve) => {
+              const request = http.get({ host: "127.0.0.1", port: 4173, path: "/", timeout: intervalMs }, (response) => {
+                response.resume();
+                resolve(`HTTP ${response.statusCode}`);
+              });
+              request.on("timeout", () => request.destroy(new Error("timeout")));
+              request.on("error", (error) => resolve(error.message));
+            });
+          (async () => {
+            let last = "no attempt";
+            for (let attempt = 0; attempt < attempts; attempt += 1) {
+              last = await probe();
+              const status = Number(last.replace("HTTP ", ""));
+              if (status >= 200 && status < 400) {
+                console.log(`Preview server started (${last})`);
+                return;
+              }
+              await new Promise((resolve) => setTimeout(resolve, intervalMs));
+            }
+            console.error(`Preview server did not start in time (${last})`);
+            process.exit(1);
+          })();
+          JS
           cd "$GITHUB_WORKSPACE"
           pnpm test:visual:ci
 
@@ -2555,7 +2560,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 
@@ -2743,13 +2748,12 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      # Diagnostic only: 8 real public routes x 2 persisted consent scenarios
-      # x 3 measurements judged on the median run, checked in the Lighthouse-created tab.
-      # Preserve the existing blocking gate and budgets until proven by CI.
-      - name: Diagnose public Lighthouse through real E2E ingress
+      # Blocking: 8 real public routes x 2 persisted consent scenarios x the
+      # configured runs, judged on the median run, checked in the Lighthouse-created
+      # tab. Runs even when the athlete audit failed, so its evidence is never lost.
+      - name: Audit public pages with Lighthouse through real E2E ingress
         if: always() && matrix.shard == 1
         timeout-minutes: 25
-        continue-on-error: true
         env:
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4180
         run: node tests/perf/run-lighthouse-public-real.cjs
@@ -3433,7 +3437,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 

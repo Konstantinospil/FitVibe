@@ -68,6 +68,13 @@
             "maxNumericValue": 3000,
             "aggregationMethod": "median"
           }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0.1,
+            "aggregationMethod": "median"
+          }
         ]
       }
     },

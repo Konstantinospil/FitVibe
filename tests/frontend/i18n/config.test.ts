@@ -605,10 +605,10 @@ describe("privacy consent localization contract", () => {
   it.each(["en", "de", "fr", "es", "el"] as const)(
     "loads every acknowledgement action and error message for %s",
     async (language) => {
-      // The consent strings come with the legal documents, loaded by the legal pages.
+      // The consent strings come with the Privacy document, loaded by its page.
       await loadLanguageTranslations(language);
       await i18n.changeLanguage(language);
-      await ensureLegalTranslationsLoaded();
+      await ensureLegalTranslationsLoaded("privacy");
       const bundle = i18n.getResourceBundle(language, "translation") as {
         privacy?: { consent?: Record<string, string> };
       };

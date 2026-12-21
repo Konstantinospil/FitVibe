@@ -13,12 +13,14 @@ import {
   updateProfile,
   updateUserPreferences,
 } from "../services/api";
-import { RetryErrorPanel } from "../components/composites/StatusPanel";
+import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
 import { getMyVibeformProfile, updateMyVibeformPreferences } from "../lib/vibeform/api";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
 import { TwoFactorManagement } from "../components/profile/TwoFactorManagement";
+import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
+import { CURRENT_USER_QUERY_KEY } from "../lib/auth/useCurrentUserId";
 import {
   BODY_WEIGHT_INPUT_DECIMALS,
   bodyWeightBounds,
@@ -31,7 +33,7 @@ const Settings: React.FC = () => {
   const queryClient = useQueryClient();
 
   const profileQuery = useQuery({
-    queryKey: ["settings", "profile"],
+    queryKey: CURRENT_USER_QUERY_KEY,
     queryFn: getCurrentUser,
   });
   const preferencesQuery = useQuery({
@@ -148,7 +150,7 @@ const Settings: React.FC = () => {
           ? (trainingFrequency as "rarely" | "1_2_per_week" | "3_4_per_week" | "5_plus_per_week")
           : undefined,
       });
-      await queryClient.invalidateQueries({ queryKey: ["settings", "profile"] });
+      await queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
       setFeedback(t("settings.profile.savedMessage"));
     } catch {
       setFeedback(t("settings.profile.saveError"));
@@ -221,9 +223,19 @@ const Settings: React.FC = () => {
     twoFactorQuery.isError ||
     vibeformQuery.isError;
 
+  // The panels appear together: one that resolved early must not be painted and
+  // then pushed down when a panel above it grows from its loading line into a
+  // form (the Lighthouse /settings CLS of ~0.4).
+  const panelsLoading =
+    profileQuery.isLoading ||
+    preferencesQuery.isLoading ||
+    privacyQuery.isLoading ||
+    twoFactorQuery.isLoading ||
+    vibeformQuery.isLoading;
+
   if (primaryError) {
     return (
-      <main className="training-page" data-app-surface="settings">
+      <section className="training-page" data-app-surface="settings">
         <RetryErrorPanel
           message={t("settings.description")}
           retryLabel={t("actions.retry")}
@@ -244,12 +256,12 @@ const Settings: React.FC = () => {
             vibeformQuery.isFetching
           }
         />
-      </main>
+      </section>
     );
   }
 
   return (
-    <main className="training-page" aria-labelledby="settings-title" data-app-surface="settings">
+    <section className="training-page" aria-labelledby="settings-title" data-app-surface="settings">
       <div>
         <h1 id="settings-title">{t("settings.title")}</h1>
         <p>{t("settings.introDescription")}</p>
@@ -261,11 +273,11 @@ const Settings: React.FC = () => {
         </div>
       ) : null}
 
-      <div className="training-grid">
-        <TrainingPanel title={t("settings.profile.title")}>
-          {profileQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+      {panelsLoading ? (
+        <StatusPanel kind="loading">{t("common.loading")}</StatusPanel>
+      ) : (
+        <div className="training-grid">
+          <TrainingPanel title={t("settings.profile.title")}>
             <div className="form">
               <AvatarEditor
                 currentAvatarUrl={profileQuery.data?.avatarUrl}
@@ -347,14 +359,14 @@ const Settings: React.FC = () => {
               >
                 {t("common.save")}
               </Button>
+              <DateOfBirthSetting
+                dateOfBirth={profileQuery.data?.dateOfBirth}
+                onSaved={() => setFeedback(t("settings.profile.dateOfBirth.saved"))}
+              />
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.preferences.title")}>
-          {preferencesQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.preferences.title")}>
             <div className="form">
               <label className="form-label">
                 <span className="form-label-text">{t("settings.preferences.language")}</span>
@@ -387,13 +399,9 @@ const Settings: React.FC = () => {
                 {t("settings.preferences.saveButton")}
               </Button>
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.vibeform.title")}>
-          {vibeformQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.vibeform.title")}>
             <div className="form">
               <label className="form-label">
                 <span className="form-label-text">{t("settings.vibeform.template")}</span>
@@ -437,13 +445,9 @@ const Settings: React.FC = () => {
                 {t("common.save")}
               </Button>
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.privacy.title")}>
-          {privacyQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.privacy.title")}>
             <div className="form">
               <label className="form-label">
                 <span className="form-label-text">{t("settings.privacy.defaultVisibility")}</span>
@@ -485,25 +489,21 @@ const Settings: React.FC = () => {
                 {t("common.save")}
               </Button>
             </div>
-          )}
-        </TrainingPanel>
+          </TrainingPanel>
 
-        <TrainingPanel title={t("cookie.title")}>
-          <CookiePreferences />
-        </TrainingPanel>
+          <TrainingPanel title={t("cookie.title")}>
+            <CookiePreferences />
+          </TrainingPanel>
 
-        <TrainingPanel title={t("settings.security.title")}>
-          {twoFactorQuery.isLoading ? (
-            <div className="training-empty">{t("common.loading")}</div>
-          ) : (
+          <TrainingPanel title={t("settings.security.title")}>
             <TwoFactorManagement
               enabled={twoFactorQuery.data?.enabled ?? false}
               onStatusChanged={() => twoFactorQuery.refetch()}
             />
-          )}
-        </TrainingPanel>
-      </div>
-    </main>
+          </TrainingPanel>
+        </div>
+      )}
+    </section>
   );
 };
 

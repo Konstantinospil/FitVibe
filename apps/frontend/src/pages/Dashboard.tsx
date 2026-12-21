@@ -26,14 +26,14 @@ const Dashboard: React.FC = () => {
 
   if (profileQuery.isError) {
     return (
-      <main className="training-page" data-app-surface="dashboard">
+      <section className="training-page" data-app-surface="dashboard">
         <RetryErrorPanel
           message={t("dashboard.vibeformError")}
           retryLabel={t("actions.retry")}
           onRetry={() => void profileQuery.refetch()}
           isRetrying={profileQuery.isFetching}
         />
-      </main>
+      </section>
     );
   }
 
@@ -41,7 +41,11 @@ const Dashboard: React.FC = () => {
   const selectedValue = profile?.metrics[selectedVibe];
 
   return (
-    <main className="training-page" aria-labelledby="dashboard-title" data-app-surface="dashboard">
+    <section
+      className="training-page"
+      aria-labelledby="dashboard-title"
+      data-app-surface="dashboard"
+    >
       <div>
         <h1 id="dashboard-title">{t("dashboard.title")}</h1>
         <p>{t("dashboard.vibeformDescription")}</p>
@@ -131,7 +135,7 @@ const Dashboard: React.FC = () => {
           <div className="training-empty">{t("dashboard.fitnessTestPending")}</div>
         ) : null}
       </TrainingPanel>
-    </main>
+    </section>
   );
 };
 

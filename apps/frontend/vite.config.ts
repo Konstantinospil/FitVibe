@@ -1,9 +1,14 @@
 import { defineConfig } from "vite";
-import preact from "@preact/preset-vite";
+import prefresh from "@prefresh/vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 import { configDefaults } from "vitest/config";
 import { resolve as pathResolve } from "node:path";
+
+// JSX for the Preact builds (client-only build, dev server, Preact test pilot).
+// Set explicitly: without a runtime, @prefresh/vite falls back to classic JSX,
+// which calls an `h` that no component imports.
+export const PREACT_JSX = { runtime: "automatic", importSource: "preact" } as const;
 
 // Font files are never inlined. Their @font-face rules use unicode-range, so the
 // browser fetches a subset only when text in that range is rendered. Inlined as
@@ -20,20 +25,28 @@ export function shouldInlineAsset(filePath: string, content: Buffer): boolean | 
 }
 
 // "shared-small" groups small, shared leaf modules (icons, layout, form pieces,
-// constants, math helpers) into one chunk that every page loads with the shell,
-// to save round trips (issue 634).
+// constants, math and unit helpers) into one chunk that every page loads with the
+// shell, to save round trips (issue 634). The unit helpers import only
+// config/trainingSurfaces and lib/math, which the shell already loads, so they add
+// no request; outside it, Settings downloaded the whole "workout-editing" chunk
+// for its body-weight field.
 const SHARED_SMALL_MODULES =
-  /[\\/](src[\\/](components|contexts|hooks|layouts|constants|lib[\\/]math)|node_modules[\\/].*lucide-react)[\\/]/;
-// Small modules that import training or media libraries (units, set metrics,
+  /[\\/](src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]/;
+// Small modules that import training or media libraries (set metrics,
 // photo helpers, the exercise catalogue) stay out of it, so their imports are not
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
 // over the LCP budget; Rolldown now places them with the pages that use them.
 const WORKOUT_EDITING_MODULES =
-  /[\\/]src[\\/](components[\\/]composites[\\/]ExercisePicker\.|hooks[\\/]useLoadUnit\.|lib[\\/](units|forms)[\\/])/;
+  /[\\/]src[\\/](components[\\/]composites[\\/]ExercisePicker\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/])/;
 const SHARED_MODULES_WITH_IMPORTS =
   /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor)\.|profile[\\/])|hooks[\\/]useLoadUnit\.)/;
 
-export default defineConfig(() => {
+// The account form pieces Settings and Complete registration load together (image
+// picker, date of birth, account limits), as one request instead of three.
+const ACCOUNT_FORM_MODULES =
+  /[\\/]src[\\/](components[\\/]composites[\\/]ImageFilePicker\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile)\.)/;
+
+export default defineConfig(async () => {
   const isVitest = process.env.VITEST === "true";
   const isSSR = process.env.SSR === "true";
   const coverageEnabled =
@@ -60,7 +73,16 @@ export default defineConfig(() => {
 
   return {
     root,
-    plugins: useReact ? [react()] : [preact()],
+    // Prefresh adds hot reload to the dev server; it does not change the build (ADR-060).
+    plugins: useReact ? [react()] : [await prefresh()],
+    ...(useReact
+      ? {}
+      : {
+          oxc: { jsx: PREACT_JSX },
+          // The app imports only preact/compat. Without this, Prefresh hooks into a
+          // second, unbundled copy of preact and hot updates never reach the page.
+          optimizeDeps: { include: ["preact"] },
+        }),
     resolve: {
       alias: {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
@@ -260,6 +282,12 @@ export default defineConfig(() => {
                     {
                       name: "workout-editing",
                       test: WORKOUT_EDITING_MODULES,
+                      minShareCount: 2,
+                      maxModuleSize: 4096,
+                    },
+                    {
+                      name: "account-forms",
+                      test: ACCOUNT_FORM_MODULES,
                       minShareCount: 2,
                       maxModuleSize: 4096,
                     },

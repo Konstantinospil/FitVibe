@@ -144,7 +144,7 @@ describe("Home", () => {
   it("renders the production Home contract", async () => {
     renderHome();
 
-    const home = screen.getByRole("main", { name: "homeSurface.title" });
+    const home = screen.getByRole("region", { name: "homeSurface.title" });
     expect(home).toHaveAttribute("data-app-surface", "home");
     expect(screen.getByRole("heading", { level: 1, name: "homeSurface.title" })).toBeVisible();
 

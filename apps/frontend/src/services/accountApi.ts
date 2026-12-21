@@ -63,6 +63,8 @@ export interface UserProfile {
   weightUnit?: "kg" | "lb" | null;
   fitnessLevel?: string | null;
   trainingFrequency?: string | null;
+  /** `YYYY-MM-DD`, or null when the account has none; only in the owner's own profile. */
+  dateOfBirth?: string | null;
   locale?: string;
   preferredLang?: UserLanguage;
   defaultVisibility?: SessionVisibility;
@@ -120,6 +122,7 @@ interface UserDetail {
     weightUnit: "kg" | "lb" | null;
     fitnessLevel: string | null;
     trainingFrequency: string | null;
+    dateOfBirth?: string | null;
   };
 }
 
@@ -135,12 +138,8 @@ function versionedAvatarUrl(avatar: UserDetail["avatar"]): string | null {
   return `${avatar.url}${separator}v=${encodeURIComponent(avatar.updatedAt)}`;
 }
 
-/**
- * Get current user profile
- */
-export async function getCurrentUser(): Promise<UserProfile> {
-  const res = await apiClient.get<UserDetail>("/api/v1/users/me");
-  const data = res.data;
+/** The signed-in user's profile from a `/users/me` response. */
+function toUserProfile(data: UserDetail): UserProfile {
   return {
     id: data.id,
     username: data.username,
@@ -153,6 +152,7 @@ export async function getCurrentUser(): Promise<UserProfile> {
     weightUnit: data.profile?.weightUnit ?? null,
     fitnessLevel: data.profile?.fitnessLevel ?? null,
     trainingFrequency: data.profile?.trainingFrequency ?? null,
+    dateOfBirth: data.profile?.dateOfBirth ?? null,
     locale: data.locale,
     preferredLang: data.preferredLang,
     defaultVisibility: data.defaultVisibility,
@@ -165,32 +165,31 @@ export async function getCurrentUser(): Promise<UserProfile> {
 }
 
 /**
+ * Get current user profile
+ */
+export async function getCurrentUser(): Promise<UserProfile> {
+  const res = await apiClient.get<UserDetail>("/api/v1/users/me");
+  return toUserProfile(res.data);
+}
+
+/**
  * Update user profile
  */
 export async function updateProfile(payload: UpdateProfileRequest): Promise<UserProfile> {
   const res = await apiClient.patch<UserDetail>("/api/v1/users/me", payload);
-  const data = res.data;
-  return {
-    id: data.id,
-    username: data.username,
-    displayName: data.displayName,
-    email: data.primaryEmail || undefined,
-    avatarUrl: versionedAvatarUrl(data.avatar),
-    bio: data.profile?.bio ?? null,
-    alias: data.profile?.alias ?? null,
-    weight: data.profile?.weight ?? null,
-    weightUnit: data.profile?.weightUnit ?? null,
-    fitnessLevel: data.profile?.fitnessLevel ?? null,
-    trainingFrequency: data.profile?.trainingFrequency ?? null,
-    locale: data.locale,
-    preferredLang: data.preferredLang,
-    defaultVisibility: data.defaultVisibility,
-    units: data.units,
-    role: data.role,
-    status: data.status,
-    createdAt: data.createdAt,
-    updatedAt: data.updatedAt,
-  };
+  return toUserProfile(res.data);
+}
+
+/**
+ * Add a date of birth to an account that has none (US-24.1). The server allows
+ * it once: 409 `E.USER.DATE_OF_BIRTH_ALREADY_SET` afterwards, 422 for a date
+ * outside the account limits.
+ */
+export async function setDateOfBirth(dateOfBirth: string): Promise<UserProfile> {
+  const res = await apiClient.put<UserDetail>("/api/v1/users/me/date-of-birth", {
+    date_of_birth: dateOfBirth,
+  });
+  return toUserProfile(res.data);
 }
 
 export interface AvatarUploadResponse {

@@ -19,6 +19,9 @@ export const AUTH_SECURITY_POLICY = {
     emailMaxLength: 254,
     minAgeYears: 13,
     maxAgeYears: 120,
+    // Adult-only features (FR-017, ADR-054 §8): sharing beyond private, share
+    // links, public workouts and comments. Computed per request, never stored.
+    adultAgeYears: 18,
   },
   // One-time links (verification, reset, registration, contact): random bytes
   // encoded as base64url, and the length range a submitted token may have.

@@ -461,6 +461,14 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: |
+            The feed item isn't visible to you, or `E.USER.AGE_RESTRICTED`:
+            commenting is for adults only (FR-017). Reading comments stays open.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "404":
           $ref: "#/components/responses/NotFound"
   /feed/comments/{commentId}:
@@ -848,6 +856,72 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+  /feed/session/{sessionId}/publish:
+    post:
+      summary: Publish a completed shared session to the feed
+      description: |
+        Publishes one of your completed sessions whose visibility is `public`
+        or `followers`. Publishing an already published session returns the
+        same feed item.
+
+        Adults only (FR-017, ADR-054 §8): a minor or an account without a date
+        of birth gets 403 `E.USER.AGE_RESTRICTED`, and nothing is published.
+
+        **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
+
+        **Rate Limiting:** 20 requests per 60 seconds
+      operationId: publishSession
+      tags:
+        - Feed
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SessionIdPath"
+      responses:
+        "201":
+          $ref: "#/components/responses/Published"
+        "400":
+          description: |
+            The session isn't completed (`E.FEED.SESSION_NOT_COMPLETED`) or its
+            visibility isn't `public` or `followers` (`E.FEED.SESSION_NOT_PUBLIC`).
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PublishForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /feed/session/{sessionId}/link:
+    post:
+      summary: Create a share link for a completed shared session
+      description: |
+        Same rules and response as publishing (it uses the same service).
+
+        Adults only (FR-017, ADR-054 §8): a minor or an account without a date
+        of birth gets 403 `E.USER.AGE_RESTRICTED`, and nothing is created.
+
+        **Idempotency:** Supports `Idempotency-Key` header (24h TTL)
+
+        **Rate Limiting:** 20 requests per 60 seconds
+      operationId: createSessionShareLink
+      tags:
+        - Feed
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SessionIdPath"
+      responses:
+        "201":
+          $ref: "#/components/responses/Published"
+        "400":
+          description: |
+            The session isn't completed (`E.FEED.SESSION_NOT_COMPLETED`) or its
+            visibility isn't `public` or `followers` (`E.FEED.SESSION_NOT_PUBLIC`).
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/PublishForbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /feed/session/{sessionId}/clone:
     post:
       summary: Copy a shared workout into your plan
@@ -913,6 +987,15 @@ paths:
           $ref: "#/components/responses/NotFound"
 
 components:
+  parameters:
+    SessionIdPath:
+      name: sessionId
+      in: path
+      required: true
+      description: Session ID
+      schema:
+        type: string
+        format: uuid
   schemas:
     FeedItem:
       type: object
@@ -1339,6 +1422,29 @@ components:
           type: string
           description: Error code (e.g., E.VALIDATION_ERROR, E.NOT_FOUND)
   responses:
+    Published:
+      description: The session's feed item
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - feedItemId
+            properties:
+              feedItemId:
+                type: string
+                format: uuid
+    PublishForbidden:
+      description: |
+        Not your session (`E.FEED.NOT_OWNER`), or `E.USER.AGE_RESTRICTED`: the
+        account is under 18 or has no date of birth (FR-017).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: "AGE_RESTRICTED"
+            code: "E.USER.AGE_RESTRICTED"
     BadRequest:
       description: Bad request (validation error)
       content:

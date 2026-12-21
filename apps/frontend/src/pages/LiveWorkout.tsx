@@ -319,16 +319,24 @@ const LiveWorkout: React.FC = () => {
 
   if (query.isLoading) {
     return (
-      <main className="training-page" aria-labelledby="live-title" data-app-surface="live-workout">
+      <section
+        className="training-page"
+        aria-labelledby="live-title"
+        data-app-surface="live-workout"
+      >
         <h1 id="live-title">{t("liveWorkout.title")}</h1>
         <StatusPanel kind="loading">{t("loading.app")}</StatusPanel>
-      </main>
+      </section>
     );
   }
 
   if (!session) {
     return (
-      <main className="training-page" aria-labelledby="live-title" data-app-surface="live-workout">
+      <section
+        className="training-page"
+        aria-labelledby="live-title"
+        data-app-surface="live-workout"
+      >
         <h1 id="live-title">{t("liveWorkout.title")}</h1>
         <RetryErrorPanel
           message={t("sessionDetail.loadError")}
@@ -336,7 +344,7 @@ const LiveWorkout: React.FC = () => {
           onRetry={() => void query.refetch()}
           isRetrying={query.isFetching}
         />
-      </main>
+      </section>
     );
   }
 
@@ -352,7 +360,7 @@ const LiveWorkout: React.FC = () => {
   const busy = command.isPending || finish.isPending;
 
   return (
-    <main className="training-page" aria-labelledby="live-title" data-app-surface="live-workout">
+    <section className="training-page" aria-labelledby="live-title" data-app-surface="live-workout">
       <h1 id="live-title">{title}</h1>
 
       {session.status === "planned" ? (
@@ -388,7 +396,7 @@ const LiveWorkout: React.FC = () => {
                 {formatClock(elapsedSeconds(session, now))}
               </span>
             </div>
-            <div className="live-clock__actions">
+            <FormActions className="live-clock__actions">
               <Button
                 variant="secondary"
                 leadingIcon={paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
@@ -400,7 +408,7 @@ const LiveWorkout: React.FC = () => {
               <Button disabled={busy} onClick={() => setFinishing(true)}>
                 {t("liveWorkout.actions.finish")}
               </Button>
-            </div>
+            </FormActions>
           </section>
 
           {command.isError ? (
@@ -552,7 +560,7 @@ const LiveWorkout: React.FC = () => {
           />
         </>
       )}
-    </main>
+    </section>
   );
 };
 

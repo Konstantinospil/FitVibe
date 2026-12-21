@@ -27,7 +27,8 @@ const {
 const { calendarSurface } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
 
 // Dates below are computed in UTC, so the browser renders the same calendar days.
-test.use({ timezoneId: "UTC" });
+// These workouts have fixed hours today, on a calendar no other spec writes to.
+test.use({ timezoneId: "UTC", athleteGroup: "planner" });
 
 const RE_RENDER_BUDGET_MS = 150; // US-4.3-AC01
 const LONG_TASK_MS = 50; // US-4.4-AC01
@@ -48,16 +49,46 @@ const moveStatus = (page, title) =>
 
 const centerOf = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
 
-/** Whether the centre of `locator` is what the pointer would hit (not clipped or covered). */
-async function receivesPointer(locator) {
+/**
+ * Whether `point` (default: the centre of `locator`) is on `locator` for a pointer, not
+ * clipped or covered.
+ */
+async function receivesPointer(locator, point) {
   const box = await locator.boundingBox();
   if (!box) {
     return false;
   }
-  return locator.evaluate((element, point) => {
-    const hit = document.elementFromPoint(point.x, point.y);
-    return Boolean(hit && element.contains(hit));
-  }, centerOf(box));
+  return locator.evaluate(
+    (element, { x, y }) => {
+      const hit = document.elementFromPoint(x, y);
+      return Boolean(hit && element.contains(hit));
+    },
+    point ?? centerOf(box),
+  );
+}
+
+/**
+ * Touch input at window coordinates. Playwright neither scrolls to these points nor checks
+ * what is under them, so tests put the source in reach first (`bringUnderFinger`) and check
+ * the drop point before they release.
+ */
+async function touchInput(page) {
+  const cdp = await page.context().newCDPSession(page);
+  return (type, x, y) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x: Math.round(x), y: Math.round(y) }],
+    });
+}
+
+/**
+ * Scrolls `locator` to the middle of the window, clear of the page footer and of the edge
+ * zones where a drag scrolls, and returns its centre once a finger there would press it.
+ */
+async function bringUnderFinger(locator) {
+  await locator.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await expect.poll(() => receivesPointer(locator)).toBe(true);
+  return centerOf(await locator.boundingBox());
 }
 
 /**
@@ -368,9 +399,7 @@ test.describe("Calendar scheduling on a touch device (US-4.4)", () => {
 
     const handle = cardHandle(page, title);
     const target = dayCell(page, otherDay);
-    await handle.scrollIntoViewIfNeeded();
-    await expect(handle).toBeInViewport();
-    const from = await handle.boundingBox();
+    const start = await bringUnderFinger(handle);
 
     await page.evaluate(() => {
       window.__touchDrag = { longTasks: [] };
@@ -383,12 +412,7 @@ test.describe("Calendar scheduling on a touch device (US-4.4)", () => {
       }).observe({ type: "longtask" });
     });
 
-    const cdp = await page.context().newCDPSession(page);
-    const touch = (type, x, y) =>
-      cdp.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: type === "touchEnd" ? [] : [{ x: Math.round(x), y: Math.round(y) }],
-      });
+    const touch = await touchInput(page);
     const slide = async (fromPoint, toPoint, steps = 12) => {
       for (let index = 1; index <= steps; index += 1) {
         await touch(
@@ -399,7 +423,6 @@ test.describe("Calendar scheduling on a touch device (US-4.4)", () => {
       }
     };
 
-    const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
     await touch("touchStart", start.x, start.y);
     await page.evaluate(() => {
       window.__touchDrag.recording = true;
@@ -466,18 +489,11 @@ test.describe("Calendar scheduling on a touch device (US-4.4)", () => {
     await switchView(page, calendarSurface.views.day);
 
     const handle = resizeHandle(page, title);
-    await handle.scrollIntoViewIfNeeded();
-    await expect(handle).toBeInViewport();
-    const from = await handle.boundingBox();
-    const target = await slotCell(page, today, BASE_HOUR - 1).boundingBox();
+    const start = await bringUnderFinger(handle);
+    const slot = slotCell(page, today, BASE_HOUR - 1);
+    const target = await slot.boundingBox();
 
-    const cdp = await page.context().newCDPSession(page);
-    const touch = (type, x, y) =>
-      cdp.send("Input.dispatchTouchEvent", {
-        type,
-        touchPoints: type === "touchEnd" ? [] : [{ x: Math.round(x), y: Math.round(y) }],
-      });
-    const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+    const touch = await touchInput(page);
     // The finger travels up past the drag threshold, then back down to the slot's lower
     // edge: dropped inside the starting hour, the workout ends where that hour ends.
     const lift = { x: start.x, y: Math.max(target.y + 2, start.y - 24) };
@@ -496,6 +512,7 @@ test.describe("Calendar scheduling on a touch device (US-4.4)", () => {
       }
     }
     await expect(page.locator(".schedule-chip--resizing")).toHaveCount(1);
+    expect(await receivesPointer(slot, end), "the finger is on the slot when it lifts").toBe(true);
     await touch("touchEnd");
 
     await expect(moveStatus(page, title)).toBeVisible();

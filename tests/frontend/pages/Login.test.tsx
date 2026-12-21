@@ -7,6 +7,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import * as api from "../../src/services/api";
 import { AuthProvider } from "../../src/contexts/AuthContext";
+import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 // Mock API
 vi.mock("../../src/services/api", async () => {
@@ -77,6 +78,16 @@ describe("Login", () => {
     expect(screen.getByRole("textbox", { name: /email/i })).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/enter your password/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^sign in$/i })).toBeInTheDocument();
+  });
+
+  it("lets password managers and pasting fill both fields (WCAG 3.3.8)", () => {
+    renderWithProviders(<Login />);
+
+    expectAccessibleAuthField(screen.getByRole("textbox", { name: /email/i }), "username");
+    expectAccessibleAuthField(
+      screen.getByPlaceholderText(/enter your password/i),
+      "current-password",
+    );
   });
 
   it("shows password visibility while the control is held", () => {

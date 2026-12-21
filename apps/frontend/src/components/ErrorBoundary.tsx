@@ -44,8 +44,10 @@ class ErrorBoundaryComponent extends Component<Props, State> {
           <strong data-slot="error-boundary-title">
             {this.props.t("components.errorBoundary.title")}
           </strong>
+          {/* The raw error is logged and reported in componentDidCatch; users get
+              translated copy instead of internals such as "reading 'map'". */}
           <p data-slot="error-boundary-message">
-            {this.state.error?.message || this.props.t("components.errorBoundary.message")}
+            {this.props.t("components.errorBoundary.message")}
           </p>
           <div data-slot="error-boundary-action">
             <Button

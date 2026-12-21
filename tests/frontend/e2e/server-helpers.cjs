@@ -374,6 +374,9 @@ async function readRegistrationLinkToken(request, email, { notBefore = 0 } = {})
   }
 }
 
+// A date of birth that makes a fixture athlete an adult (FR-017).
+const E2E_ADULT_DATE_OF_BIRTH = "1990-01-01";
+
 async function registerAccountViaEmail(request, account) {
   const requestedAt = Date.now() - 1000;
   const startCsrf = await getCsrfToken(request, "registration start");
@@ -399,6 +402,9 @@ async function registerAccountViaEmail(request, account) {
           username: account.username,
           password: account.password,
           terms_accepted: true,
+          // The registration form requires a date of birth; an adult one lets
+          // fixture athletes share and comment (FR-017, ADR-054 §8).
+          profile: { date_of_birth: account.dateOfBirth ?? E2E_ADULT_DATE_OF_BIRTH },
         },
         headers: { Origin: APPLICATION_ORIGIN, "X-CSRF-Token": completeCsrf },
       }),

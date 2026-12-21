@@ -1,4 +1,13 @@
 import type { Page, Route } from "@playwright/test";
+import { VIBE_KEYS } from "../../../../apps/frontend/src/constants/vibes";
+import { INSIGHTS_DEFAULT_PERIOD } from "../../../../apps/frontend/src/lib/progress/queries";
+import type {
+  PersonalRecords,
+  ProgressSummary,
+  ProgressTrends,
+  VibeBalance,
+} from "../../../../apps/frontend/src/services/progressApi";
+import type { PointsBalance } from "../../../../apps/frontend/src/services/gamificationApi";
 
 const NOW_ISO = "2025-10-01T12:00:00.000Z";
 
@@ -49,6 +58,8 @@ const DEFAULT_USER = {
     weightUnit: "kg",
     fitnessLevel: "intermediate",
     trainingFrequency: "3_4_per_week",
+    // Owner-only in /users/me (ADR-056 §6); null shows Settings' set-once field.
+    dateOfBirth: null as string | null,
   },
   avatar: {
     url: "https://example.com/avatar.png",
@@ -358,12 +369,21 @@ export async function mockRegistrationIntent(page: Page) {
   });
 }
 
-export async function mockCurrentUser(page: Page, overrides?: Partial<typeof DEFAULT_USER>) {
+type CurrentUserOverrides = Partial<Omit<typeof DEFAULT_USER, "profile">> & {
+  profile?: Partial<(typeof DEFAULT_USER)["profile"]>;
+};
+
+/** The signed-in user; profile overrides are merged into the default profile. */
+export async function mockCurrentUser(page: Page, overrides?: CurrentUserOverrides) {
   await page.route("**/api/v1/users/me", async (route) => {
     if (route.request().method() !== "GET") {
       return route.fallback();
     }
-    return fulfillJson(route, { ...DEFAULT_USER, ...overrides });
+    return fulfillJson(route, {
+      ...DEFAULT_USER,
+      ...overrides,
+      profile: { ...DEFAULT_USER.profile, ...overrides?.profile },
+    });
   });
 }
 
@@ -736,54 +756,81 @@ export async function mockSession(page: Page, sessionId = "session-123") {
   });
 }
 
-export async function mockProgress(page: Page) {
-  await page.route("**/api/v1/progress/summary**", async (route) => {
+// Insights (FR-007, FR-015): shapes follow services/progressApi.ts and
+// gamificationApi.ts, which mirror the backend contract.
+const PROGRESS_RANGE = {
+  period: INSIGHTS_DEFAULT_PERIOD,
+  from: "2025-09-01T00:00:00.000Z",
+  to: NOW_ISO,
+};
+
+const PROGRESS_SUMMARY = {
+  ...PROGRESS_RANGE,
+  sessions_completed: 12,
+  total_reps: 1480,
+  total_volume: 32500,
+  total_duration_min: 610,
+  avg_volume_per_session: 2708,
+  current_streak_days: 3,
+} satisfies ProgressSummary;
+
+const PROGRESS_TRENDS = {
+  ...PROGRESS_RANGE,
+  group_by: "day",
+  data: [
+    { date: "2025-09-14T00:00:00.000Z", sessions: 1, volume: 11840 },
+    { date: "2025-09-21T00:00:00.000Z", sessions: 1, volume: 12010 },
+    { date: "2025-09-28T00:00:00.000Z", sessions: 1, volume: 12500 },
+  ],
+} satisfies ProgressTrends;
+
+const PERSONAL_RECORDS = {
+  data: [
+    {
+      exercise_id: "exercise-squat",
+      exercise_name: "Back squat",
+      heaviest: { weight_kg: 180, reps: 3, achieved_at: "2025-08-20T00:00:00.000Z" },
+      most_reps: { reps: 12, weight_kg: 100, achieved_at: "2025-09-10T00:00:00.000Z" },
+    },
+    {
+      exercise_id: "exercise-deadlift",
+      exercise_name: "Deadlift",
+      heaviest: { weight_kg: 210, reps: 1, achieved_at: "2025-09-17T00:00:00.000Z" },
+      most_reps: null,
+    },
+  ],
+} satisfies PersonalRecords;
+
+const VIBE_BALANCE = {
+  ...PROGRESS_RANGE,
+  sessions: PROGRESS_SUMMARY.sessions_completed,
+  vibes: VIBE_KEYS.map((vibe, index) => ({
+    vibe,
+    share: 1 / VIBE_KEYS.length,
+    sessions: index + 1,
+    level: index + 1,
+    level_change: index % 2,
+    form: 0.5,
+    last_trained_at: "2025-09-28T00:00:00.000Z",
+  })),
+} satisfies VibeBalance;
+
+const POINTS_BALANCE = { balance: 340, recent: [] } satisfies PointsBalance;
+
+const mockGet = async (page: Page, url: string | RegExp, body: unknown) =>
+  page.route(url, async (route) => {
     if (route.request().method() !== "GET") {
       return route.fallback();
     }
-    return fulfillJson(route, {
-      totalSessions: 18,
-      totalVolume: 32500,
-      currentStreak: 8,
-      personalRecords: [
-        {
-          exerciseName: "Back squat",
-          value: 180,
-          unit: "kg",
-          achievedAt: "2025-08-20",
-          visibility: "public",
-        },
-        {
-          exerciseName: "Bench press",
-          value: 115,
-          unit: "kg",
-          achievedAt: "2025-09-10",
-          visibility: "public",
-        },
-        {
-          exerciseName: "Deadlift",
-          value: 210,
-          unit: "kg",
-          achievedAt: "2025-09-17",
-          visibility: "public",
-        },
-      ],
-      streakChange: 2,
-      sessionsChange: 1,
-      volumeChange: 1200,
-    });
+    return fulfillJson(route, body);
   });
 
-  await page.route("**/api/v1/progress/trends**", async (route) => {
-    if (route.request().method() !== "GET") {
-      return route.fallback();
-    }
-    return fulfillJson(route, [
-      { label: "Week 40", date: "2025-09-28", volume: 12500, sessions: 4, avgIntensity: 7 },
-      { label: "Week 39", date: "2025-09-21", volume: 12010, sessions: 4, avgIntensity: 6.5 },
-      { label: "Week 38", date: "2025-09-14", volume: 11840, sessions: 3, avgIntensity: 6.8 },
-    ]);
-  });
+export async function mockProgress(page: Page) {
+  await mockGet(page, "**/api/v1/progress/summary**", PROGRESS_SUMMARY);
+  await mockGet(page, "**/api/v1/progress/trends**", PROGRESS_TRENDS);
+  await mockGet(page, "**/api/v1/progress/records**", PERSONAL_RECORDS);
+  await mockGet(page, "**/api/v1/progress/vibe-balance**", VIBE_BALANCE);
+  await mockGet(page, /\/api\/v1\/points(\?|$)/, POINTS_BALANCE);
 }
 
 export async function mockExerciseTypes(page: Page) {

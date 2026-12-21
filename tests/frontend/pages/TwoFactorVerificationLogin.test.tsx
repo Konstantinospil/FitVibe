@@ -8,6 +8,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import * as api from "../../src/services/api";
 import { AuthProvider } from "../../src/contexts/AuthContext";
+import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 // Mock navigate
 const mockNavigate = vi.fn();
@@ -89,6 +90,12 @@ describe("TwoFactorVerificationLogin", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Authentication Code")).toBeInTheDocument();
     expect(screen.getByRole("textbox")).toBeInTheDocument();
+  });
+
+  it("lets authenticators and pasting fill the code (WCAG 3.3.8)", () => {
+    renderWithProviders();
+
+    expectAccessibleAuthField(screen.getByRole("textbox"), "one-time-code");
   });
 
   it("displays security notice", () => {

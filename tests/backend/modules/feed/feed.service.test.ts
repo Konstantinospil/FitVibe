@@ -1,4 +1,7 @@
 import * as feedService from "../../../../apps/backend/src/modules/feed/feed.service.js";
+import * as profileRepository from "../../../../apps/backend/src/modules/users/users.profile.repository.js";
+import { AGE_RESTRICTED_CODE } from "../../../../apps/backend/src/modules/users/users.age-policy.js";
+import { ADULT_TEST_DATE_OF_BIRTH } from "../../test-helpers/age.js";
 import * as feedRepository from "../../../../apps/backend/src/modules/feed/feed.repository.js";
 import * as sessionsCloneService from "../../../../apps/backend/src/modules/sessions/sessions.clone.service.js";
 import * as usersRepository from "../../../../apps/backend/src/modules/users/users.repository.js";
@@ -27,6 +30,8 @@ const mockUsersRepo = jest.mocked(usersRepository);
 const mockBadgesService = jest.mocked(badgesService);
 const mockProjectionService = jest.mocked(projectionService);
 
+// FR-017: these suites run as an adult unless a test says otherwise.
+const mockDateOfBirth = jest.spyOn(profileRepository, "getDateOfBirth");
 describe("Feed Service", () => {
   const userId = "user-123";
   const feedItemId = "feed-item-123";
@@ -34,6 +39,7 @@ describe("Feed Service", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDateOfBirth.mockResolvedValue(ADULT_TEST_DATE_OF_BIRTH);
   });
 
   describe("getFeed", () => {
@@ -462,6 +468,21 @@ describe("Feed Service", () => {
 
       expect(result.body).toBe(commentText);
       expect(mockFeedRepo.insertComment).toHaveBeenCalled();
+    });
+
+    it("refuses a restricted author and stores nothing (FR-017)", async () => {
+      mockFeedRepo.findFeedItemById.mockResolvedValue({
+        feed_item_id: feedItemId,
+        session_id: sessionId,
+        owner_id: userId,
+      });
+      mockDateOfBirth.mockResolvedValueOnce(null);
+
+      await expect(feedService.createComment(userId, feedItemId, "Nice")).rejects.toMatchObject({
+        status: 403,
+        code: AGE_RESTRICTED_CODE,
+      });
+      expect(mockFeedRepo.insertComment).not.toHaveBeenCalled();
     });
 
     it("should throw 404 when feed item not found", async () => {

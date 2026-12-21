@@ -424,10 +424,7 @@ async function main() {
   } catch (error) {
     technicalErrors.push("Real-backend public Lighthouse setup: " + error.message);
   } finally {
-    if (chrome)
-      await chrome.close().catch((error) => {
-        technicalErrors.push("Lighthouse Chrome cleanup: " + error.message);
-      });
+    await chrome?.close();
 
     fs.writeFileSync(
       path.join(outputDir, "observations.json"),
@@ -508,13 +505,11 @@ async function main() {
         traceRecoveries.length +
         " trace-collection recoveries",
     );
-    if (technicalErrors.length) {
-      console.error(technicalErrors.join("\n"));
-      process.exitCode = 1;
-    }
-    // Remain diagnostic until this runner has validated CI evidence.
+    if (technicalErrors.length) console.error(technicalErrors.join("\n"));
+    // Blocking (ADR-059): a median-run breach fails the step like a technical error.
     if (budgetErrors.length)
-      console.warn("Canonical median-run breaches:\n" + budgetErrors.join("\n"));
+      console.error("Canonical median-run breaches:\n" + budgetErrors.join("\n"));
+    if (technicalErrors.length || budgetErrors.length) process.exitCode = 1;
   }
 }
 

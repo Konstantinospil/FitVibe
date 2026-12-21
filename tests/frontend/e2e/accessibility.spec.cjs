@@ -9,8 +9,11 @@ const {
   setAccountLanguage,
   waitForApp,
   seedNoddedPerformances,
+  getCsrfToken,
+  retryRateLimitedMutation,
 } = require("./server-helpers.cjs");
 const { assertNonTextContrast } = require("./non-text-contrast.cjs");
+const { DAY_MS, at, createPlannedSession, scheduleDays } = require("./schedule-helpers.cjs");
 
 const APPLICATION_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4173")
   .origin;
@@ -19,6 +22,92 @@ const APPLICATION_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL || "http://12
 const THEMES = ["light", "dark"];
 // Icons axe cannot judge (WCAG 1.4.11 non-text contrast), checked separately.
 const NOD_ICON = ".home-feed-card__nod-icon";
+
+// MVP step 2 pages (#114): a logged workout and a live one, seeded in beforeAll.
+// One planned exercise with two sets, so the target and set rows render.
+const STEP_TWO_EXERCISE = {
+  exercises: [
+    {
+      order: 1,
+      exercise_id: null,
+      planned: { sets: 2, reps: 5, load: 60 },
+      sets: [
+        { order: 1, reps: 5, weight_kg: 60, rest_sec: 90 },
+        { order: 2, reps: 5, weight_kg: 60, rest_sec: 90 },
+      ],
+    },
+  ],
+};
+const STEP_TWO_HOUR = 9;
+const STEP_TWO_DURATION_MIN = 30;
+const stepTwoSessions = { completedId: null, liveId: null };
+
+// Insights panels show a loading or retry state while their progress requests are
+// in flight or fail. A scan of the settled page only meets those states when the
+// backend happens to be slow, so hold the real requests, or drop them as a lost
+// connection would, to scan each state on purpose.
+const PROGRESS_REQUESTS = "**/api/v1/progress/**";
+const statusPanel = (kind) => `[data-component="status-panel"][data-kind="${kind}"]`;
+
+/** Returns a release function; call it before the page closes. */
+async function controlProgressRequests(page, mode) {
+  if (!mode) {
+    return async () => {};
+  }
+  let release;
+  const released = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route(PROGRESS_REQUESTS, async (route) => {
+    if (mode === "dropped") {
+      await route.abort("internetdisconnected");
+      return;
+    }
+    await released;
+    await route.continue();
+  });
+  return async () => {
+    release();
+    // Held requests may resume after the page is gone; that is expected here.
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  };
+}
+
+async function patchSessionStatus(request, sessionId, status) {
+  const csrfToken = await getCsrfToken(request, `axe session ${status}`);
+  const response = await retryRateLimitedMutation(
+    () =>
+      request.patch(`${APPLICATION_ORIGIN}/api/v1/sessions/${sessionId}`, {
+        data: { status },
+        headers: { Origin: APPLICATION_ORIGIN, "X-CSRF-Token": csrfToken },
+      }),
+    `axe session ${status}`,
+  );
+  if (!response.ok()) {
+    throw new Error(`Unable to set the axe session to ${status}: HTTP ${response.status()}`);
+  }
+}
+
+/** A completed workout for /sessions/:id and a started one for /start/:id. */
+async function seedStepTwoSessions(page) {
+  const { today } = scheduleDays();
+  const completed = await createPlannedSession(page, {
+    title: "Axe logged workout",
+    plannedAt: at(new Date(today.getTime() - DAY_MS), STEP_TWO_HOUR, 0),
+    durationMin: STEP_TWO_DURATION_MIN,
+    extra: STEP_TWO_EXERCISE,
+  });
+  await patchSessionStatus(page.context().request, completed.id, "completed");
+  const live = await createPlannedSession(page, {
+    title: "Axe live workout",
+    plannedAt: at(new Date(today.getTime() + DAY_MS), STEP_TWO_HOUR, 0),
+    durationMin: STEP_TWO_DURATION_MIN,
+    extra: STEP_TWO_EXERCISE,
+  });
+  await patchSessionStatus(page.context().request, live.id, "in_progress");
+  stepTwoSessions.completedId = completed.id;
+  stepTwoSessions.liveId = live.id;
+}
 
 const accessibilityPages = [
   { name: "Login", path: "/login" },
@@ -34,9 +123,38 @@ const accessibilityPages = [
   },
   { name: "Calendar", path: "/calendar", requiresAuth: true },
   { name: "Insights", path: "/insights", requiresAuth: true },
+  {
+    name: "Insights while loading",
+    path: "/insights",
+    requiresAuth: true,
+    progressRequests: "held",
+    ready: [statusPanel("loading")],
+  },
+  {
+    name: "Insights after a failed load",
+    path: "/insights",
+    requiresAuth: true,
+    progressRequests: "dropped",
+    ready: [statusPanel("error")],
+    absent: [statusPanel("loading")],
+  },
   { name: "Library", path: "/library", requiresAuth: true },
   { name: "Dashboard", path: "/dashboard", requiresAuth: true },
   { name: "Settings", path: "/settings", requiresAuth: true },
+  // MVP step 2 (#114): manual log, a logged workout, and a workout in progress.
+  { name: "Log", path: "/log", requiresAuth: true },
+  {
+    name: "Session details",
+    path: () => `/sessions/${stepTwoSessions.completedId}`,
+    requiresAuth: true,
+    ready: ["h1:has-text('Axe logged workout')"],
+  },
+  {
+    name: "Live workout",
+    path: () => `/start/${stepTwoSessions.liveId}`,
+    requiresAuth: true,
+    ready: ["h1:has-text('Axe live workout')", "form.live-set"],
+  },
 ];
 
 const supportedLocales = ["en", "de", "es", "fr", "el"];
@@ -107,6 +225,7 @@ test.describe("Accessibility and localized UI acceptance", () => {
           otherAthleteRequest: otherAthletePage.context().request,
           label: "Axe feed",
         });
+        await seedStepTwoSessions(setupPage);
       } finally {
         await otherAthletePage.close();
       }
@@ -125,16 +244,27 @@ test.describe("Accessibility and localized UI acceptance", () => {
             authenticated: Boolean(scenario.requiresAuth),
             account: athleteAccount,
           });
-          await page.goto(scenario.path);
-          await waitForApp(page);
-          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-          await page.locator("h1, h2, h3").first().waitFor({ state: "visible" });
-          for (const selector of scenario.ready ?? []) {
-            await expect(page.locator(selector).first()).toBeVisible();
-          }
-          await assertAccessible(page);
-          if (scenario.nonTextContrast) {
-            await assertNonTextContrast(page, scenario.nonTextContrast);
+          const releaseProgressRequests = await controlProgressRequests(
+            page,
+            scenario.progressRequests,
+          );
+          try {
+            await page.goto(typeof scenario.path === "function" ? scenario.path() : scenario.path);
+            await waitForApp(page);
+            await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+            await page.locator("h1, h2, h3").first().waitFor({ state: "visible" });
+            for (const selector of scenario.ready ?? []) {
+              await expect(page.locator(selector).first()).toBeVisible();
+            }
+            for (const selector of scenario.absent ?? []) {
+              await expect(page.locator(selector)).toHaveCount(0);
+            }
+            await assertAccessible(page);
+            if (scenario.nonTextContrast) {
+              await assertNonTextContrast(page, scenario.nonTextContrast);
+            }
+          } finally {
+            await releaseProgressRequests();
           }
         });
       }

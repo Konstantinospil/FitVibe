@@ -181,11 +181,10 @@ describe("PublishedLegalDocument", () => {
     render(<PublishedLegalDocument documentType="terms" title="Fallback title" />);
 
     expect(await screen.findByText("Legacy content")).toBeInTheDocument();
-    expect(ensureLegalTranslationsLoaded).toHaveBeenCalled();
+    // Only the document's own strings bundle.
+    expect(ensureLegalTranslationsLoaded).toHaveBeenCalledWith("terms");
     expect(getPublishedLegalDocument).toHaveBeenCalledWith("terms", "de");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Historische Bedingungen",
-    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Historische Bedingungen");
     expect(screen.queryByTestId("version")).not.toBeInTheDocument();
     expect(screen.getByTestId("effective-date")).toHaveTextContent("20261001");
     expect(screen.queryByTestId("legacy-notice")).not.toBeInTheDocument();
@@ -356,5 +355,4 @@ describe("PublishedLegalDocument", () => {
     expect(screen.queryByText("Accept all")).not.toBeInTheDocument();
     expect(screen.queryByText("Symbol(unsupported)")).not.toBeInTheDocument();
   });
-
 });

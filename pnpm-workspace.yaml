@@ -24,6 +24,6 @@ forceLegacyDeploy: true
 # pnpm 12 reads dependency-resolution policy from pnpm-workspace.yaml.
 # Regenerate combined PR #594/#595 OpenTelemetry 3 dependency lockfile.
 overrides:
-  'chrome-launcher': '^1.2.1'
+  'chrome-launcher': '^1.2.3'
   'glob': '14.0.7'
   'minimatch@10': '11.0.10'

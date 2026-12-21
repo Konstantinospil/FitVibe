@@ -1,4 +1,5 @@
 import { insertAudit } from "../common/audit.util.js";
+import { isAdultAccount } from "../users/users.age-policy.js";
 import {
   insertSessionFeedItemAtomic,
   retireSessionFeedItem,
@@ -35,7 +36,12 @@ export async function reconcileSessionPublication(
   visibility: string,
 ): Promise<void> {
   if (status === "completed" && (visibility === "public" || visibility === "followers")) {
-    await ensureSessionPublished(ownerId, sessionId, visibility);
+    // FR-017: a restricted account's session that was shared before the gate
+    // isn't published again; one already on the feed is kept and hidden at
+    // read time (ADR-054 §8).
+    if (await isAdultAccount(ownerId)) {
+      await ensureSessionPublished(ownerId, sessionId, visibility);
+    }
     return;
   }
   await retireSessionFeedItem(sessionId);

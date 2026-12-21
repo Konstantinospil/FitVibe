@@ -231,6 +231,18 @@ const workoutErrors = {
     ...jsonContent("#/components/schemas/ErrorResponse"),
   },
 };
+// FR-017 (ADR-054 §8, ADR-056): sharing beyond private, publishing, share links,
+// public workouts and comments are refused for minors and accounts without a
+// date of birth. Mirrors modules/users/users.age-policy.ts.
+const ageRestrictedDescription =
+  "`E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed.";
+const ageRestrictedError = {
+  403: {
+    description: ageRestrictedDescription,
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+
 const workoutValidationError = {
   400: {
     description: "Invalid body or query (`error` is the zod field report).",
@@ -371,6 +383,30 @@ const paths = {
       },
     },
   },
+  "/users/me/date-of-birth": {
+    put: {
+      summary: "Add a date of birth, once",
+      description:
+        "For an account without a date of birth (US-24.1). Same rules as registration: an age within the account limits, so never in the future. After it is set, only an admin can correct it. The audit entry records who and when, not the date.",
+      tags: ["Users"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/SetDateOfBirthRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/UserProfile"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+        409: {
+          description:
+            "`E.USER.DATE_OF_BIRTH_ALREADY_SET`: the account already has a date of birth.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        422: {
+          description: "`E.VALIDATION_ERROR`: not a date, or an age outside the account limits.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        429: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
   "/users/me/preferences": {
     get: {
       summary: "Get user preferences",
@@ -504,6 +540,7 @@ const paths = {
       responses: {
         201: jsonContent("#/components/schemas/Session"),
         400: jsonContent("#/components/schemas/ErrorResponse"),
+        ...ageRestrictedError,
       },
     },
   },
@@ -547,7 +584,7 @@ const paths = {
           ...jsonContent("#/components/schemas/ErrorResponse"),
         },
         403: {
-          description: "CSRF check failed.",
+          description: `CSRF check failed, or ${ageRestrictedDescription} Sending \`visibility: "private"\` (stop sharing) is always allowed.`,
           ...jsonContent("#/components/schemas/ErrorResponse"),
         },
         404: {
@@ -881,6 +918,7 @@ const paths = {
       responses: {
         200: jsonContent("#/components/schemas/WorkoutCard"),
         ...workoutValidationError,
+        ...ageRestrictedError,
         ...workoutErrors,
       },
     },
@@ -1341,8 +1379,27 @@ const schemas = {
       updatedAt: { type: "string", format: "date-time" },
       met_value: { type: ["number", "null"], minimum: 0.1, maximum: 30 },
       seconds_per_rep: { type: ["number", "null"], minimum: 0.1, maximum: 120 },
+      profile: {
+        type: "object",
+        properties: {
+          dateOfBirth: {
+            type: ["string", "null"],
+            format: "date",
+            description:
+              "Only in the account owner's own responses (`/users/me`); null when the account has none.",
+          },
+        },
+      },
     },
     required: ["id", "email", "alias", "status", "createdAt"],
+  },
+  SetDateOfBirthRequest: {
+    type: "object",
+    properties: {
+      date_of_birth: { type: "string", format: "date", example: "2000-01-15" },
+    },
+    required: ["date_of_birth"],
+    additionalProperties: false,
   },
   PublicProfile: {
     type: "object",

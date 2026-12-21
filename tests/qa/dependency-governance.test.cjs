@@ -215,17 +215,44 @@ test("resolved dependency contract accepts a compatible direct dependency", () =
     assert.match(out, /satisfy supported manifest ranges/);
   }));
 
-test("Lighthouse 13.6.0 comes from @lhci/cli natively, without Lighthouse, Zod or Jest overrides", () => {
+test("Lighthouse versions come only from the root pin and @lhci's own pin, without Lighthouse, Zod or Jest overrides", () => {
+  // ADR-057: the root lighthouse devDependency (used by the tests/perf runners that
+  // import "lighthouse") follows Dependabot; @lhci/utils keeps the exact version it pins.
   const workspace = fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   const inventory = JSON.parse(
     fs.readFileSync(path.join(root, "docs/dependency-overrides.json"), "utf8"),
   );
   const lock = fs.readFileSync(path.join(root, "pnpm-lock.yaml"), "utf8");
-  assert.equal(manifest.devDependencies.lighthouse, "13.6.0");
-  // @lhci/cli 0.16.x pins lighthouse 13.6.0 itself, so the former override was a no-op.
-  assert.match(lock, /^  '?@lhci\/cli@0\.16\./m);
-  assert.doesNotMatch(lock, /^  '?lighthouse@(?!13\.6\.0)/m);
+  const rootPin = manifest.devDependencies.lighthouse;
+  assert.match(rootPin, /^\d+\.\d+\.\d+$/, "root lighthouse must be an exact version");
+  assert.match(
+    lock,
+    new RegExp(
+      `\\n      lighthouse:\\n        specifier: ${rootPin.replace(/\./g, "\\.")}\\n        version: ${rootPin.replace(/\./g, "\\.")}\\(`,
+    ),
+    "the root importer must resolve exactly the pinned lighthouse version",
+  );
+  // @lhci/cli follows Dependabot as well, so derive its version from the manifest range and the
+  // root importer instead of pinning a release line here (ADR-057 §4: no hard-coded version).
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const lhciRange = manifest.devDependencies["@lhci/cli"];
+  assert.ok(lhciRange, "@lhci/cli must be a root devDependency");
+  const lhciCli = new RegExp(
+    `\\n      '@lhci/cli':\\n        specifier: ${escapeRegExp(lhciRange)}\\n        version: (\\d+\\.\\d+\\.\\d+)\\(`,
+  ).exec(lock);
+  assert.ok(lhciCli, "the root importer must resolve @lhci/cli from its manifest range");
+  assert.match(lock, new RegExp(`^  '@lhci/cli@${escapeRegExp(lhciCli[1])}':$`, "m"));
+  const lhciUtils =
+    /^  '@lhci\/utils@[^\n]+\n    dependencies:\n(?:      [^\n]+\n)*?      lighthouse: (\d+\.\d+\.\d+)\(/m.exec(
+      lock,
+    );
+  assert.ok(lhciUtils, "@lhci/utils must declare its own lighthouse dependency");
+  const allowed = new Set([rootPin, lhciUtils[1]]);
+  const resolved = [...lock.matchAll(/^  '?lighthouse@(\d+\.\d+\.\d+)/gm)].map((m) => m[1]);
+  assert.ok(resolved.length > 0, "lighthouse must be in the lockfile");
+  for (const version of resolved)
+    assert.ok(allowed.has(version), `unexpected lighthouse ${version} in the lockfile`);
   assert.doesNotMatch(workspace, /^  ['"]?(?:lighthouse|zod|chromium-bidi>zod|jest)['"]?:/m);
   assert.ok(
     !inventory.overrides.some((item) =>
@@ -324,4 +351,45 @@ test("Dockerfiles take pnpm from packageManager and deploy in legacy mode", () =
     !fs.existsSync(path.join(root, ".npmrc")),
     "pnpm 12 ignores .npmrc settings; configure pnpm-workspace.yaml",
   );
+});
+
+test("Playwright container images match the resolved @playwright/test version", () => {
+  // Browser builds ship inside the image, so a Dependabot bump of @playwright/test without the
+  // matching image fails every containerised job with "Executable doesn't exist".
+  const lock = fs.readFileSync(path.join(root, "pnpm-lock.yaml"), "utf8");
+  const playwrightVersions = new Set(
+    [
+      ...lock.matchAll(
+        /\n      '@playwright\/test':\n        specifier: [^\n]+\n        version: (\d+\.\d+\.\d+)/g,
+      ),
+    ].map((match) => match[1]),
+  );
+  assert.equal(
+    playwrightVersions.size,
+    1,
+    "every importer must resolve the same @playwright/test version",
+  );
+  const [playwrightVersion] = playwrightVersions;
+  const workflowDir = path.join(root, ".github/workflows");
+  const sources = [
+    ...fs
+      .readdirSync(workflowDir)
+      .filter((name) => /\.ya?ml$/.test(name))
+      .map((name) => path.join(workflowDir, name)),
+    path.join(root, "tests/frontend/visual/scripts/update-linux-baselines.mjs"),
+  ];
+  const pins = sources.flatMap((file) =>
+    [
+      ...fs
+        .readFileSync(file, "utf8")
+        .matchAll(/mcr\.microsoft\.com\/playwright:v(\d+\.\d+\.\d+)/g),
+    ].map((match) => ({ file: path.relative(root, file), version: match[1] })),
+  );
+  assert.ok(pins.length > 0, "expected at least one pinned Playwright image");
+  for (const pin of pins)
+    assert.equal(
+      pin.version,
+      playwrightVersion,
+      `${pin.file} pins Playwright image v${pin.version}`,
+    );
 });

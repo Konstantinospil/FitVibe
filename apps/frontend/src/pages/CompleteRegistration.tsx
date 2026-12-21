@@ -25,6 +25,7 @@ import {
 } from "../services/api";
 import { useRequiredFieldValidation } from "../hooks/useRequiredFieldValidation";
 import { ACCOUNT_LIMITS } from "../config/account";
+import { dateOfBirthBounds, isDateOfBirthInRange } from "../lib/account/dateOfBirth";
 
 const AVATAR_PROBLEM_KEYS: Record<ImageFileProblem, string> = {
   invalidType: "auth.register.avatarInvalidType",
@@ -32,13 +33,6 @@ const AVATAR_PROBLEM_KEYS: Record<ImageFileProblem, string> = {
 };
 
 type LinkState = "checking" | "ready" | "invalid" | "expired" | "done";
-
-function dateYearsAgo(years: number): string {
-  const today = new Date();
-  return new Date(Date.UTC(today.getUTCFullYear() - years, today.getUTCMonth(), today.getUTCDate()))
-    .toISOString()
-    .slice(0, 10);
-}
 
 function usernameFromEmail(email: string): string {
   return email.split("@")[0].replace(/[^a-zA-Z0-9_.-]/g, "_");
@@ -176,10 +170,7 @@ const CompleteRegistration: React.FC = () => {
       return;
     }
 
-    if (
-      dateOfBirth > dateYearsAgo(ACCOUNT_LIMITS.minAgeYears) ||
-      dateOfBirth < dateYearsAgo(ACCOUNT_LIMITS.maxAgeYears)
-    ) {
+    if (!isDateOfBirthInRange(dateOfBirth)) {
       setError(t("auth.register.dateOfBirthInvalid"));
       return;
     }
@@ -375,10 +366,13 @@ const CompleteRegistration: React.FC = () => {
 
         <InputField
           label={t("auth.register.dateOfBirthLabel")}
+          helperText={t("auth.register.dateOfBirthHelp", {
+            adultAge: ACCOUNT_LIMITS.adultAgeYears,
+          })}
           name="dateOfBirth"
           type="date"
-          min={dateYearsAgo(ACCOUNT_LIMITS.maxAgeYears)}
-          max={dateYearsAgo(ACCOUNT_LIMITS.minAgeYears)}
+          min={dateOfBirthBounds().min}
+          max={dateOfBirthBounds().max}
           required
           value={dateOfBirth}
           onChange={(event) => setDateOfBirth(event.target.value)}

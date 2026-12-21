@@ -12,6 +12,8 @@ A useful review order is public/authentication → onboarding → authenticated 
 | `worker-athlete` | Verified worker account and session; completed onboarding; persisted essential-only consent |
 | `disposable-athlete` | Newly registered and verified per-test account; consent reverified after login identity rotation; 2FA invitation resolved |
 
+Sessions occupy time on their athlete's calendar, so spec files that schedule at fixed hours today set `athleteGroup: "planner"` (`tests/frontend/e2e/fixtures.cjs`). Playwright runs them in a worker with a `worker-athlete` of its own, away from specs that log workouts "now". Test times must not depend on the hour CI runs at: every run should lay out the same page.
+
 Explicit consent-lifecycle tests use `consentRequiredPage`, which **must not** inherit a preaccepted consent state.
 
 ## Enforcement

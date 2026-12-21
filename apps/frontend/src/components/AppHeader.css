@@ -105,8 +105,7 @@
   cursor: not-allowed;
 }
 
-.app-header__nav-icon,
-.app-header__logout-icon {
+.app-header__nav-icon {
   width: var(--app-header-icon-size);
   height: var(--app-header-icon-size);
   flex: none;
@@ -121,20 +120,39 @@
   flex: 0 0 auto;
 }
 
-/* The slogan and labelled items fit in every locale only from 1280px;
-   below that the longest translations (el, fr) overflow or overlap. */
+/* Labels collapse to icons when they do not fit. Below 1280px that is true in
+   every locale, so CSS alone decides (the server-rendered default). From 1280px
+   the longest translations (fr, el) can still overflow, so AppHeader also sets
+   data-compact on the inner row whenever its labelled layout is measured too
+   wide (useCompactOnOverflow). Both paths apply the same rules. */
 @media (max-width: 1279px) {
   .app-header__slogan,
   .app-header__nav-label,
-  .app-header__logout-label,
-  .app-header .language-switcher__code {
+  .app-header .language-switcher__code,
+  .app-header__logout [data-slot="content"] > span:has(> .app-header__logout-label) {
     display: none;
   }
 
-  .app-header--writing .app-header__nav-item {
+  .app-header--writing .app-header__nav-item,
+  .app-header__utilities .app-header__logout {
     width: var(--app-header-nav-target);
     padding: var(--space-xs);
   }
+}
+
+.app-header__inner[data-compact="true"]
+  :is(
+    .app-header__slogan,
+    .app-header__nav-label,
+    .language-switcher__code,
+    .app-header__logout [data-slot="content"] > span:has(> .app-header__logout-label)
+  ) {
+  display: none;
+}
+
+.app-header__inner[data-compact="true"] :is(.app-header__nav-item, .app-header__logout) {
+  width: var(--app-header-nav-target);
+  padding: var(--space-xs);
 }
 
 @media (max-width: 1100px) {
@@ -150,6 +168,8 @@
   }
 }
 
+/* Phones: brand and utilities share the first row, navigation takes the
+   second and splits it evenly so all six targets fit from 320px. */
 @media (max-width: 720px) {
   .app-header__inner {
     flex-wrap: wrap;
@@ -159,17 +179,27 @@
   .app-header__brand {
     order: 0;
     flex: 1 1 auto;
+    min-width: var(--brand-mark-sm);
   }
 
   .app-header__utilities {
     order: 1;
+    /* The divider separates navigation from utilities; on phones they are on
+       different rows, so it would only float at the start of the row. */
+    padding-left: 0;
+    border-left: none;
   }
 
   .app-header__navigation {
     order: 2;
     width: 100%;
     justify-content: space-between;
+    gap: 0;
     overflow-x: auto;
+  }
+
+  .app-header--writing .app-header__nav-item {
+    flex: 1 1 0;
   }
 
   .app-header--writing .app-header__inner {

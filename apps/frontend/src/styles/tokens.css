@@ -60,6 +60,8 @@
   --modal-width-sm: 28rem;
   --modal-width-md: 40rem;
   --modal-width-lg: 56rem;
+  /* The visible viewport, excluding mobile browser bars that slide in and out. */
+  --viewport-height: 100dvh;
   --legal-document-max-width: var(--modal-width-lg);
   --legal-document-max-height: calc(100dvh - var(--space-3xl));
   --legal-document-mobile-max-height: calc(100dvh - var(--space-lg));
@@ -449,11 +451,8 @@
     var(--color-warning) var(--transparency-disabled),
     var(--color-surface)
   );
-  --surface-info-subtle: color-mix(
-    in srgb,
-    var(--color-focus) var(--transparency-disabled),
-    var(--color-surface)
-  );
+  /* Info tones are built on the focus colour. */
+  --border-info-subtle: var(--border-focus-subtle);
   --color-warning-icon: var(--color-warning);
   --color-info-icon: var(--color-focus);
 }

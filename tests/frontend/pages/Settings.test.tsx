@@ -169,6 +169,57 @@ describe("Settings", () => {
     expect(screen.getByText("settings.security.enabled")).toBeInTheDocument();
   });
 
+  it("shows the panels together once every section has loaded, so none is pushed down", async () => {
+    let resolveProfile!: (value: Awaited<ReturnType<typeof api.getCurrentUser>>) => void;
+    vi.mocked(api.getCurrentUser).mockReturnValue(
+      new Promise((resolve) => {
+        resolveProfile = resolve;
+      }),
+    );
+    renderSettings();
+
+    // Preferences and the other sections have resolved, but the profile above them
+    // has not: nothing is painted where the profile form will appear.
+    await waitFor(() => expect(api.getUserPreferences).toHaveBeenCalled());
+    expect(screen.getByRole("status")).toHaveTextContent("common.loading");
+    expect(screen.queryByText("settings.preferences.title")).not.toBeInTheDocument();
+
+    resolveProfile({ id: "u1", username: "athlete", displayName: "Athlete" });
+    expect(await screen.findByDisplayValue("Athlete")).toBeInTheDocument();
+    expect(screen.getByText("settings.preferences.title")).toBeInTheDocument();
+    expect(screen.queryByText("common.loading")).not.toBeInTheDocument();
+  });
+
+  it("offers the set-once date of birth in the profile panel (US-24.1)", async () => {
+    vi.mocked(api.getCurrentUser).mockResolvedValue({
+      id: "u1",
+      username: "athlete",
+      displayName: "Athlete",
+      dateOfBirth: null,
+    });
+    renderSettings();
+
+    const field = await screen.findByLabelText("settings.profile.dateOfBirth.label");
+    expect(field).not.toHaveAttribute("readonly");
+    expect(
+      screen.getByRole("button", { name: "settings.profile.dateOfBirth.save" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a saved date of birth read-only", async () => {
+    vi.mocked(api.getCurrentUser).mockResolvedValue({
+      id: "u1",
+      username: "athlete",
+      displayName: "Athlete",
+      dateOfBirth: "1990-01-01",
+    });
+    renderSettings();
+
+    const field = await screen.findByLabelText("settings.profile.dateOfBirth.label");
+    expect(field).toHaveValue("1990-01-01");
+    expect(field).toHaveAttribute("readonly");
+  });
+
   it("shows the user's initials when no avatar exists", async () => {
     vi.mocked(api.getCurrentUser).mockResolvedValue({
       id: "u1",
