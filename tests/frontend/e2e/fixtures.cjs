@@ -64,6 +64,9 @@ const test = base.extend({
     } finally {
       const record = diagnostics.snapshot();
       diagnostics.stop();
+      // The consent handler above may still be waiting out a Retry-After. Without this it
+      // would wake after the test, call a closed request context and fail the next test.
+      await page.unrouteAll({ behavior: "ignoreErrors" });
       if (testInfo.status !== "passed" || Object.values(record).some((values) => values.length)) {
         await testInfo.attach("browser-diagnostics.json", {
           body: Buffer.from(JSON.stringify(record, null, 2)),
