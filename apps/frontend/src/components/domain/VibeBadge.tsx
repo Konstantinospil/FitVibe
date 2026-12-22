@@ -15,7 +15,8 @@ export interface VibeBadgeProps {
 
 /**
  * One Vibe as a selectable hexagon with its name, level and points as text, so
- * nothing needs a click or relies on colour (issue 348).
+ * nothing needs a click or relies on colour (issue 348). That text is also the
+ * accessible name; the spaces keep its parts apart when read out.
  */
 export const VibeBadge: React.FC<VibeBadgeProps> = ({
   vibe,
@@ -30,7 +31,6 @@ export const VibeBadge: React.FC<VibeBadgeProps> = ({
     className="vibe-badge-button"
     data-vibe={vibe}
     aria-pressed={selected}
-    aria-label={[label, level, points].filter(Boolean).join(", ")}
     onClick={() => onSelect?.(vibe)}
   >
     <span data-component="vibe-badge" data-vibe={vibe} data-size="lg">
@@ -44,8 +44,8 @@ export const VibeBadge: React.FC<VibeBadgeProps> = ({
       </svg>
       <VibeIcon vibe={vibe} />
     </span>
-    <span className="vibe-badge-button__name">{label}</span>
-    {level ? <span className="typography-supporting">{level}</span> : null}
+    <span className="vibe-badge-button__name">{label}</span>{" "}
+    {level ? <span className="typography-supporting">{level}</span> : null}{" "}
     {points ? <span className="typography-supporting text-secondary">{points}</span> : null}
   </button>
 );

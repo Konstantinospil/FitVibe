@@ -91,6 +91,6 @@ describe("VibeformConstellation", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Strength, Level 4, 20 points" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Strength Level 4 20 points" })).toBeVisible();
   });
 });

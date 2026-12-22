@@ -116,7 +116,7 @@ describe("Dashboard", () => {
     renderDashboard();
     await screen.findByText("vibeform:flow");
     const name = (vibe: string, level: string, points: number) =>
-      `vibes.${vibe}.name, dashboard.vibeLevel:${level}, homeSurface.session.points:${points}`;
+      `vibes.${vibe}.name dashboard.vibeLevel:${level} homeSurface.session.points:${points}`;
 
     expect(screen.getAllByRole("button", { name: /dashboard\.vibeLevel/ })).toHaveLength(6);
     // Strength is selected first and was never trained.

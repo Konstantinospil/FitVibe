@@ -7,7 +7,7 @@ describe("VibeBadge", () => {
   it("writes out the Vibe, its level and points without a click", () => {
     render(<VibeBadge vibe="strength" label="Strength" level="Level 12.4" points="340 points" />);
 
-    const badge = screen.getByRole("button", { name: "Strength, Level 12.4, 340 points" });
+    const badge = screen.getByRole("button", { name: "Strength Level 12.4 340 points" });
     expect(badge).toHaveTextContent("Strength");
     expect(screen.getByText("Level 12.4")).toBeVisible();
     expect(screen.getByText("340 points")).toBeVisible();
