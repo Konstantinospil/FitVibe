@@ -618,14 +618,13 @@ describe("Feed Controller", () => {
 
   describe("getLeaderboardHandler", () => {
     it("should get leaderboard successfully with default scope and period", async () => {
-      const mockLeaderboard = [
-        {
-          rank: 1,
-          user: { id: userId, username: "testuser", displayName: "Test User" },
-          points: 1000,
-          badges: 5,
-        },
-      ];
+      const entry = {
+        rank: 1,
+        user: { id: userId, username: "testuser", displayName: "Test User" },
+        points: 1000,
+        badges: 5,
+      };
+      const mockLeaderboard = { leaderboard: [entry], viewer: entry };
 
       mockFeedService.getLeaderboard.mockResolvedValue(mockLeaderboard);
 
@@ -637,14 +636,14 @@ describe("Feed Controller", () => {
         limit: 25,
       });
       expect(mockResponse.json).toHaveBeenCalledWith({
-        leaderboard: mockLeaderboard,
+        ...mockLeaderboard,
         scope: "global",
         period: "week",
       });
     });
 
     it("should get leaderboard with friends scope", async () => {
-      const mockLeaderboard = [];
+      const mockLeaderboard = { leaderboard: [], viewer: null };
       mockRequest.query = { scope: "friends" };
       mockFeedService.getLeaderboard.mockResolvedValue(mockLeaderboard);
 
@@ -658,7 +657,7 @@ describe("Feed Controller", () => {
     });
 
     it("should get leaderboard with month period", async () => {
-      const mockLeaderboard = [];
+      const mockLeaderboard = { leaderboard: [], viewer: null };
       mockRequest.query = { period: "month" };
       mockFeedService.getLeaderboard.mockResolvedValue(mockLeaderboard);
 

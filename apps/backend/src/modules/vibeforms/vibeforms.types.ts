@@ -21,6 +21,7 @@ export interface VibeformPreferenceRow {
   template_version: number;
   body_profile: string;
   motion_enabled: boolean;
+  use_body_measurements: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -30,4 +31,5 @@ export const DEFAULT_VIBEFORM_PREFERENCES: VibeformPreferences = {
   templateVersion: VIBEFORM_TEMPLATE_VERSIONS.flow,
   bodyProfile: "balanced",
   motionEnabled: true,
+  useBodyMeasurements: false,
 };

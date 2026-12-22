@@ -1,54 +1,39 @@
 import type React from "react";
-import { useState } from "react";
-import { Button, type ButtonSize } from "@fitvibe/ui";
-import { useTranslation } from "react-i18next";
 import type { VibeKey } from "../../constants/vibes";
 import { VibeIcon } from "./VibeIcon";
 
 export interface VibeBadgeProps {
   vibe: VibeKey;
   label: string;
-  level?: React.ReactNode;
-  size?: ButtonSize;
-  disabled?: boolean;
+  /** Written out below the name, e.g. "Level 12.4". */
+  level?: string;
+  /** Written out below the level, e.g. "340 points". */
+  points?: string;
+  selected?: boolean;
+  onSelect?: (vibe: VibeKey) => void;
 }
 
+/**
+ * One Vibe as a selectable hexagon with its name, level and points as text, so
+ * nothing needs a click or relies on colour (issue 348).
+ */
 export const VibeBadge: React.FC<VibeBadgeProps> = ({
   vibe,
   label,
   level,
-  size = "lg",
-  disabled = false,
-}) => {
-  const { t } = useTranslation();
-  const [showLevel, setShowLevel] = useState(false);
-  const canRevealLevel = level !== undefined && level !== null;
-  const accessibleLevel =
-    typeof level === "string" || typeof level === "number" ? String(level) : t("vibeBadge.level");
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size={size}
-      disabled={disabled}
-      aria-label={
-        canRevealLevel
-          ? showLevel
-            ? t("vibeBadge.showIcon", { label, level: accessibleLevel })
-            : t("vibeBadge.showLevel", { label })
-          : label
-      }
-      aria-pressed={canRevealLevel ? showLevel : undefined}
-      data-component="vibe-badge"
-      data-vibe={vibe}
-      data-content={showLevel ? "level" : "icon"}
-      onClick={() => {
-        if (canRevealLevel) {
-          setShowLevel((current) => !current);
-        }
-      }}
-    >
+  points,
+  selected = false,
+  onSelect,
+}) => (
+  <button
+    type="button"
+    className="vibe-badge-button"
+    data-vibe={vibe}
+    aria-pressed={selected}
+    aria-label={[label, level, points].filter(Boolean).join(", ")}
+    onClick={() => onSelect?.(vibe)}
+  >
+    <span data-component="vibe-badge" data-vibe={vibe} data-size="lg">
       <svg
         aria-hidden="true"
         viewBox="0 0 100 100"
@@ -57,14 +42,12 @@ export const VibeBadge: React.FC<VibeBadgeProps> = ({
       >
         <polygon data-slot="vibe-frame-shape" points="50,3 93,25 93,75 50,97 7,75 7,25" />
       </svg>
-
-      {showLevel && canRevealLevel ? (
-        <span data-slot="vibe-level">{level}</span>
-      ) : (
-        <VibeIcon vibe={vibe} />
-      )}
-    </Button>
-  );
-};
+      <VibeIcon vibe={vibe} />
+    </span>
+    <span className="vibe-badge-button__name">{label}</span>
+    {level ? <span className="typography-supporting">{level}</span> : null}
+    {points ? <span className="typography-supporting text-secondary">{points}</span> : null}
+  </button>
+);
 
 VibeBadge.displayName = "VibeBadge";

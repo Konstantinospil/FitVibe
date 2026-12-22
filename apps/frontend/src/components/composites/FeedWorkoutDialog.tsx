@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button, TextareaControl } from "@fitvibe/ui";
 import { FeedComments } from "./FeedComments";
+import { FollowButton } from "./FollowButton";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
 import { Modal } from "./Modal";
 import { NodButton } from "./NodButton";
@@ -145,6 +146,14 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
               <FormFeedback tone="danger">{t("feedWorkout.bookmarkError")}</FormFeedback>
             ) : null}
           </FormStack>
+        ) : null}
+
+        {!ownWorkout ? (
+          <FollowButton
+            username={item.user.username}
+            name={name}
+            following={Boolean(item.isFollowing)}
+          />
         ) : null}
 
         {reporting ? (

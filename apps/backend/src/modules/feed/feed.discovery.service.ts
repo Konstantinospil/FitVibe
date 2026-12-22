@@ -6,8 +6,11 @@ import {
   getFeedItemStats,
   findUserNoddedFeedItems,
   findUserBookmarkedSessions,
+  findFollowedAmong,
   getLeaderboardRows,
 } from "./feed.repository.js";
+import type { LeaderboardPeriod, LeaderboardScope } from "./feed.leaderboard.repository.js";
+import { FEED_LEADERBOARD_DEFAULT_LIMIT } from "./feed.schemas.js";
 
 export interface FeedListResult {
   items: Array<{
@@ -28,6 +31,7 @@ export interface FeedListResult {
       comments: number;
       viewerHasNodded: boolean;
       viewerHasBookmarked: boolean;
+      viewerFollowsOwner: boolean;
     };
   }>;
   total: number;
@@ -85,6 +89,12 @@ export async function getFeed({
   const viewerBookmarks = viewerId
     ? await findUserBookmarkedSessions(viewerId, sessionIds)
     : new Set();
+  const viewerFollows = viewerId
+    ? await findFollowedAmong(
+        viewerId,
+        rows.map((row) => row.owner_id),
+      )
+    : new Set<string>();
 
   return {
     items: rows.map((row) => ({
@@ -107,6 +117,7 @@ export async function getFeed({
         comments: statsMap.get(row.feed_item_id)?.comments ?? 0,
         viewerHasNodded: viewerNods.has(row.feed_item_id),
         viewerHasBookmarked: row.session_id !== null ? viewerBookmarks.has(row.session_id) : false,
+        viewerFollowsOwner: viewerFollows.has(row.owner_id),
       },
     })),
     total,
@@ -115,43 +126,40 @@ export async function getFeed({
   };
 }
 
+export interface LeaderboardEntry {
+  rank: number;
+  user: { id: string; username: string; displayName: string };
+  points: number;
+  badges: number;
+}
+
+export interface LeaderboardResult {
+  leaderboard: LeaderboardEntry[];
+  /** The viewer's own place, or null without points in the period. Only they see it. */
+  viewer: LeaderboardEntry | null;
+}
+
+/** An opt-in points leaderboard for the current week or month (ADR-048, ADR-062). */
 export async function getLeaderboard(
-  viewerId: string | null,
-  options: { scope?: "global" | "friends"; period?: "week" | "month"; limit?: number } = {},
-): Promise<
-  Array<{
-    rank: number;
-    user: { id: string; username: string; displayName: string };
-    points: number;
-    badges: number;
-  }>
-> {
-  const scope = options.scope ?? "global";
-  const period = options.period ?? "week";
-
-  if (scope === "friends" && !viewerId) {
-    throw new HttpError(
-      401,
-      "E.FEED.AUTH_REQUIRED",
-      "Authentication required for friends leaderboard",
-    );
-  }
-
+  viewerId: string,
+  options: { scope?: LeaderboardScope; period?: LeaderboardPeriod; limit?: number } = {},
+): Promise<LeaderboardResult> {
+  const limit = options.limit ?? FEED_LEADERBOARD_DEFAULT_LIMIT;
   const rows = await getLeaderboardRows({
-    period,
-    scope,
-    viewerId: scope === "friends" ? (viewerId ?? undefined) : undefined,
-    limit: options.limit ?? 25,
+    viewerId,
+    period: options.period ?? "week",
+    scope: options.scope ?? "global",
+    limit,
   });
-
-  return rows.map((row, index) => ({
-    rank: index + 1,
-    user: {
-      id: row.user_id,
-      username: row.username,
-      displayName: row.display_name,
-    },
-    points: Number(row.points ?? 0),
-    badges: Number(row.badges_count ?? 0),
+  const entries = rows.map((row) => ({
+    rank: Number(row.rank),
+    user: { id: row.user_id, username: row.username, displayName: row.display_name },
+    points: Number(row.points),
+    badges: Number(row.badges_count),
   }));
+
+  return {
+    leaderboard: entries.slice(0, limit),
+    viewer: entries.find((entry) => entry.user.id === viewerId) ?? null,
+  };
 }

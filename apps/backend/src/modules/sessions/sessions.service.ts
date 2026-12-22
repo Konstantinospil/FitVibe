@@ -5,6 +5,7 @@ import {
   findOverlappingSessions,
   listSessions,
   getSessionById,
+  findSourceCreator,
   getSessionWithDetails,
   createSession,
   updateSession,
@@ -40,7 +41,11 @@ import { DEFAULT_SESSION_DURATION_MIN, type ScheduleWindow } from "./sessions.sc
 import { closedPause } from "./sessions.execution.service.js";
 import { assertVisibilityAllowed } from "../users/users.age-policy.js";
 import { archiveWorkoutsForSession } from "../workouts/workouts.repository.js";
-import { listActiveSessionVibeChanges } from "../points/vibe-level.repository.js";
+import {
+  listActiveSessionVibeChanges,
+  listActiveVibeLedger,
+} from "../points/vibe-level.repository.js";
+import { sessionLevelChange } from "../points/vibe-state.service.js";
 import { insertLoggedIntake } from "./sessions.intake.service.js";
 import { normalizeSessionStructure } from "./sessions.blocks.js";
 
@@ -95,8 +100,8 @@ export async function getOne(userId: string, id: string): Promise<SessionWithExe
   // The photo (ADR-044) and intake (ADR-045) are personal: a public session is
   // shown to anyone else without them. So is whether it is saved as a workout (ADR-052).
   return session.owner_id === userId
-    ? session
-    : { ...session, photo: null, intake: null, saved_workout: null };
+    ? { ...session, source_creator: await findSourceCreator(session.source_session_id, userId) }
+    : { ...session, photo: null, intake: null, saved_workout: null, source_creator: null };
 }
 
 /**
@@ -114,14 +119,21 @@ export async function getSessionVibeChanges(
     throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
   }
   const changes = await listActiveSessionVibeChanges(userId, id);
+  // Levels are the ones the Dashboard and Insights show (ADR-061), as they stood
+  // when this session was completed.
+  const ledger = changes.length > 0 ? await listActiveVibeLedger(userId, new Date()) : [];
   return {
     session_id: id,
-    changes: changes.map((change) => ({
-      domain_code: change.domain_code,
-      previous_level: change.old_vibe_level,
-      new_level: change.new_vibe_level,
-      change: change.change_amount,
-    })),
+    changes: changes.map((change) => {
+      const { previousLevel, newLevel } = sessionLevelChange(ledger, change.domain_code, id);
+      return {
+        domain_code: change.domain_code,
+        previous_level: previousLevel,
+        new_level: newLevel,
+        change: newLevel - previousLevel,
+        points: change.points_awarded ?? 0,
+      };
+    }),
   };
 }
 

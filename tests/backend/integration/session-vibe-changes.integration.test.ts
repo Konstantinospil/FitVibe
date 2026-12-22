@@ -19,6 +19,8 @@ type VibeChange = {
   change_amount: number;
   change_reason?: "session_completed" | "decay" | "manual_adjustment";
   is_active?: boolean;
+  domain_impact?: number;
+  points_awarded?: number;
 };
 
 /**
@@ -77,6 +79,8 @@ describeWithTestDatabase("Integration: session Vibe changes", () => {
       old_vibe_level: 1000,
       new_vibe_level: 1012.5,
       change_amount: 12.5,
+      domain_impact: 1,
+      points_awarded: 25,
     });
     await insertChange({
       ...base,
@@ -84,6 +88,8 @@ describeWithTestDatabase("Integration: session Vibe changes", () => {
       old_vibe_level: 980,
       new_vibe_level: 984,
       change_amount: 4,
+      domain_impact: 0.5,
+      points_awarded: 8,
     });
     // Superseded by a rebuild, a decay entry, and another session's change: none belong.
     await insertChange({
@@ -114,13 +120,18 @@ describeWithTestDatabase("Integration: session Vibe changes", () => {
     const response = await vibeChanges(owner, sessionId);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      session_id: sessionId,
-      changes: [
-        { domain_code: "endurance", previous_level: 980, new_level: 984, change: 4 },
-        { domain_code: "strength", previous_level: 1000, new_level: 1012.5, change: 12.5 },
-      ],
-    });
+    const { session_id: returnedId, changes } = response.body as {
+      session_id: string;
+      changes: Array<Record<string, number | string>>;
+    };
+    expect(returnedId).toBe(sessionId);
+    expect(changes.map((change) => change.domain_code)).toEqual(["endurance", "strength"]);
+    // The level athletes see (ADR-061): from 0, moved by the session's impact.
+    expect(changes[0]).toMatchObject({ previous_level: 0, points: 8 });
+    expect(changes[0].new_level).toBeCloseTo(0.5, 6);
+    expect(changes[0].change).toBeCloseTo(0.5, 6);
+    expect(changes[1]).toMatchObject({ points: 25 });
+    expect(changes[1].new_level).toBeCloseTo(1, 6);
   });
 
   it("is empty before the session's points are processed", async () => {

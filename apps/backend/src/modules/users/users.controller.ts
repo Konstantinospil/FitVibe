@@ -114,6 +114,7 @@ const privacyPatchSchema = z
     showEmail: z.boolean().optional(),
     showWeight: z.boolean().optional(),
     showFitnessLevel: z.boolean().optional(),
+    showOnLeaderboard: z.boolean().optional(),
   })
   .refine((value) => Object.values(value).some((field) => field !== undefined), {
     message: "At least one privacy field is required",

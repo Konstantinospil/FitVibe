@@ -29,6 +29,8 @@ import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
 import {
   FEED_BILLBOARD_DEFAULT_LIMIT,
   FEED_BILLBOARD_MAX_LIMIT,
+  FEED_LEADERBOARD_DEFAULT_LIMIT,
+  FEED_LEADERBOARD_MAX_LIMIT,
   FEED_COMMENT_PAGE_DEFAULT_LIMIT,
   FEED_COMMENT_PAGE_MAX_LIMIT,
 } from "./feed.schemas.js";
@@ -450,12 +452,15 @@ export async function getLeaderboardHandler(req: Request, res: Response): Promis
   if (!viewerId) {
     throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
   }
-  const requestedScope = req.query.scope as string | undefined;
-  const scope = requestedScope === "friends" ? "friends" : "global";
-  const period = (req.query.period as "week" | "month" | undefined) ?? "week";
-  const limit = parseLimit(req.query.limit, 25, 100);
-  const leaderboard = await getLeaderboard(viewerId, { scope, period, limit });
-  res.json({ leaderboard, scope, period });
+  const scope = req.query.scope === "friends" ? "friends" : "global";
+  const period = req.query.period === "month" ? "month" : "week";
+  const limit = parseLimit(
+    req.query.limit,
+    FEED_LEADERBOARD_DEFAULT_LIMIT,
+    FEED_LEADERBOARD_MAX_LIMIT,
+  );
+  const result = await getLeaderboard(viewerId, { scope, period, limit });
+  res.json({ ...result, scope, period });
 }
 
 export async function cloneSessionFromFeedHandler(req: Request, res: Response): Promise<void> {

@@ -38,6 +38,7 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-3.6 | Session Cloning    | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 5            | [US-3.6-session-cloning.md](./US-3.6-session-cloning.md)       |
 | US-3.7 | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
 | US-3.8 | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
+| US-3.9 | Leaderboards       | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 5            | [US-3.9-leaderboards.md](./US-3.9-leaderboards.md)             |
 
 ### Epic 4: Planner Completion
 
@@ -200,4 +201,4 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 
 ---
 
-**Total stories**: 97
+**Total stories**: 98

@@ -4,18 +4,24 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "../../src/pages/Dashboard";
 import * as vibeApi from "../../src/lib/vibeform/api";
+import { VIBE_KEYS } from "../../src/constants/vibes";
 import * as api from "../../src/services/api";
 import { cleanupQueryClient, createTestQueryClient } from "../helpers/testQueryClient";
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string, options?: { value?: number }) =>
-    options?.value === undefined ? key : `${key}:${options.value}` }),
+  useTranslation: () => ({
+    t: (key: string, options?: { value?: string; count?: number }) => {
+      const detail = options?.value ?? options?.count;
+      return detail === undefined ? key : `${key}:${detail}`;
+    },
+    i18n: { language: "en" },
+  }),
 }));
 
 vi.mock("../../src/lib/vibeform/api", () => ({ getMyVibeformProfile: vi.fn() }));
 vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
-  return { ...actual, getUserBadges: vi.fn() };
+  return { ...actual, getUserBadges: vi.fn(), getVibeStandings: vi.fn(), getLeaderboard: vi.fn() };
 });
 vi.mock("../../src/lib/vibeform/components/VibeformRenderer", () => ({
   VibeformRenderer: ({ profile }: { profile: { preferences: { templateCode: string } } }) => (
@@ -29,6 +35,7 @@ const profile = {
     templateVersion: 1,
     bodyProfile: "balanced" as const,
     motionEnabled: true,
+    useBodyMeasurements: false,
   },
   metrics: {
     intelligence: 0.4,
@@ -46,12 +53,21 @@ const profile = {
   calculatedAt: "2026-10-04T00:00:00.000Z",
 };
 
+const standings = VIBE_KEYS.map((vibe, index) => ({
+  vibe,
+  level: index + 0.44,
+  points: index * 100,
+  last_trained_at: index === 0 ? null : "2026-10-03T08:00:00.000Z",
+}));
+
 describe("Dashboard", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
     queryClient = createTestQueryClient();
     vi.mocked(vibeApi.getMyVibeformProfile).mockResolvedValue(profile);
+    vi.mocked(api.getVibeStandings).mockResolvedValue(standings);
+    vi.mocked(api.getLeaderboard).mockResolvedValue({ leaderboard: [], viewer: null });
     vi.mocked(api.getUserBadges).mockResolvedValue({
       badges: [{ id: "b1", code: "first", name: "First badge", description: "Earned" }],
       total: 1,
@@ -96,11 +112,22 @@ describe("Dashboard", () => {
     expect(frame).toContainElement(screen.getByText("vibeform:flow"));
   });
 
-  it("selects Vibes without changing persisted preferences", async () => {
+  it("shows every Vibe's level and points, and details the selected one", async () => {
     renderDashboard();
     await screen.findByText("vibeform:flow");
-    fireEvent.click(screen.getByRole("button", { name: "vibes.endurance.name" }));
-    expect(screen.getByText("dashboard.vibeValue:80")).toBeInTheDocument();
+    const name = (vibe: string, level: string, points: number) =>
+      `vibes.${vibe}.name, dashboard.vibeLevel:${level}, homeSurface.session.points:${points}`;
+
+    expect(screen.getAllByRole("button", { name: /dashboard\.vibeLevel/ })).toHaveLength(6);
+    // Strength is selected first and was never trained.
+    expect(screen.getByText("dashboard.neverTrained")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: name("endurance", "2.4", 200) }));
+
+    expect(
+      screen.getByRole("button", { name: name("endurance", "2.4", 200), pressed: true }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("dashboard.lastTrained")).toBeInTheDocument();
     expect(vibeApi.getMyVibeformProfile).toHaveBeenCalledTimes(1);
   });
 
@@ -117,6 +144,8 @@ describe("Dashboard", () => {
       .mockResolvedValueOnce(profile);
     renderDashboard();
     const retry = await screen.findByRole("button", { name: "actions.retry" });
+    // The page keeps its heading while the Vibeform is unavailable (issue 348).
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     fireEvent.click(retry);
     await waitFor(() => expect(screen.getByText("vibeform:flow")).toBeInTheDocument());
   });

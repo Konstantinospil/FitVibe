@@ -6,6 +6,8 @@ export interface VibeformPreferences {
   templateVersion: number;
   bodyProfile: VibeformBodyProfile;
   motionEnabled: boolean;
+  /** Let height and weight shape the form; off by default (issue 271). */
+  useBodyMeasurements: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export interface UpdateVibeformPreferencesInput {
   templateCode?: VibeformTemplateCode;
   bodyProfile?: VibeformBodyProfile;
   motionEnabled?: boolean;
+  useBodyMeasurements?: boolean;
 }
 
 export interface VibeformProfile {

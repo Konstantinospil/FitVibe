@@ -315,10 +315,6 @@
     "vibeformAccessibleLabel": "Votre Vibeform actuel",
     "loadingVibeform": "Chargement du Vibeform…",
     "vibeformError": "Votre Vibeform n’a pas pu être chargé.",
-    "vibesTitle": "Vibes",
-    "currentVibe": "Valeur actuelle",
-    "valueUnavailable": "Valeur indisponible",
-    "vibeValue": "{{value}} %",
     "badgesTitle": "Badges obtenus",
     "loadingBadges": "Chargement des badges…",
     "badgesError": "Les badges n’ont pas pu être chargés.",
@@ -337,7 +333,12 @@
       "trendVolume": "{{change}} kg par rapport à la période précédente",
       "unknown": "Inconnu",
       "week": "Semaine {{number}}"
-    }
+    },
+    "vibeLevel": "Niveau {{value}}",
+    "lastTrained": "Dernier entraînement : {{date}}",
+    "neverTrained": "Pas encore entraîné",
+    "levelNote": "Les niveaux partent de 0 et n'ont pas de plafond. L'entraînement fait monter un niveau et le repos le fait baisser : en garder un élevé demande de la régularité. Les points ne font que s'ajouter.",
+    "vibesError": "Vos niveaux de Vibe n'ont pas pu être chargés."
   },
   "progress": {
     "eyebrow": "Tendances et analyses",
@@ -710,7 +711,8 @@
       "showWeight": "Afficher le poids",
       "showWeightHelper": "Rendre votre poids visible sur votre profil",
       "showFitnessLevel": "Afficher le niveau de forme",
-      "showFitnessLevelHelper": "Rendre votre niveau de forme visible sur votre profil"
+      "showFitnessLevelHelper": "Rendre votre niveau de forme visible sur votre profil",
+      "showOnLeaderboard": "M'afficher dans les classements"
     },
     "dataExport": {
       "export": "Exporter mes données",
@@ -825,7 +827,8 @@
         "shoulderDominant": "Dominante épaules",
         "balanced": "Équilibré",
         "hipDominant": "Dominante hanches"
-      }
+      },
+      "useBodyMeasurements": "Laisser ma taille et mon poids façonner le Vibeform"
     }
   },
   "admin": {
@@ -1029,6 +1032,11 @@
       "billboard": "Le Billboard n'a pas pu être chargé.",
       "news": "Impossible de charger le fil d’actualité.",
       "activities": "Impossible de charger les activités précédentes."
+    },
+    "actions": {
+      "log": "Enregistrer",
+      "new": "Nouveau",
+      "plan": "Planifier"
     }
   },
   "feedWorkout": {
@@ -1277,7 +1285,8 @@
       "open": "Ouvrir tes entraînements",
       "needsExercises": "Ajoute au moins un exercice pour enregistrer cette séance comme entraînement.",
       "error": "L'entraînement n'a pas pu être enregistré."
-    }
+    },
+    "copiedFrom": "Copié depuis {{name}}."
   },
   "sessionBlocks": {
     "kind": {
@@ -1523,11 +1532,6 @@
   },
   "vibeformAccessibility": {
     "yourVibeform": "Votre Vibeform"
-  },
-  "vibeBadge": {
-    "level": "niveau",
-    "showIcon": "{label} : {level}. Afficher l’icône Vibe",
-    "showLevel": "{label}. Afficher le niveau"
   },
   "seo": {
     "title": "FitVibe – Planifiez, suivez et partagez vos entraînements",
@@ -1792,5 +1796,30 @@
     "formNone": "Pas encore de forme",
     "formNote": "La forme est une estimation tirée de ton propre entraînement : la part de ton meilleur état d'entraînement sur un Vibe que tu as conservée. Elle baisse pendant le repos et n'est pas un résultat de test.",
     "empty": "Aucune séance n'a entraîné de Vibe sur cette période. Les niveaux et la forme montrent tout de même où tu en es."
+  },
+  "follow": {
+    "follow": "Suivre {{name}}",
+    "unfollow": "Ne plus suivre {{name}}",
+    "notAllowed": "{{name}} n'accepte pas d'abonnés.",
+    "error": "Cela n'a pas fonctionné. Réessayez."
+  },
+  "leaderboard": {
+    "title": "Classement",
+    "rank": "Place {{rank}}",
+    "you": "{{name}} (vous)",
+    "scope": "Comparer avec",
+    "period": "Période",
+    "scopes": {
+      "global": "Tout le monde",
+      "friends": "Abonnements"
+    },
+    "periods": {
+      "week": "Cette semaine",
+      "month": "Ce mois-ci"
+    },
+    "loading": "Chargement du classement…",
+    "error": "Le classement n'a pas pu être chargé.",
+    "empty": "Personne dans ce classement n'a encore de points sur cette période.",
+    "privacy": "Seules les personnes ayant activé « M'afficher dans les classements » dans les Réglages apparaissent ici. Vous voyez toujours votre place ; les autres seulement si vous l'activez."
   }
 }

@@ -161,6 +161,13 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-3.8-AC02 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Proposed | Integration | [US-3.8-AC02.md](./US-3.8-AC02.md) |
 | US-3.8-AC03 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Proposed | E2E         | [US-3.8-AC03.md](./US-3.8-AC03.md) |
 
+#### US-3.9: Leaderboards
+
+| AC ID       | Story                                              | Status   | Test Method | File                               |
+| ----------- | -------------------------------------------------- | -------- | ----------- | ---------------------------------- |
+| US-3.9-AC01 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC01.md](./US-3.9-AC01.md) |
+| US-3.9-AC02 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC02.md](./US-3.9-AC02.md) |
+
 ### Epic 4: Planner Completion
 
 #### US-4.1: Plan CRUD
@@ -516,7 +523,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 219
+**Total ACs**: 221
 
 ### Epic 13: WCAG 2.2 Compliance Update
 

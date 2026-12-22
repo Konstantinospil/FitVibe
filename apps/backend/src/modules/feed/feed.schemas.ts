@@ -13,6 +13,10 @@ export const FEED_BILLBOARD_DEFAULT_LIMIT = 10;
 /** Most performances one Billboard request returns. */
 export const FEED_BILLBOARD_MAX_LIMIT = 50;
 
+/** Places shown on a leaderboard (ADR-048). */
+export const FEED_LEADERBOARD_DEFAULT_LIMIT = 25;
+export const FEED_LEADERBOARD_MAX_LIMIT = 100;
+
 export const ReportFeedItemSchema = z.object({
   reason: z.string().min(1).max(FEED_REPORT_REASON_MAX_LENGTH),
   details: z.string().max(FEED_REPORT_DETAILS_MAX_LENGTH).optional(),

@@ -38,7 +38,7 @@ Fitness is multidimensional and progress is personal. Balance means understandin
 
 ### Vibe levels
 
-- Show each Vibe's ADR-034 level at the end of the period and its change over the period.
+- Show each Vibe's level at the end of the period and its change over the period. Levels start at 0, have no upper limit and decay with rest ([ADR-061](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-061-uncapped-decaying-vibe-levels.md)).
 
 ### Form (detraining)
 
@@ -55,7 +55,7 @@ Fitness is multidimensional and progress is personal. Balance means understandin
 
 - No single composite balance or fitness score.
 - No measured capability or benchmark results until the research in #353 is done; form is a training-derived estimate and must not be presented as a test result.
-- Points, Vibe levels, badges and leaderboards are unchanged (ADR-034).
+- Points, badges and leaderboards are unchanged (ADR-034).
 - Not shown on public profiles or feed posts (#98 governs Vibeform visibility).
 
 ## Related Epic

@@ -1,5 +1,6 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
 import type { ScheduleWindow } from "./sessions.schedule.js";
 import type {
   PaginatedResult,
@@ -374,6 +375,28 @@ export async function listSessions(
   }));
 
   return { data: summaries, total, limit, offset };
+}
+
+/**
+ * The athlete a copied workout came from (US-3.6), while their account is active
+ * and no block stands between them and the viewer.
+ */
+export async function findSourceCreator(
+  sourceSessionId: string | null | undefined,
+  viewerId: string,
+): Promise<{ username: string; display_name: string } | null> {
+  if (!sourceSessionId) {
+    return null;
+  }
+  const query = db("sessions as s")
+    .join("users as u", "u.id", "s.owner_id")
+    .join("profiles as p", "p.user_id", "s.owner_id")
+    .where("s.id", sourceSessionId)
+    .select("p.alias as username", "u.display_name");
+  whereActiveAccount(query, "u");
+  whereNoBlockBetween(query, viewerId, "s.owner_id");
+  const row = await query.first<{ username: string; display_name: string } | undefined>();
+  return row ?? null;
 }
 
 export async function getSessionById(

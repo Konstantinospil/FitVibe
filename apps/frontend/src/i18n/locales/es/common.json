@@ -315,10 +315,6 @@
     "vibeformAccessibleLabel": "Tu Vibeform actual",
     "loadingVibeform": "Cargando Vibeform…",
     "vibeformError": "No se pudo cargar tu Vibeform.",
-    "vibesTitle": "Vibes",
-    "currentVibe": "Valor actual",
-    "valueUnavailable": "Valor no disponible",
-    "vibeValue": "{{value}} %",
     "badgesTitle": "Insignias obtenidas",
     "loadingBadges": "Cargando insignias…",
     "badgesError": "No se pudieron cargar las insignias.",
@@ -337,7 +333,12 @@
       "trendVolume": "{{change}} kg respecto al período anterior",
       "unknown": "Desconocido",
       "week": "Semana {{number}}"
-    }
+    },
+    "vibeLevel": "Nivel {{value}}",
+    "lastTrained": "Último entrenamiento: {{date}}",
+    "neverTrained": "Aún sin entrenar",
+    "levelNote": "Los niveles empiezan en 0 y no tienen límite. Entrenar sube un nivel y descansar lo baja, así que mantener uno alto exige constancia. Los puntos solo se suman.",
+    "vibesError": "No se pudieron cargar tus niveles de Vibe."
   },
   "progress": {
     "eyebrow": "Tendencias e insights",
@@ -710,7 +711,8 @@
       "showWeight": "Mostrar peso",
       "showWeightHelper": "Hacer visible tu peso en el perfil",
       "showFitnessLevel": "Mostrar nivel de fitness",
-      "showFitnessLevelHelper": "Hacer visible tu nivel de fitness en el perfil"
+      "showFitnessLevelHelper": "Hacer visible tu nivel de fitness en el perfil",
+      "showOnLeaderboard": "Mostrarme en las clasificaciones"
     },
     "dataExport": {
       "export": "Exportar mis datos",
@@ -825,7 +827,8 @@
         "shoulderDominant": "Dominante de hombros",
         "balanced": "Equilibrado",
         "hipDominant": "Dominante de caderas"
-      }
+      },
+      "useBodyMeasurements": "Permitir que mi altura y mi peso den forma al Vibeform"
     }
   },
   "admin": {
@@ -1029,6 +1032,11 @@
       "billboard": "No se pudo cargar el Billboard.",
       "news": "No se pudieron cargar las noticias.",
       "activities": "No se pudieron cargar las actividades anteriores."
+    },
+    "actions": {
+      "log": "Registrar",
+      "new": "Nuevo",
+      "plan": "Planificar"
     }
   },
   "feedWorkout": {
@@ -1277,7 +1285,8 @@
       "open": "Abrir tus entrenamientos",
       "needsExercises": "Añade al menos un ejercicio para guardar esta sesión como entrenamiento.",
       "error": "No se pudo guardar el entrenamiento."
-    }
+    },
+    "copiedFrom": "Copiado de {{name}}."
   },
   "sessionBlocks": {
     "kind": {
@@ -1523,11 +1532,6 @@
   },
   "vibeformAccessibility": {
     "yourVibeform": "Tu Vibeform"
-  },
-  "vibeBadge": {
-    "level": "nivel",
-    "showIcon": "{label}: {level}. Mostrar icono Vibe",
-    "showLevel": "{label}. Mostrar nivel"
   },
   "seo": {
     "title": "FitVibe – Planifica, registra y comparte tus entrenamientos",
@@ -1792,5 +1796,30 @@
     "formNone": "Aún sin forma",
     "formNote": "La forma es una estimación a partir de tu propio entrenamiento: cuánto conservas de tu mejor estado de entrenamiento en un Vibe. Baja mientras descansas y no es el resultado de una prueba.",
     "empty": "Ningún entrenamiento trabajó un Vibe en este periodo. Los niveles y la forma siguen mostrando dónde estás."
+  },
+  "follow": {
+    "follow": "Seguir a {{name}}",
+    "unfollow": "Dejar de seguir a {{name}}",
+    "notAllowed": "{{name}} no acepta seguidores.",
+    "error": "No ha funcionado. Inténtalo de nuevo."
+  },
+  "leaderboard": {
+    "title": "Clasificación",
+    "rank": "Puesto {{rank}}",
+    "you": "{{name}} (tú)",
+    "scope": "Comparar con",
+    "period": "Periodo",
+    "scopes": {
+      "global": "Todos",
+      "friends": "Siguiendo"
+    },
+    "periods": {
+      "week": "Esta semana",
+      "month": "Este mes"
+    },
+    "loading": "Cargando clasificación…",
+    "error": "No se pudo cargar la clasificación.",
+    "empty": "Nadie en esta clasificación tiene puntos en este periodo todavía.",
+    "privacy": "Aquí solo aparece quien activó «Mostrarme en las clasificaciones» en Ajustes. Tú siempre ves tu puesto; los demás solo si lo activas."
   }
 }

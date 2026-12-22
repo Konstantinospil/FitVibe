@@ -79,3 +79,68 @@
   inset-inline-start: 68%;
   inset-block-start: 85%;
 }
+
+/* A Vibe's hexagon with its name, level and points below it. */
+.vibe-badge-button {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-xs);
+  border: var(--control-border-width) solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.vibe-badge-button[aria-pressed="true"] {
+  border-color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
+.vibe-badge-button [data-component="vibe-badge"] {
+  display: grid;
+  place-items: center;
+}
+
+.vibe-badge-button__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Too narrow for labels around the figure: it keeps its hexagon and the Vibes
+ * follow below in the same reading order. */
+@media (max-width: 720px) {
+  .vibeform-constellation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+    aspect-ratio: auto;
+  }
+
+  .vibeform-constellation__frame,
+  .vibeform-constellation__center {
+    position: relative;
+    inset-inline-start: auto;
+    inset-block-start: auto;
+    grid-area: 1 / 1 / 2 / -1;
+    aspect-ratio: 1;
+    block-size: auto;
+    transform: none;
+  }
+
+  .vibeform-constellation__center {
+    inset: auto;
+    place-self: center;
+    inline-size: 60%;
+  }
+
+  .vibeform-constellation__slot[data-vibe] {
+    position: static;
+    transform: none;
+  }
+
+  .vibe-badge-button {
+    inline-size: 100%;
+  }
+}

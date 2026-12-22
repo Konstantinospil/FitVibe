@@ -589,6 +589,84 @@
         }
       }
     },
+    "/users/me/privacy": {
+      "get": {
+        "summary": "Get the current user's privacy settings",
+        "tags": ["Users"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacySettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update the current user's privacy settings",
+        "tags": ["Users"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePrivacySettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacySettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/{alias}": {
       "get": {
         "summary": "Get public profile by alias",
@@ -2591,6 +2669,98 @@
         }
       }
     },
+    "/points/vibes": {
+      "get": {
+        "summary": "Get the current user's level and lifetime points per Vibe",
+        "description": "Six entries in canonical order (ADR-061). A level starts at 0, has no upper limit and falls while the Vibe rests. Points add up over the athlete's lifetime and never fall.",
+        "tags": ["Points"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VibeStandings"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed/leaderboard": {
+      "get": {
+        "summary": "Get a points leaderboard for the current week or month",
+        "description": "Lists active athletes who opted in (`showOnLeaderboard`) and the viewer (ADR-048). `viewer` is the viewer's own place, even beyond the limit; it is null without points in the period.",
+        "tags": ["Feed"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["global", "friends"]
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["week", "month"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Leaderboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/vibeforms/me": {
       "get": {
         "summary": "Get the current user's normalized Vibeform",
@@ -2815,9 +2985,19 @@
           },
           "motionEnabled": {
             "type": "boolean"
+          },
+          "useBodyMeasurements": {
+            "type": "boolean",
+            "description": "Let height and weight shape the form. Off by default."
           }
         },
-        "required": ["templateCode", "templateVersion", "bodyProfile", "motionEnabled"],
+        "required": [
+          "templateCode",
+          "templateVersion",
+          "bodyProfile",
+          "motionEnabled",
+          "useBodyMeasurements"
+        ],
         "additionalProperties": false
       },
       "UpdateVibeformPreferencesRequest": {
@@ -2833,6 +3013,10 @@
           },
           "motionEnabled": {
             "type": "boolean"
+          },
+          "useBodyMeasurements": {
+            "type": "boolean",
+            "description": "Let height and weight shape the form. Off by default."
           }
         },
         "minProperties": 1,
@@ -5146,6 +5330,169 @@
         },
         "required": ["id", "url", "mime_type", "bytes", "uploaded_at"]
       },
+      "VibeStandings": {
+        "type": "object",
+        "properties": {
+          "calculated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vibes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "vibe": {
+                  "type": "string",
+                  "enum": [
+                    "strength",
+                    "agility",
+                    "endurance",
+                    "explosivity",
+                    "intelligence",
+                    "regeneration"
+                  ]
+                },
+                "level": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "points": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "last_trained_at": {
+                  "type": ["string", "null"],
+                  "format": "date-time"
+                }
+              },
+              "required": ["vibe", "level", "points", "last_trained_at"]
+            }
+          }
+        },
+        "required": ["calculated_at", "vibes"]
+      },
+      "LeaderboardEntry": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "username", "displayName"]
+          },
+          "points": {
+            "type": "number"
+          },
+          "badges": {
+            "type": "integer"
+          }
+        },
+        "required": ["rank", "user", "points", "badges"]
+      },
+      "Leaderboard": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": ["global", "friends"]
+          },
+          "period": {
+            "type": "string",
+            "enum": ["week", "month"]
+          },
+          "leaderboard": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardEntry"
+            }
+          },
+          "viewer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeaderboardEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["scope", "period", "leaderboard", "viewer"]
+      },
+      "PrivacySettings": {
+        "type": "object",
+        "properties": {
+          "defaultVisibility": {
+            "type": "string",
+            "enum": ["private", "public", "link", "followers"]
+          },
+          "allowFollowers": {
+            "type": "boolean"
+          },
+          "showEmail": {
+            "type": "boolean"
+          },
+          "showWeight": {
+            "type": "boolean"
+          },
+          "showFitnessLevel": {
+            "type": "boolean"
+          },
+          "showOnLeaderboard": {
+            "type": "boolean",
+            "description": "Appear on leaderboards to other athletes (ADR-048). Off by default."
+          }
+        },
+        "required": [
+          "defaultVisibility",
+          "allowFollowers",
+          "showEmail",
+          "showWeight",
+          "showFitnessLevel",
+          "showOnLeaderboard"
+        ]
+      },
+      "UpdatePrivacySettingsRequest": {
+        "type": "object",
+        "properties": {
+          "defaultVisibility": {
+            "type": "string",
+            "enum": ["private", "public", "link", "followers"]
+          },
+          "allowFollowers": {
+            "type": "boolean"
+          },
+          "showEmail": {
+            "type": "boolean"
+          },
+          "showWeight": {
+            "type": "boolean"
+          },
+          "showFitnessLevel": {
+            "type": "boolean"
+          },
+          "showOnLeaderboard": {
+            "type": "boolean",
+            "description": "Appear on leaderboards to other athletes (ADR-048). Off by default."
+          }
+        },
+        "minProperties": 1
+      },
       "SessionVibeChanges": {
         "type": "object",
         "properties": {
@@ -5176,6 +5523,9 @@
                   "type": "number"
                 },
                 "change": {
+                  "type": "number"
+                },
+                "points": {
                   "type": "number"
                 }
               },

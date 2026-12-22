@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { VibeformProfile } from "@fitvibe/types";
 import { VIBE_KEYS, type VibeKey } from "../../constants/vibes";
@@ -7,12 +6,15 @@ import { VibeBadge } from "./VibeBadge";
 import "./VibeformConstellation.css";
 
 export type VibeformConstellationLabels = Record<VibeKey, string>;
-export type VibeformConstellationLevels = Partial<Record<VibeKey, ReactNode>>;
+/** Level and points per Vibe, already written out for the athlete. */
+export type VibeformConstellationStandings = Partial<
+  Record<VibeKey, { level: string; points: string }>
+>;
 
 export interface VibeformConstellationProps {
   profile: VibeformProfile;
   labels: VibeformConstellationLabels;
-  levels?: VibeformConstellationLevels;
+  standings?: VibeformConstellationStandings;
   selectedVibe?: VibeKey | null;
   onVibeSelect?: (vibe: VibeKey) => void;
   className?: string;
@@ -38,7 +40,7 @@ const SLOT_ORDER = [...VIBE_KEYS].sort((a, b) => READING_POSITION[a] - READING_P
 export function VibeformConstellation({
   profile,
   labels,
-  levels,
+  standings,
   selectedVibe = null,
   onVibeSelect,
   className,
@@ -63,7 +65,7 @@ export function VibeformConstellation({
       >
         <polygon
           className="vibeform-constellation__frame-surface"
-          points="50,2 94,25 94,75 50,98 6,75 6,25"
+          points="26,4 74,4 98,50 74,96 26,96 2,50"
           vectorEffect="non-scaling-stroke"
         />
       </svg>
@@ -83,9 +85,15 @@ export function VibeformConstellation({
           data-component="vibeform-constellation-slot"
           data-vibe={vibe}
           data-selected={selectedVibe === vibe || undefined}
-          onClickCapture={() => onVibeSelect?.(vibe)}
         >
-          <VibeBadge vibe={vibe} label={labels[vibe]} level={levels?.[vibe]} size="lg" />
+          <VibeBadge
+            vibe={vibe}
+            label={labels[vibe]}
+            level={standings?.[vibe]?.level}
+            points={standings?.[vibe]?.points}
+            selected={selectedVibe === vibe}
+            onSelect={onVibeSelect}
+          />
         </div>
       ))}
     </div>

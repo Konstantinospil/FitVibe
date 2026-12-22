@@ -315,10 +315,6 @@
     "vibeformAccessibleLabel": "Your current Vibeform",
     "loadingVibeform": "Loading Vibeform…",
     "vibeformError": "Your Vibeform could not be loaded.",
-    "vibesTitle": "Vibes",
-    "currentVibe": "Current value",
-    "valueUnavailable": "Value unavailable",
-    "vibeValue": "{{value}}%",
     "badgesTitle": "Earned badges",
     "loadingBadges": "Loading badges…",
     "badgesError": "Badges could not be loaded.",
@@ -337,7 +333,12 @@
       "trendVolume": "{{change}} kg vs last period",
       "unknown": "Unknown",
       "week": "Week {{number}}"
-    }
+    },
+    "vibeLevel": "Level {{value}}",
+    "lastTrained": "Last trained on {{date}}",
+    "neverTrained": "Not trained yet",
+    "levelNote": "Levels start at 0 and have no upper limit. Training raises a level and rest lowers it, so a high one takes steady work to keep. Points only ever add up.",
+    "vibesError": "Your Vibe levels could not be loaded."
   },
   "progress": {
     "eyebrow": "Trends & insights",
@@ -615,7 +616,8 @@
       "showWeight": "Show Weight",
       "showWeightHelper": "Make your weight visible on your profile",
       "showFitnessLevel": "Show Fitness Level",
-      "showFitnessLevelHelper": "Make your fitness level visible on your profile"
+      "showFitnessLevelHelper": "Make your fitness level visible on your profile",
+      "showOnLeaderboard": "Show me on leaderboards"
     },
     "dataExport": {
       "export": "Export My Data",
@@ -730,7 +732,8 @@
         "shoulderDominant": "Shoulder dominant",
         "balanced": "Balanced",
         "hipDominant": "Hip dominant"
-      }
+      },
+      "useBodyMeasurements": "Let my height and weight shape the Vibeform"
     }
   },
   "common": {
@@ -1029,6 +1032,11 @@
       "billboard": "The Billboard could not be loaded.",
       "news": "The news feed could not be loaded.",
       "activities": "Previous activities could not be loaded."
+    },
+    "actions": {
+      "log": "Log",
+      "new": "New",
+      "plan": "Plan"
     }
   },
   "feedWorkout": {
@@ -1277,7 +1285,8 @@
       "open": "Open your workouts",
       "needsExercises": "Add at least one exercise to save this session as a workout.",
       "error": "The workout could not be saved."
-    }
+    },
+    "copiedFrom": "Copied from {{name}}."
   },
   "sessionBlocks": {
     "kind": {
@@ -1523,11 +1532,6 @@
   },
   "vibeformAccessibility": {
     "yourVibeform": "Your Vibeform"
-  },
-  "vibeBadge": {
-    "level": "level",
-    "showIcon": "{label}: {level}. Show vibe icon",
-    "showLevel": "{label}. Show level"
   },
   "seo": {
     "title": "FitVibe – Plan, Log & Share Your Training",
@@ -1792,5 +1796,30 @@
     "formNone": "No form yet",
     "formNote": "Form is an estimate from your own training: how much of your best training state on a Vibe you have kept. It drops while you rest and is not a test result.",
     "empty": "No workout trained a Vibe in this period. Levels and form still show where you stand."
+  },
+  "follow": {
+    "follow": "Follow {{name}}",
+    "unfollow": "Unfollow {{name}}",
+    "notAllowed": "{{name}} isn't accepting followers.",
+    "error": "That didn't work. Try again."
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "rank": "Place {{rank}}",
+    "you": "{{name}} (you)",
+    "scope": "Who to compare with",
+    "period": "Period",
+    "scopes": {
+      "global": "Everyone",
+      "friends": "Following"
+    },
+    "periods": {
+      "week": "This week",
+      "month": "This month"
+    },
+    "loading": "Loading leaderboard…",
+    "error": "The leaderboard could not be loaded.",
+    "empty": "Nobody on this leaderboard has points in this period yet.",
+    "privacy": "Only athletes who turned on \"Show me on leaderboards\" in Settings appear here. You always see your own place, and nobody else does unless you turn it on."
   }
 }

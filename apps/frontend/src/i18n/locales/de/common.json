@@ -315,10 +315,6 @@
     "vibeformAccessibleLabel": "Deine aktuelle Vibeform",
     "loadingVibeform": "Vibeform wird geladen…",
     "vibeformError": "Deine Vibeform konnte nicht geladen werden.",
-    "vibesTitle": "Vibes",
-    "currentVibe": "Aktueller Wert",
-    "valueUnavailable": "Wert nicht verfügbar",
-    "vibeValue": "{{value}} %",
     "badgesTitle": "Verdiente Badges",
     "loadingBadges": "Badges werden geladen…",
     "badgesError": "Badges konnten nicht geladen werden.",
@@ -337,7 +333,12 @@
       "trendVolume": "{{change}} kg gegenüber der Vorperiode",
       "unknown": "Unbekannt",
       "week": "Woche {{number}}"
-    }
+    },
+    "vibeLevel": "Level {{value}}",
+    "lastTrained": "Zuletzt trainiert am {{date}}",
+    "neverTrained": "Noch nicht trainiert",
+    "levelNote": "Level beginnen bei 0 und haben keine Obergrenze. Training hebt ein Level, Pausen senken es. Ein hohes Level zu halten braucht also regelmäßiges Training. Punkte kommen immer nur dazu.",
+    "vibesError": "Deine Vibe-Level konnten nicht geladen werden."
   },
   "progress": {
     "eyebrow": "Trends & Insights",
@@ -594,7 +595,8 @@
       "showWeight": "Gewicht anzeigen",
       "showWeightHelper": "Dein Gewicht auf dem Profil sichtbar machen",
       "showFitnessLevel": "Fitness-Level anzeigen",
-      "showFitnessLevelHelper": "Dein Fitness-Level auf dem Profil sichtbar machen"
+      "showFitnessLevelHelper": "Dein Fitness-Level auf dem Profil sichtbar machen",
+      "showOnLeaderboard": "Mich in Ranglisten anzeigen"
     },
     "dataExport": {
       "export": "Meine Daten exportieren",
@@ -709,7 +711,8 @@
         "shoulderDominant": "Schulterbetont",
         "balanced": "Ausgewogen",
         "hipDominant": "Hüftbetont"
-      }
+      },
+      "useBodyMeasurements": "Größe und Gewicht dürfen meine Vibeform beeinflussen"
     }
   },
   "common": {
@@ -1029,6 +1032,11 @@
       "billboard": "Das Billboard konnte nicht geladen werden.",
       "news": "Der Newsfeed konnte nicht geladen werden.",
       "activities": "Frühere Aktivitäten konnten nicht geladen werden."
+    },
+    "actions": {
+      "log": "Erfassen",
+      "new": "Neu",
+      "plan": "Planen"
     }
   },
   "feedWorkout": {
@@ -1277,7 +1285,8 @@
       "open": "Deine Workouts öffnen",
       "needsExercises": "Füge mindestens eine Übung hinzu, um diese Einheit als Workout zu speichern.",
       "error": "Das Workout konnte nicht gespeichert werden."
-    }
+    },
+    "copiedFrom": "Kopiert von {{name}}."
   },
   "sessionBlocks": {
     "kind": {
@@ -1523,11 +1532,6 @@
   },
   "vibeformAccessibility": {
     "yourVibeform": "Dein Vibeform"
-  },
-  "vibeBadge": {
-    "level": "Stufe",
-    "showIcon": "{label}: {level}. Vibe-Symbol anzeigen",
-    "showLevel": "{label}. Stufe anzeigen"
   },
   "seo": {
     "title": "FitVibe – Training planen, dokumentieren und teilen",
@@ -1792,5 +1796,30 @@
     "formNone": "Noch keine Form",
     "formNote": "Die Form ist eine Schätzung aus deinem eigenen Training: wie viel deines besten Trainingszustands du bei einem Vibe behalten hast. Sie sinkt in Pausen und ist kein Testergebnis.",
     "empty": "In diesem Zeitraum hat kein Training einen Vibe trainiert. Level und Form zeigen trotzdem, wo du stehst."
+  },
+  "follow": {
+    "follow": "{{name}} folgen",
+    "unfollow": "{{name}} nicht mehr folgen",
+    "notAllowed": "{{name}} lässt keine Follower zu.",
+    "error": "Das hat nicht geklappt. Versuche es erneut."
+  },
+  "leaderboard": {
+    "title": "Rangliste",
+    "rank": "Platz {{rank}}",
+    "you": "{{name}} (du)",
+    "scope": "Vergleichen mit",
+    "period": "Zeitraum",
+    "scopes": {
+      "global": "Alle",
+      "friends": "Gefolgte"
+    },
+    "periods": {
+      "week": "Diese Woche",
+      "month": "Dieser Monat"
+    },
+    "loading": "Rangliste wird geladen…",
+    "error": "Die Rangliste konnte nicht geladen werden.",
+    "empty": "In dieser Rangliste hat in diesem Zeitraum noch niemand Punkte.",
+    "privacy": "Hier erscheint nur, wer in den Einstellungen „Mich in Ranglisten anzeigen“ aktiviert hat. Deinen eigenen Platz siehst du immer, andere sehen ihn nur, wenn du es aktivierst."
   }
 }

@@ -250,6 +250,28 @@ const workoutValidationError = {
   },
 };
 
+const vibeCodes = [
+  "strength",
+  "agility",
+  "endurance",
+  "explosivity",
+  "intelligence",
+  "regeneration",
+];
+const leaderboardScopes = ["global", "friends"];
+const leaderboardPeriods = ["week", "month"];
+const privacySettingProperties = {
+  defaultVisibility: { type: "string", enum: ["private", "public", "link", "followers"] },
+  allowFollowers: { type: "boolean" },
+  showEmail: { type: "boolean" },
+  showWeight: { type: "boolean" },
+  showFitnessLevel: { type: "boolean" },
+  showOnLeaderboard: {
+    type: "boolean",
+    description: "Appear on leaderboards to other athletes (ADR-048). Off by default.",
+  },
+};
+
 const paths = {
   "/auth/register/options": {
     get: {
@@ -424,6 +446,28 @@ const paths = {
       requestBody: jsonContent("#/components/schemas/UpdatePreferencesRequest"),
       responses: {
         200: jsonContent("#/components/schemas/UserPreferences"),
+        400: jsonContent("#/components/schemas/ErrorResponse"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
+  "/users/me/privacy": {
+    get: {
+      summary: "Get the current user's privacy settings",
+      tags: ["Users"],
+      security: [bearerAuth],
+      responses: {
+        200: jsonContent("#/components/schemas/PrivacySettings"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+    patch: {
+      summary: "Update the current user's privacy settings",
+      tags: ["Users"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/UpdatePrivacySettingsRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/PrivacySettings"),
         400: jsonContent("#/components/schemas/ErrorResponse"),
         401: jsonContent("#/components/schemas/ErrorResponse"),
       },
@@ -958,6 +1002,41 @@ const paths = {
       },
     },
   },
+  "/points/vibes": {
+    get: {
+      summary: "Get the current user's level and lifetime points per Vibe",
+      description:
+        "Six entries in canonical order (ADR-061). A level starts at 0, has no upper limit and falls while the Vibe rests. Points add up over the athlete's lifetime and never fall.",
+      tags: ["Points"],
+      security: [bearerAuth],
+      responses: {
+        200: jsonContent("#/components/schemas/VibeStandings"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
+  "/feed/leaderboard": {
+    get: {
+      summary: "Get a points leaderboard for the current week or month",
+      description:
+        "Lists active athletes who opted in (`showOnLeaderboard`) and the viewer (ADR-048). `viewer` is the viewer's own place, even beyond the limit; it is null without points in the period.",
+      tags: ["Feed"],
+      security: [bearerAuth],
+      parameters: [
+        { name: "scope", in: "query", schema: { type: "string", enum: leaderboardScopes } },
+        { name: "period", in: "query", schema: { type: "string", enum: leaderboardPeriods } },
+        {
+          name: "limit",
+          in: "query",
+          schema: { type: "integer", minimum: 1, maximum: 100, default: 25 },
+        },
+      ],
+      responses: {
+        200: jsonContent("#/components/schemas/Leaderboard"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
   "/vibeforms/me": {
     get: {
       summary: "Get the current user's normalized Vibeform",
@@ -1063,8 +1142,18 @@ const schemas = {
         enum: ["shoulder-dominant", "balanced", "hip-dominant"],
       },
       motionEnabled: { type: "boolean" },
+      useBodyMeasurements: {
+        type: "boolean",
+        description: "Let height and weight shape the form. Off by default.",
+      },
     },
-    required: ["templateCode", "templateVersion", "bodyProfile", "motionEnabled"],
+    required: [
+      "templateCode",
+      "templateVersion",
+      "bodyProfile",
+      "motionEnabled",
+      "useBodyMeasurements",
+    ],
     additionalProperties: false,
   },
   UpdateVibeformPreferencesRequest: {
@@ -1076,6 +1165,10 @@ const schemas = {
         enum: ["shoulder-dominant", "balanced", "hip-dominant"],
       },
       motionEnabled: { type: "boolean" },
+      useBodyMeasurements: {
+        type: "boolean",
+        description: "Let height and weight shape the form. Off by default.",
+      },
     },
     minProperties: 1,
     additionalProperties: false,
@@ -2067,6 +2160,64 @@ const schemas = {
     },
     required: ["id", "url", "mime_type", "bytes", "uploaded_at"],
   },
+  VibeStandings: {
+    type: "object",
+    properties: {
+      calculated_at: { type: "string", format: "date-time" },
+      vibes: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            vibe: { type: "string", enum: vibeCodes },
+            level: { type: "number", minimum: 0 },
+            points: { type: "number", minimum: 0 },
+            last_trained_at: { type: ["string", "null"], format: "date-time" },
+          },
+          required: ["vibe", "level", "points", "last_trained_at"],
+        },
+      },
+    },
+    required: ["calculated_at", "vibes"],
+  },
+  LeaderboardEntry: {
+    type: "object",
+    properties: {
+      rank: { type: "integer", minimum: 1 },
+      user: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          username: { type: "string" },
+          displayName: { type: "string" },
+        },
+        required: ["id", "username", "displayName"],
+      },
+      points: { type: "number" },
+      badges: { type: "integer" },
+    },
+    required: ["rank", "user", "points", "badges"],
+  },
+  Leaderboard: {
+    type: "object",
+    properties: {
+      scope: { type: "string", enum: leaderboardScopes },
+      period: { type: "string", enum: leaderboardPeriods },
+      leaderboard: { type: "array", items: { $ref: "#/components/schemas/LeaderboardEntry" } },
+      viewer: { anyOf: [{ $ref: "#/components/schemas/LeaderboardEntry" }, { type: "null" }] },
+    },
+    required: ["scope", "period", "leaderboard", "viewer"],
+  },
+  PrivacySettings: {
+    type: "object",
+    properties: privacySettingProperties,
+    required: Object.keys(privacySettingProperties),
+  },
+  UpdatePrivacySettingsRequest: {
+    type: "object",
+    properties: privacySettingProperties,
+    minProperties: 1,
+  },
   SessionVibeChanges: {
     type: "object",
     properties: {
@@ -2078,18 +2229,12 @@ const schemas = {
           properties: {
             domain_code: {
               type: "string",
-              enum: [
-                "strength",
-                "agility",
-                "endurance",
-                "explosivity",
-                "intelligence",
-                "regeneration",
-              ],
+              enum: vibeCodes,
             },
             previous_level: { type: "number" },
             new_level: { type: "number" },
             change: { type: "number" },
+            points: { type: "number" },
           },
           required: ["domain_code", "previous_level", "new_level", "change"],
           additionalProperties: false,

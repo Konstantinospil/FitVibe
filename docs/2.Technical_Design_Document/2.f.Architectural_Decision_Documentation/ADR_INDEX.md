@@ -64,6 +64,9 @@
 | ADR-058 | The App Shell Adapts to Its Content, Owns the Main Landmark and Contains Page Failures            | Proposed   | 2026-12-14    | [ADR-058-responsive-app-shell.md](./ADR-058-responsive-app-shell.md)                                                                 |
 | ADR-059 | Lighthouse Gates Layout Shift, and the Real-Backend Public Audit Blocks                           | Accepted   | 2026-12-20    | [ADR-059-lighthouse-cls-and-public-gate.md](./ADR-059-lighthouse-cls-and-public-gate.md)                                             |
 | ADR-060 | Use Prefresh Directly Instead of the Preact Vite Preset                                           | Accepted   | 2026-12-21    | [ADR-060-prefresh-instead-of-preact-preset.md](./ADR-060-prefresh-instead-of-preact-preset.md)                                       |
+| ADR-061 | Vibe Levels Start at 0, Have No Upper Limit and Decay with Rest                                   | Proposed   | 2026-12-22    | [ADR-061-uncapped-decaying-vibe-levels.md](./ADR-061-uncapped-decaying-vibe-levels.md)                                               |
+| ADR-062 | Leaderboards Read `user_points`, Not `mv_leaderboard`                                             | Proposed   | 2026-12-22    | [ADR-062-leaderboards-read-user-points.md](./ADR-062-leaderboards-read-user-points.md)                                               |
+| ADR-063 | Milestone 2 Includes the Parked Athlete Features                                                  | Accepted   | 2026-12-22    | [ADR-063-milestone-2-scope.md](./ADR-063-milestone-2-scope.md)                                                                       |
 
 ## Numbering notes
 
@@ -102,3 +105,6 @@
 - ADR-058 (proposed) collapses header labels when they do not fit rather than at a fixed width, gives phones a two-row header, makes action rows wrap and panels clip without scrolling, keeps cards and their actions inside narrow columns, keeps a single shell-owned `main`, contains page render failures in a per-page error boundary with translated copy, and makes the VIZ-RESP-05 guard check every width in every locale.
 - ADR-059 asserts a median CLS of at most 0.1 in every Lighthouse runner, makes the real-backend public audit blocking, and re-collects once an authenticated run whose text LCP Lantern simulated from the FCP graph (no scripts).
 - ADR-060 replaces `@preact/preset-vite` with `@prefresh/vite` in both apps, which removes `css-what` and its override from the dependency graph; build output is unchanged and hot reload is kept.
+- ADR-061 (proposed) shows athletes a Vibe level that starts at 0, has no upper limit and decays with rest, next to lifetime points; the ADR-034 rating stays internal.
+- ADR-062 (proposed) sums `user_points` when a leaderboard is read, instead of the never-refreshed `mv_leaderboard`, and makes follows respect "Allow followers" and blocks.
+- ADR-063 brings the parked athlete features into Milestone 2, keeps `/dashboard` as its own page, and partly supersedes ADR-049.

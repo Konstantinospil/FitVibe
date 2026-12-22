@@ -13,8 +13,11 @@ import {
   listFollowing,
   insertBlock,
   deleteBlock,
+  hasBlockRelation,
+  isFollowing,
 } from "./feed.repository.js";
 import { findUserByUsername } from "../users/users.repository.js";
+import { getPrivacySettings } from "../users/users.privacy.repository.js";
 
 export async function followUserByAlias(
   followerId: string,
@@ -25,7 +28,15 @@ export async function followUserByAlias(
     throw new HttpError(404, "E.FEED.USER_NOT_FOUND", "FEED_USER_NOT_FOUND");
   }
   if (targetUser.id === followerId) {
-    throw new HttpError(400, "E.FEED.CANNOT_FOLLOW_SELF", "FEED_CANNOT_FOLLOW_SELF");
+    throw new HttpError(422, "E.FEED.CANNOT_FOLLOW_SELF", "FEED_CANNOT_FOLLOW_SELF");
+  }
+  if (await hasBlockRelation(followerId, targetUser.id)) {
+    throw new HttpError(403, "E.FEED.BLOCKED", "FEED_BLOCKED");
+  }
+  // "Allow followers" off stops new follows; athletes who already follow stay.
+  const privacy = await getPrivacySettings(targetUser.id);
+  if (!privacy?.allowFollowers && !(await isFollowing(followerId, targetUser.id))) {
+    throw new HttpError(403, "E.FEED.FOLLOW_NOT_ALLOWED", "FEED_FOLLOW_NOT_ALLOWED");
   }
 
   await upsertFollower(followerId, targetUser.id);

@@ -82,6 +82,8 @@ export interface PrivacySettings {
   showEmail: boolean;
   showWeight: boolean;
   showFitnessLevel: boolean;
+  /** Appear on leaderboards to others (ADR-048); off by default. */
+  showOnLeaderboard: boolean;
 }
 
 export interface UpdatePrivacyDTO {
@@ -90,6 +92,7 @@ export interface UpdatePrivacyDTO {
   showEmail?: boolean;
   showWeight?: boolean;
   showFitnessLevel?: boolean;
+  showOnLeaderboard?: boolean;
 }
 
 export type UserPreferences = SharedUserPreferences;

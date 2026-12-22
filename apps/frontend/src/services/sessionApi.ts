@@ -122,6 +122,8 @@ export interface Session {
   recurrence_rule?: string | null;
   /** The shared workout this one was copied from (US-3.6), if any. */
   source_session_id?: string | null;
+  /** Who the workout was copied from, while that account is active (US-3.6). */
+  source_creator?: { username: string; display_name: string } | null;
   /** The Library workout this session was planned from (ADR-052), if any. */
   template_id?: string | null;
   started_at?: string | null;
@@ -291,6 +293,8 @@ export interface SessionVibeChange {
   previous_level: number;
   new_level: number;
   change: number;
+  /** Points the session earned on the Vibe. */
+  points: number;
 }
 
 export interface SessionVibeChanges {

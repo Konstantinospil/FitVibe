@@ -1,3 +1,4 @@
+import type { VibeKey } from "../constants/vibes";
 import { apiClient } from "./httpApi";
 
 // Points API
@@ -79,33 +80,43 @@ export async function getBadgeCatalog(): Promise<BadgeCatalogResponse> {
   return res.data;
 }
 
-// Leaderboard API
-export type LeaderboardType = "global" | "friends";
-export type LeaderboardPeriod = "week" | "month" | "year" | "all";
+/** One Vibe's level (from 0, no upper limit, falling with rest) and lifetime points (ADR-061). */
+export interface VibeStanding {
+  vibe: VibeKey;
+  level: number;
+  points: number;
+  last_trained_at: string | null;
+}
+
+export async function getVibeStandings(): Promise<VibeStanding[]> {
+  const res = await apiClient.get<{ vibes: VibeStanding[] }>("/api/v1/points/vibes");
+  return res.data.vibes;
+}
+
+// Leaderboards (ADR-048)
+export const LEADERBOARD_SCOPES = ["global", "friends"] as const;
+export type LeaderboardScope = (typeof LEADERBOARD_SCOPES)[number];
+export const LEADERBOARD_PERIODS = ["week", "month"] as const;
+export type LeaderboardPeriod = (typeof LEADERBOARD_PERIODS)[number];
 
 export interface LeaderboardEntry {
   rank: number;
-  userId: string;
-  username: string;
-  displayName?: string;
-  avatarUrl?: string;
+  user: { id: string; username: string; displayName: string };
   points: number;
-  badgesCount: number;
-  streak?: number;
+  badges: number;
 }
 
-export interface LeaderboardResponse {
-  entries: LeaderboardEntry[];
-  total: number;
-  type: LeaderboardType;
-  period: LeaderboardPeriod;
-  userRank?: number;
+export interface Leaderboard {
+  leaderboard: LeaderboardEntry[];
+  /** The viewer's own place, even beyond the limit; null without points in the period. */
+  viewer: LeaderboardEntry | null;
 }
 
 export async function getLeaderboard(params: {
-  type: LeaderboardType;
+  scope: LeaderboardScope;
   period: LeaderboardPeriod;
-}): Promise<LeaderboardResponse> {
-  const res = await apiClient.get<LeaderboardResponse>("/api/v1/leaderboards", { params });
+  limit?: number;
+}): Promise<Leaderboard> {
+  const res = await apiClient.get<Leaderboard>("/api/v1/feed/leaderboard", { params });
   return res.data;
 }

@@ -71,6 +71,7 @@ describe("calculateVibeCapabilities", () => {
       capability: 0,
       peak: 0,
       form: null,
+      level: 0,
       lastTrainedAt: null,
     });
   });
@@ -146,5 +147,34 @@ describe("calculateVibeCapabilities", () => {
       (capability?.capability ?? 0) / CAPABILITY_STARTER_PEAK,
       9,
     );
+  });
+});
+
+describe("the Vibe level athletes see (ADR-061)", () => {
+  const levelOn = (events: VibeTrainingEvent[], dayIndex: number) =>
+    calculateVibeCapabilities(events, day(dayIndex)).get("strength")?.level ?? 0;
+
+  it("starts at 0 and gives a first full workout one level straight away", () => {
+    expect(levelOn([], 0)).toBe(0);
+    expect(levelOn([{ domain: "strength", at: day(0), impact: 1 }], 0)).toBeCloseTo(1, 9);
+  });
+
+  it("keeps rising with steady training past the old 3,000 rating's scale of effort", () => {
+    const years = (count: number) =>
+      Array.from({ length: count * 183 }, (_, index) => ({
+        domain: "strength" as const,
+        at: day(index * 2),
+        impact: 1,
+      }));
+    const [one, three, nine] = [1, 3, 9].map((count) => levelOn(years(count), count * 365));
+    expect(three).toBeGreaterThan(one);
+    expect(nine).toBeGreaterThan(three);
+  });
+
+  it("falls with rest, but never below the floor share of the athlete's best", () => {
+    const { events, lastDay } = steadyBlock("strength");
+    const best = levelOn(events, lastDay);
+    expect(levelOn(events, lastDay + 60)).toBeLessThan(best);
+    expect(levelOn(events, lastDay + 3650)).toBeCloseTo(best * CAPABILITY_FLOOR_SHARE, 6);
   });
 });

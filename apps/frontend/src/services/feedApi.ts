@@ -27,6 +27,8 @@ export interface FeedItem {
   commentsCount: number;
   isNodded?: boolean;
   isBookmarked?: boolean;
+  /** Whether the viewer follows the athlete (US-3.5). */
+  isFollowing?: boolean;
 }
 
 export interface FeedResponse {
@@ -55,6 +57,7 @@ interface FeedItemPayload {
     comments: number;
     viewerHasNodded: boolean;
     viewerHasBookmarked: boolean;
+    viewerFollowsOwner: boolean;
   };
 }
 
@@ -90,6 +93,7 @@ const toFeedItem = (item: FeedItemPayload): FeedItem => {
     commentsCount: item.stats.comments,
     isNodded: item.stats.viewerHasNodded,
     isBookmarked: item.stats.viewerHasBookmarked,
+    isFollowing: item.stats.viewerFollowsOwner,
   };
 };
 

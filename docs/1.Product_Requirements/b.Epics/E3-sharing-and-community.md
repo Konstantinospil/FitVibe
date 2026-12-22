@@ -45,6 +45,7 @@ Fosters community engagement and knowledge sharing, increasing user retention an
 - [US-3.6: Session Cloning](../d.User_stories/US-3.6-session-cloning.md)
 - [US-3.7: Content Reporting](../d.User_stories/US-3.7-content-reporting.md)
 - [US-3.8: Social Testing](../d.User_stories/US-3.8-social-testing.md)
+- [US-3.9: Leaderboards](../d.User_stories/US-3.9-leaderboards.md)
 
 ## Dependencies
 

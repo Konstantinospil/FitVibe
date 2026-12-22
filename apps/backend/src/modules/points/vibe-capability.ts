@@ -4,8 +4,9 @@ import { VIBE_DOMAIN_CODES } from "./vibe-level.constants.js";
 
 /*
  * ADR-041: a per-Vibe capability with experience-softened decay. It is a
- * training-derived estimate that drives the Vibeform and Vibe balance only;
- * points, Vibe levels and leaderboards (ADR-034) never read it.
+ * training-derived estimate that drives the Vibeform, Vibe balance and the Vibe
+ * level athletes see (ADR-061). Points, leaderboards and the internal
+ * progression rating (ADR-034) never read it.
  *
  *   Retention(E, R) = exp(− k0_v / ln(E + e) · R^p)
  *   C               = V · ln(E + 1) · Retention(E, R)
@@ -75,6 +76,12 @@ export function retention(domain: DomainCode, experienceDays: number, restDays: 
 
 const experienceMultiplier = (experienceDays: number) => Math.log(Math.max(0, experienceDays) + 1);
 
+/**
+ * The level's experience multiplier starts at 1 rather than 0, so a first full
+ * workout is worth one level straight away (ADR-061).
+ */
+const levelMultiplier = (experienceDays: number) => Math.log(Math.max(0, experienceDays) + Math.E);
+
 export const CAPABILITY_STARTER_PEAK =
   CAPABILITY_STARTER_SESSIONS * experienceMultiplier(CAPABILITY_REFERENCE_EXPERIENCE_DAYS);
 
@@ -93,6 +100,11 @@ export interface VibeCapability {
   peak: number;
   /** Capability ÷ max(peak, starter peak), in [0, 1]; null when the Vibe was never trained. */
   form: number | null;
+  /**
+   * The Vibe level athletes see (ADR-061): 0 before any training, no upper
+   * limit, decaying with rest like capability and with the same floor.
+   */
+  level: number;
   lastTrainedAt: string | null;
 }
 
@@ -111,6 +123,7 @@ function capabilityForVibe(
   let last: Date | null = null;
   let volume = 0;
   let peak = 0;
+  let levelPeak = 0;
 
   for (const event of events) {
     if (event.at > at) {
@@ -129,19 +142,24 @@ function capabilityForVibe(
       volume += event.impact;
     }
     peak = Math.max(peak, volume * experienceMultiplier(days(first, event.at)));
+    levelPeak = Math.max(levelPeak, volume * levelMultiplier(days(first, event.at)));
   }
 
   if (first === null || last === null) {
-    return { domain, capability: 0, peak: 0, form: null, lastTrainedAt: null };
+    return { domain, capability: 0, peak: 0, form: null, level: 0, lastTrainedAt: null };
   }
 
   const experience = days(first, at);
-  const current =
-    volume * retention(domain, experience, days(last, at)) * experienceMultiplier(experience);
+  const retained = volume * retention(domain, experience, days(last, at));
+  const current = retained * experienceMultiplier(experience);
   peak = Math.max(peak, current);
   const capability = Math.max(current, CAPABILITY_FLOOR_SHARE * peak);
   const form = Math.min(1, capability / Math.max(peak, CAPABILITY_STARTER_PEAK));
-  return { domain, capability, peak, form, lastTrainedAt: last.toISOString() };
+  const level = Math.max(
+    retained * levelMultiplier(experience),
+    CAPABILITY_FLOOR_SHARE * levelPeak,
+  );
+  return { domain, capability, peak, form, level, lastTrainedAt: last.toISOString() };
 }
 
 /**

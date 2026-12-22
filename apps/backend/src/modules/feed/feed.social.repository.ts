@@ -32,6 +32,18 @@ export async function isFollowing(followerId: string, followingId: string): Prom
   return Boolean(row);
 }
 
+/** Which of `userIds` the viewer follows, in one query. */
+export async function findFollowedAmong(viewerId: string, userIds: string[]): Promise<Set<string>> {
+  if (userIds.length === 0) {
+    return new Set();
+  }
+  const rows = await db<FollowerLinkRow>(FOLLOWERS_TABLE)
+    .select("following_id")
+    .where({ follower_id: viewerId })
+    .whereIn("following_id", [...new Set(userIds)]);
+  return new Set(rows.map((row) => row.following_id));
+}
+
 export async function deleteFollower(followerId: string, followingId: string): Promise<number> {
   return db(FOLLOWERS_TABLE).where({ follower_id: followerId, following_id: followingId }).del();
 }

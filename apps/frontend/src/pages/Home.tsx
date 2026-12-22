@@ -13,6 +13,7 @@ import {
 } from "../services/api";
 import { FeedWorkoutDialog } from "../components/composites/FeedWorkoutDialog";
 import HomeFeedCard from "../components/composites/HomeFeedCard";
+import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
@@ -32,6 +33,8 @@ const Home: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const viewerId = useCurrentUserId();
+  // The workout editor behind Home's New action.
+  const [creating, setCreating] = useState(false);
   // The shared workout open in the feed dialog, if any.
   const [openWorkout, setOpenWorkout] = useState<FeedItem | null>(null);
 
@@ -149,7 +152,13 @@ const Home: React.FC = () => {
               : t("homeSurface.activity.startHint")}
           </p>
           <Button variant="secondary" fullWidth onClick={() => void navigate("/log")}>
-            {t("logSurface.title")}
+            {t("homeSurface.actions.log")}
+          </Button>
+          <Button variant="primary" fullWidth onClick={() => setCreating(true)}>
+            {t("homeSurface.actions.new")}
+          </Button>
+          <Button variant="secondary" fullWidth onClick={() => void navigate("/calendar")}>
+            {t("homeSurface.actions.plan")}
           </Button>
         </TrainingPanel>
 
@@ -293,6 +302,15 @@ const Home: React.FC = () => {
           }}
         />
       ) : null}
+
+      <LazyWorkoutEditor
+        open={creating}
+        onClose={() => setCreating(false)}
+        onSaved={(saved) => {
+          void queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
+          void navigate(`/sessions/${saved.id}`);
+        }}
+      />
     </section>
   );
 };

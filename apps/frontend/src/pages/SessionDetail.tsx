@@ -229,7 +229,15 @@ const SessionDetail: React.FC = () => {
                 value: t(`visibility.labels.${session.visibility}`),
               })}
             </p>
-            {session.source_session_id ? <p>{t("sessionDetail.copiedFromFeed")}</p> : null}
+            {session.source_session_id ? (
+              <p>
+                {session.source_creator
+                  ? t("sessionDetail.copiedFrom", {
+                      name: session.source_creator.display_name || session.source_creator.username,
+                    })
+                  : t("sessionDetail.copiedFromFeed")}
+              </p>
+            ) : null}
             {isOwner && session.status === "completed" ? (
               <>
                 <Button
@@ -314,6 +322,7 @@ const SessionDetail: React.FC = () => {
                               vibe: change.domain_code,
                               newLevel: change.new_level,
                               change: change.change,
+                              points: change.points,
                             },
                           ]
                         : [],

@@ -706,6 +706,8 @@ export interface PrivacySettings {
   showEmail: boolean;
   showWeight: boolean;
   showFitnessLevel: boolean;
+  /** Appear on leaderboards to others (ADR-048); off by default. */
+  showOnLeaderboard: boolean;
 }
 
 export async function getPrivacySettings(): Promise<PrivacySettings> {

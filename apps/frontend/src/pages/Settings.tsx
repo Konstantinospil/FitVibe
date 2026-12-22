@@ -68,11 +68,13 @@ const Settings: React.FC = () => {
   const [showEmail, setShowEmail] = useState(false);
   const [showWeight, setShowWeight] = useState(false);
   const [showFitnessLevel, setShowFitnessLevel] = useState(false);
+  const [showOnLeaderboard, setShowOnLeaderboard] = useState(false);
   const [vibeformTemplate, setVibeformTemplate] = useState<"flow">("flow");
   const [vibeformBodyProfile, setVibeformBodyProfile] = useState<
     "shoulder-dominant" | "balanced" | "hip-dominant"
   >("balanced");
   const [vibeformMotionEnabled, setVibeformMotionEnabled] = useState(true);
+  const [vibeformUsesBody, setVibeformUsesBody] = useState(false);
   const [savingSection, setSavingSection] = useState<
     "profile" | "preferences" | "privacy" | "vibeform" | null
   >(null);
@@ -116,6 +118,7 @@ const Settings: React.FC = () => {
     setShowEmail(privacyQuery.data.showEmail);
     setShowWeight(privacyQuery.data.showWeight);
     setShowFitnessLevel(privacyQuery.data.showFitnessLevel);
+    setShowOnLeaderboard(privacyQuery.data.showOnLeaderboard);
   }, [privacyQuery.data]);
 
   useEffect(() => {
@@ -125,6 +128,7 @@ const Settings: React.FC = () => {
     setVibeformTemplate(vibeformQuery.data.preferences.templateCode);
     setVibeformBodyProfile(vibeformQuery.data.preferences.bodyProfile);
     setVibeformMotionEnabled(vibeformQuery.data.preferences.motionEnabled);
+    setVibeformUsesBody(vibeformQuery.data.preferences.useBodyMeasurements);
   }, [vibeformQuery.data]);
 
   const saveProfile = async () => {
@@ -186,6 +190,7 @@ const Settings: React.FC = () => {
         templateCode: vibeformTemplate,
         bodyProfile: vibeformBodyProfile,
         motionEnabled: vibeformMotionEnabled,
+        useBodyMeasurements: vibeformUsesBody,
       });
       await queryClient.invalidateQueries({ queryKey: ["vibeform", "me"] });
       setFeedback(t("settings.vibeform.savedMessage"));
@@ -206,6 +211,7 @@ const Settings: React.FC = () => {
         showEmail,
         showWeight,
         showFitnessLevel,
+        showOnLeaderboard,
       });
       await queryClient.invalidateQueries({ queryKey: ["settings", "privacy"] });
       setFeedback(t("settings.privacy.savedMessage"));
@@ -436,6 +442,11 @@ const Settings: React.FC = () => {
                 checked={vibeformMotionEnabled}
                 onChange={(event) => setVibeformMotionEnabled(event.target.checked)}
               />
+              <Switch
+                label={t("settings.vibeform.useBodyMeasurements")}
+                checked={vibeformUsesBody}
+                onChange={(event) => setVibeformUsesBody(event.target.checked)}
+              />
               <p>{t("settings.vibeform.description")}</p>
               <Button
                 type="button"
@@ -480,6 +491,11 @@ const Settings: React.FC = () => {
                 label={t("settings.privacy.showFitnessLevel")}
                 checked={showFitnessLevel}
                 onChange={(event) => setShowFitnessLevel(event.target.checked)}
+              />
+              <Switch
+                label={t("settings.privacy.showOnLeaderboard")}
+                checked={showOnLeaderboard}
+                onChange={(event) => setShowOnLeaderboard(event.target.checked)}
               />
               <Button
                 type="button"

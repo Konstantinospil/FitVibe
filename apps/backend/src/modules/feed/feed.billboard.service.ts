@@ -8,6 +8,7 @@ import {
   findUserNoddedFeedItems,
   getFeedItemStats,
 } from "./feed.interactions.repository.js";
+import { findFollowedAmong } from "./feed.social.repository.js";
 import type { FeedListResult } from "./feed.discovery.service.js";
 import { FEED_BILLBOARD_DEFAULT_LIMIT } from "./feed.schemas.js";
 
@@ -44,12 +45,16 @@ export async function getBillboard(
   ]);
 
   const feedItemIds = rows.map((row) => row.feed_item_id);
-  const [stats, nodded, bookmarked] = await Promise.all([
+  const [stats, nodded, bookmarked, followed] = await Promise.all([
     getFeedItemStats(feedItemIds),
     findUserNoddedFeedItems(viewerId, feedItemIds),
     findUserBookmarkedSessions(
       viewerId,
       rows.map((row) => row.session_id),
+    ),
+    findFollowedAmong(
+      viewerId,
+      rows.map((row) => row.owner_id),
     ),
   ]);
 
@@ -75,6 +80,7 @@ export async function getBillboard(
         comments: stats.get(row.feed_item_id)?.comments ?? 0,
         viewerHasNodded: nodded.has(row.feed_item_id),
         viewerHasBookmarked: bookmarked.has(row.session_id),
+        viewerFollowsOwner: followed.has(row.owner_id),
       },
     })),
     athleteOfMonth: athlete

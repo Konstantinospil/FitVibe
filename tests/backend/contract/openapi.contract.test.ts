@@ -303,7 +303,7 @@ describe("OpenAPI contract alignment", () => {
 
     expect(requestReference).toBe("#/components/schemas/UpdateVibeformPreferencesRequest");
     expect(Object.keys(requestSchema.properties).sort()).toEqual(
-      ["bodyProfile", "motionEnabled", "templateCode"].sort(),
+      ["bodyProfile", "motionEnabled", "templateCode", "useBodyMeasurements"].sort(),
     );
     expect(requestSchema.additionalProperties).toBe(false);
     expect(requestSchema.properties).not.toHaveProperty("metrics");

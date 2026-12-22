@@ -3,15 +3,20 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
-import { getUserBadges } from "../services/api";
+import { getUserBadges, getVibeStandings, type VibeStanding } from "../services/api";
 import { getMyVibeformProfile } from "../lib/vibeform/api";
-import { VibeformRenderer } from "../lib/vibeform/components/VibeformRenderer";
+import { vibeLevelFormat } from "../lib/vibes/level";
+import {
+  VibeformConstellation,
+  type VibeformConstellationLabels,
+} from "../components/domain/VibeformConstellation";
+import { LeaderboardPanel } from "../components/composites/LeaderboardPanel";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { VIBE_KEYS, type VibeKey } from "../constants/vibes";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 
 const Dashboard: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [selectedVibe, setSelectedVibe] = useState<VibeKey>("strength");
   const [showFitnessTestInfo, setShowFitnessTestInfo] = useState(false);
 
@@ -24,21 +29,24 @@ const Dashboard: React.FC = () => {
     queryFn: getUserBadges,
   });
 
-  if (profileQuery.isError) {
-    return (
-      <section className="training-page" data-app-surface="dashboard">
-        <RetryErrorPanel
-          message={t("dashboard.vibeformError")}
-          retryLabel={t("actions.retry")}
-          onRetry={() => void profileQuery.refetch()}
-          isRetrying={profileQuery.isFetching}
-        />
-      </section>
-    );
-  }
+  const standingsQuery = useQuery({
+    queryKey: ["vibe-standings", "me"],
+    queryFn: getVibeStandings,
+  });
+
+  const format = vibeLevelFormat(i18n.language);
+  const describe = (standing: VibeStanding) => ({
+    level: t("dashboard.vibeLevel", { value: format.level(standing.level) }),
+    points: t("homeSurface.session.points", { count: standing.points }),
+  });
 
   const profile = profileQuery.data;
-  const selectedValue = profile?.metrics[selectedVibe];
+  const standings = standingsQuery.data;
+  const selected = standings?.find((standing) => standing.vibe === selectedVibe);
+  const failed = [profileQuery, standingsQuery].filter((query) => query.isError);
+  const labels = Object.fromEntries(
+    VIBE_KEYS.map((vibe) => [vibe, t(`vibes.${vibe}.name`)]),
+  ) as VibeformConstellationLabels;
 
   return (
     <section
@@ -51,49 +59,58 @@ const Dashboard: React.FC = () => {
         <p>{t("dashboard.vibeformDescription")}</p>
       </div>
 
-      <div className="training-grid">
-        <TrainingPanel title={t("dashboard.vibeformTitle")}>
-          {/* The frame reserves the Vibeform's final 240x320 box while the
-              profile loads, so the panels below do not jump (issue 634, CLS). */}
-          <div className="vibeform-frame" data-testid="vibeform-frame">
-            {profileQuery.isLoading || !profile ? (
-              <div className="training-empty">{t("dashboard.loadingVibeform")}</div>
-            ) : (
-              <VibeformRenderer
-                className="vibeform-frame__figure"
-                profile={profile}
-                accessibleLabel={t("dashboard.vibeformAccessibleLabel")}
-              />
-            )}
-          </div>
-        </TrainingPanel>
-
-        <TrainingPanel title={t("dashboard.vibesTitle")}>
-          <div className="training-scroll">
-            {VIBE_KEYS.map((vibe) => (
-              <Button
-                key={vibe}
-                type="button"
-                variant={selectedVibe === vibe ? "primary" : "ghost"}
-                fullWidth
-                aria-pressed={selectedVibe === vibe}
-                onClick={() => setSelectedVibe(vibe)}
-              >
-                {t(`vibes.${vibe}.name`)}
-              </Button>
-            ))}
-          </div>
-          <TrainingSummaryCard
-            title={t(`vibes.${selectedVibe}.name`)}
-            meta={t("dashboard.currentVibe")}
-            supporting={
-              selectedValue === undefined
-                ? t("dashboard.valueUnavailable")
-                : t("dashboard.vibeValue", { value: Math.round(selectedValue * 100) })
+      <TrainingPanel title={t("dashboard.vibeformTitle")}>
+        {failed.length > 0 ? (
+          <RetryErrorPanel
+            message={
+              profileQuery.isError ? t("dashboard.vibeformError") : t("dashboard.vibesError")
             }
+            retryLabel={t("actions.retry")}
+            onRetry={() => failed.forEach((query) => void query.refetch())}
+            isRetrying={failed.some((query) => query.isFetching)}
           />
-        </TrainingPanel>
-      </div>
+        ) : (
+          <>
+            {/* The frame keeps the constellation's size while it loads, so the
+                panels below do not jump (issue 634, CLS). */}
+            <div className="vibeform-frame" data-testid="vibeform-frame">
+              {profile && standings ? (
+                <VibeformConstellation
+                  profile={profile}
+                  labels={labels}
+                  standings={Object.fromEntries(
+                    standings.map((standing) => [standing.vibe, describe(standing)]),
+                  )}
+                  selectedVibe={selectedVibe}
+                  onVibeSelect={setSelectedVibe}
+                />
+              ) : (
+                <div className="training-empty">{t("dashboard.loadingVibeform")}</div>
+              )}
+            </div>
+            {selected ? (
+              <div aria-live="polite">
+                <TrainingSummaryCard
+                  title={labels[selected.vibe]}
+                  meta={Object.values(describe(selected)).join(" · ")}
+                  supporting={
+                    selected.last_trained_at
+                      ? t("dashboard.lastTrained", {
+                          date: new Intl.DateTimeFormat(i18n.language, {
+                            dateStyle: "medium",
+                          }).format(new Date(selected.last_trained_at)),
+                        })
+                      : t("dashboard.neverTrained")
+                  }
+                />
+              </div>
+            ) : null}
+            <p className="typography-supporting text-secondary">{t("dashboard.levelNote")}</p>
+          </>
+        )}
+      </TrainingPanel>
+
+      <LeaderboardPanel />
 
       <TrainingPanel title={t("dashboard.badgesTitle")}>
         {badgesQuery.isError ? (

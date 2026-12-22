@@ -18,6 +18,7 @@ const profile: VibeformProfile = {
     templateVersion: 1,
     bodyProfile: "shoulder-dominant",
     motionEnabled: false,
+    useBodyMeasurements: false,
   },
   metrics: {
     intelligence: 0.4,

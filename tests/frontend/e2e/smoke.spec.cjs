@@ -653,7 +653,9 @@ test("[E2E-SMOKE-017] Home and Dashboard retrieve real feed, completed activity,
   await apiGet(page, "/api/v1/feed?scope=public&limit=10&sort=date");
   await page.getByRole("link", { name: /^dashboard$/i }).click();
   await expect(page.locator("[data-app-surface='dashboard']")).toBeVisible();
-  await expect(page.locator("[data-app-surface='dashboard'] button[aria-pressed]")).toHaveCount(6);
+  await expect(
+    page.locator("[data-app-surface='dashboard'] .vibeform-constellation button[aria-pressed]"),
+  ).toHaveCount(6);
 });
 
 test("[E2E-SMOKE-018] athlete uses Library exercise to open workout planning across surfaces", async ({
