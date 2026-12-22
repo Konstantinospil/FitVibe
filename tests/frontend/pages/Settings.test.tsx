@@ -92,6 +92,7 @@ describe("Settings", () => {
       showEmail: false,
       showWeight: false,
       showFitnessLevel: false,
+      showOnLeaderboard: false,
     });
     vi.mocked(api.get2FAStatus).mockResolvedValue({ enabled: true });
     vi.mocked(api.uploadAvatar).mockResolvedValue({
@@ -109,6 +110,7 @@ describe("Settings", () => {
         templateVersion: 1,
         bodyProfile: "balanced",
         motionEnabled: true,
+        useBodyMeasurements: false,
       },
       metrics: {
         intelligence: 0.4,
@@ -130,6 +132,7 @@ describe("Settings", () => {
       templateVersion: 1,
       bodyProfile: "hip-dominant",
       motionEnabled: false,
+      useBodyMeasurements: false,
     });
     vi.mocked(api.updateProfile).mockResolvedValue({
       id: "u1",
@@ -146,6 +149,7 @@ describe("Settings", () => {
       showEmail: false,
       showWeight: false,
       showFitnessLevel: false,
+      showOnLeaderboard: false,
     });
   });
 
@@ -426,6 +430,7 @@ describe("Settings", () => {
     const bodyProfile = await screen.findByLabelText("settings.vibeform.bodyProfile");
     fireEvent.change(bodyProfile, { target: { value: "hip-dominant" } });
     fireEvent.click(screen.getByRole("switch", { name: "settings.vibeform.motion" }));
+    fireEvent.click(screen.getByRole("switch", { name: "settings.vibeform.useBodyMeasurements" }));
     fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[1]);
 
     await waitFor(() => {
@@ -433,6 +438,7 @@ describe("Settings", () => {
         templateCode: "flow",
         bodyProfile: "hip-dominant",
         motionEnabled: false,
+        useBodyMeasurements: true,
       });
     });
   });
@@ -443,11 +449,12 @@ describe("Settings", () => {
       name: "settings.privacy.allowFollowers",
     });
     fireEvent.click(followers);
+    fireEvent.click(screen.getByRole("switch", { name: "settings.privacy.showOnLeaderboard" }));
     fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[2]);
 
     await waitFor(() => {
       expect(api.updatePrivacySettings).toHaveBeenCalledWith(
-        expect.objectContaining({ allowFollowers: false }),
+        expect.objectContaining({ allowFollowers: false, showOnLeaderboard: true }),
       );
     });
   });
