@@ -1821,5 +1821,34 @@
     "error": "The leaderboard could not be loaded.",
     "empty": "Nobody on this leaderboard has points in this period yet.",
     "privacy": "Only athletes who turned on \"Show me on leaderboards\" in Settings appear here. You always see your own place, and nobody else does unless you turn it on."
+  },
+  "measurements": {
+    "title": "Measurements",
+    "category": "Kind of measurement",
+    "categories": {
+      "bio": "Body",
+      "perf": "Performance"
+    },
+    "add": "Add",
+    "addFor": "Add a value for {{name}}",
+    "calculated": "Calculated",
+    "noValue": "No value yet",
+    "entry": "{{value}} on {{date}}",
+    "choose": "Choose measurements",
+    "chooseHelp": "Pick what is shown here. Hiding a measurement keeps its values.",
+    "chooseError": "That change couldn't be saved. Try again.",
+    "search": "Search measurements",
+    "noMatch": "No measurement matches your search.",
+    "empty": "No measurements chosen yet.",
+    "loadError": "Your measurements couldn't be loaded.",
+    "value": "Value ({{unit}})",
+    "date": "Measured on",
+    "unit": "Unit: {{unit}}",
+    "range": "Between {{min}} and {{max}}",
+    "invalid": "Enter a valid value and a date that is not in the future. {{range}}.",
+    "save": "Save value",
+    "saveError": "The value couldn't be saved. Try again.",
+    "history": "Earlier values",
+    "historyError": "Earlier values couldn't be loaded."
   }
 }

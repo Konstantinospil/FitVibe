@@ -1821,5 +1821,34 @@
     "error": "Die Rangliste konnte nicht geladen werden.",
     "empty": "In dieser Rangliste hat in diesem Zeitraum noch niemand Punkte.",
     "privacy": "Hier erscheint nur, wer in den Einstellungen „Mich in Ranglisten anzeigen“ aktiviert hat. Deinen eigenen Platz siehst du immer, andere sehen ihn nur, wenn du es aktivierst."
+  },
+  "measurements": {
+    "title": "Messwerte",
+    "category": "Art der Messwerte",
+    "categories": {
+      "bio": "Körper",
+      "perf": "Leistung"
+    },
+    "add": "Hinzufügen",
+    "addFor": "Hinzufügen: Wert für {{name}}",
+    "calculated": "Berechnet",
+    "noValue": "Noch kein Wert",
+    "entry": "{{value}} am {{date}}",
+    "choose": "Messwerte auswählen",
+    "chooseHelp": "Wähle aus, was hier erscheint. Ausgeblendete Messwerte behalten ihre Einträge.",
+    "chooseError": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
+    "search": "Messwerte suchen",
+    "noMatch": "Kein Messwert passt zu deiner Suche.",
+    "empty": "Noch keine Messwerte ausgewählt.",
+    "loadError": "Deine Messwerte konnten nicht geladen werden.",
+    "value": "Wert ({{unit}})",
+    "date": "Gemessen am",
+    "unit": "Einheit: {{unit}}",
+    "range": "Zwischen {{min}} und {{max}}",
+    "invalid": "Gib einen gültigen Wert und ein Datum ein, das nicht in der Zukunft liegt. {{range}}.",
+    "save": "Wert speichern",
+    "saveError": "Der Wert konnte nicht gespeichert werden. Versuche es erneut.",
+    "history": "Frühere Werte",
+    "historyError": "Frühere Werte konnten nicht geladen werden."
   }
 }

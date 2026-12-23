@@ -549,6 +549,66 @@ export async function getOpsStatus(): Promise<OpsStatusResponse> {
   return res.data;
 }
 
+export type MeasurementCategory = "bio" | "perf";
+
+export const MEASUREMENT_UNIT_TYPES = [
+  "length",
+  "weight",
+  "volume",
+  "ratio",
+  "count",
+  "time",
+  "power",
+  "percentage",
+] as const;
+export type MeasurementUnitType = (typeof MEASUREMENT_UNIT_TYPES)[number];
+
+export interface MeasurementDefinition {
+  id: string;
+  key: string;
+  label: string;
+  description: string | null;
+  unitType: MeasurementUnitType;
+  granularity: string;
+  measurementSystem: "metric" | "imperial";
+  minValueMetric: number | null;
+  maxValueMetric: number | null;
+  minValueImperial: number | null;
+  maxValueImperial: number | null;
+  derivedFromAId: string | null;
+  derivedFromBId: string | null;
+  derivedOperator: "ratio" | null;
+}
+
+export interface CreateMeasurementRequest {
+  label: string;
+  description?: string;
+  unitType: MeasurementUnitType;
+  granularity: string;
+  measurementSystem: "metric" | "imperial";
+  minValue?: number;
+  maxValue?: number;
+  derivedFromAId?: string;
+  derivedFromBId?: string;
+  derivedOperator?: "ratio";
+}
+
+const measurementPath = (category: MeasurementCategory) =>
+  `/api/v1/measurements/${category === "bio" ? "biometrics" : "performance"}/attributes`;
+
+export const measurementsApi = {
+  list: async (category: MeasurementCategory, lang: string) => {
+    const response = await apiClient.get<{ attributes: MeasurementDefinition[] }>(
+      measurementPath(category),
+      { params: { includeHidden: "true", lang } },
+    );
+    return response.data.attributes;
+  },
+  create: async (category: MeasurementCategory, payload: CreateMeasurementRequest) => {
+    await apiClient.post(measurementPath(category), payload);
+  },
+};
+
 export const messagesApi = {
   list: async (params?: {
     limit?: number;

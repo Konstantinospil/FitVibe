@@ -14,6 +14,9 @@ export const TRAINING_DATA_CONFIG = {
   // Performances on Home's monthly Billboard; the server returns at most 50
   // (FEED_BILLBOARD_MAX_LIMIT) and defaults to the same 10.
   homeBillboardLimit: 10,
+  // Earlier values shown when recording a measurement; the server returns at most
+  // 100 (MEASUREMENT_HISTORY_LIMITS).
+  measurementHistoryLimit: 10,
   // Places on the Dashboard leaderboard; the server returns at most 100
   // (FEED_LEADERBOARD_MAX_LIMIT).
   leaderboardLimit: 10,

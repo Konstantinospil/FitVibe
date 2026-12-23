@@ -34,6 +34,7 @@ describe("measurements repository", () => {
     const rows = [{ id: "attr-1" }];
     const query = Promise.resolve(rows) as any;
     query.select = jest.fn().mockReturnValue(query);
+    query.whereNull = jest.fn().mockReturnValue(query);
     query.orderBy = jest.fn().mockReturnValue(query);
     query.leftJoin = jest.fn().mockReturnValue(query);
     query.where = jest.fn().mockImplementation((builder: (b: any) => void) => {
@@ -127,10 +128,9 @@ describe("measurements repository", () => {
 
     const result = await listLatestAttributeValues("bio", "user-1");
 
-    expect(mockDb.raw).toHaveBeenCalledWith(
-      expect.stringContaining("deactivated_at IS NULL"),
-      ["user-1"],
-    );
+    expect(mockDb.raw).toHaveBeenCalledWith(expect.stringContaining("deactivated_at IS NULL"), [
+      "user-1",
+    ]);
     expect(result).toHaveLength(1);
   });
 

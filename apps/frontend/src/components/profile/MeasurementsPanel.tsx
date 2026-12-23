@@ -1,0 +1,109 @@
+import type React from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { Button } from "@fitvibe/ui";
+import OptionSwitch from "../composites/OptionSwitch";
+import { RetryErrorPanel, StatusPanel } from "../composites/StatusPanel";
+import { TrainingPanel, TrainingSummaryCard } from "../composites/TrainingSurface";
+import { MeasurementPickerDialog } from "./MeasurementPickerDialog";
+import { MeasurementValueDialog } from "./MeasurementValueDialog";
+import { formatMeasuredOn, formatMeasurement } from "../../lib/measurements/format";
+import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
+import {
+  listEnabledMeasurementAttributes,
+  type MeasurementAttribute,
+  type MeasurementCategory,
+} from "../../services/api";
+
+const CATEGORIES: readonly MeasurementCategory[] = ["bio", "perf"];
+
+/** The athlete's chosen measurements with their latest values (E21). */
+export const MeasurementsPanel: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const [category, setCategory] = useState<MeasurementCategory>("bio");
+  const [editing, setEditing] = useState<MeasurementAttribute | null>(null);
+  const [choosing, setChoosing] = useState(false);
+
+  const measurements = useQuery({
+    queryKey: [...MEASUREMENTS_QUERY_KEY, "enabled", category, i18n.language],
+    queryFn: () => listEnabledMeasurementAttributes(category, i18n.language),
+  });
+
+  const latest = (attribute: MeasurementAttribute) =>
+    attribute.latestValue
+      ? t("measurements.entry", {
+          value: formatMeasurement(attribute, attribute.latestValue.valueNumber, i18n.language),
+          date: formatMeasuredOn(attribute.latestValue.measuredAt, i18n.language),
+        })
+      : t("measurements.noValue");
+
+  return (
+    <TrainingPanel
+      title={t("measurements.title")}
+      footer={
+        <Button type="button" variant="secondary" fullWidth onClick={() => setChoosing(true)}>
+          {t("measurements.choose")}
+        </Button>
+      }
+    >
+      <OptionSwitch
+        options={CATEGORIES}
+        value={category}
+        onChange={setCategory}
+        label={t("measurements.category")}
+        optionLabel={(option) => t(`measurements.categories.${option}`)}
+      />
+      {measurements.isError ? (
+        <RetryErrorPanel
+          message={t("measurements.loadError")}
+          retryLabel={t("actions.retry")}
+          onRetry={() => void measurements.refetch()}
+          isRetrying={measurements.isFetching}
+        />
+      ) : !measurements.data ? (
+        <StatusPanel kind="loading">{t("common.loading")}</StatusPanel>
+      ) : measurements.data.length === 0 ? (
+        <div className="training-empty">{t("measurements.empty")}</div>
+      ) : (
+        <ul className="stack-list">
+          {measurements.data.map((attribute) => (
+            <li key={attribute.id}>
+              <TrainingSummaryCard
+                title={attribute.label}
+                supporting={latest(attribute)}
+                trailing={
+                  attribute.derivedOperator ? (
+                    <span className="typography-supporting text-secondary">
+                      {t("measurements.calculated")}
+                    </span>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      aria-label={t("measurements.addFor", { name: attribute.label })}
+                      onClick={() => setEditing(attribute)}
+                    >
+                      {t("measurements.add")}
+                    </Button>
+                  )
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {editing ? (
+        <MeasurementValueDialog
+          category={category}
+          attribute={editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
+      {choosing ? (
+        <MeasurementPickerDialog category={category} onClose={() => setChoosing(false)} />
+      ) : null}
+    </TrainingPanel>
+  );
+};

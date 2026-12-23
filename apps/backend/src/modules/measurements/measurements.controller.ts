@@ -1,9 +1,11 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { requireUser } from "../../utils/http.js";
 import {
   addMeasurementValue,
   createMeasurementAttribute,
   listMeasurementAttributesForUser,
+  listMeasurementHistory,
   updateMeasurementVisibility,
 } from "./measurements.service.js";
 
@@ -32,7 +34,20 @@ const createAttributeSchema = z.object({
 
 const valueSchema = z.object({
   valueNumber: z.number(),
-  measuredAt: z.string().optional(),
+  measuredAt: z.string().datetime({ offset: true }).optional(),
+});
+
+/** Values returned by a history request. */
+export const MEASUREMENT_HISTORY_LIMITS = { default: 10, max: 100 } as const;
+
+const historyParamsSchema = z.object({
+  attributeId: z.string().uuid(),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(MEASUREMENT_HISTORY_LIMITS.max)
+    .default(MEASUREMENT_HISTORY_LIMITS.default),
 });
 
 const visibilitySchema = z.object({
@@ -115,6 +130,23 @@ async function addValue(category: "bio" | "perf", req: Request, res: Response) {
   res.status(201).json({ latestValue });
 }
 
+async function listValues(category: "bio" | "perf", req: Request, res: Response) {
+  const userId = requireUser(req, res);
+  if (!userId) {
+    return;
+  }
+  const parsed = historyParamsSchema.safeParse({
+    attributeId: req.params.attributeId,
+    limit: req.query.limit,
+  });
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.flatten() });
+    return;
+  }
+  const { attributeId, limit } = parsed.data;
+  res.json({ values: await listMeasurementHistory(category, userId, attributeId, limit) });
+}
+
 async function updateVisibility(category: "bio" | "perf", req: Request, res: Response) {
   const userId = req.user?.sub;
   if (!userId) {
@@ -166,4 +198,12 @@ export async function updateBioVisibility(req: Request, res: Response): Promise<
 
 export async function updatePerfVisibility(req: Request, res: Response): Promise<void> {
   await updateVisibility("perf", req, res);
+}
+
+export async function listBioValues(req: Request, res: Response): Promise<void> {
+  await listValues("bio", req, res);
+}
+
+export async function listPerfValues(req: Request, res: Response): Promise<void> {
+  await listValues("perf", req, res);
 }

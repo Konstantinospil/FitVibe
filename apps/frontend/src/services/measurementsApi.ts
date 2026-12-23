@@ -83,3 +83,16 @@ export async function updateMeasurementVisibility(
     { isVisible },
   );
 }
+
+/** Recorded values, newest first (US-21.2-AC02). */
+export async function listMeasurementValues(
+  category: MeasurementCategory,
+  attributeId: string,
+  limit?: number,
+): Promise<MeasurementValue[]> {
+  const res = await apiClient.get<{ values: MeasurementValue[] }>(
+    `/api/v1/measurements/${collectionPath(category)}/attributes/${attributeId}/values`,
+    { params: limit ? { limit } : {} },
+  );
+  return res.data.values;
+}

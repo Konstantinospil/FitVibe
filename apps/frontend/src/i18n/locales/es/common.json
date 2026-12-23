@@ -1821,5 +1821,34 @@
     "error": "No se pudo cargar la clasificación.",
     "empty": "Nadie en esta clasificación tiene puntos en este periodo todavía.",
     "privacy": "Aquí solo aparece quien activó «Mostrarme en las clasificaciones» en Ajustes. Tú siempre ves tu puesto; los demás solo si lo activas."
+  },
+  "measurements": {
+    "title": "Medidas",
+    "category": "Tipo de medida",
+    "categories": {
+      "bio": "Cuerpo",
+      "perf": "Rendimiento"
+    },
+    "add": "Añadir",
+    "addFor": "Añadir un valor de {{name}}",
+    "calculated": "Calculado",
+    "noValue": "Aún sin valor",
+    "entry": "{{value}} el {{date}}",
+    "choose": "Elegir medidas",
+    "chooseHelp": "Elige qué se muestra aquí. Las medidas ocultas conservan sus valores.",
+    "chooseError": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "search": "Buscar medidas",
+    "noMatch": "Ninguna medida coincide con tu búsqueda.",
+    "empty": "Aún no has elegido medidas.",
+    "loadError": "No se pudieron cargar tus medidas.",
+    "value": "Valor ({{unit}})",
+    "date": "Medido el",
+    "unit": "Unidad: {{unit}}",
+    "range": "Entre {{min}} y {{max}}",
+    "invalid": "Introduce un valor válido y una fecha que no sea futura. {{range}}.",
+    "save": "Guardar valor",
+    "saveError": "No se pudo guardar el valor. Inténtalo de nuevo.",
+    "history": "Valores anteriores",
+    "historyError": "No se pudieron cargar los valores anteriores."
   }
 }

@@ -35,7 +35,7 @@ const { changeLanguage, loadLanguageTranslations } = vi.hoisted(() => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
-    i18n: { changeLanguage },
+    i18n: { changeLanguage, language: "en" },
   }),
 }));
 
@@ -56,6 +56,7 @@ vi.mock("../../src/services/api", async () => {
     get2FAStatus: vi.fn(),
     uploadAvatar: vi.fn(),
     deleteAvatar: vi.fn(),
+    listEnabledMeasurementAttributes: vi.fn(),
   };
 });
 
@@ -104,6 +105,7 @@ describe("Settings", () => {
       preview: "data:image/png;base64,preview",
     });
     vi.mocked(api.deleteAvatar).mockResolvedValue();
+    vi.mocked(api.listEnabledMeasurementAttributes).mockResolvedValue([]);
     vi.mocked(vibeApi.getMyVibeformProfile).mockResolvedValue({
       preferences: {
         templateCode: "flow",

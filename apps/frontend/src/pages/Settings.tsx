@@ -19,6 +19,8 @@ import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
 import { TwoFactorManagement } from "../components/profile/TwoFactorManagement";
+import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
+import { MeasurementsPanel } from "../components/profile/MeasurementsPanel";
 import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
 import { CURRENT_USER_QUERY_KEY } from "../lib/auth/useCurrentUserId";
 import {
@@ -87,6 +89,15 @@ const Settings: React.FC = () => {
     setDisplayName(profileQuery.data.displayName ?? "");
     setAlias(profileQuery.data.alias ?? "");
     setBio(profileQuery.data.bio ?? "");
+    setFitnessLevel(profileQuery.data.fitnessLevel ?? "");
+    setTrainingFrequency(profileQuery.data.trainingFrequency ?? "");
+  }, [profileQuery.data]);
+
+  // On its own, because recording a weight in Measurements changes it too.
+  useEffect(() => {
+    if (!profileQuery.data) {
+      return;
+    }
     const storedWeightKg = profileQuery.data.weight;
     if (storedWeightKg === null || storedWeightKg === undefined) {
       setWeight("");
@@ -97,8 +108,6 @@ const Settings: React.FC = () => {
     } else {
       setWeight(String(storedWeightKg));
     }
-    setFitnessLevel(profileQuery.data.fitnessLevel ?? "");
-    setTrainingFrequency(profileQuery.data.trainingFrequency ?? "");
   }, [profileQuery.data, preferencesQuery.data?.measurementSystem]);
 
   useEffect(() => {
@@ -154,7 +163,10 @@ const Settings: React.FC = () => {
           ? (trainingFrequency as "rarely" | "1_2_per_week" | "3_4_per_week" | "5_plus_per_week")
           : undefined,
       });
-      await queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: MEASUREMENTS_QUERY_KEY }),
+      ]);
       setFeedback(t("settings.profile.savedMessage"));
     } catch {
       setFeedback(t("settings.profile.saveError"));
@@ -517,6 +529,9 @@ const Settings: React.FC = () => {
               onStatusChanged={() => twoFactorQuery.refetch()}
             />
           </TrainingPanel>
+
+          {/* Last: it loads on its own, so it must not push another panel down. */}
+          <MeasurementsPanel />
         </div>
       )}
     </section>

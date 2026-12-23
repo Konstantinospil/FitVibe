@@ -107,7 +107,7 @@
     "apps/backoffice/src/components/FreshTotpDialog.tsx": 3,
     "apps/backoffice/src/components/Layout.tsx": 2,
     "apps/backoffice/src/components/ThemeToggle.tsx": 2,
-    "apps/backoffice/src/pages/AdminDashboard_v2.tsx": 9,
+    "apps/backoffice/src/pages/AdminDashboard_v2.tsx": 1,
     "apps/backoffice/src/pages/AuditLogs.tsx": 4,
     "apps/backoffice/src/pages/ContentReports_v2.tsx": 5,
     "apps/backoffice/src/pages/Login.tsx": 2,

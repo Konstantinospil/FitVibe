@@ -1821,5 +1821,34 @@
     "error": "Le classement n'a pas pu être chargé.",
     "empty": "Personne dans ce classement n'a encore de points sur cette période.",
     "privacy": "Seules les personnes ayant activé « M'afficher dans les classements » dans les Réglages apparaissent ici. Vous voyez toujours votre place ; les autres seulement si vous l'activez."
+  },
+  "measurements": {
+    "title": "Mesures",
+    "category": "Type de mesure",
+    "categories": {
+      "bio": "Corps",
+      "perf": "Performance"
+    },
+    "add": "Ajouter",
+    "addFor": "Ajouter une valeur pour {{name}}",
+    "calculated": "Calculé",
+    "noValue": "Pas encore de valeur",
+    "entry": "{{value}} le {{date}}",
+    "choose": "Choisir les mesures",
+    "chooseHelp": "Choisissez ce qui s'affiche ici. Une mesure masquée conserve ses valeurs.",
+    "chooseError": "La modification n'a pas pu être enregistrée. Réessayez.",
+    "search": "Rechercher des mesures",
+    "noMatch": "Aucune mesure ne correspond à votre recherche.",
+    "empty": "Vous n'avez pas encore choisi de mesures.",
+    "loadError": "Vos mesures n'ont pas pu être chargées.",
+    "value": "Valeur ({{unit}})",
+    "date": "Mesuré le",
+    "unit": "Unité : {{unit}}",
+    "range": "Entre {{min}} et {{max}}",
+    "invalid": "Saisissez une valeur valide et une date qui ne soit pas dans le futur. {{range}}.",
+    "save": "Enregistrer la valeur",
+    "saveError": "La valeur n'a pas pu être enregistrée. Réessayez.",
+    "history": "Valeurs précédentes",
+    "historyError": "Les valeurs précédentes n'ont pas pu être chargées."
   }
 }

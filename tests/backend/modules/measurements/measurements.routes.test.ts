@@ -20,6 +20,8 @@ jest.mock("../../../../apps/backend/src/modules/measurements/measurements.contro
   createBioAttribute: jest.fn(),
   createPerfAttribute: jest.fn(),
   listBioAttributes: jest.fn(),
+  listBioValues: jest.fn(),
+  listPerfValues: jest.fn(),
   listPerfAttributes: jest.fn(),
   updateBioVisibility: jest.fn(),
   updatePerfVisibility: jest.fn(),

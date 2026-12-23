@@ -9,7 +9,9 @@ import {
   createBioAttribute,
   createPerfAttribute,
   listBioAttributes,
+  listBioValues,
   listPerfAttributes,
+  listPerfValues,
   updateBioVisibility,
   updatePerfVisibility,
 } from "./measurements.controller.js";
@@ -28,6 +30,12 @@ measurementsRouter.post(
   requireAccessToken,
   requireRole("admin"),
   asyncHandler(createBioAttribute),
+);
+measurementsRouter.get(
+  "/biometrics/attributes/:attributeId/values",
+  rateLimit("measurements_bio_list"),
+  requireAccessToken,
+  asyncHandler(listBioValues),
 );
 measurementsRouter.post(
   "/biometrics/attributes/:attributeId/values",
@@ -54,6 +62,12 @@ measurementsRouter.post(
   requireAccessToken,
   requireRole("admin"),
   asyncHandler(createPerfAttribute),
+);
+measurementsRouter.get(
+  "/performance/attributes/:attributeId/values",
+  rateLimit("measurements_perf_list"),
+  requireAccessToken,
+  asyncHandler(listPerfValues),
 );
 measurementsRouter.post(
   "/performance/attributes/:attributeId/values",

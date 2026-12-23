@@ -523,7 +523,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 221
+**Total ACs**: 224
 
 ### Epic 13: WCAG 2.2 Compliance Update
 
@@ -571,6 +571,14 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-21.3-AC01 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC01.md](./US-21.3-AC01.md) |
 | US-21.3-AC02 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC02.md](./US-21.3-AC02.md) |
 | US-21.3-AC03 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | Frontend + accessibility | [US-21.3-AC03.md](./US-21.3-AC03.md) |
+
+#### US-21.4: Derived Measurements
+
+| AC ID        | Story                                                        | Status   | Test Method | File                                 |
+| ------------ | ------------------------------------------------------------ | -------- | ----------- | ------------------------------------ |
+| US-21.4-AC01 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC01.md](./US-21.4-AC01.md) |
+| US-21.4-AC02 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC02.md](./US-21.4-AC02.md) |
+| US-21.4-AC03 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC03.md](./US-21.4-AC03.md) |
 
 The remaining E21 story ACs stay deferred until their implementation comparisons are performed.
 

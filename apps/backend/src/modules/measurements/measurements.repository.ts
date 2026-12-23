@@ -74,15 +74,19 @@ export async function listAttributes(
   const table = attributesTable(category);
   const query = db<MeasurementAttributeRow>({ a: table })
     .select("a.*")
-    .orderBy("a.created_at", "asc");
+    .whereNull("a.deactivated_at")
+    .orderBy([{ column: "a.created_at" }, { column: "a.label" }]);
 
   if (lang) {
-    query.leftJoin({ t: "translations" }, function joinTranslations() {
-      this.on("t.namespace", db.raw("?", ["user_attributes"]))
-        .andOn("t.language", db.raw("?", [lang]))
-        .andOnNull("t.deleted_at")
-        .andOn("t.key_path", db.raw("concat('user_attributes.', ??)", ["a.key"]));
-    });
+    // The label in the athlete's language, or the catalogue's own when untranslated.
+    query
+      .select(db.raw("COALESCE(t.value, a.label) AS label"))
+      .leftJoin({ t: "translations" }, function joinTranslations() {
+        this.on("t.namespace", db.raw("?", ["user_attributes"]))
+          .andOn("t.language", db.raw("?", [lang]))
+          .andOnNull("t.deleted_at")
+          .andOn("t.key_path", db.raw("concat('user_attributes.', ??)", ["a.key"]));
+      });
   }
 
   if (q) {
@@ -164,6 +168,23 @@ export async function listLatestAttributeValues(category: "bio" | "perf", userId
     [userId],
   );
   return result.rows ?? [];
+}
+
+/** A user's recorded values for one definition, newest measurement first. */
+export async function listAttributeValues(
+  category: "bio" | "perf",
+  userId: string,
+  attributeId: string,
+  limit: number,
+): Promise<MeasurementValueRow[]> {
+  return db<MeasurementValueRow>(valuesTable(category))
+    .where({ user_id: userId, attribute_id: attributeId })
+    .whereNull("deactivated_at")
+    .orderBy([
+      { column: "measured_at", order: "desc" },
+      { column: "created_at", order: "desc" },
+    ])
+    .limit(limit);
 }
 
 /**

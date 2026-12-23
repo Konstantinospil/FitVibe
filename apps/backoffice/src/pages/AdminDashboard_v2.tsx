@@ -9,10 +9,13 @@ import {
   AlertTriangle,
   Languages,
   Mail,
+  Ruler,
   ListChecks,
   FileCheck2,
   ShieldCheck,
 } from "lucide-react";
+
+const NAV_ICON_SIZE = 20;
 
 const AdminDashboardV2: React.FC = () => {
   const t = useUiText();
@@ -24,43 +27,49 @@ const AdminDashboardV2: React.FC = () => {
     {
       path: "/admin/reports",
       label: t("nav.reports"),
-      icon: <AlertTriangle size={20} />,
+      icon: <AlertTriangle size={NAV_ICON_SIZE} />,
       description: t("nav.reportsDesc"),
     },
     {
       path: "/audit-logs",
       label: t("nav.audit"),
-      icon: <ListChecks size={20} />,
+      icon: <ListChecks size={NAV_ICON_SIZE} />,
       description: t("nav.auditDesc"),
     },
     {
       path: "/messages",
       label: t("nav.messages"),
-      icon: <Mail size={20} />,
+      icon: <Mail size={NAV_ICON_SIZE} />,
       description: t("nav.messagesDesc"),
     },
     {
       path: "/users",
       label: t("nav.users"),
-      icon: <Users size={20} />,
+      icon: <Users size={NAV_ICON_SIZE} />,
       description: t("nav.usersDesc"),
     },
     {
       path: "/settings",
       label: t("nav.settings"),
-      icon: <SettingsIcon size={20} />,
+      icon: <SettingsIcon size={NAV_ICON_SIZE} />,
       description: t("nav.settingsDesc"),
     },
     {
       path: "/translations",
       label: t("nav.translations"),
-      icon: <Languages size={20} />,
+      icon: <Languages size={NAV_ICON_SIZE} />,
       description: t("nav.translationsDesc"),
+    },
+    {
+      path: "/measurements",
+      label: t("nav.measurements"),
+      icon: <Ruler size={NAV_ICON_SIZE} />,
+      description: t("nav.measurementsDesc"),
     },
     {
       path: "/legal-publications",
       label: t("nav.legal"),
-      icon: <FileCheck2 size={20} />,
+      icon: <FileCheck2 size={NAV_ICON_SIZE} />,
       description: t("nav.legalDesc"),
     },
   ];
@@ -69,7 +78,7 @@ const AdminDashboardV2: React.FC = () => {
     items.splice(5, 0, {
       path: "/superadmin/privileges",
       label: t("nav.privileges"),
-      icon: <ShieldCheck size={20} />,
+      icon: <ShieldCheck size={NAV_ICON_SIZE} />,
       description: t("nav.privilegesDesc"),
     });
   }
