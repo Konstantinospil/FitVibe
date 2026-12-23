@@ -18,7 +18,7 @@ const listQuerySchema = z.object({
     .optional(),
 });
 
-const createAttributeSchema = z.object({
+export const createAttributeSchema = z.object({
   key: z.string().min(1).max(80).optional(),
   label: z.string().min(1).max(120),
   description: z.string().max(240).optional(),
@@ -32,7 +32,7 @@ const createAttributeSchema = z.object({
   derivedOperator: z.enum(["ratio"]).optional(),
 });
 
-const valueSchema = z.object({
+export const valueSchema = z.object({
   valueNumber: z.number(),
   measuredAt: z.string().datetime({ offset: true }).optional(),
 });
@@ -40,8 +40,9 @@ const valueSchema = z.object({
 /** Values returned by a history request. */
 export const MEASUREMENT_HISTORY_LIMITS = { default: 10, max: 100 } as const;
 
-const historyParamsSchema = z.object({
-  attributeId: z.string().uuid(),
+const attributeParamsSchema = z.object({ attributeId: z.string().uuid() });
+
+const historyQuerySchema = z.object({
   limit: z.coerce
     .number()
     .int()
@@ -50,9 +51,19 @@ const historyParamsSchema = z.object({
     .default(MEASUREMENT_HISTORY_LIMITS.default),
 });
 
-const visibilitySchema = z.object({
+export const visibilitySchema = z.object({
   isVisible: z.boolean(),
 });
+
+/** The definition's ID from the path, or a 400 response when it is malformed. */
+function parseAttributeId(req: Request, res: Response): string | null {
+  const parsed = attributeParamsSchema.safeParse(req.params);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.flatten() });
+    return null;
+  }
+  return parsed.data.attributeId;
+}
 
 async function listAttributes(category: "bio" | "perf", req: Request, res: Response) {
   const userId = req.user?.sub;
@@ -109,9 +120,8 @@ async function addValue(category: "bio" | "perf", req: Request, res: Response) {
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
-  const attributeId = req.params.attributeId;
-  if (typeof attributeId !== "string" || attributeId.length === 0) {
-    res.status(400).json({ error: "Attribute ID is required" });
+  const attributeId = parseAttributeId(req, res);
+  if (!attributeId) {
     return;
   }
   const parsed = valueSchema.safeParse(req.body);
@@ -135,15 +145,16 @@ async function listValues(category: "bio" | "perf", req: Request, res: Response)
   if (!userId) {
     return;
   }
-  const parsed = historyParamsSchema.safeParse({
-    attributeId: req.params.attributeId,
-    limit: req.query.limit,
-  });
+  const attributeId = parseAttributeId(req, res);
+  if (!attributeId) {
+    return;
+  }
+  const parsed = historyQuerySchema.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
     return;
   }
-  const { attributeId, limit } = parsed.data;
+  const { limit } = parsed.data;
   res.json({ values: await listMeasurementHistory(category, userId, attributeId, limit) });
 }
 
@@ -153,9 +164,8 @@ async function updateVisibility(category: "bio" | "perf", req: Request, res: Res
     res.status(401).json({ error: "Unauthorized" });
     return;
   }
-  const attributeId = req.params.attributeId;
-  if (typeof attributeId !== "string" || attributeId.length === 0) {
-    res.status(400).json({ error: "Attribute ID is required" });
+  const attributeId = parseAttributeId(req, res);
+  if (!attributeId) {
     return;
   }
   const parsed = visibilitySchema.safeParse(req.body);

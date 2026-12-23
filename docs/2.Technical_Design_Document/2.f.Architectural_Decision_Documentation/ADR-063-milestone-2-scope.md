@@ -21,4 +21,5 @@ Milestone 2 has 30 open issues. The MVP plan put 10 of them in the MVP, parked 1
 
 ## Consequences
 
+- **Amended 2026-12-23:** #364 (Raw vs Adjusted) left Milestone 2 and moved to M6 as well. It is the largest single item and nothing else in the milestone depends on it.
 - The 13 issues in point 3 moved to the milestone "M6 — Post-MVP: Hardening, Research & Coach Workflows" on 2026-12-23.

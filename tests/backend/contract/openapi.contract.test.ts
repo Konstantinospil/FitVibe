@@ -46,6 +46,13 @@ import {
   saveWorkoutSchema,
   updateWorkoutSchema,
 } from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
+import {
+  createAttributeSchema,
+  MEASUREMENT_HISTORY_LIMITS,
+  valueSchema,
+  visibilitySchema,
+} from "../../../apps/backend/src/modules/measurements/measurements.controller.js";
+import { measurementsRouter } from "../../../apps/backend/src/modules/measurements/measurements.routes.js";
 import openApiSpec from "../../../apps/backend/openapi/openapi.json";
 
 type SchemaMapEntry = {
@@ -80,6 +87,9 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "SaveWorkoutRequest", schema: saveWorkoutSchema },
   { name: "UpdateWorkoutRequest", schema: updateWorkoutSchema },
   { name: "PlanWorkoutRequest", schema: planWorkoutSchema },
+  { name: "CreateMeasurementAttributeRequest", schema: createAttributeSchema },
+  { name: "AddMeasurementValueRequest", schema: valueSchema },
+  { name: "UpdateMeasurementVisibilityRequest", schema: visibilitySchema },
 ];
 
 type JsonSchemaObject = {
@@ -294,6 +304,47 @@ describe("OpenAPI contract alignment", () => {
         ?.$ref,
     ).toBe("#/components/schemas/ScheduleConflictResponse");
     expect(Object.keys(paths["/workouts/{id}"] ?? {}).sort()).toEqual(["delete", "get", "patch"]);
+  });
+
+  it("documents every measurement route, and only those", () => {
+    const served = measurementsRouter.stack
+      .flatMap(({ route }) =>
+        route
+          ? route.stack
+              .filter(({ method }) => method)
+              .map(({ method }) => `${method} /measurements${route.path}`)
+          : [],
+      )
+      .map((operation) => operation.replace(/:(\w+)/g, "{$1}"));
+    const documented = Object.entries((openApiSpec as any).paths)
+      .filter(([path]) => path.startsWith("/measurements/"))
+      .flatMap(([path, operations]) =>
+        Object.keys(operations as object).map((method) => `${method} ${path}`),
+      );
+
+    expect(documented.sort()).toEqual([...new Set(served)].sort());
+  });
+
+  it("documents measurement lengths and history within the server's limits", () => {
+    const { components, paths } = openApiSpec as any;
+    const server = z.toJSONSchema(createAttributeSchema, { target: "openapi-3.0", io: "input" });
+    const documented = components.schemas.CreateMeasurementAttributeRequest.properties;
+    for (const field of ["key", "label", "description", "granularity"]) {
+      const { minLength, maxLength } = (server.properties as any)[field];
+      expect([documented[field].minLength, documented[field].maxLength]).toEqual([
+        minLength,
+        maxLength,
+      ]);
+    }
+    for (const collection of ["biometrics", "performance"]) {
+      const limit = paths[
+        `/measurements/${collection}/attributes/{attributeId}/values`
+      ].get.parameters.find((parameter: { name: string }) => parameter.name === "limit");
+      expect(limit.schema).toMatchObject({
+        default: MEASUREMENT_HISTORY_LIMITS.default,
+        maximum: MEASUREMENT_HISTORY_LIMITS.max,
+      });
+    }
   });
 
   it("keeps calculated Vibeform fields read-only on the preference update operation", () => {

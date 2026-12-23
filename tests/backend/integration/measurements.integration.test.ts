@@ -101,6 +101,7 @@ describeWithTestDatabase("Integration: profile measurements", () => {
   });
 
   it("refuses values out of range, in the future, malformed or for a hidden measurement", async () => {
+    expect((await record("not-a-uuid", { valueNumber: 80 })).status).toBe(400);
     const waist = idOf("waist_circumference_cm");
     const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
     expect((await record(waist, { valueNumber: 5 })).status).toBe(400);

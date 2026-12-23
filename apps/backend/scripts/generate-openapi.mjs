@@ -117,6 +117,158 @@ const pathUuid = (name) => ({
   required: true,
   schema: { type: "string", format: "uuid" },
 });
+// Body and performance measurements (E21). Pinned to the schemas and limits in
+// measurements.controller.ts by the contract test.
+const measurementUnitTypes = [
+  "length",
+  "weight",
+  "volume",
+  "ratio",
+  "count",
+  "time",
+  "power",
+  "percentage",
+];
+const measurementHistoryLimit = { minimum: 1, maximum: 100, default: 10 };
+const eitherError = (description) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: {
+        oneOf: [
+          { $ref: "#/components/schemas/ValidationErrorResponse" },
+          { $ref: "#/components/schemas/ErrorResponse" },
+        ],
+      },
+    },
+  },
+});
+const described = (description, name) => ({
+  description,
+  ...jsonContent(`#/components/schemas/${name}`),
+});
+const measurementErrors = {
+  401: described("Missing or invalid access token.", "ErrorResponse"),
+  429: described("`RATE_LIMITED`; see `Retry-After`.", "ErrorResponse"),
+};
+const measurementNotFound = described(
+  "`MEASUREMENT_ATTRIBUTE_NOT_FOUND`: no such definition in this category.",
+  "ErrorResponse",
+);
+
+/** Biometric and performance measurements share one contract under two collections. */
+function measurementPaths(collection, kind) {
+  const base = `/measurements/${collection}/attributes`;
+  const shared = { tags: ["Measurements"], security: [bearerAuth] };
+  return {
+    [base]: {
+      get: {
+        ...shared,
+        summary: `List ${kind} measurements with the current user's latest values`,
+        description:
+          "Leaves out definitions the user has hidden unless `includeHidden` is true. A derived value is calculated from its two sources on every read.",
+        parameters: [
+          { name: "q", in: "query", description: "Search text.", schema: { type: "string" } },
+          {
+            name: "lang",
+            in: "query",
+            description: "Language of the names. Without a translation the stored label is used.",
+            schema: { type: "string", minLength: 2, maxLength: 10 },
+          },
+          { name: "includeHidden", in: "query", schema: { type: "boolean", default: false } },
+        ],
+        responses: {
+          200: described("The measurements.", "MeasurementAttributeList"),
+          400: described("Invalid query (zod field report).", "ValidationErrorResponse"),
+          ...measurementErrors,
+        },
+      },
+      post: {
+        ...shared,
+        summary: `Create a ${kind} measurement definition (admin)`,
+        description:
+          "A derived definition names two different recorded definitions of the same category (US-21.4).",
+        requestBody: {
+          required: true,
+          ...jsonContent("#/components/schemas/CreateMeasurementAttributeRequest"),
+        },
+        responses: {
+          201: described("The new definition.", "MeasurementAttributeResponse"),
+          400: eitherError(
+            "Invalid body, `MEASUREMENT_LABEL_REQUIRED`, `MEASUREMENT_RANGE_INVALID` or `MEASUREMENT_DERIVED_INVALID`.",
+          ),
+          403: described("The user is not an admin, or the CSRF check failed.", "ErrorResponse"),
+          409: described(
+            "`MEASUREMENT_DUPLICATE`: a definition has this name already.",
+            "ErrorResponse",
+          ),
+          ...measurementErrors,
+        },
+      },
+    },
+    [`${base}/{attributeId}/values`]: {
+      get: {
+        ...shared,
+        summary: `List the current user's recorded values of one ${kind} measurement`,
+        description: "Newest first. Derived measurements have no recorded values.",
+        parameters: [
+          pathUuid("attributeId"),
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", ...measurementHistoryLimit },
+          },
+        ],
+        responses: {
+          200: described("The recorded values.", "MeasurementValueList"),
+          400: described("Invalid ID or limit (zod field report).", "ValidationErrorResponse"),
+          404: measurementNotFound,
+          ...measurementErrors,
+        },
+      },
+      post: {
+        ...shared,
+        summary: `Record a ${kind} measurement for the current user`,
+        parameters: [pathUuid("attributeId")],
+        requestBody: {
+          required: true,
+          ...jsonContent("#/components/schemas/AddMeasurementValueRequest"),
+        },
+        responses: {
+          201: described("The recorded value.", "MeasurementValueResponse"),
+          400: eitherError(
+            "Invalid ID or body, `MEASUREMENT_OUT_OF_RANGE`, `MEASUREMENT_DATE_IN_FUTURE` or `MEASUREMENT_DERIVED_READONLY`.",
+          ),
+          403: described(
+            "`MEASUREMENT_NOT_ENABLED`: the user has hidden this measurement; or the CSRF check failed.",
+            "ErrorResponse",
+          ),
+          404: measurementNotFound,
+          ...measurementErrors,
+        },
+      },
+    },
+    [`${base}/{attributeId}/visibility`]: {
+      put: {
+        ...shared,
+        summary: `Show or hide a ${kind} measurement for the current user`,
+        description: "Hiding a measurement keeps its recorded values.",
+        parameters: [pathUuid("attributeId")],
+        requestBody: {
+          required: true,
+          ...jsonContent("#/components/schemas/UpdateMeasurementVisibilityRequest"),
+        },
+        responses: {
+          204: { description: "Saved." },
+          400: described("Invalid ID or body (zod field report).", "ValidationErrorResponse"),
+          403: described("CSRF check failed.", "ErrorResponse"),
+          404: measurementNotFound,
+          ...measurementErrors,
+        },
+      },
+    },
+  };
+}
 // A completed set's heart rate (issue 89). The contract test pins these bounds to
 // HEART_RATE_LIMITS in sessions.normalization.ts.
 const heartRateBpm = nullable({ type: "integer", minimum: 20, maximum: 250 });
@@ -1039,6 +1191,8 @@ const paths = {
       },
     },
   },
+  ...measurementPaths("biometrics", "biometric"),
+  ...measurementPaths("performance", "performance"),
   "/vibeforms/me": {
     get: {
       summary: "Get the current user's normalized Vibeform",
@@ -1133,6 +1287,138 @@ const schemas = {
       },
     },
     required: ["error"],
+  },
+  MeasurementAttribute: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      key: { type: "string" },
+      normalizedKey: { type: "string" },
+      label: { type: "string" },
+      description: { type: ["string", "null"] },
+      unitType: { type: "string", enum: measurementUnitTypes },
+      granularity: { type: "string", description: "The unit values are recorded in, e.g. cm." },
+      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      minValueMetric: { type: ["number", "null"] },
+      maxValueMetric: { type: ["number", "null"] },
+      minValueImperial: { type: ["number", "null"] },
+      maxValueImperial: { type: ["number", "null"] },
+      isDefault: { type: "boolean", description: "Shown until the user hides it." },
+      derivedFromAId: { type: ["string", "null"], format: "uuid" },
+      derivedFromBId: { type: ["string", "null"], format: "uuid" },
+      derivedOperator: { type: ["string", "null"], enum: ["ratio", null] },
+      createdAt: { type: "string", format: "date-time" },
+      updatedAt: { type: "string", format: "date-time" },
+    },
+    required: [
+      "id",
+      "key",
+      "normalizedKey",
+      "label",
+      "description",
+      "unitType",
+      "granularity",
+      "measurementSystem",
+      "minValueMetric",
+      "maxValueMetric",
+      "minValueImperial",
+      "maxValueImperial",
+      "isDefault",
+      "derivedFromAId",
+      "derivedFromBId",
+      "derivedOperator",
+      "createdAt",
+      "updatedAt",
+    ],
+  },
+  MeasurementValue: {
+    type: "object",
+    properties: {
+      attributeId: { type: "string", format: "uuid" },
+      valueNumber: { type: "number", description: "In the definition's own unit." },
+      measuredAt: { type: "string", format: "date-time" },
+    },
+    required: ["attributeId", "valueNumber", "measuredAt"],
+  },
+  MeasurementAttributeWithLatestValue: {
+    allOf: [
+      { $ref: "#/components/schemas/MeasurementAttribute" },
+      {
+        type: "object",
+        properties: {
+          latestValue: {
+            oneOf: [{ $ref: "#/components/schemas/MeasurementValue" }, { type: "null" }],
+          },
+          isVisible: { type: "boolean" },
+        },
+        required: ["latestValue", "isVisible"],
+      },
+    ],
+  },
+  MeasurementAttributeList: {
+    type: "object",
+    properties: {
+      attributes: {
+        type: "array",
+        items: { $ref: "#/components/schemas/MeasurementAttributeWithLatestValue" },
+      },
+    },
+    required: ["attributes"],
+  },
+  MeasurementAttributeResponse: {
+    type: "object",
+    properties: { attribute: { $ref: "#/components/schemas/MeasurementAttribute" } },
+    required: ["attribute"],
+  },
+  MeasurementValueList: {
+    type: "object",
+    properties: {
+      values: { type: "array", items: { $ref: "#/components/schemas/MeasurementValue" } },
+    },
+    required: ["values"],
+  },
+  MeasurementValueResponse: {
+    type: "object",
+    properties: { latestValue: { $ref: "#/components/schemas/MeasurementValue" } },
+    required: ["latestValue"],
+  },
+  CreateMeasurementAttributeRequest: {
+    type: "object",
+    properties: {
+      key: { type: "string", minLength: 1, maxLength: 80 },
+      label: { type: "string", minLength: 1, maxLength: 120 },
+      description: { type: "string", maxLength: 240 },
+      unitType: { type: "string", enum: measurementUnitTypes },
+      granularity: { type: "string", minLength: 1, maxLength: 32 },
+      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      minValue: { type: "number" },
+      maxValue: { type: "number" },
+      derivedFromAId: { type: "string", format: "uuid" },
+      derivedFromBId: { type: "string", format: "uuid" },
+      derivedOperator: {
+        type: "string",
+        enum: ["ratio"],
+        description: "The first source divided by the second. Needs both sources.",
+      },
+    },
+    required: ["label", "unitType", "granularity", "measurementSystem"],
+  },
+  AddMeasurementValueRequest: {
+    type: "object",
+    properties: {
+      valueNumber: { type: "number", description: "In the definition's own unit." },
+      measuredAt: {
+        type: "string",
+        format: "date-time",
+        description: "Must not be in the future. Without it the value counts as measured now.",
+      },
+    },
+    required: ["valueNumber"],
+  },
+  UpdateMeasurementVisibilityRequest: {
+    type: "object",
+    properties: { isVisible: { type: "boolean" } },
+    required: ["isVisible"],
   },
   VibeformPreferences: {
     type: "object",
@@ -2293,6 +2579,7 @@ const spec = {
     { name: "Exercises", description: "Exercise catalog endpoints" },
     { name: "Sessions", description: "Planning and workout sessions" },
     { name: "Workouts", description: "Reusable workouts in the Library (ADR-052)" },
+    { name: "Measurements", description: "Body and performance measurements (E21)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },
     { name: "System", description: "Operational endpoints" },
   ],

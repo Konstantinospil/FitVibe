@@ -34,4 +34,4 @@ Reading the component showed that **Standard and Variante3 are the same drawing*
 
 - No migration: `template_code` is validated by the API, and unknown stored codes are refused as before.
 - A new build needs an outline, a code in `VIBEFORM_TEMPLATE_VERSIONS` and a name in five languages.
-- A distinct Variante3 can be added the same way once it is drawn.
+- The product owner settled on these three builds for Milestone 2 on 2026-12-23. Further forms are separate work (#783).
