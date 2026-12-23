@@ -126,12 +126,10 @@ describeWithTestDatabase("Integration: session Vibe changes", () => {
     };
     expect(returnedId).toBe(sessionId);
     expect(changes.map((change) => change.domain_code)).toEqual(["endurance", "strength"]);
-    // The level athletes see (ADR-061): from 0, moved by the session's impact.
-    expect(changes[0]).toMatchObject({ previous_level: 0, points: 8 });
-    expect(changes[0].new_level).toBeCloseTo(0.5, 6);
-    expect(changes[0].change).toBeCloseTo(0.5, 6);
-    expect(changes[1]).toMatchObject({ points: 25 });
-    expect(changes[1].new_level).toBeCloseTo(1, 6);
+    // The level athletes see (ADR-061), not the stored rating: a Vibe's first
+    // workout starts it at 0, and it builds from the following days.
+    expect(changes[0]).toMatchObject({ previous_level: 0, new_level: 0, change: 0, points: 8 });
+    expect(changes[1]).toMatchObject({ previous_level: 0, new_level: 0, change: 0, points: 25 });
   });
 
   it("is empty before the session's points are processed", async () => {

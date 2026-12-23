@@ -71,7 +71,6 @@ describe("calculateVibeCapabilities", () => {
       capability: 0,
       peak: 0,
       form: null,
-      level: 0,
       lastTrainedAt: null,
     });
   });
@@ -152,14 +151,16 @@ describe("calculateVibeCapabilities", () => {
 
 describe("the Vibe level athletes see (ADR-061)", () => {
   const levelOn = (events: VibeTrainingEvent[], dayIndex: number) =>
-    calculateVibeCapabilities(events, day(dayIndex)).get("strength")?.level ?? 0;
+    calculateVibeCapabilities(events, day(dayIndex)).get("strength")?.capability ?? 0;
 
-  it("starts at 0 and gives a first full workout one level straight away", () => {
+  it("starts at 0 and builds from the days after the first workout", () => {
+    const first = [{ domain: "strength" as const, at: day(0), impact: 1 }];
     expect(levelOn([], 0)).toBe(0);
-    expect(levelOn([{ domain: "strength", at: day(0), impact: 1 }], 0)).toBeCloseTo(1, 9);
+    expect(levelOn(first, 0)).toBe(0);
+    expect(levelOn(first, 1)).toBeGreaterThan(0);
   });
 
-  it("keeps rising with steady training past the old 3,000 rating's scale of effort", () => {
+  it("keeps rising with years of steady training, without a ceiling", () => {
     const years = (count: number) =>
       Array.from({ length: count * 183 }, (_, index) => ({
         domain: "strength" as const,

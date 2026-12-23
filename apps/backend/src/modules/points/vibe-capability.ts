@@ -76,12 +76,6 @@ export function retention(domain: DomainCode, experienceDays: number, restDays: 
 
 const experienceMultiplier = (experienceDays: number) => Math.log(Math.max(0, experienceDays) + 1);
 
-/**
- * The level's experience multiplier starts at 1 rather than 0, so a first full
- * workout is worth one level straight away (ADR-061).
- */
-const levelMultiplier = (experienceDays: number) => Math.log(Math.max(0, experienceDays) + Math.E);
-
 export const CAPABILITY_STARTER_PEAK =
   CAPABILITY_STARTER_SESSIONS * experienceMultiplier(CAPABILITY_REFERENCE_EXPERIENCE_DAYS);
 
@@ -95,16 +89,14 @@ export interface VibeTrainingEvent {
 
 export interface VibeCapability {
   domain: DomainCode;
-  /** Capability for display: never below the floor share of the peak. */
+  /**
+   * Capability for display: never below the floor share of the peak. This is
+   * also the Vibe level athletes see (ADR-061): 0 at the start, no upper limit.
+   */
   capability: number;
   peak: number;
   /** Capability ÷ max(peak, starter peak), in [0, 1]; null when the Vibe was never trained. */
   form: number | null;
-  /**
-   * The Vibe level athletes see (ADR-061): 0 before any training, no upper
-   * limit, decaying with rest like capability and with the same floor.
-   */
-  level: number;
   lastTrainedAt: string | null;
 }
 
@@ -123,7 +115,6 @@ function capabilityForVibe(
   let last: Date | null = null;
   let volume = 0;
   let peak = 0;
-  let levelPeak = 0;
 
   for (const event of events) {
     if (event.at > at) {
@@ -142,24 +133,19 @@ function capabilityForVibe(
       volume += event.impact;
     }
     peak = Math.max(peak, volume * experienceMultiplier(days(first, event.at)));
-    levelPeak = Math.max(levelPeak, volume * levelMultiplier(days(first, event.at)));
   }
 
   if (first === null || last === null) {
-    return { domain, capability: 0, peak: 0, form: null, level: 0, lastTrainedAt: null };
+    return { domain, capability: 0, peak: 0, form: null, lastTrainedAt: null };
   }
 
   const experience = days(first, at);
-  const retained = volume * retention(domain, experience, days(last, at));
-  const current = retained * experienceMultiplier(experience);
+  const current =
+    volume * retention(domain, experience, days(last, at)) * experienceMultiplier(experience);
   peak = Math.max(peak, current);
   const capability = Math.max(current, CAPABILITY_FLOOR_SHARE * peak);
   const form = Math.min(1, capability / Math.max(peak, CAPABILITY_STARTER_PEAK));
-  const level = Math.max(
-    retained * levelMultiplier(experience),
-    CAPABILITY_FLOOR_SHARE * levelPeak,
-  );
-  return { domain, capability, peak, form, level, lastTrainedAt: last.toISOString() };
+  return { domain, capability, peak, form, lastTrainedAt: last.toISOString() };
 }
 
 /**

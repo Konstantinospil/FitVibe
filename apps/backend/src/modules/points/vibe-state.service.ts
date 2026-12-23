@@ -31,7 +31,7 @@ export function capabilitiesFromLedger(
 
 /** A Vibe's level at `at` (ADR-061), or 0 when it was never trained. */
 export function levelAt(ledger: VibeLedgerEntry[], domain: DomainCode, at: Date): number {
-  return capabilitiesFromLedger(ledger, at).get(domain)?.level ?? 0;
+  return capabilitiesFromLedger(ledger, at).get(domain)?.capability ?? 0;
 }
 
 export interface VibeStanding {
@@ -47,7 +47,7 @@ export function standingsFromLedger(ledger: VibeLedgerEntry[], at: Date): VibeSt
   const states = capabilitiesFromLedger(ledger, at);
   return VIBE_DOMAIN_CODES.map((vibe) => ({
     vibe,
-    level: states.get(vibe)?.level ?? 0,
+    level: states.get(vibe)?.capability ?? 0,
     points: ledger
       .filter(
         (entry) => entry.domain === vibe && entry.reason === "session_completed" && entry.at <= at,

@@ -21,4 +21,4 @@ Milestone 2 has 30 open issues. The MVP plan put 10 of them in the MVP, parked 1
 
 ## Consequences
 
-- The milestone can only close when the 13 issues in point 3 are moved to another milestone or finished.
+- The 13 issues in point 3 moved to the milestone "M6 — Post-MVP: Hardening, Research & Coach Workflows" on 2026-12-23.
