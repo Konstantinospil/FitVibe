@@ -1,9 +1,7 @@
 import { calculateVibeformParameters, type VibeformRenderParameters } from "../manipulation";
+import { BUILD_SIZE } from "./buildSize";
 
 type Geometry = VibeformRenderParameters["geometry"];
-
-/** The size of the Figma component "Vibeforms", in whose units the outlines are drawn. */
-export const BUILD_SIZE = { width: 1183, height: 2365 } as const;
 
 /** Heights where one region gives way to the next, as shares of the figure's height. */
 const NECK = { from: 0.11, to: 0.16 } as const;

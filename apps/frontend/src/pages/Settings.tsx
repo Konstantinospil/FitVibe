@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, InputControl, SelectControl, Switch, TextareaControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
@@ -16,14 +16,17 @@ import {
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
 import type { VibeformTemplateCode } from "@fitvibe/types";
 import { getMyVibeformProfile, updateMyVibeformPreferences } from "../lib/vibeform/api";
-import { VibeformRenderer } from "../lib/vibeform/components";
-import { DEFAULT_VIBEFORM_TEMPLATE, VIBEFORM_TEMPLATES } from "../lib/vibeform/templates";
+import {
+  DEFAULT_VIBEFORM_TEMPLATE,
+  VIBEFORM_TEMPLATE_CODES,
+} from "../lib/vibeform/templates/codes";
+import { useLargestPaintSettled } from "../hooks/useAfterLargestPaint";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
 import { TwoFactorManagement } from "../components/profile/TwoFactorManagement";
 import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
-import { MeasurementsPanel } from "../components/profile/MeasurementsPanel";
+import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
 import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
 import { CURRENT_USER_QUERY_KEY } from "../lib/auth/useCurrentUserId";
 import {
@@ -33,10 +36,23 @@ import {
   loadUnitFor,
 } from "../lib/units/load";
 
+// A preview, not part of the page's main content: it waits for the largest paint.
+const VibeformRenderer = lazy(async () => ({
+  default: (await import("../lib/vibeform/components")).VibeformRenderer,
+}));
+// Last on the page and not part of its main content.
+const MeasurementsPanel = lazy(async () => ({
+  default: (await import("../components/profile/MeasurementsPanel")).MeasurementsPanel,
+}));
+
 const VIBEFORM_PREVIEW_STYLE = {
   width: "calc(var(--space-3xl) * 3)",
   marginInline: "auto",
 } as const;
+/** Holds the preview's place, in the proportions of the default form. */
+const VIBEFORM_PREVIEW_PLACEHOLDER = (
+  <div aria-busy="true" style={{ ...VIBEFORM_PREVIEW_STYLE, aspectRatio: "3 / 4" }} />
+);
 
 const Settings: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -60,6 +76,7 @@ const Settings: React.FC = () => {
     queryKey: ["settings", "2fa-status"],
     queryFn: get2FAStatus,
   });
+  const previewReady = useLargestPaintSettled();
   const vibeformQuery = useQuery({
     queryKey: ["vibeform", "me"],
     queryFn: getMyVibeformProfile,
@@ -430,20 +447,24 @@ const Settings: React.FC = () => {
 
           <TrainingPanel title={t("settings.vibeform.title")}>
             <div className="form">
-              {vibeformQuery.data ? (
-                <VibeformRenderer
-                  profile={{
-                    ...vibeformQuery.data,
-                    preferences: {
-                      ...vibeformQuery.data.preferences,
-                      templateCode: vibeformTemplate,
-                      bodyProfile: vibeformBodyProfile,
-                      motionEnabled: vibeformMotionEnabled,
-                    },
-                  }}
-                  style={VIBEFORM_PREVIEW_STYLE}
-                />
-              ) : null}
+              {vibeformQuery.data && previewReady ? (
+                <Suspense fallback={VIBEFORM_PREVIEW_PLACEHOLDER}>
+                  <VibeformRenderer
+                    profile={{
+                      ...vibeformQuery.data,
+                      preferences: {
+                        ...vibeformQuery.data.preferences,
+                        templateCode: vibeformTemplate,
+                        bodyProfile: vibeformBodyProfile,
+                        motionEnabled: vibeformMotionEnabled,
+                      },
+                    }}
+                    style={VIBEFORM_PREVIEW_STYLE}
+                  />
+                </Suspense>
+              ) : (
+                VIBEFORM_PREVIEW_PLACEHOLDER
+              )}
               <label className="form-label">
                 <span className="form-label-text">{t("settings.vibeform.template")}</span>
                 <SelectControl
@@ -452,7 +473,7 @@ const Settings: React.FC = () => {
                     setVibeformTemplate(event.target.value as VibeformTemplateCode)
                   }
                 >
-                  {Object.keys(VIBEFORM_TEMPLATES).map((code) => (
+                  {VIBEFORM_TEMPLATE_CODES.map((code) => (
                     <option key={code} value={code}>
                       {t(`settings.vibeform.templates.${code}`)}
                     </option>
@@ -560,7 +581,9 @@ const Settings: React.FC = () => {
           </TrainingPanel>
 
           {/* Last: it loads on its own, so it must not push another panel down. */}
-          <MeasurementsPanel />
+          <LateTrainingPanel title={t("measurements.title")}>
+            <MeasurementsPanel />
+          </LateTrainingPanel>
         </div>
       )}
     </section>

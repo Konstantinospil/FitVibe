@@ -1,5 +1,5 @@
 import type React from "react";
-import { useState } from "react";
+import { lazy, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
@@ -10,11 +10,18 @@ import {
   VibeformConstellation,
   type VibeformConstellationLabels,
 } from "../components/domain/VibeformConstellation";
-import { FollowsPanel } from "../components/composites/FollowsPanel";
-import { LeaderboardPanel } from "../components/composites/LeaderboardPanel";
+import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { VIBE_KEYS, type VibeKey } from "../constants/vibes";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
+
+// Far down the page and not part of its main content.
+const LeaderboardPanel = lazy(async () => ({
+  default: (await import("../components/composites/LeaderboardPanel")).LeaderboardPanel,
+}));
+const FollowsPanel = lazy(async () => ({
+  default: (await import("../components/composites/FollowsPanel")).FollowsPanel,
+}));
 
 const Dashboard: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -111,9 +118,13 @@ const Dashboard: React.FC = () => {
         )}
       </TrainingPanel>
 
-      <LeaderboardPanel />
+      <LateTrainingPanel title={t("leaderboard.title")}>
+        <LeaderboardPanel />
+      </LateTrainingPanel>
 
-      <FollowsPanel />
+      <LateTrainingPanel title={t("follow.title")}>
+        <FollowsPanel />
+      </LateTrainingPanel>
 
       <TrainingPanel title={t("dashboard.badgesTitle")}>
         {badgesQuery.isError ? (

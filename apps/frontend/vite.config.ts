@@ -46,6 +46,11 @@ const SHARED_MODULES_WITH_IMPORTS =
 const ACCOUNT_FORM_MODULES =
   /[\\/]src[\\/](components[\\/]composites[\\/]ImageFilePicker\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile)\.)/;
 
+// The Vibe level format, the Vibeform API and the base form codes, which Dashboard, Insights and Settings
+// share in different pairs: one request instead of a tiny one each.
+const VIBE_HELPER_MODULES =
+  /[\\/]src[\\/]lib[\\/](vibes[\\/]level|vibeform[\\/](api|templates[\\/]codes))\./;
+
 export default defineConfig(async () => {
   const isVitest = process.env.VITEST === "true";
   const isSSR = process.env.SSR === "true";
@@ -288,6 +293,12 @@ export default defineConfig(async () => {
                     {
                       name: "account-forms",
                       test: ACCOUNT_FORM_MODULES,
+                      minShareCount: 2,
+                      maxModuleSize: 4096,
+                    },
+                    {
+                      name: "vibe-helpers",
+                      test: VIBE_HELPER_MODULES,
                       minShareCount: 2,
                       maxModuleSize: 4096,
                     },

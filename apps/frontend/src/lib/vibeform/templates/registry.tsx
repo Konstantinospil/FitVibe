@@ -1,12 +1,14 @@
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import type { VibeformTemplateCode } from "@fitvibe/types";
-import { BuildVibeform } from "./BuildVibeform";
 import { FlowVibeform } from "./FlowVibeform";
 import type { VibeformTemplateProps } from "./VibeformTemplate";
 
-export const DEFAULT_VIBEFORM_TEMPLATE: VibeformTemplateCode = "flow";
+// The outlines are downloaded only for athletes who chose a build.
+const BuildVibeform = lazy(async () => ({
+  default: (await import("./BuildVibeform")).BuildVibeform,
+}));
 
-/** Every base form an athlete can choose, in the order Settings offers them. */
+/** The drawing behind each base form in VIBEFORM_TEMPLATE_CODES. */
 export const VIBEFORM_TEMPLATES: Record<
   VibeformTemplateCode,
   ComponentType<VibeformTemplateProps>

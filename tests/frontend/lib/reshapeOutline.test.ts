@@ -4,10 +4,8 @@ import {
   type VibeformMetrics,
 } from "../../../apps/frontend/src/lib/vibeform";
 import outlines from "../../../apps/frontend/src/lib/vibeform/templates/buildOutlines.json";
-import {
-  BUILD_SIZE,
-  reshapeOutline,
-} from "../../../apps/frontend/src/lib/vibeform/templates/reshapeOutline";
+import { BUILD_SIZE } from "../../../apps/frontend/src/lib/vibeform/templates/buildSize";
+import { reshapeOutline } from "../../../apps/frontend/src/lib/vibeform/templates/reshapeOutline";
 
 const neutral: VibeformMetrics = {
   intelligence: 0.5,

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VibeformProfile } from "@fitvibe/types";
 import { apiClient } from "../../../apps/frontend/src/services/api";
@@ -112,15 +112,17 @@ describe("Vibeform rendering boundary", () => {
 
   it.each(["standard", "broad", "slender"] as const)(
     "draws the %s build with one coloured shape per Vibe",
-    (templateCode) => {
+    async (templateCode) => {
       const { container } = render(
         <VibeformRenderer
           profile={{ ...profile, preferences: { ...profile.preferences, templateCode } }}
         />,
       );
-      const svg = container.querySelector(`[data-vibeform-template="${templateCode}"]`);
-
-      expect(svg?.querySelectorAll("path[data-shape]")).toHaveLength(6);
+      await waitFor(() =>
+        expect(
+          container.querySelectorAll(`[data-vibeform-template="${templateCode}"] path[data-shape]`),
+        ).toHaveLength(6),
+      );
       expect(container.querySelector("[data-vibeform-template-fallback]")).toBeNull();
     },
   );

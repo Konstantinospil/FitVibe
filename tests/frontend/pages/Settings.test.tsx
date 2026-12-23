@@ -160,6 +160,9 @@ describe("Settings", () => {
     vi.clearAllMocks();
   });
 
+  // Panels that load later announce their own status, so look among all of them.
+  const statusMessages = () => screen.queryAllByRole("status").map((status) => status.textContent);
+
   const renderSettings = () =>
     render(
       <QueryClientProvider client={queryClient}>
@@ -299,7 +302,7 @@ describe("Settings", () => {
     expect(
       screen.queryByRole("button", { name: "settings.profile.avatarUpload" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("settings.profile.avatarInvalidType");
+    await waitFor(() => expect(statusMessages()).toContain("settings.profile.avatarInvalidType"));
     expect(api.uploadAvatar).not.toHaveBeenCalled();
   });
 
@@ -323,7 +326,7 @@ describe("Settings", () => {
     expect(
       screen.queryByRole("button", { name: "settings.profile.avatarUpload" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("settings.profile.avatarTooLarge");
+    await waitFor(() => expect(statusMessages()).toContain("settings.profile.avatarTooLarge"));
     expect(api.uploadAvatar).not.toHaveBeenCalled();
   });
 
@@ -422,7 +425,7 @@ describe("Settings", () => {
     fireEvent.change(language, { target: { value: "de" } });
     fireEvent.click(screen.getByRole("button", { name: "settings.preferences.saveButton" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("settings.preferences.saveError");
+    await waitFor(() => expect(statusMessages()).toContain("settings.preferences.saveError"));
     expect(changeLanguage).not.toHaveBeenCalled();
   });
 

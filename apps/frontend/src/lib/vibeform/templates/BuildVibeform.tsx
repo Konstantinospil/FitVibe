@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import type { VibeKey } from "../../../constants/vibes";
 import { toVibeformCssVariables } from "../css-variables";
 import outlines from "./buildOutlines.json";
-import { BUILD_CENTRE, BUILD_SIZE, reshapeOutline } from "./reshapeOutline";
+import { BUILD_VIEW } from "./buildSize";
+import { BUILD_CENTRE, reshapeOutline } from "./reshapeOutline";
 import type { VibeformTemplateProps } from "./VibeformTemplate";
 import "./FlowVibeform.css";
 
@@ -21,14 +22,7 @@ const SHAPE_VIBES = {
 
 const SHAPES = Object.keys(SHAPE_VIBES) as Array<keyof typeof SHAPE_VIBES>;
 
-/** Room around the figure for lean, height and spread at their limits. */
-const MARGIN = 320;
-const VIEW_BOX = [
-  -MARGIN,
-  -MARGIN,
-  BUILD_SIZE.width + MARGIN + MARGIN,
-  BUILD_SIZE.height + MARGIN + MARGIN,
-].join(" ");
+const VIEW_BOX = [BUILD_VIEW.x, BUILD_VIEW.y, BUILD_VIEW.width, BUILD_VIEW.height].join(" ");
 
 /** Outline width at full continuity: it draws the shapes closer together. */
 const CONTOUR_WIDTH = 14;
