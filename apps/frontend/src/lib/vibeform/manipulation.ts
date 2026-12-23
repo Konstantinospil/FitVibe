@@ -33,6 +33,10 @@ export interface VibeformRenderParameters {
   };
   colors: {
     head: string;
+    /** Whole-figure colour strength; 1 leaves the design's colours unchanged. */
+    saturation: number;
+    /** Brightness of the head; 1 leaves the design's colour unchanged. */
+    headLight: number;
     agility: VibeformColor;
     explosivity: VibeformColor;
     endurance: VibeformColor;
@@ -44,6 +48,9 @@ export interface VibeformRenderParameters {
 }
 
 const DEFAULT_SCORE = 0.5;
+/** Filter ranges centred on 1, so a middle score shows the designed colours. */
+const SATURATION = { min: 0.65, max: 1.35 } as const;
+const HEAD_LIGHT = { min: 0.8, max: 1.2 } as const;
 const PROFILE_BALANCE: Record<VibeformBodyProfile, number> = {
   "shoulder-dominant": 1,
   balanced: 0,
@@ -124,6 +131,8 @@ export function calculateVibeformParameters(
       forwardLeanDeg: round(lerp(0, 12, endurance)),
     },
     colors: {
+      saturation: round(lerp(SATURATION.min, SATURATION.max, regeneration)),
+      headLight: round(lerp(HEAD_LIGHT.min, HEAD_LIGHT.max, intelligence)),
       head: color(lerp(0.72, 0.38, intelligence), 0.12, 235),
       agility: {
         oklch: color(0.68, 0.14 * chromaMultiplier, 165),

@@ -726,7 +726,10 @@
       "savedMessage": "Vibeform preferences have been updated",
       "saveError": "Vibeform preferences could not be updated",
       "templates": {
-        "flow": "Flow"
+        "flow": "Flow",
+        "standard": "Standard",
+        "broad": "Broad",
+        "slender": "Slender"
       },
       "bodyProfiles": {
         "shoulderDominant": "Shoulder dominant",

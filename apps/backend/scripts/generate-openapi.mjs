@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+/** Mirrors VIBEFORM_TEMPLATE_VERSIONS; the OpenAPI contract test compares them. */
+const VIBEFORM_TEMPLATE_CODES = ["flow", "standard", "broad", "slender"];
 const API_VERSION = process.env.API_VERSION ?? "1.0.0";
 
 const info = {
@@ -1135,7 +1137,7 @@ const schemas = {
   VibeformPreferences: {
     type: "object",
     properties: {
-      templateCode: { type: "string", enum: ["flow"] },
+      templateCode: { type: "string", enum: VIBEFORM_TEMPLATE_CODES },
       templateVersion: { type: "integer", minimum: 1 },
       bodyProfile: {
         type: "string",
@@ -1159,7 +1161,7 @@ const schemas = {
   UpdateVibeformPreferencesRequest: {
     type: "object",
     properties: {
-      templateCode: { type: "string", enum: ["flow"] },
+      templateCode: { type: "string", enum: VIBEFORM_TEMPLATE_CODES },
       bodyProfile: {
         type: "string",
         enum: ["shoulder-dominant", "balanced", "hip-dominant"],

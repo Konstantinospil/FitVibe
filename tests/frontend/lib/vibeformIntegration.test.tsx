@@ -110,6 +110,21 @@ describe("Vibeform rendering boundary", () => {
     expect(svg?.querySelector("g")).toHaveClass("vibeform-pulse");
   });
 
+  it.each(["standard", "broad", "slender"] as const)(
+    "draws the %s build with one coloured shape per Vibe",
+    (templateCode) => {
+      const { container } = render(
+        <VibeformRenderer
+          profile={{ ...profile, preferences: { ...profile.preferences, templateCode } }}
+        />,
+      );
+      const svg = container.querySelector(`[data-vibeform-template="${templateCode}"]`);
+
+      expect(svg?.querySelectorAll("path[data-shape]")).toHaveLength(6);
+      expect(container.querySelector("[data-vibeform-template-fallback]")).toBeNull();
+    },
+  );
+
   it("falls back safely when a stale profile names an unavailable template", () => {
     const staleProfile = {
       ...profile,

@@ -705,7 +705,10 @@
       "savedMessage": "Vibeform-Einstellungen wurden aktualisiert",
       "saveError": "Vibeform-Einstellungen konnten nicht aktualisiert werden",
       "templates": {
-        "flow": "Flow"
+        "flow": "Flow",
+        "standard": "Standard",
+        "broad": "Breit",
+        "slender": "Schlank"
       },
       "bodyProfiles": {
         "shoulderDominant": "Schulterbetont",

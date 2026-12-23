@@ -1,4 +1,4 @@
-import type { VibeformPreferences } from "@fitvibe/types";
+import type { VibeformPreferences, VibeformTemplateCode } from "@fitvibe/types";
 
 export type {
   UpdateVibeformPreferencesInput,
@@ -13,7 +13,10 @@ export const VIBEFORM_BODY_PROFILES = ["shoulder-dominant", "balanced", "hip-dom
 
 export const VIBEFORM_TEMPLATE_VERSIONS = {
   flow: 1,
-} as const;
+  standard: 1,
+  broad: 1,
+  slender: 1,
+} as const satisfies Record<VibeformTemplateCode, number>;
 
 export interface VibeformPreferenceRow {
   user_id: string;

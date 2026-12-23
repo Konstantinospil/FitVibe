@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { VibeformProfile } from "@fitvibe/types";
 import { calculateVibeformParameters } from "../manipulation";
 import { adaptVibeformProfile } from "../normalization-adapter";
-import { FlowVibeform } from "../templates";
+import { DEFAULT_VIBEFORM_TEMPLATE, isVibeformTemplate, VIBEFORM_TEMPLATES } from "../templates";
 
 export interface VibeformRendererProps extends HTMLAttributes<HTMLDivElement> {
   profile: VibeformProfile;
@@ -19,7 +19,8 @@ export function VibeformRenderer({
   const input = adaptVibeformProfile(profile);
   const parameters = calculateVibeformParameters(input);
   const requestedTemplate = profile.preferences.templateCode as string;
-  const usesFallback = requestedTemplate !== "flow";
+  const usesFallback = !isVibeformTemplate(requestedTemplate);
+  const Template = VIBEFORM_TEMPLATES[usesFallback ? DEFAULT_VIBEFORM_TEMPLATE : requestedTemplate];
 
   return (
     <div
@@ -27,7 +28,7 @@ export function VibeformRenderer({
       data-vibeform-version={profile.preferences.templateVersion}
       data-vibeform-template-fallback={usesFallback || undefined}
     >
-      <FlowVibeform
+      <Template
         parameters={parameters}
         motionEnabled={profile.preferences.motionEnabled}
         aria-label={accessibleLabel ?? t("dashboard.vibeformAccessibleLabel")}

@@ -14,7 +14,10 @@ import {
   updateUserPreferences,
 } from "../services/api";
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
+import type { VibeformTemplateCode } from "@fitvibe/types";
 import { getMyVibeformProfile, updateMyVibeformPreferences } from "../lib/vibeform/api";
+import { VibeformRenderer } from "../lib/vibeform/components";
+import { DEFAULT_VIBEFORM_TEMPLATE, VIBEFORM_TEMPLATES } from "../lib/vibeform/templates";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
@@ -29,6 +32,11 @@ import {
   KG_PER_LB,
   loadUnitFor,
 } from "../lib/units/load";
+
+const VIBEFORM_PREVIEW_STYLE = {
+  width: "calc(var(--space-3xl) * 3)",
+  marginInline: "auto",
+} as const;
 
 const Settings: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -71,7 +79,8 @@ const Settings: React.FC = () => {
   const [showWeight, setShowWeight] = useState(false);
   const [showFitnessLevel, setShowFitnessLevel] = useState(false);
   const [showOnLeaderboard, setShowOnLeaderboard] = useState(false);
-  const [vibeformTemplate, setVibeformTemplate] = useState<"flow">("flow");
+  const [vibeformTemplate, setVibeformTemplate] =
+    useState<VibeformTemplateCode>(DEFAULT_VIBEFORM_TEMPLATE);
   const [vibeformBodyProfile, setVibeformBodyProfile] = useState<
     "shoulder-dominant" | "balanced" | "hip-dominant"
   >("balanced");
@@ -421,13 +430,33 @@ const Settings: React.FC = () => {
 
           <TrainingPanel title={t("settings.vibeform.title")}>
             <div className="form">
+              {vibeformQuery.data ? (
+                <VibeformRenderer
+                  profile={{
+                    ...vibeformQuery.data,
+                    preferences: {
+                      ...vibeformQuery.data.preferences,
+                      templateCode: vibeformTemplate,
+                      bodyProfile: vibeformBodyProfile,
+                      motionEnabled: vibeformMotionEnabled,
+                    },
+                  }}
+                  style={VIBEFORM_PREVIEW_STYLE}
+                />
+              ) : null}
               <label className="form-label">
                 <span className="form-label-text">{t("settings.vibeform.template")}</span>
                 <SelectControl
                   value={vibeformTemplate}
-                  onChange={(event) => setVibeformTemplate(event.target.value as "flow")}
+                  onChange={(event) =>
+                    setVibeformTemplate(event.target.value as VibeformTemplateCode)
+                  }
                 >
-                  <option value="flow">{t("settings.vibeform.templates.flow")}</option>
+                  {Object.keys(VIBEFORM_TEMPLATES).map((code) => (
+                    <option key={code} value={code}>
+                      {t(`settings.vibeform.templates.${code}`)}
+                    </option>
+                  ))}
                 </SelectControl>
               </label>
               <label className="form-label">

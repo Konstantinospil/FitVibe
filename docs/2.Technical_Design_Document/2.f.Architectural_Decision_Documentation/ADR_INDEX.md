@@ -67,6 +67,7 @@
 | ADR-061 | The Vibe Level Is Capability: From 0, No Upper Limit, Decaying with Rest                          | Accepted   | 2026-12-22    | [ADR-061-uncapped-decaying-vibe-levels.md](./ADR-061-uncapped-decaying-vibe-levels.md)                                               |
 | ADR-062 | Leaderboards Read `user_points`, Not `mv_leaderboard`                                             | Proposed   | 2026-12-22    | [ADR-062-leaderboards-read-user-points.md](./ADR-062-leaderboards-read-user-points.md)                                               |
 | ADR-063 | Milestone 2 Includes the Parked Athlete Features                                                  | Accepted   | 2026-12-22    | [ADR-063-milestone-2-scope.md](./ADR-063-milestone-2-scope.md)                                                                       |
+| ADR-064 | Vibeform Builds Are Reshaped Outlines                                                             | Proposed   | 2026-12-23    | [ADR-064-vibeform-builds.md](./ADR-064-vibeform-builds.md)                                                                           |
 
 ## Numbering notes
 
@@ -108,3 +109,4 @@
 - ADR-061 shows athletes ADR-041's capability as the Vibe level (from 0, no upper limit, decaying with rest), next to lifetime points; the ADR-034 rating stays internal.
 - ADR-062 (proposed) sums `user_points` when a leaderboard is read, instead of the never-refreshed `mv_leaderboard`, and makes follows respect "Allow followers" and blocks.
 - ADR-063 brings the parked athlete features into Milestone 2, keeps `/dashboard` as its own page, and partly supersedes ADR-049.
+- ADR-064 adds the three designed Vibeform builds and says how each Vibe reshapes them.

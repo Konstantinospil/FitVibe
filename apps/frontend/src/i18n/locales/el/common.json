@@ -831,7 +831,10 @@
       "savedMessage": "Οι προτιμήσεις Vibeform ενημερώθηκαν",
       "saveError": "Δεν ήταν δυνατή η ενημέρωση των προτιμήσεων Vibeform",
       "templates": {
-        "flow": "Flow"
+        "flow": "Flow",
+        "standard": "Κανονική",
+        "broad": "Φαρδιά",
+        "slender": "Λεπτή"
       },
       "bodyProfiles": {
         "shoulderDominant": "Έμφαση στους ώμους",

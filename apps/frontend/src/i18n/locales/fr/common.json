@@ -821,7 +821,10 @@
       "savedMessage": "Les préférences Vibeform ont été mises à jour",
       "saveError": "Les préférences Vibeform n’ont pas pu être mises à jour",
       "templates": {
-        "flow": "Flow"
+        "flow": "Flow",
+        "standard": "Standard",
+        "broad": "Large",
+        "slender": "Élancée"
       },
       "bodyProfiles": {
         "shoulderDominant": "Dominante épaules",
