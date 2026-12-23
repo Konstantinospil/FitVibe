@@ -1077,7 +1077,8 @@
       "add": "Añadir un comentario",
       "submit": "Publicar comentario",
       "addError": "No se pudo publicar el comentario."
-    }
+    },
+    "noLongerShared": "El atleta ya no comparte este entrenamiento. Todavía puedes copiarlo."
   },
   "calendarSurface": {
     "title": "Calendario",
@@ -1308,7 +1309,8 @@
     "sections": {
       "search": "Búsqueda y filtros",
       "exercises": "Ejercicios",
-      "workouts": "Entrenamientos"
+      "workouts": "Entrenamientos",
+      "bookmarks": "Marcadores"
     },
     "actions": {
       "createExercise": "Nuevo ejercicio",
@@ -1429,6 +1431,12 @@
         "error": "No se pudo quitar el entrenamiento."
       },
       "updateError": "No se pudo cambiar el entrenamiento."
+    },
+    "bookmarks": {
+      "loading": "Cargando marcadores…",
+      "error": "No se pudieron cargar tus marcadores.",
+      "empty": "Aún no hay marcadores. Abre un entrenamiento de las novedades en Inicio y guárdalo.",
+      "savedOn": "Guardado el {{date}}"
     }
   },
   "logSurface": {
@@ -1804,7 +1812,27 @@
     "follow": "Seguir a {{name}}",
     "unfollow": "Dejar de seguir a {{name}}",
     "notAllowed": "{{name}} no acepta seguidores.",
-    "error": "No ha funcionado. Inténtalo de nuevo."
+    "error": "No ha funcionado. Inténtalo de nuevo.",
+    "title": "Atletas",
+    "show": "Qué lista mostrar",
+    "directions": {
+      "following": "Siguiendo",
+      "followers": "Seguidores"
+    },
+    "loading": "Cargando atletas…",
+    "listError": "No se pudo cargar la lista.",
+    "empty": {
+      "following": "Aún no sigues a nadie. Abre un entrenamiento en Inicio para seguir al atleta.",
+      "followers": "Aún no te sigue nadie."
+    },
+    "count": {
+      "following_one": "Sigues a {{count}} atleta",
+      "following_other": "Sigues a {{count}} atletas",
+      "followers_one": "Te sigue {{count}} atleta",
+      "followers_other": "Te siguen {{count}} atletas"
+    },
+    "followShort": "Seguir",
+    "unfollowShort": "Dejar de seguir"
   },
   "leaderboard": {
     "title": "Clasificación",

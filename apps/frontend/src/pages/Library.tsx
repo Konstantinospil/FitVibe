@@ -14,6 +14,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
+import { LibraryBookmarks } from "../components/composites/LibraryBookmarks";
 import { LibraryWorkouts } from "../components/composites/LibraryWorkouts";
 import OptionSwitch from "../components/composites/OptionSwitch";
 import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
@@ -22,7 +23,7 @@ import { logger } from "../utils/logger";
 const PAGE_SIZE = 20;
 
 /** The Library's tabs; `?tab=workouts` (LIBRARY_WORKOUTS_PATH) opens the saved workouts (ADR-052). */
-const LIBRARY_TABS = ["exercises", "workouts"] as const;
+const LIBRARY_TABS = ["exercises", "workouts", "bookmarks"] as const;
 type LibraryTab = (typeof LIBRARY_TABS)[number];
 
 const isLibraryTab = (value: string | null): value is LibraryTab =>
@@ -184,6 +185,8 @@ const Library: React.FC = () => {
       />
 
       {tab === "workouts" ? <LibraryWorkouts /> : null}
+
+      {tab === "bookmarks" ? <LibraryBookmarks /> : null}
 
       {tab === "exercises" ? (
         <>

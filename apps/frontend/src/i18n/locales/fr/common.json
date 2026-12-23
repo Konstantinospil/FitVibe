@@ -1077,7 +1077,8 @@
       "add": "Ajouter un commentaire",
       "submit": "Publier le commentaire",
       "addError": "Le commentaire n’a pas pu être publié."
-    }
+    },
+    "noLongerShared": "L’athlète ne partage plus cet entraînement. Tu peux encore le copier."
   },
   "calendarSurface": {
     "title": "Calendrier",
@@ -1308,7 +1309,8 @@
     "sections": {
       "search": "Recherche et filtres",
       "exercises": "Exercices",
-      "workouts": "Entraînements"
+      "workouts": "Entraînements",
+      "bookmarks": "Favoris"
     },
     "actions": {
       "createExercise": "Nouvel exercice",
@@ -1429,6 +1431,12 @@
         "error": "L'entraînement n'a pas pu être retiré."
       },
       "updateError": "L'entraînement n'a pas pu être modifié."
+    },
+    "bookmarks": {
+      "loading": "Chargement des favoris…",
+      "error": "Impossible de charger tes favoris.",
+      "empty": "Aucun favori pour l’instant. Ouvre un entraînement du fil d’actualité sur l’accueil et ajoute-le.",
+      "savedOn": "Ajouté le {{date}}"
     }
   },
   "logSurface": {
@@ -1804,7 +1812,27 @@
     "follow": "Suivre {{name}}",
     "unfollow": "Ne plus suivre {{name}}",
     "notAllowed": "{{name}} n'accepte pas d'abonnés.",
-    "error": "Cela n'a pas fonctionné. Réessayez."
+    "error": "Cela n'a pas fonctionné. Réessayez.",
+    "title": "Athlètes",
+    "show": "Liste à afficher",
+    "directions": {
+      "following": "Abonnements",
+      "followers": "Abonnés"
+    },
+    "loading": "Chargement des athlètes…",
+    "listError": "Impossible de charger la liste.",
+    "empty": {
+      "following": "Tu ne suis personne pour l’instant. Ouvre un entraînement sur l’accueil pour suivre l’athlète.",
+      "followers": "Personne ne te suit pour l’instant."
+    },
+    "count": {
+      "following_one": "Tu suis {{count}} athlète",
+      "following_other": "Tu suis {{count}} athlètes",
+      "followers_one": "{{count}} athlète te suit",
+      "followers_other": "{{count}} athlètes te suivent"
+    },
+    "followShort": "Suivre",
+    "unfollowShort": "Ne plus suivre"
   },
   "leaderboard": {
     "title": "Classement",

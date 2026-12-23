@@ -1,3 +1,4 @@
+import { toFeedListItems, type FeedListItem } from "./feed.items.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { assertAdultAccount } from "../users/users.age-policy.js";
@@ -7,6 +8,7 @@ import {
   deleteFeedNod,
   upsertBookmark,
   deleteBookmark,
+  countBookmarkedSessions,
   listBookmarkedSessions,
   listCommentsForFeedItem,
   insertComment,
@@ -129,36 +131,28 @@ export async function removeBookmark(
   return { bookmarked: false };
 }
 
+export interface BookmarkListResult {
+  bookmarks: Array<FeedListItem<string | null> & { bookmarkedAt: string }>;
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** The athlete's bookmarked workouts, most recently bookmarked first (US-3.3-AC04). */
 export async function listBookmarks(
   userId: string,
-  options: { limit?: number; offset?: number },
-): Promise<
-  Array<{
-    sessionId: string;
-    feedItemId: string | null;
-    title: string | null;
-    completedAt: string | null;
-    visibility: string;
-    owner: { id: string; username: string; displayName: string };
-    points: number | null;
-    bookmarkedAt: string;
-  }>
-> {
-  const rows = await listBookmarkedSessions(userId, options.limit, options.offset);
-  return rows.map((row) => ({
-    sessionId: row.session_id,
-    feedItemId: row.feed_item_id,
-    title: row.title,
-    completedAt: row.completed_at,
-    visibility: row.visibility,
-    owner: {
-      id: row.owner_id,
-      username: row.owner_username,
-      displayName: row.owner_display_name,
-    },
-    points: row.points ?? null,
-    bookmarkedAt: row.created_at,
-  }));
+  page: { limit: number; offset: number },
+): Promise<BookmarkListResult> {
+  const [rows, total] = await Promise.all([
+    listBookmarkedSessions(userId, page),
+    countBookmarkedSessions(userId),
+  ]);
+  const items = await toFeedListItems(userId, rows);
+  return {
+    bookmarks: items.map((item, index) => ({ ...item, bookmarkedAt: rows[index].bookmarked_at })),
+    total,
+    ...page,
+  };
 }
 
 export async function listComments(

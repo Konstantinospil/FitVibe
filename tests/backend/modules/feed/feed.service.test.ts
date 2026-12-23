@@ -407,39 +407,50 @@ describe("Feed Service", () => {
   });
 
   describe("listBookmarks", () => {
-    it("should list bookmarked sessions", async () => {
-      const mockBookmarks = [
+    it("keeps a workout that is no longer shared, without feed counts (ADR-010)", async () => {
+      const row = {
+        owner_id: "owner-1",
+        owner_username: "ana",
+        owner_display_name: "Ana",
+        session_title: "Hill sprints",
+        session_completed_at: "2026-12-01T10:00:00Z",
+        session_points: 50,
+        bookmarked_at: "2026-12-02T10:00:00Z",
+      };
+      mockFeedRepo.listBookmarkedSessions.mockResolvedValue([
         {
-          session_id: sessionId,
+          ...row,
           feed_item_id: feedItemId,
-          title: "Test Session",
-          completed_at: new Date().toISOString(),
           visibility: "public",
-          owner_id: userId,
-          owner_username: "testuser",
-          owner_display_name: "Test User",
-          points: 50,
-          created_at: new Date().toISOString(),
+          published_at: "2026-12-01",
+          session_id: "s-1",
         },
-      ];
-
-      mockFeedRepo.listBookmarkedSessions.mockResolvedValue(mockBookmarks);
-      const sessionIds = [sessionId];
-      const feedItemIds = [feedItemId];
-      const statsMap = new Map();
-      statsMap.set(feedItemId, { nods: 0, comments: 0 });
-      mockFeedRepo.getFeedItemStats.mockResolvedValue(statsMap);
-      mockFeedRepo.findUserNoddedFeedItems.mockResolvedValue(new Set());
-
-      const result = await feedService.listBookmarks(userId, {});
-
-      expect(result).toBeDefined();
-      expect(Array.isArray(result)).toBe(true);
-      expect(mockFeedRepo.listBookmarkedSessions).toHaveBeenCalledWith(
-        userId,
-        undefined,
-        undefined,
+        {
+          ...row,
+          feed_item_id: null,
+          visibility: "private",
+          published_at: null,
+          session_id: "s-2",
+        },
+      ]);
+      mockFeedRepo.countBookmarkedSessions.mockResolvedValue(2);
+      mockFeedRepo.getFeedItemStats.mockResolvedValue(
+        new Map([[feedItemId, { nods: 3, comments: 1 }]]),
       );
+      mockFeedRepo.findUserNoddedFeedItems.mockResolvedValue(new Set([feedItemId]));
+      mockFeedRepo.findUserBookmarkedSessions.mockResolvedValue(new Set(["s-1", "s-2"]));
+      mockFeedRepo.findFollowedAmong.mockResolvedValue(new Set());
+
+      const result = await feedService.listBookmarks(userId, { limit: 50, offset: 0 });
+
+      expect(mockFeedRepo.getFeedItemStats).toHaveBeenCalledWith([feedItemId]);
+      expect(result).toMatchObject({
+        total: 2,
+        bookmarks: [
+          { feedItemId, stats: { nods: 3, comments: 1, viewerHasNodded: true } },
+          { feedItemId: null, stats: { nods: 0, comments: 0, viewerHasNodded: false } },
+        ],
+      });
     });
   });
 

@@ -1077,7 +1077,8 @@
       "add": "Kommentar schreiben",
       "submit": "Kommentar senden",
       "addError": "Der Kommentar konnte nicht gesendet werden."
-    }
+    },
+    "noLongerShared": "Dieses Training wird nicht mehr geteilt. Du kannst es weiterhin kopieren."
   },
   "calendarSurface": {
     "title": "Kalender",
@@ -1308,7 +1309,8 @@
     "sections": {
       "search": "Suche und Filter",
       "exercises": "Übungen",
-      "workouts": "Workouts"
+      "workouts": "Workouts",
+      "bookmarks": "Lesezeichen"
     },
     "actions": {
       "createExercise": "Neue Übung",
@@ -1429,6 +1431,12 @@
         "error": "Das Workout konnte nicht entfernt werden."
       },
       "updateError": "Das Workout konnte nicht geändert werden."
+    },
+    "bookmarks": {
+      "loading": "Lesezeichen werden geladen…",
+      "error": "Deine Lesezeichen konnten nicht geladen werden.",
+      "empty": "Noch keine Lesezeichen. Öffne auf der Startseite ein Training aus den Neuigkeiten und wähle „Merken“.",
+      "savedOn": "Gemerkt am {{date}}"
     }
   },
   "logSurface": {
@@ -1804,7 +1812,27 @@
     "follow": "{{name}} folgen",
     "unfollow": "{{name}} nicht mehr folgen",
     "notAllowed": "{{name}} lässt keine Follower zu.",
-    "error": "Das hat nicht geklappt. Versuche es erneut."
+    "error": "Das hat nicht geklappt. Versuche es erneut.",
+    "title": "Athleten",
+    "show": "Welche Liste anzeigen",
+    "directions": {
+      "following": "Gefolgte",
+      "followers": "Follower"
+    },
+    "loading": "Athleten werden geladen…",
+    "listError": "Die Liste konnte nicht geladen werden.",
+    "empty": {
+      "following": "Du folgst noch niemandem. Öffne auf der Startseite ein Training, um der Person zu folgen.",
+      "followers": "Dir folgt noch niemand."
+    },
+    "count": {
+      "following_one": "Du folgst {{count}} Person",
+      "following_other": "Du folgst {{count}} Personen",
+      "followers_one": "{{count}} Person folgt dir",
+      "followers_other": "{{count}} Personen folgen dir"
+    },
+    "followShort": "Folgen",
+    "unfollowShort": "Nicht mehr folgen"
   },
   "leaderboard": {
     "title": "Rangliste",

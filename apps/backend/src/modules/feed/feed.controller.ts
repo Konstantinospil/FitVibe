@@ -15,8 +15,7 @@ import {
   nodFeedItem,
   listBookmarks,
   listComments,
-  listUserFollowers,
-  listUserFollowing,
+  listUserFollows,
   publishSession,
   removeBookmark,
   reportComment,
@@ -33,7 +32,12 @@ import {
   FEED_LEADERBOARD_MAX_LIMIT,
   FEED_COMMENT_PAGE_DEFAULT_LIMIT,
   FEED_COMMENT_PAGE_MAX_LIMIT,
+  FEED_BOOKMARK_PAGE_DEFAULT_LIMIT,
+  FEED_BOOKMARK_PAGE_MAX_LIMIT,
+  FEED_FOLLOW_PAGE_DEFAULT_LIMIT,
+  FEED_FOLLOW_PAGE_MAX_LIMIT,
 } from "./feed.schemas.js";
+import type { FollowDirection } from "./feed.social.repository.js";
 
 // Removed resolveViewerId - all feed endpoints now require authentication per FR-003 (privacy-by-default)
 // Authentication is enforced via requireAccessToken middleware in routes
@@ -219,10 +223,13 @@ export async function listBookmarksHandler(req: Request, res: Response): Promise
   if (!userId) {
     throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
   }
-  const limit = parseLimit(req.query.limit, 50, 100);
+  const limit = parseLimit(
+    req.query.limit,
+    FEED_BOOKMARK_PAGE_DEFAULT_LIMIT,
+    FEED_BOOKMARK_PAGE_MAX_LIMIT,
+  );
   const offset = parseOffset(req.query.offset, 0);
-  const bookmarks = await listBookmarks(userId, { limit, offset });
-  res.json({ bookmarks });
+  res.json(await listBookmarks(userId, { limit, offset }));
 }
 
 export async function listCommentsHandler(req: Request, res: Response): Promise<void> {
@@ -544,14 +551,29 @@ export async function unfollowUserHandler(req: Request, res: Response): Promise<
   }
 }
 
+async function readFollowPage(req: Request, direction: FollowDirection) {
+  const userId = req.user?.sub;
+  if (!userId) {
+    throw new HttpError(401, "E.UNAUTHENTICATED", "UNAUTHENTICATED");
+  }
+  const limit = parseLimit(
+    req.query.limit,
+    FEED_FOLLOW_PAGE_DEFAULT_LIMIT,
+    FEED_FOLLOW_PAGE_MAX_LIMIT,
+  );
+  const offset = parseOffset(req.query.offset, 0);
+  const alias = readRouteParam(req.params.alias, "alias");
+  return listUserFollows(userId, alias, direction, { limit, offset });
+}
+
 export async function listFollowersHandler(req: Request, res: Response): Promise<void> {
-  const rows = await listUserFollowers(readRouteParam(req.params.alias, "alias"));
-  res.json({ followers: rows });
+  const { users, ...page } = await readFollowPage(req, "followers");
+  res.json({ followers: users, ...page });
 }
 
 export async function listFollowingHandler(req: Request, res: Response): Promise<void> {
-  const rows = await listUserFollowing(readRouteParam(req.params.alias, "alias"));
-  res.json({ following: rows });
+  const { users, ...page } = await readFollowPage(req, "following");
+  res.json({ following: users, ...page });
 }
 
 export async function publishSessionHandler(req: Request, res: Response): Promise<void> {

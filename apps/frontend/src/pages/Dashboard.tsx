@@ -10,6 +10,7 @@ import {
   VibeformConstellation,
   type VibeformConstellationLabels,
 } from "../components/domain/VibeformConstellation";
+import { FollowsPanel } from "../components/composites/FollowsPanel";
 import { LeaderboardPanel } from "../components/composites/LeaderboardPanel";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { VIBE_KEYS, type VibeKey } from "../constants/vibes";
@@ -111,6 +112,8 @@ const Dashboard: React.FC = () => {
       </TrainingPanel>
 
       <LeaderboardPanel />
+
+      <FollowsPanel />
 
       <TrainingPanel title={t("dashboard.badgesTitle")}>
         {badgesQuery.isError ? (

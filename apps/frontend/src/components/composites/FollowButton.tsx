@@ -15,10 +15,17 @@ export interface FollowButtonProps {
   username: string;
   name: string;
   following: boolean;
+  /** Where the name is already next to the button: show it to assistive technology only. */
+  compact?: boolean;
 }
 
 /** Follow or unfollow another athlete (US-3.5). */
-export const FollowButton: React.FC<FollowButtonProps> = ({ username, name, following }) => {
+export const FollowButton: React.FC<FollowButtonProps> = ({
+  username,
+  name,
+  following,
+  compact = false,
+}) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [isFollowing, setIsFollowing] = useState(following);
@@ -31,16 +38,19 @@ export const FollowButton: React.FC<FollowButtonProps> = ({ username, name, foll
     },
   });
 
+  const label = isFollowing ? t("follow.unfollow", { name }) : t("follow.follow", { name });
+
   return (
     <>
       <Button
         type="button"
         variant="secondary"
         aria-pressed={isFollowing}
+        aria-label={compact ? label : undefined}
         disabled={toggle.isPending}
         onClick={() => toggle.mutate(!isFollowing)}
       >
-        {isFollowing ? t("follow.unfollow", { name }) : t("follow.follow", { name })}
+        {compact ? t(isFollowing ? "follow.unfollowShort" : "follow.followShort") : label}
       </Button>
       {toggle.isError ? (
         <FormFeedback tone="danger">

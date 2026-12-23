@@ -956,6 +956,9 @@ export async function mockEarnedBadges(page: Page) {
       ],
     }),
   );
+  await page.route(/\/api\/v1\/feed\/users\/[^/]+\/(followers|following)(\?|$)/, async (route) =>
+    fulfillJson(route, { followers: [], following: [], total: 0, limit: 10, offset: 0 }),
+  );
   await page.route(/\/api\/v1\/feed\/leaderboard(\?|$)/, async (route) =>
     fulfillJson(route, { leaderboard: [], viewer: null, scope: "global", period: "week" }),
   );

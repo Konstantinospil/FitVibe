@@ -20,6 +20,12 @@ export const TRAINING_DATA_CONFIG = {
   // Places on the Dashboard leaderboard; the server returns at most 100
   // (FEED_LEADERBOARD_MAX_LIMIT).
   leaderboardLimit: 10,
+  // Followers or followed athletes per page; the server returns at most 100
+  // (FEED_FOLLOW_PAGE_MAX_LIMIT).
+  followPageSize: 10,
+  // Bookmarked workouts per page; the server returns at most 100
+  // (FEED_BOOKMARK_PAGE_MAX_LIMIT).
+  libraryBookmarkPageSize: 20,
   homePreviousActivitiesLimit: 6,
   // Reusable workouts (ADR-052): name bounds and Library page size. The server
   // enforces the same (WORKOUT_NAME_LIMITS, WORKOUT_LIST_MAX_LIMIT is 50).

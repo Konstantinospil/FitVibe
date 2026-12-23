@@ -1077,7 +1077,8 @@
       "add": "Add a comment",
       "submit": "Post comment",
       "addError": "The comment could not be posted."
-    }
+    },
+    "noLongerShared": "The athlete no longer shares this workout. You can still copy it."
   },
   "calendarSurface": {
     "title": "Calendar",
@@ -1308,7 +1309,8 @@
     "sections": {
       "search": "Search and filters",
       "exercises": "Exercises",
-      "workouts": "Workouts"
+      "workouts": "Workouts",
+      "bookmarks": "Bookmarks"
     },
     "actions": {
       "createExercise": "New exercise",
@@ -1429,6 +1431,12 @@
         "error": "The workout could not be removed."
       },
       "updateError": "The workout could not be changed."
+    },
+    "bookmarks": {
+      "loading": "Loading bookmarks…",
+      "error": "Your bookmarks could not be loaded.",
+      "empty": "No bookmarks yet. Open a workout from the news feed on Home and choose Bookmark.",
+      "savedOn": "Bookmarked on {{date}}"
     }
   },
   "logSurface": {
@@ -1804,7 +1812,27 @@
     "follow": "Follow {{name}}",
     "unfollow": "Unfollow {{name}}",
     "notAllowed": "{{name}} isn't accepting followers.",
-    "error": "That didn't work. Try again."
+    "error": "That didn't work. Try again.",
+    "title": "Athletes",
+    "show": "Which list to show",
+    "directions": {
+      "following": "Following",
+      "followers": "Followers"
+    },
+    "loading": "Loading athletes…",
+    "listError": "The list could not be loaded.",
+    "empty": {
+      "following": "You don't follow anyone yet. Open a workout on Home to follow the athlete.",
+      "followers": "Nobody follows you yet."
+    },
+    "count": {
+      "following_one": "You follow {{count}} athlete",
+      "following_other": "You follow {{count}} athletes",
+      "followers_one": "{{count}} athlete follows you",
+      "followers_other": "{{count}} athletes follow you"
+    },
+    "followShort": "Follow",
+    "unfollowShort": "Unfollow"
   },
   "leaderboard": {
     "title": "Leaderboard",

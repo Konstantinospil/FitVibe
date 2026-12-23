@@ -21,7 +21,14 @@ vi.mock("react-i18next", () => ({
 vi.mock("../../src/lib/vibeform/api", () => ({ getMyVibeformProfile: vi.fn() }));
 vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
-  return { ...actual, getUserBadges: vi.fn(), getVibeStandings: vi.fn(), getLeaderboard: vi.fn() };
+  return {
+    ...actual,
+    getUserBadges: vi.fn(),
+    getVibeStandings: vi.fn(),
+    getLeaderboard: vi.fn(),
+    getCurrentUser: vi.fn(),
+    listFollows: vi.fn(),
+  };
 });
 vi.mock("../../src/lib/vibeform/components/VibeformRenderer", () => ({
   VibeformRenderer: ({ profile }: { profile: { preferences: { templateCode: string } } }) => (
@@ -68,6 +75,12 @@ describe("Dashboard", () => {
     vi.mocked(vibeApi.getMyVibeformProfile).mockResolvedValue(profile);
     vi.mocked(api.getVibeStandings).mockResolvedValue(standings);
     vi.mocked(api.getLeaderboard).mockResolvedValue({ leaderboard: [], viewer: null });
+    vi.mocked(api.getCurrentUser).mockResolvedValue({
+      id: "me",
+      username: "me",
+      displayName: "Me",
+    });
+    vi.mocked(api.listFollows).mockResolvedValue({ users: [], total: 0 });
     vi.mocked(api.getUserBadges).mockResolvedValue({
       badges: [{ id: "b1", code: "first", name: "First badge", description: "Earned" }],
       total: 1,

@@ -354,17 +354,14 @@ describe("Feed Controller", () => {
 
   describe("listBookmarksHandler", () => {
     it("should list bookmarks successfully", async () => {
-      const mockBookmarks = [{ id: "bookmark-1" }, { id: "bookmark-2" }];
-      mockRequest.query = { limit: "50", offset: "0" };
-      mockFeedService.listBookmarks.mockResolvedValue(mockBookmarks);
+      const page = { bookmarks: [], total: 0, limit: 50, offset: 0 };
+      mockRequest.query = {};
+      mockFeedService.listBookmarks.mockResolvedValue(page);
 
       await feedController.listBookmarksHandler(mockRequest as Request, mockResponse as Response);
 
-      expect(mockFeedService.listBookmarks).toHaveBeenCalledWith(userId, {
-        limit: 50,
-        offset: 0,
-      });
-      expect(mockResponse.json).toHaveBeenCalledWith({ bookmarks: mockBookmarks });
+      expect(mockFeedService.listBookmarks).toHaveBeenCalledWith(userId, { limit: 50, offset: 0 });
+      expect(mockResponse.json).toHaveBeenCalledWith(page);
     });
 
     it("should return 401 when not authenticated", async () => {
@@ -766,33 +763,42 @@ describe("Feed Controller", () => {
     });
   });
 
-  describe("listFollowersHandler", () => {
-    const alias = "testuser";
+  describe.each([
+    ["followers", "listFollowersHandler"],
+    ["following", "listFollowingHandler"],
+  ] as const)("%s list", (direction, handler) => {
+    it("returns one page and caps its size", async () => {
+      const users = [{ id: "athlete-1" }] as never;
+      mockRequest.params = { alias: "testuser" };
+      mockRequest.query = { limit: "500", offset: "20" };
+      mockFeedService.listUserFollows.mockResolvedValue({
+        users,
+        total: 21,
+        limit: 100,
+        offset: 20,
+      });
 
-    it("should list followers successfully", async () => {
-      const mockFollowers = [{ id: "follower-1" }, { id: "follower-2" }];
-      mockRequest.params = { alias };
-      mockFeedService.listUserFollowers.mockResolvedValue(mockFollowers);
+      await feedController[handler](mockRequest as Request, mockResponse as Response);
 
-      await feedController.listFollowersHandler(mockRequest as Request, mockResponse as Response);
-
-      expect(mockFeedService.listUserFollowers).toHaveBeenCalledWith(alias);
-      expect(mockResponse.json).toHaveBeenCalledWith({ followers: mockFollowers });
+      expect(mockFeedService.listUserFollows).toHaveBeenCalledWith(userId, "testuser", direction, {
+        limit: 100,
+        offset: 20,
+      });
+      expect(mockResponse.json).toHaveBeenCalledWith({
+        [direction]: users,
+        total: 21,
+        limit: 100,
+        offset: 20,
+      });
     });
-  });
 
-  describe("listFollowingHandler", () => {
-    const alias = "testuser";
+    it("requires sign-in", async () => {
+      mockRequest.user = undefined;
+      mockRequest.params = { alias: "testuser" };
 
-    it("should list following successfully", async () => {
-      const mockFollowing = [{ id: "following-1" }, { id: "following-2" }];
-      mockRequest.params = { alias };
-      mockFeedService.listUserFollowing.mockResolvedValue(mockFollowing);
-
-      await feedController.listFollowingHandler(mockRequest as Request, mockResponse as Response);
-
-      expect(mockFeedService.listUserFollowing).toHaveBeenCalledWith(alias);
-      expect(mockResponse.json).toHaveBeenCalledWith({ following: mockFollowing });
+      await expect(
+        feedController[handler](mockRequest as Request, mockResponse as Response),
+      ).rejects.toMatchObject({ status: 401 });
     });
   });
 });

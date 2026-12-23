@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-23
 
 ---
 
 ## Criterion
 
-Follower and following counts update correctly; counts displayed on user profiles; GET /api/v1/users/:alias/followers and /following return paginated lists.
+`GET /api/v1/users/:alias/followers` and `/following` return one page (20 by default, at most 100), newest first, with the total. Both need a signed-in athlete (`401`); a block between the two athletes refuses the list (`403`). Suspended or deleted accounts and athletes with a block against the viewer appear neither in the list nor in the total. The Dashboard shows the athlete both of their own lists with the count, and lets them follow or unfollow from there.
 
 **SMART Criteria Checklist**:
 
@@ -30,9 +30,9 @@ Integration tests verify count updates and E2E tests verify UI display.
 
 ## Evidence Required
 
-- Follower count tests
-- UI screenshots
-- API responses
+- `tests/backend/integration/follow-bookmark-lists.integration.test.ts`
+- `tests/frontend/components/SocialLists.test.tsx`
+- `tests/frontend/e2e/community.spec.cjs`
 
 ## Verification
 
@@ -50,6 +50,6 @@ Integration tests verify count updates and E2E tests verify UI display.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-23  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}
