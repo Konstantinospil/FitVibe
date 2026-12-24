@@ -7,8 +7,8 @@
  *   from them. The cookie policy ships with the app strings (`cookie.json`), which
  *   every page already has.
  * - Settings, Insights and the live workout: loaded together with their page
- *   (`withPageStrings` in `routes/ProtectedRoutes`). A key in one of them must not
- *   be used by another page.
+ *   (`withPageStrings` in `routes/ProtectedRoutes`). Anything else that shows one of
+ *   their keys must load the bundle first; `pageStringsUsage.test.ts` checks that.
  *
  * A bundle's file name is its top-level key. Kept free of i18next and app state so
  * `main.tsx` can start a download before the app mounts; `i18n/config` registers
