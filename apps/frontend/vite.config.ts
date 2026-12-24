@@ -46,8 +46,14 @@ const SHARED_MODULES_WITH_IMPORTS =
 const ACCOUNT_FORM_MODULES =
   /[\\/]src[\\/](components[\\/]composites[\\/]ImageFilePicker\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile)\.)/;
 
-// The Vibe level format, the Vibeform API and the base form codes, which Dashboard, Insights and Settings
-// share in different pairs: one request instead of a tiny one each.
+// The query and mutation hooks and the pages' data settings, which every signed-in page
+// needs at start-up. Without a group, Rolldown splits them by which pages use which hook,
+// and each split costs all of these pages a request before their largest paint.
+const PAGE_DATA_MODULES =
+  /[\\/](src[\\/]config[\\/]trainingSurfaces|@tanstack[\\/](react-query|query-core)[\\/].*[\\/](useQuery|useBaseQuery|useMutation|queryObserver|mutationObserver|suspense|errorBoundaryUtils|IsRestoringProvider|QueryErrorResetBoundary))\./;
+
+// The Vibe level format, the Vibeform API and the base form codes, which Dashboard,
+// Insights and Settings share in different pairs: one request instead of a tiny one each.
 const VIBE_HELPER_MODULES =
   /[\\/]src[\\/]lib[\\/](vibes[\\/]level|vibeform[\\/](api|templates[\\/]codes))\./;
 
@@ -296,6 +302,7 @@ export default defineConfig(async () => {
                       minShareCount: 2,
                       maxModuleSize: 4096,
                     },
+                    { name: "page-data", test: PAGE_DATA_MODULES, minShareCount: 2 },
                     {
                       name: "vibe-helpers",
                       test: VIBE_HELPER_MODULES,
