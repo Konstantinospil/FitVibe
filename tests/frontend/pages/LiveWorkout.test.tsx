@@ -477,10 +477,78 @@ describe("LiveWorkout", () => {
       expect(mocked.addSessionExercise).toHaveBeenCalledWith(
         "session-1",
         "lunge",
+        "end",
         expect.any(String),
       ),
     );
     expect(select).toHaveValue("");
+
+    fireEvent.change(select, { target: { value: "lunge" } });
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.addExerciseNow" }));
+    await waitFor(() =>
+      expect(mocked.addSessionExercise).toHaveBeenLastCalledWith(
+        "session-1",
+        "lunge",
+        "now",
+        expect.any(String),
+      ),
+    );
+  });
+
+  it("adds only at the end once every set is recorded", async () => {
+    const done = liveSession();
+    done.exercises.forEach((exercise) =>
+      exercise.sets.forEach((set) => {
+        set.status = "completed";
+      }),
+    );
+    mocked.getSession.mockResolvedValue(done);
+    renderLive();
+
+    expect(await screen.findByText("liveWorkout.current.done")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "liveWorkout.actions.addExerciseNow" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows progress, the time on the exercise and each recorded set's time", async () => {
+    const session = liveSession({ set_started_at: iso(615) });
+    session.exercises[0].sets[0].work_sec = 45;
+    mocked.getSession.mockResolvedValue(session);
+    renderLive();
+
+    await currentSet();
+    expect(screen.getByText("liveWorkout.ofTotal(value=1,total=3)")).toBeInTheDocument();
+    expect(screen.getByText("liveWorkout.exerciseTime(value=1:00)")).toBeInTheDocument();
+    expect(screen.getByText(/sessionDetail.workTime\(value=0:45\)/)).toBeInTheDocument();
+  });
+
+  it("sums up time, exercises and added work before finishing", async () => {
+    const session = liveSession();
+    session.exercises[0].sets[1].source = "added";
+    mocked.getSession.mockResolvedValue(session);
+    renderLive();
+
+    await currentSet();
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.finish" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("timer")).toHaveTextContent("8:30");
+    expect(within(dialog).getByText("liveWorkout.ofTotal(value=0,total=2)")).toBeInTheDocument();
+    expect(
+      within(dialog).getByText("liveWorkout.finish.added(exercises=0,sets=1)"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows what the server stored when a change's answer was lost", async () => {
+    mocked.recordSet.mockRejectedValue(new Error("Network Error"));
+    renderLive();
+
+    const form = await currentSet();
+    mocked.getSession.mockResolvedValue(afterSecondSet());
+    fireEvent.click(within(form).getByRole("button", { name: "liveWorkout.actions.completeSet" }));
+
+    expect(await screen.findByText("liveWorkout.errors.save")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 2, name: "Plank" })).toBeInTheDocument();
   });
 
   it("finishes as stopped early and opens the session page", async () => {

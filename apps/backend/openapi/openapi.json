@@ -1658,7 +1658,7 @@
     "/sessions/{id}/exercises": {
       "post": {
         "summary": "Add an exercise while training",
-        "description": "Appends the exercise (source added) with one empty planned set. Supports Idempotency-Key.",
+        "description": "Adds the exercise (source added) with one empty planned set: at the end, or with position now before the exercise that is due. Supports Idempotency-Key.",
         "tags": ["Sessions"],
         "security": [
           {
@@ -7263,6 +7263,12 @@
             "maximum": 250,
             "nullable": true
           },
+          "work_sec": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Seconds worked on a completed set, without rest and pauses. Only live workouts measure it.",
+            "nullable": true
+          },
           "extras": {
             "type": "object",
             "additionalProperties": true
@@ -7385,6 +7391,11 @@
           "exercise_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "position": {
+            "type": "string",
+            "enum": ["now", "end"],
+            "default": "end"
           }
         },
         "required": ["exercise_id"],
@@ -7871,6 +7882,12 @@
                         "type": "integer",
                         "minimum": 20,
                         "maximum": 250,
+                        "nullable": true
+                      },
+                      "work_sec": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Seconds worked on a completed set, without rest and pauses. Only live workouts measure it.",
                         "nullable": true
                       },
                       "extras": {

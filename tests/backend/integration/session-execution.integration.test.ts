@@ -22,12 +22,15 @@ type SessionBody = {
     id: string;
     status: string;
     source: string;
+    order_index: number;
+    block_id: string | null;
     sets: Array<{
       id: string;
       status: string;
       source: string;
       reps: number | null;
       recorded_at: string | null;
+      work_sec: number | null;
     }>;
   }>;
 };
@@ -255,6 +258,66 @@ describeWithTestDatabase("Integration: live workout execution (ADR-043)", () => 
     expect(foreign.status).toBe(404);
   });
 
+  describe("an exercise added now (#365)", () => {
+    const addNow = (id: string) =>
+      api("post", `/${id}/exercises`, { exercise_id: exerciseId, position: "now" });
+    const ids = (body: unknown) => (body as SessionBody).exercises.map((exercise) => exercise.id);
+
+    it("comes before the exercise that is due, which follows afterwards", async () => {
+      const session = await startWorkout();
+      const [first, second] = session.exercises;
+      for (const set of first.sets) {
+        await api("patch", `/${session.id}/sets/${set.id}`, { status: "completed", reps: 8 });
+      }
+      const added = await addNow(session.id);
+      expect(added.status).toBe(201);
+      const exercises = (added.body as SessionBody).exercises;
+      expect(ids(added.body)).toEqual([first.id, expect.any(String), second.id]);
+      expect(exercises.map((exercise) => exercise.order_index)).toEqual([1, 2, 3]);
+      expect(exercises[1]).toMatchObject({ source: "added", status: "planned" });
+    });
+
+    it("stays outside a block and leaves its members together (ADR-046)", async () => {
+      const created = await api("post", "", {
+        planned_at: new Date(Date.now() - 600_000).toISOString(),
+        blocks: [{ ref: 1, kind: "circuit", rounds: 1 }],
+        exercises: [1, 2].map((order) => ({
+          order,
+          exercise_id: exerciseId,
+          block_ref: 1,
+          sets: [{ order: 1, planned: { reps: 8 } }],
+        })),
+      });
+      expect(created.status).toBe(201);
+      const { id } = created.body as SessionBody;
+      const started = (await api("patch", `/${id}`, { status: "in_progress" })).body as SessionBody;
+      const [first, second] = started.exercises;
+      await api("patch", `/${id}/sets/${first.sets[0].id}`, { status: "completed", reps: 8 });
+
+      const added = await addNow(id);
+      expect(ids(added.body)).toEqual([expect.any(String), first.id, second.id]);
+      expect((added.body as SessionBody).exercises[0].block_id).toBeNull();
+    });
+
+    it("goes to the end when nothing is due", async () => {
+      const session = await startWorkout();
+      for (const exercise of session.exercises) {
+        await api("post", `/${session.id}/exercises/${exercise.id}/skip`);
+      }
+      const added = await addNow(session.id);
+      expect(ids(added.body).slice(0, 2)).toEqual(ids(session));
+    });
+
+    it("refuses an unknown position", async () => {
+      const session = await startWorkout();
+      const refused = await api("post", `/${session.id}/exercises`, {
+        exercise_id: exerciseId,
+        position: "first",
+      });
+      expect(refused.status).toBe(400);
+    });
+  });
+
   describe("set timer (#365)", () => {
     /** Seconds until the current set starts (its rest), or since then as a negative number (+ 0: never -0). */
     const startsIn = (body: unknown) =>
@@ -340,6 +403,51 @@ describeWithTestDatabase("Integration: live workout execution (ADR-043)", () => 
       const session = await startWorkout();
       await api("patch", `/${session.id}`, { status: "completed" });
       expect((await api("post", `/${session.id}/set-timer/restart`)).status).toBe(409);
+    });
+
+    it("stores the time worked on the due set, and keeps it through a correction", async () => {
+      const session = await startWorkout();
+      const [first, second] = session.exercises[0].sets;
+      const workOf = (body: unknown, setId: string) =>
+        (body as SessionBody).exercises
+          .flatMap((exercise) => exercise.sets)
+          .find((set) => set.id === setId)!.work_sec;
+
+      await setTimer(session.id, { set_started_at: 45 });
+      const recorded = await api("patch", `/${session.id}/sets/${first.id}`, {
+        status: "completed",
+        reps: 8,
+      });
+      expect(workOf(recorded.body, first.id)).toBe(45);
+
+      await setTimer(session.id, { set_started_at: 20 });
+      const corrected = await api("patch", `/${session.id}/sets/${first.id}`, {
+        status: "completed",
+        reps: 9,
+      });
+      expect(workOf(corrected.body, first.id)).toBe(45);
+
+      // A set recorded out of turn wasn't timed; a skipped one has no time.
+      const later = session.exercises[1].sets[0];
+      const ahead = await api("patch", `/${session.id}/sets/${later.id}`, {
+        status: "completed",
+        reps: 5,
+      });
+      expect(workOf(ahead.body, later.id)).toBeNull();
+      const skipped = await api("patch", `/${session.id}/sets/${first.id}`, { status: "skipped" });
+      expect(workOf(skipped.body, first.id)).toBeNull();
+      expect(workOf(skipped.body, second.id)).toBeNull();
+    });
+
+    it("counts no work for a set recorded while its rest still ran", async () => {
+      const session = await startWorkout();
+      const [first] = session.exercises[0].sets;
+      await setTimer(session.id, { set_started_at: -30 });
+      const recorded = await api("patch", `/${session.id}/sets/${first.id}`, {
+        status: "completed",
+        reps: 8,
+      });
+      expect((recorded.body as SessionBody).exercises[0].sets[0].work_sec).toBe(0);
     });
   });
 });

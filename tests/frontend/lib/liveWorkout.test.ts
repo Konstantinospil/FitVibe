@@ -3,6 +3,7 @@ import {
   activeSeconds,
   currentPosition,
   elapsedSeconds,
+  exerciseSeconds,
   fieldsFor,
   formatClock,
   nextPosition,
@@ -171,6 +172,27 @@ describe("live workout summary", () => {
       // b1 belongs to a skipped exercise, so it is not left to do.
       remainingSets: 2,
       addedSets: 1,
+      totalSets: 5,
+      completedExercises: 0,
+      totalExercises: 3,
+      addedExercises: 1,
     });
+  });
+});
+
+describe("progress through the exercises (#365)", () => {
+  it("adds the recorded sets' time to the current one's", () => {
+    const workout = session({ set_started_at: new Date(at(700)).toISOString() });
+    workout.exercises[0].sets[0].work_sec = 45;
+    expect(exerciseSeconds(workout, at(720))).toBe(65);
+  });
+
+  it("counts an exercise as done once nothing is open and something was done", () => {
+    const workout = session();
+    workout.exercises[0].sets[1].status = "skipped";
+    expect(summarize(workout).completedExercises).toBe(1);
+    // Every set skipped is not done.
+    workout.exercises[0].sets[0].status = "skipped";
+    expect(summarize(workout).completedExercises).toBe(0);
   });
 });

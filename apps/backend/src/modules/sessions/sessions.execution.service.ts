@@ -38,8 +38,12 @@ export interface AddSetCommand {
   planned?: SessionSetPlannedValues | null;
 }
 
+/** `now`: before the exercise that is due, which follows afterwards. */
+export const ADDED_EXERCISE_POSITIONS = ["now", "end"] as const;
+
 export interface AddExerciseCommand {
   exercise_id: string;
+  position: (typeof ADDED_EXERCISE_POSITIONS)[number];
 }
 
 type ActiveSession = Pick<
@@ -118,10 +122,10 @@ async function currentSetId(trx: Knex.Transaction, sessionId: string): Promise<s
 async function withSetTimer<T>(
   trx: Knex.Transaction,
   session: ActiveSession,
-  work: () => Promise<{ details: T; restSec?: number }>,
+  work: (dueSetId: string | null) => Promise<{ details: T; restSec?: number }>,
 ): Promise<T> {
   const before = await currentSetId(trx, session.id);
-  const { details, restSec } = await work();
+  const { details, restSec } = await work(before);
   if ((await currentSetId(trx, session.id)) !== before) {
     const now = Date.now();
     const runningRest = session.set_started_at ? new Date(session.set_started_at).getTime() : now;
@@ -132,6 +136,50 @@ async function withSetTimer<T>(
       .update({ set_started_at: new Date(start).toISOString() });
   }
   return details;
+}
+
+/** Seconds worked on the current set so far: not its rest, and nothing of a pause. */
+function workedSeconds(session: ActiveSession, now: Date): number | null {
+  return session.set_started_at
+    ? secondsBetween(session.set_started_at, session.paused_at ? new Date(session.paused_at) : now)
+    : null;
+}
+
+/**
+ * The place in the workout's order for an exercise done now: that of the exercise
+ * due, or of the first one of its block, whose members stay together (ADR-046).
+ * Everything from there on moves one place back. Null when nothing is due.
+ */
+async function makeRoomBeforeCurrent(
+  trx: Knex.Transaction,
+  sessionId: string,
+): Promise<number | null> {
+  const dueSetId = await currentSetId(trx, sessionId);
+  if (!dueSetId) {
+    return null;
+  }
+  const due = (await trx("session_exercises as se")
+    .join("exercise_sets as s", "s.session_exercise_id", "se.id")
+    .where("s.id", dueSetId)
+    .first("se.order_index", "se.block_id")) as { order_index: number; block_id: string | null };
+  const first = due.block_id
+    ? ((await trx("session_exercises")
+        .where({ session_id: sessionId, block_id: due.block_id })
+        .min<{ min: number }>("order_index as min")
+        .first()) ?? { min: due.order_index })
+    : { min: due.order_index };
+  const following = (await trx("session_exercises")
+    .where({ session_id: sessionId })
+    .andWhere("order_index", ">=", first.min)
+    .orderBy("order_index", "desc")
+    .select("id", "order_index")) as Array<{ id: string; order_index: number }>;
+  // From the back: an order is unique within a session at every step.
+  for (const { id, order_index } of following) {
+    await trx("session_exercises")
+      .where({ id })
+      .update({ order_index: order_index + 1 });
+  }
+  return first.min;
 }
 
 /** When the current set started, moved by a pause that ends now; a rest goes on meanwhile. */
@@ -234,7 +282,10 @@ export function recordSet(
       );
     }
     const completed = command.status === "completed";
-    return withSetTimer(trx, session, async () => {
+    return withSetTimer(trx, session, async (dueSetId) => {
+      const now = new Date();
+      // Only the set that was due has been timed; a correction keeps its time.
+      const timed = setId === dueSetId ? { work_sec: workedSeconds(session, now) } : {};
       await trx("exercise_sets")
         .where({ id: setId })
         .update({
@@ -242,7 +293,8 @@ export function recordSet(
           ...(completed ? performed : EMPTY_SET_METRICS),
           heart_rate_bpm: completed ? heartRate : null,
           // A correction keeps the time the set was first recorded.
-          recorded_at: completed ? (set.recorded_at ?? new Date().toISOString()) : null,
+          recorded_at: completed ? (set.recorded_at ?? now.toISOString()) : null,
+          ...(completed ? timed : { work_sec: null }),
           ...(command.notes !== undefined ? { notes: trimToNull(command.notes) } : {}),
         });
       return {
@@ -292,7 +344,7 @@ export function addSet(
   );
 }
 
-/** Add an exercise at the end of the workout, with one empty set to record. */
+/** Add an exercise now or at the end of the workout, with one empty set to record. */
 export function addExercise(userId: string, sessionId: string, command: AddExerciseCommand) {
   return run(userId, sessionId, "add_exercise", (trx, session) =>
     withSetTimer(trx, session, async () => {
@@ -309,6 +361,7 @@ export function addExercise(userId: string, sessionId: string, command: AddExerc
       if (!exercise) {
         throw new HttpError(404, "E.EXERCISE.NOT_FOUND", "Exercise not found");
       }
+      const place = command.position === "now" ? await makeRoomBeforeCurrent(trx, sessionId) : null;
       const last = (await trx("session_exercises")
         .where({ session_id: sessionId })
         .max<{ max: number | null }>("order_index as max")
@@ -320,7 +373,7 @@ export function addExercise(userId: string, sessionId: string, command: AddExerc
         session_id: sessionId,
         exercise_id: exercise.id,
         exercise_name: exercise.name,
-        order_index: (last.max ?? 0) + 1,
+        order_index: place ?? (last.max ?? 0) + 1,
         status: "planned",
         source: "added",
         created_at: now,

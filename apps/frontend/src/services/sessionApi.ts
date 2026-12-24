@@ -61,6 +61,8 @@ export interface SessionExerciseSet {
   rest_sec?: number | null;
   /** Optional result of a completed set, in beats per minute. */
   heart_rate_bpm?: number | null;
+  /** ADR-043: seconds worked on a completed set in a live workout, without rest and pauses. */
+  work_sec?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;
@@ -463,14 +465,18 @@ export async function addSessionSet(
   return res.data;
 }
 
+/** Before the exercise that is due, or after everything else. */
+export type AddedExercisePosition = "now" | "end";
+
 export async function addSessionExercise(
   sessionId: string,
   exerciseId: string,
+  position: AddedExercisePosition,
   idempotencyKey: string,
 ): Promise<SessionWithExercises> {
   const res = await apiClient.post<SessionWithExercises>(
     `/api/v1/sessions/${sessionId}/exercises`,
-    { exercise_id: exerciseId },
+    { exercise_id: exerciseId, position },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
   return res.data;

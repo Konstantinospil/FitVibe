@@ -115,6 +115,15 @@ export function setSeconds(session: SessionWithExercises, now: number): number {
   return session.set_started_at ? secondsSince(session.set_started_at, end) : 0;
 }
 
+/**
+ * Time worked on the exercise the due set belongs to: its recorded sets and the
+ * current one, without rest and pauses.
+ */
+export function exerciseSeconds(session: SessionWithExercises, now: number): number {
+  const recorded = currentPosition(session)?.exercise.sets ?? [];
+  return recorded.reduce((total, set) => total + (set.work_sec ?? 0), setSeconds(session, now));
+}
+
 /** `m:ss`, or `h:mm:ss` from one hour. */
 export function formatClock(totalSeconds: number): string {
   const seconds = Math.max(0, Math.floor(totalSeconds));
@@ -130,6 +139,12 @@ export interface WorkoutSummary {
   skippedSets: number;
   remainingSets: number;
   addedSets: number;
+  /** Every set of the workout, whatever became of it. */
+  totalSets: number;
+  /** Exercises with nothing left to do and at least one set done. */
+  completedExercises: number;
+  totalExercises: number;
+  addedExercises: number;
 }
 
 export function summarize(session: SessionWithExercises): WorkoutSummary {
@@ -139,5 +154,12 @@ export function summarize(session: SessionWithExercises): WorkoutSummary {
     skippedSets: sets.filter((set) => set.status === "skipped").length,
     remainingSets: openPositions(session).length,
     addedSets: sets.filter((set) => set.source === "added").length,
+    totalSets: sets.length,
+    completedExercises: session.exercises.filter(
+      ({ status, sets: own }) =>
+        status !== "skipped" && !own.some(isOpen) && own.some((set) => set.status === "completed"),
+    ).length,
+    totalExercises: session.exercises.length,
+    addedExercises: session.exercises.filter(({ source }) => source === "added").length,
   };
 }

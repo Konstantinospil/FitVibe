@@ -12,6 +12,12 @@ import {
   updateOne,
 } from "../../../apps/backend/src/modules/sessions/sessions.service.js";
 import {
+  addExercise,
+  addSet,
+  recordSet,
+  skipExercise,
+} from "../../../apps/backend/src/modules/sessions/sessions.execution.service.js";
+import {
   getWorkout,
   listWorkouts,
   planWorkout,
@@ -193,6 +199,36 @@ describeWithTestDatabase("Integration: reusable workouts (ADR-052)", () => {
       expect(detail.exercises[0]).toMatchObject({ exerciseId, typeCode: "strength" });
       expect(detail.exercises[0].sets.map((set) => set.planned?.weight_kg)).toEqual([100, 105]);
       expect(JSON.stringify(detail)).not.toContain("Sam's private cue");
+    });
+  });
+
+  describe("training the session a workout was saved from (ADR-052 §3, #365)", () => {
+    it("leaves the workout as it was, whatever was added or skipped", async () => {
+      const sessionId = await samsSession();
+      const { workout } = await saveWorkout(sam, { session_id: sessionId });
+      const before = await getWorkout(sam, workout.id);
+
+      const started = await updateOne(sam, sessionId, { status: "in_progress" });
+      const row = started.exercises[0];
+      await addExercise(sam, sessionId, { exercise_id: exerciseId, position: "now" });
+      await addSet(sam, sessionId, row.id, { planned: { reps: 12 } });
+      await recordSet(sam, sessionId, row.sets[0].id, { status: "completed", reps: 3 });
+      await skipExercise(sam, sessionId, row.id);
+
+      const after = await getWorkout(sam, workout.id);
+      expect(after).toEqual(before);
+      const planned = await planWorkout(sam, workout.id, inDays(3));
+      expect(planned.exercises).toHaveLength(1);
+      expect(planned.exercises[0].sets.map((set) => set.planned?.weight_kg)).toEqual([100, 105]);
+    });
+
+    it("includes work added before saving", async () => {
+      const sessionId = await samsSession();
+      await updateOne(sam, sessionId, { status: "in_progress" });
+      await addExercise(sam, sessionId, { exercise_id: exerciseId, position: "end" });
+      const { workout } = await saveWorkout(sam, { session_id: sessionId });
+      expect((await getWorkout(sam, workout.id)).exercises).toHaveLength(2);
+      expect(workout.exerciseCount).toBe(2);
     });
   });
 

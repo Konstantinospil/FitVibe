@@ -15,6 +15,7 @@ import {
   activeSeconds,
   currentPosition,
   elapsedSeconds,
+  exerciseSeconds,
   fieldsFor,
   formatClock,
   nextPosition,
@@ -50,6 +51,7 @@ import { WorkoutPhotoField } from "../components/composites/WorkoutPhotoField";
 import { readImagePreview } from "../lib/media/imageFile";
 import { PHOTO_MESSAGE_VALUES, PHOTO_PROBLEM_KEYS } from "../lib/sessions/workoutPhoto";
 import type {
+  AddedExercisePosition,
   SessionBlock,
   SessionCompletionOutcome,
   SessionExercise,
@@ -85,6 +87,68 @@ const errorMessageKey = (error: unknown) =>
   apiErrorCode(error) === "E.SESSION.NOT_ACTIVE"
     ? "liveWorkout.errors.notActive"
     : "liveWorkout.errors.save";
+
+type LiveTimeProps = {
+  session: SessionWithExercises;
+  /** Reads the seconds to show from the workout's stored timestamps. */
+  seconds: (session: SessionWithExercises, now: number) => number;
+  className?: string;
+};
+
+/** A running time. It ticks by itself, so the rest of the page doesn't render every second. */
+const LiveTime: React.FC<LiveTimeProps> = ({ session, seconds, className }) => {
+  const now = useClock(true);
+  return (
+    <span className={className} role="timer">
+      {formatClock(seconds(session, now))}
+    </span>
+  );
+};
+
+type SetTimerProps = {
+  session: SessionWithExercises;
+  /** A recorded set is being corrected: only a running rest still matters. */
+  correcting: boolean;
+  disabled: boolean;
+  onRestart: () => void;
+};
+
+/** The rest left, then the time on the current set and on its exercise. */
+const SetTimer: React.FC<SetTimerProps> = ({ session, correcting, disabled, onRestart }) => {
+  const { t } = useTranslation();
+  const now = useClock(true);
+  const due = currentPosition(session) !== null;
+  const rest = session.paused_at ? 0 : restRemaining(session, now);
+  if (rest === 0 && (!due || correcting)) {
+    return null;
+  }
+  const resting = rest > 0;
+  return (
+    <div className="live-rest">
+      <span>{t(resting ? "liveWorkout.rest" : "liveWorkout.setTime")}</span>
+      <span className="live-rest__value" role="timer">
+        {formatClock(resting ? rest : setSeconds(session, now))}
+      </span>
+      {due ? (
+        <span className="typography-supporting text-secondary">
+          {t("liveWorkout.exerciseTime", { value: formatClock(exerciseSeconds(session, now)) })}
+        </span>
+      ) : null}
+      {due ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          leadingIcon={<RotateCcw aria-hidden="true" />}
+          disabled={disabled}
+          onClick={onRestart}
+        >
+          {t(resting ? "liveWorkout.actions.endRest" : "liveWorkout.actions.restartSetTimer")}
+        </Button>
+      ) : null}
+    </div>
+  );
+};
 
 type CurrentSetProps = {
   position: LivePosition;
@@ -293,10 +357,29 @@ const FinishDialog: React.FC<FinishDialogProps> = ({
         ) : (
           <>
             <div className="metric-card-grid">
+              <MetricCard
+                label={t("liveWorkout.clock.active")}
+                value={<LiveTime session={session} seconds={activeSeconds} />}
+              />
+              <MetricCard
+                label={t("liveWorkout.finish.exercises")}
+                value={t("liveWorkout.ofTotal", {
+                  value: summary.completedExercises,
+                  total: summary.totalExercises,
+                })}
+              />
               <MetricCard label={t("liveWorkout.finish.done")} value={summary.completedSets} />
               <MetricCard label={t("liveWorkout.finish.skipped")} value={summary.skippedSets} />
               <MetricCard label={t("liveWorkout.finish.remaining")} value={summary.remainingSets} />
             </div>
+            {summary.addedSets > 0 || summary.addedExercises > 0 ? (
+              <p>
+                {t("liveWorkout.finish.added", {
+                  exercises: summary.addedExercises,
+                  sets: summary.addedSets,
+                })}
+              </p>
+            ) : null}
             <p>{t("liveWorkout.finish.scoring")}</p>
             <ResultNoteField value={resultNote} onChange={setResultNote} disabled={busy} />
             <WorkoutPhotoField
@@ -332,7 +415,6 @@ const LiveWorkout: React.FC = () => {
   const session = query.data;
   const active = session?.status === "in_progress";
   const paused = Boolean(session?.paused_at);
-  const now = useClock(active);
   const catalog = useExerciseCatalog({ enabled: active, source: "live workout" });
   const { unit: loadUnit, ready: loadUnitReady } = useLoadUnit();
   const blockStarts = session ? blocksByFirstExercise(session) : new Map<string, SessionBlock>();
@@ -341,6 +423,11 @@ const LiveWorkout: React.FC = () => {
     if (!command.isPending) {
       command.mutate(input, { onSuccess: onSaved });
     }
+  };
+
+  const addExercise = (exerciseId: string, position: AddedExercisePosition) => {
+    run({ kind: "addExercise", exerciseId, position });
+    catalog.reset();
   };
 
   const chooseFinish = (choice: FinishChoice) =>
@@ -393,7 +480,7 @@ const LiveWorkout: React.FC = () => {
   const position = correcting ?? current;
   // While a set is corrected, the one that was due comes next.
   const next = correcting ? current : active ? nextPosition(session) : null;
-  const rest = active && !paused ? restRemaining(session, now) : 0;
+  const progress = summarize(session);
   const busy = command.isPending || finish.isPending;
 
   return (
@@ -421,16 +508,27 @@ const LiveWorkout: React.FC = () => {
               <span className="typography-supporting text-secondary">
                 {paused ? t("liveWorkout.clock.paused") : t("liveWorkout.clock.active")}
               </span>
-              <span className="live-clock__value" role="timer">
-                {formatClock(activeSeconds(session, now))}
-              </span>
+              <LiveTime session={session} seconds={activeSeconds} className="live-clock__value" />
             </div>
             <div className="live-clock__secondary">
               <span className="typography-supporting text-secondary">
                 {t("liveWorkout.clock.elapsed")}
               </span>
-              <span className="live-clock__value live-clock__value--small" role="timer">
-                {formatClock(elapsedSeconds(session, now))}
+              <LiveTime
+                session={session}
+                seconds={elapsedSeconds}
+                className="live-clock__value live-clock__value--small"
+              />
+            </div>
+            <div className="live-clock__secondary">
+              <span className="typography-supporting text-secondary">
+                {t("liveWorkout.finish.done")}
+              </span>
+              <span className="live-clock__value live-clock__value--small">
+                {t("liveWorkout.ofTotal", {
+                  value: progress.completedSets,
+                  total: progress.totalSets,
+                })}
               </span>
             </div>
             <FormActions className="live-clock__actions">
@@ -462,30 +560,12 @@ const LiveWorkout: React.FC = () => {
                 {paused ? (
                   <FormFeedback tone="info">{t("liveWorkout.pausedNotice")}</FormFeedback>
                 ) : null}
-                {rest > 0 || (current && !correcting) ? (
-                  <div className="live-rest">
-                    <span>{t(rest > 0 ? "liveWorkout.rest" : "liveWorkout.setTime")}</span>
-                    <span className="live-rest__value" role="timer">
-                      {formatClock(rest > 0 ? rest : setSeconds(session, now))}
-                    </span>
-                    {current ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        leadingIcon={<RotateCcw aria-hidden="true" />}
-                        disabled={busy || paused}
-                        onClick={() => run({ kind: "restartSetTimer" })}
-                      >
-                        {t(
-                          rest > 0
-                            ? "liveWorkout.actions.endRest"
-                            : "liveWorkout.actions.restartSetTimer",
-                        )}
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : null}
+                <SetTimer
+                  session={session}
+                  correcting={Boolean(correcting)}
+                  disabled={busy || paused}
+                  onRestart={() => run({ kind: "restartSetTimer" })}
+                />
                 {position ? (
                   <CurrentSet
                     key={`${position.set.id}:${loadUnit}:${position.set.status}`}
@@ -628,10 +708,15 @@ const LiveWorkout: React.FC = () => {
               <ExercisePicker
                 catalog={catalog}
                 disabled={busy}
-                onAdd={(exercise) => {
-                  run({ kind: "addExercise", exerciseId: exercise.id });
-                  catalog.reset();
-                }}
+                onAdd={(exercise) => addExercise(exercise.id, "end")}
+                alternative={
+                  current
+                    ? {
+                        label: t("liveWorkout.actions.addExerciseNow"),
+                        onAdd: (exercise) => addExercise(exercise.id, "now"),
+                      }
+                    : undefined
+                }
               />
             </TrainingPanel>
           </div>

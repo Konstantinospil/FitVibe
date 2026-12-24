@@ -277,6 +277,14 @@ function measurementPaths(collection, kind) {
 }
 // A completed set's heart rate (issue 89). The contract test pins these bounds to
 // HEART_RATE_LIMITS in sessions.normalization.ts.
+/** How long a set of a live workout took (ADR-043). */
+const workSec = nullable({
+  type: "integer",
+  minimum: 0,
+  description:
+    "Seconds worked on a completed set, without rest and pauses. Only live workouts measure it.",
+});
+
 const heartRateBpm = nullable({ type: "integer", minimum: 20, maximum: 250 });
 // Free text of a session or exercise, and of a set. Pinned to SESSION_TEXT_LIMITS
 // in sessions.normalization.ts by the contract test.
@@ -1216,7 +1224,7 @@ const paths = {
   "/sessions/{id}/exercises": {
     post: executionOperation(
       "Add an exercise while training",
-      "Appends the exercise (source added) with one empty planned set. Supports Idempotency-Key.",
+      "Adds the exercise (source added) with one empty planned set: at the end, or with position now before the exercise that is due. Supports Idempotency-Key.",
       { requestBody: "#/components/schemas/AddExerciseRequest", status: 201 },
     ),
   },
@@ -2404,6 +2412,7 @@ const schemas = {
       rpe: nullable({ type: "integer", minimum: 1, maximum: 10 }),
       rest_sec: nullable({ type: "integer", minimum: 0 }),
       heart_rate_bpm: heartRateBpm,
+      work_sec: workSec,
       extras: { type: "object", additionalProperties: true },
       recorded_at: nullable({ type: "string", format: "date-time" }),
       notes: setNote,
@@ -2434,7 +2443,10 @@ const schemas = {
   },
   AddExerciseRequest: {
     type: "object",
-    properties: { exercise_id: { type: "string", format: "uuid" } },
+    properties: {
+      exercise_id: { type: "string", format: "uuid" },
+      position: { type: "string", enum: ["now", "end"], default: "end" },
+    },
     required: ["exercise_id"],
     additionalProperties: false,
   },
@@ -2597,6 +2609,7 @@ const schemas = {
                   rpe: nullable({ type: "integer" }),
                   rest_sec: nullable({ type: "integer" }),
                   heart_rate_bpm: heartRateBpm,
+                  work_sec: workSec,
                   extras: { type: "object", additionalProperties: true },
                   recorded_at: nullable({ type: "string", format: "date-time" }),
                   notes: nullable({ type: "string" }),

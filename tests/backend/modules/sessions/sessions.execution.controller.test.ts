@@ -65,7 +65,7 @@ describe("live workout commands (ADR-043)", () => {
       controller.addExerciseHandler,
       { exercise_id: EXERCISE },
       () => mocked.addExercise,
-      [{ exercise_id: EXERCISE }],
+      [{ exercise_id: EXERCISE, position: "end" }],
       201,
     ],
     [

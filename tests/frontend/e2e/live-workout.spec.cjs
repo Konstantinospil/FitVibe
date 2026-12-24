@@ -17,6 +17,7 @@ const {
 } = require("./schedule-helpers.cjs");
 const {
   liveWorkout,
+  planner,
   sessionDetail,
   workoutEditor,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
@@ -44,6 +45,14 @@ async function reloadLiveWorkout(page, session) {
   await expect(page).toHaveURL(new RegExp(`/start/${session.id}$`));
   // While loading, the heading reads "Live workout"; the workout's title means it loaded.
   await expect(page.getByRole("heading", { level: 1, name: session.title })).toBeVisible();
+}
+
+/** Finds an exercise in the picker, whose list holds only the first of the catalogue. */
+async function chooseExercise(page, name) {
+  await page.getByPlaceholder(planner.exerciseSearchPlaceholder).fill(name);
+  await page
+    .getByRole("combobox", { name: workoutEditor.fields.exercise })
+    .selectOption({ label: name });
 }
 
 const fill = (template, values) =>
@@ -160,6 +169,35 @@ test.describe("Live workout", () => {
     await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
     await expect(page.getByText(`${sessionDetail.actual} · ${sessionDetail.added}`)).toBeVisible();
 
+    // Another exercise is skipped again: it stays in the record, marked as skipped.
+    await chooseExercise(page, exerciseName);
+    await page
+      .getByRole("button", { name: workoutEditor.actions.addExercise, exact: true })
+      .click();
+    await expect(
+      current.getByText(fill(liveWorkout.current.setOf, { number: 1, count: 1 })),
+    ).toBeVisible();
+    // One more is done at once, before the exercise that was due.
+    await chooseExercise(page, exerciseName);
+    await page.getByRole("button", { name: liveWorkout.actions.addExerciseNow }).click();
+    await expect(page.getByRole("listitem").filter({ hasText: exerciseName })).toHaveCount(3);
+    const withAdded = await fetchSession(page, session.id);
+    expect(withAdded.exercises.map(({ order_index }) => order_index)).toEqual([1, 2, 3]);
+    for (let left = 2; left > 0; left -= 1) {
+      await expect(
+        page.getByRole("button", {
+          name: fill(liveWorkout.actions.skipExercise, { name: exerciseName }),
+        }),
+      ).toHaveCount(left);
+      await page
+        .getByRole("button", {
+          name: fill(liveWorkout.actions.skipExercise, { name: exerciseName }),
+        })
+        .first()
+        .click();
+    }
+    await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
+
     await page.getByRole("button", { name: liveWorkout.actions.pause, exact: true }).click();
     await expect(page.getByText(liveWorkout.pausedNotice)).toBeVisible();
 
@@ -186,6 +224,13 @@ test.describe("Live workout", () => {
       paused_at: null,
     });
     expect(saved.paused_seconds).toBeGreaterThanOrEqual(0);
+    expect(saved.exercises.map(({ status, source }) => ({ status, source }))).toEqual([
+      expect.objectContaining({ source: "prescribed" }),
+      { status: "skipped", source: "added" },
+      { status: "skipped", source: "added" },
+    ]);
+    // How long the first set took, kept through its correction.
+    expect(saved.exercises[0].sets[0].work_sec).toEqual(expect.any(Number));
     expect(saved.exercises[0].sets).toEqual([
       expect.objectContaining({
         order_index: 1,

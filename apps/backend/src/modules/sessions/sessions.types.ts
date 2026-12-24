@@ -133,6 +133,8 @@ export interface SessionSetInput {
   rest_sec?: number | null;
   /** Optional result of a completed set, in beats per minute (issue 89). */
   heart_rate_bpm?: number | null;
+  /** ADR-043: seconds worked on the set, without rest and pauses; live workouts only. */
+  work_sec?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;
@@ -263,6 +265,8 @@ export interface SessionExerciseSet {
   rest_sec?: number | null;
   /** Optional result of a completed set, in beats per minute (issue 89). */
   heart_rate_bpm?: number | null;
+  /** ADR-043: seconds worked on the set, without rest and pauses; live workouts only. */
+  work_sec?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;

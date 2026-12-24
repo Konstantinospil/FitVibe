@@ -117,6 +117,7 @@ export interface SessionExerciseSetUpsert {
   rpe?: number | null;
   rest_sec?: number | null;
   heart_rate_bpm?: number | null;
+  work_sec?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;
@@ -453,6 +454,7 @@ type SessionExerciseSetRow = {
   rpe: number | null;
   rest_sec: number | null;
   heart_rate_bpm: number | null;
+  work_sec: number | null;
   extras: unknown;
   recorded_at: Date | string | null;
   notes: string | null;
@@ -520,6 +522,7 @@ export async function getSessionWithDetails(
           "rpe",
           "rest_sec",
           "heart_rate_bpm",
+          "work_sec",
           "extras",
           "recorded_at",
           "notes",
@@ -543,6 +546,7 @@ export async function getSessionWithDetails(
       rpe: row.rpe ?? null,
       rest_sec: row.rest_sec ?? null,
       heart_rate_bpm: row.heart_rate_bpm ?? null,
+      work_sec: row.work_sec ?? null,
       extras: normalizeExtras(row.extras),
       recorded_at: toDateString(row.recorded_at) ?? null,
       notes: row.notes ?? null,
@@ -701,9 +705,10 @@ export async function replaceSessionExercises(
   // the rows must not rename recorded history after a catalogue rename (#289).
   const previousRows = ((await trx("session_exercises")
     .where({ session_id: sessionId })
-    .select("exercise_id", "exercise_name")) ?? []) as Array<{
+    .select("exercise_id", "exercise_name", "created_at")) ?? []) as Array<{
     exercise_id: string | null;
     exercise_name: string | null;
+    created_at: Date | string;
   }>;
   const exerciseNamesMap = new Map<string, string>();
   for (const row of previousRows) {
@@ -720,6 +725,11 @@ export async function replaceSessionExercises(
   }
 
   const timestamp = new Date().toISOString();
+  // An edited structure keeps the date of the first one. A Library workout follows
+  // such edits, but not work added while training after it was saved (ADR-052 §3).
+  const structuredAt = previousRows
+    .map((row) => new Date(row.created_at).toISOString())
+    .reduce((earliest, date) => (date < earliest ? date : earliest), timestamp);
 
   if (blocks.length) {
     await trx(SESSION_BLOCKS_TABLE).insert(
@@ -760,7 +770,7 @@ export async function replaceSessionExercises(
       status: exercise.status,
       source: exercise.source,
       notes: exercise.notes,
-      created_at: timestamp,
+      created_at: structuredAt,
       updated_at: timestamp,
     })),
   );
@@ -805,10 +815,11 @@ export async function replaceSessionExercises(
       rpe: set.rpe ?? null,
       rest_sec: set.rest_sec ?? null,
       heart_rate_bpm: set.heart_rate_bpm ?? null,
+      work_sec: set.work_sec ?? null,
       extras: set.extras ?? {},
       recorded_at: set.recorded_at ?? null,
       notes: set.notes ?? null,
-      created_at: timestamp,
+      created_at: structuredAt,
     })),
   );
 

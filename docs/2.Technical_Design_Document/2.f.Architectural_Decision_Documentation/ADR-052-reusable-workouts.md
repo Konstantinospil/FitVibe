@@ -54,6 +54,7 @@ A new `workout_templates` table gives a workout its identity. Its structure is t
 ### 3. The workout follows its source session
 
 - Editing the source session's exercises changes the workout. A completed session must be reopened before its exercises can change (`409 E.SESSION.REOPEN_REQUIRED`), so a workout saved from a completed session changes only if its owner reopens and corrects that session.
+- Training the source session doesn't change the workout: exercises and sets added after it was saved (`source = added`, `created_at` later than the workout's) are left out, and skipped sets are planned work again. Work added before saving is part of it. Editing the exercises keeps the date of the first ones, so the workout still follows such edits (2026-12-24, #365).
 - Deleting the source session archives its workout in the same transaction; the session page says so before deleting.
 - Removing a workout from the Library archives it and leaves the session untouched.
 

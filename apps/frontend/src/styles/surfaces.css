@@ -445,7 +445,7 @@
 /* Live workout (/start/:id): the training clock, then the current set beside the plan. */
 .live-clock {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto auto minmax(0, 1fr);
   align-items: end;
   gap: var(--space-lg);
   padding: var(--space-md) var(--space-lg);
@@ -578,12 +578,20 @@
   .workout-editor__rest-row,
   .workout-editor__bottom-actions,
   .log-surface__grid,
-  .live-surface__grid,
-  .live-clock {
+  .live-surface__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The times stay side by side, so the current set is near the top of a phone. */
+  .live-clock {
+    display: flex;
+    flex-wrap: wrap;
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
   .live-clock__actions {
+    flex-basis: 100%;
     justify-content: flex-start;
   }
 

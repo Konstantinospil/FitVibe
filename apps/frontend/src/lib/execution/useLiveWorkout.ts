@@ -11,6 +11,7 @@ import {
   skipSessionExercise,
   updateSession,
   uploadSessionPhoto,
+  type AddedExercisePosition,
   type RecordSetRequest,
   type SessionCompletionOutcome,
   type SessionSetPlannedValues,
@@ -28,7 +29,7 @@ export type LiveCommand =
   | { kind: "restartSetTimer" }
   | { kind: "record"; setId: string; payload: RecordSetRequest }
   | { kind: "addSet"; exerciseRowId: string; planned: SessionSetPlannedValues | null }
-  | { kind: "addExercise"; exerciseId: string }
+  | { kind: "addExercise"; exerciseId: string; position: AddedExercisePosition }
   | { kind: "skipExercise"; exerciseRowId: string };
 
 export type FinishChoice =
@@ -66,6 +67,12 @@ export function useLiveWorkout(sessionId: string | undefined) {
       queryClient.invalidateQueries({ queryKey: ["home", "recent-sessions"] }),
     ]);
 
+  // After a failure the stored workout decides what the screen shows: the change may
+  // have been saved although its answer was lost, or the workout ended elsewhere.
+  const reload = () => {
+    void queryClient.invalidateQueries({ queryKey });
+  };
+
   const command = useMutation({
     mutationFn: (input: LiveCommand): Promise<SessionWithExercises> => {
       const id = sessionId!;
@@ -84,7 +91,7 @@ export function useLiveWorkout(sessionId: string | undefined) {
           // A new key per action: a retried request then adds the set once.
           return addSessionSet(id, input.exerciseRowId, input.planned, generateIdempotencyKey());
         case "addExercise":
-          return addSessionExercise(id, input.exerciseId, generateIdempotencyKey());
+          return addSessionExercise(id, input.exerciseId, input.position, generateIdempotencyKey());
         case "skipExercise":
           return skipSessionExercise(id, input.exerciseRowId);
       }
@@ -95,6 +102,7 @@ export function useLiveWorkout(sessionId: string | undefined) {
         await refreshLists();
       }
     },
+    onError: reload,
   });
 
   const finish = useMutation({
@@ -131,6 +139,7 @@ export function useLiveWorkout(sessionId: string | undefined) {
       }
       await refreshLists();
     },
+    onError: reload,
   });
 
   // `update` shows a change made outside the commands, such as intake (ADR-045).
