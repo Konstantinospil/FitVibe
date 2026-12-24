@@ -1,3 +1,4 @@
+import { GLOBAL_EXERCISE_COUNT } from "../../../../apps/backend/src/db/fixtures/globalExerciseCount.js";
 import type { Knex } from "knex";
 import { jest } from "@jest/globals";
 import { seed as seedRoles } from "../../../../apps/backend/src/db/seeds/001_roles.js";
@@ -181,7 +182,7 @@ describe("database seed modules", () => {
       conflict: "id",
       strategy: "ignore",
       assertInsert: (rows) => {
-        expect(rows).toHaveLength(300);
+        expect(rows).toHaveLength(GLOBAL_EXERCISE_COUNT);
         const byType = new Map<string, number>();
         for (const row of rows as Array<{ type_code: string }>) {
           byType.set(row.type_code, (byType.get(row.type_code) ?? 0) + 1);
@@ -194,7 +195,8 @@ describe("database seed modules", () => {
           "intelligence",
           "regeneration",
         ]) {
-          expect(byType.get(code)).toBe(50);
+          // Regeneration lost the fasting exercise (ADR-065).
+          expect(byType.get(code)).toBe(code === "regeneration" ? 49 : 50);
         }
       },
     },
