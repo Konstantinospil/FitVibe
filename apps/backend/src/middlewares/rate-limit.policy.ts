@@ -88,9 +88,9 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   feed_publish: { points: 20, duration: 60 },
   feed_publish_user: { points: 20, duration: 60 },
   feed_report_comment: { points: 20, duration: 3600 },
-  feed_report_comment_user: { points: 20, duration: 3600 },
   feed_report_item: { points: 20, duration: 3600 },
-  feed_report_item_user: { points: 20, duration: 3600 },
+  // Shared by items and comments: 10 reports per user and day (US-3.7-AC03).
+  feed_report_user: { points: 10, duration: 86400 },
   feed_user: { points: 120, duration: 60 },
   logs_list: { points: 60, duration: 60 },
   logs_recent_activity: { points: 60, duration: 60 },

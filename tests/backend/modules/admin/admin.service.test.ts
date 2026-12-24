@@ -32,6 +32,7 @@ describe("Admin Service", () => {
       const query: ListReportsQuery = {
         status: "pending",
         limit: 10,
+        offset: 0,
       };
 
       const mockReports: FeedReport[] = [
@@ -47,10 +48,11 @@ describe("Admin Service", () => {
       ];
 
       mockAdminRepo.listFeedReports.mockResolvedValue(mockReports);
+      mockAdminRepo.countFeedReports.mockResolvedValue(12);
 
       const result = await adminService.listReports(query);
 
-      expect(result).toEqual(mockReports);
+      expect(result).toEqual({ data: mockReports, total: 12, limit: 10, offset: 0 });
       expect(mockAdminRepo.listFeedReports).toHaveBeenCalledWith(query);
     });
   });
@@ -63,7 +65,7 @@ describe("Admin Service", () => {
       status: "pending",
       reportedAt: new Date().toISOString(),
       contentAuthor: "testuser",
-          contentAuthorId: "user-123",
+      contentAuthorId: "user-123",
     };
 
     it("should dismiss a report", async () => {
@@ -107,7 +109,7 @@ describe("Admin Service", () => {
         status: "pending",
         reportedAt: new Date().toISOString(),
         contentAuthor: "testuser",
-          contentAuthorId: "user-123",
+        contentAuthorId: "user-123",
       };
 
       const input: ModerateReportInput = {
@@ -136,7 +138,7 @@ describe("Admin Service", () => {
       const mockFeedItem = {
         ...mockReport,
         contentAuthor: "testuser",
-          contentAuthorId: "user-123",
+        contentAuthorId: "user-123",
       };
 
       mockAdminRepo.getFeedReportById.mockResolvedValue(mockFeedItem);
@@ -168,7 +170,7 @@ describe("Admin Service", () => {
         status: "pending",
         reportedAt: new Date().toISOString(),
         contentAuthor: "testuser",
-          contentAuthorId: "user-123",
+        contentAuthorId: "user-123",
       };
 
       const input: ModerateReportInput = {
@@ -201,8 +203,9 @@ describe("Admin Service", () => {
         roleCode,
       } as UserSearchResult);
 
-      await expect(adminService.moderateReport({ reportId, action: "ban", adminId }))
-        .rejects.toMatchObject({ status: 403, code: "CANNOT_MODIFY_ADMIN" });
+      await expect(
+        adminService.moderateReport({ reportId, action: "ban", adminId }),
+      ).rejects.toMatchObject({ status: 403, code: "CANNOT_MODIFY_ADMIN" });
       expect(mockAdminRepo.updateUserStatus).not.toHaveBeenCalled();
       expect(mockAdminRepo.hideFeedItem).not.toHaveBeenCalled();
       expect(mockAdminRepo.updateReportStatus).not.toHaveBeenCalled();
@@ -218,8 +221,9 @@ describe("Admin Service", () => {
         roleCode: "athlete",
       } as UserSearchResult);
 
-      await expect(adminService.moderateReport({ reportId, action: "ban", adminId }))
-        .rejects.toMatchObject({ status: 400, code: "CANNOT_MODIFY_SELF" });
+      await expect(
+        adminService.moderateReport({ reportId, action: "ban", adminId }),
+      ).rejects.toMatchObject({ status: 400, code: "CANNOT_MODIFY_SELF" });
       expect(mockAdminRepo.updateUserStatus).not.toHaveBeenCalled();
     });
 
@@ -228,8 +232,9 @@ describe("Admin Service", () => {
         ...mockReport,
         contentAuthorId: null,
       });
-      await expect(adminService.moderateReport({ reportId, action: "ban", adminId }))
-        .rejects.toMatchObject({ status: 404, code: "REPORT_AUTHOR_NOT_FOUND" });
+      await expect(
+        adminService.moderateReport({ reportId, action: "ban", adminId }),
+      ).rejects.toMatchObject({ status: 404, code: "REPORT_AUTHOR_NOT_FOUND" });
       expect(mockAdminRepo.searchUsers).not.toHaveBeenCalled();
       expect(mockAdminRepo.updateUserStatus).not.toHaveBeenCalled();
     });
@@ -395,21 +400,26 @@ describe("Admin Service", () => {
       );
     });
 
-    it.each(["admin", "superadmin"])("rejects every management action against a %s", async (roleCode) => {
-      mockAdminRepo.getUserForAdmin.mockResolvedValue({
-        ...mockUser,
-        roleCode,
-      } as UserSearchResult);
-      for (const action of ["suspend", "ban", "activate", "delete"] as const) {
-        await expect(adminService.performUserAction({
-          userId: "user-123",
-          action,
-          adminId,
-        })).rejects.toMatchObject({ status: 403, code: "CANNOT_MODIFY_ADMIN" });
-      }
-      expect(mockAdminRepo.updateUserStatus).not.toHaveBeenCalled();
-      expect(mockAdminRepo.softDeleteUser).not.toHaveBeenCalled();
-    });
+    it.each(["admin", "superadmin"])(
+      "rejects every management action against a %s",
+      async (roleCode) => {
+        mockAdminRepo.getUserForAdmin.mockResolvedValue({
+          ...mockUser,
+          roleCode,
+        } as UserSearchResult);
+        for (const action of ["suspend", "ban", "activate", "delete"] as const) {
+          await expect(
+            adminService.performUserAction({
+              userId: "user-123",
+              action,
+              adminId,
+            }),
+          ).rejects.toMatchObject({ status: 403, code: "CANNOT_MODIFY_ADMIN" });
+        }
+        expect(mockAdminRepo.updateUserStatus).not.toHaveBeenCalled();
+        expect(mockAdminRepo.softDeleteUser).not.toHaveBeenCalled();
+      },
+    );
 
     it("should ban user", async () => {
       const input: UserActionInput = {

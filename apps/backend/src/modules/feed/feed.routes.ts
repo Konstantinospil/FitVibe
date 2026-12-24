@@ -145,7 +145,7 @@ feedRouter.delete(
 feedRouter.post(
   "/item/:feedItemId/report",
   requireAccessToken,
-  rateLimitByUser("feed_report_item_user"),
+  rateLimitByUser("feed_report_user"),
   rateLimit("feed_report_item"),
   asyncHandler(reportFeedItemHandler),
 );
@@ -153,7 +153,7 @@ feedRouter.post(
 feedRouter.post(
   "/comments/:commentId/report",
   requireAccessToken,
-  rateLimitByUser("feed_report_comment_user"),
+  rateLimitByUser("feed_report_user"),
   rateLimit("feed_report_comment"),
   asyncHandler(reportCommentHandler),
 );

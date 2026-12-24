@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-24
 
 ---
 
 ## Criterion
 
-Report rate limiting: 10 reports per day per user; exceeding limit returns 429.
+A user can file 10 reports a day, sessions and comments together; the next one answers `429`.
 
 **SMART Criteria Checklist**:
 
@@ -30,8 +30,7 @@ Integration tests verify rate limiting behavior and error responses.
 
 ## Evidence Required
 
-- Rate limit tests
-- 429 error response verification
+- `tests/backend/integration/content-moderation.integration.test.ts`
 
 ## Verification
 
@@ -49,6 +48,6 @@ Integration tests verify rate limiting behavior and error responses.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-24  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

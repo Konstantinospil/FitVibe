@@ -16,7 +16,7 @@ import type {
  * List feed reports with optional filtering
  */
 export async function listFeedReports(query: ListReportsQuery): Promise<FeedReport[]> {
-  const { status = "pending", limit = 50, offset = 0 } = query;
+  const { status, limit, offset } = query;
 
   let queryBuilder = db("feed_reports as fr")
     .select(
@@ -76,6 +76,16 @@ export async function listFeedReports(query: ListReportsQuery): Promise<FeedRepo
 
   const rows = await queryBuilder;
   return rows as FeedReport[];
+}
+
+/** How many reports the queue holds for a status, over all pages. */
+export async function countFeedReports(status: ListReportsQuery["status"]): Promise<number> {
+  const query = db("feed_reports").count<{ count: string }[]>("* as count");
+  if (status !== "all") {
+    query.where({ status });
+  }
+  const [row] = await query;
+  return Number(row?.count ?? 0);
 }
 
 /**
