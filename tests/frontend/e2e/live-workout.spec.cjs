@@ -143,6 +143,18 @@ test.describe("Live workout", () => {
     await current.getByRole("button", { name: liveWorkout.actions.completeSet }).click();
     await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
 
+    // The first set is corrected; the added one is marked as added.
+    await page
+      .getByRole("button", {
+        name: fill(liveWorkout.actions.correctSetOf, { number: 1, name: exerciseName }),
+      })
+      .click();
+    await expect(current.getByLabel(workoutEditor.fields.repetitions)).toHaveValue("6");
+    await current.getByLabel(workoutEditor.fields.repetitions).fill("7");
+    await current.getByRole("button", { name: liveWorkout.actions.saveCorrection }).click();
+    await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
+    await expect(page.getByText(`${sessionDetail.actual} · ${sessionDetail.added}`)).toBeVisible();
+
     await page.getByRole("button", { name: liveWorkout.actions.pause, exact: true }).click();
     await expect(page.getByText(liveWorkout.pausedNotice)).toBeVisible();
 
@@ -174,7 +186,7 @@ test.describe("Live workout", () => {
         order_index: 1,
         status: "completed",
         source: "prescribed",
-        reps: 6,
+        reps: 7,
         weight_kg: 60,
       }),
       expect.objectContaining({

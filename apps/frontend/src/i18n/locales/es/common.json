@@ -1290,7 +1290,8 @@
       "needsExercises": "Añade al menos un ejercicio para guardar esta sesión como entrenamiento.",
       "error": "No se pudo guardar el entrenamiento."
     },
-    "copiedFrom": "Copiado de {{name}}."
+    "copiedFrom": "Copiado de {{name}}.",
+    "added": "Añadido"
   },
   "sessionBlocks": {
     "kind": {
@@ -1585,8 +1586,9 @@
       "target": "Objetivo: {{value}}",
       "noTarget": "Sin objetivo. Registra lo que hiciste.",
       "values": "Lo que hiciste",
-      "next": "Siguiente: {{name}}, serie {{number}}",
-      "done": "Todas las series están registradas. Añade una serie o un ejercicio, o termina el entrenamiento."
+      "next": "Siguiente: serie {{number}} de {{count}}",
+      "done": "Todas las series están registradas. Añade una serie o un ejercicio, o termina el entrenamiento.",
+      "correcting": "Corrigiendo la serie {{number}} de {{count}}"
     },
     "outline": {
       "title": "Plan del entrenamiento"
@@ -1614,7 +1616,11 @@
       "saveStoppedEarly": "Guardar como terminado antes",
       "discard": "Descartar entrenamiento",
       "confirmDiscard": "Descartar",
-      "keepWorkout": "Conservar entrenamiento"
+      "keepWorkout": "Conservar entrenamiento",
+      "correct": "Corregir",
+      "correctSetOf": "Corregir la serie {{number}} de {{name}}",
+      "saveCorrection": "Guardar corrección",
+      "cancelCorrection": "Dejar como estaba"
     },
     "errors": {
       "save": "No se pudo guardar el cambio. Inténtalo de nuevo.",

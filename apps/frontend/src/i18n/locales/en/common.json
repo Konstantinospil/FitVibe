@@ -1290,7 +1290,8 @@
       "needsExercises": "Add at least one exercise to save this session as a workout.",
       "error": "The workout could not be saved."
     },
-    "copiedFrom": "Copied from {{name}}."
+    "copiedFrom": "Copied from {{name}}.",
+    "added": "Added"
   },
   "sessionBlocks": {
     "kind": {
@@ -1585,8 +1586,9 @@
       "target": "Target: {{value}}",
       "noTarget": "No target. Record what you did.",
       "values": "What you did",
-      "next": "Next: {{name}}, set {{number}}",
-      "done": "Every set is recorded. Add a set or an exercise, or finish the workout."
+      "next": "Next: set {{number}} of {{count}}",
+      "done": "Every set is recorded. Add a set or an exercise, or finish the workout.",
+      "correcting": "Correcting set {{number}} of {{count}}"
     },
     "outline": {
       "title": "Workout plan"
@@ -1614,7 +1616,11 @@
       "saveStoppedEarly": "Save as stopped early",
       "discard": "Discard workout",
       "confirmDiscard": "Discard",
-      "keepWorkout": "Keep workout"
+      "keepWorkout": "Keep workout",
+      "correct": "Correct",
+      "correctSetOf": "Correct set {{number}} of {{name}}",
+      "saveCorrection": "Save correction",
+      "cancelCorrection": "Keep as it was"
     },
     "errors": {
       "save": "That change couldn't be saved. Try again.",

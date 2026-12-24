@@ -43,12 +43,15 @@ ADR-042 separated a set's prescription from performed work and added the `stoppe
   - The current set is the first `planned` set of an exercise that is not skipped, in server order.
   - Its fields are the metrics it has a target for (reps and load when it has none), prefilled from the target.
   - The screen sends one command per action and replaces its cached session with the returned one.
+  - The next set is shown with its target. Sets and exercises with `source = added` are marked as added here and on the session page (2026-12-24).
+  - A recorded or skipped set can be corrected from the plan while the workout runs: the form starts from what was recorded, and the set that was due shows as next (2026-12-24).
   - Set entry waits while paused, so recorded work is never stamped inside a pause.
   - The timers and the rest countdown come from `started_at`, `paused_*` and `recorded_at`.
   - Finish offers save as completed, save as stopped early, or discard after a second confirmation.
   - The Log and the Start screen share the set fields and their validation (`lib/forms/setMetrics.ts`).
 - Order is server-authoritative: added work goes to the end of its exercise or of the workout.
 - **Still to come:**
+  - a timer for the current set that can be reset on its own (#365);
   - Raw vs Adjusted effective prescriptions (#364) build on `planned_*` and are fixed at start;
   - interval/circuit blocks and intake (#290) need their own model;
   - insertion at a position other than the end is not supported yet.

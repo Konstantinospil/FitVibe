@@ -1290,7 +1290,8 @@
       "needsExercises": "Füge mindestens eine Übung hinzu, um diese Einheit als Workout zu speichern.",
       "error": "Das Workout konnte nicht gespeichert werden."
     },
-    "copiedFrom": "Kopiert von {{name}}."
+    "copiedFrom": "Kopiert von {{name}}.",
+    "added": "Hinzugefügt"
   },
   "sessionBlocks": {
     "kind": {
@@ -1585,8 +1586,9 @@
       "target": "Ziel: {{value}}",
       "noTarget": "Kein Ziel. Erfasse, was du gemacht hast.",
       "values": "Was du gemacht hast",
-      "next": "Als Nächstes: {{name}}, Satz {{number}}",
-      "done": "Alle Sätze sind erfasst. Füge einen Satz oder eine Übung hinzu oder beende das Training."
+      "next": "Als Nächstes: Satz {{number}} von {{count}}",
+      "done": "Alle Sätze sind erfasst. Füge einen Satz oder eine Übung hinzu oder beende das Training.",
+      "correcting": "Korrektur von Satz {{number}} von {{count}}"
     },
     "outline": {
       "title": "Trainingsplan"
@@ -1614,7 +1616,11 @@
       "saveStoppedEarly": "Als vorzeitig beendet speichern",
       "discard": "Training verwerfen",
       "confirmDiscard": "Verwerfen",
-      "keepWorkout": "Training behalten"
+      "keepWorkout": "Training behalten",
+      "correct": "Korrigieren",
+      "correctSetOf": "Satz {{number}} von {{name}} korrigieren",
+      "saveCorrection": "Korrektur speichern",
+      "cancelCorrection": "Unverändert lassen"
     },
     "errors": {
       "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",

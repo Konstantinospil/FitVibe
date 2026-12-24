@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import type { SessionExerciseSet } from "../../services/sessionApi";
+import type { SessionExerciseSet, SessionSetSource } from "../../services/sessionApi";
 import { fromStoredKg, type LoadUnit } from "../units/load";
 
 /**
@@ -54,3 +54,7 @@ export function setSummary(t: Translate, set: SessionExerciseSet, unit: LoadUnit
   const performed = valuesSummary(t, set, unit) || t("sessionDetail.unrecorded");
   return target ? `${performed} (${t("sessionDetail.target", { value: target })})` : performed;
 }
+
+/** A status or heading, followed by a mark for work added while training (issue 365). */
+export const withAddedMark = (t: Translate, text: string, source: SessionSetSource) =>
+  joinMetrics([text, source === "added" ? t("sessionDetail.added") : null]);

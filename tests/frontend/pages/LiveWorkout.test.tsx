@@ -213,7 +213,12 @@ describe("LiveWorkout", () => {
     expect(within(form).getByLabelText("workoutEditor.fields.repetitions")).toHaveValue(5);
     expect(within(form).getByLabelText("logSurface.fields.weight")).toHaveValue(100);
     expect(within(form).queryByLabelText("logSurface.fields.rpe")).not.toBeInTheDocument();
-    expect(screen.getByText("liveWorkout.current.next(name=Plank,number=1)")).toBeInTheDocument();
+    // What comes next, with its target, so the athlete can prepare for it.
+    const next = screen
+      .getByText("liveWorkout.current.next(number=1,count=1)")
+      .closest(".training-summary-card")!;
+    expect(next).toHaveTextContent("Plank");
+    expect(next).toHaveTextContent("sessionDetail.duration(value=60)");
   });
 
   it("records what was done and moves on to the next set", async () => {
@@ -291,6 +296,70 @@ describe("LiveWorkout", () => {
         expect.objectContaining({ status: "completed", reps: 5, heart_rate_bpm: 158 }),
       ),
     );
+  });
+
+  it("corrects a recorded set from what was recorded, keeping its load exact", async () => {
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
+      language: "en",
+      measurementSystem: "imperial",
+    });
+    mocked.recordSet.mockResolvedValue(liveSession());
+    renderLive();
+
+    await currentSet();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "liveWorkout.actions.correctSetOf(number=1,name=Back squat)",
+      }),
+    );
+    expect(
+      await screen.findByText("liveWorkout.current.correcting(number=1,count=2)"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Back squat" })).toHaveFocus();
+    // The set that was due is shown as the next one.
+    expect(screen.getByText("liveWorkout.current.next(number=2,count=2)")).toBeInTheDocument();
+    const reps = screen.getByLabelText("workoutEditor.fields.repetitions");
+    expect(reps).toHaveValue(5);
+    fireEvent.change(reps, { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.saveCorrection" }));
+
+    await waitFor(() =>
+      expect(mocked.recordSet).toHaveBeenCalledWith(
+        "session-1",
+        "set-1",
+        expect.objectContaining({ status: "completed", reps: 4, weight_kg: 100 }),
+      ),
+    );
+    expect(
+      await screen.findByText("liveWorkout.current.setOf(number=2,count=2)"),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves a correction without saving", async () => {
+    renderLive();
+
+    await currentSet();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "liveWorkout.actions.correctSetOf(number=1,name=Back squat)",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.cancelCorrection" }));
+
+    expect(screen.getByText("liveWorkout.current.setOf(number=2,count=2)")).toBeInTheDocument();
+    expect(mocked.recordSet).not.toHaveBeenCalled();
+  });
+
+  it("marks sets and exercises added while training", async () => {
+    const session = liveSession();
+    session.exercises[0].sets[1].source = "added";
+    session.exercises[1].source = "added";
+    mocked.getSession.mockResolvedValue(session);
+    renderLive();
+
+    await currentSet();
+    expect(screen.getByText("sessionDetail.prescription · sessionDetail.added")).toBeVisible();
+    expect(screen.getByText("sessionDetail.added")).toBeVisible();
   });
 
   it("skips a set without sending values", async () => {

@@ -1290,7 +1290,8 @@
       "needsExercises": "Ajoute au moins un exercice pour enregistrer cette séance comme entraînement.",
       "error": "L'entraînement n'a pas pu être enregistré."
     },
-    "copiedFrom": "Copié depuis {{name}}."
+    "copiedFrom": "Copié depuis {{name}}.",
+    "added": "Ajout"
   },
   "sessionBlocks": {
     "kind": {
@@ -1585,8 +1586,9 @@
       "target": "Objectif : {{value}}",
       "noTarget": "Aucun objectif. Enregistrez ce que vous avez fait.",
       "values": "Ce que vous avez fait",
-      "next": "Ensuite : {{name}}, série {{number}}",
-      "done": "Toutes les séries sont enregistrées. Ajoutez une série ou un exercice, ou terminez la séance."
+      "next": "Ensuite : série {{number}} sur {{count}}",
+      "done": "Toutes les séries sont enregistrées. Ajoutez une série ou un exercice, ou terminez la séance.",
+      "correcting": "Correction de la série {{number}} sur {{count}}"
     },
     "outline": {
       "title": "Programme de la séance"
@@ -1614,7 +1616,11 @@
       "saveStoppedEarly": "Enregistrer comme arrêtée tôt",
       "discard": "Abandonner la séance",
       "confirmDiscard": "Abandonner",
-      "keepWorkout": "Garder la séance"
+      "keepWorkout": "Garder la séance",
+      "correct": "Corriger",
+      "correctSetOf": "Corriger la série {{number}} de {{name}}",
+      "saveCorrection": "Enregistrer la correction",
+      "cancelCorrection": "Laisser tel quel"
     },
     "errors": {
       "save": "La modification n'a pas pu être enregistrée. Réessayez.",

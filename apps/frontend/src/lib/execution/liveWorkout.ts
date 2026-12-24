@@ -52,17 +52,28 @@ export function nextPosition(session: SessionWithExercises): LivePosition | null
   return openPositions(session)[1] ?? null;
 }
 
+/** Any set of the workout by id, such as a recorded one to correct. */
+export function positionOf(session: SessionWithExercises, setId: string): LivePosition | null {
+  for (const exercise of session.exercises) {
+    const index = exercise.sets.findIndex((set) => set.id === setId);
+    if (index >= 0) {
+      const set = exercise.sets[index];
+      return { exercise, set, setNumber: index + 1, setCount: exercise.sets.length };
+    }
+  }
+  return null;
+}
+
 /**
- * Fields to record for a set: those it has a target for (or reps and load), then
- * the optional results every set offers, such as heart rate.
+ * Fields to record for a set: those it has a target or a result for (or reps and
+ * load), then the optional results every set offers, such as heart rate.
  */
 export function fieldsFor(set: SessionExerciseSet): readonly SetMetricField[] {
   const targeted = SET_METRIC_FIELDS.filter(
     ({ metric, resultOnly }) =>
       !resultOnly &&
       metric !== "heart_rate_bpm" &&
-      set.planned?.[metric] !== null &&
-      set.planned?.[metric] !== undefined,
+      (set.planned?.[metric] ?? set[metric] ?? null) !== null,
   );
   const resultOnly = SET_METRIC_FIELDS.filter((field) => field.resultOnly);
   return [...(targeted.length > 0 ? targeted : DEFAULT_FIELDS), ...resultOnly];

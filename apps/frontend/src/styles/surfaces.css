@@ -486,8 +486,7 @@
 }
 
 .live-set__heading > *,
-.live-set__target,
-.live-set__next {
+.live-set__target {
   margin: 0;
 }
 
