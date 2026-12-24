@@ -257,7 +257,8 @@
     "cancel": "Annuler",
     "save": "Enregistrer",
     "close": "Fermer",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "select": "Non renseigné"
   },
   "vibes": {
     "strength": {
@@ -324,7 +325,15 @@
         "alreadySet": "Votre compte a déjà une date de naissance.",
         "saveError": "Impossible d’enregistrer votre date de naissance. Réessayez."
       },
-      "saveButton": "Enregistrer le profil"
+      "saveButton": "Enregistrer le profil",
+      "errors": {
+        "displayName": "Saisissez un nom affiché de {{max}} caractères au plus.",
+        "alias": "Un alias compte de {{min}} à {{max}} caractères : lettres, chiffres, points, tirets et tirets bas.",
+        "bio": "Une bio peut compter {{max}} caractères au plus.",
+        "weight": "Saisissez un poids de {{min}} à {{max}} {{unit}}, avec deux décimales au plus.",
+        "aliasTooSoon": "Vous ne pouvez changer d'alias qu'une fois tous les {{days}} jours.",
+        "aliasUnavailable": "Cet alias ne peut pas être utilisé. Choisissez-en un autre."
+      }
     },
     "preferences": {
       "title": "Préférences",
@@ -346,7 +355,8 @@
       "showWeight": "Afficher le poids",
       "showFitnessLevel": "Afficher le niveau de forme",
       "showOnLeaderboard": "M'afficher dans les classements",
-      "saveButton": "Enregistrer la confidentialité"
+      "saveButton": "Enregistrer la confidentialité",
+      "profileFieldsHelp": "Les autres ne voient encore nulle part votre adresse e-mail, votre poids ni votre niveau. Ces trois choix s'appliqueront dès que les profils seront visibles."
     },
     "dataExport": {
       "export": "Exporter mes données",
@@ -802,7 +812,8 @@
       "error": "L'entraînement n'a pas pu être enregistré."
     },
     "copiedFrom": "Copié depuis {{name}}.",
-    "added": "Ajout"
+    "added": "Ajout",
+    "workTime": "Temps de la série : {{value}}"
   },
   "sessionBlocks": {
     "kind": {
@@ -1088,7 +1099,9 @@
       "scoring": "Seules les séries terminées comptent pour les points.",
       "discardTitle": "Abandonner cette séance ?",
       "discardWarning": "La séance et toutes les séries enregistrées seront supprimées, et aucun point ne sera attribué.",
-      "discardSavedWorkout": "Cette séance est enregistrée dans ta bibliothèque sous le nom {{name}}. La supprimer retire aussi cet entraînement."
+      "discardSavedWorkout": "Cette séance est enregistrée dans votre bibliothèque sous le nom {{name}}. La supprimer retire aussi cet entraînement.",
+      "exercises": "Exercices faits",
+      "added": "Ajouté pendant la séance : exercices {{exercises}}, séries {{sets}}."
     },
     "actions": {
       "continue": "Reprendre la séance",
@@ -1109,14 +1122,17 @@
       "saveCorrection": "Enregistrer la correction",
       "cancelCorrection": "Laisser tel quel",
       "endRest": "Commencer la série",
-      "restartSetTimer": "Relancer le chrono"
+      "restartSetTimer": "Relancer le chrono",
+      "addExerciseNow": "Le faire maintenant"
     },
     "errors": {
       "save": "La modification n'a pas pu être enregistrée. Réessayez.",
       "notActive": "Cette séance n'est plus en cours. Ouvrez-la pour voir ce qui a été enregistré.",
       "invalidSet": "Vérifiez {{field}}."
     },
-    "setTime": "Cette série"
+    "setTime": "Cette série",
+    "exerciseTime": "Cet exercice : {{value}}",
+    "ofTotal": "{{value}} sur {{total}}"
   },
   "vibeChanges": {
     "title": "Évolution des Vibes",

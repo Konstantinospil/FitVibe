@@ -337,10 +337,41 @@ describe("Settings", () => {
     fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
     await waitFor(() => {
-      expect(api.updateProfile).toHaveBeenCalledWith(
-        expect.objectContaining({ displayName: "Updated" }),
-      );
+      // Only what changed: the fields left alone can't make this save fail.
+      expect(api.updateProfile).toHaveBeenCalledWith({ displayName: "Updated" });
     });
+    await waitFor(() => expect(statusMessages()).toContain("settings.profile.savedMessage"));
+  });
+
+  it("explains an invalid field instead of sending it (#349)", async () => {
+    renderSettings();
+    const alias = await screen.findByLabelText("settings.profile.alias");
+    fireEvent.change(alias, { target: { value: "no spaces!" } });
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("settings.profile.errors.alias");
+    expect(api.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [429, "E.ALIAS_CHANGE_RATE_LIMITED", "settings.profile.errors.aliasTooSoon"],
+    [409, "E.PROFILE_UPDATE_FAILED", "settings.profile.errors.aliasUnavailable"],
+    [500, "E.INTERNAL", "settings.profile.saveError"],
+  ])("says why the server refused a profile (%i)", async (status, code, message) => {
+    vi.mocked(api.updateProfile).mockRejectedValue(
+      Object.assign(new Error(code), {
+        isAxiosError: true,
+        response: { status, data: { error: { code } } },
+      }),
+    );
+    renderSettings();
+    const alias = await screen.findByLabelText("settings.profile.alias");
+    fireEvent.change(alias, { target: { value: "new-alias" } });
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    // What was typed stays, to be corrected.
+    expect(alias).toHaveValue("new-alias");
   });
 
   it("edits weight, fitness level and training frequency through the profile API", async () => {

@@ -458,11 +458,32 @@ export async function getLatestUserMetrics(
 
 ## Implementation Decisions
 
-1. **Alias Max Length**: Implemented as 50 characters (same as username), min 3 characters. URL-safe regex: `^[a-zA-Z0-9_.-]+$`
-2. **Weight Range**: Implemented as 20-500 kg (converted from lb if provided). Range validated in Zod schema.
+1. **Alias Max Length**: 3 to 32 characters in Settings (US-1.1-AC01). A handle from registration may have up to 50 and stays valid until it is edited. URL-safe regex: `^[a-zA-Z0-9_.-]+$`
+2. **Weight Range**: Implemented as 20-400 kg (converted from lb if provided). Range validated in Zod schema.
 3. **Training Frequency Values**: Implemented using enum values from existing schema: `rarely`, `1_2_per_week`, `3_4_per_week`, `5_plus_per_week`
 4. **Weight Storage**: Weight stored in `user_metrics` table as time-series data (preserves historical records). Internally stored as kg, UI handles unit conversion.
 5. **Alias Uniqueness**: Case-insensitive uniqueness enforced via database `citext` type and application-level validation.
+
+6. **Only edited fields are sent** (2026-12-24, #349): `lib/account/profileChanges.ts` compares the form with the stored profile, checks the edited fields against `ACCOUNT_LIMITS` (kept equal to `AUTH_SECURITY_POLICY` by a contract test) and names the field that is wrong. The server's refusals of an alias (`429 E.ALIAS_CHANGE_RATE_LIMITED`, `409 E.PROFILE_UPDATE_FAILED`) have their own text.
+
+---
+
+## Settings sections and their requirements (#349)
+
+Every section of `/settings` maps to a requirement. A new section needs a row here.
+
+| Section                                                                      | Requirement                       | Decision                                                                  |
+| ---------------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| Profile: display name, alias, bio, weight, fitness level, training frequency | FR-009, US-1.1                    | This document                                                             |
+| Profile: avatar                                                              | US-1.2                            | ADR-017                                                                   |
+| Profile: date of birth (set once)                                            | FR-017, US-24.1                   | ADR-054                                                                   |
+| Preferences: language, units                                                 | FR-008, FR-009                    | ADR-031                                                                   |
+| Vibeform                                                                     | E21                               | ADR-064                                                                   |
+| Privacy: default visibility, followers, leaderboard                          | NFR-002, US-6.4                   | ADR-048                                                                   |
+| Privacy: show email, weight, fitness level                                   | US-6.4 (open: #98)                | Stored; no page shows these fields to others yet, and the section says so |
+| Cookies                                                                      | NFR-002                           |                                                                           |
+| Two-factor authentication                                                    | FR-002                            | Turning it off asks for the password                                      |
+| Measurements, weight import                                                  | FR-014, US-21.2, US-21.3, US-25.2 |                                                                           |
 
 ---
 

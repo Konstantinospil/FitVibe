@@ -30,12 +30,15 @@ import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
 import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
 import { CURRENT_USER_QUERY_KEY } from "../lib/auth/useCurrentUserId";
+import { bodyWeightBounds, loadUnitFor } from "../lib/units/load";
 import {
-  BODY_WEIGHT_INPUT_DECIMALS,
-  bodyWeightBounds,
-  KG_PER_LB,
-  loadUnitFor,
-} from "../lib/units/load";
+  profileChanges,
+  profileForm,
+  profileSaveProblem,
+  weightInput,
+  type ProfileProblem,
+} from "../lib/account/profileChanges";
+import { apiErrorCode } from "../services/httpApi";
 
 // A preview, not part of the page's main content: it waits for the largest paint.
 const VibeformRenderer = lazy(async () => ({
@@ -70,8 +73,9 @@ const Settings: React.FC = () => {
     queryFn: getUserPreferences,
     refetchOnMount: "always",
   });
-  const imperial = preferencesQuery.data?.measurementSystem === "imperial";
-  const weightBounds = bodyWeightBounds(loadUnitFor(preferencesQuery.data?.measurementSystem));
+  const weightUnit = loadUnitFor(preferencesQuery.data?.measurementSystem);
+  const imperial = weightUnit === "lb";
+  const weightBounds = bodyWeightBounds(weightUnit);
   const privacyQuery = useQuery({
     queryKey: ["settings", "privacy"],
     queryFn: getPrivacySettings,
@@ -113,17 +117,20 @@ const Settings: React.FC = () => {
     tone: "success" | "danger";
     /** A key, not a text: saving a language changes the language of its own message. */
     messageKey: string;
+    values?: ProfileProblem["values"];
   } | null>(null);
 
   useEffect(() => {
     if (!profileQuery.data) {
       return;
     }
-    setDisplayName(profileQuery.data.displayName ?? "");
-    setAlias(profileQuery.data.alias ?? "");
-    setBio(profileQuery.data.bio ?? "");
-    setFitnessLevel(profileQuery.data.fitnessLevel ?? "");
-    setTrainingFrequency(profileQuery.data.trainingFrequency ?? "");
+    // The weight has its own effect below, so its unit doesn't matter here.
+    const stored = profileForm(profileQuery.data, "kg");
+    setDisplayName(stored.displayName);
+    setAlias(stored.alias);
+    setBio(stored.bio);
+    setFitnessLevel(stored.fitnessLevel);
+    setTrainingFrequency(stored.trainingFrequency);
   }, [profileQuery.data]);
 
   // On its own, because recording a weight in Measurements changes it too.
@@ -131,17 +138,8 @@ const Settings: React.FC = () => {
     if (!profileQuery.data) {
       return;
     }
-    const storedWeightKg = profileQuery.data.weight;
-    if (storedWeightKg === null || storedWeightKg === undefined) {
-      setWeight("");
-    } else if (imperial) {
-      setWeight(
-        (storedWeightKg / KG_PER_LB).toFixed(BODY_WEIGHT_INPUT_DECIMALS).replace(/\.0+$/, ""),
-      );
-    } else {
-      setWeight(String(storedWeightKg));
-    }
-  }, [profileQuery.data, imperial]);
+    setWeight(weightInput(profileQuery.data.weight, weightUnit));
+  }, [profileQuery.data, weightUnit]);
 
   useEffect(() => {
     if (!preferencesQuery.data) {
@@ -177,7 +175,7 @@ const Settings: React.FC = () => {
   const save = async (
     section: SettingsSection,
     savedKey: string,
-    errorKey: string,
+    problemOf: (error: unknown) => ProfileProblem,
     request: () => Promise<void>,
   ) => {
     setSavingSection(section);
@@ -185,8 +183,8 @@ const Settings: React.FC = () => {
     try {
       await request();
       setFeedback({ section, tone: "success", messageKey: savedKey });
-    } catch {
-      setFeedback({ section, tone: "danger", messageKey: errorKey });
+    } catch (error) {
+      setFeedback({ section, tone: "danger", ...problemOf(error) });
     } finally {
       setSavingSection(null);
     }
@@ -195,7 +193,9 @@ const Settings: React.FC = () => {
   const saveActions = (section: SettingsSection, onSave: () => Promise<void>) => (
     <>
       {feedback?.section === section ? (
-        <FormFeedback tone={feedback.tone}>{t(feedback.messageKey)}</FormFeedback>
+        <FormFeedback tone={feedback.tone}>
+          {t(feedback.messageKey, feedback.values ?? {})}
+        </FormFeedback>
       ) : null}
       <Button
         type="button"
@@ -208,33 +208,32 @@ const Settings: React.FC = () => {
     </>
   );
 
-  const saveProfile = () =>
-    save("profile", "settings.profile.savedMessage", "settings.profile.saveError", async () => {
-      const parsedWeight = weight.trim() === "" ? undefined : Number(weight);
-      await updateProfile({
-        displayName: displayName.trim(),
-        alias: alias.trim(),
-        bio: bio.trim(),
-        weight: parsedWeight,
-        weightUnit: parsedWeight === undefined ? undefined : imperial ? "lb" : "kg",
-        fitnessLevel: fitnessLevel
-          ? (fitnessLevel as "beginner" | "intermediate" | "advanced" | "elite")
-          : undefined,
-        trainingFrequency: trainingFrequency
-          ? (trainingFrequency as "rarely" | "1_2_per_week" | "3_4_per_week" | "5_plus_per_week")
-          : undefined,
-      });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: MEASUREMENTS_QUERY_KEY }),
-      ]);
-    });
+  const saveProfile = async () => {
+    const edited = { displayName, alias, bio, weight, fitnessLevel, trainingFrequency };
+    const result = profileChanges(profileQuery.data!, edited, weightUnit);
+    if ("problem" in result) {
+      setFeedback({ section: "profile", tone: "danger", ...result.problem });
+      return;
+    }
+    await save(
+      "profile",
+      "settings.profile.savedMessage",
+      (error) => profileSaveProblem(apiErrorCode(error)),
+      async () => {
+        await updateProfile(result.changes);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY }),
+          queryClient.invalidateQueries({ queryKey: MEASUREMENTS_QUERY_KEY }),
+        ]);
+      },
+    );
+  };
 
   const savePreferences = () =>
     save(
       "preferences",
       "settings.preferences.saveSuccess",
-      "settings.preferences.saveError",
+      () => ({ messageKey: "settings.preferences.saveError" }),
       async () => {
         const saved = await updateUserPreferences({
           language: language as "en" | "de" | "fr" | "es" | "el",
@@ -247,28 +246,38 @@ const Settings: React.FC = () => {
     );
 
   const saveVibeform = () =>
-    save("vibeform", "settings.vibeform.savedMessage", "settings.vibeform.saveError", async () => {
-      await updateMyVibeformPreferences({
-        templateCode: vibeformTemplate,
-        bodyProfile: vibeformBodyProfile,
-        motionEnabled: vibeformMotionEnabled,
-        useBodyMeasurements: vibeformUsesBody,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["vibeform", "me"] });
-    });
+    save(
+      "vibeform",
+      "settings.vibeform.savedMessage",
+      () => ({ messageKey: "settings.vibeform.saveError" }),
+      async () => {
+        await updateMyVibeformPreferences({
+          templateCode: vibeformTemplate,
+          bodyProfile: vibeformBodyProfile,
+          motionEnabled: vibeformMotionEnabled,
+          useBodyMeasurements: vibeformUsesBody,
+        });
+        await queryClient.invalidateQueries({ queryKey: ["vibeform", "me"] });
+      },
+    );
 
   const savePrivacy = () =>
-    save("privacy", "settings.privacy.savedMessage", "settings.privacy.saveError", async () => {
-      await updatePrivacySettings({
-        defaultVisibility: defaultVisibility as "private" | "followers" | "link" | "public",
-        allowFollowers,
-        showEmail,
-        showWeight,
-        showFitnessLevel,
-        showOnLeaderboard,
-      });
-      await queryClient.invalidateQueries({ queryKey: ["settings", "privacy"] });
-    });
+    save(
+      "privacy",
+      "settings.privacy.savedMessage",
+      () => ({ messageKey: "settings.privacy.saveError" }),
+      async () => {
+        await updatePrivacySettings({
+          defaultVisibility: defaultVisibility as "private" | "followers" | "link" | "public",
+          allowFollowers,
+          showEmail,
+          showWeight,
+          showFitnessLevel,
+          showOnLeaderboard,
+        });
+        await queryClient.invalidateQueries({ queryKey: ["settings", "privacy"] });
+      },
+    );
 
   const primaryError =
     profileQuery.isError ||
@@ -367,7 +376,10 @@ const Settings: React.FC = () => {
                   value={fitnessLevel}
                   onChange={(event) => setFitnessLevel(event.target.value)}
                 >
-                  <option value="">{t("common.select")}</option>
+                  {/* A stored choice can be changed, not taken back. */}
+                  <option value="" disabled={Boolean(profileQuery.data?.fitnessLevel)}>
+                    {t("common.select")}
+                  </option>
                   <option value="beginner">{t("settings.profile.fitnessLevelBeginner")}</option>
                   <option value="intermediate">
                     {t("settings.profile.fitnessLevelIntermediate")}
@@ -382,7 +394,9 @@ const Settings: React.FC = () => {
                   value={trainingFrequency}
                   onChange={(event) => setTrainingFrequency(event.target.value)}
                 >
-                  <option value="">{t("common.select")}</option>
+                  <option value="" disabled={Boolean(profileQuery.data?.trainingFrequency)}>
+                    {t("common.select")}
+                  </option>
                   <option value="rarely">{t("settings.profile.trainingFrequencyRarely")}</option>
                   <option value="1_2_per_week">{t("settings.profile.trainingFrequency1_2")}</option>
                   <option value="3_4_per_week">{t("settings.profile.trainingFrequency3_4")}</option>
@@ -537,6 +551,9 @@ const Settings: React.FC = () => {
                 checked={showFitnessLevel}
                 onChange={(event) => setShowFitnessLevel(event.target.checked)}
               />
+              <p className="typography-supporting text-secondary">
+                {t("settings.privacy.profileFieldsHelp")}
+              </p>
               <Switch
                 label={t("settings.privacy.showOnLeaderboard")}
                 checked={showOnLeaderboard}

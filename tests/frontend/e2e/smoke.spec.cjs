@@ -517,11 +517,13 @@ test("[E2E-SMOKE-014] Settings rejects invalid profile edits and preserves persi
   const alias = page.getByRole("textbox", { name: /^alias$/i });
   await alias.fill("invalid alias with spaces!");
 
-  expectApiHttpError(page, "PATCH", "/api/v1/users/me", 422);
   const mutation = observeMutation(page, "PATCH", "/api/v1/users/me");
   await page.getByRole("button", { name: settings.profile.saveButton, exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText(settings.profile.saveError);
-  mutation.assertExactlyOnce(422);
+  // Explained before anything is sent; the server's own 422 is covered by the API tests.
+  await expect(page.getByRole("alert")).toHaveText(
+    settings.profile.errors.alias.replace("{{min}}", "3").replace("{{max}}", "32"),
+  );
+  mutation.assertNone();
   mutation.stop();
 
   const after = await apiGet(page, "/api/v1/users/me");
@@ -638,6 +640,13 @@ test("[E2E-SMOKE-016] athlete changes Vibeform and Dashboard reflects saved prof
   await page.getByRole("link", { name: /^dashboard$/i }).click();
   await expect(page.locator("[data-app-surface='dashboard']")).toBeVisible();
   await page.getByRole("link", { name: /^settings$/i }).click();
+  await expect(page.getByRole("combobox", { name: /body profile/i })).toHaveValue(changed);
+
+  // The server keeps the choice, and a fresh page shows it (#349).
+  const stored = await apiGet(page, "/api/v1/vibeforms/me");
+  expect(stored.preferences.bodyProfile).toBe(changed);
+  await page.reload();
+  await waitForApp(page);
   await expect(page.getByRole("combobox", { name: /body profile/i })).toHaveValue(changed);
 });
 

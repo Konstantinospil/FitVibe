@@ -296,7 +296,15 @@
         "alreadySet": "Your account already has a date of birth.",
         "saveError": "Couldn't save your date of birth. Try again."
       },
-      "saveButton": "Save profile"
+      "saveButton": "Save profile",
+      "errors": {
+        "displayName": "Enter a display name of up to {{max}} characters.",
+        "alias": "An alias has {{min}} to {{max}} characters: letters, numbers, dots, dashes and underscores.",
+        "bio": "A bio can have up to {{max}} characters.",
+        "weight": "Enter a weight from {{min}} to {{max}} {{unit}}, with at most two decimals.",
+        "aliasTooSoon": "You can change your alias only once every {{days}} days.",
+        "aliasUnavailable": "That alias can't be used. Choose another one."
+      }
     },
     "preferences": {
       "title": "Preferences",
@@ -318,7 +326,8 @@
       "showWeight": "Show Weight",
       "showFitnessLevel": "Show Fitness Level",
       "showOnLeaderboard": "Show me on leaderboards",
-      "saveButton": "Save privacy settings"
+      "saveButton": "Save privacy settings",
+      "profileFieldsHelp": "Other athletes can't see your email address, weight or fitness level anywhere yet. These three choices will apply once profiles can be viewed."
     },
     "dataExport": {
       "export": "Export My Data",
@@ -412,7 +421,8 @@
     "cancel": "Cancel",
     "save": "Save",
     "close": "Close",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "select": "Not set"
   },
   "vibes": {
     "strength": {
@@ -802,7 +812,8 @@
       "error": "The workout could not be saved."
     },
     "copiedFrom": "Copied from {{name}}.",
-    "added": "Added"
+    "added": "Added",
+    "workTime": "Time on the set: {{value}}"
   },
   "sessionBlocks": {
     "kind": {
@@ -1088,7 +1099,9 @@
       "scoring": "Only sets you completed count towards points.",
       "discardTitle": "Discard this workout?",
       "discardWarning": "The workout and every set you recorded will be removed, and no points will be awarded.",
-      "discardSavedWorkout": "This session is saved in your Library as {{name}}. Discarding it also removes that workout."
+      "discardSavedWorkout": "This session is saved in your Library as {{name}}. Discarding it also removes that workout.",
+      "exercises": "Exercises done",
+      "added": "Added while training: exercises {{exercises}}, sets {{sets}}."
     },
     "actions": {
       "continue": "Continue workout",
@@ -1109,14 +1122,17 @@
       "saveCorrection": "Save correction",
       "cancelCorrection": "Keep as it was",
       "endRest": "Start set now",
-      "restartSetTimer": "Restart timer"
+      "restartSetTimer": "Restart timer",
+      "addExerciseNow": "Do it now"
     },
     "errors": {
       "save": "That change couldn't be saved. Try again.",
       "notActive": "This workout is no longer in progress. Open it to see what was recorded.",
       "invalidSet": "Check {{field}}."
     },
-    "setTime": "This set"
+    "setTime": "This set",
+    "exerciseTime": "This exercise: {{value}}",
+    "ofTotal": "{{value}} of {{total}}"
   },
   "vibeChanges": {
     "title": "Vibe changes",

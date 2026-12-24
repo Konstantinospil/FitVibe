@@ -15,6 +15,12 @@ export const AUTH_SECURITY_POLICY = {
   account: {
     usernameMinLength: 3,
     usernameMaxLength: 50,
+    /** The alias edited in Settings (US-1.1-AC01). */
+    aliasMinLength: 3,
+    aliasMaxLength: 32,
+    aliasChangeIntervalDays: 30,
+    displayNameMaxLength: 120,
+    bioMaxLength: 500,
     // RFC 5321 limit for a forward path, the longest address a mail server accepts.
     emailMaxLength: 254,
     minAgeYears: 13,
