@@ -4,11 +4,12 @@ import { z } from "zod";
 import { getAll, getOne, createOne, updateOne, archiveOne } from "./exercise.service.js";
 import type { ExerciseQuery } from "./exercise.types.js";
 import type { JwtPayload } from "../auth/auth.types.js";
+import { roleSatisfies } from "../common/rbac.middleware.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
 
 const tagInputSchema = z.union([z.string(), z.array(z.string())]);
 
-const createSchema = z.object({
+export const createExerciseSchema = z.object({
   name: z.string().trim().min(1).max(120),
   type_code: z.string().trim().min(1).max(50),
   muscle_group: z.string().trim().max(120).nullable().optional(),
@@ -22,7 +23,7 @@ const createSchema = z.object({
   owner_id: z.string().uuid().nullable().optional(),
 });
 
-const updateSchema = z
+export const updateExerciseSchema = z
   .object({
     name: z.string().trim().min(1).max(120).optional(),
     type_code: z.string().trim().min(1).max(50).optional(),
@@ -84,7 +85,7 @@ export async function listExercisesHandler(req: Request, res: Response): Promise
     return;
   }
   const userId = authUser.sub;
-  const isAdmin = authUser.role === "admin";
+  const isAdmin = roleSatisfies(authUser.role, "admin");
   const parsed = querySchema.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
@@ -131,14 +132,14 @@ export async function getExerciseHandler(req: Request, res: Response): Promise<v
     return;
   }
   const userId = authUser.sub;
-  const isAdmin = authUser.role === "admin";
+  const isAdmin = roleSatisfies(authUser.role, "admin");
   const id = readRouteParam(req.params.id, "id");
   const data = await getOne(id, userId, isAdmin);
   res.json(data);
 }
 
 export async function createExerciseHandler(req: Request, res: Response): Promise<void> {
-  const parsed = createSchema.safeParse(req.body);
+  const parsed = createExerciseSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
     return;
@@ -148,7 +149,7 @@ export async function createExerciseHandler(req: Request, res: Response): Promis
     return;
   }
   const userId = authUser.sub;
-  const isAdmin = authUser.role === "admin";
+  const isAdmin = roleSatisfies(authUser.role, "admin");
 
   const handled = await handleIdempotentRequest(req, res, userId, parsed.data, async () => {
     const body = await createOne(userId, parsed.data, isAdmin);
@@ -162,7 +163,7 @@ export async function createExerciseHandler(req: Request, res: Response): Promis
 }
 
 export async function updateExerciseHandler(req: Request, res: Response): Promise<void> {
-  const parsed = updateSchema.safeParse(req.body);
+  const parsed = updateExerciseSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
     return;
@@ -172,7 +173,7 @@ export async function updateExerciseHandler(req: Request, res: Response): Promis
     return;
   }
   const userId = authUser.sub;
-  const isAdmin = authUser.role === "admin";
+  const isAdmin = roleSatisfies(authUser.role, "admin");
   const id = readRouteParam(req.params.id, "id");
 
   const handled = await handleIdempotentRequest(req, res, userId, parsed.data, async () => {
@@ -192,7 +193,7 @@ export async function deleteExerciseHandler(req: Request, res: Response): Promis
     return;
   }
   const userId = authUser.sub;
-  const isAdmin = authUser.role === "admin";
+  const isAdmin = roleSatisfies(authUser.role, "admin");
   const id = readRouteParam(req.params.id, "id");
 
   const handled = await handleIdempotentRequest(req, res, userId, { id }, async () => {

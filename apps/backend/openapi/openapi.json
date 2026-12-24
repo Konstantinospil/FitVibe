@@ -710,6 +710,7 @@
     "/exercises": {
       "get": {
         "summary": "List exercises",
+        "description": "Global exercises, the caller's own and public ones, by name. Admins see every exercise and may narrow the list with `owner_id`.",
         "tags": ["Exercises"],
         "security": [
           {
@@ -718,13 +719,68 @@
         ],
         "parameters": [
           {
-            "name": "page",
+            "name": "q",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "default": 1
+              "type": "string",
+              "maxLength": 120
+            },
+            "description": "Part of a name or description."
+          },
+          {
+            "name": "type_code",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 50
             }
+          },
+          {
+            "name": "muscle_group",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "equipment",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Comma-separated; an exercise needs all."
+          },
+          {
+            "name": "is_public",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Admins only: a user id, or `global` for exercises without an owner."
           },
           {
             "name": "limit",
@@ -735,6 +791,16 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000,
+              "default": 0
+            }
           }
         ],
         "responses": {
@@ -743,6 +809,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExerciseListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -761,7 +836,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExerciseUpsertRequest"
+                "$ref": "#/components/schemas/CreateExerciseRequest"
               }
             }
           }
@@ -784,13 +859,72 @@
                 }
               }
             }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
     },
     "/exercises/{id}": {
+      "get": {
+        "summary": "Read exercise",
+        "tags": ["Exercises"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exercise"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "summary": "Update exercise",
+        "description": "The owner, or an admin for any exercise. Changes to global ones are audited.",
         "tags": ["Exercises"],
         "security": [
           {
@@ -812,7 +946,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExerciseUpsertRequest"
+                "$ref": "#/components/schemas/UpdateExerciseRequest"
               }
             }
           }
@@ -827,7 +961,34 @@
               }
             }
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/json": {
                 "schema": {
@@ -860,6 +1021,15 @@
         "responses": {
           "204": {
             "description": "Archived"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "404": {
             "content": {
@@ -4844,74 +5014,207 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "ownerId": {
             "type": "string",
-            "format": "uuid",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "type_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "nullable": true
+          },
+          "muscle_group": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
+          },
+          "equipment": {
+            "type": "string",
+            "maxLength": 120,
             "nullable": true
           },
           "tags": {
             "type": "array",
+            "maxItems": 25,
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
             }
           },
-          "visibility": {
-            "type": "string",
-            "enum": ["private", "public"]
+          "is_public": {
+            "type": "boolean"
           },
-          "createdAt": {
+          "description_en": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "description_de": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "met_value": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 30,
+            "nullable": true
+          },
+          "seconds_per_rep": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 120,
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Null for a global exercise, which every athlete can use."
+          },
+          "created_at": {
             "type": "string",
             "format": "date-time"
           },
-          "updatedAt": {
+          "updated_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "archived_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
-        "required": ["id", "name", "visibility", "createdAt"]
+        "required": ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"]
       },
-      "ExerciseUpsertRequest": {
+      "CreateExerciseRequest": {
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "visibility": {
             "type": "string",
-            "enum": ["private", "public"]
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "type_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "muscle_group": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
+          },
+          "equipment": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
           },
           "tags": {
             "type": "array",
+            "maxItems": 25,
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
             }
           },
-          "muscleGroups": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "is_public": {
+            "type": "boolean"
+          },
+          "description_en": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "description_de": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
           },
           "met_value": {
-            "type": ["number", "null"],
+            "type": "number",
             "minimum": 0.1,
-            "maximum": 30
+            "maximum": 30,
+            "nullable": true
           },
           "seconds_per_rep": {
-            "type": ["number", "null"],
+            "type": "number",
             "minimum": 0.1,
-            "maximum": 120
+            "maximum": 120,
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Admins only: null (their default) creates a global exercise. Everyone else always creates their own."
           }
         },
-        "required": ["name", "visibility"]
+        "required": ["name", "type_code"]
+      },
+      "UpdateExerciseRequest": {
+        "type": "object",
+        "description": "At least one field.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "type_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "muscle_group": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
+          },
+          "equipment": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 25,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "is_public": {
+            "type": "boolean"
+          },
+          "description_en": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "description_de": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "met_value": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 30,
+            "nullable": true
+          },
+          "seconds_per_rep": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 120,
+            "nullable": true
+          }
+        }
       },
       "ExerciseListResponse": {
         "type": "object",
@@ -4922,22 +5225,17 @@
               "$ref": "#/components/schemas/Exercise"
             }
           },
-          "meta": {
-            "type": "object",
-            "properties": {
-              "page": {
-                "type": "integer"
-              },
-              "limit": {
-                "type": "integer"
-              },
-              "total": {
-                "type": "integer"
-              }
-            }
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
           }
         },
-        "required": ["data", "meta"]
+        "required": ["data", "total", "limit", "offset"]
       },
       "SessionStatus": {
         "type": "string",

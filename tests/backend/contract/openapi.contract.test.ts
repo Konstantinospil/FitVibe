@@ -25,6 +25,10 @@ import {
   UpdatePreferencesSchema,
   CreateUserSchema,
 } from "../../../apps/backend/src/modules/users/users.controller.js";
+import {
+  createExerciseSchema,
+  updateExerciseSchema,
+} from "../../../apps/backend/src/modules/exercises/exercise.controller.js";
 import { CreateExerciseTypeSchema } from "../../../apps/backend/src/modules/exercise-types/exerciseTypes.controller.js";
 import { UpdateVibeformPreferencesSchema } from "../../../apps/backend/src/modules/vibeforms/vibeforms.schemas.js";
 import { ClientErrorReportSchema } from "../../../apps/backend/src/modules/client-errors/client-errors.schemas.js";
@@ -81,6 +85,8 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "UpdateProfileRequest", schema: UpdateProfileSchema },
   { name: "UpdatePreferencesRequest", schema: UpdatePreferencesSchema },
   { name: "CreateUserRequest", schema: CreateUserSchema },
+  { name: "CreateExerciseRequest", schema: createExerciseSchema },
+  { name: "UpdateExerciseRequest", schema: updateExerciseSchema },
   { name: "CreateExerciseTypeRequest", schema: CreateExerciseTypeSchema },
   { name: "UpdateVibeformPreferencesRequest", schema: UpdateVibeformPreferencesSchema },
   { name: "ClientErrorReportRequest", schema: ClientErrorReportSchema },

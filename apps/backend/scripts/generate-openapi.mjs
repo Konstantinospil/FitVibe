@@ -426,6 +426,34 @@ const privacySettingProperties = {
   },
 };
 
+const queryParameter = (name, schema, description) => ({
+  name,
+  in: "query",
+  schema,
+  ...(description ? { description } : {}),
+});
+
+const exerciseIdParameter = {
+  name: "id",
+  in: "path",
+  required: true,
+  schema: { type: "string", format: "uuid" },
+};
+
+/** What a client may send for an exercise and gets back (exercise.controller.ts). */
+const exerciseFields = {
+  name: { type: "string", minLength: 1, maxLength: 120 },
+  type_code: { type: "string", minLength: 1, maxLength: 50 },
+  muscle_group: { type: "string", maxLength: 120, nullable: true },
+  equipment: { type: "string", maxLength: 120, nullable: true },
+  tags: { type: "array", maxItems: 25, items: { type: "string", minLength: 1, maxLength: 40 } },
+  is_public: { type: "boolean" },
+  description_en: { type: "string", maxLength: 2000, nullable: true },
+  description_de: { type: "string", maxLength: 2000, nullable: true },
+  met_value: { type: "number", minimum: 0.1, maximum: 30, nullable: true },
+  seconds_per_rep: { type: "number", minimum: 0.1, maximum: 120, nullable: true },
+};
+
 const paths = {
   "/auth/register/options": {
     get: {
@@ -648,68 +676,79 @@ const paths = {
   "/exercises": {
     get: {
       summary: "List exercises",
+      description:
+        "Global exercises, the caller's own and public ones, by name. Admins see every exercise " +
+        "and may narrow the list with `owner_id`.",
       tags: ["Exercises"],
       security: [bearerAuth],
       parameters: [
-        {
-          name: "page",
-          in: "query",
-          schema: { type: "integer", minimum: 1, default: 1 },
-        },
-        {
-          name: "limit",
-          in: "query",
-          schema: { type: "integer", minimum: 1, maximum: 100, default: 20 },
-        },
+        queryParameter("q", { type: "string", maxLength: 120 }, "Part of a name or description."),
+        queryParameter("type_code", { type: "string", maxLength: 50 }),
+        queryParameter("muscle_group", { type: "string", maxLength: 120 }),
+        queryParameter("equipment", { type: "string", maxLength: 120 }),
+        queryParameter("tags", { type: "string" }, "Comma-separated; an exercise needs all."),
+        queryParameter("is_public", { type: "boolean" }),
+        queryParameter("include_archived", { type: "boolean", default: false }),
+        queryParameter(
+          "owner_id",
+          { type: "string" },
+          "Admins only: a user id, or `global` for exercises without an owner.",
+        ),
+        queryParameter("limit", { type: "integer", minimum: 1, maximum: 100, default: 20 }),
+        queryParameter("offset", { type: "integer", minimum: 0, maximum: 10_000, default: 0 }),
       ],
       responses: {
         200: jsonContent("#/components/schemas/ExerciseListResponse"),
+        400: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
     post: {
       summary: "Create exercise",
       tags: ["Exercises"],
       security: [bearerAuth],
-      requestBody: jsonContent("#/components/schemas/ExerciseUpsertRequest"),
+      requestBody: jsonContent("#/components/schemas/CreateExerciseRequest"),
       responses: {
         201: jsonContent("#/components/schemas/Exercise"),
         400: jsonContent("#/components/schemas/ErrorResponse"),
+        403: jsonContent("#/components/schemas/ErrorResponse"),
+        409: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
   },
   "/exercises/{id}": {
-    put: {
-      summary: "Update exercise",
+    get: {
+      summary: "Read exercise",
       tags: ["Exercises"],
       security: [bearerAuth],
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      requestBody: jsonContent("#/components/schemas/ExerciseUpsertRequest"),
+      parameters: [exerciseIdParameter],
       responses: {
         200: jsonContent("#/components/schemas/Exercise"),
         404: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+    put: {
+      summary: "Update exercise",
+      description: "The owner, or an admin for any exercise. Changes to global ones are audited.",
+      tags: ["Exercises"],
+      security: [bearerAuth],
+      parameters: [exerciseIdParameter],
+      requestBody: jsonContent("#/components/schemas/UpdateExerciseRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/Exercise"),
+        400: jsonContent("#/components/schemas/ErrorResponse"),
+        403: jsonContent("#/components/schemas/ErrorResponse"),
+        404: jsonContent("#/components/schemas/ErrorResponse"),
+        409: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
     delete: {
       summary: "Archive exercise",
       tags: ["Exercises"],
       security: [bearerAuth],
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
+      parameters: [exerciseIdParameter],
       responses: {
         204: { description: "Archived" },
+        403: jsonContent("#/components/schemas/ErrorResponse"),
         404: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
@@ -1854,55 +1893,49 @@ const schemas = {
     type: "object",
     properties: {
       id: { type: "string", format: "uuid" },
-      name: { type: "string" },
-      description: { type: "string" },
-      ownerId: { type: "string", format: "uuid", nullable: true },
-      tags: {
-        type: "array",
-        items: { type: "string" },
+      ...exerciseFields,
+      type_code: { ...exerciseFields.type_code, nullable: true },
+      owner_id: {
+        type: "string",
+        format: "uuid",
+        nullable: true,
+        description: "Null for a global exercise, which every athlete can use.",
       },
-      visibility: { type: "string", enum: ["private", "public"] },
-      createdAt: { type: "string", format: "date-time" },
-      updatedAt: { type: "string", format: "date-time" },
+      created_at: { type: "string", format: "date-time" },
+      updated_at: { type: "string", format: "date-time" },
+      archived_at: { type: "string", format: "date-time", nullable: true },
     },
-    required: ["id", "name", "visibility", "createdAt"],
+    required: ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"],
   },
-  ExerciseUpsertRequest: {
+  CreateExerciseRequest: {
     type: "object",
     properties: {
-      name: { type: "string" },
-      description: { type: "string" },
-      visibility: { type: "string", enum: ["private", "public"] },
-      tags: {
-        type: "array",
-        items: { type: "string" },
+      ...exerciseFields,
+      owner_id: {
+        type: "string",
+        format: "uuid",
+        nullable: true,
+        description:
+          "Admins only: null (their default) creates a global exercise. " +
+          "Everyone else always creates their own.",
       },
-      muscleGroups: {
-        type: "array",
-        items: { type: "string" },
-      },
-      met_value: { type: ["number", "null"], minimum: 0.1, maximum: 30 },
-      seconds_per_rep: { type: ["number", "null"], minimum: 0.1, maximum: 120 },
     },
-    required: ["name", "visibility"],
+    required: ["name", "type_code"],
+  },
+  UpdateExerciseRequest: {
+    type: "object",
+    description: "At least one field.",
+    properties: exerciseFields,
   },
   ExerciseListResponse: {
     type: "object",
     properties: {
-      data: {
-        type: "array",
-        items: { $ref: "#/components/schemas/Exercise" },
-      },
-      meta: {
-        type: "object",
-        properties: {
-          page: { type: "integer" },
-          limit: { type: "integer" },
-          total: { type: "integer" },
-        },
-      },
+      data: { type: "array", items: { $ref: "#/components/schemas/Exercise" } },
+      total: { type: "integer" },
+      limit: { type: "integer" },
+      offset: { type: "integer" },
     },
-    required: ["data", "meta"],
+    required: ["data", "total", "limit", "offset"],
   },
   SessionStatus: {
     type: "string",

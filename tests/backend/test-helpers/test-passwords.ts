@@ -25,6 +25,11 @@ export function getTestNewPassword(): string {
   return process.env.TEST_NEW_PASSWORD ?? buildNewTestPassword();
 }
 
+/** Long passphrase that meets the stricter administrator policy. */
+export function getTestAdministratorPassword(): string {
+  return ["Moonlit", "Cedar", "River", "Lantern", "2026!"].join(" ");
+}
+
 /** Valid 12-char password for policy tests (e.g. "Str0ngP@ss12"). */
 export function getTestPolicyValidShort(): string {
   const at = String.fromCharCode(64);
