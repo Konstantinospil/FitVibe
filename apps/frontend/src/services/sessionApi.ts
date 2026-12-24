@@ -133,6 +133,8 @@ export interface Session {
   paused_at?: string | null;
   /** ADR-043: total length of finished pauses, in seconds. */
   paused_seconds?: number;
+  /** ADR-043: when the set to do now started; in the future while its rest runs. */
+  set_started_at?: string | null;
   calories?: number | null;
   points?: number | null;
   deleted_at?: string | null;
@@ -486,6 +488,14 @@ export async function skipSessionExercise(
 
 export async function pauseSession(sessionId: string): Promise<SessionWithExercises> {
   const res = await apiClient.post<SessionWithExercises>(`/api/v1/sessions/${sessionId}/pause`);
+  return res.data;
+}
+
+/** Starts the current set's timer again, which also ends a running rest. */
+export async function restartSetTimer(sessionId: string): Promise<SessionWithExercises> {
+  const res = await apiClient.post<SessionWithExercises>(
+    `/api/v1/sessions/${sessionId}/set-timer/restart`,
+  );
   return res.data;
 }
 

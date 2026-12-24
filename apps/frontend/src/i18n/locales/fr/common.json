@@ -1683,13 +1683,16 @@
       "correct": "Corriger",
       "correctSetOf": "Corriger la série {{number}} de {{name}}",
       "saveCorrection": "Enregistrer la correction",
-      "cancelCorrection": "Laisser tel quel"
+      "cancelCorrection": "Laisser tel quel",
+      "endRest": "Commencer la série",
+      "restartSetTimer": "Relancer le chrono"
     },
     "errors": {
       "save": "La modification n'a pas pu être enregistrée. Réessayez.",
       "notActive": "Cette séance n'est plus en cours. Ouvrez-la pour voir ce qui a été enregistré.",
       "invalidSet": "Vérifiez {{field}}."
-    }
+    },
+    "setTime": "Cette série"
   },
   "vibeChanges": {
     "title": "Évolution des Vibes",

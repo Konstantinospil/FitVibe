@@ -129,6 +129,11 @@ test.describe("Live workout", () => {
     expect(restAfterReload).toBeGreaterThan(0);
     expect(restAfterReload).toBeLessThanOrEqual(restBeforeReload);
 
+    // The athlete is ready early: the rest ends and the set's own time starts.
+    await page.getByRole("button", { name: liveWorkout.actions.endRest }).click();
+    await expect(page.getByText(liveWorkout.setTime, { exact: true })).toBeVisible();
+    await expect(restTimer).toHaveCount(0);
+
     await current.getByRole("button", { name: liveWorkout.actions.skipSet }).click();
     await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
 

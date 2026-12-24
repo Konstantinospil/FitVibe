@@ -1693,13 +1693,16 @@
       "correct": "Διόρθωση",
       "correctSetOf": "Διόρθωση σετ {{number}}: {{name}}",
       "saveCorrection": "Αποθήκευση διόρθωσης",
-      "cancelCorrection": "Να μείνει ως έχει"
+      "cancelCorrection": "Να μείνει ως έχει",
+      "endRest": "Έναρξη σετ τώρα",
+      "restartSetTimer": "Επανεκκίνηση χρόνου"
     },
     "errors": {
       "save": "Η αλλαγή δεν αποθηκεύτηκε. Δοκίμασε ξανά.",
       "notActive": "Αυτή η προπόνηση δεν είναι πλέον σε εξέλιξη. Άνοιξέ τη για να δεις τι καταγράφηκε.",
       "invalidSet": "Έλεγξε: {{field}}."
-    }
+    },
+    "setTime": "Αυτό το σετ"
   },
   "vibeChanges": {
     "title": "Αλλαγές Vibe",

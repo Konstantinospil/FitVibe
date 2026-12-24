@@ -46,6 +46,7 @@ vi.mock("../../src/services/sessionApi", async () => {
     addSessionExercise: vi.fn(),
     skipSessionExercise: vi.fn(),
     pauseSession: vi.fn(),
+    restartSetTimer: vi.fn(),
     resumeSession: vi.fn(),
     uploadSessionPhoto: vi.fn(),
   };
@@ -67,6 +68,8 @@ const liveSession = (overrides: Partial<SessionWithExercises> = {}): SessionWith
   started_at: START,
   paused_at: null,
   paused_seconds: 120,
+  // 90 s rest after the set recorded at 600 s.
+  set_started_at: iso(690),
   exercises: [
     {
       id: "se-1",
@@ -196,6 +199,22 @@ describe("LiveWorkout", () => {
   const currentSet = async () =>
     (await screen.findByRole("heading", { level: 2, name: "Back squat" })).closest("form")!;
 
+  it("cuts the rest short, then restarts the set's own time (#365)", async () => {
+    mocked.restartSetTimer.mockResolvedValue(liveSession({ set_started_at: iso(615) }));
+    renderLive();
+
+    await currentSet();
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.endRest" }));
+    expect((await screen.findByText("liveWorkout.setTime")).nextSibling).toHaveTextContent("0:15");
+    expect(screen.queryByText("liveWorkout.rest")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.restartSetTimer" }));
+    await waitFor(() => expect(mocked.restartSetTimer).toHaveBeenCalledTimes(2));
+    expect(mocked.restartSetTimer).toHaveBeenLastCalledWith("session-1");
+    // The workout's own time goes on.
+    expect(screen.getAllByRole("timer")[0]).toHaveTextContent("8:30");
+  });
+
   it("shows training time without pauses, the rest left, and the set to do with its target", async () => {
     renderLive();
 
@@ -204,7 +223,6 @@ describe("LiveWorkout", () => {
     // 630 s since the start, 120 s of it paused.
     expect(active).toHaveTextContent("8:30");
     expect(elapsed).toHaveTextContent("10:30");
-    // 90 s rest after the set recorded at 600 s.
     expect(screen.getByText("liveWorkout.rest").nextSibling).toHaveTextContent("1:00");
 
     expect(

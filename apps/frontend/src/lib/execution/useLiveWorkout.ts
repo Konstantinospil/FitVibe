@@ -6,6 +6,7 @@ import {
   getSession,
   pauseSession,
   recordSet,
+  restartSetTimer,
   resumeSession,
   skipSessionExercise,
   updateSession,
@@ -24,6 +25,7 @@ export type LiveCommand =
   | { kind: "start" }
   | { kind: "pause" }
   | { kind: "resume" }
+  | { kind: "restartSetTimer" }
   | { kind: "record"; setId: string; payload: RecordSetRequest }
   | { kind: "addSet"; exerciseRowId: string; planned: SessionSetPlannedValues | null }
   | { kind: "addExercise"; exerciseId: string }
@@ -74,6 +76,8 @@ export function useLiveWorkout(sessionId: string | undefined) {
           return pauseSession(id);
         case "resume":
           return resumeSession(id);
+        case "restartSetTimer":
+          return restartSetTimer(id);
         case "record":
           return recordSet(id, input.setId, input.payload);
         case "addSet":

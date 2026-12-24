@@ -16,6 +16,7 @@ type SessionBody = {
   status: string;
   paused_at: string | null;
   paused_seconds: number;
+  set_started_at: string | null;
   completion_outcome: string | null;
   exercises: Array<{
     id: string;
@@ -252,5 +253,93 @@ describeWithTestDatabase("Integration: live workout execution (ADR-043)", () => 
       .post(`/api/v1/sessions/${other.id}/pause`)
       .set("Authorization", stranger.bearer);
     expect(foreign.status).toBe(404);
+  });
+
+  describe("set timer (#365)", () => {
+    /** Seconds until the current set starts (its rest), or since then as a negative number (+ 0: never -0). */
+    const startsIn = (body: unknown) =>
+      Math.round((new Date((body as SessionBody).set_started_at!).getTime() - Date.now()) / 1000) +
+      0;
+    const setTimer = (id: string, columns: Record<string, number>) =>
+      db("sessions")
+        .where({ id })
+        .update(
+          Object.fromEntries(
+            Object.entries(columns).map(([column, secondsAgo]) => [
+              column,
+              new Date(Date.now() - secondsAgo * 1000).toISOString(),
+            ]),
+          ),
+        );
+
+    it("starts with the workout, then after the rest of a recorded set", async () => {
+      const session = await startWorkout();
+      expect(startsIn(session)).toBe(0);
+      const [first, second] = session.exercises[0].sets;
+
+      await setTimer(session.id, { set_started_at: 40 });
+      const recorded = await api("patch", `/${session.id}/sets/${first.id}`, {
+        status: "completed",
+        reps: 8,
+        rest_sec: 90,
+      });
+      expect(startsIn(recorded.body)).toBe(90);
+
+      // Skipping the next set keeps the rest that is running.
+      const skipped = await api("patch", `/${session.id}/sets/${second.id}`, {
+        status: "skipped",
+      });
+      expect(startsIn(skipped.body)).toBe(90);
+    });
+
+    it("restarts on its own and leaves everything else alone", async () => {
+      const session = await startWorkout();
+      await setTimer(session.id, { set_started_at: 40 });
+      const restarted = await api("post", `/${session.id}/set-timer/restart`);
+      expect(restarted.status).toBe(200);
+      expect(startsIn(restarted.body)).toBe(0);
+      expect(restarted.body).toMatchObject({
+        started_at: (session as unknown as { started_at: string }).started_at,
+        paused_seconds: 0,
+        exercises: session.exercises,
+      });
+    });
+
+    it("isn't moved by a correction or by work added for later", async () => {
+      const session = await startWorkout();
+      const [first] = session.exercises[0].sets;
+      await api("patch", `/${session.id}/sets/${first.id}`, { status: "completed", reps: 8 });
+      await setTimer(session.id, { set_started_at: 30 });
+
+      const corrected = await api("patch", `/${session.id}/sets/${first.id}`, {
+        status: "completed",
+        reps: 9,
+        rest_sec: 60,
+      });
+      expect(startsIn(corrected.body)).toBe(-30);
+      const added = await api("post", `/${session.id}/exercises`, { exercise_id: exerciseId });
+      expect(startsIn(added.body)).toBe(-30);
+      const later = await api("post", `/${session.id}/exercises/${session.exercises[1].id}/skip`);
+      expect(startsIn(later.body)).toBe(-30);
+    });
+
+    it("leaves a pause out, and lets a rest go on during one", async () => {
+      const session = await startWorkout();
+      // 20 seconds into the set, then paused for 60.
+      await setTimer(session.id, { set_started_at: 80, paused_at: 60 });
+      expect(startsIn((await api("post", `/${session.id}/resume`)).body)).toBe(-20);
+      // Paused during a rest that has 30 seconds left.
+      await setTimer(session.id, { set_started_at: -30, paused_at: 60 });
+      expect(startsIn((await api("post", `/${session.id}/resume`)).body)).toBe(30);
+      // The rest ended during the pause: the set starts now.
+      await setTimer(session.id, { set_started_at: 10, paused_at: 60 });
+      expect(startsIn((await api("post", `/${session.id}/resume`)).body)).toBe(0);
+    });
+
+    it("is refused for a workout that isn't in progress", async () => {
+      const session = await startWorkout();
+      await api("patch", `/${session.id}`, { status: "completed" });
+      expect((await api("post", `/${session.id}/set-timer/restart`)).status).toBe(409);
+    });
   });
 });

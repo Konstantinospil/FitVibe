@@ -7,6 +7,7 @@ import {
   formatClock,
   nextPosition,
   restRemaining,
+  setSeconds,
   summarize,
 } from "../../../apps/frontend/src/lib/execution/liveWorkout";
 import type {
@@ -136,16 +137,22 @@ describe("live workout timers", () => {
     expect(activeSeconds(session({ paused_seconds: 5000 }), at(100))).toBe(0);
   });
 
-  it("counts down the rest after the latest recorded set", () => {
-    expect(restRemaining(session(), at(630))).toBe(60);
-    expect(restRemaining(session(), at(700))).toBe(0);
+  it("counts down the rest, then counts the set's own time", () => {
+    const value = session({ set_started_at: new Date(at(690)).toISOString() });
+    expect([restRemaining(value, at(630)), setSeconds(value, at(630))]).toEqual([60, 0]);
+    expect([restRemaining(value, at(700)), setSeconds(value, at(700))]).toEqual([0, 10]);
   });
 
-  it("uses the recorded rest before the target and ignores skipped sets", () => {
-    const value = session();
-    value.exercises[0].sets[0].rest_sec = 30;
-    expect(restRemaining(value, at(610))).toBe(20);
-    expect(restRemaining(session({ exercises: [{ ...value.exercises[2] }] }), at(610))).toBe(0);
+  it("stops the set's time during a pause", () => {
+    const paused = session({
+      set_started_at: new Date(at(600)).toISOString(),
+      paused_at: new Date(at(620)).toISOString(),
+    });
+    expect(setSeconds(paused, at(900))).toBe(20);
+  });
+
+  it("shows neither without a set timer", () => {
+    expect([restRemaining(session(), at(630)), setSeconds(session(), at(630))]).toEqual([0, 0]);
   });
 
   it("formats minutes and seconds, and hours from one hour", () => {

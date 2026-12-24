@@ -29,7 +29,9 @@ ADR-042 separated a set's prescription from performed work and added the `stoppe
 3. **Time comes from timestamps.**
    - `sessions.paused_at` marks an open pause, and `sessions.paused_seconds` sums the finished ones. Active time = (completed_at or now) − started_at − paused_seconds − open pause.
    - Finishing while paused closes the pause.
-   - Rest is not stored as a state. The client counts down a set's `rest_sec` (performed or planned) from its `recorded_at`.
+   - Rest is not stored as a state. `sessions.set_started_at` says when the set to do now starts: after a recorded set, that is the end of its rest (`rest_sec`, performed or planned). While it lies in the future the client counts the rest down; afterwards it shows the time spent on the set (2026-12-24).
+   - The set timer moves only when another set becomes due. Corrections and work added for later leave it alone. A pause is left out of it; a rest goes on during a pause.
+   - `POST /sessions/{id}/set-timer/restart` starts it again, also to cut a rest short. Recorded sets and the workout's own times never change.
 4. **Exercise state.** `session_exercises.status` is `planned` or `skipped`, and `session_exercises.source` is `prescribed` or `added`. Whether an exercise is done is derived from its sets.
 5. **Finishing and discarding reuse existing paths.**
    - `PATCH /sessions/{id}` with `status: completed` and an optional `completion_outcome` finishes the workout. Unrecorded planned sets stay planned and never score (ADR-042).
@@ -46,12 +48,11 @@ ADR-042 separated a set's prescription from performed work and added the `stoppe
   - The next set is shown with its target. Sets and exercises with `source = added` are marked as added here and on the session page (2026-12-24).
   - A recorded or skipped set can be corrected from the plan while the workout runs: the form starts from what was recorded, and the set that was due shows as next (2026-12-24).
   - Set entry waits while paused, so recorded work is never stamped inside a pause.
-  - The timers and the rest countdown come from `started_at`, `paused_*` and `recorded_at`.
+  - The timers and the rest countdown come from `started_at`, `paused_*` and `set_started_at`.
   - Finish offers save as completed, save as stopped early, or discard after a second confirmation.
   - The Log and the Start screen share the set fields and their validation (`lib/forms/setMetrics.ts`).
 - Order is server-authoritative: added work goes to the end of its exercise or of the workout.
 - **Still to come:**
-  - a timer for the current set that can be reset on its own (#365);
   - Raw vs Adjusted effective prescriptions (#364) build on `planned_*` and are fixed at start;
   - interval/circuit blocks and intake (#290) need their own model;
   - insertion at a position other than the end is not supported yet.

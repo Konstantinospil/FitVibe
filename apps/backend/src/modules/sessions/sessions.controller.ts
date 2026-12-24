@@ -18,6 +18,7 @@ import {
   addSet,
   pauseSession,
   recordSet,
+  restartSetTimer,
   resumeSession,
   skipExercise,
 } from "./sessions.execution.service.js";
@@ -587,6 +588,9 @@ export const pauseSessionHandler = (req: Request, res: Response) =>
 
 export const resumeSessionHandler = (req: Request, res: Response) =>
   executionCommand(req, res, null, (userId, sessionId) => resumeSession(userId, sessionId));
+
+export const restartSetTimerHandler = (req: Request, res: Response) =>
+  executionCommand(req, res, null, (userId, sessionId) => restartSetTimer(userId, sessionId));
 
 export const recordSetHandler = (req: Request, res: Response) =>
   executionCommand(req, res, recordSetSchema, (userId, sessionId, body) =>

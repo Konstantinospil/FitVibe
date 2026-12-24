@@ -76,6 +76,11 @@ export interface Session {
   paused_at?: string | null;
   /** ADR-043: total length of finished pauses, in seconds. */
   paused_seconds?: number;
+  /**
+   * ADR-043: when the set to do now started. In the future while the rest after
+   * the last recorded set runs.
+   */
+  set_started_at?: string | null;
   calories?: number | null;
   points?: number | null;
   gamification_rebuild_required?: boolean;

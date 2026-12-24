@@ -1683,13 +1683,16 @@
       "correct": "Corregir",
       "correctSetOf": "Corregir la serie {{number}} de {{name}}",
       "saveCorrection": "Guardar corrección",
-      "cancelCorrection": "Dejar como estaba"
+      "cancelCorrection": "Dejar como estaba",
+      "endRest": "Empezar la serie ya",
+      "restartSetTimer": "Reiniciar tiempo"
     },
     "errors": {
       "save": "No se pudo guardar el cambio. Inténtalo de nuevo.",
       "notActive": "Este entrenamiento ya no está en curso. Ábrelo para ver lo registrado.",
       "invalidSet": "Revisa {{field}}."
-    }
+    },
+    "setTime": "Esta serie"
   },
   "vibeChanges": {
     "title": "Cambios de Vibe",

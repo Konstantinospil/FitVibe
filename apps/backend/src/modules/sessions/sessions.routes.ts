@@ -12,6 +12,7 @@ import {
   getSessionEstimateHandler,
   getSessionVibeChangesHandler,
   pauseSessionHandler,
+  restartSetTimerHandler,
   resumeSessionHandler,
   recordSetHandler,
   addSetHandler,
@@ -103,6 +104,7 @@ sessionsRouter.delete(
 const execution = [rateLimit("sessions_execution"), requireAccessToken] as const;
 sessionsRouter.post("/:id/pause", ...execution, asyncHandler(pauseSessionHandler));
 sessionsRouter.post("/:id/resume", ...execution, asyncHandler(resumeSessionHandler));
+sessionsRouter.post("/:id/set-timer/restart", ...execution, asyncHandler(restartSetTimerHandler));
 sessionsRouter.patch("/:id/sets/:setId", ...execution, asyncHandler(recordSetHandler));
 sessionsRouter.post("/:id/exercises", ...execution, asyncHandler(addExerciseHandler));
 sessionsRouter.post("/:id/exercises/:exerciseId/sets", ...execution, asyncHandler(addSetHandler));

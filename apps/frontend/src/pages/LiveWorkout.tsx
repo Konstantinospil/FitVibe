@@ -2,7 +2,7 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Pause, Play, Plus } from "lucide-react";
+import { Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { Button, InputControl, MetricCard } from "@fitvibe/ui";
 import type { TFunction } from "i18next";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
@@ -20,6 +20,7 @@ import {
   nextPosition,
   positionOf,
   restRemaining,
+  setSeconds,
   summarize,
   type LivePosition,
 } from "../lib/execution/liveWorkout";
@@ -461,13 +462,29 @@ const LiveWorkout: React.FC = () => {
                 {paused ? (
                   <FormFeedback tone="info">{t("liveWorkout.pausedNotice")}</FormFeedback>
                 ) : null}
-                {rest > 0 ? (
-                  <p className="live-rest">
-                    <span>{t("liveWorkout.rest")}</span>
+                {rest > 0 || (current && !correcting) ? (
+                  <div className="live-rest">
+                    <span>{t(rest > 0 ? "liveWorkout.rest" : "liveWorkout.setTime")}</span>
                     <span className="live-rest__value" role="timer">
-                      {formatClock(rest)}
+                      {formatClock(rest > 0 ? rest : setSeconds(session, now))}
                     </span>
-                  </p>
+                    {current ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        leadingIcon={<RotateCcw aria-hidden="true" />}
+                        disabled={busy || paused}
+                        onClick={() => run({ kind: "restartSetTimer" })}
+                      >
+                        {t(
+                          rest > 0
+                            ? "liveWorkout.actions.endRest"
+                            : "liveWorkout.actions.restartSetTimer",
+                        )}
+                      </Button>
+                    ) : null}
+                  </div>
                 ) : null}
                 {position ? (
                   <CurrentSet

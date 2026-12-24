@@ -1683,13 +1683,16 @@
       "correct": "Correct",
       "correctSetOf": "Correct set {{number}} of {{name}}",
       "saveCorrection": "Save correction",
-      "cancelCorrection": "Keep as it was"
+      "cancelCorrection": "Keep as it was",
+      "endRest": "Start set now",
+      "restartSetTimer": "Restart timer"
     },
     "errors": {
       "save": "That change couldn't be saved. Try again.",
       "notActive": "This workout is no longer in progress. Open it to see what was recorded.",
       "invalidSet": "Check {{field}}."
-    }
+    },
+    "setTime": "This set"
   },
   "vibeChanges": {
     "title": "Vibe changes",

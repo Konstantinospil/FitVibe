@@ -1191,6 +1191,12 @@ const paths = {
       "Ends the pause and adds its length to `paused_seconds`; resuming a running workout changes nothing.",
     ),
   },
+  "/sessions/{id}/set-timer/restart": {
+    post: executionOperation(
+      "Restart the timer of the current set",
+      "Sets `set_started_at` to now, which also ends a running rest. Recorded sets and the workout's own times don't change (ADR-043).",
+    ),
+  },
   "/sessions/{id}/sets/{setId}": {
     patch: executionOperation(
       "Record, correct or skip a set",
@@ -2534,6 +2540,12 @@ const schemas = {
         description:
           "Total length of finished pauses. Active time = elapsed − paused_seconds − open pause.",
       },
+      set_started_at: nullable({
+        type: "string",
+        format: "date-time",
+        description:
+          "When the set to do now started; in the future while the rest before it runs. A pause moves it.",
+      }),
       calories: nullable({ type: "integer" }),
       points: nullable({ type: "integer", description: "Server-awarded points once completed." }),
       gamification_rebuild_required: { type: "boolean" },

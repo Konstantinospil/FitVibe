@@ -350,6 +350,10 @@ export async function updateOne(
     if (targetStatus === "in_progress" && !targetStartedAt) {
       targetStartedAt = nowIso;
     }
+    if (targetStatus === "in_progress") {
+      // The first set's timer starts with the workout (ADR-043).
+      updates.set_started_at = targetStartedAt;
+    }
     if (targetStatus === "completed" && !targetCompletedAt) {
       targetCompletedAt = nowIso;
     }

@@ -1683,13 +1683,16 @@
       "correct": "Korrigieren",
       "correctSetOf": "Satz {{number}} von {{name}} korrigieren",
       "saveCorrection": "Korrektur speichern",
-      "cancelCorrection": "Unverändert lassen"
+      "cancelCorrection": "Unverändert lassen",
+      "endRest": "Satz jetzt starten",
+      "restartSetTimer": "Zeit neu starten"
     },
     "errors": {
       "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
       "notActive": "Dieses Training läuft nicht mehr. Öffne es, um die erfassten Werte zu sehen.",
       "invalidSet": "Prüfe {{field}}."
-    }
+    },
+    "setTime": "Dieser Satz"
   },
   "vibeChanges": {
     "title": "Vibe-Änderungen",
