@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "../../src/pages/Settings";
@@ -334,7 +334,7 @@ describe("Settings", () => {
     renderSettings();
     const displayName = await screen.findByLabelText("settings.profile.displayName");
     fireEvent.change(displayName, { target: { value: "Updated" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
     await waitFor(() => {
       expect(api.updateProfile).toHaveBeenCalledWith(
@@ -346,7 +346,7 @@ describe("Settings", () => {
   it("edits weight, fitness level and training frequency through the profile API", async () => {
     renderSettings();
 
-    const weight = await screen.findByLabelText("settings.profile.weight");
+    const weight = await screen.findByLabelText("logSurface.fields.weight");
     const fitnessLevel = screen.getByLabelText("settings.profile.fitnessLevel");
     const trainingFrequency = screen.getByLabelText("settings.profile.trainingFrequency");
 
@@ -357,7 +357,7 @@ describe("Settings", () => {
     fireEvent.change(weight, { target: { value: "80.5" } });
     fireEvent.change(fitnessLevel, { target: { value: "advanced" } });
     fireEvent.change(trainingFrequency, { target: { value: "5_plus_per_week" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
     await waitFor(() => {
       expect(api.updateProfile).toHaveBeenCalledWith(
@@ -379,14 +379,14 @@ describe("Settings", () => {
 
     renderSettings();
 
-    const weight = await screen.findByLabelText("settings.profile.weight");
+    const weight = await screen.findByLabelText("logSurface.fields.weightLb");
     expect(weight).toHaveValue(165.35);
     // 20-400 kg in pounds, rounded inwards so both ends are accepted.
     await waitFor(() => expect(weight).toHaveAttribute("min", "44.1"));
     expect(weight).toHaveAttribute("max", "881.84");
 
     fireEvent.change(weight, { target: { value: "170" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
     await waitFor(() => {
       expect(api.updateProfile).toHaveBeenCalledWith(
@@ -425,7 +425,7 @@ describe("Settings", () => {
     fireEvent.change(language, { target: { value: "de" } });
     fireEvent.click(screen.getByRole("button", { name: "settings.preferences.saveButton" }));
 
-    await waitFor(() => expect(statusMessages()).toContain("settings.preferences.saveError"));
+    expect(await screen.findByRole("alert")).toHaveTextContent("settings.preferences.saveError");
     expect(changeLanguage).not.toHaveBeenCalled();
   });
 
@@ -436,7 +436,7 @@ describe("Settings", () => {
     fireEvent.change(bodyProfile, { target: { value: "hip-dominant" } });
     fireEvent.click(screen.getByRole("switch", { name: "settings.vibeform.motion" }));
     fireEvent.click(screen.getByRole("switch", { name: "settings.vibeform.useBodyMeasurements" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[1]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.vibeform.saveButton" }));
 
     await waitFor(() => {
       expect(vibeApi.updateMyVibeformPreferences).toHaveBeenCalledWith({
@@ -455,13 +455,41 @@ describe("Settings", () => {
     });
     fireEvent.click(followers);
     fireEvent.click(screen.getByRole("switch", { name: "settings.privacy.showOnLeaderboard" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[2]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.privacy.saveButton" }));
 
     await waitFor(() => {
       expect(api.updatePrivacySettings).toHaveBeenCalledWith(
         expect.objectContaining({ allowFollowers: false, showOnLeaderboard: true }),
       );
     });
+  });
+
+  it("says beside the section's own button whether it was saved (#349)", async () => {
+    let answer: () => void = () => undefined;
+    vi.mocked(api.updatePrivacySettings).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve({} as Awaited<ReturnType<typeof api.updatePrivacySettings>>);
+        }),
+    );
+    renderSettings();
+    const save = await screen.findByRole("button", { name: "settings.privacy.saveButton" });
+    const section = within(save.closest<HTMLElement>(".training-panel")!);
+
+    fireEvent.click(save);
+    // Nothing claims success before the server has answered.
+    await waitFor(() => expect(api.updatePrivacySettings).toHaveBeenCalled());
+    expect(screen.queryByText("settings.privacy.savedMessage")).not.toBeInTheDocument();
+    answer();
+    expect(await section.findByText("settings.privacy.savedMessage")).toHaveAttribute(
+      "role",
+      "status",
+    );
+
+    vi.mocked(api.updatePrivacySettings).mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(save);
+    expect(await section.findByRole("alert")).toHaveTextContent("settings.privacy.saveError");
+    expect(section.queryByText("settings.privacy.savedMessage")).not.toBeInTheDocument();
   });
 });
 

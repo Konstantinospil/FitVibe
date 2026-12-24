@@ -21,6 +21,7 @@ import {
   VIBEFORM_TEMPLATE_CODES,
 } from "../lib/vibeform/templates/codes";
 import { useLargestPaintSettled } from "../hooks/useAfterLargestPaint";
+import { FormFeedback } from "../components/composites/FormStack";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
@@ -54,6 +55,8 @@ const VIBEFORM_PREVIEW_PLACEHOLDER = (
   <div aria-busy="true" style={{ ...VIBEFORM_PREVIEW_STYLE, aspectRatio: "3 / 4" }} />
 );
 
+type SettingsSection = "profile" | "preferences" | "privacy" | "vibeform";
+
 const Settings: React.FC = () => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -67,6 +70,7 @@ const Settings: React.FC = () => {
     queryFn: getUserPreferences,
     refetchOnMount: "always",
   });
+  const imperial = preferencesQuery.data?.measurementSystem === "imperial";
   const weightBounds = bodyWeightBounds(loadUnitFor(preferencesQuery.data?.measurementSystem));
   const privacyQuery = useQuery({
     queryKey: ["settings", "privacy"],
@@ -103,10 +107,13 @@ const Settings: React.FC = () => {
   >("balanced");
   const [vibeformMotionEnabled, setVibeformMotionEnabled] = useState(true);
   const [vibeformUsesBody, setVibeformUsesBody] = useState(false);
-  const [savingSection, setSavingSection] = useState<
-    "profile" | "preferences" | "privacy" | "vibeform" | null
-  >(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [savingSection, setSavingSection] = useState<SettingsSection | null>(null);
+  const [feedback, setFeedback] = useState<{
+    section: SettingsSection;
+    tone: "success" | "danger";
+    /** A key, not a text: saving a language changes the language of its own message. */
+    messageKey: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!profileQuery.data) {
@@ -127,14 +134,14 @@ const Settings: React.FC = () => {
     const storedWeightKg = profileQuery.data.weight;
     if (storedWeightKg === null || storedWeightKg === undefined) {
       setWeight("");
-    } else if (preferencesQuery.data?.measurementSystem === "imperial") {
+    } else if (imperial) {
       setWeight(
         (storedWeightKg / KG_PER_LB).toFixed(BODY_WEIGHT_INPUT_DECIMALS).replace(/\.0+$/, ""),
       );
     } else {
       setWeight(String(storedWeightKg));
     }
-  }, [profileQuery.data, preferencesQuery.data?.measurementSystem]);
+  }, [profileQuery.data, imperial]);
 
   useEffect(() => {
     if (!preferencesQuery.data) {
@@ -166,22 +173,50 @@ const Settings: React.FC = () => {
     setVibeformUsesBody(vibeformQuery.data.preferences.useBodyMeasurements);
   }, [vibeformQuery.data]);
 
-  const saveProfile = async () => {
-    setSavingSection("profile");
+  /** Saves one section and says beside its button how that went, once the server has answered. */
+  const save = async (
+    section: SettingsSection,
+    savedKey: string,
+    errorKey: string,
+    request: () => Promise<void>,
+  ) => {
+    setSavingSection(section);
     setFeedback(null);
     try {
+      await request();
+      setFeedback({ section, tone: "success", messageKey: savedKey });
+    } catch {
+      setFeedback({ section, tone: "danger", messageKey: errorKey });
+    } finally {
+      setSavingSection(null);
+    }
+  };
+
+  const saveActions = (section: SettingsSection, onSave: () => Promise<void>) => (
+    <>
+      {feedback?.section === section ? (
+        <FormFeedback tone={feedback.tone}>{t(feedback.messageKey)}</FormFeedback>
+      ) : null}
+      <Button
+        type="button"
+        onClick={() => void onSave()}
+        isLoading={savingSection === section}
+        disabled={savingSection !== null}
+      >
+        {t(`settings.${section}.saveButton`)}
+      </Button>
+    </>
+  );
+
+  const saveProfile = () =>
+    save("profile", "settings.profile.savedMessage", "settings.profile.saveError", async () => {
       const parsedWeight = weight.trim() === "" ? undefined : Number(weight);
       await updateProfile({
         displayName: displayName.trim(),
         alias: alias.trim(),
         bio: bio.trim(),
         weight: parsedWeight,
-        weightUnit:
-          parsedWeight === undefined
-            ? undefined
-            : preferencesQuery.data?.measurementSystem === "imperial"
-              ? "lb"
-              : "kg",
+        weightUnit: parsedWeight === undefined ? undefined : imperial ? "lb" : "kg",
         fitnessLevel: fitnessLevel
           ? (fitnessLevel as "beginner" | "intermediate" | "advanced" | "elite")
           : undefined,
@@ -193,37 +228,26 @@ const Settings: React.FC = () => {
         queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: MEASUREMENTS_QUERY_KEY }),
       ]);
-      setFeedback(t("settings.profile.savedMessage"));
-    } catch {
-      setFeedback(t("settings.profile.saveError"));
-    } finally {
-      setSavingSection(null);
-    }
-  };
+    });
 
-  const savePreferences = async () => {
-    setSavingSection("preferences");
-    setFeedback(null);
-    try {
-      const saved = await updateUserPreferences({
-        language: language as "en" | "de" | "fr" | "es" | "el",
-        measurementSystem: measurementSystem as "metric" | "imperial",
-      });
-      queryClient.setQueryData(["settings", "preferences"], saved);
-      await loadLanguageTranslations(saved.language);
-      await i18n.changeLanguage(saved.language);
-      setFeedback(t("settings.preferences.saveSuccess"));
-    } catch {
-      setFeedback(t("settings.preferences.saveError"));
-    } finally {
-      setSavingSection(null);
-    }
-  };
+  const savePreferences = () =>
+    save(
+      "preferences",
+      "settings.preferences.saveSuccess",
+      "settings.preferences.saveError",
+      async () => {
+        const saved = await updateUserPreferences({
+          language: language as "en" | "de" | "fr" | "es" | "el",
+          measurementSystem: measurementSystem as "metric" | "imperial",
+        });
+        queryClient.setQueryData(["settings", "preferences"], saved);
+        await loadLanguageTranslations(saved.language);
+        await i18n.changeLanguage(saved.language);
+      },
+    );
 
-  const saveVibeform = async () => {
-    setSavingSection("vibeform");
-    setFeedback(null);
-    try {
+  const saveVibeform = () =>
+    save("vibeform", "settings.vibeform.savedMessage", "settings.vibeform.saveError", async () => {
       await updateMyVibeformPreferences({
         templateCode: vibeformTemplate,
         bodyProfile: vibeformBodyProfile,
@@ -231,18 +255,10 @@ const Settings: React.FC = () => {
         useBodyMeasurements: vibeformUsesBody,
       });
       await queryClient.invalidateQueries({ queryKey: ["vibeform", "me"] });
-      setFeedback(t("settings.vibeform.savedMessage"));
-    } catch {
-      setFeedback(t("settings.vibeform.saveError"));
-    } finally {
-      setSavingSection(null);
-    }
-  };
+    });
 
-  const savePrivacy = async () => {
-    setSavingSection("privacy");
-    setFeedback(null);
-    try {
+  const savePrivacy = () =>
+    save("privacy", "settings.privacy.savedMessage", "settings.privacy.saveError", async () => {
       await updatePrivacySettings({
         defaultVisibility: defaultVisibility as "private" | "followers" | "link" | "public",
         allowFollowers,
@@ -252,13 +268,7 @@ const Settings: React.FC = () => {
         showOnLeaderboard,
       });
       await queryClient.invalidateQueries({ queryKey: ["settings", "privacy"] });
-      setFeedback(t("settings.privacy.savedMessage"));
-    } catch {
-      setFeedback(t("settings.privacy.saveError"));
-    } finally {
-      setSavingSection(null);
-    }
-  };
+    });
 
   const primaryError =
     profileQuery.isError ||
@@ -311,12 +321,6 @@ const Settings: React.FC = () => {
         <p>{t("settings.introDescription")}</p>
       </div>
 
-      {feedback ? (
-        <div className="training-empty" role="status">
-          {feedback}
-        </div>
-      ) : null}
-
       {panelsLoading ? (
         <StatusPanel kind="loading">{t("common.loading")}</StatusPanel>
       ) : (
@@ -345,7 +349,9 @@ const Settings: React.FC = () => {
                 <TextareaControl value={bio} onChange={(event) => setBio(event.target.value)} />
               </label>
               <label className="form-label">
-                <span className="form-label-text">{t("settings.profile.weight")}</span>
+                <span className="form-label-text">
+                  {t(imperial ? "logSurface.fields.weightLb" : "logSurface.fields.weight")}
+                </span>
                 <InputControl
                   type="number"
                   min={weightBounds.min}
@@ -353,17 +359,6 @@ const Settings: React.FC = () => {
                   step="0.01"
                   value={weight}
                   onChange={(event) => setWeight(event.target.value)}
-                />
-              </label>
-              <label className="form-label">
-                <span className="form-label-text">{t("settings.profile.weightUnit")}</span>
-                <InputControl
-                  value={
-                    preferencesQuery.data?.measurementSystem === "imperial"
-                      ? t("settings.profile.weightLb")
-                      : t("settings.profile.weightKg")
-                  }
-                  readOnly
                 />
               </label>
               <label className="form-label">
@@ -396,16 +391,16 @@ const Settings: React.FC = () => {
                   </option>
                 </SelectControl>
               </label>
-              <Button
-                type="button"
-                onClick={() => void saveProfile()}
-                isLoading={savingSection === "profile"}
-              >
-                {t("common.save")}
-              </Button>
+              {saveActions("profile", saveProfile)}
               <DateOfBirthSetting
                 dateOfBirth={profileQuery.data?.dateOfBirth}
-                onSaved={() => setFeedback(t("settings.profile.dateOfBirth.saved"))}
+                onSaved={() =>
+                  setFeedback({
+                    section: "profile",
+                    tone: "success",
+                    messageKey: "settings.profile.dateOfBirth.saved",
+                  })
+                }
               />
             </div>
           </TrainingPanel>
@@ -435,13 +430,7 @@ const Settings: React.FC = () => {
                   <option value="imperial">{t("settings.preferences.unitsImperial")}</option>
                 </SelectControl>
               </label>
-              <Button
-                type="button"
-                onClick={() => void savePreferences()}
-                isLoading={savingSection === "preferences"}
-              >
-                {t("settings.preferences.saveButton")}
-              </Button>
+              {saveActions("preferences", savePreferences)}
             </div>
           </TrainingPanel>
 
@@ -510,13 +499,7 @@ const Settings: React.FC = () => {
                 onChange={(event) => setVibeformUsesBody(event.target.checked)}
               />
               <p>{t("settings.vibeform.description")}</p>
-              <Button
-                type="button"
-                onClick={() => void saveVibeform()}
-                isLoading={savingSection === "vibeform"}
-              >
-                {t("common.save")}
-              </Button>
+              {saveActions("vibeform", saveVibeform)}
             </div>
           </TrainingPanel>
 
@@ -559,13 +542,7 @@ const Settings: React.FC = () => {
                 checked={showOnLeaderboard}
                 onChange={(event) => setShowOnLeaderboard(event.target.checked)}
               />
-              <Button
-                type="button"
-                onClick={() => void savePrivacy()}
-                isLoading={savingSection === "privacy"}
-              >
-                {t("common.save")}
-              </Button>
+              {saveActions("privacy", savePrivacy)}
             </div>
           </TrainingPanel>
 

@@ -1,20 +1,15 @@
 {
   "navigation": {
     "home": "Home",
-    "sessions": "Sessions",
     "insights": "Insights",
-    "profile": "Profile",
     "signOut": "Sign out",
-    "you": "You",
-    "activeSession": "Active session",
     "skipToContent": "Skip to main content",
     "back": "Back",
     "calendar": "Calendar",
     "library": "Library",
     "dashboard": "Dashboard",
     "settings": "Settings",
-    "main": "Main navigation",
-    "mainNavigation": "Main navigation"
+    "main": "Main navigation"
   },
   "language": {
     "label": "Language",
@@ -29,134 +24,33 @@
     "logoAlt": "FitVibe",
     "slogan": "Balance is not a state"
   },
-  "status": {
-    "checking": "Checking server…",
-    "online": "Server online",
-    "offline": "Server offline"
-  },
   "visibility": {
     "labels": {
       "private": "Private",
       "followers": "Followers only",
       "link": "Link-only",
       "public": "Public"
-    },
-    "guards": {
-      "private": "Only you can view this session.",
-      "link": "Anyone with the link can view.",
-      "public": "Visible to everyone on FitVibe."
-    }
-  },
-  "home": {
-    "eyebrow": "FitVibe",
-    "title": "Train smarter. Share progress. Celebrate consistency.",
-    "description": "Plan, log, and analyse your training with coach‑ready detail. Track streaks, compare blocks, and spot recovery trends with zero fluff.",
-    "subtitleOnline": "API connection healthy — status: {{status}}.",
-    "subtitleOnlineFallback": "API connection healthy — ready when you are.",
-    "subtitleOffline": "Working offline. Your changes will sync when the server returns.",
-    "subtitleChecking": "Verifying API health and warming caches…",
-    "ctaPrimary": "Join the private beta",
-    "ctaSecondary": "Talk to the team",
-    "chartTitle": "Consistency trend",
-    "chartDescription": "Seven‑day completion rate across planned sessions.",
-    "chartLabel": "Day: {{label}}",
-    "chartValue": "{{value}}%"
-  },
-  "profile": {
-    "eyebrow": "Athlete profile",
-    "title": "Preferences, privacy, and performance goals.",
-    "description": "Set default visibility, preferred units, and personal best targets so every shared session tells your story.",
-    "edit": "Edit profile",
-    "sections": {
-      "visibility": {
-        "title": "Visibility",
-        "description": "Default session visibility: Followers. Switch to Public for competition recaps."
-      },
-      "units": {
-        "title": "Preferred units",
-        "description": "Weight in kilograms • Distance in kilometers • Pace in min/km."
-      },
-      "achievements": {
-        "title": "Signature achievements",
-        "description": "Back squat 180 kg • Bench 115 kg • Deadlift 210 kg • Boston Marathon qualifier."
-      }
-    },
-    "measurements": {
-      "title": "Measurements",
-      "empty": "No measurements are shown on your profile yet.",
-      "noValue": "No value recorded",
-      "loadError": "Failed to load profile measurements."
-    }
-  },
-  "feed": {
-    "eyebrow": "Community stream",
-    "title": "Share progress with teammates and followers.",
-    "description": "Private work stays private. Public achievements are discoverable and easy to celebrate.",
-    "timestamp": "moments ago",
-    "button": "Open session",
-    "items": {
-      "leah": {
-        "user": "Leah",
-        "note": "New 5RM deadlift at 170 kg — grip work is paying off!",
-        "stats": "17 likes • 6 comments",
-        "visibility": "public"
-      },
-      "marco": {
-        "user": "Marco",
-        "note": "Shared a deload plan with ankle‑rehab protocol.",
-        "stats": "Coach view • Unlisted",
-        "visibility": "link"
-      },
-      "team": {
-        "user": "Team Nordic Velocity",
-        "note": "Weekly leaderboard: Emma reclaimed #1 with 98 streak points.",
-        "stats": "Pinned • Team feed",
-        "visibility": "private"
-      }
-    },
-    "follow": {
-      "follow": "Follow",
-      "unfollow": "Unfollow",
-      "following": "Following",
-      "unfollowed": "Unfollowed",
-      "error": {
-        "title": "Could not update follow",
-        "message": "Please try again."
-      }
     }
   },
   "footer": {
-    "brand": "FitVibe",
     "terms": "Terms and Conditions",
     "privacy": "Privacy Policy",
-    "impressum": "Impressum",
     "contact": "Contact",
     "navigationLabel": "Footer navigation",
-    "termsAriaLabel": "View Terms and Conditions",
-    "privacyAriaLabel": "View Privacy Policy",
-    "impressumAriaLabel": "View Impressum",
-    "contactAriaLabel": "Contact us",
     "expand": "Expand footer",
     "collapse": "Collapse footer",
     "socialMediaLabel": "Social media"
   },
   "terms": {
-    "eyebrow": "Legal",
-    "title": "Terms and Conditions",
-    "description": "Please read our Terms and Conditions carefully before using FitVibe.",
-    "effectiveDate": "Effective Date"
+    "title": "Terms and Conditions"
   },
   "privacy": {
-    "eyebrow": "Legal",
-    "title": "Privacy Policy",
-    "description": "Learn how we collect, use, and protect your personal data.",
-    "effectiveDate": "Effective date"
+    "title": "Privacy Policy"
   },
   "contact": {
     "eyebrow": "Contact",
     "title": "Contact Us",
     "description": "Get in touch with the FitVibe team.",
-    "content": "For inquiries, please contact us at contact@fitvibe.example.com.",
     "form": {
       "emailLabel": "Email",
       "topicLabel": "Topic",
@@ -278,38 +172,14 @@
     },
     "serverChecks": "Final password approval requires server-side security checks.",
     "tooShort": "Use at least {{minimum}} characters.",
-    "minimumMet": "Length requirement met. Consider a longer unique passphrase.",
-    "longPassphrase": "Long passphrase. The server will also check whether it has been breached."
+    "minimumMet": "Length requirement met. Consider a longer unique passphrase."
   },
   "validation": {
     "required": "Fill in this field",
-    "passwordMinLength": "Password must be at least 12 characters long",
-    "passwordLowercase": "Password must include a lowercase letter",
-    "passwordUppercase": "Password must include an uppercase letter",
-    "passwordDigit": "Password must include a digit",
-    "passwordSymbol": "Password must include a symbol",
-    "usernameFormat": "Username may only contain letters, numbers, underscores, dots, or dashes",
-    "sessionIdRequired": "Provide sessionId or revoke scope",
-    "revokeConflict": "Cannot combine revokeAll and revokeOthers"
+    "passwordMinLength": "Password must be at least 12 characters long"
   },
   "dashboard": {
-    "eyebrow": "Readiness pulse",
     "title": "Your training command centre",
-    "description": "Monitor streaks, readiness, and leaderboard changes at a glance. Metrics update in real time after sync or manual logs.",
-    "errorRefresh": "Couldn’t refresh analytics. Showing the last snapshot.",
-    "retry": "Retry",
-    "personalBests": "Personal bests",
-    "volumeAggregates": "Volume aggregates",
-    "selectRange": "Select range",
-    "last4Weeks": "Last 4 weeks",
-    "last8Weeks": "Last 8 weeks",
-    "weekly": "Weekly",
-    "monthly": "Monthly",
-    "refreshing": "Refreshing…",
-    "period": "Period",
-    "volume": "Volume",
-    "sessions": "Sessions",
-    "helperText": "Showing up to 5 periods to keep shared dashboards fast.",
     "vibeformTitle": "Vibeform",
     "vibeformDescription": "Your persisted Vibeform and current calculated training state.",
     "vibeformAccessibleLabel": "Your current Vibeform",
@@ -323,59 +193,11 @@
     "fitnessTestDescription": "Fitness-test scoring is not defined yet. The research workflow remains separate from Dashboard.",
     "fitnessTestAction": "Fitness test information",
     "fitnessTestPending": "Benchmark definition is pending the dedicated research issue.",
-    "metrics": {
-      "streak": "Training streak",
-      "sessionsCompleted": "Sessions completed",
-      "totalVolume": "Total volume",
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days",
-      "trend": "{{change}} vs last period",
-      "trendVolume": "{{change}} kg vs last period",
-      "unknown": "Unknown",
-      "week": "Week {{number}}"
-    },
     "vibeLevel": "Level {{value}}",
     "lastTrained": "Last trained on {{date}}",
     "neverTrained": "Not trained yet",
     "levelNote": "Levels start at 0 and have no upper limit. Training raises a level and rest lowers it, so a high one takes steady work to keep. Points only ever add up.",
     "vibesError": "Your Vibe levels could not be loaded."
-  },
-  "progress": {
-    "eyebrow": "Trends & insights",
-    "title": "Visualise progression with context",
-    "description": "Compare volume, velocity, and readiness across blocks to see how programming changes drive results.",
-    "exportFailed": "Failed to export progress data",
-    "chartRenderFailed": "Failed to render chart",
-    "reloadPage": "Reload page",
-    "presetRange": "Preset range",
-    "customRange": "Custom range",
-    "period": "Period:",
-    "7days": "7 days",
-    "30days": "30 days",
-    "90days": "90 days",
-    "groupBy": "Group by:",
-    "daily": "Daily",
-    "weekly": "Weekly",
-    "exportCsv": "Export CSV",
-    "volumeTrend": "Volume trend",
-    "sessionsTrend": "Sessions trend",
-    "intensityTrend": "Average intensity (RPE)",
-    "exerciseBreakdown": "Exercise breakdown",
-    "failedToLoad": "Failed to load trend data",
-    "failedToLoadExercise": "Failed to load exercise data",
-    "retry": "Retry",
-    "noData": "No data for this period",
-    "noExerciseData": "No exercise data for this period",
-    "exercise": "Exercise",
-    "totalVolume": "Total volume",
-    "avgVolume": "Avg volume",
-    "maxWeight": "Max weight",
-    "trend": "Trend",
-    "trendUp": "Up",
-    "trendDown": "Down",
-    "trendStable": "Stable",
-    "session": "session",
-    "sessions": "sessions"
   },
   "verifyEmail": {
     "eyebrow": "Email verification",
@@ -390,7 +212,6 @@
     "noToken": "No verification token provided",
     "goToLogin": "Go to login",
     "backToRegister": "Back to register",
-    "resendVerification": "Resend verification email",
     "resendEmailLabel": "Email address",
     "resendEmailPlaceholder": "your@email.com",
     "resendButton": "Send verification email",
@@ -399,22 +220,7 @@
     "resendError": "Failed to send verification email. Please try again.",
     "retryAfter": "Please try again in {{seconds}} second(s)."
   },
-  "forgotPassword": {
-    "eyebrow": "Password reset",
-    "titleSuccess": "Check your email",
-    "title": "Forgot your password?",
-    "descSuccess": "If an account exists for that email, we sent reset instructions.",
-    "description": "Enter your email and we’ll send a reset link.",
-    "emailLabel": "Email address",
-    "emailPlaceholder": "you@example.com",
-    "sending": "Sending…",
-    "sendLink": "Send reset link",
-    "backToLogin": "Back to login",
-    "successMessage": "Check your email for the password reset link.",
-    "errorSend": "Failed to send reset email"
-  },
   "resetPassword": {
-    "eyebrow": "Password reset",
     "titleSuccess": "Password reset successful",
     "title": "Reset your password",
     "descSuccess": "Your password was reset. Redirecting to login…",
@@ -432,91 +238,17 @@
     "errorReset": "Failed to reset password",
     "passwordRequirements": {
       "title": "Password Requirements:",
-      "minLength": "Use at least 12 characters (16 for administrators). Long passphrases are welcome.",
-      "uppercase": "At least one uppercase letter (A-Z)",
-      "lowercase": "At least one lowercase letter (a-z)",
-      "digit": "At least one digit (0-9)",
-      "special": "At least one special character (!@#$%^&*...)"
+      "minLength": "Use at least 12 characters (16 for administrators). Long passphrases are welcome."
     }
   },
-  "logger": {
-    "eyebrow": "Logbook",
-    "title": "Capture every rep without breaking flow.",
-    "description": "Track sets, load, tempo, and RPE. Sync with wearables or log manually—your data stays coach‑ready.",
-    "exercise": "Exercise",
-    "sets": "Sets",
-    "reps": "Reps",
-    "load": "Load",
-    "repsPlaceholder": "10",
-    "weightPlaceholder": "80",
-    "rpePlaceholder": "7",
-    "visibilitySettings": "Session Visibility",
-    "currentVisibility": "Current visibility",
-    "visibilityUpdated": "Session visibility updated",
-    "visibilityUpdateFailed": "Failed to update visibility",
-    "visibilityLabel": "Change session visibility",
-    "visibilityPrivate": "Private",
-    "visibilityLink": "Link only",
-    "visibilityPublic": "Public",
-    "visibilityHelp": "Private sessions are only visible to you. Link sessions can be shared via link. Public sessions appear in the community feed."
-  },
   "planner": {
-    "eyebrow": "Session architecture",
-    "title": "Design training blocks with intent.",
-    "description": "Drag, duplicate, and periodise workouts. Planner keeps intensity, volume, and deload ratios on target.",
-    "editBlock": "Edit block",
-    "sessionTitlePlaceholder": "e.g., Upper Body Strength",
-    "notesPlaceholder": "Add session notes, training goals, or context...",
-    "exerciseSearchPlaceholder": "Search for exercises (e.g., squat, bench press)...",
-    "repsPlaceholder": "10",
-    "weightPlaceholder": "80",
-    "rpePlaceholder": "7",
-    "speedPlaceholder": "90",
-    "exerciseNotesPlaceholder": "e.g., Focus on form, slower tempo on eccentrics",
-    "visibility": "Visibility",
-    "visibilityLabel": "Session visibility",
-    "visibilityPrivate": "Private (only you)",
-    "visibilityLink": "Link only (unlisted)",
-    "visibilityPublic": "Public (visible in feed)",
-    "visibilityHelp": "Private sessions are only visible to you. Link sessions can be shared via link. Public sessions appear in the community feed."
-  },
-  "sessions": {
-    "eyebrow": "Training management",
-    "title": "Plan and log your workouts",
-    "description": "Design training blocks and capture every rep without breaking flow.",
-    "plannerTab": "Planner",
-    "loggerTab": "Logger"
-  },
-  "insights": {
-    "eyebrow": "Analytics & trends",
-    "title": "Your performance dashboard",
-    "description": "Monitor readiness, visualise progression, and track your journey with data-driven insights.",
-    "dashboardTab": "Dashboard",
-    "progressTab": "Progress"
-  },
-  "notFound": {
-    "eyebrow": "Navigation",
-    "title": "We couldn’t find that page.",
-    "description": "The route is private or not yet available. Return to the dashboard or contact the team for early access.",
-    "takeMeHome": "Take me home",
-    "goToLanding": "Go to landing"
+    "exerciseSearchPlaceholder": "Search for exercises (e.g., squat, bench press)..."
   },
   "components": {
-    "dateRangePicker": {
-      "from": "From:",
-      "to": "To:"
-    },
-    "maintenanceBanner": {
-      "message": "The system is in read-only mode. Write operations are disabled."
-    },
     "errorBoundary": {
       "title": "Something went wrong",
       "message": "An unexpected error occurred",
       "tryAgain": "Try again"
-    },
-    "mainLayout": {
-      "logo": "FV",
-      "brand": "FitVibe"
     }
   },
   "settings": {
@@ -524,18 +256,8 @@
     "description": "Your preferences and account settings",
     "profile": {
       "title": "Profile Settings",
-      "description": "Update your profile information",
       "displayName": "Display Name",
-      "displayNamePlaceholder": "Your display name",
       "alias": "Alias",
-      "aliasPlaceholder": "Your public alias",
-      "aliasHelp": "Alias may only contain letters, numbers, underscores, dots, or dashes",
-      "email": "Email",
-      "emailCannotChange": "Email cannot be changed",
-      "weight": "Weight",
-      "weightUnit": "Weight Unit",
-      "weightKg": "Kilograms (kg)",
-      "weightLb": "Pounds (lb)",
       "fitnessLevel": "Fitness Level",
       "fitnessLevelBeginner": "Beginner",
       "fitnessLevelIntermediate": "Intermediate",
@@ -546,9 +268,6 @@
       "trainingFrequency1_2": "1-2 times per week",
       "trainingFrequency3_4": "3-4 times per week",
       "trainingFrequency5Plus": "5+ times per week",
-      "weightPlaceholder": "75.5",
-      "passwordPlaceholder": "Enter your password",
-      "twoFactorCodePlaceholder": "Enter 6-digit code",
       "avatar": "Profile Avatar",
       "avatarSelect": "Select Image",
       "avatarUpload": "Upload",
@@ -561,17 +280,9 @@
       "avatarUploadError": "Failed to upload avatar. Please try again.",
       "avatarDeleteSuccess": "Avatar deleted successfully!",
       "avatarDeleteError": "Failed to delete avatar. Please try again.",
-      "avatarPreviewAlt": "Avatar preview",
-      "avatarAlt": "Profile avatar",
-      "emailUnavailable": "Not available",
       "bio": "Bio",
-      "bioPlaceholder": "Tell us about yourself",
-      "saved": "Profile Updated",
       "savedMessage": "Your profile has been updated successfully",
       "saveError": "Failed to save profile",
-      "loadError": "Failed to load profile",
-      "fitnessLevelPlaceholder": "Select fitness level",
-      "trainingFrequencyPlaceholder": "Select training frequency",
       "dateOfBirth": {
         "label": "Date of birth",
         "help": "You can add it once. To correct it later, contact an admin. The fasting tracker needs it, because it is for adults only.",
@@ -584,40 +295,30 @@
         "invalid": "Enter a valid date of birth.",
         "alreadySet": "Your account already has a date of birth.",
         "saveError": "Couldn't save your date of birth. Try again."
-      }
+      },
+      "saveButton": "Save profile"
     },
     "preferences": {
       "title": "Preferences",
-      "description": "Choose your preferred language and measurement system",
       "units": "Units",
       "language": "Language",
       "saveSuccess": "Preferences saved successfully!",
       "saveError": "Failed to save preferences. Please try again.",
       "saveButton": "Save Preferences",
-      "saving": "Saving...",
       "unitsMetric": "Metric (kg, km)",
-      "unitsImperial": "Imperial (lb, mi)",
-      "loadError": "Failed to load preferences. Please try again."
+      "unitsImperial": "Imperial (lb, mi)"
     },
     "privacy": {
       "title": "Privacy Settings",
-      "description": "Control who can see your content and profile information",
-      "loadError": "Failed to load privacy settings",
       "saveError": "Failed to save privacy settings",
-      "saved": "Privacy Settings Updated",
       "savedMessage": "Your privacy settings have been updated",
       "defaultVisibility": "Default Visibility",
-      "defaultVisibilityHelper": "This will be the default visibility for new sessions",
       "allowFollowers": "Allow Followers",
-      "allowFollowersHelper": "Allow other users to follow you",
-      "profileVisibility": "Profile Field Visibility",
       "showEmail": "Show Email Address",
-      "showEmailHelper": "Make your email address visible on your profile",
       "showWeight": "Show Weight",
-      "showWeightHelper": "Make your weight visible on your profile",
       "showFitnessLevel": "Show Fitness Level",
-      "showFitnessLevelHelper": "Make your fitness level visible on your profile",
-      "showOnLeaderboard": "Show me on leaderboards"
+      "showOnLeaderboard": "Show me on leaderboards",
+      "saveButton": "Save privacy settings"
     },
     "dataExport": {
       "export": "Export My Data",
@@ -639,7 +340,6 @@
     "introDescription": "Manage your profile, privacy, security, and account settings.",
     "security": {
       "title": "Two-Factor Authentication (2FA)",
-      "description": "Add an extra layer of security to your account with 2FA",
       "disabledHelp": "2FA is currently disabled. Enable it to secure your account with a time-based one-time password (TOTP).",
       "disabled": "disabled",
       "enable": "Enable 2FA",
@@ -647,22 +347,15 @@
       "restartSetupNotice": "An earlier 2FA setup was not completed. Enter your password to restart setup.",
       "restartSetup": "Restart 2FA setup",
       "scanQr": "Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):",
-      "qrLoading": "Loading QR Code...",
       "qrAlt": "2FA QR Code",
       "enterCode": "Enter the 6-digit code from your app:",
-      "invalidCode": "Please enter a valid 6-digit code",
       "verifyEnable": "Verify and Enable",
       "verifyError": "Invalid code. Please try again.",
-      "enabledSuccess": "2FA enabled successfully!",
       "enabled": "2FA is currently enabled",
       "enabledHelp": "Your account is protected with two-factor authentication.",
       "disablePasswordLabel": "Enter your password to disable 2FA",
       "disable": "Disable 2FA",
-      "disableNeedPassword": "Please enter your password to disable 2FA",
       "disableError": "Failed to disable 2FA. Please check your password and try again.",
-      "disableSuccess": "2FA disabled successfully",
-      "confirmDisableTitle": "Disable Two-Factor Authentication",
-      "confirmDisableMessage": "Are you sure you want to disable 2FA? This will make your account less secure.",
       "confirmDisable": "Yes, Disable 2FA",
       "backupCodes": "Backup Codes",
       "backupCodesHelp": "Save these backup codes in a secure location. You can use them to access your account if you lose your authenticator device.",
@@ -690,33 +383,6 @@
       "deleteSuccess": "Your account has been scheduled for deletion. You will be logged out now.",
       "deleteError": "Failed to delete account. Please try again."
     },
-    "measurements": {
-      "title": "Measurements",
-      "description": "Record values for measurements already enabled on your profile.",
-      "category": "Measurement category",
-      "biometric": "Biometric",
-      "performance": "Performance",
-      "latest": "Latest",
-      "value": "value",
-      "measuredAt": "measured at",
-      "save": "Save",
-      "noneEnabled": "No enabled measurements in this category.",
-      "loadError": "Failed to load measurements.",
-      "saveError": "Failed to save measurement.",
-      "invalidValue": "Enter a value within the allowed range."
-    },
-    "measurementDiscovery": {
-      "title": "Choose measurements",
-      "description": "Search the canonical measurement catalogue and choose what appears on your profile.",
-      "category": "Measurement category",
-      "search": "Search measurements",
-      "searchPlaceholder": "Search by name",
-      "empty": "No measurements found.",
-      "add": "Add",
-      "remove": "Remove",
-      "loadError": "Failed to load measurement catalogue.",
-      "saveError": "Failed to update profile measurements."
-    },
     "vibeform": {
       "title": "Vibeform",
       "description": "Choose how your Vibeform is presented. Dashboard uses these persisted preferences with your current calculated training state.",
@@ -736,251 +402,36 @@
         "balanced": "Balanced",
         "hipDominant": "Hip dominant"
       },
-      "useBodyMeasurements": "Let my height and weight shape the Vibeform"
+      "useBodyMeasurements": "Let my height and weight shape the Vibeform",
+      "saveButton": "Save Vibeform"
     }
   },
   "common": {
-    "retry": "Retry",
     "loading": "Loading…",
     "error": "Error",
-    "success": "Success",
     "cancel": "Cancel",
     "save": "Save",
-    "delete": "Delete",
-    "edit": "Edit",
     "close": "Close",
-    "back": "Back",
-    "next": "Next",
-    "previous": "Previous",
-    "submit": "Submit",
     "confirm": "Confirm"
   },
   "vibes": {
     "strength": {
-      "name": "Strength",
-      "element": "Earth",
-      "activities": "Lifting, strongman, body building"
+      "name": "Strength"
     },
     "agility": {
-      "name": "Agility",
-      "element": "Air",
-      "activities": "Juggling, climbing, bouldering, gymnastics, parkour"
+      "name": "Agility"
     },
     "endurance": {
-      "name": "Endurance",
-      "element": "Water",
-      "activities": "Running, hiking, cycling, rowing, jump rope"
+      "name": "Endurance"
     },
     "explosivity": {
-      "name": "Explosivity",
-      "element": "Fire",
-      "activities": "Sprints, jumps, throws"
+      "name": "Explosivity"
     },
     "intelligence": {
-      "name": "Intelligence",
-      "element": "Shadow",
-      "activities": "Chess, shooting, sailing"
+      "name": "Intelligence"
     },
     "regeneration": {
-      "name": "Regeneration",
-      "element": "Aether",
-      "activities": "Yoga, stretching, fasting"
-    }
-  },
-  "vibesHome": {
-    "title": "Choose Your Vibe",
-    "subtitle": "Select an element to add a new exercise",
-    "addExercise": {
-      "title": "Add Exercise",
-      "selectExisting": "Select Existing Exercise",
-      "createNew": "Create New Exercise",
-      "exerciseName": "Exercise Name",
-      "exerciseNamePlaceholder": "Enter exercise name",
-      "selectVibe": "Selected Vibe",
-      "exerciseDetails": "Exercise Details",
-      "sets": "Sets",
-      "setsPlaceholder": "e.g., 3",
-      "reps": "Reps",
-      "repsPlaceholder": "e.g., 10",
-      "duration": "Duration (minutes)",
-      "durationPlaceholder": "e.g., 30",
-      "resistance": "Resistance / Watts",
-      "resistancePlaceholder": "e.g., 100",
-      "speed": "Speed / Pace",
-      "speedPlaceholder": "e.g., 10 km/h",
-      "distance": "Distance (km)",
-      "distancePlaceholder": "e.g., 5",
-      "rpe": "RPE (1-10)",
-      "rpePlaceholder": "Rate of perceived exertion",
-      "weight": "Weight (kg)",
-      "weightPlaceholder": "e.g., 80",
-      "notes": "Notes (optional)",
-      "notesPlaceholder": "Add any notes...",
-      "cancel": "Cancel",
-      "add": "Log Exercise"
-    },
-    "history": {
-      "title": "Exercise History",
-      "period": "Period",
-      "day": "Day",
-      "week": "Week",
-      "month": "Month",
-      "quarter": "Quarter",
-      "semester": "Semester",
-      "year": "Year",
-      "noExercises": "No exercises found for this period",
-      "exercise": "Exercise",
-      "vibe": "Vibe",
-      "date": "Date"
-    }
-  },
-  "admin": {
-    "userManagement": {
-      "searchPlaceholder": "Search by email, username, or ID..."
-    },
-    "systemControls": {
-      "maintenanceMessagePlaceholder": "e.g., Emergency database maintenance",
-      "durationPlaceholder": "e.g., 30 minutes",
-      "completionMessagePlaceholder": "e.g., Maintenance completed successfully"
-    }
-  },
-  "twoFactor": {
-    "codePlaceholder": "000000"
-  },
-  "exercises": {
-    "selectExercise": "Select exercise",
-    "clearSelection": "Clear selection",
-    "searchPlaceholder": "Search exercises...",
-    "searchLabel": "Search exercises",
-    "noResults": "No exercises found",
-    "noExercises": "No exercises available",
-    "global": "Global",
-    "public": "Public",
-    "private": "Private",
-    "loading": "Loading...",
-    "page": {
-      "eyebrow": "Exercise Library",
-      "title": "Manage Your Exercises",
-      "description": "Create, edit, and manage your personal exercise library. Global exercises are available to all users."
-    },
-    "create": "Create Exercise",
-    "edit": "Edit Exercise",
-    "name": "Name",
-    "type": {
-      "strength": "Strength",
-      "cardio": "Cardio",
-      "powerEndurance": "Power-Endurance"
-    },
-    "muscleGroup": "Muscle Group",
-    "equipment": "Equipment",
-    "description": "Description",
-    "makePublic": "Make this exercise public",
-    "created": "Exercise created successfully",
-    "updated": "Exercise updated successfully",
-    "deleted": "Exercise archived successfully",
-    "createError": "Failed to create exercise",
-    "updateError": "Failed to update exercise",
-    "deleteError": "Failed to archive exercise",
-    "loadError": "Failed to load exercises",
-    "requiredFields": "Name and type are required",
-    "cannotEdit": "You can only edit your own exercises",
-    "cannotArchive": "You can only archive your own exercises",
-    "archiveConfirm": "Archive Exercise",
-    "archiveMessage": "Are you sure you want to archive this exercise? It will be hidden from selectors but retained for historical records.",
-    "allTypes": "All Types",
-    "showArchived": "Show archived",
-    "filterType": "Filter by type"
-  },
-  "coach": {
-    "dashboard": {
-      "eyebrow": "Coach Dashboard",
-      "title": "Manage Your Athletes",
-      "description": "Create training plans, monitor athlete progress, and assign workouts",
-      "metrics": {
-        "athletes": "Athletes",
-        "activeAssignments": "Active Assignments",
-        "completedSessions": "Completed Sessions",
-        "pendingFeedback": "Pending Feedback"
-      },
-      "tabs": {
-        "overview": "Overview",
-        "workouts": "Workouts",
-        "athletes": "Athletes",
-        "assign": "Assign"
-      },
-      "overview": {
-        "recentActivity": {
-          "title": "Recent Activity",
-          "empty": "No recent activity to display"
-        },
-        "quickActions": {
-          "title": "Quick Actions",
-          "createWorkout": "Create Workout",
-          "assignWorkout": "Assign Workout",
-          "viewAthletes": "View Athletes"
-        }
-      },
-      "workouts": {
-        "title": "Workouts",
-        "create": "Create Workout",
-        "empty": "No workouts created yet",
-        "description": "Create reusable workouts that you can assign to multiple athletes. Workouts can include exercises, sets, reps, and other parameters."
-      },
-      "athletes": {
-        "title": "Athletes",
-        "empty": "No athletes assigned yet. Athletes must grant you access through their settings.",
-        "table": {
-          "athlete": "Athlete",
-          "assigned": "Assigned",
-          "completed": "Completed",
-          "adherence": "Adherence",
-          "status": "Status"
-        }
-      },
-      "assign": {
-        "title": "Assign Workout",
-        "selectWorkout": "Select Workout",
-        "selectWorkoutPlaceholder": "Choose a workout...",
-        "selectAthletes": "Select Athletes",
-        "noAthletes": "No athletes available. Athletes must grant you access first.",
-        "assignmentDate": "Assignment Date",
-        "assignButton": "Assign Workout"
-      }
-    }
-  },
-  "gamification": {
-    "achievement": {
-      "earned": "Achievement earned"
-    },
-    "badges": {
-      "title": "Badges",
-      "earned": "Earned",
-      "catalog": "Catalog",
-      "noBadges": "No badges earned yet",
-      "noCatalog": "No badges in the catalog",
-      "progress": "Progress"
-    },
-    "points": {
-      "total": "Total points",
-      "recent": "Recent"
-    },
-    "pointsHistory": "Points history",
-    "noPointsHistory": "No points history yet",
-    "noPointsHistoryDescription": "Earn points by completing sessions and challenges.",
-    "pointsEarned": "Points earned",
-    "leaderboard": {
-      "title": "Leaderboard",
-      "global": "Global",
-      "friends": "Friends",
-      "empty": "No rankings yet",
-      "badges": "badges",
-      "yourRank": "Your rank: {{rank}}",
-      "period": {
-        "week": "Week",
-        "month": "Month",
-        "year": "Year",
-        "all": "All time"
-      }
+      "name": "Regeneration"
     }
   },
   "homeSurface": {
@@ -1048,7 +499,6 @@
     "sharedOn": "Shared by {{name}} · {{date}}",
     "bookmarkError": "The bookmark could not be updated.",
     "actions": {
-      "copy": "Copy to my plan",
       "bookmark": "Bookmark",
       "unbookmark": "Remove bookmark",
       "report": "Report"
@@ -1090,9 +540,7 @@
     },
     "actions": {
       "plan": "Plan a workout",
-      "start": "Start a workout",
-      "log": "Log a workout",
-      "options": "Workout options"
+      "start": "Start a workout"
     },
     "navigation": {
       "previousMonth": "Previous month",
@@ -1598,39 +1046,15 @@
   },
   "notifications": {
     "region": "Notifications",
-    "close": "Close notification",
-    "dismiss": "Close notification"
+    "close": "Close notification"
   },
   "theme": {
     "toLight": "Switch to light mode",
     "toDark": "Switch to dark mode"
   },
-  "vibeformAccessibility": {
-    "yourVibeform": "Your Vibeform"
-  },
   "seo": {
     "title": "FitVibe – Plan, Log & Share Your Training",
     "description": "Plan, log, and share your training sessions. Track progress across six elemental vibes: Strength, Agility, Endurance, Explosivity, Intelligence, and Regeneration."
-  },
-  "dashboardAnalytics": {
-    "streak": "Training streak",
-    "sessions": "Sessions completed",
-    "volume": "Total volume",
-    "days": "{{count}} days",
-    "trend": "{{change}} vs last period",
-    "volumeTrend": "{{change}}k kg vs last period",
-    "volumeValue": "{{value}}k kg",
-    "zeroVolume": "0 kg",
-    "unknown": "Unknown",
-    "week": "Week {{number}}"
-  },
-  "themeToggle": {
-    "switchToLight": "Switch to light mode",
-    "switchToDark": "Switch to dark mode"
-  },
-  "vibeformConstellation": {
-    "accessibleLabel": "Vibeform dashboard",
-    "athleteLabel": "Athlete Vibeform"
   },
   "liveWorkout": {
     "title": "Live workout",

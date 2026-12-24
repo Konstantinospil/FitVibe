@@ -3,16 +3,23 @@ import type { Request, Response } from "express";
 
 import {
   addBioValue,
+  addPerfValue,
   createBioAttribute,
+  createPerfAttribute,
   listBioAttributes,
   listBioValues,
+  listPerfAttributes,
+  listPerfValues,
+  listValuesInRange,
   updateBioVisibility,
+  updatePerfVisibility,
 } from "../../../../apps/backend/src/modules/measurements/measurements.controller.js";
 import {
   addMeasurementValue,
   createMeasurementAttribute,
   listMeasurementAttributesForUser,
   listMeasurementHistory,
+  listMeasurementsInRange,
   updateMeasurementVisibility,
 } from "../../../../apps/backend/src/modules/measurements/measurements.service.js";
 
@@ -21,6 +28,7 @@ jest.mock("../../../../apps/backend/src/modules/measurements/measurements.servic
   createMeasurementAttribute: jest.fn(),
   listMeasurementAttributesForUser: jest.fn(),
   listMeasurementHistory: jest.fn(),
+  listMeasurementsInRange: jest.fn(),
   updateMeasurementVisibility: jest.fn(),
 }));
 
@@ -210,5 +218,55 @@ describe("measurements controller", () => {
     expect(addMeasurementValue).not.toHaveBeenCalled();
     expect(listMeasurementHistory).not.toHaveBeenCalled();
     expect(updateMeasurementVisibility).not.toHaveBeenCalled();
+  });
+
+  it("keeps performance measurements apart from body measurements", async () => {
+    const request = (parts: object) =>
+      ({
+        user: { sub: "user-1" },
+        params: { attributeId: ATTRIBUTE_ID },
+        query: {},
+        ...parts,
+      }) as unknown as Request;
+    const res = createResponse();
+
+    await listPerfAttributes(request({}), res);
+    expect(listMeasurementAttributesForUser).toHaveBeenCalledWith(
+      "perf",
+      "user-1",
+      expect.anything(),
+    );
+    await listPerfValues(request({ query: { limit: "5" } }), res);
+    expect(listMeasurementHistory).toHaveBeenCalledWith("perf", "user-1", ATTRIBUTE_ID, 5);
+    await addPerfValue(request({ body: { valueNumber: 250 } }), res);
+    expect(addMeasurementValue).toHaveBeenCalledWith(
+      "perf",
+      "user-1",
+      ATTRIBUTE_ID,
+      250,
+      undefined,
+    );
+    await updatePerfVisibility(request({ body: { isVisible: false } }), res);
+    expect(updateMeasurementVisibility).toHaveBeenCalledWith("perf", "user-1", ATTRIBUTE_ID, false);
+    await createPerfAttribute(request({ body: {} }), res);
+    expect(res.status).toHaveBeenLastCalledWith(400);
+    expect(createMeasurementAttribute).not.toHaveBeenCalled();
+  });
+
+  it("lists what was recorded in a range and refuses one that is too long", async () => {
+    const from = "2026-12-01T00:00:00Z";
+    const range = (to: string) =>
+      ({ user: { sub: "user-1" }, query: { from, to, lang: "de" } }) as unknown as Request;
+    const res = createResponse();
+    jest.mocked(listMeasurementsInRange).mockResolvedValue([]);
+
+    const to = "2026-12-31T00:00:00Z";
+    await listValuesInRange(range(to), res);
+    expect(listMeasurementsInRange).toHaveBeenCalledWith("user-1", { from, to }, "de");
+    expect(res.json).toHaveBeenCalledWith({ values: [] });
+    await expect(listValuesInRange(range("2027-12-31T00:00:00Z"), res)).rejects.toMatchObject({
+      status: 400,
+      code: "INVALID_RANGE",
+    });
   });
 });
