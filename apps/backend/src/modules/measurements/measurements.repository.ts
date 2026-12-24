@@ -149,7 +149,12 @@ export async function withMeasurementTransaction<T>(
   return db.transaction(work);
 }
 
-export async function listLatestAttributeValues(category: "bio" | "perf", userId: string) {
+/** The newest value of each definition, or the newest up to `asOf`. */
+export async function listLatestAttributeValues(
+  category: "bio" | "perf",
+  userId: string,
+  asOf?: string,
+) {
   const table = valuesTable(category);
   const result = await db.raw<{ rows: MeasurementValueRow[] }>(
     `
@@ -163,11 +168,26 @@ export async function listLatestAttributeValues(category: "bio" | "perf", userId
       FROM ${table}
       WHERE user_id = ?
         AND deactivated_at IS NULL
+        AND measured_at <= COALESCE(?::timestamptz, 'infinity')
       ORDER BY attribute_id, measured_at DESC, created_at DESC
     `,
-    [userId],
+    [userId, asOf ?? null],
   );
   return result.rows ?? [];
+}
+
+/** Every value recorded in a range, oldest first, with the definition it belongs to. */
+export async function listAttributeValuesInRange(
+  category: "bio" | "perf",
+  userId: string,
+  from: string,
+  to: string,
+): Promise<MeasurementValueRow[]> {
+  return db<MeasurementValueRow>(valuesTable(category))
+    .where({ user_id: userId })
+    .whereNull("deactivated_at")
+    .whereBetween("measured_at", [from, to])
+    .orderBy([{ column: "measured_at" }, { column: "created_at" }]);
 }
 
 /** A user's recorded values for one definition, newest measurement first. */

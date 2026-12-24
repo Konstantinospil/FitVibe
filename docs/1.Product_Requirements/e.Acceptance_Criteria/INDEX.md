@@ -678,30 +678,30 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 | AC ID        | Story ID                                               | Status   | Test Method             | File                                 |
 | ------------ | ------------------------------------------------------ | -------- | ----------------------- | ------------------------------------ |
-| US-25.1-AC01 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Proposed | Integration + E2E       | [US-25.1-AC01.md](./US-25.1-AC01.md) |
-| US-25.1-AC02 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Proposed | Integration             | [US-25.1-AC02.md](./US-25.1-AC02.md) |
-| US-25.1-AC03 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Proposed | Component + Integration | [US-25.1-AC03.md](./US-25.1-AC03.md) |
+| US-25.1-AC01 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Integration + E2E       | [US-25.1-AC01.md](./US-25.1-AC01.md) |
+| US-25.1-AC02 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Integration             | [US-25.1-AC02.md](./US-25.1-AC02.md) |
+| US-25.1-AC03 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Component + Integration | [US-25.1-AC03.md](./US-25.1-AC03.md) |
 
 #### US-25.2: Import Weight From a File
 
 | AC ID        | Story ID                                                          | Status   | Test Method             | File                                 |
 | ------------ | ----------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
-| US-25.2-AC01 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Proposed | Integration + Component | [US-25.2-AC01.md](./US-25.2-AC01.md) |
-| US-25.2-AC02 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Proposed | Integration + E2E       | [US-25.2-AC02.md](./US-25.2-AC02.md) |
+| US-25.2-AC01 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Approved | Integration + Component | [US-25.2-AC01.md](./US-25.2-AC01.md) |
+| US-25.2-AC02 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Approved | Integration + E2E       | [US-25.2-AC02.md](./US-25.2-AC02.md) |
 
 #### US-25.3: Track a Fast
 
 | AC ID        | Story ID                                             | Status   | Test Method        | File                                 |
 | ------------ | ---------------------------------------------------- | -------- | ------------------ | ------------------------------------ |
-| US-25.3-AC01 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Proposed | Integration + E2E  | [US-25.3-AC01.md](./US-25.3-AC01.md) |
-| US-25.3-AC02 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Proposed | Integration + E2E  | [US-25.3-AC02.md](./US-25.3-AC02.md) |
-| US-25.3-AC03 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Proposed | Unit + Integration | [US-25.3-AC03.md](./US-25.3-AC03.md) |
-| US-25.3-AC04 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Proposed | Integration        | [US-25.3-AC04.md](./US-25.3-AC04.md) |
+| US-25.3-AC01 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration + E2E  | [US-25.3-AC01.md](./US-25.3-AC01.md) |
+| US-25.3-AC02 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration + E2E  | [US-25.3-AC02.md](./US-25.3-AC02.md) |
+| US-25.3-AC03 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Unit + Integration | [US-25.3-AC03.md](./US-25.3-AC03.md) |
+| US-25.3-AC04 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration        | [US-25.3-AC04.md](./US-25.3-AC04.md) |
 
 #### US-25.4: See My Days in the Calendar
 
 | AC ID        | Story ID                                                            | Status   | Test Method           | File                                 |
 | ------------ | ------------------------------------------------------------------- | -------- | --------------------- | ------------------------------------ |
-| US-25.4-AC01 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Proposed | Unit + Integration    | [US-25.4-AC01.md](./US-25.4-AC01.md) |
-| US-25.4-AC02 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Proposed | Component + E2E + axe | [US-25.4-AC02.md](./US-25.4-AC02.md) |
-| US-25.4-AC03 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Proposed | Component + E2E       | [US-25.4-AC03.md](./US-25.4-AC03.md) |
+| US-25.4-AC01 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Unit + Integration    | [US-25.4-AC01.md](./US-25.4-AC01.md) |
+| US-25.4-AC02 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E + axe | [US-25.4-AC02.md](./US-25.4-AC02.md) |
+| US-25.4-AC03 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E       | [US-25.4-AC03.md](./US-25.4-AC03.md) |

@@ -56,6 +56,14 @@ import {
   valueSchema,
   visibilitySchema,
 } from "../../../apps/backend/src/modules/measurements/measurements.controller.js";
+import { journalRouter } from "../../../apps/backend/src/modules/journal/journal.routes.js";
+import { saveJournalEntrySchema } from "../../../apps/backend/src/modules/journal/journal.schemas.js";
+import { fastsRouter } from "../../../apps/backend/src/modules/fasts/fasts.routes.js";
+import {
+  startFastSchema,
+  updateFastSchema,
+} from "../../../apps/backend/src/modules/fasts/fasts.schemas.js";
+import { weightImportSchema } from "../../../apps/backend/src/modules/measurements/measurements.controller.js";
 import { measurementsRouter } from "../../../apps/backend/src/modules/measurements/measurements.routes.js";
 import openApiSpec from "../../../apps/backend/openapi/openapi.json";
 
@@ -85,6 +93,10 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "UpdateProfileRequest", schema: UpdateProfileSchema },
   { name: "UpdatePreferencesRequest", schema: UpdatePreferencesSchema },
   { name: "CreateUserRequest", schema: CreateUserSchema },
+  { name: "SaveJournalEntryRequest", schema: saveJournalEntrySchema },
+  { name: "StartFastRequest", schema: startFastSchema },
+  { name: "UpdateFastRequest", schema: updateFastSchema },
+  { name: "WeightImportRequest", schema: weightImportSchema },
   { name: "CreateExerciseRequest", schema: createExerciseSchema },
   { name: "UpdateExerciseRequest", schema: updateExerciseSchema },
   { name: "CreateExerciseTypeRequest", schema: CreateExerciseTypeSchema },
@@ -312,18 +324,22 @@ describe("OpenAPI contract alignment", () => {
     expect(Object.keys(paths["/workouts/{id}"] ?? {}).sort()).toEqual(["delete", "get", "patch"]);
   });
 
-  it("documents every measurement route, and only those", () => {
-    const served = measurementsRouter.stack
+  it.each([
+    ["measurements", measurementsRouter],
+    ["journal", journalRouter],
+    ["fasts", fastsRouter],
+  ])("documents every route under /%s, and only those", (mount, router) => {
+    const served = router.stack
       .flatMap(({ route }) =>
         route
           ? route.stack
               .filter(({ method }) => method)
-              .map(({ method }) => `${method} /measurements${route.path}`)
+              .map(({ method }) => `${method} /${mount}${route.path === "/" ? "" : route.path}`)
           : [],
       )
       .map((operation) => operation.replace(/:(\w+)/g, "{$1}"));
     const documented = Object.entries((openApiSpec as any).paths)
-      .filter(([path]) => path.startsWith("/measurements/"))
+      .filter(([path]) => path === `/${mount}` || path.startsWith(`/${mount}/`))
       .flatMap(([path, operations]) =>
         Object.keys(operations as object).map((method) => `${method} ${path}`),
       );

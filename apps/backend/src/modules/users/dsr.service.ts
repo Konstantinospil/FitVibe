@@ -1,3 +1,5 @@
+import { FASTS_TABLE } from "../fasts/fasts.repository.js";
+import { JOURNAL_TABLE } from "../journal/journal.repository.js";
 import { db } from "../../db/connection.js";
 import { insertAudit } from "../common/audit.util.js";
 import { HttpError } from "../../utils/http.js";
@@ -148,6 +150,8 @@ export async function executeAccountDeletion(userId: string): Promise<void> {
     await trx("user_points").where({ user_id: userId }).del();
     await trx("badges").where({ user_id: userId }).del();
 
+    await trx(JOURNAL_TABLE).where({ user_id: userId }).del();
+    await trx(FASTS_TABLE).where({ user_id: userId }).del();
     await trx("bio_attribute_values").where({ user_id: userId }).del();
     await trx("bio_attribute_selections").where({ user_id: userId }).del();
     await trx("perf_attribute_values").where({ user_id: userId }).del();

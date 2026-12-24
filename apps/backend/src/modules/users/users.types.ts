@@ -147,6 +147,8 @@ export interface UserDataExportBundle {
     perf: Record<string, unknown>[];
     consents: Record<string, unknown>[];
   };
+  /** FR-018: Journal entries and fasts. */
+  dailyTracking: { journal: Record<string, unknown>[]; fasts: Record<string, unknown>[] };
   social: {
     followers: Record<string, unknown>[];
     following: Record<string, unknown>[];

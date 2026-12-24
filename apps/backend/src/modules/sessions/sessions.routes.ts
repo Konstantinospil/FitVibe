@@ -23,6 +23,7 @@ import {
   addIntakeEntryHandler,
   deleteIntakeEntryHandler,
 } from "./sessions.controller.js";
+import { listSessionMarksHandler } from "./sessions.marks.js";
 import { singleImageUpload } from "../../services/imageUpload.service.js";
 import { requireAccessToken } from "../auth/auth.middleware.js";
 import { rateLimit } from "../common/rateLimiter.js";
@@ -35,6 +36,13 @@ sessionsRouter.get(
   rateLimit("sessions_list"),
   requireAccessToken,
   asyncHandler(listSessionsHandler),
+);
+// Before "/:id", which would take "marks" for an id.
+sessionsRouter.get(
+  "/marks",
+  rateLimit("sessions_list"),
+  requireAccessToken,
+  asyncHandler(listSessionMarksHandler),
 );
 sessionsRouter.get(
   "/:id",

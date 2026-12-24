@@ -50,6 +50,10 @@
       "description": "Reusable workouts in the Library (ADR-052)"
     },
     {
+      "name": "Daily tracking",
+      "description": "Journal, fasting and calendar data (FR-018)"
+    },
+    {
       "name": "Measurements",
       "description": "Body and performance measurements (E21)"
     },
@@ -2971,6 +2975,15 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "description": "Answer with the newest values up to this moment instead of today's.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -3414,6 +3427,15 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "description": "Answer with the newest values up to this moment instead of today's.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
           }
         ],
         "responses": {
@@ -3821,6 +3843,1206 @@
         }
       }
     },
+    "/journal": {
+      "get": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List the current user's Journal entries, oldest first",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The entries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JournalEntry"
+                      }
+                    }
+                  },
+                  "required": ["entries"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/journal/{date}": {
+      "put": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create or replace the day's Journal entry",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "description": "The athlete's calendar day. A day that has begun nowhere yet is refused.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveJournalEntryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The entry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entry": {
+                      "$ref": "#/components/schemas/JournalEntry"
+                    }
+                  },
+                  "required": ["entry"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete the day's Journal entry",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "description": "The athlete's calendar day. A day that has begun nowhere yet is refused.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted, or there was none."
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fasts": {
+      "get": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List finished fasts, newest first",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fast"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["data", "total", "limit", "offset"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Start a fast, now or at an earlier time",
+        "description": "After 24 hours a running fast gets one reminder by email; it keeps running.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartFastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The running fast.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fast": {
+                      "$ref": "#/components/schemas/Fast"
+                    }
+                  },
+                  "required": ["fast"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`FAST_ALREADY_RUNNING`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`FAST_IN_FUTURE`, `FAST_ENDS_BEFORE_START` or `FAST_OVERLAPS`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fasts/running": {
+      "get": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the running fast",
+        "responses": {
+          "200": {
+            "description": "The fast, or null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fast": {
+                      "nullable": true,
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/Fast"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["fast"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fasts/range": {
+      "get": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List every fast that touches a range, for the calendar",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The fasts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fasts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Fast"
+                      }
+                    }
+                  },
+                  "required": ["fasts"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fasts/{id}": {
+      "patch": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Correct a fast's times",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFastRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The fast.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fast": {
+                      "$ref": "#/components/schemas/Fast"
+                    }
+                  },
+                  "required": ["fast"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`FAST_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`FAST_IN_FUTURE`, `FAST_ENDS_BEFORE_START` or `FAST_OVERLAPS`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a fast",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`FAST_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fasts/{id}/end": {
+      "post": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "End a fast now",
+        "description": "Ending it again keeps the first end.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The fast.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "fast": {
+                      "$ref": "#/components/schemas/Fast"
+                    }
+                  },
+                  "required": ["fast"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`FAST_NOT_FOUND`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`FAST_IN_FUTURE`, `FAST_ENDS_BEFORE_START` or `FAST_OVERLAPS`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/measurements/values": {
+      "get": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List everything the current user measured in a range",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Language of the names."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The values, oldest first per category.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RecordedMeasurement"
+                      }
+                    }
+                  },
+                  "required": ["values"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/measurements/weight-import/preview": {
+      "post": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Check a weight file without saving",
+        "description": "CSV with the columns `date` (`YYYY-MM-DD`) and `weight`, at most 2,000 rows. A day that already has a weight keeps it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeightImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counts, and the rows with errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, `WEIGHT_IMPORT_COLUMNS`, `WEIGHT_IMPORT_EMPTY` or `WEIGHT_IMPORT_TOO_LONG`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/measurements/weight-import": {
+      "post": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Record the valid rows of a weight file",
+        "description": "CSV with the columns `date` (`YYYY-MM-DD`) and `weight`, at most 2,000 rows. A day that already has a weight keeps it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeightImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Counts, and the rows with errors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, `WEIGHT_IMPORT_COLUMNS`, `WEIGHT_IMPORT_EMPTY` or `WEIGHT_IMPORT_TOO_LONG`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/marks": {
+      "get": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List what the calendar marks for completed workouts",
+        "description": "Only workouts with a completed set. Cardio means a completed set of the type Endurance, Cardio or HIIT; body areas count completed sets by the exercise's muscle group.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "At most 62 days between `from` and `to`.",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The marks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "marks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SessionMark"
+                      }
+                    }
+                  },
+                  "required": ["marks"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/vibeforms/me": {
       "get": {
         "summary": "Get the current user's normalized Vibeform",
@@ -4116,6 +5338,239 @@
           "createdAt",
           "updatedAt"
         ]
+      },
+      "SaveJournalEntryRequest": {
+        "type": "object",
+        "description": "The whole entry; at least one value.",
+        "properties": {
+          "mood": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true,
+            "default": null,
+            "description": "1 very low to 5 very good"
+          },
+          "stress": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true,
+            "default": null,
+            "description": "1 none to 5 very high"
+          },
+          "sleepQuality": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true,
+            "default": null,
+            "description": "1 very poor to 5 very good"
+          }
+        },
+        "additionalProperties": false
+      },
+      "JournalEntry": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "mood": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true,
+            "default": null,
+            "description": "1 very low to 5 very good"
+          },
+          "stress": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true,
+            "default": null,
+            "description": "1 none to 5 very high"
+          },
+          "sleepQuality": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true,
+            "default": null,
+            "description": "1 very poor to 5 very good"
+          }
+        },
+        "required": ["date", "mood", "stress", "sleepQuality"]
+      },
+      "StartFastRequest": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateFastRequest": {
+        "type": "object",
+        "description": "At least one time.",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Fast": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "remindAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "24 hours after the start."
+          }
+        },
+        "required": ["id", "startedAt", "endedAt", "remindAt"]
+      },
+      "WeightImportRequest": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 500000
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["kg", "lb"]
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "IANA name, such as Europe/Berlin."
+          }
+        },
+        "required": ["content", "unit", "timeZone"],
+        "additionalProperties": false
+      },
+      "WeightImportReport": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "integer",
+            "description": "Rows that would be, or were, recorded."
+          },
+          "alreadyRecorded": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "missing_value",
+                    "invalid_date",
+                    "future_date",
+                    "duplicate_date",
+                    "not_a_number",
+                    "out_of_range"
+                  ]
+                }
+              },
+              "required": ["line", "reason"]
+            }
+          }
+        },
+        "required": ["ready", "alreadyRecorded", "errors"]
+      },
+      "RecordedMeasurement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["bio", "perf"]
+          },
+          "label": {
+            "type": "string"
+          },
+          "unitType": {
+            "type": "string",
+            "enum": ["length", "weight", "volume", "ratio", "count", "time", "power", "percentage"]
+          },
+          "granularity": {
+            "type": "string"
+          },
+          "valueNumber": {
+            "type": "number"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "label",
+          "unitType",
+          "granularity",
+          "valueNumber",
+          "measuredAt"
+        ]
+      },
+      "SessionMark": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plannedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cardio": {
+            "type": "boolean"
+          },
+          "bodyAreas": {
+            "type": "object",
+            "description": "Completed sets per trained area.",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": ["sessionId", "plannedAt", "cardio", "bodyAreas"]
       },
       "MeasurementValue": {
         "type": "object",

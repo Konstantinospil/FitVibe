@@ -28,7 +28,7 @@
 | [E22](./E22-vibe-balance.md)                    | Vibe Balance                   | FR-015                 | Done        | High     | GOLD   | 8-10 story points                 |
 | [E23](./E23-challenges.md)                      | Challenges                     | FR-016                 | Open        | Medium   | SILVER | 23 story points (phase 1)         |
 | [E24](./E24-age-based-access.md)                | Age-based Access               | FR-017                 | Progressing | High     | SILVER | 14 story points                   |
-| [E25](./E25-daily-tracking.md)                  | Daily Tracking                 | FR-018                 | Proposed    | Medium   | SILVER | 18 story points                   |
+| [E25](./E25-daily-tracking.md)                  | Daily Tracking                 | FR-018                 | Progressing | Medium   | SILVER | 18 story points                   |
 
 ## By Status
 

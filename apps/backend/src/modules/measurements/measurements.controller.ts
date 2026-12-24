@@ -1,17 +1,24 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { requireUser } from "../../utils/http.js";
+import { HttpError, requireUser, requireUserId } from "../../utils/http.js";
+import { timeRangeSchema } from "../../utils/days.js";
+import { validTimeZone } from "../plans/plans.activation.schedule.js";
+import { importWeights } from "./weight-import.service.js";
+import { TIME_ZONE_MAX_LENGTH, WEIGHT_IMPORT_LIMITS } from "./weight-import.parser.js";
 import {
   addMeasurementValue,
   createMeasurementAttribute,
   listMeasurementAttributesForUser,
   listMeasurementHistory,
+  listMeasurementsInRange,
   updateMeasurementVisibility,
 } from "./measurements.service.js";
 
 const listQuerySchema = z.object({
   q: z.string().optional(),
   lang: z.string().min(2).max(10).optional(),
+  // The newest values up to this moment instead of today (the Journal's earlier days).
+  asOf: z.string().datetime({ offset: true }).optional(),
   includeHidden: z
     .string()
     .transform((value) => value === "true")
@@ -36,6 +43,14 @@ export const valueSchema = z.object({
   valueNumber: z.number(),
   measuredAt: z.string().datetime({ offset: true }).optional(),
 });
+
+export const weightImportSchema = z
+  .object({
+    content: z.string().max(WEIGHT_IMPORT_LIMITS.maxCharacters),
+    unit: z.enum(["kg", "lb"]),
+    timeZone: z.string().max(TIME_ZONE_MAX_LENGTH).refine(validTimeZone, "Unknown time zone"),
+  })
+  .strict();
 
 /** Values returned by a history request. */
 export const MEASUREMENT_HISTORY_LIMITS = { default: 10, max: 100 } as const;
@@ -80,6 +95,7 @@ async function listAttributes(category: "bio" | "perf", req: Request, res: Respo
   const attributes = await listMeasurementAttributesForUser(category, userId, {
     q: parsed.data.q,
     lang: parsed.data.lang,
+    asOf: parsed.data.asOf,
     includeHidden: parsed.data.includeHidden,
   });
   res.json({ attributes });
@@ -217,3 +233,36 @@ export async function listBioValues(req: Request, res: Response): Promise<void> 
 export async function listPerfValues(req: Request, res: Response): Promise<void> {
   await listValues("perf", req, res);
 }
+
+/** GET /measurements/values?from&to: everything recorded in the range. */
+export async function listValuesInRange(req: Request, res: Response): Promise<void> {
+  const userId = requireUserId(req);
+  const range = timeRangeSchema.safeParse(req.query);
+  if (!range.success) {
+    throw new HttpError(400, "INVALID_RANGE", "INVALID_RANGE", range.error.flatten());
+  }
+  const lang = typeof req.query.lang === "string" ? req.query.lang : undefined;
+  res.json({ values: await listMeasurementsInRange(userId, range.data, lang) });
+}
+
+const weightImportHandler =
+  (save: boolean) =>
+  async (req: Request, res: Response): Promise<void> => {
+    const userId = requireUserId(req);
+    const input = weightImportSchema.safeParse(req.body ?? {});
+    if (!input.success) {
+      throw new HttpError(
+        400,
+        "WEIGHT_IMPORT_INVALID",
+        "WEIGHT_IMPORT_INVALID",
+        input.error.flatten(),
+      );
+    }
+    res.json(await importWeights(userId, input.data, save));
+  };
+
+/** POST /measurements/weight-import/preview: checks the file and saves nothing. */
+export const previewWeightImport = weightImportHandler(false);
+
+/** POST /measurements/weight-import: checks the file again and records its valid rows. */
+export const runWeightImport = weightImportHandler(true);

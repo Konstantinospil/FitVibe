@@ -176,6 +176,12 @@ function measurementPaths(collection, kind) {
             schema: { type: "string", minLength: 2, maxLength: 10 },
           },
           { name: "includeHidden", in: "query", schema: { type: "boolean", default: false } },
+          {
+            name: "asOf",
+            in: "query",
+            description: "Answer with the newest values up to this moment instead of today's.",
+            schema: { type: "string", format: "date-time" },
+          },
         ],
         responses: {
           200: described("The measurements.", "MeasurementAttributeList"),
@@ -438,6 +444,335 @@ const exerciseIdParameter = {
   in: "path",
   required: true,
   schema: { type: "string", format: "uuid" },
+};
+
+/** Two bounds, both included; a calendar page and some room (utils/days.ts). */
+const rangeParameters = (format) =>
+  ["from", "to"].map((name) => ({
+    ...queryParameter(name, { type: "string", format }, "At most 62 days between `from` and `to`."),
+    required: true,
+  }));
+
+const journalDate = {
+  name: "date",
+  in: "path",
+  required: true,
+  description: "The athlete's calendar day. A day that has begun nowhere yet is refused.",
+  schema: { type: "string", format: "date" },
+};
+
+const journalScale = (description) => ({
+  type: "integer",
+  minimum: 1,
+  maximum: 5,
+  nullable: true,
+  default: null,
+  description,
+});
+const journalValues = {
+  mood: journalScale("1 very low to 5 very good"),
+  stress: journalScale("1 none to 5 very high"),
+  sleepQuality: journalScale("1 very poor to 5 very good"),
+};
+
+/** FR-018: the Journal, the fasting tracker, the weight import and the calendar's data. */
+const trackingErrors = {
+  400: described("Invalid date, range or body.", "ErrorResponse"),
+  ...measurementErrors,
+};
+const fastErrors = {
+  ...trackingErrors,
+  403: described(
+    "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+    "ErrorResponse",
+  ),
+};
+const fastNotFound = described("`FAST_NOT_FOUND`", "ErrorResponse");
+const fastImpossible = described(
+  "`FAST_IN_FUTURE`, `FAST_ENDS_BEFORE_START` or `FAST_OVERLAPS`.",
+  "ErrorResponse",
+);
+const journalOperation = { tags: ["Daily tracking"], security: [bearerAuth] };
+const body = (name) => ({
+  required: true,
+  ...jsonContent(`#/components/schemas/${name}`),
+});
+const inline = (description, properties) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: { type: "object", properties, required: Object.keys(properties) },
+    },
+  },
+});
+const listOf = (name) => ({ type: "array", items: { $ref: `#/components/schemas/${name}` } });
+const weightImport = (summary) => ({
+  post: {
+    ...journalOperation,
+    summary,
+    description:
+      "CSV with the columns `date` (`YYYY-MM-DD`) and `weight`, at most 2,000 rows. A day that " +
+      "already has a weight keeps it.",
+    requestBody: body("WeightImportRequest"),
+    responses: {
+      200: described("Counts, and the rows with errors.", "WeightImportReport"),
+      ...trackingErrors,
+      400: described(
+        "Invalid body, `WEIGHT_IMPORT_COLUMNS`, `WEIGHT_IMPORT_EMPTY` or `WEIGHT_IMPORT_TOO_LONG`.",
+        "ErrorResponse",
+      ),
+      403: described("`MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.", "ErrorResponse"),
+    },
+  },
+});
+const dailyTrackingPaths = {
+  "/journal": {
+    get: {
+      ...journalOperation,
+      summary: "List the current user's Journal entries, oldest first",
+      parameters: rangeParameters("date"),
+      responses: {
+        200: inline("The entries.", { entries: listOf("JournalEntry") }),
+        ...trackingErrors,
+      },
+    },
+  },
+  "/journal/{date}": {
+    put: {
+      ...journalOperation,
+      summary: "Create or replace the day's Journal entry",
+      parameters: [journalDate],
+      requestBody: body("SaveJournalEntryRequest"),
+      responses: {
+        200: inline("The entry.", { entry: { $ref: "#/components/schemas/JournalEntry" } }),
+        ...trackingErrors,
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Delete the day's Journal entry",
+      parameters: [journalDate],
+      responses: { 204: { description: "Deleted, or there was none." }, ...trackingErrors },
+    },
+  },
+  "/fasts": {
+    get: {
+      ...journalOperation,
+      summary: "List finished fasts, newest first",
+      parameters: [
+        queryParameter("limit", { type: "integer", minimum: 1, maximum: 50, default: 10 }),
+        queryParameter("offset", { type: "integer", minimum: 0, default: 0 }),
+      ],
+      responses: {
+        200: inline("One page.", {
+          data: listOf("Fast"),
+          total: { type: "integer" },
+          limit: { type: "integer" },
+          offset: { type: "integer" },
+        }),
+        ...fastErrors,
+      },
+    },
+    post: {
+      ...journalOperation,
+      summary: "Start a fast, now or at an earlier time",
+      description: "After 24 hours a running fast gets one reminder by email; it keeps running.",
+      requestBody: body("StartFastRequest"),
+      responses: {
+        201: inline("The running fast.", { fast: { $ref: "#/components/schemas/Fast" } }),
+        ...fastErrors,
+        409: described("`FAST_ALREADY_RUNNING`", "ErrorResponse"),
+        422: fastImpossible,
+      },
+    },
+  },
+  "/fasts/running": {
+    get: {
+      ...journalOperation,
+      summary: "Read the running fast",
+      responses: {
+        200: inline("The fast, or null.", {
+          fast: { nullable: true, allOf: [{ $ref: "#/components/schemas/Fast" }] },
+        }),
+        ...fastErrors,
+      },
+    },
+  },
+  "/fasts/range": {
+    get: {
+      ...journalOperation,
+      summary: "List every fast that touches a range, for the calendar",
+      parameters: rangeParameters("date-time"),
+      responses: { 200: inline("The fasts.", { fasts: listOf("Fast") }), ...fastErrors },
+    },
+  },
+  "/fasts/{id}": {
+    patch: {
+      ...journalOperation,
+      summary: "Correct a fast's times",
+      parameters: [pathUuid("id")],
+      requestBody: body("UpdateFastRequest"),
+      responses: {
+        200: inline("The fast.", { fast: { $ref: "#/components/schemas/Fast" } }),
+        ...fastErrors,
+        404: fastNotFound,
+        422: fastImpossible,
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Delete a fast",
+      parameters: [pathUuid("id")],
+      responses: { 204: { description: "Deleted" }, ...fastErrors, 404: fastNotFound },
+    },
+  },
+  "/fasts/{id}/end": {
+    post: {
+      ...journalOperation,
+      summary: "End a fast now",
+      description: "Ending it again keeps the first end.",
+      parameters: [pathUuid("id")],
+      responses: {
+        200: inline("The fast.", { fast: { $ref: "#/components/schemas/Fast" } }),
+        ...fastErrors,
+        404: fastNotFound,
+        422: fastImpossible,
+      },
+    },
+  },
+  "/measurements/values": {
+    get: {
+      ...journalOperation,
+      summary: "List everything the current user measured in a range",
+      parameters: [
+        ...rangeParameters("date-time"),
+        queryParameter("lang", { type: "string" }, "Language of the names."),
+      ],
+      responses: {
+        200: inline("The values, oldest first per category.", {
+          values: listOf("RecordedMeasurement"),
+        }),
+        ...trackingErrors,
+      },
+    },
+  },
+  "/measurements/weight-import/preview": weightImport("Check a weight file without saving"),
+  "/measurements/weight-import": weightImport("Record the valid rows of a weight file"),
+  "/sessions/marks": {
+    get: {
+      ...journalOperation,
+      summary: "List what the calendar marks for completed workouts",
+      description:
+        "Only workouts with a completed set. Cardio means a completed set of the type Endurance, " +
+        "Cardio or HIIT; body areas count completed sets by the exercise's muscle group.",
+      parameters: rangeParameters("date-time"),
+      responses: { 200: inline("The marks.", { marks: listOf("SessionMark") }), ...trackingErrors },
+    },
+  },
+};
+
+const dailyTrackingSchemas = {
+  SaveJournalEntryRequest: {
+    type: "object",
+    description: "The whole entry; at least one value.",
+    properties: journalValues,
+    additionalProperties: false,
+  },
+  JournalEntry: {
+    type: "object",
+    properties: { date: { type: "string", format: "date" }, ...journalValues },
+    required: ["date", "mood", "stress", "sleepQuality"],
+  },
+  StartFastRequest: {
+    type: "object",
+    properties: { startedAt: { type: "string", format: "date-time" } },
+    additionalProperties: false,
+  },
+  UpdateFastRequest: {
+    type: "object",
+    description: "At least one time.",
+    properties: {
+      startedAt: { type: "string", format: "date-time" },
+      endedAt: { type: "string", format: "date-time" },
+    },
+    additionalProperties: false,
+  },
+  Fast: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      startedAt: { type: "string", format: "date-time" },
+      endedAt: { type: "string", format: "date-time", nullable: true },
+      remindAt: { type: "string", format: "date-time", description: "24 hours after the start." },
+    },
+    required: ["id", "startedAt", "endedAt", "remindAt"],
+  },
+  WeightImportRequest: {
+    type: "object",
+    properties: {
+      content: { type: "string", maxLength: 500_000 },
+      unit: { type: "string", enum: ["kg", "lb"] },
+      timeZone: { type: "string", maxLength: 64, description: "IANA name, such as Europe/Berlin." },
+    },
+    required: ["content", "unit", "timeZone"],
+    additionalProperties: false,
+  },
+  WeightImportReport: {
+    type: "object",
+    properties: {
+      ready: { type: "integer", description: "Rows that would be, or were, recorded." },
+      alreadyRecorded: { type: "integer" },
+      errors: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            line: { type: "integer" },
+            reason: {
+              type: "string",
+              enum: [
+                "missing_value",
+                "invalid_date",
+                "future_date",
+                "duplicate_date",
+                "not_a_number",
+                "out_of_range",
+              ],
+            },
+          },
+          required: ["line", "reason"],
+        },
+      },
+    },
+    required: ["ready", "alreadyRecorded", "errors"],
+  },
+  RecordedMeasurement: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      category: { type: "string", enum: ["bio", "perf"] },
+      label: { type: "string" },
+      unitType: { type: "string", enum: measurementUnitTypes },
+      granularity: { type: "string" },
+      valueNumber: { type: "number" },
+      measuredAt: { type: "string", format: "date-time" },
+    },
+    required: ["id", "category", "label", "unitType", "granularity", "valueNumber", "measuredAt"],
+  },
+  SessionMark: {
+    type: "object",
+    properties: {
+      sessionId: { type: "string", format: "uuid" },
+      plannedAt: { type: "string", format: "date-time" },
+      cardio: { type: "boolean" },
+      bodyAreas: {
+        type: "object",
+        description: "Completed sets per trained area.",
+        additionalProperties: { type: "integer" },
+      },
+    },
+    required: ["sessionId", "plannedAt", "cardio", "bodyAreas"],
+  },
 };
 
 /** What a client may send for an exercise and gets back (exercise.controller.ts). */
@@ -1232,6 +1567,7 @@ const paths = {
   },
   ...measurementPaths("biometrics", "biometric"),
   ...measurementPaths("performance", "performance"),
+  ...dailyTrackingPaths,
   "/vibeforms/me": {
     get: {
       summary: "Get the current user's normalized Vibeform",
@@ -1370,6 +1706,7 @@ const schemas = {
       "updatedAt",
     ],
   },
+  ...dailyTrackingSchemas,
   MeasurementValue: {
     type: "object",
     properties: {
@@ -2612,6 +2949,7 @@ const spec = {
     { name: "Exercises", description: "Exercise catalog endpoints" },
     { name: "Sessions", description: "Planning and workout sessions" },
     { name: "Workouts", description: "Reusable workouts in the Library (ADR-052)" },
+    { name: "Daily tracking", description: "Journal, fasting and calendar data (FR-018)" },
     { name: "Measurements", description: "Body and performance measurements (E21)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },
     { name: "System", description: "Operational endpoints" },

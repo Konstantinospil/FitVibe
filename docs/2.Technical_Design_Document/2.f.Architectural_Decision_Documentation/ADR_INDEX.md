@@ -68,7 +68,7 @@
 | ADR-062 | Leaderboards Read `user_points`, Not `mv_leaderboard`                                             | Proposed   | 2026-12-22    | [ADR-062-leaderboards-read-user-points.md](./ADR-062-leaderboards-read-user-points.md)                                               |
 | ADR-063 | Milestone 2 Includes the Parked Athlete Features                                                  | Accepted   | 2026-12-22    | [ADR-063-milestone-2-scope.md](./ADR-063-milestone-2-scope.md)                                                                       |
 | ADR-064 | Vibeform Builds Are Reshaped Outlines                                                             | Proposed   | 2026-12-23    | [ADR-064-vibeform-builds.md](./ADR-064-vibeform-builds.md)                                                                           |
-| ADR-065 | Daily Tracking: Journal, Weight Import, Fasting and Calendar                                      | Proposed   | 2026-12-24    | [ADR-065-daily-tracking.md](./ADR-065-daily-tracking.md)                                                                             |
+| ADR-065 | Daily Tracking: Journal, Weight Import, Fasting and Calendar                                      | Accepted   | 2026-12-24    | [ADR-065-daily-tracking.md](./ADR-065-daily-tracking.md)                                                                             |
 
 ## Numbering notes
 
@@ -111,4 +111,4 @@
 - ADR-062 (proposed) sums `user_points` when a leaderboard is read, instead of the never-refreshed `mv_leaderboard`, and makes follows respect "Allow followers" and blocks.
 - ADR-063 brings the parked athlete features into Milestone 2, keeps `/dashboard` as its own page, and partly supersedes ADR-049.
 - ADR-064 adds the three designed Vibeform builds and says how each Vibe reshapes them.
-- ADR-065 (proposed) sets the scales, day rule, weight import, 24-hour fasting limit and calendar rules for FR-018, and archives the fasting exercise in the catalogue.
+- ADR-065 sets the scales, day rule, weight import, one reminder after 24 hours of fasting and the calendar rules for FR-018, and deletes the fasting exercise from the catalogue.

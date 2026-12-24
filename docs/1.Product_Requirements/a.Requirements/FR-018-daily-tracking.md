@@ -5,7 +5,7 @@
 **Requirement ID**: FR-018  
 **Type**: Functional Requirement  
 **Title**: Daily Tracking  
-**Status**: Proposed  
+**Status**: Progressing  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Owner**: ENG  
@@ -53,7 +53,7 @@ FitVibe shall let athletes keep a short daily record next to their training: how
 
 - An adult can start and end a fast, correct its start and end times, delete it, and see the running time and past fasts. At most one fast runs at a time.
 - A fast is separate from workouts: it earns no points, badges, streak or Vibe change, and nothing done in a workout changes it.
-- A fast has an upper limit of 24 hours from shared config. When it is reached, the fast ends by itself at the limit.
+- When a fast has been running for 24 hours (shared config), the athlete gets one reminder: an email and a note on the page. The fast keeps running until they end it.
 - The page shows no goals, no comparison with earlier fasts and no encouragement to fast longer. A note says who should not fast without medical advice.
 
 ### Calendar
@@ -68,7 +68,7 @@ FitVibe shall let athletes keep a short daily record next to their training: how
 
 ## Non-Goals
 
-- Wearable or cloud sync, reminders, habit quick-log (#460), and fasting or bodyweight challenges (FR-016 phase 2).
+- Wearable or cloud sync, reminders other than the one for a long fast, habit quick-log (#460), and fasting or bodyweight challenges (FR-016 phase 2).
 
 ## Related Epic
 
@@ -85,7 +85,7 @@ FitVibe shall let athletes keep a short daily record next to their training: how
 | One private entry per day, with fixed scales                          | US-25.1-AC01, US-25.1-AC02               |
 | Measurements in the Journal use the one existing store                | US-25.1-AC03                             |
 | A weight file is checked first and can be imported twice without harm | US-25.2-AC01, US-25.2-AC02               |
-| One fast at a time, adults only, limited, and independent of workouts | US-25.3-AC01 to US-25.3-AC04             |
+| One fast at a time, adults only, with a reminder, apart from workouts | US-25.3-AC01 to US-25.3-AC04             |
 | The calendar marks days by documented rules and never by colour alone | US-25.4-AC01, US-25.4-AC02, US-25.4-AC03 |
 
 ---

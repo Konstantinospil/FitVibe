@@ -8,7 +8,7 @@
     "apps/backend/src/db/scripts/rotate-secrets.ts": 7,
     "apps/backend/src/db/utils/backupDatabase.ts": 1,
     "apps/backend/src/db/utils/migrateAll.ts": 1,
-    "apps/backend/src/db/utils/verifyIntegrity.ts": 4,
+    "apps/backend/src/db/utils/verifyIntegrity.ts": 3,
     "apps/backend/src/jobs/services/bullmq.queue.service.ts": 9,
     "apps/backend/src/jobs/services/queue.service.ts": 1,
     "apps/backend/src/jobs/services/vibe-level-decay.service.ts": 10,

@@ -6,6 +6,7 @@ import type {
   MeasurementSystem,
   MeasurementUnitType,
   MeasurementValue,
+  RecordedMeasurement,
 } from "./measurements.types.js";
 import {
   type MeasurementAttributeRow,
@@ -15,6 +16,7 @@ import {
   insertAttributeValue,
   listAttributes,
   listAttributeValues,
+  listAttributeValuesInRange,
   listLatestAttributeValues,
   listSelections,
   upsertSelection,
@@ -185,11 +187,11 @@ function assertWithinRange(attribute: MeasurementAttribute, valueNumber: number)
 export async function listMeasurementAttributesForUser(
   category: "bio" | "perf",
   userId: string,
-  options?: { q?: string; includeHidden?: boolean; lang?: string },
+  options?: { q?: string; includeHidden?: boolean; lang?: string; asOf?: string },
 ): Promise<MeasurementAttributeWithLatestValue[]> {
   const [attributes, latestValues, selections] = await Promise.all([
     listAttributes(category, options?.q, options?.lang),
-    listLatestAttributeValues(category, userId),
+    listLatestAttributeValues(category, userId, options?.asOf),
     listSelections(category, userId),
   ]);
   const latestMap = new Map<string, MeasurementValue>();
@@ -231,6 +233,40 @@ export async function listMeasurementAttributesForUser(
     result.push({ ...attribute, isVisible, latestValue });
   }
   return result;
+}
+
+/** What the athlete measured in a range, for the calendar's day details (US-25.4-AC03). */
+export async function listMeasurementsInRange(
+  userId: string,
+  range: { from: string; to: string },
+  lang?: string,
+): Promise<RecordedMeasurement[]> {
+  const perCategory = await Promise.all(
+    (["bio", "perf"] as const).map(async (category) => {
+      const [attributes, values] = await Promise.all([
+        listAttributes(category, undefined, lang),
+        listAttributeValuesInRange(category, userId, range.from, range.to),
+      ]);
+      const byId = new Map(attributes.map((attribute) => [attribute.id, attribute]));
+      return values.flatMap((value) => {
+        const attribute = byId.get(value.attribute_id);
+        return attribute
+          ? [
+              {
+                id: value.id,
+                category,
+                label: attribute.label,
+                unitType: attribute.unit_type,
+                granularity: attribute.granularity,
+                valueNumber: Number(value.value_number),
+                measuredAt: value.measured_at,
+              },
+            ]
+          : [];
+      });
+    }),
+  );
+  return perCategory.flat();
 }
 
 export async function createMeasurementAttribute(

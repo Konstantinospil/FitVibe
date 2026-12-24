@@ -5,7 +5,7 @@
 **Epic ID**: E25  
 **Requirement ID**: [FR-018](../a.Requirements/FR-018-daily-tracking.md)  
 **Title**: Daily Tracking  
-**Status**: Proposed  
+**Status**: Progressing  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 18 story points  
