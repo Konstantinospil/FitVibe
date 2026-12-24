@@ -26,6 +26,13 @@ export const TRAINING_DATA_CONFIG = {
   // Bookmarked workouts per page; the server returns at most 100
   // (FEED_BOOKMARK_PAGE_MAX_LIMIT).
   libraryBookmarkPageSize: 20,
+  // Past fasts per page; the server returns at most 100 (FAST_LIST_LIMITS).
+  fastPageSize: 10,
+  // Largest weight file, in bytes; the server counts characters and enforces the
+  // same number (WEIGHT_IMPORT_LIMITS).
+  weightImportMaxBytes: 500_000,
+  // Body areas a calendar day names before it counts the rest (US-25.4-AC01).
+  calendarBodyAreasShown: 3,
   homePreviousActivitiesLimit: 6,
   // Reusable workouts (ADR-052): name bounds and Library page size. The server
   // enforces the same (WORKOUT_NAME_LIMITS, WORKOUT_LIST_MAX_LIMIT is 50).

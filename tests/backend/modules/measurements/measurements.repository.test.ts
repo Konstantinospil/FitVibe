@@ -130,8 +130,16 @@ describe("measurements repository", () => {
 
     expect(mockDb.raw).toHaveBeenCalledWith(expect.stringContaining("deactivated_at IS NULL"), [
       "user-1",
+      null,
     ]);
     expect(result).toHaveLength(1);
+
+    const asOf = "2025-01-31T23:59:59.999Z";
+    await listLatestAttributeValues("bio", "user-1", asOf);
+    expect(mockDb.raw).toHaveBeenLastCalledWith(expect.stringContaining("measured_at <="), [
+      "user-1",
+      asOf,
+    ]);
   });
 
   it("inserts attribute values", async () => {

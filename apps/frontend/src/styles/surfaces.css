@@ -115,6 +115,12 @@
     minmax(calc(var(--space-3xl) * 4), 2fr);
 }
 
+/* Panels side by side where there is room; fasting isn't there for everyone. */
+.journal-surface__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-3xl) * 6)), 1fr));
+  align-items: start;
+}
+
 .calendar-month__heading,
 .calendar-month__nav {
   display: flex;
@@ -196,6 +202,15 @@
   )
   > [data-ui="button"][data-variant] {
   color: var(--color-text-primary);
+}
+
+/* A day's mark sits under its number; body area codes wrap inside narrow cells. */
+.calendar-month__mark {
+  display: block;
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  font-weight: var(--font-weight-semibold);
+  white-space: normal;
 }
 
 .calendar-month__selected {

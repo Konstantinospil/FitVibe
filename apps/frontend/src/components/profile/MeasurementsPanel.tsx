@@ -8,8 +8,11 @@ import { RetryErrorPanel, StatusPanel } from "../composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../composites/TrainingSurface";
 import { MeasurementPickerDialog } from "./MeasurementPickerDialog";
 import { MeasurementValueDialog } from "./MeasurementValueDialog";
+import { WeightImportDialog } from "../tracking/WeightImportDialog";
 import { formatMeasuredOn, formatMeasurement } from "../../lib/measurements/format";
 import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
+import { localDateKey } from "../../lib/scheduling/sessionSchedule";
+import { dayBounds } from "../../lib/tracking/tracking";
 import {
   listEnabledMeasurementAttributes,
   type MeasurementAttribute,
@@ -18,16 +21,23 @@ import {
 
 const CATEGORIES: readonly MeasurementCategory[] = ["bio", "perf"];
 
+export interface MeasurementsPanelProps {
+  /** Shows the values up to this local day and records for it; without it, today. */
+  day?: string;
+}
+
 /** The athlete's chosen measurements with their latest values (E21). */
-export const MeasurementsPanel: React.FC = () => {
+export const MeasurementsPanel: React.FC<MeasurementsPanelProps> = ({ day }) => {
   const { t, i18n } = useTranslation();
   const [category, setCategory] = useState<MeasurementCategory>("bio");
   const [editing, setEditing] = useState<MeasurementAttribute | null>(null);
   const [choosing, setChoosing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const asOf = day && day < localDateKey(new Date()) ? dayBounds(day).to : undefined;
 
   const measurements = useQuery({
-    queryKey: [...MEASUREMENTS_QUERY_KEY, "enabled", category, i18n.language],
-    queryFn: () => listEnabledMeasurementAttributes(category, i18n.language),
+    queryKey: [...MEASUREMENTS_QUERY_KEY, "enabled", category, i18n.language, asOf],
+    queryFn: () => listEnabledMeasurementAttributes(category, i18n.language, asOf),
   });
 
   const latest = (attribute: MeasurementAttribute) =>
@@ -42,9 +52,14 @@ export const MeasurementsPanel: React.FC = () => {
     <TrainingPanel
       title={t("measurements.title")}
       footer={
-        <Button type="button" variant="secondary" fullWidth onClick={() => setChoosing(true)}>
-          {t("measurements.choose")}
-        </Button>
+        <>
+          <Button type="button" variant="secondary" fullWidth onClick={() => setChoosing(true)}>
+            {t("measurements.choose")}
+          </Button>
+          <Button type="button" variant="secondary" fullWidth onClick={() => setImporting(true)}>
+            {t("weightImport.title")}
+          </Button>
+        </>
       }
     >
       <OptionSwitch
@@ -98,12 +113,14 @@ export const MeasurementsPanel: React.FC = () => {
         <MeasurementValueDialog
           category={category}
           attribute={editing}
+          day={day}
           onClose={() => setEditing(null)}
         />
       ) : null}
       {choosing ? (
         <MeasurementPickerDialog category={category} onClose={() => setChoosing(false)} />
       ) : null}
+      {importing ? <WeightImportDialog onClose={() => setImporting(false)} /> : null}
     </TrainingPanel>
   );
 };

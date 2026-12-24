@@ -73,6 +73,11 @@ export interface UserDetail extends UserSafe {
      * admin's view (ADR-056 §6).
      */
     dateOfBirth?: string | null;
+    /**
+     * Whether adults-only features are open to the owner today (FR-017), so the
+     * app offers none that the server would refuse. Same visibility as above.
+     */
+    isAdult?: boolean;
   };
 }
 

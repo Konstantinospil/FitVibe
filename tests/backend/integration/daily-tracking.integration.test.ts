@@ -150,6 +150,16 @@ describeWithTestDatabase("Integration: daily tracking", () => {
       expect(await inRange(10, 0)).toBe(0);
     });
 
+    it("doesn't touch the next day when it ends at midnight", async () => {
+      const midnight = "2026-01-02T00:00:00.000Z";
+      const { id } = (await start({ startedAt: "2026-01-01T08:00:00.000Z" })).body.fast;
+      await call("patch", `/fasts/${id}`, { endedAt: midnight });
+      const touching = async (from: string, to: string) =>
+        (await call("get", `/fasts/range?from=${from}&to=${to}`)).body.fasts.length;
+      expect(await touching("2026-01-01T00:00:00.000Z", "2026-01-01T23:59:59.999Z")).toBe(1);
+      expect(await touching(midnight, "2026-01-02T23:59:59.999Z")).toBe(0);
+    });
+
     it("is closed to other athletes' fasts", async () => {
       const { id } = (await start()).body.fast;
       const other = await signInNewAthlete(app, "other");

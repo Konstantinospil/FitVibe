@@ -160,6 +160,9 @@ const Home: React.FC = () => {
           <Button variant="secondary" fullWidth onClick={() => void navigate("/calendar")}>
             {t("homeSurface.actions.plan")}
           </Button>
+          <Button variant="secondary" fullWidth onClick={() => void navigate("/journal")}>
+            {t("homeSurface.actions.journal")}
+          </Button>
         </TrainingPanel>
 
         <TrainingPanel

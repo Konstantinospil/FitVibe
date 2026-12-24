@@ -1,8 +1,8 @@
 import type React from "react";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, IconButton } from "@fitvibe/ui";
+import { Button, IconButton, SelectControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { listSessions, type SessionListItem } from "../services/api";
@@ -28,15 +28,28 @@ import ScheduleTimeGrid from "../components/composites/ScheduleTimeGrid";
 import CalendarViewSwitch, { type CalendarView } from "../components/composites/CalendarViewSwitch";
 import RescheduleSessionDialog from "../components/composites/RescheduleSessionDialog";
 import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
+import { useLargestPaintSettled } from "../hooks/useAfterLargestPaint";
 import { SCHEDULE_DROP_ATTRIBUTE, useCalendarScheduling } from "../hooks/useCalendarScheduling";
 import {
+  CALENDAR_MARK_MODES,
+  readMarkMode,
+  rememberMarkMode,
+  type CalendarMarkMode,
+  type DayMark,
+} from "../lib/tracking/markModes";
+import {
+  addDays,
   coveredSlotKeys,
+  dayFromKey,
   durationOf,
   isReschedulable,
   localDateKey as dateKey,
   sessionEnd,
   slotKey,
 } from "../lib/scheduling/sessionSchedule";
+
+// What the day holds besides workouts isn't part of the page's main content.
+const CalendarDayDetails = lazy(() => import("../components/tracking/CalendarDayDetails"));
 
 const startOfWeek = (date: Date) => {
   const copy = new Date(date);
@@ -53,19 +66,7 @@ const endOfWeek = (date: Date) => {
   return copy;
 };
 
-const addDays = (date: Date, days: number) => {
-  const copy = new Date(date);
-  copy.setDate(copy.getDate() + days);
-  return copy;
-};
-
 const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
-
-/** Parses a local day key back into a local date at midnight. */
-const dayFromKey = (key: string) => {
-  const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day);
-};
 
 const statusFor = (sessions: SessionListItem[]): TrainingStatus => {
   if (sessions.some((session) => session.status === "in_progress")) {
@@ -88,6 +89,8 @@ const CalendarPage: React.FC = () => {
   const [editorAction, setEditorAction] = useState<WorkoutEditorAction | null>(null);
   const [managePlansOpen, setManagePlansOpen] = useState(false);
   const [view, setView] = useState<CalendarView>("month");
+  const [markMode, setMarkMode] = useState<CalendarMarkMode>(readMarkMode);
+  const detailsReady = useLargestPaintSettled();
   const [visibleMonth, setVisibleMonth] = useState(() => firstOfMonth(new Date()));
   const [selectedDate, setSelectedDate] = useState(() => new Date());
 
@@ -185,6 +188,16 @@ const CalendarPage: React.FC = () => {
     const count = view === "week" ? 7 : TRAINING_DATA_CONFIG.calendarGridDayCount;
     return Array.from({ length: count }, (_, index) => dateKey(addDays(start, index)));
   }, [range.gridStart, selectedDate, view]);
+
+  // The rules and their data load only for a way of marking the athlete chose.
+  const marks = useQuery({
+    queryKey: ["calendar-marks", markMode, visibleDays[0], i18n.language],
+    queryFn: async (): Promise<Record<string, DayMark>> => {
+      const { loadDayMarks } = await import("../lib/tracking/calendarMarks");
+      return markMode === "workouts" ? {} : loadDayMarks(markMode, visibleDays, t);
+    },
+    enabled: view === "month" && markMode !== "workouts",
+  });
 
   /** Hours shown by the week and day views: the default range, widened to fit every session. */
   const visibleHours = useMemo(() => {
@@ -511,6 +524,34 @@ const CalendarPage: React.FC = () => {
             </div>
           )}
 
+          {view === "month" ? (
+            <label className="form-label">
+              <span className="form-label-text">{t("calendarSurface.marks.label")}</span>
+              <SelectControl
+                value={markMode}
+                onChange={(event) => {
+                  const mode = event.target.value as CalendarMarkMode;
+                  setMarkMode(mode);
+                  rememberMarkMode(mode);
+                }}
+              >
+                {CALENDAR_MARK_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {t(`calendarSurface.marks.modes.${mode}`)}
+                  </option>
+                ))}
+              </SelectControl>
+            </label>
+          ) : null}
+
+          {marks.isError ? (
+            <RetryErrorPanel
+              message={t("calendarSurface.marks.loadError")}
+              retryLabel={t("actions.retry")}
+              onRetry={() => void marks.refetch()}
+              isRetrying={marks.isFetching}
+            />
+          ) : null}
           {sessions.isError ? (
             <RetryErrorPanel
               message={t("calendarSurface.errors.load")}
@@ -538,7 +579,12 @@ const CalendarPage: React.FC = () => {
                     const daySessions = sessionsByDay.get(key) ?? [];
                     const outside = date.getMonth() !== visibleMonth.getMonth();
                     const selected = key === dateKey(selectedDate);
-                    const dayStatus = statusFor(daySessions);
+                    const mark = markMode === "workouts" ? undefined : marks.data?.[key];
+                    const dayStatus =
+                      markMode === "workouts" ? statusFor(daySessions) : (mark?.tone ?? "default");
+                    const dayNumber = String(date.getDate()).padStart(2, "0");
+                    // The name starts with what the cell shows (WCAG 2.5.3).
+                    const visibleText = mark ? `${dayNumber} ${mark.symbol}` : dayNumber;
                     const hasConflict = daySessions.some((session) =>
                       highlightedConflicts.has(session.id),
                     );
@@ -550,7 +596,7 @@ const CalendarPage: React.FC = () => {
                           "calendar-month__cell",
                           outside ? "calendar-month__cell--outside" : "",
                           selected ? "calendar-month__selected" : "",
-                          daySessions.length > 0 ? `calendar-month__cell--${dayStatus}` : "",
+                          dayStatus !== "default" ? `calendar-month__cell--${dayStatus}` : "",
                           scheduling.isDropTarget(key) ? "calendar-month__cell--drop-target" : "",
                           hasConflict ? "calendar-month__cell--conflict" : "",
                         ].join(" ")}
@@ -562,18 +608,18 @@ const CalendarPage: React.FC = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          aria-label={`${String(date.getDate()).padStart(2, "0")} — ${t(
-                            "calendarSurface.dayLabel",
-                            {
-                              date: new Intl.DateTimeFormat(i18n.language, {
-                                dateStyle: "full",
-                              }).format(date),
-                              count: daySessions.length,
-                            },
-                          )}`}
+                          aria-label={`${visibleText} — ${t("calendarSurface.dayLabel", {
+                            date: new Intl.DateTimeFormat(i18n.language, {
+                              dateStyle: "full",
+                            }).format(date),
+                            count: daySessions.length,
+                          })}${mark ? `, ${mark.label}` : ""}`}
                           onClick={() => setSelectedDate(date)}
                         >
-                          {String(date.getDate()).padStart(2, "0")}
+                          {dayNumber}
+                          {mark ? (
+                            <span className="calendar-month__mark"> {mark.symbol}</span>
+                          ) : null}
                         </Button>
                       </div>
                     );
@@ -619,6 +665,11 @@ const CalendarPage: React.FC = () => {
             />
           )}
 
+          {view === "month" && markMode !== "workouts" ? (
+            <p className="typography-supporting text-secondary">
+              {t(`calendarSurface.marks.legend.${markMode}`)}
+            </p>
+          ) : null}
           <p id={moveHintId} className="sr-only">
             {t("calendarSurface.schedule.moveHint")}
           </p>
@@ -651,6 +702,11 @@ const CalendarPage: React.FC = () => {
                 renderScheduleCard(session, formatTimeRange(session), exerciseCount(session)),
               )
             )}
+            {detailsReady ? (
+              <Suspense fallback={null}>
+                <CalendarDayDetails day={dateKey(selectedDate)} />
+              </Suspense>
+            ) : null}
           </div>
         </TrainingPanel>
 

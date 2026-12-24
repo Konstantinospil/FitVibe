@@ -60,6 +60,7 @@ describeWithTestDatabase("Integration: set-once date of birth (US-24.1)", () => 
     const before = await request(app).get("/api/v1/users/me").set("Authorization", athlete.bearer);
     expect(before.status).toBe(200);
     expect(before.body.profile.dateOfBirth).toBeNull();
+    expect(before.body.profile.isAdult).toBe(false);
 
     const response = await request(app)
       .put(ROUTE)
@@ -73,6 +74,7 @@ describeWithTestDatabase("Integration: set-once date of birth (US-24.1)", () => 
 
     const after = await request(app).get("/api/v1/users/me").set("Authorization", athlete.bearer);
     expect(after.body.profile.dateOfBirth).toBe(ADULT_TEST_DATE_OF_BIRTH);
+    expect(after.body.profile.isAdult).toBe(true);
 
     const audits = await db("audit_log").where({
       actor_user_id: athlete.userId,
@@ -191,5 +193,6 @@ describeWithTestDatabase("Integration: set-once date of birth (US-24.1)", () => 
     const view = await getMe(athlete.userId);
     expect(view).not.toBeNull();
     expect(view?.profile).not.toHaveProperty("dateOfBirth");
+    expect(view?.profile).not.toHaveProperty("isAdult");
   });
 });

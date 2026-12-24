@@ -553,7 +553,7 @@
       "trainingFrequencyPlaceholder": "Trainingshäufigkeit auswählen",
       "dateOfBirth": {
         "label": "Geburtsdatum",
-        "help": "Du kannst es einmal hinzufügen. Wende dich für spätere Korrekturen an einen Admin.",
+        "help": "Du kannst es einmal hinzufügen. Wende dich für spätere Korrekturen an einen Admin. Der Fasten-Tracker braucht es, weil er nur für Erwachsene ist.",
         "locked": "Nur ein Admin kann dein Geburtsdatum korrigieren.",
         "save": "Geburtsdatum speichern",
         "confirmTitle": "Geburtsdatum speichern?",
@@ -1039,7 +1039,8 @@
     "actions": {
       "log": "Erfassen",
       "new": "Neu",
-      "plan": "Planen"
+      "plan": "Planen",
+      "journal": "Journal"
     }
   },
   "feedWorkout": {
@@ -1164,6 +1165,68 @@
       "weekLabel": "Wöchentlicher Workout-Plan",
       "dayLabel": "Täglicher Workout-Plan",
       "timeHeading": "Uhrzeit"
+    },
+    "marks": {
+      "label": "An den Tagen anzeigen",
+      "modes": {
+        "workouts": "Workouts",
+        "mood": "Stimmung",
+        "active": "Aktive Tage",
+        "cardio": "Cardio",
+        "bodyArea": "Körperbereich"
+      },
+      "legend": {
+        "mood": "1 ist eine sehr schlechte, 5 eine sehr gute Stimmung. Keine Zahl: keine Stimmung erfasst.",
+        "active": "✓ trainiert, – kein abgeschlossenes Workout.",
+        "cardio": "✓ Cardio, – kein Cardio.",
+        "bodyArea": "Bereiche mit den meisten abgeschlossenen Sätzen zuerst: Br = Brust, Rü = Rücken, Sc = Schultern, Ar = Arme, Ru = Rumpf, Be = Beine, GK = Ganzkörper, So = Sonstige. + zählt weitere Bereiche. Kein Kürzel: nichts trainiert."
+      },
+      "mood": "Stimmung: {{value}}",
+      "active": {
+        "yes": "Aktiv",
+        "no": "Nicht aktiv"
+      },
+      "cardio": {
+        "yes": "Cardio",
+        "no": "Kein Cardio"
+      },
+      "areas": {
+        "chest": {
+          "short": "Br",
+          "name": "Brust"
+        },
+        "back": {
+          "short": "Rü",
+          "name": "Rücken"
+        },
+        "shoulders": {
+          "short": "Sc",
+          "name": "Schultern"
+        },
+        "arms": {
+          "short": "Ar",
+          "name": "Arme"
+        },
+        "core": {
+          "short": "Ru",
+          "name": "Rumpf"
+        },
+        "legs": {
+          "short": "Be",
+          "name": "Beine"
+        },
+        "full_body": {
+          "short": "GK",
+          "name": "Ganzkörper"
+        },
+        "other": {
+          "short": "So",
+          "name": "Sonstige"
+        }
+      },
+      "loadError": "Die Tage konnten nicht markiert werden.",
+      "dayError": "Einige Einträge dieses Tages konnten nicht geladen werden.",
+      "openJournal": "Im Journal öffnen"
     }
   },
   "workoutEditor": {
@@ -1887,5 +1950,98 @@
     "saveError": "Der Wert konnte nicht gespeichert werden. Versuche es erneut.",
     "history": "Frühere Werte",
     "historyError": "Frühere Werte konnten nicht geladen werden."
+  },
+  "journal": {
+    "title": "Journal",
+    "day": "Tag",
+    "entryTitle": "Wie war dein Tag?",
+    "fields": {
+      "mood": "Stimmung",
+      "stress": "Stress",
+      "sleepQuality": "Schlafqualität"
+    },
+    "scales": {
+      "mood": {
+        "1": "Sehr schlecht",
+        "2": "Schlecht",
+        "3": "Okay",
+        "4": "Gut",
+        "5": "Sehr gut"
+      },
+      "stress": {
+        "1": "Keiner",
+        "2": "Wenig",
+        "3": "Etwas",
+        "4": "Viel",
+        "5": "Sehr viel"
+      },
+      "sleepQuality": {
+        "1": "Sehr schlecht",
+        "2": "Schlecht",
+        "3": "Mittel",
+        "4": "Gut",
+        "5": "Sehr gut"
+      }
+    },
+    "notRecorded": "Nicht erfasst",
+    "step": "{{value}} – {{label}}",
+    "summary": "{{field}}: {{value}}",
+    "private": "Nur du kannst dein Journal sehen.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "saveError": "Dein Eintrag konnte nicht gespeichert werden. Versuche es erneut.",
+    "loadError": "Dein Eintrag konnte nicht geladen werden."
+  },
+  "fasting": {
+    "title": "Fasten",
+    "running": "Läuft",
+    "length": "{{hours}} Std. {{minutes}} Min.",
+    "since": "Seit {{start}}",
+    "span": "{{start}} bis {{end}}",
+    "start": "Fasten starten",
+    "startEarlier": "Zu früherer Zeit starten",
+    "end": "Fasten beenden",
+    "correct": "Zeiten korrigieren",
+    "correctNamed": "Zeiten korrigieren: {{span}}",
+    "delete": "Dieses Fasten löschen",
+    "started": "Beginn",
+    "ended": "Ende",
+    "reminder": "Dieses Fasten läuft seit mindestens 24 Stunden. Es läuft weiter, bis du es beendest.",
+    "healthNote": "Fasten ist nicht für alle geeignet. Wenn du schwanger bist, Diabetes hast oder eine Essstörung hast oder hattest, sprich zuerst mit einer Ärztin oder einem Arzt.",
+    "history": "Bisheriges Fasten",
+    "empty": "Noch kein beendetes Fasten.",
+    "loadError": "Dein Fasten konnte nicht geladen werden.",
+    "errors": {
+      "FAST_IN_FUTURE": "Die Zeit darf nicht in der Zukunft liegen.",
+      "FAST_ENDS_BEFORE_START": "Das Ende muss nach dem Beginn liegen.",
+      "FAST_OVERLAPS": "Diese Zeiten überschneiden sich mit einem anderen Fasten.",
+      "FAST_ALREADY_RUNNING": "Es läuft bereits ein Fasten.",
+      "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut."
+    }
+  },
+  "weightImport": {
+    "title": "Gewicht importieren",
+    "help": "Wähle eine CSV-Datei mit den Spalten date (JJJJ-MM-TT) und weight. Tage, die schon ein Gewicht haben, bleiben unverändert.",
+    "file": "Datei",
+    "unit": "Einheit in der Datei",
+    "check": "Datei prüfen",
+    "preview": "Zu importieren: {{ready}}. Bereits erfasst: {{recorded}}. Mit Fehlern: {{errors}}.",
+    "import": "Importieren ({{count}})",
+    "done": "Importiert: {{ready}}. Bereits erfasst: {{recorded}}. Mit Fehlern: {{errors}}.",
+    "row": "Zeile {{line}}: {{reason}}",
+    "reasons": {
+      "missing_value": "ein Wert fehlt",
+      "invalid_date": "das Datum ist nicht lesbar",
+      "future_date": "das Datum liegt in der Zukunft",
+      "duplicate_date": "das Datum kommt mehrfach vor",
+      "not_a_number": "das Gewicht ist keine Zahl",
+      "out_of_range": "das Gewicht liegt außerhalb des erlaubten Bereichs"
+    },
+    "errors": {
+      "WEIGHT_IMPORT_COLUMNS": "Die Datei braucht die Spalten date und weight.",
+      "WEIGHT_IMPORT_EMPTY": "Die Datei enthält keine Zeilen.",
+      "WEIGHT_IMPORT_TOO_LONG": "Die Datei ist zu lang. Teile sie in kleinere Dateien auf.",
+      "failed": "Die Datei konnte nicht verarbeitet werden. Versuche es erneut."
+    }
   }
 }

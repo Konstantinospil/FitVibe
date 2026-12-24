@@ -16,6 +16,7 @@ const publicRoutes = [
 const athleteRoutes = [
   "/",
   "/calendar",
+  "/journal",
   "/log",
   "/insights",
   "/library",

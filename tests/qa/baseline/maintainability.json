@@ -138,7 +138,7 @@
     "apps/frontend/src/lib/vibeform/manipulation.ts": 55,
     "apps/frontend/src/lib/vibeform/templates/FlowVibeform.tsx": 3,
     "apps/frontend/src/main.tsx": 2,
-    "apps/frontend/src/pages/Calendar.tsx": 16,
+    "apps/frontend/src/pages/Calendar.tsx": 15,
     "apps/frontend/src/pages/Contact.tsx": 4,
     "apps/frontend/src/pages/Home.tsx": 3,
     "apps/frontend/src/pages/Log.tsx": 1,

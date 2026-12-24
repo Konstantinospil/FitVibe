@@ -2145,6 +2145,11 @@ const schemas = {
             description:
               "Only in the account owner's own responses (`/users/me`); null when the account has none.",
           },
+          isAdult: {
+            type: "boolean",
+            description:
+              "Only in the account owner's own responses: whether adults-only features are open to the account today (FR-017). False without a date of birth.",
+          },
         },
       },
     },

@@ -13,7 +13,13 @@ const {
   retryRateLimitedMutation,
 } = require("./server-helpers.cjs");
 const { assertNonTextContrast } = require("./non-text-contrast.cjs");
-const { DAY_MS, at, createPlannedSession, scheduleDays } = require("./schedule-helpers.cjs");
+const {
+  DAY_MS,
+  at,
+  createPlannedSession,
+  dayKey,
+  scheduleDays,
+} = require("./schedule-helpers.cjs");
 
 const APPLICATION_ORIGIN = new URL(process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:4173")
   .origin;
@@ -88,7 +94,7 @@ async function patchSessionStatus(request, sessionId, status) {
   }
 }
 
-/** A completed workout for /sessions/:id and a started one for /start/:id. */
+/** A completed workout for /sessions/:id, a started one for /start/:id, and a low mood today. */
 async function seedStepTwoSessions(page) {
   const { today } = scheduleDays();
   const completed = await createPlannedSession(page, {
@@ -105,6 +111,16 @@ async function seedStepTwoSessions(page) {
     extra: STEP_TWO_EXERCISE,
   });
   await patchSessionStatus(page.context().request, live.id, "in_progress");
+  const saved = await page
+    .context()
+    .request.put(`${APPLICATION_ORIGIN}/api/v1/journal/${dayKey(today)}`, {
+      data: { mood: 1 },
+      headers: {
+        Origin: APPLICATION_ORIGIN,
+        "X-CSRF-Token": await getCsrfToken(page.context().request, "axe journal"),
+      },
+    });
+  expect(saved.ok(), "axe journal entry saved").toBe(true);
   stepTwoSessions.completedId = completed.id;
   stepTwoSessions.liveId = live.id;
 }
@@ -122,6 +138,21 @@ const accessibilityPages = [
     nonTextContrast: NOD_ICON,
   },
   { name: "Calendar", path: "/calendar", requiresAuth: true },
+  // A tinted day with its mark (US-25.4-AC02): the seeded low mood.
+  {
+    name: "Calendar marked by mood",
+    path: "/calendar",
+    requiresAuth: true,
+    localStorage: { "fitvibe:calendar-marks": "mood" },
+    ready: [".calendar-month__cell--warning .calendar-month__mark"],
+  },
+  {
+    name: "Journal",
+    path: "/journal",
+    requiresAuth: true,
+    // The late panels too: fasting, then the measurements.
+    ready: [".training-panel:nth-child(3) .stack-list"],
+  },
   { name: "Insights", path: "/insights", requiresAuth: true },
   {
     name: "Insights while loading",
@@ -248,6 +279,11 @@ test.describe("Accessibility and localized UI acceptance", () => {
             page,
             scenario.progressRequests,
           );
+          await page.addInitScript((entries) => {
+            for (const [key, value] of Object.entries(entries)) {
+              window.localStorage.setItem(key, value);
+            }
+          }, scenario.localStorage ?? {});
           try {
             await page.goto(typeof scenario.path === "function" ? scenario.path() : scenario.path);
             await waitForApp(page);

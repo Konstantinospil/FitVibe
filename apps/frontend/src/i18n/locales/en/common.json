@@ -574,7 +574,7 @@
       "trainingFrequencyPlaceholder": "Select training frequency",
       "dateOfBirth": {
         "label": "Date of birth",
-        "help": "You can add it once. To correct it later, contact an admin.",
+        "help": "You can add it once. To correct it later, contact an admin. The fasting tracker needs it, because it is for adults only.",
         "locked": "Only an admin can correct your date of birth.",
         "save": "Save date of birth",
         "confirmTitle": "Save your date of birth?",
@@ -1039,7 +1039,8 @@
     "actions": {
       "log": "Log",
       "new": "New",
-      "plan": "Plan"
+      "plan": "Plan",
+      "journal": "Journal"
     }
   },
   "feedWorkout": {
@@ -1164,6 +1165,68 @@
       "weekLabel": "Weekly workout schedule",
       "dayLabel": "Daily workout schedule",
       "timeHeading": "Time"
+    },
+    "marks": {
+      "label": "Show on the days",
+      "modes": {
+        "workouts": "Workouts",
+        "mood": "Mood",
+        "active": "Active days",
+        "cardio": "Cardio",
+        "bodyArea": "Body area"
+      },
+      "legend": {
+        "mood": "1 is a very low mood, 5 a very good one. No number: no mood recorded.",
+        "active": "✓ trained, – no completed workout.",
+        "cardio": "✓ cardio, – no cardio.",
+        "bodyArea": "Areas with the most completed sets first: Ch = Chest, Ba = Back, Sh = Shoulders, Ar = Arms, Co = Core, Le = Legs, FB = Full body, Ot = Other. + counts further areas. No code: nothing trained."
+      },
+      "mood": "Mood: {{value}}",
+      "active": {
+        "yes": "Active",
+        "no": "Not active"
+      },
+      "cardio": {
+        "yes": "Cardio",
+        "no": "No cardio"
+      },
+      "areas": {
+        "chest": {
+          "short": "Ch",
+          "name": "Chest"
+        },
+        "back": {
+          "short": "Ba",
+          "name": "Back"
+        },
+        "shoulders": {
+          "short": "Sh",
+          "name": "Shoulders"
+        },
+        "arms": {
+          "short": "Ar",
+          "name": "Arms"
+        },
+        "core": {
+          "short": "Co",
+          "name": "Core"
+        },
+        "legs": {
+          "short": "Le",
+          "name": "Legs"
+        },
+        "full_body": {
+          "short": "FB",
+          "name": "Full body"
+        },
+        "other": {
+          "short": "Ot",
+          "name": "Other"
+        }
+      },
+      "loadError": "The days couldn't be marked.",
+      "dayError": "Some records of this day couldn't be loaded.",
+      "openJournal": "Open in Journal"
     }
   },
   "workoutEditor": {
@@ -1887,5 +1950,98 @@
     "saveError": "The value couldn't be saved. Try again.",
     "history": "Earlier values",
     "historyError": "Earlier values couldn't be loaded."
+  },
+  "journal": {
+    "title": "Journal",
+    "day": "Day",
+    "entryTitle": "How was your day?",
+    "fields": {
+      "mood": "Mood",
+      "stress": "Stress",
+      "sleepQuality": "Sleep quality"
+    },
+    "scales": {
+      "mood": {
+        "1": "Very low",
+        "2": "Low",
+        "3": "Okay",
+        "4": "Good",
+        "5": "Very good"
+      },
+      "stress": {
+        "1": "None",
+        "2": "A little",
+        "3": "Some",
+        "4": "A lot",
+        "5": "Very high"
+      },
+      "sleepQuality": {
+        "1": "Very poor",
+        "2": "Poor",
+        "3": "Fair",
+        "4": "Good",
+        "5": "Very good"
+      }
+    },
+    "notRecorded": "Not recorded",
+    "step": "{{value}} – {{label}}",
+    "summary": "{{field}}: {{value}}",
+    "private": "Only you can see your Journal.",
+    "save": "Save",
+    "saved": "Saved.",
+    "saveError": "Your entry couldn't be saved. Try again.",
+    "loadError": "Your entry couldn't be loaded."
+  },
+  "fasting": {
+    "title": "Fasting",
+    "running": "Running",
+    "length": "{{hours}} h {{minutes}} min",
+    "since": "Since {{start}}",
+    "span": "{{start}} to {{end}}",
+    "start": "Start a fast",
+    "startEarlier": "Start at an earlier time",
+    "end": "End the fast",
+    "correct": "Correct times",
+    "correctNamed": "Correct times: {{span}}",
+    "delete": "Delete this fast",
+    "started": "Started",
+    "ended": "Ended",
+    "reminder": "This fast has been running for 24 hours or more. It goes on until you end it.",
+    "healthNote": "Fasting isn't for everyone. If you are pregnant, have diabetes, or have or had an eating disorder, talk to a doctor first.",
+    "history": "Past fasts",
+    "empty": "No past fasts.",
+    "loadError": "Your fasts couldn't be loaded.",
+    "errors": {
+      "FAST_IN_FUTURE": "The time can't be in the future.",
+      "FAST_ENDS_BEFORE_START": "A fast must end after it starts.",
+      "FAST_OVERLAPS": "These times overlap another fast.",
+      "FAST_ALREADY_RUNNING": "A fast is already running.",
+      "save": "That change couldn't be saved. Try again."
+    }
+  },
+  "weightImport": {
+    "title": "Import weight",
+    "help": "Choose a CSV file with the columns date (YYYY-MM-DD) and weight. Days that already have a weight stay as they are.",
+    "file": "File",
+    "unit": "Unit in the file",
+    "check": "Check the file",
+    "preview": "To import: {{ready}}. Already recorded: {{recorded}}. With errors: {{errors}}.",
+    "import": "Import ({{count}})",
+    "done": "Imported: {{ready}}. Already recorded: {{recorded}}. With errors: {{errors}}.",
+    "row": "Line {{line}}: {{reason}}",
+    "reasons": {
+      "missing_value": "a value is missing",
+      "invalid_date": "the date can't be read",
+      "future_date": "the date is in the future",
+      "duplicate_date": "the date is repeated",
+      "not_a_number": "the weight isn't a number",
+      "out_of_range": "the weight is outside the allowed range"
+    },
+    "errors": {
+      "WEIGHT_IMPORT_COLUMNS": "The file needs the columns date and weight.",
+      "WEIGHT_IMPORT_EMPTY": "The file has no rows.",
+      "WEIGHT_IMPORT_TOO_LONG": "The file is too long. Split it into smaller files.",
+      "failed": "The file couldn't be processed. Try again."
+    }
   }
 }

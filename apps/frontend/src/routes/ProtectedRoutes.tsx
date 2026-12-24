@@ -28,6 +28,7 @@ import {
   loadDashboard,
   loadHome,
   loadInsights,
+  loadJournal,
   loadLibrary,
   loadPrivacy,
   loadSettings,
@@ -40,6 +41,7 @@ import {
 
 const Home = lazy(loadHome);
 const Calendar = lazy(loadCalendar);
+const Journal = lazy(loadJournal);
 const SessionDetail = lazy(loadSessionDetail);
 const Log = lazy(loadLog);
 const LiveWorkout = lazy(loadLiveWorkout);
@@ -155,6 +157,7 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
           <Route element={<MainLayout />}>
             <Route index element={page(<Home />)} />
             <Route path="calendar" element={page(<Calendar />)} />
+            <Route path="journal" element={page(<Journal />)} />
             <Route path="sessions/:id" element={page(<SessionDetail />)} />
             <Route path="log" element={page(<Log />)} />
             <Route path="start/:id" element={page(<LiveWorkout />)} />

@@ -116,7 +116,7 @@ export async function listFastsInRange(
   return fasts()
     .where({ user_id: userId })
     .where("started_at", "<=", to)
-    .where((query) => void query.whereNull("ended_at").orWhere("ended_at", ">=", from))
+    .where((query) => void query.whereNull("ended_at").orWhere("ended_at", ">", from))
     .orderBy("started_at")
     .select(...COLUMNS);
 }

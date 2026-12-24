@@ -31,6 +31,8 @@ const EARLIER_DAY_TIME = "12:00";
 interface MeasurementValueDialogProps {
   category: MeasurementCategory;
   attribute: MeasurementAttribute;
+  /** The local day to start with; today without it. */
+  day?: string;
   onClose: () => void;
 }
 
@@ -38,13 +40,14 @@ interface MeasurementValueDialogProps {
 export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
   category,
   attribute,
+  day,
   onClose,
 }) => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const today = localDateKey(new Date());
   const [value, setValue] = useState("");
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(day ?? today);
   const [invalid, setInvalid] = useState(false);
   const helpId = useId();
 

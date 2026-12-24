@@ -335,8 +335,9 @@ async function setAccountLanguage(page, locale) {
   if (!response.ok()) {
     throw new Error(`Unable to persist account language: HTTP ${response.status()}`);
   }
-  const persisted = await request.get(`${APPLICATION_ORIGIN}/api/v1/users/me/preferences`);
-  if (!persisted.ok() || (await persisted.json()).language !== language) {
+  // The answer holds the stored preferences. A second read would share its rate limit
+  // with every page load, which the localization inventory comes close to.
+  if ((await response.json()).language !== language) {
     throw new Error("Account language did not persist");
   }
   return language;
@@ -416,13 +417,15 @@ async function registerAccountViaEmail(request, account) {
   return (await completion.json()).user;
 }
 
-async function createFirstLoginAccount(page, testInfo) {
+/** Registers and signs in a new athlete: an adult, unless a date of birth is given. */
+async function createFirstLoginAccount(page, testInfo, { dateOfBirth } = {}) {
   const id = fixtureAccountId(testInfo);
   const account = {
     email: `onboarding.${id}@fitvibe.test`,
     username: `onboarding-${id}`,
     password: "FixtureSecure123!",
     role: "athlete",
+    dateOfBirth,
   };
   const request = page.context().request;
   await registerAccountViaEmail(request, account);

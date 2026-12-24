@@ -669,7 +669,7 @@
       "trainingFrequencyPlaceholder": "Selecciona la frecuencia de entrenamiento",
       "dateOfBirth": {
         "label": "Fecha de nacimiento",
-        "help": "Puedes añadirla una vez. Para corregirla más adelante, contacta con un administrador.",
+        "help": "Puedes añadirla una vez. Para corregirla más adelante, contacta con un administrador. El registro de ayunos la necesita, porque es solo para adultos.",
         "locked": "Solo un administrador puede corregir tu fecha de nacimiento.",
         "save": "Guardar fecha de nacimiento",
         "confirmTitle": "¿Guardar tu fecha de nacimiento?",
@@ -1039,7 +1039,8 @@
     "actions": {
       "log": "Registrar",
       "new": "Nuevo",
-      "plan": "Planificar"
+      "plan": "Planificar",
+      "journal": "Diario"
     }
   },
   "feedWorkout": {
@@ -1164,6 +1165,68 @@
       "weekLabel": "Horario semanal de entrenamientos",
       "dayLabel": "Horario diario de entrenamientos",
       "timeHeading": "Hora"
+    },
+    "marks": {
+      "label": "Mostrar en los días",
+      "modes": {
+        "workouts": "Entrenamientos",
+        "mood": "Ánimo",
+        "active": "Días activos",
+        "cardio": "Cardio",
+        "bodyArea": "Zona del cuerpo"
+      },
+      "legend": {
+        "mood": "1 es un ánimo muy bajo y 5 uno muy bueno. Sin número: ánimo sin registrar.",
+        "active": "✓ con entrenamiento, – sin entrenamiento completado.",
+        "cardio": "✓ con cardio, – sin cardio.",
+        "bodyArea": "Primero las zonas con más series completadas: Pe = Pecho, Es = Espalda, Ho = Hombros, Br = Brazos, Co = Core, Pi = Piernas, CC = Cuerpo completo, Ot = Otros. + cuenta las demás zonas. Sin código: nada entrenado."
+      },
+      "mood": "Ánimo: {{value}}",
+      "active": {
+        "yes": "Activo",
+        "no": "No activo"
+      },
+      "cardio": {
+        "yes": "Cardio",
+        "no": "Sin cardio"
+      },
+      "areas": {
+        "chest": {
+          "short": "Pe",
+          "name": "Pecho"
+        },
+        "back": {
+          "short": "Es",
+          "name": "Espalda"
+        },
+        "shoulders": {
+          "short": "Ho",
+          "name": "Hombros"
+        },
+        "arms": {
+          "short": "Br",
+          "name": "Brazos"
+        },
+        "core": {
+          "short": "Co",
+          "name": "Core"
+        },
+        "legs": {
+          "short": "Pi",
+          "name": "Piernas"
+        },
+        "full_body": {
+          "short": "CC",
+          "name": "Cuerpo completo"
+        },
+        "other": {
+          "short": "Ot",
+          "name": "Otros"
+        }
+      },
+      "loadError": "No se pudieron marcar los días.",
+      "dayError": "No se pudieron cargar algunos registros de este día.",
+      "openJournal": "Abrir en el diario"
     }
   },
   "workoutEditor": {
@@ -1887,5 +1950,98 @@
     "saveError": "No se pudo guardar el valor. Inténtalo de nuevo.",
     "history": "Valores anteriores",
     "historyError": "No se pudieron cargar los valores anteriores."
+  },
+  "journal": {
+    "title": "Diario",
+    "day": "Día",
+    "entryTitle": "¿Cómo fue tu día?",
+    "fields": {
+      "mood": "Ánimo",
+      "stress": "Estrés",
+      "sleepQuality": "Calidad del sueño"
+    },
+    "scales": {
+      "mood": {
+        "1": "Muy bajo",
+        "2": "Bajo",
+        "3": "Normal",
+        "4": "Bueno",
+        "5": "Muy bueno"
+      },
+      "stress": {
+        "1": "Nada",
+        "2": "Un poco",
+        "3": "Algo",
+        "4": "Mucho",
+        "5": "Muy alto"
+      },
+      "sleepQuality": {
+        "1": "Muy mala",
+        "2": "Mala",
+        "3": "Regular",
+        "4": "Buena",
+        "5": "Muy buena"
+      }
+    },
+    "notRecorded": "Sin registrar",
+    "step": "{{value}} – {{label}}",
+    "summary": "{{field}}: {{value}}",
+    "private": "Solo tú puedes ver tu diario.",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "saveError": "No se pudo guardar tu entrada. Inténtalo de nuevo.",
+    "loadError": "No se pudo cargar tu entrada."
+  },
+  "fasting": {
+    "title": "Ayuno",
+    "running": "En curso",
+    "length": "{{hours}} h {{minutes}} min",
+    "since": "Desde {{start}}",
+    "span": "{{start}} a {{end}}",
+    "start": "Empezar un ayuno",
+    "startEarlier": "Empezar a una hora anterior",
+    "end": "Terminar el ayuno",
+    "correct": "Corregir horas",
+    "correctNamed": "Corregir horas: {{span}}",
+    "delete": "Eliminar este ayuno",
+    "started": "Inicio",
+    "ended": "Fin",
+    "reminder": "Este ayuno lleva 24 horas o más. Sigue en curso hasta que lo termines.",
+    "healthNote": "El ayuno no es para todo el mundo. Si estás embarazada, tienes diabetes o tienes o has tenido un trastorno alimentario, habla antes con un médico.",
+    "history": "Ayunos anteriores",
+    "empty": "No hay ayunos anteriores.",
+    "loadError": "No se pudieron cargar tus ayunos.",
+    "errors": {
+      "FAST_IN_FUTURE": "La hora no puede ser futura.",
+      "FAST_ENDS_BEFORE_START": "Un ayuno debe terminar después de empezar.",
+      "FAST_OVERLAPS": "Estas horas coinciden con otro ayuno.",
+      "FAST_ALREADY_RUNNING": "Ya hay un ayuno en curso.",
+      "save": "No se pudo guardar el cambio. Inténtalo de nuevo."
+    }
+  },
+  "weightImport": {
+    "title": "Importar peso",
+    "help": "Elige un archivo CSV con las columnas date (AAAA-MM-DD) y weight. Los días que ya tienen un peso no cambian.",
+    "file": "Archivo",
+    "unit": "Unidad del archivo",
+    "check": "Revisar el archivo",
+    "preview": "Para importar: {{ready}}. Ya registrados: {{recorded}}. Con errores: {{errors}}.",
+    "import": "Importar ({{count}})",
+    "done": "Importados: {{ready}}. Ya registrados: {{recorded}}. Con errores: {{errors}}.",
+    "row": "Línea {{line}}: {{reason}}",
+    "reasons": {
+      "missing_value": "falta un valor",
+      "invalid_date": "la fecha no se puede leer",
+      "future_date": "la fecha es futura",
+      "duplicate_date": "la fecha está repetida",
+      "not_a_number": "el peso no es un número",
+      "out_of_range": "el peso está fuera del rango permitido"
+    },
+    "errors": {
+      "WEIGHT_IMPORT_COLUMNS": "El archivo necesita las columnas date y weight.",
+      "WEIGHT_IMPORT_EMPTY": "El archivo no tiene filas.",
+      "WEIGHT_IMPORT_TOO_LONG": "El archivo es demasiado largo. Divídelo en archivos más pequeños.",
+      "failed": "No se pudo procesar el archivo. Inténtalo de nuevo."
+    }
   }
 }

@@ -23,6 +23,9 @@ jest.mock("../../../../apps/backend/src/modules/measurements/measurements.contro
   listBioValues: jest.fn(),
   listPerfValues: jest.fn(),
   listPerfAttributes: jest.fn(),
+  listValuesInRange: jest.fn(),
+  previewWeightImport: jest.fn(),
+  runWeightImport: jest.fn(),
   updateBioVisibility: jest.fn(),
   updatePerfVisibility: jest.fn(),
 }));

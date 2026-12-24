@@ -38,4 +38,4 @@ ADR-063 brought the Journal, the fasting tracker and the calendar modes back int
 ## Consequences
 
 - Two new tables, both in the data export, the erasure and the integrity checks.
-- FR-017's adult-only rule for fasting takes effect with this build, and the notice for accounts without a date of birth names fasting (US-24.4-AC02).
+- FR-017's adult-only rule for fasting takes effect with this build, and the date of birth setting names it. The notice on Home and Settings (US-24.4-AC02) isn't built yet and will name it too. The own profile says whether the account is an adult, so the app asks for no fasts the server would refuse.
