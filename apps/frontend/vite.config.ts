@@ -29,9 +29,10 @@ export function shouldInlineAsset(filePath: string, content: Buffer): boolean | 
 // shell, to save round trips (issue 634). The unit helpers import only
 // config/trainingSurfaces and lib/math, which the shell already loads, so they add
 // no request; outside it, Settings downloaded the whole "workout-editing" chunk
-// for its body-weight field.
+// for its body-weight field. The query keys and the planned start hold a constant or
+// one function and import nothing; alone, each was a request of 60 to 130 bytes.
 const SHARED_SMALL_MODULES =
-  /[\\/](src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]/;
+  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/]lib[\\/](measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/]plannedStart)\.)/;
 // Small modules that import training or media libraries (set metrics,
 // photo helpers, the exercise catalogue) stay out of it, so their imports are not
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
