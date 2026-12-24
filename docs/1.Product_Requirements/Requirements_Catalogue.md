@@ -33,6 +33,7 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-015 | Vibe Balance                          | Done        | High     | GOLD   | [FR-015-vibe-balance.md](a.Requirements/FR-015-vibe-balance.md)                                     |
 | FR-016 | Challenges                            | Open        | Medium   | SILVER | [FR-016-challenges.md](a.Requirements/FR-016-challenges.md)                                         |
 | FR-017 | Age-based Access                      | Progressing | High     | SILVER | [FR-017-age-based-access.md](a.Requirements/FR-017-age-based-access.md)                             |
+| FR-018 | Daily Tracking                        | Proposed    | Medium   | SILVER | [FR-018-daily-tracking.md](a.Requirements/FR-018-daily-tracking.md)                                 |
 
 ## Non-Functional Requirements
 
@@ -58,8 +59,9 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 - **Done**: 11
 - **Progressing**: 11
 - **Open**: 3
+- **Proposed**: 1
 - **Superseded**: 1
-- **Total**: 26
+- **Total**: 27
 
 ## Maintenance
 

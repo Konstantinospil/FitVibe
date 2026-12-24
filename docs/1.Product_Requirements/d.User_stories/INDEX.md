@@ -198,7 +198,11 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-24.2 | Adult-only Features                       | [E24](../b.Epics/E24-age-based-access.md) | Progressing | 5            | [US-24.2-adult-only-features.md](./US-24.2-adult-only-features.md)                                             |
 | US-24.3 | Correct a Date of Birth in the Backoffice | [E24](../b.Epics/E24-age-based-access.md) | Open        | 3            | [US-24.3-correct-a-date-of-birth-in-the-backoffice.md](./US-24.3-correct-a-date-of-birth-in-the-backoffice.md) |
 | US-24.4 | Explain the Age Rule                      | [E24](../b.Epics/E24-age-based-access.md) | Progressing | 3            | [US-24.4-explain-the-age-rule.md](./US-24.4-explain-the-age-rule.md)                                           |
+| US-25.1 | Keep a Journal                            | [E25](../b.Epics/E25-daily-tracking.md)   | Proposed    | 5            | [US-25.1-keep-a-journal.md](./US-25.1-keep-a-journal.md)                                                       |
+| US-25.2 | Import Weight From a File                 | [E25](../b.Epics/E25-daily-tracking.md)   | Proposed    | 3            | [US-25.2-import-weight-from-a-file.md](./US-25.2-import-weight-from-a-file.md)                                 |
+| US-25.3 | Track a Fast                              | [E25](../b.Epics/E25-daily-tracking.md)   | Proposed    | 5            | [US-25.3-track-a-fast.md](./US-25.3-track-a-fast.md)                                                           |
+| US-25.4 | See My Days in the Calendar               | [E25](../b.Epics/E25-daily-tracking.md)   | Proposed    | 5            | [US-25.4-see-my-days-in-the-calendar.md](./US-25.4-see-my-days-in-the-calendar.md)                             |
 
 ---
 
-**Total stories**: 98
+**Total stories**: 102

@@ -28,6 +28,7 @@
 | [E22](./E22-vibe-balance.md)                    | Vibe Balance                   | FR-015                 | Done        | High     | GOLD   | 8-10 story points                 |
 | [E23](./E23-challenges.md)                      | Challenges                     | FR-016                 | Open        | Medium   | SILVER | 23 story points (phase 1)         |
 | [E24](./E24-age-based-access.md)                | Age-based Access               | FR-017                 | Progressing | High     | SILVER | 14 story points                   |
+| [E25](./E25-daily-tracking.md)                  | Daily Tracking                 | FR-018                 | Proposed    | Medium   | SILVER | 18 story points                   |
 
 ## By Status
 
@@ -36,6 +37,7 @@
 - E12: Coach Training Unit Assignment
 - E23: Challenges
 - E24: Age-based Access
+- E25: Daily Tracking
 
 ### Progressing
 
@@ -84,6 +86,7 @@
 
 ### Medium
 
+- E25: Daily Tracking
 - E1: Profile & Settings
 - E14: Gamification
 - E18: Internationalization
@@ -117,8 +120,9 @@
 - E2: Exercise Library
 - E23: Challenges
 - E24: Age-based Access
+- E25: Daily Tracking
 - E3: Sharing & Community
 - E4: Planner Completion
 - E5: Logging & Import
 
-**Total Epics**: 24
+**Total Epics**: 25
