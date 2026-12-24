@@ -609,6 +609,57 @@ export const measurementsApi = {
   },
 };
 
+export interface GlobalExercise {
+  id: string;
+  name: string;
+  type_code: string | null;
+  muscle_group: string | null;
+  equipment: string | null;
+  tags: string[];
+  description_en: string | null;
+  met_value: number | null;
+  seconds_per_rep: number | null;
+  archived_at: string | null;
+}
+
+export type GlobalExerciseRequest = Omit<GlobalExercise, "id" | "type_code" | "archived_at"> & {
+  type_code: string;
+};
+
+export interface GlobalExerciseQuery {
+  q?: string;
+  include_archived: boolean;
+  limit: number;
+  offset: number;
+}
+
+const EXERCISES_PATH = "/api/v1/exercises";
+
+/** Exercises without an owner, which every athlete can use (US-2.4). */
+export const globalExercisesApi = {
+  types: async () => {
+    const response =
+      await apiClient.get<Array<{ code: string; name: string }>>("/api/v1/exercise-types");
+    return response.data;
+  },
+  list: async (query: GlobalExerciseQuery) => {
+    const response = await apiClient.get<{ data: GlobalExercise[]; total: number }>(
+      EXERCISES_PATH,
+      { params: { ...query, owner_id: "global" } },
+    );
+    return response.data;
+  },
+  create: async (body: GlobalExerciseRequest) => {
+    await apiClient.post(EXERCISES_PATH, { ...body, owner_id: null });
+  },
+  update: async (id: string, body: GlobalExerciseRequest) => {
+    await apiClient.put(`${EXERCISES_PATH}/${id}`, body);
+  },
+  archive: async (id: string) => {
+    await apiClient.delete(`${EXERCISES_PATH}/${id}`);
+  },
+};
+
 export const messagesApi = {
   list: async (params?: {
     limit?: number;

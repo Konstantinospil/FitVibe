@@ -7,6 +7,7 @@ import {
   Users,
   Settings as SettingsIcon,
   AlertTriangle,
+  Dumbbell,
   Languages,
   Mail,
   Ruler,
@@ -65,6 +66,12 @@ const AdminDashboardV2: React.FC = () => {
       label: t("nav.measurements"),
       icon: <Ruler size={NAV_ICON_SIZE} />,
       description: t("nav.measurementsDesc"),
+    },
+    {
+      path: "/exercises",
+      label: t("nav.exercises"),
+      icon: <Dumbbell size={NAV_ICON_SIZE} />,
+      description: t("nav.exercisesDesc"),
     },
     {
       path: "/legal-publications",

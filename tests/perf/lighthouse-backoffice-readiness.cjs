@@ -24,6 +24,11 @@ const routeContracts = Object.freeze({
     heading: "main.backoffice-main h1",
     api: "/api/v1/measurements/biometrics/attributes",
   },
+  "/exercises": {
+    mode: "backoffice-admin",
+    heading: "main.backoffice-main h1",
+    api: "/api/v1/exercises",
+  },
   "/legal-publications": {
     mode: "backoffice-admin",
     heading: "main.backoffice-main h1",

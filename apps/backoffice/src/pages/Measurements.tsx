@@ -13,13 +13,13 @@ import {
   type MeasurementUnitType,
 } from "../services/api";
 import { Button } from "../components/ui/Button";
+import { DataTable } from "../components/ui/DataTable";
+import { Field } from "../components/ui/Field";
 
 const DUPLICATE_STATUS = 409;
 
 /** The server enforces the same lengths. */
 const MEASUREMENT_TEXT_LIMITS = { label: 120, description: 240, granularity: 32 } as const;
-
-const CELL_STYLE = { padding: "var(--space-sm)", textAlign: "start" } as const;
 
 const EMPTY_FORM = {
   label: "",
@@ -97,12 +97,6 @@ const MeasurementsPage: React.FC = () => {
     return min === null && max === null ? "–" : `${min ?? "–"} … ${max ?? "–"}`;
   };
 
-  const field = (label: string, control: React.ReactNode) => (
-    <label className="form-label">
-      <span className="form-label-text">{label}</span>
-      {control}
-    </label>
-  );
   const sourceSelect = (value: string, onChange: (id: string) => void) => (
     <SelectControl required value={value} onChange={(event) => onChange(event.target.value)}>
       <option value="">{t("measurements.pick")}</option>
@@ -117,8 +111,7 @@ const MeasurementsPage: React.FC = () => {
   return (
     <div className="grid grid--gap-md">
       <h1>{t("measurements.title")}</h1>
-      {field(
-        t("measurements.category"),
+      <Field label={t("measurements.category")}>
         <SelectControl
           value={category}
           onChange={(event) => {
@@ -128,40 +121,23 @@ const MeasurementsPage: React.FC = () => {
         >
           <option value="bio">{t("measurements.bio")}</option>
           <option value="perf">{t("measurements.perf")}</option>
-        </SelectControl>,
-      )}
+        </SelectControl>
+      </Field>
 
       {catalogue.isLoading ? <p>{t("common.loading")}</p> : null}
       {catalogue.isError ? <p role="alert">{t("measurements.loadError")}</p> : null}
       {catalogue.data ? (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr>
-                <th scope="col" style={CELL_STYLE}>
-                  {t("measurements.label")}
-                </th>
-                <th scope="col" style={CELL_STYLE}>
-                  {t("measurements.granularity")}
-                </th>
-                <th scope="col" style={CELL_STYLE}>
-                  {t("measurements.rangeOrRule")}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {definitions.map((definition) => (
-                <tr key={definition.id}>
-                  <th scope="row" style={CELL_STYLE}>
-                    {definition.label}
-                  </th>
-                  <td style={CELL_STYLE}>{definition.granularity}</td>
-                  <td style={CELL_STYLE}>{rangeOf(definition)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={[
+            t("measurements.label"),
+            t("measurements.granularity"),
+            t("measurements.rangeOrRule"),
+          ]}
+          rows={definitions.map((definition) => ({
+            id: definition.id,
+            cells: [definition.label, definition.granularity, rangeOf(definition)],
+          }))}
+        />
       ) : null}
 
       {/* The form waits for the list above it, so it never jumps down. */}
@@ -169,48 +145,42 @@ const MeasurementsPage: React.FC = () => {
         <form className="grid grid--gap-sm" onSubmit={submit}>
           <h2>{t("measurements.add")}</h2>
           <p>{t("measurements.addHelp")}</p>
-          {field(
-            t("measurements.label"),
+          <Field label={t("measurements.label")}>
             <InputControl
               required
               maxLength={MEASUREMENT_TEXT_LIMITS.label}
               value={form.label}
               onChange={(event) => set({ label: event.target.value })}
-            />,
-          )}
-          {field(
-            t("measurements.description"),
+            />
+          </Field>
+          <Field label={t("measurements.description")}>
             <InputControl
               maxLength={MEASUREMENT_TEXT_LIMITS.description}
               value={form.description}
               onChange={(event) => set({ description: event.target.value })}
-            />,
-          )}
-          {field(
-            t("measurements.source"),
+            />
+          </Field>
+          <Field label={t("measurements.source")}>
             <SelectControl
               value={derived ? "derived" : "recorded"}
               onChange={(event) => setDerived(event.target.value === "derived")}
             >
               <option value="recorded">{t("measurements.recorded")}</option>
               <option value="derived">{t("measurements.derived")}</option>
-            </SelectControl>,
-          )}
+            </SelectControl>
+          </Field>
           {derived ? (
             <>
-              {field(
-                t("measurements.sourceA"),
-                sourceSelect(form.sourceA, (sourceA) => set({ sourceA })),
-              )}
-              {field(
-                t("measurements.sourceB"),
-                sourceSelect(form.sourceB, (sourceB) => set({ sourceB })),
-              )}
+              <Field label={t("measurements.sourceA")}>
+                {sourceSelect(form.sourceA, (sourceA) => set({ sourceA }))}
+              </Field>
+              <Field label={t("measurements.sourceB")}>
+                {sourceSelect(form.sourceB, (sourceB) => set({ sourceB }))}
+              </Field>
             </>
           ) : (
             <>
-              {field(
-                t("measurements.unitType"),
+              <Field label={t("measurements.unitType")}>
                 <SelectControl
                   value={form.unitType}
                   onChange={(event) => set({ unitType: event.target.value as MeasurementUnitType })}
@@ -220,45 +190,41 @@ const MeasurementsPage: React.FC = () => {
                       {t(`measurements.types.${type}`)}
                     </option>
                   ))}
-                </SelectControl>,
-              )}
-              {field(
-                t("measurements.granularity"),
+                </SelectControl>
+              </Field>
+              <Field label={t("measurements.granularity")}>
                 <InputControl
                   required
                   maxLength={MEASUREMENT_TEXT_LIMITS.granularity}
                   value={form.granularity}
                   onChange={(event) => set({ granularity: event.target.value })}
-                />,
-              )}
-              {field(
-                t("measurements.system"),
+                />
+              </Field>
+              <Field label={t("measurements.system")}>
                 <SelectControl
                   value={form.system}
                   onChange={(event) => set({ system: event.target.value as "metric" | "imperial" })}
                 >
                   <option value="metric">{t("measurements.metric")}</option>
                   <option value="imperial">{t("measurements.imperial")}</option>
-                </SelectControl>,
-              )}
-              {field(
-                t("measurements.min"),
+                </SelectControl>
+              </Field>
+              <Field label={t("measurements.min")}>
                 <InputControl
                   type="number"
                   step="any"
                   value={form.min}
                   onChange={(event) => set({ min: event.target.value })}
-                />,
-              )}
-              {field(
-                t("measurements.max"),
+                />
+              </Field>
+              <Field label={t("measurements.max")}>
                 <InputControl
                   type="number"
                   step="any"
                   value={form.max}
                   onChange={(event) => set({ max: event.target.value })}
-                />,
-              )}
+                />
+              </Field>
             </>
           )}
           {create.isError ? (

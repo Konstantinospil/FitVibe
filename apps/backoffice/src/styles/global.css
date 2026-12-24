@@ -125,6 +125,9 @@
 
   /* Shared primitive dimension authority */
   --textarea-min-height: 10rem;
+  --control-checkbox-size: 24px;
+  --control-strong-border-width: 2px;
+  --control-transition-duration: 150ms;
   /* Mirrors --brand-mark-sm in apps/frontend/src/styles/tokens.css. */
   --brand-mark-sm: 32px;
 
