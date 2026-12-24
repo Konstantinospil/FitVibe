@@ -11,7 +11,16 @@ const LOCALE_NAMES = {
   el: "Greek",
 };
 
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
+const NAMESPACES = [
+  "common",
+  "auth",
+  "terms",
+  "privacy",
+  "cookie",
+  "settings",
+  "insightsSurface",
+  "liveWorkout",
+];
 
 /**
  * Get all translation keys from database for a locale

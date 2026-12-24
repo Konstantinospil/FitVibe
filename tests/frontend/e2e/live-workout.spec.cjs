@@ -16,11 +16,11 @@ const {
   scheduleDays,
 } = require("./schedule-helpers.cjs");
 const {
-  liveWorkout,
   planner,
   sessionDetail,
   workoutEditor,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const liveWorkout = require("../../../apps/frontend/src/i18n/locales/en/liveWorkout.json");
 
 test.use({ timezoneId: "UTC" });
 

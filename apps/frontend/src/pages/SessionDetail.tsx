@@ -289,7 +289,7 @@ const SessionDetail: React.FC = () => {
             ) : null}
             {isOwner && session.status === "in_progress" ? (
               <Button onClick={() => void navigate(liveWorkoutPath(session.id))}>
-                {t("liveWorkout.actions.continue")}
+                {t("sessionDetail.continue")}
               </Button>
             ) : null}
             {start.isError ? (

@@ -365,7 +365,7 @@ const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         <ChevronDown size={16} data-slot="language-chevron" />
       </Button>
 
-      {saveFailed ? <span role="alert">{t("settings.preferences.saveError")}</span> : null}
+      {saveFailed ? <span role="alert">{t("language.saveError")}</span> : null}
       {isOpen && (
         <div data-slot="language-menu" role="menu" aria-label={t("language.select")}>
           {LANGUAGES.map((option, index) => (

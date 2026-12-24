@@ -18,7 +18,8 @@
     "spanish": "Spanish",
     "french": "French",
     "greek": "Greek",
-    "select": "Select a language"
+    "select": "Select a language",
+    "saveError": "Failed to save preferences. Please try again."
   },
   "brand": {
     "logoAlt": "FitVibe",
@@ -249,170 +250,6 @@
       "title": "Something went wrong",
       "message": "An unexpected error occurred",
       "tryAgain": "Try again"
-    }
-  },
-  "settings": {
-    "title": "Settings",
-    "description": "Your preferences and account settings",
-    "profile": {
-      "title": "Profile Settings",
-      "displayName": "Display Name",
-      "alias": "Alias",
-      "fitnessLevel": "Fitness Level",
-      "fitnessLevelBeginner": "Beginner",
-      "fitnessLevelIntermediate": "Intermediate",
-      "fitnessLevelAdvanced": "Advanced",
-      "fitnessLevelElite": "Elite",
-      "trainingFrequency": "Training Frequency",
-      "trainingFrequencyRarely": "Rarely",
-      "trainingFrequency1_2": "1-2 times per week",
-      "trainingFrequency3_4": "3-4 times per week",
-      "trainingFrequency5Plus": "5+ times per week",
-      "avatar": "Profile Avatar",
-      "avatarSelect": "Select Image",
-      "avatarUpload": "Upload",
-      "avatarDelete": "Delete",
-      "avatarHelp": "Upload a JPEG, PNG, or WebP image (max 5MB). Recommended size: 128×128 pixels.",
-      "avatarInvalidType": "Invalid file type. Please use JPEG, PNG, or WebP.",
-      "avatarTooLarge": "File is too large. Maximum size is 5MB.",
-      "avatarNoFile": "Please select a file to upload.",
-      "avatarUploadSuccess": "Avatar uploaded successfully!",
-      "avatarUploadError": "Failed to upload avatar. Please try again.",
-      "avatarDeleteSuccess": "Avatar deleted successfully!",
-      "avatarDeleteError": "Failed to delete avatar. Please try again.",
-      "bio": "Bio",
-      "savedMessage": "Your profile has been updated successfully",
-      "saveError": "Failed to save profile",
-      "dateOfBirth": {
-        "label": "Date of birth",
-        "help": "You can add it once. To correct it later, contact an admin. The fasting tracker needs it, because it is for adults only.",
-        "locked": "Only an admin can correct your date of birth.",
-        "save": "Save date of birth",
-        "confirmTitle": "Save your date of birth?",
-        "confirmMessage": "You can't change it yourself afterwards, so check that it's correct.",
-        "confirm": "Save",
-        "saved": "Your date of birth has been saved.",
-        "invalid": "Enter a valid date of birth.",
-        "alreadySet": "Your account already has a date of birth.",
-        "saveError": "Couldn't save your date of birth. Try again."
-      },
-      "saveButton": "Save profile",
-      "errors": {
-        "displayName": "Enter a display name of up to {{max}} characters.",
-        "alias": "An alias has {{min}} to {{max}} characters: letters, numbers, dots, dashes and underscores.",
-        "bio": "A bio can have up to {{max}} characters.",
-        "weight": "Enter a weight from {{min}} to {{max}} {{unit}}, with at most two decimals.",
-        "aliasTooSoon": "You can change your alias only once every {{days}} days.",
-        "aliasUnavailable": "That alias can't be used. Choose another one."
-      }
-    },
-    "preferences": {
-      "title": "Preferences",
-      "units": "Units",
-      "language": "Language",
-      "saveSuccess": "Preferences saved successfully!",
-      "saveError": "Failed to save preferences. Please try again.",
-      "saveButton": "Save Preferences",
-      "unitsMetric": "Metric (kg, km)",
-      "unitsImperial": "Imperial (lb, mi)"
-    },
-    "privacy": {
-      "title": "Privacy Settings",
-      "saveError": "Failed to save privacy settings",
-      "savedMessage": "Your privacy settings have been updated",
-      "defaultVisibility": "Default Visibility",
-      "allowFollowers": "Allow Followers",
-      "showEmail": "Show Email Address",
-      "showWeight": "Show Weight",
-      "showFitnessLevel": "Show Fitness Level",
-      "showOnLeaderboard": "Show me on leaderboards",
-      "saveButton": "Save privacy settings",
-      "profileFieldsHelp": "Other athletes can't see your email address, weight or fitness level anywhere yet. These three choices will apply once profiles can be viewed."
-    },
-    "dataExport": {
-      "export": "Export My Data",
-      "title": "Export Your Data",
-      "description": "Download a copy of your personal data stored in FitVibe, including profile, sessions, exercises, and progress.",
-      "whatIncluded": "What's included:",
-      "profile": "Profile information",
-      "sessions": "All training sessions",
-      "exercises": "Exercise library",
-      "progress": "Progress and analytics data",
-      "settings": "Account settings",
-      "processingTime": "The export downloads immediately as a ZIP file.",
-      "download": "Download Export",
-      "success": "Export Started",
-      "successMessage": "Your data export has been downloaded",
-      "failed": "Export Failed",
-      "failedMessage": "Failed to export data. Please try again."
-    },
-    "introDescription": "Manage your profile, privacy, security, and account settings.",
-    "security": {
-      "title": "Two-Factor Authentication (2FA)",
-      "disabledHelp": "2FA is currently disabled. Enable it to secure your account with a time-based one-time password (TOTP).",
-      "disabled": "disabled",
-      "enable": "Enable 2FA",
-      "enableError": "Failed to enable 2FA. Please try again.",
-      "restartSetupNotice": "An earlier 2FA setup was not completed. Enter your password to restart setup.",
-      "restartSetup": "Restart 2FA setup",
-      "scanQr": "Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.):",
-      "qrAlt": "2FA QR Code",
-      "enterCode": "Enter the 6-digit code from your app:",
-      "verifyEnable": "Verify and Enable",
-      "verifyError": "Invalid code. Please try again.",
-      "enabled": "2FA is currently enabled",
-      "enabledHelp": "Your account is protected with two-factor authentication.",
-      "disablePasswordLabel": "Enter your password to disable 2FA",
-      "disable": "Disable 2FA",
-      "disableError": "Failed to disable 2FA. Please check your password and try again.",
-      "confirmDisable": "Yes, Disable 2FA",
-      "backupCodes": "Backup Codes",
-      "backupCodesHelp": "Save these backup codes in a secure location. You can use them to access your account if you lose your authenticator device.",
-      "revealBackupCodes": "Show backup codes",
-      "hideBackupCodes": "Hide backup codes",
-      "finishBackupCodes": "Done"
-    },
-    "account": {
-      "title": "Danger Zone",
-      "description": "Irreversible actions that will permanently affect your account",
-      "deleteWill": "Deleting your account will:",
-      "deleteItemWorkouts": "Permanently delete all your workout data",
-      "deleteItemSessions": "Remove all your sessions and progress records",
-      "deleteItemProfile": "Delete your profile and account information",
-      "deleteItemUndo": "This action cannot be undone",
-      "deleteAccount": "Delete My Account",
-      "deleteWarning": "⚠️ Warning: This will permanently delete your account",
-      "deletePasswordPrompt": "Please enter your password to confirm account deletion:",
-      "deleteNeedPassword": "Please enter your password to confirm account deletion",
-      "yesDelete": "Yes, Delete My Account",
-      "cancel": "Cancel",
-      "confirmTitle": "Delete Account",
-      "confirmMessage": "This will permanently delete your account and all your data. This action cannot be undone. Are you absolutely sure?",
-      "confirmDelete": "Confirm Delete",
-      "deleteSuccess": "Your account has been scheduled for deletion. You will be logged out now.",
-      "deleteError": "Failed to delete account. Please try again."
-    },
-    "vibeform": {
-      "title": "Vibeform",
-      "description": "Choose how your Vibeform is presented. Dashboard uses these persisted preferences with your current calculated training state.",
-      "template": "Base Vibeform",
-      "bodyProfile": "Body profile",
-      "motion": "Enable Vibeform motion",
-      "savedMessage": "Vibeform preferences have been updated",
-      "saveError": "Vibeform preferences could not be updated",
-      "templates": {
-        "flow": "Flow",
-        "standard": "Standard",
-        "broad": "Broad",
-        "slender": "Slender"
-      },
-      "bodyProfiles": {
-        "shoulderDominant": "Shoulder dominant",
-        "balanced": "Balanced",
-        "hipDominant": "Hip dominant"
-      },
-      "useBodyMeasurements": "Let my height and weight shape the Vibeform",
-      "saveButton": "Save Vibeform"
     }
   },
   "common": {
@@ -813,7 +650,8 @@
     },
     "copiedFrom": "Copied from {{name}}.",
     "added": "Added",
-    "workTime": "Time on the set: {{value}}"
+    "workTime": "Time on the set: {{value}}",
+    "continue": "Continue workout"
   },
   "sessionBlocks": {
     "kind": {
@@ -1067,74 +905,6 @@
     "title": "FitVibe – Plan, Log & Share Your Training",
     "description": "Plan, log, and share your training sessions. Track progress across six elemental vibes: Strength, Agility, Endurance, Explosivity, Intelligence, and Regeneration."
   },
-  "liveWorkout": {
-    "title": "Live workout",
-    "notStarted": "This workout hasn't started. Start it to record each set as you go.",
-    "pausedNotice": "Paused. Resume to record sets.",
-    "rest": "Rest",
-    "clock": {
-      "label": "Workout time",
-      "active": "Training time",
-      "paused": "Paused",
-      "elapsed": "Since start"
-    },
-    "current": {
-      "title": "Now",
-      "setOf": "Set {{number}} of {{count}}",
-      "target": "Target: {{value}}",
-      "noTarget": "No target. Record what you did.",
-      "values": "What you did",
-      "next": "Next: set {{number}} of {{count}}",
-      "done": "Every set is recorded. Add a set or an exercise, or finish the workout.",
-      "correcting": "Correcting set {{number}} of {{count}}"
-    },
-    "outline": {
-      "title": "Workout plan"
-    },
-    "finish": {
-      "title": "Finish workout",
-      "done": "Sets done",
-      "skipped": "Sets skipped",
-      "remaining": "Sets not done",
-      "scoring": "Only sets you completed count towards points.",
-      "discardTitle": "Discard this workout?",
-      "discardWarning": "The workout and every set you recorded will be removed, and no points will be awarded.",
-      "discardSavedWorkout": "This session is saved in your Library as {{name}}. Discarding it also removes that workout.",
-      "exercises": "Exercises done",
-      "added": "Added while training: exercises {{exercises}}, sets {{sets}}."
-    },
-    "actions": {
-      "continue": "Continue workout",
-      "pause": "Pause",
-      "resume": "Resume",
-      "finish": "Finish workout",
-      "completeSet": "Complete set",
-      "skipSet": "Skip set",
-      "addSetTo": "Add set to {{name}}",
-      "skipExercise": "Skip {{name}}",
-      "saveCompleted": "Save workout",
-      "saveStoppedEarly": "Save as stopped early",
-      "discard": "Discard workout",
-      "confirmDiscard": "Discard",
-      "keepWorkout": "Keep workout",
-      "correct": "Correct",
-      "correctSetOf": "Correct set {{number}} of {{name}}",
-      "saveCorrection": "Save correction",
-      "cancelCorrection": "Keep as it was",
-      "endRest": "Start set now",
-      "restartSetTimer": "Restart timer",
-      "addExerciseNow": "Do it now",
-      "skip": "Skip"
-    },
-    "errors": {
-      "save": "That change couldn't be saved. Try again.",
-      "notActive": "This workout is no longer in progress. Open it to see what was recorded.",
-      "invalidSet": "Check {{field}}."
-    },
-    "setTime": "This set",
-    "exerciseTime": "This exercise: {{value}}",
-    "ofTotal": "{{value}} of {{total}}"
-  },
   "vibeChanges": {
     "title": "Vibe changes",
     "level": "Level {{value}}",
@@ -1208,107 +978,6 @@
     },
     "saveError": "The entry couldn't be saved. Try again.",
     "removeError": "The entry couldn't be removed. Try again."
-  },
-  "insightsSurface": {
-    "title": "Insights",
-    "description": "Your training over time, counted from the sets you completed.",
-    "filters": {
-      "period": "Period",
-      "grouping": "Group by",
-      "measure": "Show"
-    },
-    "periods": {
-      "7": "7 days",
-      "30": "30 days",
-      "90": "90 days",
-      "custom": "Custom"
-    },
-    "groupings": {
-      "day": "Daily",
-      "week": "Weekly",
-      "month": "Monthly"
-    },
-    "measures": {
-      "sessions": "Workouts",
-      "volume": "Volume"
-    },
-    "sections": {
-      "totals": "Totals",
-      "trend": "Over time",
-      "records": "Personal records",
-      "vibeBalance": "Vibe balance"
-    },
-    "metrics": {
-      "sessions": "Workouts",
-      "duration": "Training time",
-      "volume": "Volume",
-      "reps": "Repetitions",
-      "avgVolume": "Volume per workout",
-      "streak": "Current streak",
-      "points": "Points"
-    },
-    "values": {
-      "hoursMinutes": "{{hours}} h {{minutes}} min",
-      "minutes": "{{minutes}} min",
-      "kg": "{{value}} kg",
-      "lb": "{{value}} lb",
-      "days": "{{count}} day",
-      "days_other": "{{count}} days"
-    },
-    "chart": {
-      "sessionsDay": "Workouts per day",
-      "sessionsWeek": "Workouts per week",
-      "volumeDay": "Volume per day",
-      "volumeWeek": "Volume per week",
-      "date": "Date",
-      "week": "Week",
-      "weekOf": "Week of {{date}}",
-      "showTable": "Show as table",
-      "hideTable": "Hide table",
-      "sessionsMonth": "Workouts per month",
-      "volumeMonth": "Volume per month",
-      "month": "Month"
-    },
-    "records": {
-      "heaviest": "Heaviest: {{load}} × {{reps}}, {{date}}",
-      "heaviestNoReps": "Heaviest: {{load}}, {{date}}",
-      "mostReps": "Most repetitions: {{reps}}, {{date}}",
-      "mostRepsAtLoad": "Most repetitions: {{reps}} at {{load}}, {{date}}",
-      "unnamed": "Unnamed exercise",
-      "empty": "Record your sets in a workout to see your personal records here.",
-      "count": "{{count}} exercise",
-      "count_other": "{{count}} exercises"
-    },
-    "empty": "No completed workouts in this period yet.",
-    "loading": "Loading your progress…",
-    "errors": {
-      "summary": "Your totals couldn't be loaded.",
-      "trend": "The trend couldn't be loaded.",
-      "records": "Your records couldn't be loaded.",
-      "export": "The CSV couldn't be downloaded. Try again.",
-      "vibeBalance": "Vibe balance couldn't be loaded."
-    },
-    "actions": {
-      "export": "Download CSV"
-    },
-    "range": {
-      "from": "From",
-      "to": "To",
-      "incomplete": "Choose both dates.",
-      "order": "The start date must not be after the end date.",
-      "tooLong": "Choose a range of at most {{count}} days."
-    },
-    "export": {
-      "includePrivate": "Include private workouts",
-      "privateWarning": "The file will include workouts you marked private. Keep it to yourself or share it with care."
-    },
-    "supporting": {
-      "lastDays": "Last {{count}} day",
-      "lastDays_other": "Last {{count}} days",
-      "dates": "{{from}} – {{to}}",
-      "streak": "Days in a row with a workout",
-      "points": "All-time balance"
-    }
   },
   "vibeBalance": {
     "description": "How this period's training spread across your six Vibes, next to each Vibe's level and form. There is no overall score: balance means seeing the whole, not making every Vibe equal.",

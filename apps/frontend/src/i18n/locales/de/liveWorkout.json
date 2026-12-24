@@ -1,0 +1,67 @@
+{
+  "title": "Live-Training",
+  "notStarted": "Dieses Training hat noch nicht begonnen. Starte es, um jeden Satz direkt zu erfassen.",
+  "pausedNotice": "Pausiert. Setze fort, um Sätze zu erfassen.",
+  "rest": "Satzpause",
+  "clock": {
+    "label": "Trainingszeit",
+    "active": "Trainingszeit",
+    "paused": "Pausiert",
+    "elapsed": "Seit Beginn"
+  },
+  "current": {
+    "title": "Jetzt",
+    "setOf": "Satz {{number}} von {{count}}",
+    "target": "Ziel: {{value}}",
+    "noTarget": "Kein Ziel. Erfasse, was du gemacht hast.",
+    "values": "Was du gemacht hast",
+    "next": "Als Nächstes: Satz {{number}} von {{count}}",
+    "done": "Alle Sätze sind erfasst. Füge einen Satz oder eine Übung hinzu oder beende das Training.",
+    "correcting": "Korrektur von Satz {{number}} von {{count}}"
+  },
+  "outline": {
+    "title": "Trainingsplan"
+  },
+  "finish": {
+    "title": "Training beenden",
+    "done": "Erledigte Sätze",
+    "skipped": "Übersprungene Sätze",
+    "remaining": "Offene Sätze",
+    "scoring": "Nur abgeschlossene Sätze zählen für Punkte.",
+    "discardTitle": "Dieses Training verwerfen?",
+    "discardWarning": "Das Training und alle erfassten Sätze werden entfernt, und es werden keine Punkte vergeben.",
+    "discardSavedWorkout": "Diese Einheit ist in deiner Bibliothek als {{name}} gespeichert. Wenn du sie verwirfst, wird auch dieses Workout entfernt.",
+    "exercises": "Erledigte Übungen",
+    "added": "Beim Training hinzugefügt: Übungen {{exercises}}, Sätze {{sets}}."
+  },
+  "actions": {
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "finish": "Training beenden",
+    "completeSet": "Satz abschließen",
+    "skipSet": "Satz überspringen",
+    "addSetTo": "Satz zu {{name}} hinzufügen",
+    "skipExercise": "{{name}} überspringen",
+    "saveCompleted": "Training speichern",
+    "saveStoppedEarly": "Als vorzeitig beendet speichern",
+    "discard": "Training verwerfen",
+    "confirmDiscard": "Verwerfen",
+    "keepWorkout": "Training behalten",
+    "correct": "Korrigieren",
+    "correctSetOf": "Satz {{number}} von {{name}} korrigieren",
+    "saveCorrection": "Korrektur speichern",
+    "cancelCorrection": "Unverändert lassen",
+    "endRest": "Satz jetzt starten",
+    "restartSetTimer": "Zeit neu starten",
+    "addExerciseNow": "Jetzt machen",
+    "skip": "Überspringen"
+  },
+  "errors": {
+    "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
+    "notActive": "Dieses Training läuft nicht mehr. Öffne es, um die erfassten Werte zu sehen.",
+    "invalidSet": "Prüfe {{field}}."
+  },
+  "setTime": "Dieser Satz",
+  "exerciseTime": "Diese Übung: {{value}}",
+  "ofTotal": "{{value}} von {{total}}"
+}

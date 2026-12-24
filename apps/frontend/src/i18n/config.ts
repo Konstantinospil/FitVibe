@@ -9,10 +9,10 @@ import {
 } from "./language";
 import {
   hasOwnLegalStrings,
-  loadLegalStrings,
+  loadPageStrings,
   type LegalDocumentType,
-  type LegalStringsDocument,
-} from "./legalStrings";
+  type PageStrings,
+} from "./pageStrings";
 // Load minimal English translations for login page only
 // This reduces initial bundle size significantly
 export const loadMinimalLoginTranslations = async () => {
@@ -32,9 +32,8 @@ export const loadMinimalLoginTranslations = async () => {
   });
 };
 
-// The app's strings for signed-in pages: everything but the Terms and Privacy
-// documents, which only their own pages need (ensureLegalTranslationsLoaded).
-// Loading them on every page cost two requests and 9.5 KB compressed at boot.
+// The app's strings for signed-in pages: everything but the sections that only
+// their own pages need (ensurePageStringsLoaded, `pageStrings.ts`).
 const loadAppBundle = async (lng: SupportedLanguage): Promise<Record<string, unknown>> => {
   const [commonModule, authModule, cookieModule] = (await Promise.all([
     import(`./locales/${lng}/common.json`),
@@ -51,13 +50,13 @@ const mergeTranslations = <T extends Record<string, unknown>, U extends Record<s
   extra: U,
 ) => ({ ...base, ...extra });
 
-// Languages whose app strings are registered, and the legal documents registered
+// Languages whose app strings are registered, and the page strings registered
 // per language.
 const appBundles = new Set<SupportedLanguage>();
-const legalBundles = new Map<SupportedLanguage, Set<LegalStringsDocument>>();
-// Legal documents a page has needed in this session; a language switch brings
-// them along in the new language.
-const legalDocumentsInUse = new Set<LegalStringsDocument>();
+const pageBundles = new Map<SupportedLanguage, Set<PageStrings>>();
+// Page strings needed in this session; a language switch brings them along in the
+// new language.
+const pageStringsInUse = new Set<PageStrings>();
 
 const RESOURCE_NAMESPACES = ["translation", "common"] as const;
 
@@ -72,13 +71,15 @@ const initialLanguage = detectLanguage();
 // Load a language's app strings on demand (English included, for code splitting).
 const loadLanguage = async (lng: SupportedLanguage): Promise<void> => {
   if (appBundles.has(lng)) {
+    // Its app strings are there; a page opened since may need its own.
+    await registerPageStrings(lng, [...pageStringsInUse]);
     return;
   }
   try {
-    // A legal page in this session needs its strings in the new language too.
+    // A page opened in this session needs its strings in the new language too.
     const [appTranslations] = await Promise.all([
       loadAppBundle(lng),
-      loadLegal(lng, [...legalDocumentsInUse]),
+      registerPageStrings(lng, [...pageStringsInUse]),
     ]);
     addAppResourceBundle(lng, appTranslations);
     appBundles.add(lng);
@@ -156,49 +157,49 @@ export const loadFullTranslations = (): Promise<void> => {
   return fullTranslationsInFlight;
 };
 
-const loadLegal = async (
+const registerPageStrings = async (
   lng: SupportedLanguage,
-  documents: readonly LegalStringsDocument[],
+  pages: readonly PageStrings[],
 ): Promise<void> => {
-  const registered = legalBundles.get(lng) ?? new Set<LegalStringsDocument>();
-  const missing = documents.filter((documentType) => !registered.has(documentType));
+  const registered = pageBundles.get(lng) ?? new Set<PageStrings>();
+  const missing = pages.filter((page) => !registered.has(page));
   if (missing.length === 0) {
     return;
   }
   try {
-    const modules = await Promise.all(
-      missing.map((documentType) => loadLegalStrings(documentType, lng)),
-    );
+    const modules = await Promise.all(missing.map((page) => loadPageStrings(page, lng)));
     addAppResourceBundle(
       lng,
-      Object.fromEntries(
-        missing.map((documentType, index) => [documentType, modules[index].default]),
-      ),
+      Object.fromEntries(missing.map((page, index) => [page, modules[index].default])),
     );
-    for (const documentType of missing) {
-      registered.add(documentType);
+    for (const page of missing) {
+      registered.add(page);
     }
-    legalBundles.set(lng, registered);
+    pageBundles.set(lng, registered);
   } catch (error) {
     if (process.env.NODE_ENV !== "production") {
-      console.warn(`Failed to load legal documents for ${lng}:`, error);
+      console.warn(`Failed to load page strings for ${lng}:`, error);
     }
   }
 };
 
+/** The strings that only `page` renders, in the current language. */
+export const ensurePageStringsLoaded = async (page: PageStrings): Promise<void> => {
+  pageStringsInUse.add(page);
+  const code = i18n.language?.slice(0, 2);
+  await registerPageStrings(isSupportedLanguage(code) ? code : FALLBACK_LANGUAGE, [page]);
+};
+
 /**
- * The strings `documentType`'s page renders, in the current language. Only that
- * document's bundle: the cookie policy needs none beyond the app strings.
+ * The strings `documentType`'s page renders. Only that document's bundle: the
+ * cookie policy needs none beyond the app strings.
  */
 export const ensureLegalTranslationsLoaded = async (
   documentType: LegalDocumentType,
 ): Promise<void> => {
-  if (!hasOwnLegalStrings(documentType)) {
-    return;
+  if (hasOwnLegalStrings(documentType)) {
+    await ensurePageStringsLoaded(documentType);
   }
-  legalDocumentsInUse.add(documentType);
-  const code = i18n.language?.slice(0, 2);
-  await loadLegal(isSupportedLanguage(code) ? code : FALLBACK_LANGUAGE, [documentType]);
 };
 
 // Export function to load languages on-demand

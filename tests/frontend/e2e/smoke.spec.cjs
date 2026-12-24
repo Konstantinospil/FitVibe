@@ -3,8 +3,8 @@ const { expectApiHttpError } = require("./browser-diagnostics.cjs");
 const {
   logSurface,
   navigation,
-  settings,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const settings = require("../../../apps/frontend/src/i18n/locales/en/settings.json");
 const {
   preparePage,
   waitForApp,

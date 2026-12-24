@@ -3,7 +3,16 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 const SUPPORTED_LANGUAGES = ["en", "de", "fr", "es", "el"];
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
+const NAMESPACES = [
+  "common",
+  "auth",
+  "terms",
+  "privacy",
+  "cookie",
+  "settings",
+  "insightsSurface",
+  "liveWorkout",
+];
 
 function flattenObject(obj: Record<string, unknown>, prefix = ""): Record<string, string> {
   const result: Record<string, string> = {};

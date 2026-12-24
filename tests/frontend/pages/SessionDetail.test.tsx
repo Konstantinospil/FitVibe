@@ -231,7 +231,7 @@ describe("SessionDetail", () => {
     );
     renderDetail();
 
-    fireEvent.click(await screen.findByRole("button", { name: "liveWorkout.actions.continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "sessionDetail.continue" }));
 
     expect(await screen.findByText("live workout")).toBeInTheDocument();
   });
@@ -245,7 +245,7 @@ describe("SessionDetail", () => {
 
     expect(await screen.findByText(/^sessionDetail\.startedAt=/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "liveWorkout.actions.continue" }),
+      screen.queryByRole("button", { name: "sessionDetail.continue" }),
     ).not.toBeInTheDocument();
   });
 

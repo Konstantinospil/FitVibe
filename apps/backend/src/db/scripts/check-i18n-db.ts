@@ -16,7 +16,16 @@ const LOCALE_NAMES: Record<Locale, string> = {
   el: "Greek",
 };
 
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
+const NAMESPACES = [
+  "common",
+  "auth",
+  "terms",
+  "privacy",
+  "cookie",
+  "settings",
+  "insightsSurface",
+  "liveWorkout",
+];
 
 // Create database connection directly
 function createDbConnection() {
