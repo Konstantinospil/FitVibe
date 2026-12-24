@@ -693,11 +693,12 @@ const LiveWorkout: React.FC = () => {
                             variant="ghost"
                             size="sm"
                             disabled={busy}
+                            aria-label={t("liveWorkout.actions.skipExercise", { name })}
                             onClick={() =>
                               run({ kind: "skipExercise", exerciseRowId: exercise.id })
                             }
                           >
-                            {t("liveWorkout.actions.skipExercise", { name })}
+                            {t("liveWorkout.actions.skip")}
                           </Button>
                         ) : null}
                       </FormActions>

@@ -326,7 +326,7 @@
       "showWeight": "Gewicht anzeigen",
       "showFitnessLevel": "Fitness-Level anzeigen",
       "showOnLeaderboard": "Mich in Ranglisten anzeigen",
-      "saveButton": "Datenschutzeinstellungen speichern",
+      "saveButton": "Privatsphäre speichern",
       "profileFieldsHelp": "Andere sehen deine E-Mail-Adresse, dein Gewicht und dein Fitnesslevel bisher nirgends. Diese drei Einstellungen gelten, sobald Profile sichtbar werden."
     },
     "dataExport": {
@@ -1123,7 +1123,8 @@
       "cancelCorrection": "Unverändert lassen",
       "endRest": "Satz jetzt starten",
       "restartSetTimer": "Zeit neu starten",
-      "addExerciseNow": "Jetzt machen"
+      "addExerciseNow": "Jetzt machen",
+      "skip": "Überspringen"
     },
     "errors": {
       "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",

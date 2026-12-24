@@ -1123,7 +1123,8 @@
       "cancelCorrection": "Laisser tel quel",
       "endRest": "Commencer la série",
       "restartSetTimer": "Relancer le chrono",
-      "addExerciseNow": "Le faire maintenant"
+      "addExerciseNow": "Le faire maintenant",
+      "skip": "Passer"
     },
     "errors": {
       "save": "La modification n'a pas pu être enregistrée. Réessayez.",

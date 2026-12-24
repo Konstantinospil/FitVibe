@@ -1123,7 +1123,8 @@
       "cancelCorrection": "Keep as it was",
       "endRest": "Start set now",
       "restartSetTimer": "Restart timer",
-      "addExerciseNow": "Do it now"
+      "addExerciseNow": "Do it now",
+      "skip": "Skip"
     },
     "errors": {
       "save": "That change couldn't be saved. Try again.",
