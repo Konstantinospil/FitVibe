@@ -2,6 +2,7 @@
 /* eslint-disable no-console */
 const fs = require("node:fs");
 const path = require("node:path");
+const { NAMESPACES } = require("./i18n-namespaces.cjs");
 
 const LOCALES = ["en", "de", "es", "fr", "el"];
 const LOCALE_NAMES = {
@@ -19,16 +20,6 @@ function ensureFile(filePath) {
   }
 }
 
-const NAMESPACES = [
-  "common",
-  "auth",
-  "terms",
-  "privacy",
-  "cookie",
-  "settings",
-  "insightsSurface",
-  "liveWorkout",
-];
 const translations = {};
 for (const locale of LOCALES) {
   translations[locale] = {};

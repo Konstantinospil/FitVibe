@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const { NAMESPACES } = require("./i18n-namespaces.cjs");
 const crypto = require("node:crypto");
 
 // Browser snapshots contain only DOM-visible text and accessible labels.
@@ -22,16 +23,7 @@ function flat(input, prefix = "", output = {}) {
 function messages(locale, root = process.cwd()) {
   if (!LOCALES.includes(locale)) throw Error("Unsupported locale: " + locale);
   const merged = {};
-  for (const name of [
-    "common",
-    "auth",
-    "terms",
-    "privacy",
-    "cookie",
-    "settings",
-    "insightsSurface",
-    "liveWorkout",
-  ]) {
+  for (const name of NAMESPACES) {
     const file = path.resolve(root, "apps/frontend/src/i18n/locales", locale, name + ".json");
     Object.assign(merged, flat(JSON.parse(fs.readFileSync(file, "utf8")), name));
   }
