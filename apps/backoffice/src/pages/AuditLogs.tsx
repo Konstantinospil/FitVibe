@@ -600,18 +600,13 @@ const AuditLogsPage: React.FC = () => {
               border: `1px solid ${colors.border}`,
             }}
           >
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "1200px" }}>
+            <table
+              className="data-table data-table--padded data-table--lined data-table--headed"
+              style={{ minWidth: "1200px" }}
+            >
               <thead>
-                <tr style={{ background: colors.surfaceMuted }}>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "center",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                      width: "48px",
-                    }}
-                  >
+                <tr>
+                  <th style={{ textAlign: "center", width: "48px" }}>
                     <input
                       type="checkbox"
                       checked={allSelected}
@@ -620,102 +615,21 @@ const AuditLogsPage: React.FC = () => {
                       aria-label={t("audit.selectAll")}
                     />
                   </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.created")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.action")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.entity")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.actor")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.severity")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.outcome")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.summary")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.resolved")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("audit.actions")}
-                  </th>
+                  <th>{t("audit.created")}</th>
+                  <th>{t("audit.action")}</th>
+                  <th>{t("audit.entity")}</th>
+                  <th>{t("audit.actor")}</th>
+                  <th>{t("audit.severity")}</th>
+                  <th>{t("audit.outcome")}</th>
+                  <th>{t("audit.summary")}</th>
+                  <th>{t("audit.resolved")}</th>
+                  <th>{t("audit.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.logs.map((log) => (
-                  <tr key={log.id} style={{ borderBottom: `1px solid ${colors.border}` }}>
-                    <td style={{ padding: "1rem", textAlign: "center" }}>
+                  <tr key={log.id}>
+                    <td style={{ textAlign: "center" }}>
                       <input
                         type="checkbox"
                         checked={selectedLogIds.has(log.id)}
@@ -724,19 +638,11 @@ const AuditLogsPage: React.FC = () => {
                         aria-label={t("audit.selectLog", { id: log.id })}
                       />
                     </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
-                      {new Date(log.createdAt).toLocaleString()}
-                    </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
-                      {getActionLabel(log.action)}
-                    </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
-                      {formatLabel(log.entityType, entityLabelMap)}
-                    </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
-                      {log.actorDisplayName || log.actorUsername || log.actorUserId || "-"}
-                    </td>
-                    <td style={{ padding: "1rem" }}>
+                    <td>{new Date(log.createdAt).toLocaleString()}</td>
+                    <td>{getActionLabel(log.action)}</td>
+                    <td>{formatLabel(log.entityType, entityLabelMap)}</td>
+                    <td>{log.actorDisplayName || log.actorUsername || log.actorUserId || "-"}</td>
+                    <td>
                       <SelectControl
                         controlSize="sm"
                         value={log.severity}
@@ -760,20 +666,16 @@ const AuditLogsPage: React.FC = () => {
                         ))}
                       </SelectControl>
                     </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
-                      {formatAction(log.outcome)}
-                    </td>
-                    <td style={{ padding: "1rem", color: colors.textSecondary }}>
-                      {buildSummary(log, getActionLabel)}
-                    </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
+                    <td>{formatAction(log.outcome)}</td>
+                    <td className="text-secondary">{buildSummary(log, getActionLabel)}</td>
+                    <td>
                       {log.resolvedAt ? (
                         <span style={{ color: colors.success }}>{t("audit.resolved")}</span>
                       ) : (
                         <span style={{ color: colors.warning }}>{t("audit.open")}</span>
                       )}
                     </td>
-                    <td style={{ padding: "1rem" }}>
+                    <td>
                       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                         <Button
                           type="button"
@@ -1007,47 +909,22 @@ const AuditLogsPage: React.FC = () => {
                       <div style={{ color: colors.textMuted, marginBottom: "0.5rem" }}>
                         {t("audit.changes")}
                       </div>
-                      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                      <table className="data-table data-table--padded data-table--dense data-table--lined">
                         <thead>
                           <tr>
-                            <th
-                              style={{ textAlign: "left", padding: "0.5rem", color: colors.text }}
-                            >
-                              {t("audit.field")}
-                            </th>
-                            <th
-                              style={{ textAlign: "left", padding: "0.5rem", color: colors.text }}
-                            >
-                              {t("audit.from")}
-                            </th>
-                            <th
-                              style={{ textAlign: "left", padding: "0.5rem", color: colors.text }}
-                            >
-                              {t("audit.to")}
-                            </th>
+                            <th>{t("audit.field")}</th>
+                            <th>{t("audit.from")}</th>
+                            <th>{t("audit.to")}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {getChangeList(selectedLog.metadata).map((change) => (
-                            <tr
-                              key={change.field}
-                              style={{ borderBottom: `1px solid ${colors.border}` }}
-                            >
-                              <td
-                                style={{
-                                  padding: "0.5rem",
-                                  color: colors.text,
-                                  fontWeight: "var(--font-weight-semibold)",
-                                }}
-                              >
+                            <tr key={change.field}>
+                              <td className="font-weight-600">
                                 {formatLabel(change.field, fieldLabelMap)}
                               </td>
-                              <td style={{ padding: "0.5rem", color: colors.text }}>
-                                {formatMetadataValue(change.oldValue)}
-                              </td>
-                              <td style={{ padding: "0.5rem", color: colors.text }}>
-                                {formatMetadataValue(change.nextValue)}
-                              </td>
+                              <td>{formatMetadataValue(change.oldValue)}</td>
+                              <td>{formatMetadataValue(change.nextValue)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1060,25 +937,16 @@ const AuditLogsPage: React.FC = () => {
                       <div style={{ color: colors.textMuted, marginBottom: "0.5rem" }}>
                         {t("audit.context")}
                       </div>
-                      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                      <table className="data-table data-table--padded data-table--dense data-table--lined">
                         <tbody>
                           {Object.entries(selectedLog.metadata)
                             .filter(([key]) => key !== "changes")
                             .map(([key, value]) => (
-                              <tr key={key} style={{ borderBottom: `1px solid ${colors.border}` }}>
-                                <td
-                                  style={{
-                                    padding: "0.5rem",
-                                    color: colors.text,
-                                    fontWeight: "var(--font-weight-semibold)",
-                                    width: "35%",
-                                  }}
-                                >
+                              <tr key={key}>
+                                <td className="font-weight-600" style={{ width: "35%" }}>
                                   {formatLabel(key, metadataLabelMap)}
                                 </td>
-                                <td style={{ padding: "0.5rem", color: colors.text }}>
-                                  {formatMetadataValue(value)}
-                                </td>
+                                <td>{formatMetadataValue(value)}</td>
                               </tr>
                             ))}
                         </tbody>

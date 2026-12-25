@@ -35,7 +35,6 @@ import {
   profileChanges,
   profileForm,
   profileSaveProblem,
-  weightInput,
   type ProfileProblem,
 } from "../lib/account/profileChanges";
 import { apiErrorCode } from "../services/httpApi";
@@ -49,13 +48,9 @@ const MeasurementsPanel = lazy(async () => ({
   default: (await import("../components/profile/MeasurementsPanel")).MeasurementsPanel,
 }));
 
-const VIBEFORM_PREVIEW_STYLE = {
-  width: "calc(var(--space-3xl) * 3)",
-  marginInline: "auto",
-} as const;
-/** Holds the preview's place, in the proportions of the default form. */
+/** Holds the preview's place while it loads. */
 const VIBEFORM_PREVIEW_PLACEHOLDER = (
-  <div aria-busy="true" style={{ ...VIBEFORM_PREVIEW_STYLE, aspectRatio: "3 / 4" }} />
+  <div aria-busy="true" className="vibeform-preview vibeform-preview--loading" />
 );
 
 type SettingsSection = "profile" | "preferences" | "privacy" | "vibeform";
@@ -120,26 +115,21 @@ const Settings: React.FC = () => {
     values?: ProfileProblem["values"];
   } | null>(null);
 
-  useEffect(() => {
-    if (!profileQuery.data) {
-      return;
-    }
-    // The weight has its own effect below, so its unit doesn't matter here.
-    const stored = profileForm(profileQuery.data, "kg");
-    setDisplayName(stored.displayName);
-    setAlias(stored.alias);
-    setBio(stored.bio);
-    setFitnessLevel(stored.fitnessLevel);
-    setTrainingFrequency(stored.trainingFrequency);
-  }, [profileQuery.data]);
-
-  // On its own, because recording a weight in Measurements changes it too.
-  useEffect(() => {
-    if (!profileQuery.data) {
-      return;
-    }
-    setWeight(weightInput(profileQuery.data.weight, weightUnit));
-  }, [profileQuery.data, weightUnit]);
+  // One effect per stored field: a refetch that changes another field, such as a
+  // weight recorded in Measurements, must not reset what is being typed here.
+  const stored = profileQuery.data ? profileForm(profileQuery.data, weightUnit) : null;
+  const storedDisplayName = stored?.displayName;
+  const storedAlias = stored?.alias;
+  const storedBio = stored?.bio;
+  const storedFitnessLevel = stored?.fitnessLevel;
+  const storedTrainingFrequency = stored?.trainingFrequency;
+  const storedWeight = stored?.weight;
+  useEffect(() => setDisplayName(storedDisplayName ?? ""), [storedDisplayName]);
+  useEffect(() => setAlias(storedAlias ?? ""), [storedAlias]);
+  useEffect(() => setBio(storedBio ?? ""), [storedBio]);
+  useEffect(() => setFitnessLevel(storedFitnessLevel ?? ""), [storedFitnessLevel]);
+  useEffect(() => setTrainingFrequency(storedTrainingFrequency ?? ""), [storedTrainingFrequency]);
+  useEffect(() => setWeight(storedWeight ?? ""), [storedWeight]);
 
   useEffect(() => {
     if (!preferencesQuery.data) {
@@ -462,7 +452,7 @@ const Settings: React.FC = () => {
                         motionEnabled: vibeformMotionEnabled,
                       },
                     }}
-                    style={VIBEFORM_PREVIEW_STYLE}
+                    className="vibeform-preview"
                   />
                 </Suspense>
               ) : (

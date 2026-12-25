@@ -1,7 +1,7 @@
 # ADR-064: Vibeform Builds Are Reshaped Outlines
 
 **Date:** 2026-12-23
-**Status:** Proposed
+**Status:** Accepted (2026-12-25)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-041 (capability model), ADR-055 (shared building blocks), FR-015, Issues #271 and #348, product decisions of 2026-11-26
 

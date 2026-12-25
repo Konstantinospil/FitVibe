@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import {
   listSessionsHandler,
+  listSessionMarksHandler,
   getSessionHandler,
   createSessionHandler,
   updateSessionHandler,
@@ -24,7 +25,6 @@ import {
   addIntakeEntryHandler,
   deleteIntakeEntryHandler,
 } from "./sessions.controller.js";
-import { listSessionMarksHandler } from "./sessions.marks.js";
 import { singleImageUpload } from "../../services/imageUpload.service.js";
 import { requireAccessToken } from "../auth/auth.middleware.js";
 import { rateLimit } from "../common/rateLimiter.js";

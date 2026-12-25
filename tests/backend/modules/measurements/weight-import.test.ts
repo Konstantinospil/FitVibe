@@ -10,7 +10,13 @@ import { importWeights } from "../../../../apps/backend/src/modules/measurements
 jest.mock("../../../../apps/backend/src/db/connection.js", () => ({
   db: Object.assign(jest.fn(), { raw: jest.fn(), transaction: jest.fn() }),
 }));
-jest.mock("../../../../apps/backend/src/modules/measurements/measurements.repository.js");
+jest.mock("../../../../apps/backend/src/modules/measurements/measurements.repository.js", () => ({
+  ...jest.requireActual<typeof repo>(
+    "../../../../apps/backend/src/modules/measurements/measurements.repository.js",
+  ),
+  getAttributeByNormalizedKey: jest.fn(),
+  listSelections: jest.fn(),
+}));
 
 const OPTIONS = { unit: "kg", today: "2026-12-24", minKg: 20, maxKg: 400 } as const;
 const parse = (content: string, unit: "kg" | "lb" = "kg") =>

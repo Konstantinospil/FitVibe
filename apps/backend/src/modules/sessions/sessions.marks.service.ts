@@ -1,7 +1,4 @@
-import type { Request, Response } from "express";
-import { db } from "../../db/connection.js";
-import { timeRangeSchema } from "../../utils/days.js";
-import { HttpError, requireUserId } from "../../utils/http.js";
+import { listCompletedSets } from "./sessions.marks.repository.js";
 
 /** Exercise types that count as cardio (ADR-065). */
 const CARDIO_TYPES: ReadonlySet<string | null> = new Set(["endurance", "cardio", "hiit"]);
@@ -35,35 +32,15 @@ const toBodyArea = (muscleGroup: string | null): BodyArea =>
 /**
  * Completed workouts with at least one completed set in a range, with what the
  * calendar marks (US-25.4-AC01). Only the exercise's type and muscle group
- * decide, never its name. One query, however many days are shown.
+ * decide, never its name.
  */
 export async function listSessionMarks(
   userId: string,
   from: string,
   to: string,
 ): Promise<SessionMark[]> {
-  const result = await db.raw<{
-    rows: Array<{
-      id: string;
-      planned_at: Date;
-      type_code: string | null;
-      muscle_group: string | null;
-      sets: string;
-    }>;
-  }>(
-    `SELECT s.id, s.planned_at, e.type_code, e.muscle_group, COUNT(es.id) AS sets
-       FROM sessions s
-       JOIN session_exercises se ON se.session_id = s.id
-       JOIN exercise_sets es ON es.session_exercise_id = se.id AND es.status = 'completed'
-       LEFT JOIN exercises e ON e.id = se.exercise_id
-      WHERE s.owner_id = ? AND s.status = 'completed' AND s.deleted_at IS NULL
-        AND s.planned_at BETWEEN ? AND ?
-      GROUP BY s.id, s.planned_at, e.type_code, e.muscle_group
-      ORDER BY s.planned_at, s.id`,
-    [userId, from, to],
-  );
   const marks = new Map<string, SessionMark>();
-  for (const row of result.rows) {
+  for (const row of await listCompletedSets(userId, from, to)) {
     const mark = marks.get(row.id) ?? {
       sessionId: row.id,
       plannedAt: row.planned_at.toISOString(),
@@ -76,14 +53,4 @@ export async function listSessionMarks(
     marks.set(row.id, mark);
   }
   return [...marks.values()];
-}
-
-/** GET /sessions/marks?from&to */
-export async function listSessionMarksHandler(req: Request, res: Response): Promise<void> {
-  const userId = requireUserId(req);
-  const range = timeRangeSchema.safeParse(req.query);
-  if (!range.success) {
-    throw new HttpError(400, "INVALID_RANGE", "INVALID_RANGE", range.error.flatten());
-  }
-  res.json({ marks: await listSessionMarks(userId, range.data.from, range.data.to) });
 }

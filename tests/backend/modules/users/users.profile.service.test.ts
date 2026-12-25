@@ -93,6 +93,11 @@ describe("updateProfile (US-1.1, US-1.3)", () => {
     await expect(updateProfile("u1", { alias: "runner" })).rejects.toMatchObject({
       status: 429,
       code: "E.ALIAS_CHANGE_RATE_LIMITED",
+      message: "Alias can only be changed once per 30 days. Please try again in 1 day.",
+    });
+    mocked.canChangeAlias.mockResolvedValue({ allowed: false });
+    await expect(updateProfile("u1", { alias: "runner" })).rejects.toMatchObject({
+      message: "Alias can only be changed once per 30 days. Please try again in 30 days.",
     });
     mocked.canChangeAlias.mockResolvedValue({ allowed: true });
     mocked.checkAliasAvailable.mockResolvedValue(false);

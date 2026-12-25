@@ -55,7 +55,7 @@
         },
         "trainingWellness": {
           "category": "Données d'entraînement et de bien-être",
-          "examples": "Journaux d'entraînement, exercices effectués, séries/répétitions, charges, rythme, données de fréquence cardiaque ou de puissance (si connecté), RPE, mesures corporelles, vérifications de bien-être",
+          "examples": "Journaux d'entraînement, exercices effectués, séries/répétitions, charges, rythme, données de fréquence cardiaque ou de puissance (si connecté), RPE, mesures corporelles, humeur, stress et qualité du sommeil dans le Journal, heures de début et de fin des jeûnes, poids importés depuis un fichier",
           "source": "Fourni par vous ou via des intégrations que vous connectez"
         },
         "socialCommunity": {
@@ -109,6 +109,7 @@
       "Fournir, exploiter et maintenir les Services, y compris les outils de planification, les journaux d'entraînement et les tableaux de bord d'analyse.",
       "Personnaliser votre expérience, par exemple en adaptant les unités, la langue et le contenu suggéré à votre profil.",
       "Générer des résumés d’entraînement, des tendances et des analyses à partir de vos données historiques.",
+      "Vous présenter le suivi quotidien que vous choisissez de tenir : votre humeur, votre stress et la qualité de votre sommeil, vos périodes de jeûne et votre poids, y compris les poids importés depuis un fichier. Vous les retrouvez dans le Journal, le calendrier et l'historique de vos mesures, et nous vous envoyons un seul rappel par e-mail lorsqu'un jeûne dure depuis 24 heures. Les entrées du Journal et les périodes de jeûne ne sont visibles que par vous et ne servent ni aux points ni aux classements.",
       "Vous authentifier, sécuriser les comptes, détecter et prévenir la fraude et les abus, et protéger l'intégrité de la plateforme.",
       "Exploiter les fonctionnalités sociales et communautaires telles que les abonnements, commentaires, classements et plans partagés lorsque vous choisissez de les utiliser.",
       "Communiquer avec vous concernant les mises à jour de service, les avis de sécurité et les messages administratifs. Les communications marketing sont envoyées uniquement où permis par la loi et selon vos préférences.",

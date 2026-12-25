@@ -1,7 +1,5 @@
 import type React from "react";
 
-const CELL_STYLE = { padding: "var(--space-sm)", textAlign: "start" } as const;
-
 export interface DataTableRow {
   id: string;
   /** The first cell names the row. */
@@ -13,12 +11,12 @@ export const DataTable: React.FC<{
   columns: readonly string[];
   rows: readonly DataTableRow[];
 }> = ({ columns, rows }) => (
-  <div style={{ overflowX: "auto" }}>
-    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+  <div className="data-table-scroll">
+    <table className="data-table data-table--padded data-table--compact">
       <thead>
         <tr>
           {columns.map((column) => (
-            <th key={column} scope="col" style={CELL_STYLE}>
+            <th key={column} scope="col">
               {column}
             </th>
           ))}
@@ -27,13 +25,9 @@ export const DataTable: React.FC<{
       <tbody>
         {rows.map(({ id, cells: [name, ...cells] }) => (
           <tr key={id}>
-            <th scope="row" style={CELL_STYLE}>
-              {name}
-            </th>
+            <th scope="row">{name}</th>
             {cells.map((cell, index) => (
-              <td key={columns[index + 1]} style={CELL_STYLE}>
-                {cell}
-              </td>
+              <td key={columns[index + 1]}>{cell}</td>
             ))}
           </tr>
         ))}

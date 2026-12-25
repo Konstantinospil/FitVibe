@@ -4,21 +4,12 @@
  */
 
 import db from "../index.js";
+import { TRANSLATION_NAMESPACES } from "../../config/translation-namespaces.js";
 import * as fs from "fs";
 import * as path from "path";
 
 const TRANSLATIONS_TABLE = "translations";
 const SUPPORTED_LANGUAGES = ["en", "de", "fr", "es", "el"];
-const NAMESPACES = [
-  "common",
-  "auth",
-  "terms",
-  "privacy",
-  "cookie",
-  "settings",
-  "insightsSurface",
-  "liveWorkout",
-];
 
 /**
  * Recursively flatten a nested object into dot-notation keys
@@ -86,7 +77,7 @@ async function main(): Promise<void> {
     }> = [];
 
     for (const language of SUPPORTED_LANGUAGES) {
-      for (const namespace of NAMESPACES) {
+      for (const namespace of TRANSLATION_NAMESPACES) {
         const flatTranslations = loadTranslationFile(language, namespace);
         console.warn(
           `Loaded ${Object.keys(flatTranslations).length} keys for ${language}/${namespace}`,

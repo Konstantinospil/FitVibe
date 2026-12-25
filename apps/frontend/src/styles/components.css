@@ -979,6 +979,18 @@
   }
 }
 
+/* The Vibeform preview in Settings. */
+.vibeform-preview {
+  display: grid; /* no line gap under the drawing, so it is as tall as its placeholder */
+  width: calc(var(--space-3xl) * 3);
+  margin-inline: auto;
+}
+
+/* Holds the preview's place, in the proportions of the default form. */
+.vibeform-preview--loading {
+  aspect-ratio: 3 / 4;
+}
+
 .training-error {
   background: var(--surface-danger-subtle);
   border: 1px solid var(--border-danger-subtle);

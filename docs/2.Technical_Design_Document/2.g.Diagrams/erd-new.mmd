@@ -576,6 +576,27 @@ erDiagram
     timestamptz deactivated_at
   }
 
+  journal_entries {
+    uuid id PK
+    uuid user_id FK "-> users.id (ON DELETE CASCADE)"
+    date entry_date        "UNIQUE (user_id, entry_date)"
+    smallint mood          "1..5"
+    smallint stress        "1..5"
+    smallint sleep_quality "1..5"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+
+  fasts {
+    uuid id PK
+    uuid user_id FK "-> users.id (ON DELETE CASCADE)"
+    timestamptz started_at
+    timestamptz ended_at   "NULL while running; one running fast per user"
+    timestamptz reminder_sent_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+
   %% =========================================================
   %% Gamification
   %% =========================================================
@@ -939,6 +960,8 @@ erDiagram
   exercises ||--o{ personal_records : records
   users ||--o{ body_measurements : tracks
   users ||--o{ recovery_logs : logs
+  users ||--o{ journal_entries : records
+  users ||--o{ fasts : tracks
 
   badge_catalog ||--o{ badges : defines
   users ||--o{ badges : earns

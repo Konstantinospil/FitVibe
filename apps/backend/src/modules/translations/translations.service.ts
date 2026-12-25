@@ -22,6 +22,7 @@ import type {
 } from "./translations.types.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
+import { NESTED_TRANSLATION_NAMESPACES } from "../../config/translation-namespaces.js";
 
 const ATTRIBUTE_NAMESPACE = "user_attributes";
 const DEFAULT_ATTRIBUTE_LANGUAGE = "en";
@@ -44,15 +45,7 @@ export async function getLanguageTranslations(
   return getTranslationsNested(language, namespace);
 }
 
-/** Files that hold the content of one top-level key, named after it (`pageStrings.ts`). */
-const NESTED_NAMESPACES: ReadonlySet<string> = new Set([
-  "terms",
-  "privacy",
-  "cookie",
-  "settings",
-  "insightsSurface",
-  "liveWorkout",
-]);
+const NESTED_NAMESPACES: ReadonlySet<string> = new Set(NESTED_TRANSLATION_NAMESPACES);
 
 /**
  * Get all namespaces for a language merged together

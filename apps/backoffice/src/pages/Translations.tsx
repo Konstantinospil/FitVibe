@@ -688,83 +688,24 @@ const TranslationsPage: React.FC = () => {
               overflowX: "auto",
             }}
           >
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "1400px" }}>
+            <table
+              className="data-table data-table--padded data-table--lined data-table--headed data-table--compact"
+              style={{ minWidth: "1400px" }}
+            >
               <thead>
-                <tr style={{ background: "var(--color-surface-muted)" }}>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      textAlign: "left",
-                      color: "var(--color-text-primary)",
-                      borderBottom: "1px solid var(--color-border)",
-                      width: "80px",
-                    }}
-                  >
-                    {t("translations.status")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      textAlign: "left",
-                      color: "var(--color-text-primary)",
-                      borderBottom: "1px solid var(--color-border)",
-                      width: "120px",
-                    }}
-                  >
-                    {t("translations.namespace")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      textAlign: "left",
-                      color: "var(--color-text-primary)",
-                      borderBottom: "1px solid var(--color-border)",
-                      minWidth: "150px",
-                    }}
-                  >
-                    {t("translations.keyPath")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      textAlign: "left",
-                      color: "var(--color-text-primary)",
-                      borderBottom: "1px solid var(--color-border)",
-                      minWidth: "200px",
-                    }}
-                  >
-                    {t("translations.term")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      textAlign: "left",
-                      color: "var(--color-text-primary)",
-                      borderBottom: "1px solid var(--color-border)",
-                      whiteSpace: "nowrap",
-                      width: "160px",
-                    }}
-                  >
+                <tr>
+                  <th style={{ width: "80px" }}>{t("translations.status")}</th>
+                  <th style={{ width: "120px" }}>{t("translations.namespace")}</th>
+                  <th style={{ minWidth: "150px" }}>{t("translations.keyPath")}</th>
+                  <th style={{ minWidth: "200px" }}>{t("translations.term")}</th>
+                  <th style={{ whiteSpace: "nowrap", width: "160px" }}>
                     {t("translations.createdAt")}
                   </th>
-                  <th
-                    style={{
-                      padding: "0.75rem",
-                      textAlign: "left",
-                      color: "var(--color-text-primary)",
-                      borderBottom: "1px solid var(--color-border)",
-                      whiteSpace: "nowrap",
-                      width: "160px",
-                    }}
-                  >
+                  <th style={{ whiteSpace: "nowrap", width: "160px" }}>
                     {t("translations.updatedAt")}
                   </th>
                   <th
                     style={{
-                      padding: "0.75rem",
-                      textAlign: "left",
-                      color: "var(--color-text-primary)",
-                      borderBottom: "1px solid var(--color-border)",
                       position: "sticky",
                       right: 0,
                       background: "var(--color-surface-muted)",
@@ -804,7 +745,6 @@ const TranslationsPage: React.FC = () => {
                       <tr
                         onClick={handleRowClick}
                         style={{
-                          borderBottom: "1px solid var(--color-border)",
                           background: isEditingThisKey
                             ? "var(--color-accent-muted)"
                             : isDeleted
@@ -814,7 +754,7 @@ const TranslationsPage: React.FC = () => {
                           cursor: "pointer",
                         }}
                       >
-                        <td style={{ padding: "0.75rem", color: "var(--color-text-primary)" }}>
+                        <td>
                           <div
                             style={{
                               width: "10px",
@@ -826,20 +766,16 @@ const TranslationsPage: React.FC = () => {
                             }}
                           />
                         </td>
-                        <td style={{ padding: "0.75rem", color: "var(--color-text-primary)" }}>
-                          {group.namespace}
-                        </td>
+                        <td>{group.namespace}</td>
                         <td
                           style={{
-                            padding: "0.75rem",
-                            color: "var(--color-text-primary)",
                             fontFamily: "var(--font-family-body)",
                             fontSize: "var(--type-supporting-size)",
                           }}
                         >
                           {group.key_path}
                         </td>
-                        <td style={{ padding: "0.75rem", color: "var(--color-text-primary)" }}>
+                        <td>
                           <button
                             type="button"
                             data-native-ui="table-cell-disclosure"
@@ -881,12 +817,7 @@ const TranslationsPage: React.FC = () => {
                           </button>
                         </td>
                         <td
-                          style={{
-                            padding: "0.75rem",
-                            color: "var(--color-text-primary)",
-                            fontSize: "var(--type-supporting-size)",
-                            whiteSpace: "nowrap",
-                          }}
+                          style={{ fontSize: "var(--type-supporting-size)", whiteSpace: "nowrap" }}
                         >
                           {group.displayTranslation?.created_at
                             ? new Date(group.displayTranslation.created_at).toLocaleString(
@@ -902,12 +833,7 @@ const TranslationsPage: React.FC = () => {
                             : "-"}
                         </td>
                         <td
-                          style={{
-                            padding: "0.75rem",
-                            color: "var(--color-text-primary)",
-                            fontSize: "var(--type-supporting-size)",
-                            whiteSpace: "nowrap",
-                          }}
+                          style={{ fontSize: "var(--type-supporting-size)", whiteSpace: "nowrap" }}
                         >
                           {group.displayTranslation?.updated_at
                             ? new Date(group.displayTranslation.updated_at).toLocaleString(
@@ -924,7 +850,6 @@ const TranslationsPage: React.FC = () => {
                         </td>
                         <td
                           style={{
-                            padding: "0.75rem",
                             position: "sticky",
                             right: 0,
                             background: isEditingThisKey
@@ -970,12 +895,7 @@ const TranslationsPage: React.FC = () => {
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr
-                          style={{
-                            borderBottom: "1px solid var(--color-border)",
-                            background: "var(--color-surface-muted)",
-                          }}
-                        >
+                        <tr style={{ background: "var(--color-surface-muted)" }}>
                           <td colSpan={7} style={{ padding: "0.75rem 1rem" }}>
                             <div
                               style={{
