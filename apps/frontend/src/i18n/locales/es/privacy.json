@@ -90,7 +90,7 @@
         }
       }
     },
-    "specialCategoriesNote": "No tenemos la intención de recopilar categorías especiales de datos (como diagnósticos médicos) a menos que sea claramente necesario para una función y permitido por la ley. Cuando sea aplicable, buscaremos su consentimiento explícito."
+    "specialCategoriesNote": "No tenemos la intención de recopilar categorías especiales de datos (como diagnósticos médicos) a menos que sea claramente necesario para una función y permitido por la ley. Cuando sea aplicable, buscaremos su consentimiento explícito. El registro diario es una de esas funciones: su ánimo, su estrés y la calidad de su sueño, sus periodos de ayuno y los pesos que importa desde un archivo son información sobre su salud. Pedimos su consentimiento explícito antes de conservarla. Puede retirarlo en cualquier momento en los ajustes, en Privacidad; entonces se eliminan las entradas del Diario, los ayunos y los pesos importados."
   },
   "section4": {
     "title": "4. Fuentes de información",
@@ -127,7 +127,7 @@
       },
       {
         "title": "Consentimiento:",
-        "content": "Por ejemplo, cuando opta por correos electrónicos de marketing o notificaciones push, hace que cierto contenido sea públicamente visible, o conecta integraciones de terceros o habilita análisis opcionales y cookies donde se requiere por ley. Puede retirar el consentimiento en cualquier momento, sin afectar la licitud del procesamiento antes del retiro."
+        "content": "Por ejemplo, cuando opta por correos electrónicos de marketing o notificaciones push, hace que cierto contenido sea públicamente visible, o conecta integraciones de terceros o habilita análisis opcionales y cookies donde se requiere por ley. Puede retirar el consentimiento en cualquier momento, sin afectar la licitud del procesamiento antes del retiro. Para los datos de salud que registra en el registro diario nos basamos en su consentimiento explícito."
       },
       {
         "title": "Intereses legítimos:",
@@ -273,7 +273,7 @@
   },
   "section13": {
     "title": "13. Datos de niños",
-    "subtitle": "Los Servicios no están dirigidos a niños menores de 16 años, o cualquier edad superior establecida por la ley aplicable en su jurisdicción para el consentimiento en línea.",
+    "subtitle": "Los Servicios no están dirigidos a niños menores de 13 años, o cualquier edad superior establecida por la ley aplicable en su jurisdicción para el consentimiento en línea.",
     "items": [
       "No recopilamos intencionalmente datos personales de niños bajo la edad mínima aplicable.",
       "Si nos enteramos de que hemos recopilado datos personales de tal niño sin consentimiento apropiado, los eliminaremos tan pronto como sea razonablemente posible."

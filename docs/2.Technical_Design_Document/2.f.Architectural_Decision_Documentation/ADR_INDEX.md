@@ -113,4 +113,4 @@
 - ADR-063 brings the parked athlete features into Milestone 2, keeps `/dashboard` as its own page, and partly supersedes ADR-049.
 - ADR-064 adds the three designed Vibeform builds and says how each Vibe reshapes them.
 - ADR-065 sets the scales, day rule, weight import, one reminder after 24 hours of fasting and the calendar rules for FR-018, and deletes the fasting exercise from the catalogue.
-- ADR-068 treats Journal entries, fasts and imported weights as health data and asks for explicit consent, from 16 years, before their first use. ADR-066 and ADR-067 are written but not in this folder yet.
+- ADR-068 treats Journal entries, fasts and imported weights as health data and asks for explicit consent, from 13 years, before their first use. ADR-066 and ADR-067 are written but not in this folder yet.

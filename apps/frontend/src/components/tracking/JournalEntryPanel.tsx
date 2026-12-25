@@ -11,6 +11,7 @@ import {
   JOURNAL_FIELDS,
   JOURNAL_QUERY_KEY,
   JOURNAL_STEPS,
+  TRACKING_CONSENT_QUERY_KEY,
 } from "../../lib/tracking/tracking";
 import {
   deleteJournal,
@@ -41,6 +42,8 @@ const JournalEntryForm: React.FC<{ day: string; recorded: JournalValues | null }
       }
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: JOURNAL_QUERY_KEY }),
+    // The consent may have been withdrawn on another device.
+    onError: () => queryClient.invalidateQueries({ queryKey: TRACKING_CONSENT_QUERY_KEY }),
   });
 
   return (

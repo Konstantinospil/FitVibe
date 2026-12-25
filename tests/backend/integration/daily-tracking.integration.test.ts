@@ -8,6 +8,7 @@ import {
 } from "../../../apps/backend/src/db/migrations/202612240002_delete_fasting_exercise.js";
 import { seed as seedMeasurements } from "../../../apps/backend/src/db/seeds/007_measurement_catalogs.js";
 import { dispatchFastReminder } from "../../../apps/backend/src/modules/fasts/fasts.reminder.service.js";
+import { TRACKING_CONSENT_VERSION } from "../../../apps/backend/src/modules/consent/tracking-consent.schemas.js";
 import { queueService } from "../../../apps/backend/src/jobs/services/queue.factory.js";
 import { collectUserData } from "../../../apps/backend/src/modules/users/users.export.service.js";
 import { executeAccountDeletion } from "../../../apps/backend/src/modules/users/dsr.service.js";
@@ -38,6 +39,12 @@ describeWithTestDatabase("Integration: daily tracking", () => {
     return body ? pending.send(body) : pending;
   };
 
+  const CONSENT = "/consent/daily-tracking";
+  const consent = async (bearer?: string) =>
+    expect(
+      (await call("post", CONSENT, { version: TRACKING_CONSENT_VERSION }, bearer)).status,
+    ).toBe(200);
+
   beforeAll(async () => {
     await ensureUsernameColumnExists();
   });
@@ -46,6 +53,7 @@ describeWithTestDatabase("Integration: daily tracking", () => {
     await truncateAll();
     await ensureRolesSeeded();
     athlete = await signInNewAthlete(app, "tracker");
+    await consent();
   });
 
   afterEach(() => {
@@ -273,11 +281,176 @@ describeWithTestDatabase("Integration: daily tracking", () => {
     const { dailyTracking } = await collectUserData(athlete.userId);
     expect(dailyTracking.journal).toEqual([expect.objectContaining({ entry_date: day, mood: 4 })]);
     expect(dailyTracking.fasts).toHaveLength(1);
+    expect(dailyTracking.consents).toEqual([
+      expect.objectContaining({ purpose: "daily_tracking", withdrawn_at: null }),
+    ]);
 
     await db("users").where({ id: athlete.userId }).update({ status: "pending_deletion" });
     await executeAccountDeletion(athlete.userId);
     expect(await db("journal_entries")).toEqual([]);
     expect(await db("fasts")).toEqual([]);
+    expect(await db("user_consents")).toEqual([]);
+  });
+
+  describe("Consent (US-25.5)", () => {
+    const day = dayFromNow(-1);
+    const weightFile = { content: `date,weight\n${day},80`, unit: "kg", timeZone: "UTC" };
+    const answer = async (pending: ReturnType<typeof call>) => {
+      const { status, body } = await pending;
+      return [status, body.error?.code];
+    };
+    const status = async (bearer?: string) =>
+      (await call("get", CONSENT, undefined, bearer)).body.consent;
+    const withdraw = () => call("delete", CONSENT);
+    /** Every way to create or change the data the consent covers. */
+    const changes = (bearer: string, fastId = "11111111-1111-4111-8111-111111111111") => [
+      call("put", `/journal/${day}`, { mood: 3 }, bearer),
+      call("post", "/fasts", {}, bearer),
+      call("patch", `/fasts/${fastId}`, { startedAt: hoursAgo(2) }, bearer),
+      call("post", `/fasts/${fastId}/end`, undefined, bearer),
+      call("post", "/measurements/weight-import/preview", weightFile, bearer),
+      call("post", "/measurements/weight-import", weightFile, bearer),
+    ];
+
+    beforeEach(async () => {
+      await db("bio_attributes").del();
+      await seedMeasurements(db);
+    });
+
+    it("refuses every change without it and keeps nothing (AC02)", async () => {
+      const { bearer, userId } = await signInNewAthlete(app, "undecided");
+      const [fast] = await db("fasts")
+        .insert({ user_id: userId, started_at: hoursAgo(5) })
+        .returning<Array<{ id: string }>>("id");
+      expect(await status(bearer)).toEqual({ given: false, givenAt: null, eligible: true });
+      for (const change of changes(bearer, fast.id)) {
+        expect(await answer(change)).toEqual([403, "E.CONSENT.REQUIRED"]);
+      }
+      expect(await db("journal_entries").where({ user_id: userId })).toEqual([]);
+      expect(await db("bio_attribute_values").where({ user_id: userId })).toEqual([]);
+      expect(await db("fasts").where({ user_id: userId, ended_at: null })).toHaveLength(1);
+
+      // Reading and deleting stay open.
+      expect((await call("get", "/fasts/running", undefined, bearer)).status).toBe(200);
+      expect((await call("delete", `/fasts/${fast.id}`, undefined, bearer)).status).toBe(204);
+      expect((await call("delete", `/journal/${day}`, undefined, bearer)).status).toBe(204);
+    });
+
+    it("counts only for the current text (AC02)", async () => {
+      expect(await answer(call("post", CONSENT, { version: "2020-01-01" }))).toEqual([
+        409,
+        "E.CONSENT.VERSION_OUTDATED",
+      ]);
+      expect((await call("post", CONSENT, {})).status).toBe(400);
+      await db("user_consents").update({ text_version: "2020-01-01" });
+      expect(await status()).toMatchObject({ given: false });
+      expect(await answer(call("put", `/journal/${day}`, { mood: 3 }))).toEqual([
+        403,
+        "E.CONSENT.REQUIRED",
+      ]);
+    });
+
+    it("needs a sign-in", async () => {
+      expect((await request(app).get(`/api/v1${CONSENT}`)).status).toBe(401);
+    });
+
+    it("deletes entries, fasts and imported weights, not typed ones (AC03)", async () => {
+      const other = await signInNewAthlete(app, "other");
+      await consent(other.bearer);
+      for (const bearer of [athlete.bearer, other.bearer]) {
+        await call("put", `/journal/${day}`, { mood: 4 }, bearer);
+        await call("post", "/fasts", {}, bearer);
+        await call("post", "/measurements/weight-import", weightFile, bearer);
+      }
+      const attribute = await db("bio_attributes").where({ normalized_key: "weight" }).first("id");
+      const typed = await call(
+        "post",
+        `/measurements/biometrics/attributes/${attribute.id}/values`,
+        { valueNumber: 79 },
+      );
+      expect(typed.status).toBe(201);
+
+      expect((await withdraw()).status).toBe(204);
+      const left = async (userId: string) => ({
+        entries: (await db("journal_entries").where({ user_id: userId })).length,
+        fasts: (await db("fasts").where({ user_id: userId })).length,
+        weights: (await db("bio_attribute_values").where({ user_id: userId })).map((row) =>
+          Number(row.value_number),
+        ),
+      });
+      expect(await left(athlete.userId)).toEqual({ entries: 0, fasts: 0, weights: [79] });
+      expect(await left(other.userId)).toEqual({ entries: 1, fasts: 1, weights: [80] });
+      expect(await status()).toMatchObject({ given: false, givenAt: null });
+      expect((await withdraw()).status).toBe(204);
+    });
+
+    it("leaves nothing behind when saving and withdrawing at once (AC02)", async () => {
+      for (let round = 0; round < 4; round += 1) {
+        await consent();
+        const [withdrawal] = await Promise.all([
+          withdraw(),
+          call("put", `/journal/${day}`, { mood: 5 }),
+          call("put", `/journal/${dayFromNow(-2)}`, { mood: 5 }),
+          call("post", "/fasts", {}),
+          call("post", "/measurements/weight-import", weightFile),
+        ]);
+        expect(withdrawal.status).toBe(204);
+        expect(await db("journal_entries")).toEqual([]);
+        expect(await db("fasts")).toEqual([]);
+        expect(await db("bio_attribute_values")).toEqual([]);
+      }
+    });
+
+    it("is open from 13 with a date of birth (AC04)", async () => {
+      const thirteen = `${new Date().getUTCFullYear() - 13}-01-01`;
+      const twelve = `${new Date().getUTCFullYear() - 12}-01-01`;
+      const young = await signInNewAthlete(app, "young", { dateOfBirth: thirteen });
+      await consent(young.bearer);
+      expect((await call("put", `/journal/${day}`, { mood: 3 }, young.bearer)).status).toBe(200);
+      // Fasting stays for adults.
+      expect(await answer(call("post", "/fasts", {}, young.bearer))).toEqual([
+        403,
+        "E.USER.AGE_RESTRICTED",
+      ]);
+
+      await db("profiles").where({ user_id: young.userId }).update({ date_of_birth: twelve });
+      expect(await status(young.bearer)).toMatchObject({ eligible: false });
+      expect(await answer(call("put", `/journal/${day}`, { mood: 3 }, young.bearer))).toEqual([
+        403,
+        "E.USER.AGE_RESTRICTED",
+      ]);
+
+      const { bearer } = await signInNewAthlete(app, "undated", { dateOfBirth: null });
+      expect(await status(bearer)).toEqual({ given: false, givenAt: null, eligible: false });
+      expect(
+        await answer(call("post", CONSENT, { version: TRACKING_CONSENT_VERSION }, bearer)),
+      ).toEqual([403, "E.USER.AGE_RESTRICTED"]);
+    });
+
+    it("keeps every consent and withdrawal, audited without values (AC05)", async () => {
+      const first = await status();
+      await Promise.all([consent(), consent()]);
+      expect(await status()).toEqual(first);
+      await call("put", `/journal/${day}`, { mood: 1 });
+      await withdraw();
+      await consent();
+
+      const history = await db("user_consents")
+        .where({ user_id: athlete.userId })
+        .orderBy("given_at");
+      expect(history.map((row) => row.withdrawn_at !== null)).toEqual([true, false]);
+      const audits = await db("audit_log")
+        .where({ actor_user_id: athlete.userId, entity_type: "user_consent" })
+        .orderBy("created_at");
+      expect(audits.map((entry) => entry.action)).toEqual([
+        "consent_given",
+        "consent_withdrawn",
+        "consent_given",
+      ]);
+      for (const { metadata } of audits) {
+        expect(metadata).toEqual({ purpose: "daily_tracking", version: TRACKING_CONSENT_VERSION });
+      }
+    });
   });
 
   describe("Weight import (US-25.2)", () => {

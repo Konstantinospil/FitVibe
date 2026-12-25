@@ -47,6 +47,8 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   client_errors_report: { points: 20, duration: 60 },
   consent_save: { points: 10, duration: 60 },
   consent_status: { points: 60, duration: 60 },
+  consent_tracking_read: { points: 60, duration: 60 },
+  consent_tracking_write: { points: 10, duration: 60 },
   contact_get: { points: 60, duration: 60 },
   contact_list: { points: 60, duration: 60 },
   contact_mark_read: { points: 60, duration: 60 },

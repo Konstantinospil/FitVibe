@@ -6,13 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MeasurementsPanel } from "../../src/components/profile/MeasurementsPanel";
 import CalendarDayDetails from "../../src/components/tracking/CalendarDayDetails";
 import { FastingPanel } from "../../src/components/tracking/FastingPanel";
+import { TrackingConsentDialog } from "../../src/components/tracking/TrackingConsentDialog";
 import { WeightImportDialog } from "../../src/components/tracking/WeightImportDialog";
 import { addDays, localDateKey } from "../../src/lib/scheduling/sessionSchedule";
 import { dayBounds } from "../../src/lib/tracking/tracking";
 import Journal from "../../src/pages/Journal";
-import { getCurrentUser, type UserProfile } from "../../src/services/accountApi";
+import { exportUserData, getCurrentUser, type UserProfile } from "../../src/services/accountApi";
 import * as api from "../../src/services/api";
 import * as tracking from "../../src/services/trackingApi";
+import { downloadBlob } from "../../src/utils/downloadBlob";
 import { cleanupQueryClient, createTestQueryClient } from "../helpers/testQueryClient";
 
 vi.mock("react-i18next", () => {
@@ -30,8 +32,10 @@ vi.mock("../../src/services/api", async () => ({
 vi.mock("../../src/services/accountApi", async () => ({
   ...(await vi.importActual("../../src/services/accountApi")),
   getCurrentUser: vi.fn(),
+  exportUserData: vi.fn(),
 }));
 vi.mock("../../src/services/trackingApi");
+vi.mock("../../src/utils/downloadBlob");
 
 const HOUR_MS = 3_600_000;
 const now = Date.now();
@@ -69,6 +73,9 @@ const weight = {
   latestValue: null,
 } as api.MeasurementAttribute;
 
+const GIVEN = { given: true, givenAt: "2026-12-25T10:00:00.000Z", eligible: true };
+const NOT_GIVEN = { given: false, givenAt: null, eligible: true };
+
 const signInAs = (profile: Partial<UserProfile>) =>
   vi.mocked(getCurrentUser).mockResolvedValue(profile as UserProfile);
 
@@ -92,6 +99,7 @@ describe("daily tracking", () => {
   beforeEach(() => {
     client = createTestQueryClient();
     signInAs({ isAdult: true });
+    vi.mocked(tracking.getTrackingConsent).mockResolvedValue(GIVEN);
     vi.mocked(tracking.listJournal).mockResolvedValue([]);
     vi.mocked(tracking.getRunningFast).mockResolvedValue(null);
     vi.mocked(tracking.listFasts).mockResolvedValue({ data: [], total: 0 });
@@ -103,6 +111,103 @@ describe("daily tracking", () => {
   afterEach(async () => {
     await cleanupQueryClient(client);
     vi.resetAllMocks();
+  });
+
+  describe("Consent (US-25.5)", () => {
+    const agree = () => screen.findByRole("button", { name: "trackingConsent.agree" });
+    const button = (name: string) => screen.getByRole("button", { name });
+
+    it("asks before the Journal and fasting, and opens both after agreeing (AC01)", async () => {
+      vi.mocked(tracking.getTrackingConsent).mockResolvedValue(NOT_GIVEN);
+      vi.mocked(tracking.giveTrackingConsent).mockResolvedValue(GIVEN);
+      show(<Journal />);
+      const yes = await agree();
+      for (const part of ["data", "purpose", "voluntary", "withdrawal"]) {
+        expect(screen.getByText(`trackingConsent.${part}`)).toBeInTheDocument();
+      }
+      // Measurements typed by hand need no consent.
+      expect(await screen.findByText("Weight")).toBeInTheDocument();
+      expect(screen.queryByLabelText("journal.fields.mood")).not.toBeInTheDocument();
+      expect(screen.queryByText("fasting.title")).not.toBeInTheDocument();
+      expect(tracking.getRunningFast).not.toHaveBeenCalled();
+      expect(tracking.giveTrackingConsent).not.toHaveBeenCalled();
+
+      fireEvent.click(yes);
+      expect(await screen.findByLabelText("journal.fields.mood")).toBeInTheDocument();
+      expect(await screen.findByText("fasting.title")).toBeInTheDocument();
+    });
+
+    it("says when agreeing failed, and stays closed", async () => {
+      vi.mocked(tracking.getTrackingConsent).mockResolvedValue(NOT_GIVEN);
+      vi.mocked(tracking.giveTrackingConsent).mockRejectedValue(new Error("offline"));
+      show(<Journal />);
+      fireEvent.click(await agree());
+      expect(await screen.findByText("trackingConsent.saveError")).toBeInTheDocument();
+      expect(screen.queryByLabelText("journal.fields.mood")).not.toBeInTheDocument();
+    });
+
+    it("sends an account without a date of birth to Settings (AC04)", async () => {
+      vi.mocked(tracking.getTrackingConsent).mockResolvedValue({ ...NOT_GIVEN, eligible: false });
+      show(<Journal />);
+      expect(await screen.findByText("trackingConsent.ageNeeded(13)")).toBeInTheDocument();
+      expect(screen.queryByText("trackingConsent.agree")).not.toBeInTheDocument();
+      fireEvent.click(button("trackingConsent.openSettings"));
+      expect(screen.getByTestId("where")).toHaveTextContent("/settings");
+    });
+
+    it("asks in the weight import too", async () => {
+      vi.mocked(tracking.getTrackingConsent).mockResolvedValue(NOT_GIVEN);
+      vi.mocked(tracking.giveTrackingConsent).mockResolvedValue(GIVEN);
+      show(<WeightImportDialog onClose={vi.fn()} />);
+      const yes = await agree();
+      expect(screen.queryByLabelText("weightImport.file")).not.toBeInTheDocument();
+      fireEvent.click(yes);
+      expect(await screen.findByLabelText("weightImport.file")).toBeInTheDocument();
+    });
+
+    it("asks again when saving shows that it was withdrawn elsewhere", async () => {
+      vi.mocked(tracking.saveJournal).mockRejectedValue(apiError("E.CONSENT.REQUIRED"));
+      show(<Journal />);
+      const mood = await screen.findByLabelText("journal.fields.mood");
+      vi.mocked(tracking.getTrackingConsent).mockResolvedValue(NOT_GIVEN);
+      fireEvent.change(mood, { target: { value: "4" } });
+      fireEvent.click(button("journal.save"));
+      expect(await agree()).toBeInTheDocument();
+    });
+
+    it("offers the export, then withdraws (AC03)", async () => {
+      const file = new Blob(["zip"]);
+      vi.mocked(exportUserData).mockResolvedValue(file);
+      vi.mocked(tracking.withdrawTrackingConsent).mockResolvedValue(undefined);
+      const onClose = vi.fn();
+      show(<TrackingConsentDialog onClose={onClose} />);
+      expect(await screen.findByText("trackingConsent.withdrawWarning")).toBeInTheDocument();
+      expect(screen.getByText(/^trackingConsent\.givenOn\(.*2026/)).toBeInTheDocument();
+
+      fireEvent.click(button("trackingConsent.export"));
+      await waitFor(() =>
+        expect(downloadBlob).toHaveBeenCalledWith(file, "fitvibe_user_export.zip"),
+      );
+      expect(tracking.withdrawTrackingConsent).not.toHaveBeenCalled();
+
+      fireEvent.click(button("trackingConsent.withdraw"));
+      expect(await screen.findByText("trackingConsent.withdrawn")).toBeInTheDocument();
+      fireEvent.click(
+        screen.getAllByRole("button", { name: "common.close" }).find((b) => b.textContent)!,
+      );
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it("keeps the dialog open and says so when withdrawing or the export failed", async () => {
+      vi.mocked(exportUserData).mockRejectedValue(new Error("offline"));
+      vi.mocked(tracking.withdrawTrackingConsent).mockRejectedValue(new Error("offline"));
+      show(<TrackingConsentDialog onClose={vi.fn()} />);
+      await screen.findByText("trackingConsent.withdrawWarning");
+      fireEvent.click(button("trackingConsent.export"));
+      expect(await screen.findByText("trackingConsent.exportError")).toBeInTheDocument();
+      fireEvent.click(button("trackingConsent.withdraw"));
+      expect(await screen.findByText("trackingConsent.saveError")).toBeInTheDocument();
+    });
   });
 
   describe("Journal (US-25.1)", () => {
@@ -253,6 +358,7 @@ describe("daily tracking", () => {
       };
       vi.mocked(tracking.importWeights).mockResolvedValue(report);
       show(<WeightImportDialog onClose={vi.fn()} />);
+      await screen.findByLabelText("weightImport.file");
       choose();
       submit(screen.getByRole("button", { name: "weightImport.check" }));
 
@@ -275,6 +381,7 @@ describe("daily tracking", () => {
         errors: [],
       });
       show(<WeightImportDialog onClose={vi.fn()} />);
+      await screen.findByLabelText("weightImport.file");
       choose();
       submit(screen.getByRole("button", { name: "weightImport.check" }));
       await screen.findByRole("button", { name: "weightImport.import(1)" });
@@ -286,6 +393,7 @@ describe("daily tracking", () => {
     it("explains a file without the needed columns", async () => {
       vi.mocked(tracking.importWeights).mockRejectedValue(apiError("WEIGHT_IMPORT_COLUMNS"));
       show(<WeightImportDialog onClose={vi.fn()} />);
+      await screen.findByLabelText("weightImport.file");
       choose("a,b");
       submit(screen.getByRole("button", { name: "weightImport.check" }));
       expect(

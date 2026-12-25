@@ -92,6 +92,10 @@ export async function deleteFast(userId: string, id: string): Promise<number> {
   return fasts().where({ id, user_id: userId }).del();
 }
 
+export async function deleteAllFasts(userId: string, trx: Knex.Transaction): Promise<number> {
+  return fasts(trx).where({ user_id: userId }).del();
+}
+
 export async function listFinishedFasts(
   userId: string,
   page: { limit: number; offset: number },

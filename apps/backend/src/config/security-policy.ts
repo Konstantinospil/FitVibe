@@ -28,6 +28,9 @@ export const AUTH_SECURITY_POLICY = {
     // Adult-only features (FR-017, ADR-054 §8): sharing beyond private, share
     // links, public workouts and comments. Computed per request, never stored.
     adultAgeYears: 18,
+    // Youngest age for consent to daily tracking (ADR-068), set by the owner. Under
+    // Article 8 GDPR a parent may have to consent below 16; see the ADR's legal risk.
+    trackingConsentAgeYears: 13,
   },
   // One-time links (verification, reset, registration, contact): random bytes
   // encoded as base64url, and the length range a submitted token may have.

@@ -1,3 +1,4 @@
+import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
 import type { JournalEntry, JournalValues } from "./journal.schemas.js";
 
@@ -28,8 +29,9 @@ export async function upsertEntry(
   userId: string,
   date: string,
   { mood, stress, sleepQuality }: JournalValues,
+  trx: Knex.Transaction,
 ): Promise<JournalEntry> {
-  const [entry] = await db(JOURNAL_TABLE)
+  const [entry] = await trx(JOURNAL_TABLE)
     .insert({ user_id: userId, entry_date: date, mood, stress, sleep_quality: sleepQuality })
     .onConflict(["user_id", "entry_date"])
     .merge({ mood, stress, sleep_quality: sleepQuality, updated_at: db.fn.now() })
@@ -39,4 +41,8 @@ export async function upsertEntry(
 
 export async function deleteEntry(userId: string, date: string): Promise<number> {
   return db(JOURNAL_TABLE).where({ user_id: userId, entry_date: date }).del();
+}
+
+export async function deleteAllEntries(userId: string, trx: Knex.Transaction): Promise<number> {
+  return trx(JOURNAL_TABLE).where({ user_id: userId }).del();
 }

@@ -16,6 +16,7 @@ import {
   WORKOUT_NAME_LIMITS,
 } from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
 import { BODY_WEIGHT_KG_LIMITS } from "../../../apps/backend/src/utils/units.js";
+import { TRACKING_CONSENT_VERSION } from "../../../apps/backend/src/modules/consent/tracking-consent.schemas.js";
 import { ACCOUNT_LIMITS } from "../../../apps/frontend/src/config/account.js";
 import { TRAINING_DATA_CONFIG } from "../../../apps/frontend/src/config/trainingSurfaces.js";
 
@@ -38,6 +39,13 @@ describe("frontend limits mirror the server", () => {
       maxAgeYears: account.maxAgeYears,
       adultAgeYears: account.adultAgeYears,
     });
+  });
+
+  it("the consent to daily tracking has the same age and text version as the server (ADR-068)", () => {
+    expect(TRAINING_DATA_CONFIG.trackingConsentAgeYears).toBe(
+      AUTH_SECURITY_POLICY.account.trackingConsentAgeYears,
+    );
+    expect(TRAINING_DATA_CONFIG.trackingConsentVersion).toBe(TRACKING_CONSENT_VERSION);
   });
 
   it("set and session bounds match the sessions module", () => {

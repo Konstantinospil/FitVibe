@@ -4,6 +4,7 @@ import type { JournalValues, Range } from "../../services/trackingApi";
 /** Roots of the tracking queries; the calendar's day details use them too. */
 export const JOURNAL_QUERY_KEY = ["journal"] as const;
 export const FASTS_QUERY_KEY = ["fasts"] as const;
+export const TRACKING_CONSENT_QUERY_KEY = ["tracking-consent"] as const;
 
 export const JOURNAL_FIELDS = ["mood", "stress", "sleepQuality"] as const;
 export type JournalField = (typeof JOURNAL_FIELDS)[number];

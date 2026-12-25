@@ -1064,6 +1064,26 @@
     "history": "Valores anteriores",
     "historyError": "No se pudieron cargar los valores anteriores."
   },
+  "trackingConsent": {
+    "title": "Tu consentimiento para el registro diario",
+    "intro": "El Diario, el registro de ayunos y la importación de peso guardan información sobre tu salud. FitVibe necesita tu consentimiento explícito antes de conservarla.",
+    "data": "Qué se guarda: tu ánimo, tu estrés y la calidad de tu sueño, el inicio y el fin de tus ayunos y los pesos que importas desde un archivo.",
+    "purpose": "Para qué se usa: para mostrártelo en el Diario, el calendario y tus medidas, y para enviarte un recordatorio por correo cuando un ayuno lleve 24 horas en curso. Tu peso también da forma a tu Vibeform si lo has activado.",
+    "voluntary": "Es voluntario. Si no aceptas, todo lo demás en FitVibe sigue funcionando.",
+    "withdrawal": "Puedes retirar tu consentimiento en cualquier momento en los ajustes, en Privacidad. Entonces se eliminan tus entradas del Diario, tus ayunos y los pesos importados.",
+    "agree": "Acepto",
+    "ageNeeded": "Puedes aceptar a partir de los {{age}} años, y tu cuenta necesita una fecha de nacimiento. Puedes añadirla en los ajustes.",
+    "openSettings": "Abrir los ajustes",
+    "manage": "Consentimiento del registro",
+    "givenOn": "Diste este consentimiento el {{date}}.",
+    "withdrawWarning": "Si lo retiras, se eliminan todas tus entradas del Diario, tus ayunos y los pesos importados. No se puede deshacer. Los pesos que escribiste tú se conservan.",
+    "export": "Descargar mis datos",
+    "withdraw": "Retirar y eliminar",
+    "withdrawn": "Tu consentimiento se ha retirado y los datos se han eliminado.",
+    "saveError": "No ha funcionado. Inténtalo de nuevo.",
+    "exportError": "No se pudieron descargar tus datos. Inténtalo de nuevo.",
+    "loadError": "No se pudo cargar tu consentimiento."
+  },
   "journal": {
     "title": "Diario",
     "day": "Día",

@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2026-12-24  
-**Updated**: 2026-12-24
+**Updated**: 2026-12-25
 
 ---
 
@@ -21,16 +21,25 @@ FitVibe shall let athletes keep a short daily record next to their training: how
 ## Business Context
 
 - **Business Objective**: Show athletes how their days and their training relate.
-- **Target Users**: All signed-in athletes; the fasting tracker is for adults only (FR-017).
+- **Target Users**: Athletes from age 13 who gave their consent (ADR-068); the fasting tracker is for adults only (FR-017).
 - **Scope Boundary**: A record, not advice. No diagnosis, clinical score, diet plan, calorie target or fasting goal.
 
 ## Traceability
 
 - **PRD Reference**: PRD §4 FR-11 Daily Tracking
-- **TDD Reference**: ADR-065, ADR-063, ADR-054 §8, ADR-045
+- **TDD Reference**: ADR-068, ADR-065, ADR-063, ADR-054 §8, ADR-045
 - **Issues**: #292 (Journal), #291 (fasting), #293 (calendar)
 
 ## Functional Requirements
+
+### Consent
+
+- Journal entries, fasts and imported weights are treated as health data. FitVibe asks for explicit consent once, before the first use, and keeps nothing without it (ADR-068).
+- The question names the data, the purpose and how to withdraw. It is voluntary: without consent every other feature works as before, including measurements typed by hand.
+- Consent needs a date of birth that shows an age of at least 13 (shared config). Without one, the Journal, the fasting tracker and the weight import aren't offered, and the app says why.
+- The server refuses to create or change this data without consent. Reading, exporting and deleting always stay possible.
+- Withdrawing is in Settings under Privacy. It offers the data export first, then deletes the Journal entries, the fasts and the imported weights.
+- Every consent and withdrawal is kept as history with the version of the text, exported with the athlete's data and erased with the account.
 
 ### Journal
 
@@ -82,6 +91,7 @@ FitVibe shall let athletes keep a short daily record next to their training: how
 
 | Criterion                                                             | Evidence                                 |
 | --------------------------------------------------------------------- | ---------------------------------------- |
+| Nothing is kept without consent, and withdrawing deletes it           | US-25.5-AC01 to US-25.5-AC05             |
 | One private entry per day, with fixed scales                          | US-25.1-AC01, US-25.1-AC02               |
 | Measurements in the Journal use the one existing store                | US-25.1-AC03                             |
 | A weight file is checked first and can be imported twice without harm | US-25.2-AC01, US-25.2-AC02               |
@@ -90,4 +100,4 @@ FitVibe shall let athletes keep a short daily record next to their training: how
 
 ---
 
-**Last Updated**: 2026-12-24
+**Last Updated**: 2026-12-25

@@ -5,6 +5,7 @@ const {
   createFirstLoginAccount,
   ensureEssentialCookieConsent,
   ensureSeededOnboardingComplete,
+  ensureTrackingConsent,
   preparePage,
   waitForApp,
 } = require("./server-helpers.cjs");
@@ -16,6 +17,7 @@ const {
   homeSurface,
   journal,
   measurements,
+  trackingConsent,
   weightImport,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
 
@@ -56,6 +58,7 @@ test.describe("Daily tracking", () => {
   test.describe("for an adult", () => {
     test.beforeEach(async ({ page, athleteAccount }) => {
       await preparePage(page, { authenticated: true, account: athleteAccount });
+      await ensureTrackingConsent(page);
     });
 
     test("keep a Journal from Home and read it back (US-25.1-AC01)", async ({ page }) => {
@@ -151,11 +154,50 @@ test.describe("Daily tracking", () => {
     await ensureSeededOnboardingComplete(page);
     await ensureEssentialCookieConsent(page);
 
+    // Consent is open from 13 (US-25.5-AC04), fasting is not.
     await openJournal(page);
+    await button(page, trackingConsent.agree).click();
+    await expect(choice(page, journal.fields.mood)).toBeVisible();
     // Fasting would come after the measurements; its own request would be refused, and the
     // fixture fails the test for any refused request.
     await expect(button(page, measurements.choose)).toBeVisible();
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("heading", { name: fasting.title, exact: true })).toHaveCount(0);
+  });
+
+  test("nothing is kept without consent, and withdrawing deletes it (US-25.5)", async ({
+    page,
+  }, testInfo) => {
+    await createFirstLoginAccount(page, testInfo);
+    await ensureSeededOnboardingComplete(page);
+    await ensureEssentialCookieConsent(page);
+
+    // Not agreeing: the question instead of the forms, and the rest of the app works.
+    await openJournal(page);
+    const question = panel(page, trackingConsent.title);
+    await expect(question.getByText(trackingConsent.voluntary)).toBeVisible();
+    await expect(choice(page, journal.fields.mood)).toHaveCount(0);
+    await expect(button(page, measurements.choose)).toBeVisible();
+    await expect(page.getByRole("heading", { name: fasting.title, exact: true })).toHaveCount(0);
+    await openCalendar(page);
+
+    await openJournal(page);
+    await button(question, trackingConsent.agree).click();
+    await saveMood(page, 5);
+
+    await page.goto("/settings");
+    await waitForApp(page);
+    await button(page, trackingConsent.manage).click();
+    const dialog = page.getByRole("dialog", { name: trackingConsent.title });
+    const download = page.waitForEvent("download");
+    await button(dialog, trackingConsent.export).click();
+    expect((await download).suggestedFilename()).toBe("fitvibe_user_export.zip");
+    await button(dialog, trackingConsent.withdraw).click();
+    await expect(dialog.getByText(trackingConsent.withdrawn)).toBeVisible();
+
+    // Agreeing again starts empty.
+    await openJournal(page);
+    await button(question, trackingConsent.agree).click();
+    await expect(choice(page, journal.fields.mood)).toHaveValue("");
   });
 });

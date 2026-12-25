@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "../../src/pages/Settings";
 import * as api from "../../src/services/api";
 import { CURRENT_USER_QUERY_KEY } from "../../src/lib/auth/useCurrentUserId";
+import * as trackingApi from "../../src/services/trackingApi";
 import * as vibeApi from "../../src/lib/vibeform/api";
 
 vi.mock("../../src/hooks/useCookieConsent", () => ({
@@ -44,6 +45,7 @@ vi.mock("../../src/i18n/config", () => ({
   loadLanguageTranslations,
 }));
 
+vi.mock("../../src/services/trackingApi");
 vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
   return {
@@ -97,6 +99,11 @@ describe("Settings", () => {
       showOnLeaderboard: false,
     });
     vi.mocked(api.get2FAStatus).mockResolvedValue({ enabled: true });
+    vi.mocked(trackingApi.getTrackingConsent).mockResolvedValue({
+      given: true,
+      givenAt: "2026-12-25T10:00:00.000Z",
+      eligible: true,
+    });
     vi.mocked(api.uploadAvatar).mockResolvedValue({
       success: true,
       fileUrl: "/api/v1/users/avatar/u1",
@@ -489,6 +496,19 @@ describe("Settings", () => {
         useBodyMeasurements: true,
       });
     });
+  });
+
+  it("opens the consent to daily tracking from the Privacy section (US-25.5-AC03)", async () => {
+    renderSettings();
+    const privacy = (await screen.findByText("settings.privacy.title")).closest<HTMLElement>(
+      ".training-panel",
+    )!;
+    expect(trackingApi.getTrackingConsent).not.toHaveBeenCalled();
+    fireEvent.click(within(privacy).getByRole("button", { name: "trackingConsent.manage" }));
+    const dialog = await screen.findByRole("dialog", { name: "trackingConsent.title" });
+    expect(
+      await within(dialog).findByRole("button", { name: "trackingConsent.withdraw" }),
+    ).toBeInTheDocument();
   });
 
   it("persists privacy toggles through the canonical privacy API", async () => {

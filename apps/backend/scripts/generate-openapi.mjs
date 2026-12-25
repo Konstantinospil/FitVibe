@@ -488,10 +488,14 @@ const trackingErrors = {
   400: described("Invalid date, range or body.", "ErrorResponse"),
   ...measurementErrors,
 };
+const consentRequired =
+  "`E.CONSENT.REQUIRED`: the athlete has not agreed to the current text (ADR-068); " +
+  "`E.USER.AGE_RESTRICTED`: no date of birth, or under 13";
 const fastErrors = {
   ...trackingErrors,
   403: described(
-    "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+    "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, " +
+      "correcting or ending without consent (ADR-068); or the CSRF check failed.",
     "ErrorResponse",
   ),
 };
@@ -529,11 +533,50 @@ const weightImport = (summary) => ({
         "Invalid body, `WEIGHT_IMPORT_COLUMNS`, `WEIGHT_IMPORT_EMPTY` or `WEIGHT_IMPORT_TOO_LONG`.",
         "ErrorResponse",
       ),
-      403: described("`MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.", "ErrorResponse"),
+      403: described(
+        `${consentRequired}; \`MEASUREMENT_NOT_ENABLED\`; or the CSRF check failed.`,
+        "ErrorResponse",
+      ),
     },
   },
 });
+const consentAnswer = inline("The consent.", {
+  consent: { $ref: "#/components/schemas/TrackingConsent" },
+});
 const dailyTrackingPaths = {
+  "/consent/daily-tracking": {
+    get: {
+      ...journalOperation,
+      summary: "Read the current user's consent to daily tracking",
+      responses: { 200: consentAnswer, ...measurementErrors },
+    },
+    post: {
+      ...journalOperation,
+      summary: "Agree to the Journal, fasts and imported weights being kept",
+      description: "Agreeing again keeps the first consent (ADR-068).",
+      requestBody: body("GiveTrackingConsentRequest"),
+      responses: {
+        200: consentAnswer,
+        ...trackingErrors,
+        403: described(
+          "`E.USER.AGE_RESTRICTED`: no date of birth, or under 13; or the CSRF check failed.",
+          "ErrorResponse",
+        ),
+        409: described("`E.CONSENT.VERSION_OUTDATED`: the text has changed.", "ErrorResponse"),
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Withdraw the consent and delete the data",
+      description:
+        "Deletes all Journal entries, all fasts and all weights imported from a file. " +
+        "Weights typed by hand stay.",
+      responses: {
+        204: { description: "Withdrawn and deleted, or there was nothing." },
+        ...measurementErrors,
+      },
+    },
+  },
   "/journal": {
     get: {
       ...journalOperation,
@@ -554,6 +597,7 @@ const dailyTrackingPaths = {
       responses: {
         200: inline("The entry.", { entry: { $ref: "#/components/schemas/JournalEntry" } }),
         ...trackingErrors,
+        403: described(`${consentRequired}; or the CSRF check failed.`, "ErrorResponse"),
       },
     },
     delete: {
@@ -680,6 +724,31 @@ const dailyTrackingPaths = {
 };
 
 const dailyTrackingSchemas = {
+  GiveTrackingConsentRequest: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      version: {
+        type: "string",
+        minLength: 1,
+        maxLength: 10,
+        description: "Version of the consent text that was shown.",
+      },
+    },
+    required: ["version"],
+  },
+  TrackingConsent: {
+    type: "object",
+    properties: {
+      given: { type: "boolean" },
+      givenAt: { type: "string", format: "date-time", nullable: true },
+      eligible: {
+        type: "boolean",
+        description: "Whether the date of birth allows consent; false without one.",
+      },
+    },
+    required: ["given", "givenAt", "eligible"],
+  },
   SaveJournalEntryRequest: {
     type: "object",
     description: "The whole entry; at least one value.",

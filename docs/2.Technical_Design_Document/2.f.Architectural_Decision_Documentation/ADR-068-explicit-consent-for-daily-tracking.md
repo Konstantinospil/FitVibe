@@ -29,7 +29,7 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 3. **Refusing changes nothing else.** Planning, logging and all other features keep working.
 4. **The server enforces it.** Without consent, creating or changing this data answers `403` with its own code. Reading, exporting and deleting always stay possible.
 5. **Withdrawing is as easy as consenting**, in Settings under Privacy. The dialog offers the data export first; confirming deletes the Journal entries, the fasts and the imported weights.
-6. **Consent needs a date of birth showing 16 or older.** Without one, the Journal and the weight import aren't offered. Fasting stays 18 and over (FR-017).
+6. **Consent needs a date of birth showing 13 or older.** Without one, the Journal and the weight import aren't offered. Fasting stays 18 and over (FR-017). The owner set 13 on 2026-12-25, the app's minimum age; the proposal was 16. See the risk under Consequences.
 7. **Consent is recorded as history.** A new table holds the athlete, the purpose, the version of the text, and when it was given and withdrawn. It is part of the data export and is erased with the account. Each change is audit-logged without any health values.
 8. **Admins get no access** to Journal entries or fasts. This is already the case.
 
@@ -45,7 +45,8 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 **Negative**
 
 - It is new work in the database, backend, frontend and five languages, with a requirement and acceptance criteria first (F6 in `claude/fix_plan.md`).
-- Athletes aged 13 to 15 and accounts without a date of birth lose the Journal. FR-018 currently offers it to every athlete and must change.
+- Accounts without a date of birth can't use the Journal until they add one.
+- **Legal risk of the age of 13:** Article 8 GDPR sets 16 for consent to online services unless a country lowers it, and Germany has not. Under it, the consent of an athlete aged 13 to 15 needs a parent's consent or authorisation, and FitVibe has no such step. For these athletes the legal basis may therefore be missing. A lawyer or data protection officer should confirm the age before the release to `main`. The age is one setting, `account.trackingConsentAgeYears`.
 
 **Release rule:** this doesn't block `feature` → `dev`. It does block `dev` → `main`.
 
@@ -54,8 +55,9 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 ## Open
 
 - **Older data of the same kind:** body measurements, the weight in the profile and heart rate per set. The same reasoning probably applies. They are older than this work, so they need their own issue.
-- **Telling imported weights apart:** the import saves weights without any mark, and the measurements API has no route to delete a value. The design has to add both a mark and the deletion. Weights imported before that can't be told apart from typed ones.
-- **Minimum age:** 13 in the app, 16 in the terms and the privacy policy. One of them has to change.
+- **Telling imported weights apart (solved):** the import marks its values (`bio_attribute_values.is_imported`), and withdrawing deletes those. Weights imported before the mark can't be told apart from typed ones and stay.
+- **Minimum age (decided 2026-12-25):** 13. The drafts of the terms and the privacy policy follow; the admin publishes them.
+- **Parental consent for ages 13 to 15:** not planned; depends on the legal review above.
 - **Impact assessment:** have the legal reviewer decide whether a data protection impact assessment is needed.
 
 ---
@@ -84,7 +86,8 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 
 ## Status Log
 
-| Version | Date       | Change                 | Author |
-| ------- | ---------- | ---------------------- | ------ |
-| v0.1    | 2026-12-25 | Provisional suggestion | Claude |
-| v1.0    | 2026-12-25 | Accepted by the owner  | Claude |
+| Version | Date       | Change                                                              | Author |
+| ------- | ---------- | ------------------------------------------------------------------- | ------ |
+| v0.1    | 2026-12-25 | Provisional suggestion                                              | Claude |
+| v1.0    | 2026-12-25 | Accepted by the owner                                               | Claude |
+| v1.1    | 2026-12-25 | Consent age 13 instead of 16, set by the owner; legal risk recorded | Claude |

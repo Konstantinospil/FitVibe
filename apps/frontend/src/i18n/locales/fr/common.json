@@ -1064,6 +1064,26 @@
     "history": "Valeurs précédentes",
     "historyError": "Les valeurs précédentes n'ont pas pu être chargées."
   },
+  "trackingConsent": {
+    "title": "Votre consentement au suivi quotidien",
+    "intro": "Le Journal, le suivi du jeûne et l'import du poids enregistrent des informations sur votre santé. FitVibe a besoin de votre consentement explicite avant d'en conserver.",
+    "data": "Ce qui est conservé : votre humeur, votre stress et la qualité de votre sommeil, le début et la fin de vos jeûnes, et les poids que vous importez depuis un fichier.",
+    "purpose": "À quoi cela sert : vous les montrer dans le Journal, le calendrier et vos mesures, et vous envoyer un rappel par e-mail lorsqu'un jeûne dure depuis 24 heures. Votre poids influence aussi votre Vibeform si vous avez activé cette option.",
+    "voluntary": "C'est facultatif. Si vous n'acceptez pas, tout le reste de FitVibe continue de fonctionner.",
+    "withdrawal": "Vous pouvez retirer votre consentement à tout moment dans les paramètres, sous Confidentialité. Vos entrées du Journal, vos jeûnes et les poids importés sont alors supprimés.",
+    "agree": "J'accepte",
+    "ageNeeded": "Vous pouvez accepter à partir de {{age}} ans, et votre compte doit indiquer une date de naissance. Vous pouvez l'ajouter dans les paramètres.",
+    "openSettings": "Ouvrir les paramètres",
+    "manage": "Consentement au suivi",
+    "givenOn": "Vous avez donné ce consentement le {{date}}.",
+    "withdrawWarning": "Si vous retirez votre consentement, toutes vos entrées du Journal, tous vos jeûnes et tous les poids importés sont supprimés. Cette action est irréversible. Les poids que vous avez saisis vous-même sont conservés.",
+    "export": "Télécharger mes données",
+    "withdraw": "Retirer et supprimer",
+    "withdrawn": "Votre consentement est retiré et les données sont supprimées.",
+    "saveError": "L'opération a échoué. Réessayez.",
+    "exportError": "Vos données n'ont pas pu être téléchargées. Réessayez.",
+    "loadError": "Votre consentement n'a pas pu être chargé."
+  },
   "journal": {
     "title": "Journal",
     "day": "Jour",

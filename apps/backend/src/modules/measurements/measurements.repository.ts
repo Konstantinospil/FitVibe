@@ -289,7 +289,7 @@ export async function listRecordedDays(
 }
 
 /**
- * Records one weight in kilograms per day, in one statement. Noon keeps the day
+ * Records one weight in kilograms per day, in one statement, marked as imported. Noon keeps the day
  * the same in nearby time zones; today's noon may still be ahead.
  */
 export async function insertDailyWeights(
@@ -300,11 +300,19 @@ export async function insertDailyWeights(
   trx: Knex.Transaction,
 ): Promise<void> {
   await trx.raw(
-    `INSERT INTO bio_attribute_values (user_id, attribute_id, value_number, measured_at)
-     SELECT ?, ?, file.kg, LEAST((file.day + time '12:00') AT TIME ZONE ?, now())
+    `INSERT INTO bio_attribute_values (user_id, attribute_id, value_number, measured_at, is_imported)
+     SELECT ?, ?, file.kg, LEAST((file.day + time '12:00') AT TIME ZONE ?, now()), true
        FROM unnest(?::date[], ?::numeric[]) AS file(day, kg)`,
     [userId, attributeId, timeZone, rows.map(({ day }) => day), rows.map(({ kg }) => kg)],
   );
+}
+
+/** Deletes the weights that came from a file; typed values stay (US-25.5-AC03). */
+export async function deleteImportedWeights(
+  userId: string,
+  trx: Knex.Transaction,
+): Promise<number> {
+  return trx("bio_attribute_values").where({ user_id: userId, is_imported: true }).del();
 }
 
 export async function listSelections(category: "bio" | "perf", userId: string) {

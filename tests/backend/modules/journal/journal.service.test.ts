@@ -8,6 +8,9 @@ import {
 } from "../../../../apps/backend/src/modules/journal/journal.service.js";
 
 jest.mock("../../../../apps/backend/src/modules/journal/journal.repository.js");
+jest.mock("../../../../apps/backend/src/modules/consent/tracking-consent.service.js", () => ({
+  withTrackingConsent: (_userId: string, work: (trx: unknown) => unknown) => work("trx"),
+}));
 
 const mockRepo = jest.mocked(repo);
 const values = { mood: 4, stress: null, sleepQuality: 2 };
@@ -38,7 +41,7 @@ describe("journal service (US-25.1)", () => {
     mockRepo.upsertEntry.mockResolvedValue(entry);
     await expect(saveEntry("user-1", entry.date, values)).resolves.toEqual(entry);
     await expect(saveEntry("user-1", "2026-12-26", values)).rejects.toMatchObject(inFuture);
-    expect(mockRepo.upsertEntry.mock.calls).toEqual([["user-1", entry.date, values]]);
+    expect(mockRepo.upsertEntry.mock.calls).toEqual([["user-1", entry.date, values, "trx"]]);
   });
 
   it("deletes the day's entry, also when there is none, but not in the future", async () => {

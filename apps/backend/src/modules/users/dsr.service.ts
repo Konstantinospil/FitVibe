@@ -1,3 +1,4 @@
+import { USER_CONSENTS_TABLE } from "../consent/tracking-consent.repository.js";
 import { FASTS_TABLE } from "../fasts/fasts.repository.js";
 import { JOURNAL_TABLE } from "../journal/journal.repository.js";
 import { db } from "../../db/connection.js";
@@ -157,6 +158,7 @@ export async function executeAccountDeletion(userId: string): Promise<void> {
     await trx("perf_attribute_values").where({ user_id: userId }).del();
     await trx("perf_attribute_selections").where({ user_id: userId }).del();
 
+    await trx(USER_CONSENTS_TABLE).where({ user_id: userId }).del();
     await trx("cookie_consents").where({ user_id: userId }).del();
     await trx("pending_2fa_sessions").where({ user_id: userId }).del();
     await trx("backup_codes").where({ user_id: userId }).del();

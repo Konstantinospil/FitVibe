@@ -1,4 +1,5 @@
 import { HttpError } from "../../utils/http.js";
+import { withTrackingConsent } from "../consent/tracking-consent.service.js";
 import { assertAdultAccount } from "../users/users.age-policy.js";
 import { remindAt, scheduleFastReminder } from "./fasts.reminder.service.js";
 import * as repo from "./fasts.repository.js";
@@ -35,7 +36,7 @@ export async function startFast(userId: string, startedAt?: string): Promise<Fas
   const now = new Date();
   const start = startedAt ? new Date(startedAt) : now;
   assertPossibleTimes(start, null, now);
-  const row = await repo.withAthleteLocked(userId, async (trx) => {
+  const row = await withTrackingConsent(userId, async (trx) => {
     if (await repo.findRunningFast(userId, trx)) {
       throw new HttpError(409, "FAST_ALREADY_RUNNING", "FAST_ALREADY_RUNNING");
     }
@@ -55,7 +56,7 @@ export async function correctFast(
   times: { startedAt?: string; endedAt?: string | Date },
 ): Promise<Fast> {
   await assertAdultAccount(userId);
-  const row = await repo.withAthleteLocked(userId, async (trx) => {
+  const row = await withTrackingConsent(userId, async (trx) => {
     const current = await repo.findFast(userId, id, trx);
     if (!current) {
       throw notFound();

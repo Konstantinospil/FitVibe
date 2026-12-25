@@ -5,7 +5,12 @@ import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton, InputControl } from "@fitvibe/ui";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
+import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { JournalEntryPanel } from "../components/tracking/JournalEntryPanel";
+import {
+  TrackingConsentGate,
+  useTrackingConsent,
+} from "../components/tracking/TrackingConsentGate";
 import { useIsAdult } from "../lib/auth/useIsAdult";
 import { addDays, dayFromKey, localDateKey } from "../lib/scheduling/sessionSchedule";
 
@@ -23,11 +28,16 @@ const readDay = (value: string | null, today: string): string => {
   return real && localDateKey(dayFromKey(value)) === value && value <= today ? value : today;
 };
 
-/** One day: how it was, what was measured and, for adults, fasting (FR-018). */
+/**
+ * One day: how it was, what was measured and, for adults, fasting (FR-018). The
+ * entry and the fasts need the athlete's consent (ADR-068); measurements do not.
+ */
 const Journal: React.FC = () => {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const adult = useIsAdult();
+  const consent = useTrackingConsent();
+  const consented = consent.data?.given ?? false;
   const today = localDateKey(new Date());
   const day = readDay(params.get("date"), today);
   const open = (next: string) =>
@@ -67,14 +77,20 @@ const Journal: React.FC = () => {
         </div>
       </div>
       <div className="training-grid journal-surface__grid">
-        <JournalEntryPanel day={day} />
+        {consented ? (
+          <JournalEntryPanel day={day} />
+        ) : (
+          <TrainingPanel title={t("trackingConsent.title")}>
+            <TrackingConsentGate>{null}</TrackingConsentGate>
+          </TrainingPanel>
+        )}
         {/* The order is known before anything shows, so no panel moves another one. */}
-        {adult ? (
+        {adult && consented ? (
           <LateTrainingPanel title={t("fasting.title")}>
             <FastingPanel />
           </LateTrainingPanel>
         ) : null}
-        {adult !== undefined ? (
+        {adult !== undefined && !consent.isPending ? (
           <LateTrainingPanel title={t("measurements.title")}>
             <MeasurementsPanel day={day} />
           </LateTrainingPanel>

@@ -481,6 +481,7 @@ Every section of `/settings` maps to a requirement. A new section needs a row he
 | Vibeform                                                                     | E21                               | ADR-064                                                                   |
 | Privacy: default visibility, followers, leaderboard                          | NFR-002, US-6.4                   | ADR-048                                                                   |
 | Privacy: show email, weight, fitness level                                   | US-6.4 (open: #98)                | Stored; no page shows these fields to others yet, and the section says so |
+| Privacy: consent to daily tracking                                           | US-25.5                           | ADR-068; withdrawing offers the export first, then deletes                |
 | Cookies                                                                      | NFR-002                           |                                                                           |
 | Two-factor authentication                                                    | FR-002                            | Turning it off asks for the password                                      |
 | Measurements, weight import                                                  | FR-014, US-21.2, US-21.3, US-25.2 |                                                                           |

@@ -1064,6 +1064,26 @@
     "history": "Frühere Werte",
     "historyError": "Frühere Werte konnten nicht geladen werden."
   },
+  "trackingConsent": {
+    "title": "Deine Einwilligung zum täglichen Tracking",
+    "intro": "Das Journal, der Fasten-Tracker und der Gewichtsimport erfassen Angaben zu deiner Gesundheit. FitVibe braucht deine ausdrückliche Einwilligung, bevor etwas davon gespeichert wird.",
+    "data": "Was gespeichert wird: deine Stimmung, dein Stress und deine Schlafqualität, Beginn und Ende deiner Fastenzeiten und die Gewichte, die du aus einer Datei importierst.",
+    "purpose": "Wofür es verwendet wird: um es dir im Journal, im Kalender und bei deinen Messwerten zu zeigen, und für eine Erinnerung per E-Mail, wenn ein Fasten seit 24 Stunden läuft. Dein Gewicht formt auch deine Vibeform, wenn du das eingeschaltet hast.",
+    "voluntary": "Das ist freiwillig. Wenn du nicht zustimmst, funktioniert alles andere in FitVibe weiterhin.",
+    "withdrawal": "Du kannst deine Einwilligung jederzeit in den Einstellungen unter Datenschutz widerrufen. Dann werden deine Journaleinträge, deine Fastenzeiten und die importierten Gewichte gelöscht.",
+    "agree": "Ich stimme zu",
+    "ageNeeded": "Du kannst ab {{age}} Jahren zustimmen, und dein Konto braucht dafür ein Geburtsdatum. Du kannst es in den Einstellungen hinzufügen.",
+    "openSettings": "Einstellungen öffnen",
+    "manage": "Tracking-Einwilligung",
+    "givenOn": "Du hast am {{date}} eingewilligt.",
+    "withdrawWarning": "Wenn du widerrufst, werden alle deine Journaleinträge, Fastenzeiten und importierten Gewichte gelöscht. Das lässt sich nicht rückgängig machen. Selbst eingegebene Gewichte bleiben.",
+    "export": "Daten herunterladen",
+    "withdraw": "Widerrufen und löschen",
+    "withdrawn": "Deine Einwilligung ist widerrufen und die Daten sind gelöscht.",
+    "saveError": "Das hat nicht geklappt. Versuche es erneut.",
+    "exportError": "Deine Daten konnten nicht heruntergeladen werden. Versuche es erneut.",
+    "loadError": "Deine Einwilligung konnte nicht geladen werden."
+  },
   "journal": {
     "title": "Journal",
     "day": "Tag",

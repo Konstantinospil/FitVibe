@@ -1,7 +1,7 @@
 import type { Knex } from "knex";
 import { HttpError } from "../../utils/http.js";
 import { dayInTimeZone } from "../../utils/days.js";
-import { withAthleteLocked } from "../fasts/fasts.repository.js";
+import { assertTrackingConsent, withTrackingConsent } from "../consent/tracking-consent.service.js";
 import {
   getAttributeByNormalizedKey,
   insertDailyWeights,
@@ -54,6 +54,8 @@ export async function importWeights(
   { content, unit, timeZone }: WeightImportInput,
   save: boolean,
 ): Promise<WeightImportReport> {
+  // A check reads the file too, so it needs the consent as well (ADR-068).
+  await assertTrackingConsent(userId);
   const attribute = await getAttributeByNormalizedKey("bio", WEIGHT_KEY);
   if (!attribute) {
     throw new HttpError(404, "MEASUREMENT_ATTRIBUTE_NOT_FOUND", "Attribute not found");
@@ -88,7 +90,7 @@ export async function importWeights(
   if (!save) {
     return report(await newRows(userId, attribute.id, parsed.rows, timeZone));
   }
-  return withAthleteLocked(userId, async (trx) => {
+  return withTrackingConsent(userId, async (trx) => {
     const fresh = await newRows(userId, attribute.id, parsed.rows, timeZone, trx);
     if (fresh.length > 0) {
       await insertDailyWeights(userId, attribute.id, fresh, timeZone, trx);

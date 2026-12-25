@@ -1,3 +1,4 @@
+import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
 import { apiClient } from "./httpApi";
 
 /** Journal, fasting, weight import and the calendar's day data (FR-018). */
@@ -54,6 +55,33 @@ export interface WeightImportReport {
 export interface Range {
   from: string;
   to: string;
+}
+
+/** The athlete's consent to daily tracking (ADR-068). */
+export interface TrackingConsent {
+  given: boolean;
+  givenAt: string | null;
+  /** Whether the date of birth allows consent; false without one. */
+  eligible: boolean;
+}
+
+const CONSENT_PATH = "/api/v1/consent/daily-tracking";
+
+export async function getTrackingConsent(): Promise<TrackingConsent> {
+  return (await apiClient.get<{ consent: TrackingConsent }>(CONSENT_PATH)).data.consent;
+}
+
+/** Agrees to the text this app shows. */
+export async function giveTrackingConsent(): Promise<TrackingConsent> {
+  const res = await apiClient.post<{ consent: TrackingConsent }>(CONSENT_PATH, {
+    version: TRAINING_DATA_CONFIG.trackingConsentVersion,
+  });
+  return res.data.consent;
+}
+
+/** Withdraws and deletes Journal entries, fasts and imported weights. */
+export async function withdrawTrackingConsent(): Promise<void> {
+  await apiClient.delete(CONSENT_PATH);
 }
 
 export async function listJournal(range: Range): Promise<JournalEntry[]> {

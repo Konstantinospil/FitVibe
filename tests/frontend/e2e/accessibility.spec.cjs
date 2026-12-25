@@ -6,6 +6,7 @@ const {
   createFirstLoginAccount,
   ensureSeededOnboardingComplete,
   ensureEssentialCookieConsent,
+  ensureTrackingConsent,
   setAccountLanguage,
   waitForApp,
   seedNoddedPerformances,
@@ -111,6 +112,7 @@ async function seedStepTwoSessions(page) {
     extra: STEP_TWO_EXERCISE,
   });
   await patchSessionStatus(page.context().request, live.id, "in_progress");
+  await ensureTrackingConsent(page);
   const saved = await page
     .context()
     .request.put(`${APPLICATION_ORIGIN}/api/v1/journal/${dayKey(today)}`, {

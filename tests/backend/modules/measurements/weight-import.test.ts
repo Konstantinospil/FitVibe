@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { db } from "../../../../apps/backend/src/db/connection.js";
+import { findOpenConsent } from "../../../../apps/backend/src/modules/consent/tracking-consent.repository.js";
 import * as repo from "../../../../apps/backend/src/modules/measurements/measurements.repository.js";
 import {
   parseWeightFile,
@@ -10,6 +11,8 @@ import { importWeights } from "../../../../apps/backend/src/modules/measurements
 jest.mock("../../../../apps/backend/src/db/connection.js", () => ({
   db: Object.assign(jest.fn(), { raw: jest.fn(), transaction: jest.fn() }),
 }));
+jest.mock("../../../../apps/backend/src/modules/users/users.age-policy.js");
+jest.mock("../../../../apps/backend/src/modules/consent/tracking-consent.repository.js");
 jest.mock("../../../../apps/backend/src/modules/measurements/measurements.repository.js", () => ({
   ...jest.requireActual<typeof repo>(
     "../../../../apps/backend/src/modules/measurements/measurements.repository.js",
@@ -97,6 +100,16 @@ describe("weight import (US-25.2-AC02)", () => {
       );
     jest.mocked(repo.listSelections).mockResolvedValue([]);
     raw.mockResolvedValue(recorded("2026-01-01") as never);
+    jest.mocked(findOpenConsent).mockResolvedValue(new Date());
+  });
+
+  it.each([false, true])("reads no file without consent (save: %s)", async (save) => {
+    jest.mocked(findOpenConsent).mockResolvedValue(undefined);
+    await expect(importWeights("user-1", input, save)).rejects.toMatchObject({
+      status: 403,
+      code: "E.CONSENT.REQUIRED",
+    });
+    expect(raw).not.toHaveBeenCalled();
   });
 
   it("previews without opening a transaction", async () => {

@@ -3938,6 +3938,178 @@
         }
       }
     },
+    "/consent/daily-tracking": {
+      "get": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read the current user's consent to daily tracking",
+        "responses": {
+          "200": {
+            "description": "The consent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "consent": {
+                      "$ref": "#/components/schemas/TrackingConsent"
+                    }
+                  },
+                  "required": ["consent"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Agree to the Journal, fasts and imported weights being kept",
+        "description": "Agreeing again keeps the first consent (ADR-068).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiveTrackingConsentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The consent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "consent": {
+                      "$ref": "#/components/schemas/TrackingConsent"
+                    }
+                  },
+                  "required": ["consent"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid date, range or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: no date of birth, or under 13; or the CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`E.CONSENT.VERSION_OUTDATED`: the text has changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Daily tracking"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Withdraw the consent and delete the data",
+        "description": "Deletes all Journal entries, all fasts and all weights imported from a file. Weights typed by hand stay.",
+        "responses": {
+          "204": {
+            "description": "Withdrawn and deleted, or there was nothing."
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/journal": {
       "get": {
         "tags": ["Daily tracking"],
@@ -4082,6 +4254,16 @@
           },
           "401": {
             "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.CONSENT.REQUIRED`: the athlete has not agreed to the current text (ADR-068); `E.USER.AGE_RESTRICTED`: no date of birth, or under 13; or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4239,7 +4421,7 @@
             }
           },
           "403": {
-            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, correcting or ending without consent (ADR-068); or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4317,7 +4499,7 @@
             }
           },
           "403": {
-            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, correcting or ending without consent (ADR-068); or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4411,7 +4593,7 @@
             }
           },
           "403": {
-            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, correcting or ending without consent (ADR-068); or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4505,7 +4687,7 @@
             }
           },
           "403": {
-            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, correcting or ending without consent (ADR-068); or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4595,7 +4777,7 @@
             }
           },
           "403": {
-            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, correcting or ending without consent (ADR-068); or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4680,7 +4862,7 @@
             }
           },
           "403": {
-            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, correcting or ending without consent (ADR-068); or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4771,7 +4953,7 @@
             }
           },
           "403": {
-            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; or the CSRF check failed.",
+            "description": "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, correcting or ending without consent (ADR-068); or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4957,7 +5139,7 @@
             }
           },
           "403": {
-            "description": "`MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.",
+            "description": "`E.CONSENT.REQUIRED`: the athlete has not agreed to the current text (ADR-068); `E.USER.AGE_RESTRICTED`: no date of birth, or under 13; `MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5031,7 +5213,7 @@
             }
           },
           "403": {
-            "description": "`MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.",
+            "description": "`E.CONSENT.REQUIRED`: the athlete has not agreed to the current text (ADR-068); `E.USER.AGE_RESTRICTED`: no date of birth, or under 13; `MEASUREMENT_NOT_ENABLED`; or the CSRF check failed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5433,6 +5615,37 @@
           "createdAt",
           "updatedAt"
         ]
+      },
+      "GiveTrackingConsentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10,
+            "description": "Version of the consent text that was shown."
+          }
+        },
+        "required": ["version"]
+      },
+      "TrackingConsent": {
+        "type": "object",
+        "properties": {
+          "given": {
+            "type": "boolean"
+          },
+          "givenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "eligible": {
+            "type": "boolean",
+            "description": "Whether the date of birth allows consent; false without one."
+          }
+        },
+        "required": ["given", "givenAt", "eligible"]
       },
       "SaveJournalEntryRequest": {
         "type": "object",
