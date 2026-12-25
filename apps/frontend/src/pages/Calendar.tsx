@@ -197,6 +197,8 @@ const CalendarPage: React.FC = () => {
       return markMode === "workouts" ? {} : loadDayMarks(markMode, visibleDays, t);
     },
     enabled: view === "month" && markMode !== "workouts",
+    // The Journal and finished workouts change marks from other pages.
+    refetchOnMount: "always",
   });
 
   /** Hours shown by the week and day views: the default range, widened to fit every session. */
