@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
-import { readRouteParam, requireUser } from "../../utils/http.js";
+import { timeRangeSchema } from "../../utils/days.js";
+import { HttpError, readRouteParam, requireUser, requireUserId } from "../../utils/http.js";
 import { z } from "zod";
 import {
   getAll,
@@ -13,6 +14,7 @@ import {
   applyRecurrence,
 } from "./sessions.service.js";
 import { getSessionEstimate } from "./sessions.estimation.service.js";
+import { listSessionMarks } from "./sessions.marks.service.js";
 import {
   ADDED_EXERCISE_POSITIONS,
   addExercise,
@@ -291,6 +293,16 @@ export async function listSessionsHandler(req: Request, res: Response): Promise<
 
   const result = await getAll(userId, parsed.data);
   res.json(result);
+}
+
+/** GET /sessions/marks?from&to */
+export async function listSessionMarksHandler(req: Request, res: Response): Promise<void> {
+  const userId = requireUserId(req);
+  const range = timeRangeSchema.safeParse(req.query);
+  if (!range.success) {
+    throw new HttpError(400, "INVALID_RANGE", "INVALID_RANGE", range.error.flatten());
+  }
+  res.json({ marks: await listSessionMarks(userId, range.data.from, range.data.to) });
 }
 
 export async function getSessionHandler(req: Request, res: Response): Promise<void> {

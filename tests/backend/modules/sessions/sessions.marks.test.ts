@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from "@jest/globals";
 import { db } from "../../../../apps/backend/src/db/connection.js";
-import { listSessionMarksHandler } from "../../../../apps/backend/src/modules/sessions/sessions.marks.js";
+import { listSessionMarksHandler } from "../../../../apps/backend/src/modules/sessions/sessions.controller.js";
 import { athleteRequest, responseDouble } from "../../test-helpers/http-doubles.js";
 
 jest.mock("../../../../apps/backend/src/db/connection.js", () => ({

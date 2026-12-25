@@ -41,6 +41,12 @@ describe("journal controller (US-25.1)", () => {
     expect(mockRepo.upsertEntry).not.toHaveBeenCalled();
   });
 
+  it("names the future day first when the entry is invalid too", async () => {
+    await expect(save("2026-12-26", { mood: 6 })).rejects.toMatchObject({
+      code: "JOURNAL_DATE_IN_FUTURE",
+    });
+  });
+
   it.each([
     ["nothing", undefined],
     ["only empty values", { mood: null, stress: null, sleepQuality: null }],
