@@ -52,6 +52,8 @@ We group the personal data we process into the following categories.
 
 We do **not** intend to collect special categories of data (such as medical diagnoses) unless clearly necessary for a feature and permitted by law. Where applicable, we will seek your explicit consent.
 
+Daily tracking is such a feature: your mood, stress and sleep quality, your fasting times and the weights you import from a file are information about your health. We ask for your explicit consent before we keep any of it. You can withdraw it at any time in Settings under Privacy; the Journal entries, fasts and imported weights are then deleted.
+
 ---
 
 ## 4. Sources of information
@@ -92,7 +94,8 @@ Where the GDPR, UK GDPR, or comparable laws apply, we rely on one or more of the
   For example, when:
   - you opt‑in to marketing emails or push notifications,
   - you make certain content publicly visible,
-  - you connect third‑party integrations or enable optional analytics and cookies where required by law.  
+  - you connect third‑party integrations or enable optional analytics and cookies where required by law,
+  - you record health data in daily tracking (explicit consent).  
     You may withdraw consent at any time, without affecting the lawfulness of processing before withdrawal.
 - **Legitimate interests:**  
   To maintain and improve the security, performance, and usability of the Services; to prevent abuse; and to understand how the Services are used, provided that these interests are balanced against your rights and freedoms.
@@ -209,7 +212,7 @@ We may need to verify your identity before acting on your request and may declin
 
 ## 13. Children’s data
 
-The Services are **not directed to children under 16**, or any higher age set by applicable law in your jurisdiction for online consent.
+The Services are **not directed to children under 13**, or any higher age set by applicable law in your jurisdiction for online consent.
 
 - We do not knowingly collect personal data from children under the applicable minimum age.
 - If we learn that we have collected personal data from such a child without appropriate consent, we will delete it as soon as reasonably possible.

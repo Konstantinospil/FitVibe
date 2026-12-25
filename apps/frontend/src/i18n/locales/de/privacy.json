@@ -90,7 +90,7 @@
         }
       }
     },
-    "specialCategoriesNote": "Wir beabsichtigen nicht, besondere Kategorien von Daten (wie medizinische Diagnosen) zu sammeln, es sei denn, dies ist für eine Funktion eindeutig erforderlich und gesetzlich zulässig. Wo anwendbar, werden wir Ihre ausdrückliche Einwilligung einholen."
+    "specialCategoriesNote": "Wir beabsichtigen nicht, besondere Kategorien von Daten (wie medizinische Diagnosen) zu sammeln, es sei denn, dies ist für eine Funktion eindeutig erforderlich und gesetzlich zulässig. Wo anwendbar, werden wir Ihre ausdrückliche Einwilligung einholen. Das tägliche Tracking ist eine solche Funktion: Ihre Stimmung, Ihr Stress und Ihre Schlafqualität, Ihre Fastenzeiten und die Gewichte, die Sie aus einer Datei importieren, sind Angaben zu Ihrer Gesundheit. Wir holen Ihre ausdrückliche Einwilligung ein, bevor wir etwas davon speichern. Sie können sie jederzeit in den Einstellungen unter Datenschutz widerrufen; dann werden die Journaleinträge, Fastenzeiten und importierten Gewichte gelöscht."
   },
   "section4": {
     "title": "4. Informationsquellen",
@@ -127,7 +127,7 @@
       },
       {
         "title": "Einwilligung:",
-        "content": "Zum Beispiel, wenn Sie sich für Marketing-E-Mails oder Push-Benachrichtigungen anmelden, bestimmte Inhalte öffentlich sichtbar machen oder Drittanbieter-Integrationen verbinden oder optionale Analysen und Cookies aktivieren, wo gesetzlich erforderlich. Sie können Ihre Einwilligung jederzeit widerrufen, ohne die Rechtmäßigkeit der Verarbeitung vor dem Widerruf zu beeinträchtigen."
+        "content": "Zum Beispiel, wenn Sie sich für Marketing-E-Mails oder Push-Benachrichtigungen anmelden, bestimmte Inhalte öffentlich sichtbar machen oder Drittanbieter-Integrationen verbinden oder optionale Analysen und Cookies aktivieren, wo gesetzlich erforderlich. Sie können Ihre Einwilligung jederzeit widerrufen, ohne die Rechtmäßigkeit der Verarbeitung vor dem Widerruf zu beeinträchtigen. Für die Gesundheitsdaten, die Sie im täglichen Tracking erfassen, stützen wir uns auf Ihre ausdrückliche Einwilligung."
       },
       {
         "title": "Berechtigte Interessen:",
@@ -273,7 +273,7 @@
   },
   "section13": {
     "title": "13. Daten von Kindern",
-    "subtitle": "Die Dienste richten sich nicht an Kinder unter 16 Jahren oder jedes höhere Alter, das von anwendbarem Recht in Ihrer Rechtsordnung für Online-Einwilligung festgelegt wurde.",
+    "subtitle": "Die Dienste richten sich nicht an Kinder unter 13 Jahren oder jedes höhere Alter, das von anwendbarem Recht in Ihrer Rechtsordnung für Online-Einwilligung festgelegt wurde.",
     "items": [
       "Wir sammeln wissentlich keine personenbezogenen Daten von Kindern unter dem anwendbaren Mindestalter.",
       "Wenn wir erfahren, dass wir personenbezogene Daten von einem solchen Kind ohne angemessene Einwilligung gesammelt haben, werden wir sie so schnell wie möglich löschen."

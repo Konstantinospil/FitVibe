@@ -8,7 +8,7 @@ These Terms and Conditions / End User License Agreement ("Terms") govern your ac
 
 ## 1. Eligibility and account registration
 
-- You must be at least 16 years old or the age required by your jurisdiction. If you are agreeing on behalf of an organization, you represent that you have authority to bind it.
+- You must be at least 13 years old or the age required by your jurisdiction. If you are agreeing on behalf of an organization, you represent that you have authority to bind it.
 - You are responsible for maintaining accurate account information and for safeguarding login credentials. Notify FitVibe immediately of unauthorized use.
 
 ## 2. License grant and intellectual property
