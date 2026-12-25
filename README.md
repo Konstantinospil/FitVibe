@@ -9,7 +9,7 @@
 
 ## Status
 
-FitVibe is under active development. The `main` branch is the production/release baseline and currently reports version **2.3.0**.
+FitVibe is under active development. The `main` branch is the production/release baseline and currently reports version **2.4.0**.
 
 This README describes the repository as it exists today. The product requirements under
 [`docs/1.Product_Requirements/`](docs/1.Product_Requirements/) define the intended product scope; open GitHub issues and roadmap items may therefore describe capabilities that are still being completed or verified.
@@ -32,11 +32,12 @@ FitVibe is designed around six complementary training domains. The goal is not o
 The implementation has grown beyond the original minimal fitness tracker. Current code includes:
 
 - **Authentication and account security** — registration, login, email verification, password reset, session management, CSRF protection, rate limiting and two-factor authentication support.
-- **Training planning and execution** — calendar, exercise library, exercises, sessions and training-plan backend modules.
-- **Progress and profile data** — dashboard/progress APIs, points, measurements and Vibeform-related domain support.
-- **Social and sharing services** — feed, reactions/bookmarks/sharing and moderation-oriented backend capabilities.
+- **Training planning and execution** — calendar, training plans, exercise library, reusable workouts, the manual log and live workouts.
+- **Progress and profile data** — Insights with trends, records and Vibe balance, the Dashboard with levels and points per Vibe, measurements and the Vibeform.
+- **Daily tracking** — the Journal, a fasting tracker for adults and weight import, after explicit consent.
+- **Social and sharing** — the Home feed with nods, comments and bookmarks, follows, opt-in leaderboards, copying workouts and reporting.
 - **Privacy and legal controls** — cookie-consent handling, legal-document flows, user settings and consent persistence.
-- **Administration** — a separate Backoffice application for user administration, translations, contact messages and operational controls.
+- **Administration** — a separate Backoffice application for user administration, global exercises, measurements, reports, translations, contact messages and operational controls.
 - **Operations** — health endpoints, structured logging, metrics/telemetry, background jobs, Redis integration and ClamAV-backed upload scanning.
 - **Quality engineering** — unit, integration, contract, end-to-end, accessibility, visual-regression, performance, architecture and security checks.
 
@@ -83,7 +84,7 @@ Kubernetes manifests remain in the repository for infrastructure documentation/e
 
 ## Main application surfaces
 
-The user frontend currently contains routes/pages for authentication and account recovery, Home, Calendar, Library, Dashboard, Settings, legal/privacy/cookie flows and two-factor verification.
+The user frontend currently contains routes/pages for authentication and account recovery, Home, Calendar, Journal, Log, live workouts, Insights, Library, Dashboard, Settings, legal/privacy/cookie flows and two-factor verification.
 
 The Backoffice is intentionally separate from the user application and is designed for trusted administrative access.
 
