@@ -26,7 +26,7 @@ export const TRAINING_DATA_CONFIG = {
   // Bookmarked workouts per page; the server returns at most 100
   // (FEED_BOOKMARK_PAGE_MAX_LIMIT).
   libraryBookmarkPageSize: 20,
-  // Past fasts per page; the server returns at most 100 (FAST_LIST_LIMITS).
+  // Past fasts per page; the server returns at most 50 (FAST_LIST_LIMITS).
   fastPageSize: 10,
   // Largest weight file, in bytes; the server counts characters and enforces the
   // same number (WEIGHT_IMPORT_LIMITS).
