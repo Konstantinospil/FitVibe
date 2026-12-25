@@ -76,7 +76,7 @@ Details and removal criteria for the kept entries are in
 ## Addendum: pnpm toolchain pins (25 November 2026)
 
 - The root `pnpm` devDependency (drifted to 12.21.0 via Dependabot) was removed;
-  pnpm is pinned only by `packageManager` (12.5.1).
+  pnpm is pinned only by `packageManager` (12.10.0).
 - Dockerfiles no longer pin their own pnpm (`10.34.5` dev, `12.9.0` prod). They
   run `corepack install` and assert the version equals `packageManager`.
   Reproduced on the 4 October tree: pnpm 12.5.1 deploys fine with an explicit
