@@ -1064,6 +1064,26 @@
     "history": "Earlier values",
     "historyError": "Earlier values couldn't be loaded."
   },
+  "trackingConsent": {
+    "title": "Your consent to daily tracking",
+    "intro": "The Journal, the fasting tracker and the weight import record information about your health. FitVibe needs your explicit consent before it keeps any of it.",
+    "data": "What is kept: your mood, stress and sleep quality, the start and end of your fasts, and the weights you import from a file.",
+    "purpose": "What it is used for: showing it to you in the Journal, the calendar and your measurements, and one reminder by email when a fast has been running for 24 hours. Your weight also shapes your Vibeform if you turned that on.",
+    "voluntary": "This is voluntary. If you don't agree, everything else in FitVibe keeps working.",
+    "withdrawal": "You can withdraw your consent at any time in Settings under Privacy. Your Journal entries, your fasts and the imported weights are then deleted.",
+    "agree": "I agree",
+    "ageNeeded": "You can agree from age {{age}}, and your account needs a date of birth for that. You can add it in Settings.",
+    "openSettings": "Open Settings",
+    "manage": "Consent to daily tracking",
+    "givenOn": "You gave this consent on {{date}}.",
+    "withdrawWarning": "If you withdraw, all your Journal entries, fasts and imported weights are deleted. This can't be undone. Weights you typed in yourself stay.",
+    "export": "Download my data first",
+    "withdraw": "Withdraw and delete",
+    "withdrawn": "Your consent is withdrawn and the data is deleted.",
+    "saveError": "That didn't work. Try again.",
+    "exportError": "Your data couldn't be downloaded. Try again.",
+    "loadError": "Your consent couldn't be loaded."
+  },
   "journal": {
     "title": "Journal",
     "day": "Day",

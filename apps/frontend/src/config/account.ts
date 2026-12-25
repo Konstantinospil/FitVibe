@@ -18,4 +18,12 @@ export const ACCOUNT_LIMITS = {
   maxAgeYears: 120,
   /** Age from which adult-only features open (FR-017, ADR-054 §8). */
   adultAgeYears: 18,
+  /** Youngest age for consent to daily tracking (ADR-068). */
+  trackingConsentAgeYears: 13,
 } as const;
+
+/**
+ * Version of the consent text `trackingConsent`, sent with the consent. The server
+ * keeps the same one (`tracking-consent.schemas.ts`); a contract test compares them.
+ */
+export const TRACKING_CONSENT_VERSION = "2026-12-25";

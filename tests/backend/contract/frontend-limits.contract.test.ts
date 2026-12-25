@@ -16,7 +16,11 @@ import {
   WORKOUT_NAME_LIMITS,
 } from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
 import { BODY_WEIGHT_KG_LIMITS } from "../../../apps/backend/src/utils/units.js";
-import { ACCOUNT_LIMITS } from "../../../apps/frontend/src/config/account.js";
+import { TRACKING_CONSENT_VERSION } from "../../../apps/backend/src/modules/consent/tracking-consent.schemas.js";
+import {
+  ACCOUNT_LIMITS,
+  TRACKING_CONSENT_VERSION as APP_CONSENT_VERSION,
+} from "../../../apps/frontend/src/config/account.js";
 import { TRAINING_DATA_CONFIG } from "../../../apps/frontend/src/config/trainingSurfaces.js";
 
 // The frontend checks these bounds before sending a request; the server enforces
@@ -37,7 +41,12 @@ describe("frontend limits mirror the server", () => {
       minAgeYears: account.minAgeYears,
       maxAgeYears: account.maxAgeYears,
       adultAgeYears: account.adultAgeYears,
+      trackingConsentAgeYears: account.trackingConsentAgeYears,
     });
+  });
+
+  it("the app sends the version of the consent text the server accepts (ADR-068)", () => {
+    expect(APP_CONSENT_VERSION).toBe(TRACKING_CONSENT_VERSION);
   });
 
   it("set and session bounds match the sessions module", () => {

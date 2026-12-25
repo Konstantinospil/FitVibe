@@ -11,7 +11,7 @@ import { FastTimesDialog } from "./FastTimesDialog";
 import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../../config/trainingSurfaces";
 import { useClock } from "../../hooks/useClock";
 import { useStepBackFromEmptyPage } from "../../lib/pagination/useStepBackFromEmptyPage";
-import { FASTS_QUERY_KEY } from "../../lib/tracking/tracking";
+import { FASTS_QUERY_KEY, TRACKING_CONSENT_QUERY_KEY } from "../../lib/tracking/tracking";
 import { fastLength, fastSpan } from "../../lib/tracking/fastText";
 import {
   endFast,
@@ -56,6 +56,7 @@ export const FastingPanel: React.FC = () => {
     },
     // Also after a failure: another device may have started or ended it.
     onSettled: refresh,
+    onError: () => queryClient.invalidateQueries({ queryKey: TRACKING_CONSENT_QUERY_KEY }),
   });
   const fast = running.data ?? null;
   const now = useClock(fast !== null, TRAINING_TIME_UNITS.millisecondsPerMinute);

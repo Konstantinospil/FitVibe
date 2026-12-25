@@ -43,6 +43,8 @@ import { apiErrorCode } from "../services/httpApi";
 const VibeformRenderer = lazy(async () => ({
   default: (await import("../lib/vibeform/components")).VibeformRenderer,
 }));
+// Opened from the Privacy section; nothing of it loads before that.
+const TrackingConsentDialog = lazy(() => import("../components/tracking/TrackingConsentDialog"));
 // Last on the page and not part of its main content.
 const MeasurementsPanel = lazy(async () => ({
   default: (await import("../components/profile/MeasurementsPanel")).MeasurementsPanel,
@@ -106,6 +108,7 @@ const Settings: React.FC = () => {
   >("balanced");
   const [vibeformMotionEnabled, setVibeformMotionEnabled] = useState(true);
   const [vibeformUsesBody, setVibeformUsesBody] = useState(false);
+  const [managingConsent, setManagingConsent] = useState(false);
   const [savingSection, setSavingSection] = useState<SettingsSection | null>(null);
   const [feedback, setFeedback] = useState<{
     section: SettingsSection;
@@ -550,6 +553,9 @@ const Settings: React.FC = () => {
                 onChange={(event) => setShowOnLeaderboard(event.target.checked)}
               />
               {saveActions("privacy", savePrivacy)}
+              <Button type="button" variant="secondary" onClick={() => setManagingConsent(true)}>
+                {t("trackingConsent.manage")}
+              </Button>
             </div>
           </TrainingPanel>
 
@@ -570,6 +576,11 @@ const Settings: React.FC = () => {
           </LateTrainingPanel>
         </div>
       )}
+      {managingConsent ? (
+        <Suspense fallback={null}>
+          <TrackingConsentDialog onClose={() => setManagingConsent(false)} />
+        </Suspense>
+      ) : null}
     </section>
   );
 };

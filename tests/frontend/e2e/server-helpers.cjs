@@ -1,4 +1,6 @@
 const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const AUTH_FLAG_KEY = "fitvibe:auth";
 const AUTH_HINT_INITIALIZED_KEY = "fitvibe:e2e:auth-hint-initialized";
 const CONSENT_STATUS_RECOVERY_WINDOW_MS = 75_000;
@@ -669,6 +671,38 @@ async function acceptRegisterLegal(page) {
   }
 }
 
+/** The version of the consent text the app shows, from the app's own config. */
+function trackingConsentVersion() {
+  const config = path.resolve(__dirname, "../../../apps/frontend/src/config/account.ts");
+  const match = /TRACKING_CONSENT_VERSION = "([^"]+)"/.exec(fs.readFileSync(config, "utf8"));
+  if (!match) {
+    throw new Error("TRACKING_CONSENT_VERSION not found in the app's account config");
+  }
+  return match[1];
+}
+
+/** Gives the signed-in athlete's consent to daily tracking, unless it is given (ADR-068). */
+async function ensureTrackingConsent(page) {
+  const request = page.context().request;
+  const url = `${APPLICATION_ORIGIN}/api/v1/consent/daily-tracking`;
+  const current = await request.get(url);
+  if (current.ok() && (await current.json()).consent.given) {
+    return;
+  }
+  const csrfToken = await getCsrfToken(request, "tracking consent");
+  const response = await retryRateLimitedMutation(
+    () =>
+      request.post(url, {
+        data: { version: trackingConsentVersion() },
+        headers: { Origin: APPLICATION_ORIGIN, "X-CSRF-Token": csrfToken },
+      }),
+    "tracking consent",
+  );
+  if (!response.ok()) {
+    throw new Error(`Unable to give the tracking consent: HTTP ${response.status()}`);
+  }
+}
+
 module.exports = {
   APPLICATION_ORIGIN,
   AUTH_FLAG_KEY,
@@ -678,6 +712,7 @@ module.exports = {
   retryRateLimitedMutation,
   preparePage,
   ensureEssentialCookieConsent,
+  ensureTrackingConsent,
   ensureAuthenticatedBrowserConsent,
   ensureSeededOnboardingComplete,
   getConsentStatusWithRateLimitBackoff,
