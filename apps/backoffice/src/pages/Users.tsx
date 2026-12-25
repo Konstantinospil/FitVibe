@@ -427,90 +427,17 @@ const UsersPage: React.FC = () => {
               border: `1px solid ${colors.border}`,
             }}
           >
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className="data-table data-table--padded data-table--lined data-table--headed">
               <thead>
-                <tr style={{ background: colors.surfaceMuted }}>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                      width: "60px",
-                    }}
-                  >
-                    {t("users.avatar")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("users.username")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("users.email")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("users.statusLabel")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("users.role")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("users.created")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("users.deactivated")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("users.actions")}
-                  </th>
+                <tr>
+                  <th style={{ width: "60px" }}>{t("users.avatar")}</th>
+                  <th>{t("users.username")}</th>
+                  <th>{t("users.email")}</th>
+                  <th>{t("users.statusLabel")}</th>
+                  <th>{t("users.role")}</th>
+                  <th>{t("users.created")}</th>
+                  <th>{t("users.deactivated")}</th>
+                  <th>{t("users.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -539,8 +466,8 @@ const UsersPage: React.FC = () => {
                   const showUsername = displayName !== user.username;
 
                   return (
-                    <tr key={user.id} style={{ borderBottom: `1px solid ${colors.border}` }}>
-                      <td style={{ padding: "1rem" }}>
+                    <tr key={user.id}>
+                      <td>
                         {avatarUrl ? (
                           <img
                             src={avatarUrl}
@@ -595,7 +522,7 @@ const UsersPage: React.FC = () => {
                           </div>
                         )}
                       </td>
-                      <td style={{ padding: "1rem", color: colors.text }}>
+                      <td>
                         <div style={{ display: "flex", flexDirection: "column" }}>
                           <span>{displayName}</span>
                           {showUsername && (
@@ -610,13 +537,13 @@ const UsersPage: React.FC = () => {
                           )}
                         </div>
                       </td>
-                      <td style={{ padding: "1rem", color: colors.text }}>{user.email}</td>
-                      <td style={{ padding: "1rem" }}>
+                      <td>{user.email}</td>
+                      <td>
                         <span style={{ color: getStatusColor(user.status) }}>
                           {formatStatus(user.status)}
                         </span>
                       </td>
-                      <td style={{ padding: "1rem", color: colors.text }}>
+                      <td>
                         {user.role_code
                           ? availableRoles.includes(user.role_code) ||
                             user.role_code === "superadmin"
@@ -624,7 +551,7 @@ const UsersPage: React.FC = () => {
                             : user.role_code
                           : t("users.notAvailable")}
                       </td>
-                      <td style={{ padding: "1rem", color: colors.text }}>
+                      <td>
                         {user.created_at
                           ? (() => {
                               try {
@@ -639,7 +566,7 @@ const UsersPage: React.FC = () => {
                             })()
                           : t("users.notAvailable")}
                       </td>
-                      <td style={{ padding: "1rem", color: colors.text }}>
+                      <td>
                         {user.deactivated_at
                           ? (() => {
                               try {
@@ -654,7 +581,7 @@ const UsersPage: React.FC = () => {
                             })()
                           : "—"}
                       </td>
-                      <td style={{ padding: "1rem" }}>
+                      <td>
                         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                           {!user.deactivated_at ? (
                             <Button
