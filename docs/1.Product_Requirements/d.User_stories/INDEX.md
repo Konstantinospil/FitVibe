@@ -202,7 +202,8 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-25.2 | Import Weight From a File                 | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 3            | [US-25.2-import-weight-from-a-file.md](./US-25.2-import-weight-from-a-file.md)                                 |
 | US-25.3 | Track a Fast                              | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 5            | [US-25.3-track-a-fast.md](./US-25.3-track-a-fast.md)                                                           |
 | US-25.4 | See My Days in the Calendar               | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 5            | [US-25.4-see-my-days-in-the-calendar.md](./US-25.4-see-my-days-in-the-calendar.md)                             |
+| US-25.5 | Consent to Daily Tracking                 | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 5            | [US-25.5-consent-to-daily-tracking.md](./US-25.5-consent-to-daily-tracking.md)                                 |
 
 ---
 
-**Total stories**: 102
+**Total stories**: 103

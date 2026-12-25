@@ -43,6 +43,10 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 - Any session visibility other than private, publishing to the feed, share links, sharing a reusable workout publicly, and comments.
 - The fasting tracker, fasting challenges and bodyweight challenges (FR-016 phase 2).
 
+### From age 13, with a date of birth
+
+- The Journal and the weight import need explicit consent, which an account can give from age 13 (`account.trackingConsentAgeYears`). An account without a date of birth has to add it first (FR-018, ADR-068).
+
 ### Open to restricted accounts
 
 - Everything else, including reading the feed and the Billboard, nods, bookmarks, copying workouts, follows and leaderboard opt-in.
@@ -67,7 +71,7 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 ## Non-Goals
 
 - No identity or age verification beyond the date the user gives.
-- No parental consent flow; whether one is needed for minors' data per country is a privacy review item under NFR-002.
+- No parental consent flow. The consent age of 13 is the owner's decision (ADR-068); whether athletes under 16 need a parent's consent in Germany is a legal review item under NFR-002, to settle before the release to `main`.
 
 ## Related Epic
 
@@ -97,5 +101,5 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 
 ---
 
-**Last Updated**: 2026-12-05  
+**Last Updated**: 2026-12-25  
 **Next Review**: before the vNext release gate, and when FR-016 phase 2 is scheduled

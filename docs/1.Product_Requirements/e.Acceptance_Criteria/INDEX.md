@@ -523,7 +523,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 236
+**Total ACs**: 241
 
 ### Epic 13: WCAG 2.2 Compliance Update
 
@@ -705,3 +705,13 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 | US-25.4-AC01 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Unit + Integration    | [US-25.4-AC01.md](./US-25.4-AC01.md) |
 | US-25.4-AC02 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E + axe | [US-25.4-AC02.md](./US-25.4-AC02.md) |
 | US-25.4-AC03 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E       | [US-25.4-AC03.md](./US-25.4-AC03.md) |
+
+#### US-25.5: Consent to Daily Tracking
+
+| AC ID        | Story ID                                                          | Status   | Test Method                    | File                                 |
+| ------------ | ----------------------------------------------------------------- | -------- | ------------------------------ | ------------------------------------ |
+| US-25.5-AC01 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Component + E2E                | [US-25.5-AC01.md](./US-25.5-AC01.md) |
+| US-25.5-AC02 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Unit + Integration             | [US-25.5-AC02.md](./US-25.5-AC02.md) |
+| US-25.5-AC03 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Component + Integration + E2E  | [US-25.5-AC03.md](./US-25.5-AC03.md) |
+| US-25.5-AC04 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Unit + Integration + Component | [US-25.5-AC04.md](./US-25.5-AC04.md) |
+| US-25.5-AC05 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Integration                    | [US-25.5-AC05.md](./US-25.5-AC05.md) |
