@@ -1,7 +1,7 @@
 # ADR-068: Explicit consent for daily tracking data
 
 **Date:** 2026-12-25
-**Status:** Proposed (provisional suggestion; the owner has not accepted it yet)
+**Status:** Accepted (2026-12-25)
 **Author:** Claude, at the owner's request
 **Cross-References:** FR-018, FR-017, NFR-002, ADR-065 (daily tracking), ADR-054 §8 (age-based access), ADR-032 and ADR-035 (legal publications), `docs/5.Policies/Data_Map.md`, `docs/5.Policies/Privacy_Policy.md`
 
@@ -22,7 +22,7 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 
 ---
 
-## Decision (proposed)
+## Decision
 
 1. **Treat Journal entries, fasts and imported weights as health data.** The legal basis is explicit consent: GDPR Article 6(1)(a) with Article 9(2)(a).
 2. **Ask once, before the first use.** One consent covers daily tracking. It names the data, the purpose and how to withdraw. It is separate from the terms and the privacy policy, and nothing is ticked in advance.
@@ -47,7 +47,7 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 - It is new work in the database, backend, frontend and five languages, with a requirement and acceptance criteria first (F6 in `claude/fix_plan.md`).
 - Athletes aged 13 to 15 and accounts without a date of birth lose the Journal. FR-018 currently offers it to every athlete and must change.
 
-**Release rule (proposed):** this doesn't block `feature` → `dev`. It does block `dev` → `main`.
+**Release rule:** this doesn't block `feature` → `dev`. It does block `dev` → `main`.
 
 ---
 
@@ -87,3 +87,4 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 | Version | Date       | Change                 | Author |
 | ------- | ---------- | ---------------------- | ------ |
 | v0.1    | 2026-12-25 | Provisional suggestion | Claude |
+| v1.0    | 2026-12-25 | Accepted by the owner  | Claude |
