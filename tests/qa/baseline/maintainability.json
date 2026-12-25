@@ -90,7 +90,7 @@
     "apps/backend/src/modules/users/users.controller.ts": 21,
     "apps/backend/src/modules/users/users.core.repository.ts": 1,
     "apps/backend/src/modules/users/users.profile.repository.ts": 6,
-    "apps/backend/src/modules/users/users.profile.service.ts": 6,
+    "apps/backend/src/modules/users/users.profile.service.ts": 5,
     "apps/backend/src/modules/users/users.service.ts": 1,
     "apps/backend/src/modules/vibeforms/vibeforms.service.ts": 9,
     "apps/backend/src/observability/metrics.ts": 9,
