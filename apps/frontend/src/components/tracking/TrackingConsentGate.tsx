@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@fitvibe/ui";
 import { FormActions, FormFeedback, FormStack } from "../composites/FormStack";
 import { RetryErrorPanel, StatusPanel } from "../composites/StatusPanel";
-import { ACCOUNT_LIMITS } from "../../config/account";
+import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { TRACKING_CONSENT_QUERY_KEY } from "../../lib/tracking/tracking";
 import { getTrackingConsent, giveTrackingConsent } from "../../services/trackingApi";
 
@@ -40,7 +40,7 @@ const TrackingConsentQuestion: React.FC<{ eligible: boolean; onLeave?: () => voi
       <p>{t("trackingConsent.withdrawal")}</p>
       {eligible ? null : (
         <FormFeedback tone="info">
-          {t("trackingConsent.ageNeeded", { age: ACCOUNT_LIMITS.trackingConsentAgeYears })}
+          {t("trackingConsent.ageNeeded", { age: TRAINING_DATA_CONFIG.trackingConsentAgeYears })}
         </FormFeedback>
       )}
       {agree.isError ? (

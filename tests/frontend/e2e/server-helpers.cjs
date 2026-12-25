@@ -673,10 +673,10 @@ async function acceptRegisterLegal(page) {
 
 /** The version of the consent text the app shows, from the app's own config. */
 function trackingConsentVersion() {
-  const config = path.resolve(__dirname, "../../../apps/frontend/src/config/account.ts");
-  const match = /TRACKING_CONSENT_VERSION = "([^"]+)"/.exec(fs.readFileSync(config, "utf8"));
+  const config = path.resolve(__dirname, "../../../apps/frontend/src/config/trainingSurfaces.ts");
+  const match = /trackingConsentVersion: "([^"]+)"/.exec(fs.readFileSync(config, "utf8"));
   if (!match) {
-    throw new Error("TRACKING_CONSENT_VERSION not found in the app's account config");
+    throw new Error("trackingConsentVersion not found in the app's training config");
   }
   return match[1];
 }

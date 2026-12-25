@@ -28,6 +28,10 @@ export const TRAINING_DATA_CONFIG = {
   libraryBookmarkPageSize: 20,
   // Past fasts per page; the server returns at most 50 (FAST_LIST_LIMITS).
   fastPageSize: 10,
+  // Consent to daily tracking (ADR-068): the youngest age and the version of the text
+  // `trackingConsent`. The server keeps the same two; a contract test compares them.
+  trackingConsentAgeYears: 13,
+  trackingConsentVersion: "2026-12-25",
   // Largest weight file, in bytes; the server counts characters and enforces the
   // same number (WEIGHT_IMPORT_LIMITS).
   weightImportMaxBytes: 500_000,

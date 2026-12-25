@@ -1,4 +1,4 @@
-import { TRACKING_CONSENT_VERSION } from "../config/account";
+import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
 import { apiClient } from "./httpApi";
 
 /** Journal, fasting, weight import and the calendar's day data (FR-018). */
@@ -74,7 +74,7 @@ export async function getTrackingConsent(): Promise<TrackingConsent> {
 /** Agrees to the text this app shows. */
 export async function giveTrackingConsent(): Promise<TrackingConsent> {
   const res = await apiClient.post<{ consent: TrackingConsent }>(CONSENT_PATH, {
-    version: TRACKING_CONSENT_VERSION,
+    version: TRAINING_DATA_CONFIG.trackingConsentVersion,
   });
   return res.data.consent;
 }

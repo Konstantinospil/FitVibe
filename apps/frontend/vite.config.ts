@@ -30,17 +30,18 @@ export function shouldInlineAsset(filePath: string, content: Buffer): boolean | 
 // config/trainingSurfaces and lib/math, which the shell already loads, so they add
 // no request; outside it, Settings downloaded the whole "workout-editing" chunk
 // for its body-weight field. The query keys and the planned start hold a constant or
-// one function and import nothing; alone, each was a request of 60 to 130 bytes.
+// one function and import nothing; alone, each was a request of 60 to 130 bytes. The same
+// goes for downloadBlob, which Insights and the consent dialog share.
 const SHARED_SMALL_MODULES =
-  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/]lib[\\/](measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/]plannedStart)\.)/;
+  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/](utils[\\/]downloadBlob|lib[\\/](measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/]plannedStart))\.)/;
 // Small modules that import training or media libraries (set metrics,
-// photo helpers, the exercise catalogue) stay out of it, so their imports are not
+// photo helpers, the exercise catalogue, the tracking API) stay out of it, so their imports are not
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
 // over the LCP budget; Rolldown now places them with the pages that use them.
 const WORKOUT_EDITING_MODULES =
   /[\\/]src[\\/](components[\\/]composites[\\/]ExercisePicker\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/])/;
 const SHARED_MODULES_WITH_IMPORTS =
-  /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor)\.|profile[\\/])|hooks[\\/]useLoadUnit\.)/;
+  /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor)\.|profile[\\/]|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.)/;
 
 // The account form pieces Settings and Complete registration load together (image
 // picker, date of birth, account limits), as one request instead of three.
@@ -57,6 +58,11 @@ const PAGE_DATA_MODULES =
 // Insights and Settings share in different pairs: one request instead of a tiny one each.
 const VIBE_HELPER_MODULES =
   /[\\/]src[\\/]lib[\\/](vibes[\\/]level|vibeform[\\/](api|templates[\\/]codes))\./;
+
+// The consent question, the tracking API and its query keys, which the Journal needs
+// before its largest paint: one request instead of three small ones.
+const TRACKING_MODULES =
+  /[\\/]src[\\/](components[\\/]tracking[\\/]TrackingConsentGate|lib[\\/]tracking[\\/]tracking|services[\\/]trackingApi)\./;
 
 export default defineConfig(async () => {
   const isVitest = process.env.VITEST === "true";
@@ -307,6 +313,12 @@ export default defineConfig(async () => {
                     {
                       name: "vibe-helpers",
                       test: VIBE_HELPER_MODULES,
+                      minShareCount: 2,
+                      maxModuleSize: 4096,
+                    },
+                    {
+                      name: "tracking",
+                      test: TRACKING_MODULES,
                       minShareCount: 2,
                       maxModuleSize: 4096,
                     },
