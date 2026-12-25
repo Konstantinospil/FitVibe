@@ -576,6 +576,15 @@ erDiagram
     timestamptz deactivated_at
   }
 
+  user_consents {
+    uuid id PK
+    uuid user_id FK "-> users.id (ON DELETE CASCADE)"
+    text purpose           "daily_tracking"
+    text text_version      "one open consent per user, purpose and version"
+    timestamptz given_at
+    timestamptz withdrawn_at "NULL while open"
+  }
+
   journal_entries {
     uuid id PK
     uuid user_id FK "-> users.id (ON DELETE CASCADE)"
@@ -960,6 +969,7 @@ erDiagram
   exercises ||--o{ personal_records : records
   users ||--o{ body_measurements : tracks
   users ||--o{ recovery_logs : logs
+  users ||--o{ user_consents : gives
   users ||--o{ journal_entries : records
   users ||--o{ fasts : tracks
 
