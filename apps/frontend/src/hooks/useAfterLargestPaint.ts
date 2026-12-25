@@ -8,7 +8,7 @@
  * Small and shared by the protected routes and the font loader, so the build puts
  * it in the `shared-small` chunk every page already loads, not a request of its own.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * The page's largest paint counts as settled once no new largest-contentful-paint
@@ -83,4 +83,11 @@ export const useAfterLargestPaint = (enabled: boolean, task: () => void): void =
     }
     return afterLargestPaintSettles(() => latestTask.current());
   }, [enabled]);
+};
+
+/** False until the page's largest paint has settled, then true. */
+export const useLargestPaintSettled = (): boolean => {
+  const [settled, setSettled] = useState(false);
+  useAfterLargestPaint(true, () => setSettled(true));
+  return settled;
 };

@@ -17,6 +17,7 @@ import type {
   SessionWithExercises,
 } from "./sessions.types.js";
 import {
+  asSavedWorkout,
   cloneExerciseInputsForReuse,
   convertExistingExerciseToInput,
   ensurePlanExists,
@@ -34,6 +35,8 @@ export interface CloneSourceOptions {
   sharedSourceOwnerId?: string;
   /** ADR-052: the reusable workout the copy is planned from; recorded as `template_id`. */
   templateId?: string;
+  /** When that workout was saved: later additions to its session are not part of it. */
+  workoutSavedAt?: Date | string;
 }
 
 export async function cloneOne(
@@ -44,10 +47,14 @@ export async function cloneOne(
 ): Promise<SessionWithExercises> {
   const sourceOwnerId = options.sharedSourceOwnerId ?? userId;
   const isSharedSource = sourceOwnerId !== userId;
-  const source = await getSessionWithDetails(sourceId, sourceOwnerId);
-  if (!source) {
+  const stored = await getSessionWithDetails(sourceId, sourceOwnerId);
+  if (!stored) {
     throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
   }
+  // Another athlete's workout shares its plan, never what they did (ADR-052 §4).
+  const source = options.workoutSavedAt
+    ? asSavedWorkout(stored, options.workoutSavedAt, { withResults: !isSharedSource })
+    : stored;
 
   // A shared source belongs to someone else: never carry over their plan or
   // what they actually did, and keep the copy private unless asked otherwise.

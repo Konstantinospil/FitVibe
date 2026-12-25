@@ -272,9 +272,7 @@ describe("LanguageSwitcher", () => {
     fireEvent.click(screen.getByRole("button", { name: /select language/i }));
     fireEvent.click(screen.getByRole("menuitemradio", { name: /german/i }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "settings.preferences.saveError",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("language.saveError");
     expect(changeLanguage).not.toHaveBeenCalled();
   });
 

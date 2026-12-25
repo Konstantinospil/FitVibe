@@ -6,22 +6,46 @@ import { dismiss2FAInvitation, get2FAStatus } from "../../../apps/frontend/src/s
 
 const auth = vi.hoisted(() => ({ current: { isAuthenticated: true, user: { id: "user-1" } } }));
 vi.mock("../../../apps/frontend/src/contexts/AuthContext", () => ({ useAuth: () => auth.current }));
-vi.mock("../../../apps/frontend/src/services/api", () => ({ get2FAStatus: vi.fn(), dismiss2FAInvitation: vi.fn() }));
+vi.mock("../../../apps/frontend/src/services/api", () => ({
+  get2FAStatus: vi.fn(),
+  dismiss2FAInvitation: vi.fn(),
+}));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("../../../apps/frontend/src/components/profile/TwoFactorManagement", () => ({
-  TwoFactorManagement: ({ onStatusChanged, onBackupCodesFinished }: { onStatusChanged: () => Promise<unknown>; onBackupCodesFinished?: () => void }) =>
+  TwoFactorManagement: ({
+    onStatusChanged,
+    onBackupCodesFinished,
+  }: {
+    onStatusChanged: () => Promise<unknown>;
+    onBackupCodesFinished?: () => void;
+  }) => (
     <>
       <button onClick={() => void onStatusChanged()}>Verify setup</button>
       <button onClick={() => onBackupCodesFinished?.()}>Finish backup codes</button>
-    </>,
+    </>
+  ),
 }));
 vi.mock("../../../apps/frontend/src/components/composites/Modal", () => ({
-  Modal: ({ open, title, children, footer, onClose }: {
-    open: boolean; title: React.ReactNode; children: React.ReactNode;
-    footer: React.ReactNode; onClose: () => void;
-  }) => open ? <div role="dialog" aria-label={String(title)}>
-    <button onClick={onClose}>Close</button>{children}{footer}
-  </div> : null,
+  Modal: ({
+    open,
+    title,
+    children,
+    footer,
+    onClose,
+  }: {
+    open: boolean;
+    title: React.ReactNode;
+    children: React.ReactNode;
+    footer: React.ReactNode;
+    onClose: () => void;
+  }) =>
+    open ? (
+      <div role="dialog" aria-label={String(title)}>
+        <button onClick={onClose}>Close</button>
+        {children}
+        {footer}
+      </div>
+    ) : null,
 }));
 
 describe("first-login 2FA invitation", () => {
@@ -60,21 +84,23 @@ describe("first-login 2FA invitation", () => {
   });
 
   it("keeps the invitation open throughout setup and resolves on verified activation", async () => {
-    vi.mocked(get2FAStatus).mockResolvedValueOnce({ enabled: false }).mockResolvedValueOnce({ enabled: true });
+    vi.mocked(get2FAStatus)
+      .mockResolvedValueOnce({ enabled: false })
+      .mockResolvedValueOnce({ enabled: true });
     const resolved = vi.fn();
     render(<FirstLoginTwoFactorPrompt onResolved={resolved} />);
     fireEvent.click(await screen.findByText("firstLogin2fa.activate"));
     expect(resolved).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText("Verify setup"));
+    fireEvent.click(await screen.findByText("Verify setup"));
     await waitFor(() => expect(get2FAStatus).toHaveBeenCalledTimes(2));
     expect(resolved).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("Finish backup codes"));
     await waitFor(() => expect(resolved).toHaveBeenCalledOnce());
   });
 
-
   it("waits for a delayed status response before advancing onboarding", async () => {
-    let resolveStatus: ((value: { enabled: boolean; invitationDismissed?: boolean }) => void) | undefined;
+    let resolveStatus:
+      ((value: { enabled: boolean; invitationDismissed?: boolean }) => void) | undefined;
     vi.mocked(get2FAStatus).mockImplementationOnce(
       () =>
         new Promise((resolve) => {

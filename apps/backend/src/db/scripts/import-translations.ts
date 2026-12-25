@@ -9,7 +9,16 @@ import * as path from "path";
 
 const TRANSLATIONS_TABLE = "translations";
 const SUPPORTED_LANGUAGES = ["en", "de", "fr", "es", "el"];
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
+const NAMESPACES = [
+  "common",
+  "auth",
+  "terms",
+  "privacy",
+  "cookie",
+  "settings",
+  "insightsSurface",
+  "liveWorkout",
+];
 
 /**
  * Recursively flatten a nested object into dot-notation keys

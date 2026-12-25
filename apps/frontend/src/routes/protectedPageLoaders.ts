@@ -36,6 +36,7 @@ export function memoizeImport<T extends ModuleWithDefault>(
 export const loadProtectedRoutes = memoizeImport(() => import("./ProtectedRoutes"));
 export const loadHome = memoizeImport(() => import("../pages/Home"));
 export const loadCalendar = memoizeImport(() => import("../pages/Calendar"));
+export const loadJournal = memoizeImport(() => import("../pages/Journal"));
 export const loadSessionDetail = memoizeImport(() => import("../pages/SessionDetail"));
 export const loadLog = memoizeImport(() => import("../pages/Log"));
 export const loadLiveWorkout = memoizeImport(() => import("../pages/LiveWorkout"));
@@ -52,6 +53,7 @@ export const loadAdminPasswordUpdate = memoizeImport(() => import("../pages/Admi
 const PAGE_LOADERS_BY_PATH: Readonly<Record<string, () => Promise<ModuleWithDefault>>> = {
   "/": loadHome,
   "/calendar": loadCalendar,
+  "/journal": loadJournal,
   "/log": loadLog,
   "/insights": loadInsights,
   "/library": loadLibrary,

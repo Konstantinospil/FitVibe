@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VibeformProfile } from "@fitvibe/types";
 import { apiClient } from "../../../apps/frontend/src/services/api";
@@ -18,6 +18,7 @@ const profile: VibeformProfile = {
     templateVersion: 1,
     bodyProfile: "shoulder-dominant",
     motionEnabled: false,
+    useBodyMeasurements: false,
   },
   metrics: {
     intelligence: 0.4,
@@ -108,6 +109,23 @@ describe("Vibeform rendering boundary", () => {
     expect(svg).toHaveAttribute("data-motion-enabled", "true");
     expect(svg?.querySelector("g")).toHaveClass("vibeform-pulse");
   });
+
+  it.each(["standard", "broad", "slender"] as const)(
+    "draws the %s build with one coloured shape per Vibe",
+    async (templateCode) => {
+      const { container } = render(
+        <VibeformRenderer
+          profile={{ ...profile, preferences: { ...profile.preferences, templateCode } }}
+        />,
+      );
+      await waitFor(() =>
+        expect(
+          container.querySelectorAll(`[data-vibeform-template="${templateCode}"] path[data-shape]`),
+        ).toHaveLength(6),
+      );
+      expect(container.querySelector("[data-vibeform-template-fallback]")).toBeNull();
+    },
+  );
 
   it("falls back safely when a stale profile names an unavailable template", () => {
     const staleProfile = {

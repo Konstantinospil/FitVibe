@@ -44,6 +44,14 @@ interface EmailTranslations {
     resetLink: string;
     ignore: string;
   };
+  /** `{hours}` is replaced. The subject leaves out fasting: others may see it. */
+  fastReminder: {
+    subject: string;
+    title: string;
+    message: string;
+    health: string;
+    openButton: string;
+  };
 }
 
 const translations: Record<SupportedLanguage, EmailTranslations> = {
@@ -88,6 +96,15 @@ const translations: Record<SupportedLanguage, EmailTranslations> = {
       resetLink: "Reset your password",
       ignore: "If this was not you, you can ignore this email. Your account has not been changed.",
     },
+    fastReminder: {
+      subject: "A reminder from FitVibe",
+      title: "Your fast has been running for {hours} hours",
+      message:
+        "It is still running. If you have finished, end it in FitVibe, or correct its times.",
+      health:
+        "If you feel unwell, stop fasting, eat and drink something, and get medical help if you need it.",
+      openButton: "Open FitVibe",
+    },
   },
   de: {
     verification: {
@@ -131,6 +148,15 @@ const translations: Record<SupportedLanguage, EmailTranslations> = {
       ignore:
         "Wenn Sie das nicht waren, können Sie diese E-Mail ignorieren. Ihr Konto wurde nicht verändert.",
     },
+    fastReminder: {
+      subject: "Eine Erinnerung von FitVibe",
+      title: "Ihr Fasten läuft seit {hours} Stunden",
+      message:
+        "Es läuft weiter. Wenn Sie fertig sind, beenden Sie es in FitVibe oder korrigieren Sie die Zeiten.",
+      health:
+        "Wenn Sie sich unwohl fühlen, brechen Sie das Fasten ab, essen und trinken Sie etwas und holen Sie sich bei Bedarf ärztliche Hilfe.",
+      openButton: "FitVibe öffnen",
+    },
   },
   es: {
     verification: {
@@ -172,6 +198,14 @@ const translations: Record<SupportedLanguage, EmailTranslations> = {
       resetPrompt: "¿Olvidaste tu contraseña?",
       resetLink: "Restablecer tu contraseña",
       ignore: "Si no fuiste tú, puedes ignorar este correo. Tu cuenta no ha cambiado.",
+    },
+    fastReminder: {
+      subject: "Un recordatorio de FitVibe",
+      title: "Tu ayuno lleva {hours} horas en marcha",
+      message: "Sigue en marcha. Si ya has terminado, finalízalo en FitVibe o corrige sus horas.",
+      health:
+        "Si te encuentras mal, deja de ayunar, come y bebe algo y busca ayuda médica si la necesitas.",
+      openButton: "Abrir FitVibe",
     },
   },
   fr: {
@@ -216,6 +250,15 @@ const translations: Record<SupportedLanguage, EmailTranslations> = {
       ignore:
         "Si ce n'était pas vous, vous pouvez ignorer cet e-mail. Votre compte n'a pas été modifié.",
     },
+    fastReminder: {
+      subject: "Un rappel de FitVibe",
+      title: "Votre jeûne dure depuis {hours} heures",
+      message:
+        "Il est toujours en cours. Si vous avez terminé, arrêtez-le dans FitVibe ou corrigez ses heures.",
+      health:
+        "Si vous ne vous sentez pas bien, arrêtez de jeûner, mangez et buvez quelque chose et consultez un médecin si nécessaire.",
+      openButton: "Ouvrir FitVibe",
+    },
   },
   el: {
     verification: {
@@ -258,6 +301,15 @@ const translations: Record<SupportedLanguage, EmailTranslations> = {
       resetLink: "Επαναφορά κωδικού πρόσβασης",
       ignore:
         "Αν δεν ήσασταν εσείς, μπορείτε να αγνοήσετε αυτό το email. Ο λογαριασμός σας δεν άλλαξε.",
+    },
+    fastReminder: {
+      subject: "Μια υπενθύμιση από το FitVibe",
+      title: "Η νηστεία σας διαρκεί {hours} ώρες",
+      message:
+        "Συνεχίζεται ακόμη. Αν τελειώσατε, κλείστε την στο FitVibe ή διορθώστε τις ώρες της.",
+      health:
+        "Αν δεν αισθάνεστε καλά, σταματήστε τη νηστεία, φάτε και πιείτε κάτι και ζητήστε ιατρική βοήθεια αν χρειάζεται.",
+      openButton: "Άνοιγμα του FitVibe",
     },
   },
 };
@@ -420,4 +472,34 @@ export function generateRegistrationAttemptEmailText(
 ): string {
   const t = getEmailTranslations(lang).registrationAttempt;
   return `${t.title}\n\n${t.message}\n\n${t.signInButton}: ${loginUrl}\n${t.resetPrompt} ${resetUrl}\n\n${t.ignore}`;
+}
+
+/** One reminder for a fast that has been running for a day (ADR-065). */
+export function generateFastReminderEmailHtml(
+  appUrl: string,
+  hours: number,
+  lang?: string | null,
+): string {
+  const t = getEmailTranslations(lang).fastReminder;
+  return `
+    <div style="${EMAIL_STYLES.container}">
+      <h2>${t.title.replace("{hours}", String(hours))}</h2>
+      <p>${t.message}</p>
+      <p>${t.health}</p>
+      <p>
+        <a href="${appUrl}" style="${EMAIL_STYLES.button}">
+          ${t.openButton}
+        </a>
+      </p>
+    </div>
+  `;
+}
+
+export function generateFastReminderEmailText(
+  appUrl: string,
+  hours: number,
+  lang?: string | null,
+): string {
+  const t = getEmailTranslations(lang).fastReminder;
+  return `${t.title.replace("{hours}", String(hours))}\n\n${t.message}\n\n${t.health}\n\n${t.openButton}: ${appUrl}`;
 }

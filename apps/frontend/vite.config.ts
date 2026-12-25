@@ -29,9 +29,10 @@ export function shouldInlineAsset(filePath: string, content: Buffer): boolean | 
 // shell, to save round trips (issue 634). The unit helpers import only
 // config/trainingSurfaces and lib/math, which the shell already loads, so they add
 // no request; outside it, Settings downloaded the whole "workout-editing" chunk
-// for its body-weight field.
+// for its body-weight field. The query keys and the planned start hold a constant or
+// one function and import nothing; alone, each was a request of 60 to 130 bytes.
 const SHARED_SMALL_MODULES =
-  /[\\/](src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]/;
+  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/]lib[\\/](measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/]plannedStart)\.)/;
 // Small modules that import training or media libraries (set metrics,
 // photo helpers, the exercise catalogue) stay out of it, so their imports are not
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
@@ -45,6 +46,17 @@ const SHARED_MODULES_WITH_IMPORTS =
 // picker, date of birth, account limits), as one request instead of three.
 const ACCOUNT_FORM_MODULES =
   /[\\/]src[\\/](components[\\/]composites[\\/]ImageFilePicker\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile)\.)/;
+
+// The query and mutation hooks and the pages' data settings, which every signed-in page
+// needs at start-up. Without a group, Rolldown splits them by which pages use which hook,
+// and each split costs all of these pages a request before their largest paint.
+const PAGE_DATA_MODULES =
+  /[\\/](src[\\/]config[\\/]trainingSurfaces|@tanstack[\\/](react-query|query-core)[\\/].*[\\/](useQuery|useBaseQuery|useMutation|queryObserver|mutationObserver|suspense|errorBoundaryUtils|IsRestoringProvider|QueryErrorResetBoundary))\./;
+
+// The Vibe level format, the Vibeform API and the base form codes, which Dashboard,
+// Insights and Settings share in different pairs: one request instead of a tiny one each.
+const VIBE_HELPER_MODULES =
+  /[\\/]src[\\/]lib[\\/](vibes[\\/]level|vibeform[\\/](api|templates[\\/]codes))\./;
 
 export default defineConfig(async () => {
   const isVitest = process.env.VITEST === "true";
@@ -288,6 +300,13 @@ export default defineConfig(async () => {
                     {
                       name: "account-forms",
                       test: ACCOUNT_FORM_MODULES,
+                      minShareCount: 2,
+                      maxModuleSize: 4096,
+                    },
+                    { name: "page-data", test: PAGE_DATA_MODULES, minShareCount: 2 },
+                    {
+                      name: "vibe-helpers",
+                      test: VIBE_HELPER_MODULES,
                       minShareCount: 2,
                       maxModuleSize: 4096,
                     },

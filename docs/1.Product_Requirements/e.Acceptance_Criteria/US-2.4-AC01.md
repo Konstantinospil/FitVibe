@@ -8,14 +8,14 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-24  
 **Completed**: 2025-12-14
 
 ---
 
 ## Criterion
 
-Administrators can create global exercises (owner_id = null) via POST /api/v1/exercises with admin role; global exercises are accessible to all users.
+Administrators create global exercises (`owner_id = null`) in the backoffice under Exercises, through `POST /api/v1/exercises`. Every athlete can find and use them. The name must be unique among active global exercises (`409`). A superadmin has the same rights.
 
 **SMART Criteria Checklist**:
 
@@ -31,8 +31,8 @@ Integration tests verify admin operations and E2E tests verify access.
 
 ## Evidence Required
 
-- Admin UI screenshots
-- Access control tests showing global access
+- `tests/backend/integration/global-exercises.integration.test.ts`
+- `tests/backoffice/e2e/global-exercises.spec.cjs`
 
 ## Verification
 
@@ -50,6 +50,6 @@ Integration tests verify admin operations and E2E tests verify access.
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-24  
 **Verified By**: Development Team  
 **Verified Date**: 2025-12-14

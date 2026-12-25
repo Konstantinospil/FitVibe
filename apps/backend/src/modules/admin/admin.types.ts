@@ -76,9 +76,17 @@ export const ADMIN_ASSIGNABLE_ROLES = ["athlete", "coach", "support"] as const;
 export type AdminAssignableRole = (typeof ADMIN_ASSIGNABLE_ROLES)[number];
 
 export interface ListReportsQuery {
-  status?: "pending" | "reviewed" | "dismissed" | "all";
-  limit?: number;
-  offset?: number;
+  status: "pending" | "reviewed" | "dismissed" | "all";
+  limit: number;
+  offset: number;
+}
+
+/** One page of the moderation queue and the number of matching reports. */
+export interface FeedReportPage {
+  data: FeedReport[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface SearchUsersQuery {

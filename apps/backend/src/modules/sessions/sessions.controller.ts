@@ -14,10 +14,12 @@ import {
 } from "./sessions.service.js";
 import { getSessionEstimate } from "./sessions.estimation.service.js";
 import {
+  ADDED_EXERCISE_POSITIONS,
   addExercise,
   addSet,
   pauseSession,
   recordSet,
+  restartSetTimer,
   resumeSession,
   skipExercise,
 } from "./sessions.execution.service.js";
@@ -130,6 +132,7 @@ const sessionSetSchema = z
     rpe: z.number().int().min(RPE_LIMITS.min).max(RPE_LIMITS.max).nullable().optional(),
     rest_sec: z.number().int().min(0).nullable().optional(),
     heart_rate_bpm: heartRateSchema,
+    work_sec: z.number().int().min(0).nullable().optional(),
     extras: extrasSchema,
     recorded_at: z.string().datetime().nullable().optional(),
     notes: setNoteSchema,
@@ -542,7 +545,12 @@ const recordSetSchema = z
 
 const addSetSchema = z.object({ planned: plannedSetValuesSchema.nullable().optional() }).strict();
 
-const addExerciseSchema = z.object({ exercise_id: z.string().uuid() }).strict();
+const addExerciseSchema = z
+  .object({
+    exercise_id: z.string().uuid(),
+    position: z.enum(ADDED_EXERCISE_POSITIONS).default("end"),
+  })
+  .strict();
 
 /** Request schemas checked against the OpenAPI spec (tests/backend/contract). */
 export const RecordSetSchema = recordSetSchema;
@@ -587,6 +595,9 @@ export const pauseSessionHandler = (req: Request, res: Response) =>
 
 export const resumeSessionHandler = (req: Request, res: Response) =>
   executionCommand(req, res, null, (userId, sessionId) => resumeSession(userId, sessionId));
+
+export const restartSetTimerHandler = (req: Request, res: Response) =>
+  executionCommand(req, res, null, (userId, sessionId) => restartSetTimer(userId, sessionId));
 
 export const recordSetHandler = (req: Request, res: Response) =>
   executionCommand(req, res, recordSetSchema, (userId, sessionId, body) =>

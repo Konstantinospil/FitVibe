@@ -1,75 +1,35 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { VibeBadge } from "../../src/components/domain/VibeBadge";
-
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: { label?: string; level?: string }) => {
-      if (key === "vibeBadge.showLevel") {
-        return `${options?.label}. Show level`;
-      }
-      if (key === "vibeBadge.showIcon") {
-        return `${options?.label}: ${options?.level}. Show vibe icon`;
-      }
-      return key;
-    },
-  }),
-}));
+import { VIBE_KEYS } from "../../src/constants/vibes";
 
 describe("VibeBadge", () => {
-  it("exposes the vibe and delegates hover presentation to CSS", () => {
-    render(<VibeBadge vibe="strength" label="Strength" level="12.4" />);
-    const badge = screen.getByRole("button", { name: "Strength. Show level" });
+  it("writes out the Vibe, its level and points without a click", () => {
+    render(<VibeBadge vibe="strength" label="Strength" level="Level 12.4" points="340 points" />);
 
-    expect(badge).toHaveAttribute("data-component", "vibe-badge");
-    expect(badge).toHaveAttribute("data-vibe", "strength");
-    expect(badge).toHaveAttribute("data-content", "icon");
-
-    fireEvent.mouseEnter(badge);
-    expect(badge).toHaveAttribute("data-content", "icon");
+    const badge = screen.getByRole("button", { name: "Strength Level 12.4 340 points" });
+    expect(badge).toHaveTextContent("Strength");
+    expect(screen.getByText("Level 12.4")).toBeVisible();
+    expect(screen.getByText("340 points")).toBeVisible();
+    expect(badge).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("toggles glyph and supplied level on click", () => {
-    render(<VibeBadge vibe="endurance" label="Endurance" level="12.4" />);
-    const badge = screen.getByRole("button", { name: "Endurance. Show level" });
+  it("reports its selection and shows it as pressed", () => {
+    const onSelect = vi.fn();
+    render(<VibeBadge vibe="endurance" label="Endurance" selected onSelect={onSelect} />);
 
-    expect(badge).toHaveAttribute("data-content", "icon");
+    const badge = screen.getByRole("button", { name: "Endurance", pressed: true });
     fireEvent.click(badge);
-
-    const revealed = screen.getByRole("button", {
-      name: "Endurance: 12.4. Show vibe icon",
-    });
-    expect(revealed).toHaveAttribute("data-content", "level");
-    expect(revealed).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("12.4")).toBeVisible();
+    expect(onSelect).toHaveBeenCalledWith("endurance");
   });
 
-  it("supports all six existing vibe glyphs", () => {
-    const vibes = [
-      "strength",
-      "agility",
-      "endurance",
-      "explosivity",
-      "intelligence",
-      "regeneration",
-    ] as const;
-
-    for (const vibe of vibes) {
-      const { unmount } = render(<VibeBadge vibe={vibe} label={vibe} level="10.0" />);
-      expect(screen.getByRole("button", { name: `${vibe}. Show level` })).toHaveAttribute(
-        "data-vibe",
-        vibe,
-      );
+  it("supports all six Vibe glyphs", () => {
+    for (const vibe of VIBE_KEYS) {
+      const { unmount, container } = render(<VibeBadge vibe={vibe} label={vibe} />);
+      expect(
+        container.querySelector(`[data-slot="vibe-icon"][data-vibe="${vibe}"]`),
+      ).not.toBeNull();
       unmount();
     }
-  });
-
-  it("does not invent a level when none is supplied", () => {
-    render(<VibeBadge vibe="agility" label="Agility" />);
-    const badge = screen.getByRole("button", { name: "Agility" });
-
-    fireEvent.click(badge);
-    expect(badge).toHaveAttribute("data-content", "icon");
-    expect(badge).not.toHaveAttribute("aria-pressed");
   });
 });

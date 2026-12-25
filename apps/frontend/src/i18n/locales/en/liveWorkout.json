@@ -1,0 +1,67 @@
+{
+  "title": "Live workout",
+  "notStarted": "This workout hasn't started. Start it to record each set as you go.",
+  "pausedNotice": "Paused. Resume to record sets.",
+  "rest": "Rest",
+  "clock": {
+    "label": "Workout time",
+    "active": "Training time",
+    "paused": "Paused",
+    "elapsed": "Since start"
+  },
+  "current": {
+    "title": "Now",
+    "setOf": "Set {{number}} of {{count}}",
+    "target": "Target: {{value}}",
+    "noTarget": "No target. Record what you did.",
+    "values": "What you did",
+    "next": "Next: set {{number}} of {{count}}",
+    "done": "Every set is recorded. Add a set or an exercise, or finish the workout.",
+    "correcting": "Correcting set {{number}} of {{count}}"
+  },
+  "outline": {
+    "title": "Workout plan"
+  },
+  "finish": {
+    "title": "Finish workout",
+    "done": "Sets done",
+    "skipped": "Sets skipped",
+    "remaining": "Sets not done",
+    "scoring": "Only sets you completed count towards points.",
+    "discardTitle": "Discard this workout?",
+    "discardWarning": "The workout and every set you recorded will be removed, and no points will be awarded.",
+    "discardSavedWorkout": "This session is saved in your Library as {{name}}. Discarding it also removes that workout.",
+    "exercises": "Exercises done",
+    "added": "Added while training: exercises {{exercises}}, sets {{sets}}."
+  },
+  "actions": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "finish": "Finish workout",
+    "completeSet": "Complete set",
+    "skipSet": "Skip set",
+    "addSetTo": "Add set to {{name}}",
+    "skipExercise": "Skip {{name}}",
+    "saveCompleted": "Save workout",
+    "saveStoppedEarly": "Save as stopped early",
+    "discard": "Discard workout",
+    "confirmDiscard": "Discard",
+    "keepWorkout": "Keep workout",
+    "correct": "Correct",
+    "correctSetOf": "Correct set {{number}} of {{name}}",
+    "saveCorrection": "Save correction",
+    "cancelCorrection": "Keep as it was",
+    "endRest": "Start set now",
+    "restartSetTimer": "Restart timer",
+    "addExerciseNow": "Do it now",
+    "skip": "Skip"
+  },
+  "errors": {
+    "save": "That change couldn't be saved. Try again.",
+    "notActive": "This workout is no longer in progress. Open it to see what was recorded.",
+    "invalidSet": "Check {{field}}."
+  },
+  "setTime": "This set",
+  "exerciseTime": "This exercise: {{value}}",
+  "ofTotal": "{{value}} of {{total}}"
+}

@@ -44,6 +44,16 @@ export async function getLanguageTranslations(
   return getTranslationsNested(language, namespace);
 }
 
+/** Files that hold the content of one top-level key, named after it (`pageStrings.ts`). */
+const NESTED_NAMESPACES: ReadonlySet<string> = new Set([
+  "terms",
+  "privacy",
+  "cookie",
+  "settings",
+  "insightsSurface",
+  "liveWorkout",
+]);
+
 /**
  * Get all namespaces for a language merged together
  */
@@ -56,12 +66,8 @@ export async function getAllTranslationsForLanguage(
 
   for (const ns of namespaces) {
     const nsTranslations = await getTranslationsNested(language, ns);
-    if (ns === "terms") {
-      allTranslations.terms = nsTranslations;
-    } else if (ns === "privacy") {
-      allTranslations.privacy = nsTranslations;
-    } else if (ns === "cookie") {
-      allTranslations.cookie = nsTranslations;
+    if (NESTED_NAMESPACES.has(ns)) {
+      allTranslations[ns] = nsTranslations;
     } else {
       // Merge common and auth at root level
       Object.assign(allTranslations, nsTranslations);

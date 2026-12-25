@@ -18,7 +18,7 @@ import { isEffectiveReadOnly } from "../system/app-settings.runtime.js";
 import type {
   AdminAssignableRole,
   AdminOpsStatus,
-  FeedReport,
+  FeedReportPage,
   UserSearchResult,
   ModerateReportInput,
   UserActionInput,
@@ -242,8 +242,12 @@ export async function deleteUserDisplayName(
 /**
  * List feed reports with optional filtering
  */
-export async function listReports(query: ListReportsQuery): Promise<FeedReport[]> {
-  return await repo.listFeedReports(query);
+export async function listReports(query: ListReportsQuery): Promise<FeedReportPage> {
+  const [data, total] = await Promise.all([
+    repo.listFeedReports(query),
+    repo.countFeedReports(query.status),
+  ]);
+  return { data, total, limit: query.limit, offset: query.offset };
 }
 
 /**

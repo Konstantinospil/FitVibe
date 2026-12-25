@@ -305,15 +305,137 @@ const PERF_ATTRIBUTES = [
   },
 ];
 
-const ATTRIBUTE_LABELS = [
-  ...BIO_ATTRIBUTES.map((row) => ({ key: row.key, label: row.label })),
-  ...PERF_ATTRIBUTES.map((row) => ({ key: row.key, label: row.label })),
-];
+/** Catalogue names besides English, which is the definitions' own label. */
+const TRANSLATED_LABELS: Record<string, Record<"de" | "el" | "es" | "fr", string>> = {
+  weight_kg: { de: "Gewicht", el: "Βάρος", es: "Peso", fr: "Poids" },
+  body_fat_pct: {
+    de: "Körperfett",
+    el: "Σωματικό λίπος",
+    es: "Grasa corporal",
+    fr: "Masse grasse",
+  },
+  bone_weight_kg: { de: "Knochenmasse", el: "Οστική μάζα", es: "Masa ósea", fr: "Masse osseuse" },
+  body_water_pct: {
+    de: "Körperwasser",
+    el: "Νερό σώματος",
+    es: "Agua corporal",
+    fr: "Eau corporelle",
+  },
+  height_cm: { de: "Größe", el: "Ύψος", es: "Altura", fr: "Taille" },
+  chest_circumference_cm: {
+    de: "Brustumfang",
+    el: "Περιφέρεια στήθους",
+    es: "Contorno de pecho",
+    fr: "Tour de poitrine",
+  },
+  waist_circumference_cm: {
+    de: "Taillenumfang",
+    el: "Περιφέρεια μέσης",
+    es: "Contorno de cintura",
+    fr: "Tour de taille",
+  },
+  hip_circumference_cm: {
+    de: "Hüftumfang",
+    el: "Περιφέρεια γοφών",
+    es: "Contorno de cadera",
+    fr: "Tour de hanches",
+  },
+  bicep_circumference_cm: {
+    de: "Bizepsumfang",
+    el: "Περιφέρεια δικεφάλου",
+    es: "Contorno de bíceps",
+    fr: "Tour de biceps",
+  },
+  thigh_circumference_cm: {
+    de: "Oberschenkelumfang",
+    el: "Περιφέρεια μηρού",
+    es: "Contorno de muslo",
+    fr: "Tour de cuisse",
+  },
+  calf_circumference_cm: {
+    de: "Wadenumfang",
+    el: "Περιφέρεια γάμπας",
+    es: "Contorno de pantorrilla",
+    fr: "Tour de mollet",
+  },
+  vo2_max: { de: "VO2max", el: "VO2 max", es: "VO2 máx.", fr: "VO2 max" },
+  ftp_watts: {
+    de: "Funktionelle Schwellenleistung (FTP)",
+    el: "Λειτουργική ισχύς κατωφλίου (FTP)",
+    es: "Potencia umbral funcional (FTP)",
+    fr: "Puissance seuil fonctionnelle (FTP)",
+  },
+  run_12min_m: {
+    de: "12-Minuten-Lauf",
+    el: "Τρέξιμο 12 λεπτών",
+    es: "Carrera de 12 minutos",
+    fr: "Course de 12 minutes",
+  },
+  dash_100m_sec: {
+    de: "100-Meter-Sprint",
+    el: "Σπριντ 100 μέτρων",
+    es: "100 metros lisos",
+    fr: "100 mètres",
+  },
+  pushups_1min: {
+    de: "Maximale Liegestütze in einer Minute",
+    el: "Μέγιστα πους-απς σε ένα λεπτό",
+    es: "Máximo de flexiones en un minuto",
+    fr: "Maximum de pompes en une minute",
+  },
+  chest_press_1rm_kg: {
+    de: "1RM Brustpresse",
+    el: "1RM πιέσεις στήθους",
+    es: "1RM press de pecho",
+    fr: "1RM développé couché",
+  },
+  squat_1rm_kg: { de: "1RM Kniebeuge", el: "1RM κάθισμα", es: "1RM sentadilla", fr: "1RM squat" },
+  deadlift_1rm_kg: {
+    de: "1RM Kreuzheben",
+    el: "1RM άρση θανάτου",
+    es: "1RM peso muerto",
+    fr: "1RM soulevé de terre",
+  },
+  shoulder_press_1rm_kg: {
+    de: "1RM Schulterdrücken",
+    el: "1RM πιέσεις ώμων",
+    es: "1RM press de hombros",
+    fr: "1RM développé épaules",
+  },
+  vertical_jump_cm: {
+    de: "Vertikalsprung",
+    el: "Κατακόρυφο άλμα",
+    es: "Salto vertical",
+    fr: "Saut vertical",
+  },
+  horizontal_jump_cm: {
+    de: "Weitsprung aus dem Stand",
+    el: "Οριζόντιο άλμα",
+    es: "Salto horizontal",
+    fr: "Saut horizontal",
+  },
+  sit_and_reach_cm: {
+    de: "Sit-and-Reach-Distanz",
+    el: "Απόσταση δίπλωσης καθιστός",
+    es: "Distancia sit-and-reach",
+    fr: "Distance de flexion assis",
+  },
+};
+
+const ATTRIBUTE_TRANSLATIONS = [...BIO_ATTRIBUTES, ...PERF_ATTRIBUTES].flatMap(({ key, label }) =>
+  Object.entries({ en: label, ...TRANSLATED_LABELS[key] }).map(([language, value]) => ({
+    namespace: "user_attributes",
+    key_path: `user_attributes.${key}`,
+    language,
+    value,
+  })),
+);
 
 export async function seed(knex: Knex): Promise<void> {
   await knex("bio_attributes").insert(BIO_ATTRIBUTES).onConflict("normalized_key").ignore();
   await knex("perf_attributes").insert(PERF_ATTRIBUTES).onConflict("normalized_key").ignore();
 
+  // Seeds run on every deployment: names edited in the backoffice must survive.
   await knex.raw(
     `
     INSERT INTO translations (namespace, key_path, language, value)
@@ -321,17 +443,8 @@ export async function seed(knex: Knex): Promise<void> {
     FROM jsonb_to_recordset(?::jsonb)
       AS x(namespace text, key_path text, language text, value text)
     ON CONFLICT (namespace, key_path, language) WHERE deleted_at IS NULL
-    DO UPDATE SET value = EXCLUDED.value, updated_at = now()
+    DO NOTHING
     `,
-    [
-      JSON.stringify(
-        ATTRIBUTE_LABELS.map((row) => ({
-          namespace: "user_attributes",
-          key_path: `user_attributes.${row.key}`,
-          language: "en",
-          value: row.label,
-        })),
-      ),
-    ],
+    [JSON.stringify(ATTRIBUTE_TRANSLATIONS)],
   );
 }

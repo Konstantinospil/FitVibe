@@ -231,7 +231,7 @@ describe("SessionDetail", () => {
     );
     renderDetail();
 
-    fireEvent.click(await screen.findByRole("button", { name: "liveWorkout.actions.continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "sessionDetail.continue" }));
 
     expect(await screen.findByText("live workout")).toBeInTheDocument();
   });
@@ -245,7 +245,7 @@ describe("SessionDetail", () => {
 
     expect(await screen.findByText(/^sessionDetail\.startedAt=/)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "liveWorkout.actions.continue" }),
+      screen.queryByRole("button", { name: "sessionDetail.continue" }),
     ).not.toBeInTheDocument();
   });
 
@@ -301,8 +301,8 @@ describe("SessionDetail", () => {
     mocked.getSessionVibeChanges.mockResolvedValue({
       session_id: "session-1",
       changes: [
-        { domain_code: "endurance", previous_level: 980, new_level: 984, change: 4 },
-        { domain_code: "strength", previous_level: 1000, new_level: 1012.5, change: 12.5 },
+        { domain_code: "endurance", previous_level: 9.8, new_level: 13.8, change: 4, points: 8 },
+        { domain_code: "strength", previous_level: 0, new_level: 12.5, change: 12.5, points: 25 },
       ],
     });
     renderDetail();
@@ -313,8 +313,8 @@ describe("SessionDetail", () => {
     const rows = await within(panel).findAllByRole("listitem");
     // One metric card per Vibe: name, signed change, then the new level.
     expect(rows.map((row) => row.textContent)).toEqual([
-      "vibes.strength.name+12.5vibeChanges.level=1,013",
-      "vibes.endurance.name+4vibeChanges.level=984",
+      "vibes.strength.name+12.5vibeChanges.level=12.5 · homeSurface.session.points",
+      "vibes.endurance.name+4vibeChanges.level=13.8 · homeSurface.session.points",
     ]);
     expect(rows[0].querySelector('[data-component="metric-card"]')).not.toBeNull();
     expect(mocked.getSessionVibeChanges).toHaveBeenCalledWith("session-1");

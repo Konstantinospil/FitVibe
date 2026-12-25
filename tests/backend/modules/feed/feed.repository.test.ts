@@ -592,52 +592,6 @@ describe("Feed Repository", () => {
     });
   });
 
-  describe("listFollowers", () => {
-    it("should list followers", async () => {
-      const mockFollowers = [
-        {
-          follower_id: "user-456",
-          follower_username: "follower1",
-          follower_display_name: "Follower One",
-          followed_at: new Date().toISOString(),
-        },
-      ];
-
-      const newBuilder = createMockQueryBuilder(mockFollowers);
-      queryBuilders["followers"] = newBuilder;
-
-      const result = await feedRepository.listFollowers(userId);
-
-      expect(result).toEqual(mockFollowers);
-      expect(newBuilder.join).toHaveBeenCalled();
-      expect(newBuilder.where).toHaveBeenCalled();
-      expect(newBuilder.orderBy).toHaveBeenCalled();
-    });
-  });
-
-  describe("listFollowing", () => {
-    it("should list following", async () => {
-      const mockFollowing = [
-        {
-          following_id: "user-456",
-          following_username: "following1",
-          following_display_name: "Following One",
-          followed_at: new Date().toISOString(),
-        },
-      ];
-
-      const newBuilder = createMockQueryBuilder(mockFollowing);
-      queryBuilders["followers"] = newBuilder;
-
-      const result = await feedRepository.listFollowing(userId);
-
-      expect(result).toEqual(mockFollowing);
-      expect(newBuilder.join).toHaveBeenCalled();
-      expect(newBuilder.where).toHaveBeenCalled();
-      expect(newBuilder.orderBy).toHaveBeenCalled();
-    });
-  });
-
   describe("upsertFeedNod", () => {
     it("should insert a new nod", async () => {
       const newBuilder = createMockQueryBuilder();

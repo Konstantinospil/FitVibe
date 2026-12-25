@@ -73,6 +73,11 @@ export interface UserDetail extends UserSafe {
      * admin's view (ADR-056 §6).
      */
     dateOfBirth?: string | null;
+    /**
+     * Whether adults-only features are open to the owner today (FR-017), so the
+     * app offers none that the server would refuse. Same visibility as above.
+     */
+    isAdult?: boolean;
   };
 }
 
@@ -82,6 +87,8 @@ export interface PrivacySettings {
   showEmail: boolean;
   showWeight: boolean;
   showFitnessLevel: boolean;
+  /** Appear on leaderboards to others (ADR-048); off by default. */
+  showOnLeaderboard: boolean;
 }
 
 export interface UpdatePrivacyDTO {
@@ -90,6 +97,7 @@ export interface UpdatePrivacyDTO {
   showEmail?: boolean;
   showWeight?: boolean;
   showFitnessLevel?: boolean;
+  showOnLeaderboard?: boolean;
 }
 
 export type UserPreferences = SharedUserPreferences;
@@ -144,6 +152,8 @@ export interface UserDataExportBundle {
     perf: Record<string, unknown>[];
     consents: Record<string, unknown>[];
   };
+  /** FR-018: Journal entries and fasts. */
+  dailyTracking: { journal: Record<string, unknown>[]; fasts: Record<string, unknown>[] };
   social: {
     followers: Record<string, unknown>[];
     following: Record<string, unknown>[];

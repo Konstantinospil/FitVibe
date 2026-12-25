@@ -9,6 +9,8 @@ import LegalPublicationsPage from "./pages/LegalPublications";
 import MessagesPage from "./pages/Messages";
 import AuditLogsPage from "./pages/AuditLogs";
 import SettingsPage from "./pages/Settings";
+import MeasurementsPage from "./pages/Measurements";
+import ExercisesPage from "./pages/Exercises";
 import UsersPage from "./pages/Users";
 import ContentReportsV2 from "./pages/ContentReports_v2";
 import PrivilegeManagementPage from "./pages/PrivilegeManagement";
@@ -160,6 +162,8 @@ const App: React.FC = () => {
               <Route path="messages" element={<MessagesPage />} />
               <Route path="audit-logs" element={<AuditLogsPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="measurements" element={<MeasurementsPage />} />
+              <Route path="exercises" element={<ExercisesPage />} />
               <Route path="users" element={<UsersPage />} />
               <Route path="admin/reports" element={<ContentReportsV2 />} />
               <Route path="superadmin/privileges" element={<PrivilegeManagementPage />} />

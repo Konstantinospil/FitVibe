@@ -134,7 +134,7 @@ describeWithTestDatabase("Integration: Vibe balance (FR-015)", () => {
     const shares = body.vibes.reduce((sum, vibe) => sum + (vibe.share ?? 0), 0);
     expect(shares).toBeCloseTo(1, 9);
     for (const vibe of body.vibes) {
-      expect(vibe.level_change).toBeCloseTo(vibe.level - 1000, 6);
+      expect(vibe.level_change).toBeCloseTo(vibe.level, 6);
     }
 
     const pointsBefore = (await get("/vibes?months=3")).body as VibePointsBody;
@@ -145,20 +145,44 @@ describeWithTestDatabase("Integration: Vibe balance (FR-015)", () => {
 
     const after = (await get("/vibe-balance?period=30")).body as BalanceBody;
     expect(after.sessions).toBe(body.sessions);
-    // Levels can move on a rebuild (the replay re-applies ADR-034's idle-day
-    // decay), but they always match the stored levels the rest of the app shows.
-    const stored = await db("user_domain_vibe_levels")
-      .where({ user_id: athlete.userId })
-      .select<Array<{ domain_code: string; vibe_level: string }>>("domain_code", "vibe_level");
     for (const vibe of after.vibes) {
       const before = body.vibes.find((entry) => entry.vibe === vibe.vibe);
       expect(vibe.share).toBe(before?.share);
       expect(vibe.sessions).toBe(before?.sessions);
-      const storedLevel = stored.find((row) => row.domain_code === vibe.vibe);
-      expect(vibe.level).toBeCloseTo(storedLevel ? Number(storedLevel.vibe_level) : 1000, 6);
+      // The level comes from the workouts, so a rebuild leaves it where it was.
+      expect(vibe.level).toBeCloseTo(before?.level ?? 0, 2);
     }
     const pointsAfter = (await get("/vibes?months=3")).body as VibePointsBody;
     expect(pointsAfter.overall.points).toBe(pointsBefore.overall.points);
+  });
+
+  it("gives the Dashboard the same level, with lifetime points per Vibe", async () => {
+    const standings = () =>
+      request(app).get("/api/v1/points/vibes").set("Authorization", athlete.bearer);
+    type Standings = {
+      vibes: Array<{ vibe: string; level: number; points: number; last_trained_at: string | null }>;
+    };
+
+    const untrained = (await standings()).body as Standings;
+    expect(untrained.vibes.map((vibe) => vibe.vibe)).toEqual(VIBE_DOMAIN_CODES);
+    expect(
+      untrained.vibes.every(
+        (vibe) => vibe.level === 0 && vibe.points === 0 && !vibe.last_trained_at,
+      ),
+    ).toBe(true);
+
+    await logStrengthWorkout(morningOf(2));
+    const balance = (await get("/vibe-balance?period=30")).body as BalanceBody;
+    const trained = ((await standings()).body as Standings).vibes.find(
+      (vibe) => vibe.vibe === "strength",
+    );
+    expect(trained?.points).toBeGreaterThan(0);
+    expect(trained?.level).toBeCloseTo(
+      balance.vibes.find((vibe) => vibe.vibe === "strength")?.level ?? 0,
+      3,
+    );
+
+    expect((await request(app).get("/api/v1/points/vibes")).status).toBe(401);
   });
 
   it("leaves training before the range out of the distribution", async () => {

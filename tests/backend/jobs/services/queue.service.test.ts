@@ -37,6 +37,33 @@ const flushAttempts = async (count: number) => {
   }
 };
 
+describe("QueueService: delayed jobs", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("holds a delayed job back until it is due, and drops it on shutdown", async () => {
+    jest.useFakeTimers({ doNotFake: ["setImmediate"] });
+    const service = new QueueService();
+    const handler = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    service.registerHandler("late", handler);
+
+    service.enqueue({ name: "late", payload: {}, delayMs: 1000 });
+    jest.advanceTimersByTime(999);
+    await flushAttempts(2);
+    expect(handler).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    await flushAttempts(2);
+    expect(handler).toHaveBeenCalledTimes(1);
+
+    service.enqueue({ name: "late", payload: {}, delayMs: 1000 });
+    service.shutdown();
+    jest.advanceTimersByTime(2000);
+    await flushAttempts(2);
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("QueueService", () => {
   let service: QueueService;
   let timeoutSpy: jest.SpyInstance;

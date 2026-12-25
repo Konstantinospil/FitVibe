@@ -115,6 +115,12 @@
     minmax(calc(var(--space-3xl) * 4), 2fr);
 }
 
+/* Panels side by side where there is room; fasting isn't there for everyone. */
+.journal-surface__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-3xl) * 6)), 1fr));
+  align-items: start;
+}
+
 .calendar-month__heading,
 .calendar-month__nav {
   display: flex;
@@ -196,6 +202,15 @@
   )
   > [data-ui="button"][data-variant] {
   color: var(--color-text-primary);
+}
+
+/* A day's mark sits under its number; body area codes wrap inside narrow cells. */
+.calendar-month__mark {
+  display: block;
+  font-size: var(--type-supporting-size);
+  line-height: var(--type-supporting-line-height);
+  font-weight: var(--font-weight-semibold);
+  white-space: normal;
 }
 
 .calendar-month__selected {
@@ -430,7 +445,7 @@
 /* Live workout (/start/:id): the training clock, then the current set beside the plan. */
 .live-clock {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto auto minmax(0, 1fr);
   align-items: end;
   gap: var(--space-lg);
   padding: var(--space-md) var(--space-lg);
@@ -486,15 +501,16 @@
 }
 
 .live-set__heading > *,
-.live-set__target,
-.live-set__next {
+.live-set__target {
   margin: 0;
 }
 
 .live-rest {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
   margin: 0;
   padding: var(--space-sm) var(--space-md);
   background: var(--color-surface);
@@ -520,6 +536,7 @@
 
 .live-outline__exercise {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
 }
 
@@ -562,12 +579,20 @@
   .workout-editor__rest-row,
   .workout-editor__bottom-actions,
   .log-surface__grid,
-  .live-surface__grid,
-  .live-clock {
+  .live-surface__grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The times stay side by side, so the current set is near the top of a phone. */
+  .live-clock {
+    display: flex;
+    flex-wrap: wrap;
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
   .live-clock__actions {
+    flex-basis: 100%;
     justify-content: flex-start;
   }
 

@@ -1,0 +1,67 @@
+{
+  "title": "Entrenamiento en directo",
+  "notStarted": "Este entrenamiento no ha empezado. Empiézalo para registrar cada serie sobre la marcha.",
+  "pausedNotice": "En pausa. Reanuda para registrar series.",
+  "rest": "Descanso",
+  "clock": {
+    "label": "Tiempo de entrenamiento",
+    "active": "Tiempo entrenando",
+    "paused": "En pausa",
+    "elapsed": "Desde el inicio"
+  },
+  "current": {
+    "title": "Ahora",
+    "setOf": "Serie {{number}} de {{count}}",
+    "target": "Objetivo: {{value}}",
+    "noTarget": "Sin objetivo. Registra lo que hiciste.",
+    "values": "Lo que hiciste",
+    "next": "Siguiente: serie {{number}} de {{count}}",
+    "done": "Todas las series están registradas. Añade una serie o un ejercicio, o termina el entrenamiento.",
+    "correcting": "Corrigiendo la serie {{number}} de {{count}}"
+  },
+  "outline": {
+    "title": "Plan del entrenamiento"
+  },
+  "finish": {
+    "title": "Terminar entrenamiento",
+    "done": "Series hechas",
+    "skipped": "Series omitidas",
+    "remaining": "Series sin hacer",
+    "scoring": "Solo las series que completaste cuentan para los puntos.",
+    "discardTitle": "¿Descartar este entrenamiento?",
+    "discardWarning": "Se eliminarán el entrenamiento y todas las series registradas, y no se otorgarán puntos.",
+    "discardSavedWorkout": "Esta sesión está guardada en tu biblioteca como {{name}}. Si la descartas, también se quitará ese entrenamiento.",
+    "exercises": "Ejercicios hechos",
+    "added": "Añadido durante el entrenamiento: ejercicios {{exercises}}, series {{sets}}."
+  },
+  "actions": {
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "finish": "Terminar entrenamiento",
+    "completeSet": "Completar serie",
+    "skipSet": "Omitir serie",
+    "addSetTo": "Añadir serie a {{name}}",
+    "skipExercise": "Omitir {{name}}",
+    "saveCompleted": "Guardar entrenamiento",
+    "saveStoppedEarly": "Guardar como terminado antes",
+    "discard": "Descartar entrenamiento",
+    "confirmDiscard": "Descartar",
+    "keepWorkout": "Conservar entrenamiento",
+    "correct": "Corregir",
+    "correctSetOf": "Corregir la serie {{number}} de {{name}}",
+    "saveCorrection": "Guardar corrección",
+    "cancelCorrection": "Dejar como estaba",
+    "endRest": "Empezar la serie ya",
+    "restartSetTimer": "Reiniciar tiempo",
+    "addExerciseNow": "Hacerlo ahora",
+    "skip": "Omitir"
+  },
+  "errors": {
+    "save": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "notActive": "Este entrenamiento ya no está en curso. Ábrelo para ver lo registrado.",
+    "invalidSet": "Revisa {{field}}."
+  },
+  "setTime": "Esta serie",
+  "exerciseTime": "Este ejercicio: {{value}}",
+  "ofTotal": "{{value}} de {{total}}"
+}

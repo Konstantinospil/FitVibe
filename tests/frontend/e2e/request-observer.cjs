@@ -7,8 +7,12 @@ function observeMutation(page, method, path) {
   const failures = [];
   const matches = (request) =>
     request.method() === method && new URL(request.url()).pathname === path;
-  const onRequest = (request) => { if (matches(request)) requests.push(request); };
-  const onResponse = (response) => { if (matches(response.request())) responses.push(response); };
+  const onRequest = (request) => {
+    if (matches(request)) requests.push(request);
+  };
+  const onResponse = (response) => {
+    if (matches(response.request())) responses.push(response);
+  };
   const onFailure = (request) => {
     if (matches(request)) failures.push(request.failure()?.errorText || "unknown");
   };
@@ -21,6 +25,9 @@ function observeMutation(page, method, path) {
       assert.equal(failures.length, 0, "Unexpected mutation transport failures");
       assert.equal(responses.length, 1, "Expected exactly one mutation response");
       assert.equal(responses[0].status(), status, "Unexpected mutation response status");
+    },
+    assertNone() {
+      assert.equal(requests.length, 0, method + " " + path + ": expected no request");
     },
     stop() {
       page.off("request", onRequest);

@@ -4,6 +4,7 @@ import { Button } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../contexts/AuthContext";
 import i18n, {
+  ensurePageStringsLoaded,
   ensurePrivateTranslationsLoaded,
   loadLanguageTranslations,
   minimalTranslationsReady,
@@ -104,6 +105,12 @@ export const FirstLoginTwoFactorPrompt: React.FC<Props> = ({ onResolved }) => {
     onResolved();
   };
 
+  /** The 2FA panel comes from Settings, and so do its texts. */
+  const activate = async () => {
+    await ensurePageStringsLoaded("settings");
+    setStage("setup");
+  };
+
   const dismiss = async () => {
     if (mandatory) {
       return;
@@ -138,7 +145,7 @@ export const FirstLoginTwoFactorPrompt: React.FC<Props> = ({ onResolved }) => {
                   {t("firstLogin2fa.notNow")}
                 </Button>
               ) : null}
-              <Button type="button" onClick={() => setStage("setup")}>
+              <Button type="button" onClick={() => void activate()}>
                 {t("firstLogin2fa.activate")}
               </Button>
             </>

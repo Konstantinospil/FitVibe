@@ -74,10 +74,17 @@ export type ExercisePickerProps = {
   catalog: ExerciseCatalog;
   disabled?: boolean;
   onAdd: (exercise: ExerciseOption) => void;
+  /** Another way to add the chosen exercise, such as at once in a live workout. */
+  alternative?: { label: string; onAdd: (exercise: ExerciseOption) => void };
 };
 
 /** Search field, exercise list and add button for an exercise catalogue. */
-export const ExercisePicker: React.FC<ExercisePickerProps> = ({ catalog, disabled, onAdd }) => {
+export const ExercisePicker: React.FC<ExercisePickerProps> = ({
+  catalog,
+  disabled,
+  onAdd,
+  alternative,
+}) => {
   const { t } = useTranslation();
   const { query, options, selected } = catalog;
   const fieldLabel = t("workoutEditor.fields.exercise");
@@ -122,6 +129,17 @@ export const ExercisePicker: React.FC<ExercisePickerProps> = ({ catalog, disable
         >
           {t("workoutEditor.actions.addExercise")}
         </Button>
+        {alternative ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="lg"
+            onClick={() => selected && alternative.onAdd(selected)}
+            disabled={!selected || disabled}
+          >
+            {alternative.label}
+          </Button>
+        ) : null}
       </div>
 
       {query.isError ? (

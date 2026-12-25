@@ -19,7 +19,16 @@ function ensureFile(filePath) {
   }
 }
 
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
+const NAMESPACES = [
+  "common",
+  "auth",
+  "terms",
+  "privacy",
+  "cookie",
+  "settings",
+  "insightsSurface",
+  "liveWorkout",
+];
 const translations = {};
 for (const locale of LOCALES) {
   translations[locale] = {};
@@ -107,14 +116,14 @@ for (const locale of LOCALES) {
     }
     if (typeof value === "string" && locale !== "en" && enKeys.has(key)) {
       const tokens = (text) =>
-        [...text.matchAll(/\\{\\{\\s*([\\w.]+)\\s*\\}\\}/g)]
-          .map((match) => match[1])
-          .sort();
+        [...text.matchAll(/\\{\\{\\s*([\\w.]+)\\s*\\}\\}/g)].map((match) => match[1]).sort();
       const reference = tokens(String(enKeys.get(key)));
       const actual = tokens(value);
       if (JSON.stringify(reference) !== JSON.stringify(actual)) {
         hasErrors = true;
-        console.error(`Interpolation mismatch for ${LOCALE_NAMES[locale]} ${key}: expected ${reference.join(", ")}, got ${actual.join(", ")}`);
+        console.error(
+          `Interpolation mismatch for ${LOCALE_NAMES[locale]} ${key}: expected ${reference.join(", ")}, got ${actual.join(", ")}`,
+        );
       }
     }
   }

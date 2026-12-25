@@ -9,6 +9,7 @@ export type PrivacySettingsRow = {
   show_email: boolean;
   show_weight: boolean;
   show_fitness_level: boolean;
+  show_on_leaderboard: boolean;
 };
 
 function mapPrivacyRow(row: PrivacySettingsRow): PrivacySettings {
@@ -18,6 +19,7 @@ function mapPrivacyRow(row: PrivacySettingsRow): PrivacySettings {
     showEmail: Boolean(row.show_email),
     showWeight: Boolean(row.show_weight),
     showFitnessLevel: Boolean(row.show_fitness_level),
+    showOnLeaderboard: Boolean(row.show_on_leaderboard),
   };
 }
 
@@ -29,6 +31,7 @@ export async function getPrivacySettings(userId: string): Promise<PrivacySetting
       "show_email",
       "show_weight",
       "show_fitness_level",
+      "show_on_leaderboard",
     )
     .where({ id: userId })
     .first<PrivacySettingsRow>();
@@ -54,6 +57,9 @@ export async function updatePrivacySettings(
   }
   if (updates.showFitnessLevel !== undefined) {
     patch.show_fitness_level = updates.showFitnessLevel;
+  }
+  if (updates.showOnLeaderboard !== undefined) {
+    patch.show_on_leaderboard = updates.showOnLeaderboard;
   }
 
   if (Object.keys(patch).length) {

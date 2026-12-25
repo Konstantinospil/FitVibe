@@ -193,6 +193,17 @@ describe("BullMQQueueService", () => {
     expect(queue.jobs[0]).toMatchObject({ name: "leaderboard.refresh" });
   });
 
+  it("passes a delay on to the queue", async () => {
+    const service = new BullMQQueueService();
+    services.push(service);
+    const queue = queueRegistry.get("fasting.reminder.dispatch")!;
+    const add = jest.spyOn(queue, "add");
+
+    await service.enqueue({ name: "fasting.reminder.dispatch", payload: {}, delayMs: 5000 });
+
+    expect(add).toHaveBeenCalledWith("fasting.reminder.dispatch", {}, { delay: 5000 });
+  });
+
   it("supports listing failed jobs and manual retry/remove", async () => {
     const service = new BullMQQueueService();
     services.push(service);

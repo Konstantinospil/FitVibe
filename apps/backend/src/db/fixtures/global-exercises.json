@@ -2682,15 +2682,6 @@
     "description": "Screen-down, dim-light wind-down protocol. Close the book before the last page of the day."
   },
   {
-    "id": "e0600000-0000-4000-8000-000000000049",
-    "name": "Intermittent Fasting Window",
-    "type_code": "regeneration",
-    "muscle_group": "core",
-    "equipment": "other",
-    "tags": ["aether", "regeneration", "fasting", "protocol"],
-    "description": "Logged fasting window as a duration protocol. A pause in the feast so the tale can digest."
-  },
-  {
     "id": "e0600000-0000-4000-8000-000000000050",
     "name": "Open-Mouth Physiological Recovery Breath",
     "type_code": "regeneration",

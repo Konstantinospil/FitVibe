@@ -36,7 +36,7 @@ test.describe("Manual Log", () => {
 
     await page.goto("/");
     await waitForApp(page);
-    await page.getByRole("button", { name: logSurface.title, exact: true }).click();
+    await page.getByRole("button", { name: homeSurface.actions.log, exact: true }).click();
     await expect(page).toHaveURL(/\/log$/);
     await expect(page.getByRole("heading", { level: 1, name: logSurface.title })).toBeVisible();
 

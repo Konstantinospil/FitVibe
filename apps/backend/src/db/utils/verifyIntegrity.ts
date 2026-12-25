@@ -1,6 +1,7 @@
 import { db } from "../connection.js";
 import { logger } from "../../config/logger.js";
 import { toErrorPayload } from "../../utils/error.utils.js";
+import { GLOBAL_EXERCISE_COUNT } from "../fixtures/globalExerciseCount.js";
 
 const ADMIN_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -56,6 +57,8 @@ const TABLES = [
   "perf_attribute_values",
   "perf_attribute_selections",
   "user_vibeform_preferences",
+  "journal_entries",
+  "fasts",
 ];
 
 const VIEWS = ["session_summary", "weekly_aggregates", "mv_leaderboard"];
@@ -146,9 +149,9 @@ async function verify(): Promise<void> {
       .count<{ count: string | number }>("* as count")
       .first();
     const globalExerciseCount = globalExercises ? Number(globalExercises.count) : 0;
-    if (globalExerciseCount < 300) {
+    if (globalExerciseCount < GLOBAL_EXERCISE_COUNT) {
       throw new Error(
-        `Global exercise catalog has ${globalExerciseCount} rows; expected at least 300`,
+        `Global exercise catalog has ${globalExerciseCount} rows; expected at least ${GLOBAL_EXERCISE_COUNT}`,
       );
     }
 

@@ -1,20 +1,15 @@
 {
   "navigation": {
     "home": "Start",
-    "sessions": "Einheiten",
     "insights": "Einblicke",
-    "profile": "Profil",
     "signOut": "Abmelden",
-    "you": "Du",
-    "activeSession": "Aktive Einheit",
     "skipToContent": "Zum Hauptinhalt springen",
     "back": "Zurück",
     "calendar": "Kalender",
     "library": "Bibliothek",
     "dashboard": "Dashboard",
     "settings": "Einstellungen",
-    "main": "Hauptnavigation",
-    "mainNavigation": "Hauptnavigation"
+    "main": "Hauptnavigation"
   },
   "language": {
     "label": "Sprache",
@@ -23,16 +18,12 @@
     "spanish": "Spanisch",
     "french": "Französisch",
     "greek": "Griechisch",
-    "select": "Sprache auswählen"
+    "select": "Sprache auswählen",
+    "saveError": "Fehler beim Speichern der Präferenzen. Bitte versuche es erneut."
   },
   "brand": {
     "logoAlt": "FitVibe",
     "slogan": "Balance ist kein Zustand"
-  },
-  "status": {
-    "checking": "Backend wird geprüft...",
-    "online": "Backend verfügbar",
-    "offline": "Backend nicht erreichbar"
   },
   "visibility": {
     "labels": {
@@ -40,123 +31,27 @@
       "followers": "Nur Follower",
       "link": "Nur mit Link",
       "public": "Öffentlich"
-    },
-    "guards": {
-      "private": "Nur du kannst diese Einheit öffnen.",
-      "link": "Jede Person mit dem Link kann diese Einheit sehen.",
-      "public": "Für alle auf FitVibe sichtbar."
-    }
-  },
-  "home": {
-    "eyebrow": "FitVibe Plattform",
-    "title": "Trainiere smarter. Teile Fortschritt. Feiere Konstanz.",
-    "description": "Plane, protokolliere und analysiere dein Training mit allen Details, die auch für Coaches relevant sind. Verfolge Trainingsserien, vergleiche Trainingsblöcke und erkenne Erholungstrends ohne unnötige Ablenkung.",
-    "subtitleOnline": "API-Verbindung ist stabil - Status: {{status}}.",
-    "subtitleOnlineFallback": "API-Verbindung ist stabil - wir sind startklar.",
-    "subtitleOffline": "Du arbeitest offline. Deine Änderungen werden synchronisiert, sobald der Server wieder verfügbar ist.",
-    "subtitleChecking": "API-Status wird geprüft und der Cache vorbereitet…",
-    "ctaPrimary": "Private Beta beitreten",
-    "ctaSecondary": "Mit dem Team sprechen",
-    "chartTitle": "Konstanz-Trend",
-    "chartDescription": "Abschlussrate der geplanten Trainings über sieben Tage.",
-    "chartLabel": "Tag: {{label}}",
-    "chartValue": "{{value}} %"
-  },
-  "profile": {
-    "eyebrow": "Athletenprofil",
-    "title": "Passe Einstellungen, Privatsphäre und Leistungsziele an.",
-    "description": "Lege die Standardsichtbarkeit, bevorzugte Einheiten und persönliche Bestleistungsziele fest, damit jede geteilte Einheit deine Geschichte erzählt.",
-    "edit": "Profil bearbeiten",
-    "sections": {
-      "visibility": {
-        "title": "Sichtbarkeit",
-        "description": "Standard-Sichtbarkeit für Sessions ist auf Follower gesetzt. Für Wettkampf-Recaps kannst du auf Öffentlich wechseln."
-      },
-      "units": {
-        "title": "Bevorzugte Einheiten",
-        "description": "Gewicht in Kilogramm - Distanz in Kilometern - Pace in min/km."
-      },
-      "achievements": {
-        "title": "Highlights",
-        "description": "180 kg Kniebeuge - 115 kg Bankdrücken - 210 kg Kreuzheben - Boston-Marathon-Qualifikation."
-      }
-    },
-    "measurements": {
-      "title": "Messwerte",
-      "empty": "In deinem Profil werden noch keine Messwerte angezeigt.",
-      "noValue": "Noch kein Wert erfasst",
-      "loadError": "Profil-Messwerte konnten nicht geladen werden."
-    }
-  },
-  "feed": {
-    "eyebrow": "Community-Stream",
-    "title": "Teile Fortschritt mit Teamkollegen und Followern.",
-    "description": "Der Feed filtert Einheiten nach Sichtbarkeit – Privates bleibt privat, öffentliche Erfolge bekommen das verdiente Rampenlicht.",
-    "timestamp": "gerade eben",
-    "button": "Session öffnen",
-    "items": {
-      "leah": {
-        "user": "Leah",
-        "note": "Neuen 5RM im Kreuzheben mit 170 kg erreicht – das Grifftraining zahlt sich aus!",
-        "stats": "17 Likes – 6 Kommentare",
-        "visibility": "public"
-      },
-      "marco": {
-        "user": "Marco",
-        "note": "Deload-Plan mit Reha-Protokoll fürs Sprunggelenk geteilt.",
-        "stats": "Coach-Ansicht – Nur mit Link",
-        "visibility": "link"
-      },
-      "team": {
-        "user": "Team Nordic Velocity",
-        "note": "Wochenranking: Emma hat sich mit 98 Streak-Punkten Platz 1 zurückgeholt.",
-        "stats": "Angeheftet • Team-Feed",
-        "visibility": "private"
-      }
-    },
-    "follow": {
-      "follow": "Folgen",
-      "unfollow": "Nicht mehr folgen",
-      "following": "Du folgst",
-      "unfollowed": "Nicht mehr gefolgt",
-      "error": {
-        "title": "Folgen konnte nicht aktualisiert werden",
-        "message": "Bitte versuche es erneut."
-      }
     }
   },
   "footer": {
-    "brand": "FitVibe",
     "terms": "Allgemeine Geschäftsbedingungen",
     "privacy": "Datenschutzerklärung",
-    "impressum": "Impressum",
     "contact": "Kontakt",
     "navigationLabel": "Footer-Navigation",
-    "termsAriaLabel": "Allgemeine Geschäftsbedingungen anzeigen",
-    "privacyAriaLabel": "Datenschutzerklärung anzeigen",
-    "impressumAriaLabel": "Impressum anzeigen",
-    "contactAriaLabel": "Kontakt aufnehmen",
     "expand": "Fußzeile einblenden",
     "collapse": "Fußzeile einklappen",
     "socialMediaLabel": "Soziale Medien"
   },
   "terms": {
-    "eyebrow": "Rechtliches",
-    "title": "Allgemeine Geschäftsbedingungen",
-    "description": "Bitte lesen Sie unsere Allgemeinen Geschäftsbedingungen sorgfältig, bevor Sie FitVibe verwenden.",
-    "effectiveDate": "Gültigkeitsdatum"
+    "title": "Allgemeine Geschäftsbedingungen"
   },
   "privacy": {
-    "eyebrow": "Rechtliches",
-    "title": "Datenschutzerklärung",
-    "description": "Erfahren Sie, wie wir Ihre persönlichen Daten sammeln, verwenden und schützen.",
-    "effectiveDate": "Gültigkeitsdatum"
+    "title": "Datenschutzerklärung"
   },
   "contact": {
     "eyebrow": "Kontakt",
     "title": "Kontaktieren Sie uns",
     "description": "Kontaktieren Sie das FitVibe-Team.",
-    "content": "Bei Anfragen kontaktieren Sie uns bitte unter contact@fitvibe.example.com.",
     "form": {
       "emailLabel": "E-Mail",
       "topicLabel": "Betreff",
@@ -278,47 +173,19 @@
     },
     "serverChecks": "Die endgültige Passwortprüfung erfolgt auf dem Server.",
     "tooShort": "Bitte mindestens {{minimum}} Zeichen eingeben.",
-    "minimumMet": "Mindestlänge erreicht. Eine längere, einzigartige Passphrase ist empfehlenswert.",
-    "longPassphrase": "Lange Passphrase. Der Server prüft zusätzlich bekannte Datenlecks."
+    "minimumMet": "Mindestlänge erreicht. Eine längere, einzigartige Passphrase ist empfehlenswert."
   },
   "validation": {
     "required": "Fülle dieses Feld aus",
-    "passwordMinLength": "Passwort muss mindestens 12 Zeichen lang sein",
-    "passwordLowercase": "Passwort muss einen Kleinbuchstaben enthalten",
-    "passwordUppercase": "Passwort muss einen Großbuchstaben enthalten",
-    "passwordDigit": "Passwort muss eine Ziffer enthalten",
-    "passwordSymbol": "Passwort muss ein Sonderzeichen enthalten",
-    "usernameFormat": "Benutzername darf nur Buchstaben, Zahlen, Unterstriche, Punkte oder Bindestriche enthalten",
-    "sessionIdRequired": "Gib eine sessionId oder einen Widerrufsbereich an",
-    "revokeConflict": "revokeAll und revokeOthers können nicht kombiniert werden"
+    "passwordMinLength": "Passwort muss mindestens 12 Zeichen lang sein"
   },
   "dashboard": {
-    "eyebrow": "Trainingsbereitschaft",
     "title": "Deine Trainingsübersicht",
-    "description": "Behalte Trainingsserien, Bereitschaft und Änderungen in der Rangliste auf einen Blick im Blick. Die Kennzahlen werden nach Synchronisierungen oder manuellen Einträgen in Echtzeit aktualisiert.",
-    "errorRefresh": "Die Analysedaten konnten nicht aktualisiert werden. Der zuletzt geladene Stand wird angezeigt.",
-    "retry": "Erneut versuchen",
-    "personalBests": "Persönliche Bestleistungen",
-    "volumeAggregates": "Zusammengefasstes Volumen",
-    "selectRange": "Bereich auswählen",
-    "last4Weeks": "Letzte 4 Wochen",
-    "last8Weeks": "Letzte 8 Wochen",
-    "weekly": "Wöchentlich",
-    "monthly": "Monatlich",
-    "refreshing": "Wird aktualisiert…",
-    "period": "Zeitraum",
-    "volume": "Volumen",
-    "sessions": "Einheiten",
-    "helperText": "Es werden bis zu 5 Zeiträume angezeigt, damit geteilte Dashboards schnell bleiben.",
     "vibeformTitle": "Vibeform",
     "vibeformDescription": "Deine gespeicherte Vibeform und dein aktuell berechneter Trainingszustand.",
     "vibeformAccessibleLabel": "Deine aktuelle Vibeform",
     "loadingVibeform": "Vibeform wird geladen…",
     "vibeformError": "Deine Vibeform konnte nicht geladen werden.",
-    "vibesTitle": "Vibes",
-    "currentVibe": "Aktueller Wert",
-    "valueUnavailable": "Wert nicht verfügbar",
-    "vibeValue": "{{value}} %",
     "badgesTitle": "Verdiente Badges",
     "loadingBadges": "Badges werden geladen…",
     "badgesError": "Badges konnten nicht geladen werden.",
@@ -327,54 +194,11 @@
     "fitnessTestDescription": "Die Auswertung des Fitnesstests ist noch nicht definiert. Die dazugehörige Forschung bleibt vom Dashboard getrennt.",
     "fitnessTestAction": "Informationen zum Fitnesstest",
     "fitnessTestPending": "Die Definition der Vergleichswerte wird im separaten Forschungsthema bearbeitet.",
-    "metrics": {
-      "streak": "Trainingsserie",
-      "sessionsCompleted": "Abgeschlossene Einheiten",
-      "totalVolume": "Gesamtvolumen",
-      "days_one": "{{count}} Tag",
-      "days_other": "{{count}} Tage",
-      "trend": "{{change}} gegenüber der Vorperiode",
-      "trendVolume": "{{change}} kg gegenüber der Vorperiode",
-      "unknown": "Unbekannt",
-      "week": "Woche {{number}}"
-    }
-  },
-  "progress": {
-    "eyebrow": "Trends & Insights",
-    "title": "Visualisiere Fortschritt mit Kontext",
-    "description": "Vergleiche Volumen, Geschwindigkeit und Trainingsbereitschaft zwischen Trainingsblöcken, um zu erkennen, wie sich Anpassungen im Trainingsplan auf deine Ergebnisse auswirken.",
-    "exportFailed": "Fortschrittsdaten-Export fehlgeschlagen",
-    "chartRenderFailed": "Diagramm konnte nicht gerendert werden",
-    "reloadPage": "Seite neu laden",
-    "presetRange": "Voreingestellter Bereich",
-    "customRange": "Benutzerdefinierter Bereich",
-    "period": "Zeitraum:",
-    "7days": "7 Tage",
-    "30days": "30 Tage",
-    "90days": "90 Tage",
-    "groupBy": "Gruppieren nach:",
-    "daily": "Täglich",
-    "weekly": "Wöchentlich",
-    "exportCsv": "CSV exportieren",
-    "volumeTrend": "Volumen-Trend",
-    "sessionsTrend": "Einheiten-Trend",
-    "intensityTrend": "Durchschnittliche Intensität (RPE)",
-    "exerciseBreakdown": "Übungsaufschlüsselung",
-    "failedToLoad": "Trenddaten konnten nicht geladen werden",
-    "failedToLoadExercise": "Übungsdaten konnten nicht geladen werden",
-    "retry": "Erneut versuchen",
-    "noData": "Keine Daten für diesen Zeitraum verfügbar",
-    "noExerciseData": "Keine Übungsdaten für diesen Zeitraum verfügbar",
-    "exercise": "Übung",
-    "totalVolume": "Gesamtvolumen",
-    "avgVolume": "Durchschn. Volumen",
-    "maxWeight": "Max. Gewicht",
-    "trend": "Trend",
-    "trendUp": "Aufwärts",
-    "trendDown": "Abwärts",
-    "trendStable": "Stabil",
-    "session": "Einheit",
-    "sessions": "Einheiten"
+    "vibeLevel": "Level {{value}}",
+    "lastTrained": "Zuletzt trainiert am {{date}}",
+    "neverTrained": "Noch nicht trainiert",
+    "levelNote": "Level beginnen bei 0 und haben keine Obergrenze. Training hebt ein Level, Pausen senken es. Ein hohes Level zu halten braucht also regelmäßiges Training. Punkte kommen immer nur dazu.",
+    "vibesError": "Deine Vibe-Level konnten nicht geladen werden."
   },
   "verifyEmail": {
     "eyebrow": "E-Mail-Verifizierung",
@@ -389,7 +213,6 @@
     "noToken": "Kein Verifizierungstoken angegeben",
     "goToLogin": "Zum Login",
     "backToRegister": "Zurück zur Registrierung",
-    "resendVerification": "Verifizierungs-E-Mail erneut senden",
     "resendEmailLabel": "E-Mail-Adresse",
     "resendEmailPlaceholder": "deine@email.de",
     "resendButton": "Verifizierungs-E-Mail senden",
@@ -398,22 +221,7 @@
     "resendError": "Fehler beim Senden der Verifizierungs-E-Mail. Bitte versuche es erneut.",
     "retryAfter": "Bitte versuche es erneut in {{seconds}} Sekunde(n)."
   },
-  "forgotPassword": {
-    "eyebrow": "Passwort zurücksetzen",
-    "titleSuccess": "Überprüfe deine E-Mail",
-    "title": "Passwort vergessen?",
-    "descSuccess": "Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir Anweisungen zum Zurücksetzen deines Passworts gesendet.",
-    "description": "Gib deine E-Mail-Adresse ein und wir senden dir einen Link zum Zurücksetzen deines Passworts.",
-    "emailLabel": "E-Mail-Adresse",
-    "emailPlaceholder": "du@beispiel.de",
-    "sending": "Wird gesendet...",
-    "sendLink": "Reset-Link senden",
-    "backToLogin": "Zurück zum Login",
-    "successMessage": "Bitte überprüfe deine E-Mail für den Passwort-Reset-Link.",
-    "errorSend": "Fehler beim Senden der Reset-E-Mail"
-  },
   "resetPassword": {
-    "eyebrow": "Passwort zurücksetzen",
     "titleSuccess": "Passwort erfolgreich zurückgesetzt",
     "title": "Setze dein Passwort zurück",
     "descSuccess": "Dein Passwort wurde erfolgreich zurückgesetzt. Weiterleitung zum Login...",
@@ -431,550 +239,46 @@
     "errorReset": "Fehler beim Zurücksetzen des Passworts",
     "passwordRequirements": {
       "title": "Passwort-Anforderungen:",
-      "minLength": "Mindestens 12 Zeichen (16 für Administratoren). Lange Passphrasen sind zulässig.",
-      "uppercase": "Mindestens ein Großbuchstabe (A-Z)",
-      "lowercase": "Mindestens ein Kleinbuchstabe (a-z)",
-      "digit": "Mindestens eine Ziffer (0-9)",
-      "special": "Mindestens ein Sonderzeichen (!@#$%^&*...)"
+      "minLength": "Mindestens 12 Zeichen (16 für Administratoren). Lange Passphrasen sind zulässig."
     }
   },
   "planner": {
-    "eyebrow": "Trainingsplanung",
-    "title": "Gestalte Trainingsblöcke mit Absicht.",
-    "description": "Ziehe, dupliziere und periodisiere Workouts. Der Planer hält Intensität, Volumen und Deload-Verhältnisse im Einklang mit deinem Makrozyklus.",
-    "editBlock": "Block bearbeiten",
-    "sessionTitlePlaceholder": "z.B., Oberkörper-Kraft",
-    "notesPlaceholder": "Einheitsnotizen, Trainingsziele oder Kontext hinzufügen...",
-    "exerciseSearchPlaceholder": "Nach Übungen suchen (z.B., Kniebeuge, Bankdrücken)...",
-    "repsPlaceholder": "10",
-    "weightPlaceholder": "80",
-    "rpePlaceholder": "7",
-    "speedPlaceholder": "90",
-    "exerciseNotesPlaceholder": "z.B., Fokus auf Form, langsameres Tempo bei Exzentrik",
-    "visibility": "Sichtbarkeit",
-    "visibilityLabel": "Sichtbarkeit der Einheit",
-    "visibilityPrivate": "Privat (nur du)",
-    "visibilityLink": "Nur Link (nicht gelistet)",
-    "visibilityPublic": "Öffentlich (im Feed sichtbar)",
-    "visibilityHelp": "Private Einheiten sind nur für dich sichtbar. Link-Einheiten können per Link geteilt werden. Öffentliche Einheiten erscheinen im Community-Feed."
-  },
-  "sessions": {
-    "eyebrow": "Trainingsverwaltung",
-    "title": "Plane und protokolliere deine Workouts",
-    "description": "Gestalte Trainingsblöcke und erfasse jede Wiederholung ohne Unterbrechung.",
-    "plannerTab": "Planer",
-    "loggerTab": "Protokoll"
-  },
-  "insights": {
-    "eyebrow": "Analytics & Trends",
-    "title": "Deine Leistungsübersicht",
-    "description": "Überwache Bereitschaft, visualisiere Fortschritt und verfolge deine Reise mit datengestützten Einblicken.",
-    "dashboardTab": "Dashboard",
-    "progressTab": "Fortschritt"
-  },
-  "notFound": {
-    "eyebrow": "Navigation",
-    "title": "Wir konnten diese Seite nicht finden.",
-    "description": "Die angeforderte Route ist entweder privat oder noch im Aufbau. Gehe zurück zum Dashboard oder sprich mit dem Team, wenn du frühen Zugang benötigst.",
-    "takeMeHome": "Zur Startseite",
-    "goToLanding": "Zur Startseite"
+    "exerciseSearchPlaceholder": "Nach Übungen suchen (z.B., Kniebeuge, Bankdrücken)..."
   },
   "components": {
-    "dateRangePicker": {
-      "from": "Von:",
-      "to": "Bis:"
-    },
-    "maintenanceBanner": {
-      "message": "System ist derzeit im Nur-Lese-Modus. Schreibvorgänge sind deaktiviert."
-    },
     "errorBoundary": {
       "title": "Etwas ist schiefgelaufen",
       "message": "Ein unerwarteter Fehler ist aufgetreten",
       "tryAgain": "Erneut versuchen"
-    },
-    "mainLayout": {
-      "logo": "FV",
-      "brand": "FitVibe"
-    }
-  },
-  "settings": {
-    "title": "Einstellungen",
-    "description": "Deine Präferenzen und Kontoeinstellungen",
-    "profile": {
-      "title": "Profileinstellungen",
-      "description": "Aktualisiere deine Profilinformationen",
-      "displayName": "Anzeigename",
-      "displayNamePlaceholder": "Dein Anzeigename",
-      "alias": "Alias",
-      "aliasPlaceholder": "Dein öffentlicher Alias",
-      "aliasHelp": "Alias darf nur Buchstaben, Zahlen, Unterstriche, Punkte oder Bindestriche enthalten",
-      "email": "E-Mail",
-      "emailCannotChange": "E-Mail kann nicht geändert werden",
-      "weight": "Gewicht",
-      "weightUnit": "Gewichtseinheit",
-      "weightKg": "Kilogramm (kg)",
-      "weightLb": "Pfund (lb)",
-      "fitnessLevel": "Fitness-Level",
-      "fitnessLevelBeginner": "Anfänger",
-      "fitnessLevelIntermediate": "Fortgeschritten",
-      "fitnessLevelAdvanced": "Erfahren",
-      "fitnessLevelElite": "Elite",
-      "trainingFrequency": "Trainingshäufigkeit",
-      "trainingFrequencyRarely": "Selten",
-      "trainingFrequency1_2": "1-2 mal pro Woche",
-      "trainingFrequency3_4": "3-4 mal pro Woche",
-      "trainingFrequency5Plus": "5+ mal pro Woche",
-      "weightPlaceholder": "75.5",
-      "passwordPlaceholder": "Gib dein Passwort ein",
-      "twoFactorCodePlaceholder": "6-stelligen Code eingeben",
-      "avatar": "Profilbild",
-      "avatarSelect": "Bild auswählen",
-      "avatarUpload": "Hochladen",
-      "avatarDelete": "Löschen",
-      "avatarHelp": "Lade ein JPEG-, PNG- oder WebP-Bild hoch (max. 5 MB). Empfohlene Größe: 128×128 Pixel.",
-      "avatarInvalidType": "Ungültiger Dateityp. Bitte JPEG, PNG oder WebP verwenden.",
-      "avatarTooLarge": "Die Datei ist zu groß. Maximale Größe ist 5 MB.",
-      "avatarNoFile": "Bitte wähle eine Datei zum Hochladen aus.",
-      "avatarUploadSuccess": "Profilbild erfolgreich hochgeladen!",
-      "avatarUploadError": "Profilbild konnte nicht hochgeladen werden. Bitte versuche es erneut.",
-      "avatarDeleteSuccess": "Profilbild erfolgreich gelöscht!",
-      "avatarDeleteError": "Profilbild konnte nicht gelöscht werden. Bitte versuche es erneut.",
-      "avatarPreviewAlt": "Profilbild-Vorschau",
-      "avatarAlt": "Profilbild",
-      "emailUnavailable": "Nicht verfügbar",
-      "bio": "Biografie",
-      "bioPlaceholder": "Erzähle etwas über dich",
-      "saved": "Profil aktualisiert",
-      "savedMessage": "Dein Profil wurde erfolgreich aktualisiert",
-      "saveError": "Profil konnte nicht gespeichert werden",
-      "loadError": "Profil konnte nicht geladen werden",
-      "fitnessLevelPlaceholder": "Fitness-Level auswählen",
-      "trainingFrequencyPlaceholder": "Trainingshäufigkeit auswählen",
-      "dateOfBirth": {
-        "label": "Geburtsdatum",
-        "help": "Du kannst es einmal hinzufügen. Wende dich für spätere Korrekturen an einen Admin.",
-        "locked": "Nur ein Admin kann dein Geburtsdatum korrigieren.",
-        "save": "Geburtsdatum speichern",
-        "confirmTitle": "Geburtsdatum speichern?",
-        "confirmMessage": "Du kannst es danach nicht mehr selbst ändern. Prüfe also, ob es stimmt.",
-        "confirm": "Speichern",
-        "saved": "Dein Geburtsdatum wurde gespeichert.",
-        "invalid": "Gib ein gültiges Geburtsdatum ein.",
-        "alreadySet": "Dein Konto hat bereits ein Geburtsdatum.",
-        "saveError": "Dein Geburtsdatum konnte nicht gespeichert werden. Versuche es erneut."
-      }
-    },
-    "preferences": {
-      "title": "Präferenzen",
-      "description": "Wähle deine bevorzugte Sprache und dein Einheitensystem",
-      "units": "Einheiten",
-      "language": "Sprache",
-      "saveSuccess": "Präferenzen erfolgreich gespeichert!",
-      "saveError": "Fehler beim Speichern der Präferenzen. Bitte versuche es erneut.",
-      "saveButton": "Präferenzen speichern",
-      "saving": "Wird gespeichert...",
-      "unitsMetric": "Metrisch (kg, km)",
-      "unitsImperial": "Imperial (lb, mi)",
-      "loadError": "Präferenzen konnten nicht geladen werden. Bitte versuche es erneut."
-    },
-    "privacy": {
-      "title": "Datenschutzeinstellungen",
-      "description": "Steuere, wer deine Inhalte und Profilinformationen sehen kann",
-      "loadError": "Datenschutzeinstellungen konnten nicht geladen werden",
-      "saveError": "Datenschutzeinstellungen konnten nicht gespeichert werden",
-      "saved": "Datenschutzeinstellungen aktualisiert",
-      "savedMessage": "Deine Datenschutzeinstellungen wurden aktualisiert",
-      "defaultVisibility": "Standard-Sichtbarkeit",
-      "defaultVisibilityHelper": "Das ist die Standard-Sichtbarkeit für neue Einheiten",
-      "allowFollowers": "Follower erlauben",
-      "allowFollowersHelper": "Andere Nutzer dürfen dir folgen",
-      "profileVisibility": "Sichtbarkeit der Profilfelder",
-      "showEmail": "E-Mail-Adresse anzeigen",
-      "showEmailHelper": "Deine E-Mail-Adresse auf dem Profil sichtbar machen",
-      "showWeight": "Gewicht anzeigen",
-      "showWeightHelper": "Dein Gewicht auf dem Profil sichtbar machen",
-      "showFitnessLevel": "Fitness-Level anzeigen",
-      "showFitnessLevelHelper": "Dein Fitness-Level auf dem Profil sichtbar machen"
-    },
-    "dataExport": {
-      "export": "Meine Daten exportieren",
-      "title": "Deine Daten exportieren",
-      "description": "Lade eine Kopie deiner in FitVibe gespeicherten personenbezogenen Daten herunter, einschließlich Profil, Einheiten, Übungen und Fortschritt.",
-      "whatIncluded": "Enthalten ist:",
-      "profile": "Profilinformationen",
-      "sessions": "Alle Trainingseinheiten",
-      "exercises": "Übungsbibliothek",
-      "progress": "Fortschritt und Analysedaten",
-      "settings": "Kontoeinstellungen",
-      "processingTime": "Der Export wird sofort als ZIP-Datei heruntergeladen.",
-      "download": "Export herunterladen",
-      "success": "Export gestartet",
-      "successMessage": "Dein Datenexport wurde heruntergeladen",
-      "failed": "Export fehlgeschlagen",
-      "failedMessage": "Daten konnten nicht exportiert werden. Bitte versuche es erneut."
-    },
-    "introDescription": "Verwalte dein Profil, Datenschutz, Sicherheit und Kontoeinstellungen.",
-    "security": {
-      "title": "Zwei-Faktor-Authentifizierung (2FA)",
-      "description": "Schütze dein Konto zusätzlich mit 2FA",
-      "disabledHelp": "2FA ist derzeit deaktiviert. Aktiviere sie, um dein Konto mit einem zeitbasierten Einmalkennwort (TOTP) zu sichern.",
-      "disabled": "deaktiviert",
-      "enable": "2FA aktivieren",
-      "enableError": "2FA konnte nicht aktiviert werden. Bitte versuche es erneut.",
-      "restartSetupNotice": "Eine frühere 2FA-Einrichtung wurde nicht abgeschlossen. Bitte geben Sie Ihr Passwort ein, um die Einrichtung erneut zu starten.",
-      "restartSetup": "2FA-Einrichtung neu starten",
-      "scanQr": "Scanne diesen QR-Code mit deiner Authenticator-App (Google Authenticator, Authy usw.):",
-      "qrLoading": "QR-Code wird geladen...",
-      "qrAlt": "2FA-QR-Code",
-      "enterCode": "Gib den 6-stelligen Code aus deiner App ein:",
-      "invalidCode": "Bitte gib einen gültigen 6-stelligen Code ein",
-      "verifyEnable": "Prüfen und aktivieren",
-      "verifyError": "Ungültiger Code. Bitte versuche es erneut.",
-      "enabledSuccess": "2FA erfolgreich aktiviert!",
-      "enabled": "2FA ist derzeit aktiviert",
-      "enabledHelp": "Dein Konto ist durch Zwei-Faktor-Authentifizierung geschützt.",
-      "disablePasswordLabel": "Gib dein Passwort ein, um 2FA zu deaktivieren",
-      "disable": "2FA deaktivieren",
-      "disableNeedPassword": "Bitte gib dein Passwort ein, um 2FA zu deaktivieren",
-      "disableError": "2FA konnte nicht deaktiviert werden. Bitte prüfe dein Passwort.",
-      "disableSuccess": "2FA erfolgreich deaktiviert",
-      "confirmDisableTitle": "Zwei-Faktor-Authentifizierung deaktivieren",
-      "confirmDisableMessage": "Möchtest du 2FA wirklich deaktivieren? Dein Konto ist dann weniger geschützt.",
-      "confirmDisable": "Ja, 2FA deaktivieren",
-      "backupCodes": "Backup-Codes",
-      "backupCodesHelp": "Bewahre diese Backup-Codes sicher auf. Du kannst sie nutzen, wenn du dein Authenticator-Gerät verlierst.",
-      "revealBackupCodes": "Backup-Codes anzeigen",
-      "hideBackupCodes": "Backup-Codes ausblenden",
-      "finishBackupCodes": "Fertig"
-    },
-    "account": {
-      "title": "Gefahrenzone",
-      "description": "Unumkehrbare Aktionen, die dein Konto dauerhaft betreffen",
-      "deleteWill": "Das Löschen deines Kontos wird:",
-      "deleteItemWorkouts": "Alle Trainingsdaten dauerhaft löschen",
-      "deleteItemSessions": "Alle Einheiten und Fortschrittsdaten entfernen",
-      "deleteItemProfile": "Profil und Kontoinformationen löschen",
-      "deleteItemUndo": "Diese Aktion kann nicht rückgängig gemacht werden",
-      "deleteAccount": "Mein Konto löschen",
-      "deleteWarning": "⚠️ Warnung: Dadurch wird dein Konto dauerhaft gelöscht",
-      "deletePasswordPrompt": "Bitte gib dein Passwort ein, um die Kontolöschung zu bestätigen:",
-      "deleteNeedPassword": "Bitte gib dein Passwort ein, um die Kontolöschung zu bestätigen",
-      "yesDelete": "Ja, mein Konto löschen",
-      "cancel": "Abbrechen",
-      "confirmTitle": "Konto löschen",
-      "confirmMessage": "Dadurch werden dein Konto und alle Daten dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden. Bist du dir absolut sicher?",
-      "confirmDelete": "Löschen bestätigen",
-      "deleteSuccess": "Dein Konto wurde zur Löschung vorgemerkt. Du wirst jetzt abgemeldet.",
-      "deleteError": "Konto konnte nicht gelöscht werden. Bitte versuche es erneut."
-    },
-    "measurements": {
-      "title": "Messwerte",
-      "description": "Erfasse Werte für Messgrößen, die bereits in deinem Profil aktiviert sind.",
-      "category": "Messwertkategorie",
-      "biometric": "Biometrisch",
-      "performance": "Leistung",
-      "latest": "Zuletzt",
-      "value": "Wert",
-      "measuredAt": "gemessen am",
-      "save": "Speichern",
-      "noneEnabled": "In dieser Kategorie sind keine Messgrößen aktiviert.",
-      "loadError": "Messgrößen konnten nicht geladen werden.",
-      "saveError": "Messwert konnte nicht gespeichert werden.",
-      "invalidValue": "Gib einen Wert innerhalb des zulässigen Bereichs ein."
-    },
-    "measurementDiscovery": {
-      "title": "Messgrößen auswählen",
-      "description": "Durchsuche den zentralen Messkatalog und wähle aus, was in deinem Profil angezeigt wird.",
-      "category": "Messwertkategorie",
-      "search": "Messgrößen suchen",
-      "searchPlaceholder": "Nach Name suchen",
-      "empty": "Keine Messgrößen gefunden.",
-      "add": "Hinzufügen",
-      "remove": "Entfernen",
-      "loadError": "Messkatalog konnte nicht geladen werden.",
-      "saveError": "Profil-Messgrößen konnten nicht aktualisiert werden."
-    },
-    "vibeform": {
-      "title": "Vibeform",
-      "description": "Lege fest, wie dein Vibeform dargestellt wird. Das Dashboard verwendet diese gespeicherten Einstellungen zusammen mit deinem aktuell berechneten Trainingszustand.",
-      "template": "Basis-Vibeform",
-      "bodyProfile": "Körperprofil",
-      "motion": "Vibeform-Bewegung aktivieren",
-      "savedMessage": "Vibeform-Einstellungen wurden aktualisiert",
-      "saveError": "Vibeform-Einstellungen konnten nicht aktualisiert werden",
-      "templates": {
-        "flow": "Flow"
-      },
-      "bodyProfiles": {
-        "shoulderDominant": "Schulterbetont",
-        "balanced": "Ausgewogen",
-        "hipDominant": "Hüftbetont"
-      }
     }
   },
   "common": {
-    "retry": "Erneut versuchen",
     "loading": "Lädt...",
     "error": "Fehler",
-    "success": "Erfolg",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "delete": "Löschen",
-    "edit": "Bearbeiten",
     "close": "Schließen",
-    "back": "Zurück",
-    "next": "Weiter",
-    "previous": "Zurück",
-    "submit": "Absenden",
-    "confirm": "Bestätigen"
+    "confirm": "Bestätigen",
+    "select": "Keine Angabe"
   },
   "vibes": {
     "strength": {
-      "name": "Kraft",
-      "element": "Erde",
-      "activities": "Gewichtheben, Strongman, Bodybuilding"
+      "name": "Kraft"
     },
     "agility": {
-      "name": "Beweglichkeit",
-      "element": "Luft",
-      "activities": "Jonglieren, Klettern, Bouldern, Gymnastik, Parkour"
+      "name": "Beweglichkeit"
     },
     "endurance": {
-      "name": "Ausdauer",
-      "element": "Wasser",
-      "activities": "Laufen, Wandern, Radfahren, Rudern, Seilspringen"
+      "name": "Ausdauer"
     },
     "explosivity": {
-      "name": "Explosivität",
-      "element": "Feuer",
-      "activities": "Sprints, Sprünge, Würfe"
+      "name": "Explosivität"
     },
     "intelligence": {
-      "name": "Intelligenz",
-      "element": "Schatten",
-      "activities": "Schach, Schießen, Segeln"
+      "name": "Intelligenz"
     },
     "regeneration": {
-      "name": "Regeneration",
-      "element": "Äther",
-      "activities": "Yoga, Stretching, Fasten"
-    }
-  },
-  "vibesHome": {
-    "title": "Wähle deinen Vibe",
-    "subtitle": "Wähle ein Element, um eine neue Übung hinzuzufügen",
-    "addExercise": {
-      "title": "Übung hinzufügen",
-      "selectExisting": "Vorhandene Übung auswählen",
-      "createNew": "Neue Übung erstellen",
-      "exerciseName": "Übungsname",
-      "exerciseNamePlaceholder": "Übungsname eingeben",
-      "selectVibe": "Ausgewählter Vibe",
-      "exerciseDetails": "Übungsdetails",
-      "sets": "Sätze",
-      "setsPlaceholder": "z.B. 3",
-      "reps": "Wiederholungen",
-      "repsPlaceholder": "z.B. 10",
-      "duration": "Dauer (Minuten)",
-      "durationPlaceholder": "z.B. 30",
-      "resistance": "Widerstand / Watt",
-      "resistancePlaceholder": "z.B. 100",
-      "speed": "Geschwindigkeit / Tempo",
-      "speedPlaceholder": "z.B. 10 km/h",
-      "distance": "Distanz (km)",
-      "distancePlaceholder": "z.B. 5",
-      "rpe": "RPE (1-10)",
-      "rpePlaceholder": "Wahrgenommene Anstrengung",
-      "weight": "Gewicht (kg)",
-      "weightPlaceholder": "z.B. 80",
-      "notes": "Notizen (optional)",
-      "notesPlaceholder": "Notizen hinzufügen...",
-      "cancel": "Abbrechen",
-      "add": "Übung protokollieren"
-    },
-    "history": {
-      "title": "Übungsverlauf",
-      "period": "Zeitraum",
-      "day": "Tag",
-      "week": "Woche",
-      "month": "Monat",
-      "quarter": "Quartal",
-      "semester": "Semester",
-      "year": "Jahr",
-      "noExercises": "Keine Übungen für diesen Zeitraum gefunden",
-      "exercise": "Übung",
-      "vibe": "Vibe",
-      "date": "Datum"
-    }
-  },
-  "logger": {
-    "eyebrow": "Protokoll",
-    "title": "Erfasse jede Wiederholung ohne Unterbrechung.",
-    "description": "Verfolge Sätze, Last, Tempo und RPE. Synchronisiere mit Wearables oder protokolliere manuell – deine Daten bleiben für Coaches übersichtlich aufbereitet.",
-    "exercise": "Übung",
-    "sets": "Sätze",
-    "reps": "Wiederholungen",
-    "load": "Last",
-    "repsPlaceholder": "10",
-    "weightPlaceholder": "80",
-    "rpePlaceholder": "7",
-    "visibilitySettings": "Sichtbarkeit der Einheit",
-    "currentVisibility": "Aktuelle Sichtbarkeit",
-    "visibilityUpdated": "Sichtbarkeit der Einheit aktualisiert",
-    "visibilityUpdateFailed": "Sichtbarkeit konnte nicht aktualisiert werden",
-    "visibilityLabel": "Sichtbarkeit der Einheit ändern",
-    "visibilityPrivate": "Privat",
-    "visibilityLink": "Nur Link",
-    "visibilityPublic": "Öffentlich",
-    "visibilityHelp": "Private Einheiten sind nur für dich sichtbar. Link-Einheiten können per Link geteilt werden. Öffentliche Einheiten erscheinen im Community-Feed."
-  },
-  "admin": {
-    "userManagement": {
-      "searchPlaceholder": "Suche nach E-Mail, Benutzername oder ID..."
-    },
-    "systemControls": {
-      "maintenanceMessagePlaceholder": "z.B. Notfall-Datenbankwartung",
-      "durationPlaceholder": "z.B. 30 Minuten",
-      "completionMessagePlaceholder": "z.B. Wartung erfolgreich abgeschlossen"
-    }
-  },
-  "twoFactor": {
-    "codePlaceholder": "000000"
-  },
-  "exercises": {
-    "selectExercise": "Übung auswählen",
-    "clearSelection": "Auswahl löschen",
-    "searchPlaceholder": "Übungen suchen...",
-    "searchLabel": "Übungen suchen",
-    "noResults": "Keine Übungen gefunden",
-    "noExercises": "Keine Übungen verfügbar",
-    "global": "Global",
-    "public": "Öffentlich",
-    "private": "Privat",
-    "loading": "Lädt...",
-    "page": {
-      "eyebrow": "Übungsbibliothek",
-      "title": "Verwalte deine Übungen",
-      "description": "Erstelle, bearbeite und verwalte deine persönliche Übungsbibliothek. Globale Übungen stehen allen Benutzern zur Verfügung."
-    },
-    "create": "Übung erstellen",
-    "edit": "Übung bearbeiten",
-    "name": "Name",
-    "type": {
-      "strength": "Kraft",
-      "cardio": "Cardio",
-      "powerEndurance": "Kraft-Ausdauer"
-    },
-    "muscleGroup": "Muskelgruppe",
-    "equipment": "Ausrüstung",
-    "description": "Beschreibung",
-    "makePublic": "Diese Übung öffentlich machen",
-    "created": "Übung erfolgreich erstellt",
-    "updated": "Übung erfolgreich aktualisiert",
-    "deleted": "Übung erfolgreich archiviert",
-    "createError": "Fehler beim Erstellen der Übung",
-    "updateError": "Fehler beim Aktualisieren der Übung",
-    "deleteError": "Fehler beim Archivieren der Übung",
-    "loadError": "Fehler beim Laden der Übungen",
-    "requiredFields": "Name und Typ sind erforderlich",
-    "cannotEdit": "Du kannst nur deine eigenen Übungen bearbeiten",
-    "cannotArchive": "Du kannst nur deine eigenen Übungen archivieren",
-    "archiveConfirm": "Übung archivieren",
-    "archiveMessage": "Möchtest du diese Übung wirklich archivieren? Sie wird in Auswahllisten ausgeblendet, bleibt aber für historische Aufzeichnungen erhalten.",
-    "allTypes": "Alle Typen",
-    "showArchived": "Archivierte anzeigen",
-    "filterType": "Nach Typ filtern"
-  },
-  "coach": {
-    "dashboard": {
-      "eyebrow": "Trainer-Dashboard",
-      "title": "Verwalte deine Athleten",
-      "description": "Erstelle Trainingspläne, überwache den Fortschritt deiner Athleten und weise Trainingseinheiten zu",
-      "metrics": {
-        "athletes": "Athleten",
-        "activeAssignments": "Aktive Zuweisungen",
-        "completedSessions": "Abgeschlossene Einheiten",
-        "pendingFeedback": "Ausstehendes Feedback"
-      },
-      "tabs": {
-        "overview": "Übersicht",
-        "workouts": "Trainingseinheiten",
-        "athletes": "Athleten",
-        "assign": "Zuweisen"
-      },
-      "overview": {
-        "recentActivity": {
-          "title": "Letzte Aktivität",
-          "empty": "Keine aktuelle Aktivität anzuzeigen"
-        },
-        "quickActions": {
-          "title": "Schnellaktionen",
-          "createWorkout": "Trainingseinheit erstellen",
-          "assignWorkout": "Trainingseinheit zuweisen",
-          "viewAthletes": "Athleten anzeigen"
-        }
-      },
-      "workouts": {
-        "title": "Trainingseinheiten",
-        "create": "Trainingseinheit erstellen",
-        "empty": "Noch keine Trainingseinheiten erstellt",
-        "description": "Erstelle wiederverwendbare Trainingseinheiten, die du mehreren Athleten zuweisen kannst. Trainingseinheiten können Übungen, Sätze, Wiederholungen und weitere Parameter enthalten."
-      },
-      "athletes": {
-        "title": "Athleten",
-        "empty": "Noch keine Athleten zugewiesen. Athleten müssen dir über ihre Einstellungen Zugriff gewähren.",
-        "table": {
-          "athlete": "Athlet",
-          "assigned": "Zugewiesen",
-          "completed": "Abgeschlossen",
-          "adherence": "Einhaltung",
-          "status": "Status"
-        }
-      },
-      "assign": {
-        "title": "Trainingseinheit zuweisen",
-        "selectWorkout": "Trainingseinheit auswählen",
-        "selectWorkoutPlaceholder": "Wähle eine Trainingseinheit…",
-        "selectAthletes": "Athleten auswählen",
-        "noAthletes": "Keine Athleten verfügbar. Athleten müssen dir zuerst Zugriff gewähren.",
-        "assignmentDate": "Zuweisungsdatum",
-        "assignButton": "Trainingseinheit zuweisen"
-      }
-    }
-  },
-  "gamification": {
-    "achievement": {
-      "earned": "Erfolg freigeschaltet"
-    },
-    "badges": {
-      "title": "Abzeichen",
-      "earned": "Erhalten",
-      "catalog": "Katalog",
-      "noBadges": "Noch keine Abzeichen erhalten",
-      "noCatalog": "Keine Abzeichen im Katalog",
-      "progress": "Fortschritt"
-    },
-    "points": {
-      "total": "Gesamtpunkte",
-      "recent": "Kürzlich"
-    },
-    "pointsHistory": "Punkteverlauf",
-    "noPointsHistory": "Noch kein Punkteverlauf",
-    "noPointsHistoryDescription": "Verdiene Punkte, indem du Einheiten und Herausforderungen abschließt.",
-    "pointsEarned": "Punkte verdient",
-    "leaderboard": {
-      "title": "Rangliste",
-      "global": "Global",
-      "friends": "Freunde",
-      "empty": "Noch keine Ranglisten",
-      "badges": "Abzeichen",
-      "yourRank": "Dein Rang: {{rank}}",
-      "period": {
-        "week": "Woche",
-        "month": "Monat",
-        "year": "Jahr",
-        "all": "Gesamt"
-      }
+      "name": "Regeneration"
     }
   },
   "homeSurface": {
@@ -1029,6 +333,12 @@
       "billboard": "Das Billboard konnte nicht geladen werden.",
       "news": "Der Newsfeed konnte nicht geladen werden.",
       "activities": "Frühere Aktivitäten konnten nicht geladen werden."
+    },
+    "actions": {
+      "log": "Erfassen",
+      "new": "Neu",
+      "plan": "Planen",
+      "journal": "Journal"
     }
   },
   "feedWorkout": {
@@ -1036,7 +346,6 @@
     "sharedOn": "Geteilt von {{name}} · {{date}}",
     "bookmarkError": "Das Lesezeichen konnte nicht aktualisiert werden.",
     "actions": {
-      "copy": "In meinen Plan kopieren",
       "bookmark": "Merken",
       "unbookmark": "Lesezeichen entfernen",
       "report": "Melden"
@@ -1066,7 +375,8 @@
       "add": "Kommentar schreiben",
       "submit": "Kommentar senden",
       "addError": "Der Kommentar konnte nicht gesendet werden."
-    }
+    },
+    "noLongerShared": "Dieses Training wird nicht mehr geteilt. Du kannst es weiterhin kopieren."
   },
   "calendarSurface": {
     "title": "Kalender",
@@ -1077,9 +387,7 @@
     },
     "actions": {
       "plan": "Workout planen",
-      "start": "Workout starten",
-      "log": "Workout erfassen",
-      "options": "Workout-Optionen"
+      "start": "Workout starten"
     },
     "navigation": {
       "previousMonth": "Vorheriger Monat",
@@ -1152,6 +460,68 @@
       "weekLabel": "Wöchentlicher Workout-Plan",
       "dayLabel": "Täglicher Workout-Plan",
       "timeHeading": "Uhrzeit"
+    },
+    "marks": {
+      "label": "An den Tagen anzeigen",
+      "modes": {
+        "workouts": "Workouts",
+        "mood": "Stimmung",
+        "active": "Aktive Tage",
+        "cardio": "Cardio",
+        "bodyArea": "Körperbereich"
+      },
+      "legend": {
+        "mood": "1 ist eine sehr schlechte, 5 eine sehr gute Stimmung. Keine Zahl: keine Stimmung erfasst.",
+        "active": "✓ trainiert, – kein abgeschlossenes Workout.",
+        "cardio": "✓ Cardio, – kein Cardio.",
+        "bodyArea": "Bereiche mit den meisten abgeschlossenen Sätzen zuerst: Br = Brust, Rü = Rücken, Sc = Schultern, Ar = Arme, Ru = Rumpf, Be = Beine, GK = Ganzkörper, So = Sonstige. + zählt weitere Bereiche. Kein Kürzel: nichts trainiert."
+      },
+      "mood": "Stimmung: {{value}}",
+      "active": {
+        "yes": "Aktiv",
+        "no": "Nicht aktiv"
+      },
+      "cardio": {
+        "yes": "Cardio",
+        "no": "Kein Cardio"
+      },
+      "areas": {
+        "chest": {
+          "short": "Br",
+          "name": "Brust"
+        },
+        "back": {
+          "short": "Rü",
+          "name": "Rücken"
+        },
+        "shoulders": {
+          "short": "Sc",
+          "name": "Schultern"
+        },
+        "arms": {
+          "short": "Ar",
+          "name": "Arme"
+        },
+        "core": {
+          "short": "Ru",
+          "name": "Rumpf"
+        },
+        "legs": {
+          "short": "Be",
+          "name": "Beine"
+        },
+        "full_body": {
+          "short": "GK",
+          "name": "Ganzkörper"
+        },
+        "other": {
+          "short": "So",
+          "name": "Sonstige"
+        }
+      },
+      "loadError": "Die Tage konnten nicht markiert werden.",
+      "dayError": "Einige Einträge dieses Tages konnten nicht geladen werden.",
+      "openJournal": "Im Journal öffnen"
     }
   },
   "workoutEditor": {
@@ -1277,7 +647,11 @@
       "open": "Deine Workouts öffnen",
       "needsExercises": "Füge mindestens eine Übung hinzu, um diese Einheit als Workout zu speichern.",
       "error": "Das Workout konnte nicht gespeichert werden."
-    }
+    },
+    "copiedFrom": "Kopiert von {{name}}.",
+    "added": "Hinzugefügt",
+    "workTime": "Zeit für den Satz: {{value}}",
+    "continue": "Training fortsetzen"
   },
   "sessionBlocks": {
     "kind": {
@@ -1296,7 +670,8 @@
     "sections": {
       "search": "Suche und Filter",
       "exercises": "Übungen",
-      "workouts": "Workouts"
+      "workouts": "Workouts",
+      "bookmarks": "Lesezeichen"
     },
     "actions": {
       "createExercise": "Neue Übung",
@@ -1417,6 +792,12 @@
         "error": "Das Workout konnte nicht entfernt werden."
       },
       "updateError": "Das Workout konnte nicht geändert werden."
+    },
+    "bookmarks": {
+      "loading": "Lesezeichen werden geladen…",
+      "error": "Deine Lesezeichen konnten nicht geladen werden.",
+      "empty": "Noch keine Lesezeichen. Öffne auf der Startseite ein Training aus den Neuigkeiten und wähle „Merken“.",
+      "savedOn": "Gemerkt am {{date}}"
     }
   },
   "logSurface": {
@@ -1514,98 +895,15 @@
   },
   "notifications": {
     "region": "Benachrichtigungen",
-    "close": "Benachrichtigung schließen",
-    "dismiss": "Benachrichtigung schließen"
+    "close": "Benachrichtigung schließen"
   },
   "theme": {
     "toLight": "Zum hellen Modus wechseln",
     "toDark": "Zum dunklen Modus wechseln"
   },
-  "vibeformAccessibility": {
-    "yourVibeform": "Dein Vibeform"
-  },
-  "vibeBadge": {
-    "level": "Stufe",
-    "showIcon": "{label}: {level}. Vibe-Symbol anzeigen",
-    "showLevel": "{label}. Stufe anzeigen"
-  },
   "seo": {
     "title": "FitVibe – Training planen, dokumentieren und teilen",
     "description": "Plane, dokumentiere und teile deine Trainingseinheiten. Verfolge deine Fortschritte in sechs Bereichen: Kraft, Beweglichkeit, Ausdauer, Explosivität, Intelligenz und Regeneration."
-  },
-  "dashboardAnalytics": {
-    "streak": "Trainingsserie",
-    "sessions": "Abgeschlossene Einheiten",
-    "volume": "Gesamtvolumen",
-    "days": "{{count}} Tage",
-    "trend": "{{change}} gegenüber dem vorherigen Zeitraum",
-    "volumeTrend": "{{change}} Tsd. kg gegenüber dem vorherigen Zeitraum",
-    "volumeValue": "{{value}} Tsd. kg",
-    "zeroVolume": "0 kg",
-    "unknown": "Unbekannt",
-    "week": "Woche {{number}}"
-  },
-  "themeToggle": {
-    "switchToLight": "Zum hellen Modus wechseln",
-    "switchToDark": "Zum dunklen Modus wechseln"
-  },
-  "vibeformConstellation": {
-    "accessibleLabel": "Vibeform-Übersicht",
-    "athleteLabel": "Vibeform des Sportlers"
-  },
-  "liveWorkout": {
-    "title": "Live-Training",
-    "notStarted": "Dieses Training hat noch nicht begonnen. Starte es, um jeden Satz direkt zu erfassen.",
-    "pausedNotice": "Pausiert. Setze fort, um Sätze zu erfassen.",
-    "rest": "Satzpause",
-    "clock": {
-      "label": "Trainingszeit",
-      "active": "Trainingszeit",
-      "paused": "Pausiert",
-      "elapsed": "Seit Beginn"
-    },
-    "current": {
-      "title": "Jetzt",
-      "setOf": "Satz {{number}} von {{count}}",
-      "target": "Ziel: {{value}}",
-      "noTarget": "Kein Ziel. Erfasse, was du gemacht hast.",
-      "values": "Was du gemacht hast",
-      "next": "Als Nächstes: {{name}}, Satz {{number}}",
-      "done": "Alle Sätze sind erfasst. Füge einen Satz oder eine Übung hinzu oder beende das Training."
-    },
-    "outline": {
-      "title": "Trainingsplan"
-    },
-    "finish": {
-      "title": "Training beenden",
-      "done": "Erledigte Sätze",
-      "skipped": "Übersprungene Sätze",
-      "remaining": "Offene Sätze",
-      "scoring": "Nur abgeschlossene Sätze zählen für Punkte.",
-      "discardTitle": "Dieses Training verwerfen?",
-      "discardWarning": "Das Training und alle erfassten Sätze werden entfernt, und es werden keine Punkte vergeben.",
-      "discardSavedWorkout": "Diese Einheit ist in deiner Bibliothek als {{name}} gespeichert. Wenn du sie verwirfst, wird auch dieses Workout entfernt."
-    },
-    "actions": {
-      "continue": "Training fortsetzen",
-      "pause": "Pausieren",
-      "resume": "Fortsetzen",
-      "finish": "Training beenden",
-      "completeSet": "Satz abschließen",
-      "skipSet": "Satz überspringen",
-      "addSetTo": "Satz zu {{name}} hinzufügen",
-      "skipExercise": "{{name}} überspringen",
-      "saveCompleted": "Training speichern",
-      "saveStoppedEarly": "Als vorzeitig beendet speichern",
-      "discard": "Training verwerfen",
-      "confirmDiscard": "Verwerfen",
-      "keepWorkout": "Training behalten"
-    },
-    "errors": {
-      "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
-      "notActive": "Dieses Training läuft nicht mehr. Öffne es, um die erfassten Werte zu sehen.",
-      "invalidSet": "Prüfe {{field}}."
-    }
   },
   "vibeChanges": {
     "title": "Vibe-Änderungen",
@@ -1681,107 +979,6 @@
     "saveError": "Der Eintrag konnte nicht gespeichert werden. Versuche es noch einmal.",
     "removeError": "Der Eintrag konnte nicht entfernt werden. Versuche es noch einmal."
   },
-  "insightsSurface": {
-    "title": "Einblicke",
-    "description": "Dein Training im Zeitverlauf, gezählt aus den Sätzen, die du abgeschlossen hast.",
-    "filters": {
-      "period": "Zeitraum",
-      "grouping": "Gruppieren nach",
-      "measure": "Anzeigen"
-    },
-    "periods": {
-      "7": "7 Tage",
-      "30": "30 Tage",
-      "90": "90 Tage",
-      "custom": "Eigener Zeitraum"
-    },
-    "groupings": {
-      "day": "Täglich",
-      "week": "Wöchentlich",
-      "month": "Monatlich"
-    },
-    "measures": {
-      "sessions": "Workouts",
-      "volume": "Volumen"
-    },
-    "sections": {
-      "totals": "Summen",
-      "trend": "Im Zeitverlauf",
-      "records": "Persönliche Bestleistungen",
-      "vibeBalance": "Vibe-Balance"
-    },
-    "metrics": {
-      "sessions": "Workouts",
-      "duration": "Trainingszeit",
-      "volume": "Volumen",
-      "reps": "Wiederholungen",
-      "avgVolume": "Volumen pro Workout",
-      "streak": "Aktuelle Serie",
-      "points": "Punkte"
-    },
-    "values": {
-      "hoursMinutes": "{{hours}} Std. {{minutes}} Min.",
-      "minutes": "{{minutes}} Min.",
-      "kg": "{{value}} kg",
-      "lb": "{{value}} lb",
-      "days": "{{count}} Tag",
-      "days_other": "{{count}} Tage"
-    },
-    "chart": {
-      "sessionsDay": "Workouts pro Tag",
-      "sessionsWeek": "Workouts pro Woche",
-      "volumeDay": "Volumen pro Tag",
-      "volumeWeek": "Volumen pro Woche",
-      "date": "Datum",
-      "week": "Woche",
-      "weekOf": "Woche ab {{date}}",
-      "showTable": "Als Tabelle anzeigen",
-      "hideTable": "Tabelle ausblenden",
-      "sessionsMonth": "Workouts pro Monat",
-      "volumeMonth": "Volumen pro Monat",
-      "month": "Monat"
-    },
-    "records": {
-      "heaviest": "Schwerster Satz: {{load}} × {{reps}}, {{date}}",
-      "heaviestNoReps": "Schwerster Satz: {{load}}, {{date}}",
-      "mostReps": "Meiste Wiederholungen: {{reps}}, {{date}}",
-      "mostRepsAtLoad": "Meiste Wiederholungen: {{reps}} mit {{load}}, {{date}}",
-      "unnamed": "Unbenannte Übung",
-      "empty": "Erfasse deine Sätze in einem Workout, um hier deine Bestleistungen zu sehen.",
-      "count": "{{count}} Übung",
-      "count_other": "{{count}} Übungen"
-    },
-    "empty": "In diesem Zeitraum gibt es noch keine abgeschlossenen Workouts.",
-    "loading": "Dein Fortschritt wird geladen…",
-    "errors": {
-      "summary": "Deine Summen konnten nicht geladen werden.",
-      "trend": "Der Verlauf konnte nicht geladen werden.",
-      "records": "Deine Bestleistungen konnten nicht geladen werden.",
-      "export": "Die CSV-Datei konnte nicht heruntergeladen werden. Versuche es erneut.",
-      "vibeBalance": "Die Vibe-Balance konnte nicht geladen werden."
-    },
-    "actions": {
-      "export": "CSV herunterladen"
-    },
-    "range": {
-      "from": "Von",
-      "to": "Bis",
-      "incomplete": "Wähle beide Daten aus.",
-      "order": "Das Startdatum darf nicht nach dem Enddatum liegen.",
-      "tooLong": "Wähle einen Zeitraum von höchstens {{count}} Tagen."
-    },
-    "export": {
-      "includePrivate": "Private Workouts einbeziehen",
-      "privateWarning": "Die Datei enthält Workouts, die du als privat markiert hast. Behalte sie für dich oder teile sie mit Bedacht."
-    },
-    "supporting": {
-      "lastDays": "Letzter {{count}} Tag",
-      "lastDays_other": "Letzte {{count}} Tage",
-      "dates": "{{from}} – {{to}}",
-      "streak": "Tage in Folge mit einem Workout",
-      "points": "Gesamtstand"
-    }
-  },
   "vibeBalance": {
     "description": "Wie sich dein Training in diesem Zeitraum auf deine sechs Vibes verteilt hat, neben Level und Form jedes Vibes. Es gibt keine Gesamtwertung: Balance heißt, das Ganze zu sehen, nicht jeden Vibe gleich zu machen.",
     "share": "{{value}} des Trainings",
@@ -1792,5 +989,172 @@
     "formNone": "Noch keine Form",
     "formNote": "Die Form ist eine Schätzung aus deinem eigenen Training: wie viel deines besten Trainingszustands du bei einem Vibe behalten hast. Sie sinkt in Pausen und ist kein Testergebnis.",
     "empty": "In diesem Zeitraum hat kein Training einen Vibe trainiert. Level und Form zeigen trotzdem, wo du stehst."
+  },
+  "follow": {
+    "follow": "{{name}} folgen",
+    "unfollow": "{{name}} nicht mehr folgen",
+    "notAllowed": "{{name}} lässt keine Follower zu.",
+    "error": "Das hat nicht geklappt. Versuche es erneut.",
+    "title": "Athleten",
+    "show": "Welche Liste anzeigen",
+    "directions": {
+      "following": "Gefolgte",
+      "followers": "Follower"
+    },
+    "loading": "Athleten werden geladen…",
+    "listError": "Die Liste konnte nicht geladen werden.",
+    "empty": {
+      "following": "Du folgst noch niemandem. Öffne auf der Startseite ein Training, um der Person zu folgen.",
+      "followers": "Dir folgt noch niemand."
+    },
+    "count": {
+      "following_one": "Du folgst {{count}} Person",
+      "following_other": "Du folgst {{count}} Personen",
+      "followers_one": "{{count}} Person folgt dir",
+      "followers_other": "{{count}} Personen folgen dir"
+    },
+    "followShort": "Folgen",
+    "unfollowShort": "Nicht mehr folgen"
+  },
+  "leaderboard": {
+    "title": "Rangliste",
+    "rank": "Platz {{rank}}",
+    "you": "{{name}} (du)",
+    "scope": "Vergleichen mit",
+    "period": "Zeitraum",
+    "scopes": {
+      "global": "Alle",
+      "friends": "Gefolgte"
+    },
+    "periods": {
+      "week": "Diese Woche",
+      "month": "Dieser Monat"
+    },
+    "loading": "Rangliste wird geladen…",
+    "error": "Die Rangliste konnte nicht geladen werden.",
+    "empty": "In dieser Rangliste hat in diesem Zeitraum noch niemand Punkte.",
+    "privacy": "Hier erscheint nur, wer in den Einstellungen „Mich in Ranglisten anzeigen“ aktiviert hat. Deinen eigenen Platz siehst du immer, andere sehen ihn nur, wenn du es aktivierst."
+  },
+  "measurements": {
+    "title": "Messwerte",
+    "category": "Art der Messwerte",
+    "categories": {
+      "bio": "Körper",
+      "perf": "Leistung"
+    },
+    "add": "Hinzufügen",
+    "addFor": "Hinzufügen: Wert für {{name}}",
+    "calculated": "Berechnet",
+    "noValue": "Noch kein Wert",
+    "entry": "{{value}} am {{date}}",
+    "choose": "Messwerte auswählen",
+    "chooseHelp": "Wähle aus, was hier erscheint. Ausgeblendete Messwerte behalten ihre Einträge.",
+    "chooseError": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
+    "search": "Messwerte suchen",
+    "noMatch": "Kein Messwert passt zu deiner Suche.",
+    "empty": "Noch keine Messwerte ausgewählt.",
+    "loadError": "Deine Messwerte konnten nicht geladen werden.",
+    "value": "Wert ({{unit}})",
+    "date": "Gemessen am",
+    "unit": "Einheit: {{unit}}",
+    "range": "Zwischen {{min}} und {{max}}",
+    "invalid": "Gib einen gültigen Wert und ein Datum ein, das nicht in der Zukunft liegt. {{range}}.",
+    "save": "Wert speichern",
+    "saveError": "Der Wert konnte nicht gespeichert werden. Versuche es erneut.",
+    "history": "Frühere Werte",
+    "historyError": "Frühere Werte konnten nicht geladen werden."
+  },
+  "journal": {
+    "title": "Journal",
+    "day": "Tag",
+    "entryTitle": "Wie war dein Tag?",
+    "fields": {
+      "mood": "Stimmung",
+      "stress": "Stress",
+      "sleepQuality": "Schlafqualität"
+    },
+    "scales": {
+      "mood": {
+        "1": "Sehr schlecht",
+        "2": "Schlecht",
+        "3": "Okay",
+        "4": "Gut",
+        "5": "Sehr gut"
+      },
+      "stress": {
+        "1": "Keiner",
+        "2": "Wenig",
+        "3": "Etwas",
+        "4": "Viel",
+        "5": "Sehr viel"
+      },
+      "sleepQuality": {
+        "1": "Sehr schlecht",
+        "2": "Schlecht",
+        "3": "Mittel",
+        "4": "Gut",
+        "5": "Sehr gut"
+      }
+    },
+    "notRecorded": "Nicht erfasst",
+    "step": "{{value}} – {{label}}",
+    "summary": "{{field}}: {{value}}",
+    "private": "Nur du kannst dein Journal sehen.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "saveError": "Dein Eintrag konnte nicht gespeichert werden. Versuche es erneut.",
+    "loadError": "Dein Eintrag konnte nicht geladen werden."
+  },
+  "fasting": {
+    "title": "Fasten",
+    "running": "Läuft",
+    "length": "{{hours}} Std. {{minutes}} Min.",
+    "since": "Seit {{start}}",
+    "span": "{{start}} bis {{end}}",
+    "start": "Fasten starten",
+    "startEarlier": "Zu früherer Zeit starten",
+    "end": "Fasten beenden",
+    "correct": "Zeiten korrigieren",
+    "correctNamed": "Zeiten korrigieren: {{span}}",
+    "delete": "Dieses Fasten löschen",
+    "started": "Beginn",
+    "ended": "Ende",
+    "reminder": "Dieses Fasten läuft seit mindestens 24 Stunden. Es läuft weiter, bis du es beendest.",
+    "healthNote": "Fasten ist nicht für alle geeignet. Wenn du schwanger bist, Diabetes hast oder eine Essstörung hast oder hattest, sprich zuerst mit einer Ärztin oder einem Arzt.",
+    "history": "Bisheriges Fasten",
+    "empty": "Noch kein beendetes Fasten.",
+    "loadError": "Dein Fasten konnte nicht geladen werden.",
+    "errors": {
+      "FAST_IN_FUTURE": "Die Zeit darf nicht in der Zukunft liegen.",
+      "FAST_ENDS_BEFORE_START": "Das Ende muss nach dem Beginn liegen.",
+      "FAST_OVERLAPS": "Diese Zeiten überschneiden sich mit einem anderen Fasten.",
+      "FAST_ALREADY_RUNNING": "Es läuft bereits ein Fasten.",
+      "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut."
+    }
+  },
+  "weightImport": {
+    "title": "Gewicht importieren",
+    "help": "Wähle eine CSV-Datei mit den Spalten date (JJJJ-MM-TT) und weight. Tage, die schon ein Gewicht haben, bleiben unverändert.",
+    "file": "Datei",
+    "unit": "Einheit in der Datei",
+    "check": "Datei prüfen",
+    "preview": "Zu importieren: {{ready}}. Bereits erfasst: {{recorded}}. Mit Fehlern: {{errors}}.",
+    "import": "Importieren ({{count}})",
+    "done": "Importiert: {{ready}}. Bereits erfasst: {{recorded}}. Mit Fehlern: {{errors}}.",
+    "row": "Zeile {{line}}: {{reason}}",
+    "reasons": {
+      "missing_value": "ein Wert fehlt",
+      "invalid_date": "das Datum ist nicht lesbar",
+      "future_date": "das Datum liegt in der Zukunft",
+      "duplicate_date": "das Datum kommt mehrfach vor",
+      "not_a_number": "das Gewicht ist keine Zahl",
+      "out_of_range": "das Gewicht liegt außerhalb des erlaubten Bereichs"
+    },
+    "errors": {
+      "WEIGHT_IMPORT_COLUMNS": "Die Datei braucht die Spalten date und weight.",
+      "WEIGHT_IMPORT_EMPTY": "Die Datei enthält keine Zeilen.",
+      "WEIGHT_IMPORT_TOO_LONG": "Die Datei ist zu lang. Teile sie in kleinere Dateien auf.",
+      "failed": "Die Datei konnte nicht verarbeitet werden. Versuche es erneut."
+    }
   }
 }

@@ -98,7 +98,7 @@ export interface VibeBalanceEntry {
   share: number | null;
   /** Completed workouts in the range that trained this Vibe. */
   sessions: number;
-  /** Vibe level at the end of the range (ADR-034). */
+  /** Vibe level at the end of the range (ADR-061): from 0, no upper limit. */
   level: number;
   /** Level at the end of the range minus the level at its start. */
   level_change: number;

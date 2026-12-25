@@ -15,6 +15,8 @@ export interface QueueJob {
   payload: Record<string, unknown>;
   /** Personal data in the payload: remove the job from Redis once it has run. */
   sensitive?: boolean;
+  /** Run the job no sooner than this many milliseconds from now. */
+  delayMs?: number;
 }
 
 /**
@@ -138,6 +140,7 @@ export class BullMQQueueService {
       throw new Error(`No queue registered for job type: ${job.name}`);
     }
 
+    const jobOptions = job.delayMs ? { ...options, delay: job.delayMs } : options;
     try {
       const bullJob = await queue.add(
         job.name,
@@ -145,11 +148,11 @@ export class BullMQQueueService {
         job.sensitive
           ? // Personal data must not linger in Redis after the job has run.
             {
-              ...options,
+              ...jobOptions,
               removeOnComplete: true,
               removeOnFail: { age: SENSITIVE_FAILED_JOB_RETENTION_SECONDS },
             }
-          : options,
+          : jobOptions,
       );
       logger.debug(
         { jobId: bullJob.id, jobName: job.name, queueLength: await queue.count() },

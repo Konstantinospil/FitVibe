@@ -61,6 +61,8 @@ export interface SessionExerciseSet {
   rest_sec?: number | null;
   /** Optional result of a completed set, in beats per minute. */
   heart_rate_bpm?: number | null;
+  /** ADR-043: seconds worked on a completed set in a live workout, without rest and pauses. */
+  work_sec?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;
@@ -122,6 +124,8 @@ export interface Session {
   recurrence_rule?: string | null;
   /** The shared workout this one was copied from (US-3.6), if any. */
   source_session_id?: string | null;
+  /** Who the workout was copied from, while that account is active (US-3.6). */
+  source_creator?: { username: string; display_name: string } | null;
   /** The Library workout this session was planned from (ADR-052), if any. */
   template_id?: string | null;
   started_at?: string | null;
@@ -131,6 +135,8 @@ export interface Session {
   paused_at?: string | null;
   /** ADR-043: total length of finished pauses, in seconds. */
   paused_seconds?: number;
+  /** ADR-043: when the set to do now started; in the future while its rest runs. */
+  set_started_at?: string | null;
   calories?: number | null;
   points?: number | null;
   deleted_at?: string | null;
@@ -291,6 +297,8 @@ export interface SessionVibeChange {
   previous_level: number;
   new_level: number;
   change: number;
+  /** Points the session earned on the Vibe. */
+  points: number;
 }
 
 export interface SessionVibeChanges {
@@ -457,14 +465,18 @@ export async function addSessionSet(
   return res.data;
 }
 
+/** Before the exercise that is due, or after everything else. */
+export type AddedExercisePosition = "now" | "end";
+
 export async function addSessionExercise(
   sessionId: string,
   exerciseId: string,
+  position: AddedExercisePosition,
   idempotencyKey: string,
 ): Promise<SessionWithExercises> {
   const res = await apiClient.post<SessionWithExercises>(
     `/api/v1/sessions/${sessionId}/exercises`,
-    { exercise_id: exerciseId },
+    { exercise_id: exerciseId, position },
     { headers: { "Idempotency-Key": idempotencyKey } },
   );
   return res.data;
@@ -482,6 +494,14 @@ export async function skipSessionExercise(
 
 export async function pauseSession(sessionId: string): Promise<SessionWithExercises> {
   const res = await apiClient.post<SessionWithExercises>(`/api/v1/sessions/${sessionId}/pause`);
+  return res.data;
+}
+
+/** Starts the current set's timer again, which also ends a running rest. */
+export async function restartSetTimer(sessionId: string): Promise<SessionWithExercises> {
+  const res = await apiClient.post<SessionWithExercises>(
+    `/api/v1/sessions/${sessionId}/set-timer/restart`,
+  );
   return res.data;
 }
 

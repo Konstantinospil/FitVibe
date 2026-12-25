@@ -39,7 +39,7 @@ Administrators need the ability to create system-wide exercises (owner_id = null
 
 - Global exercises have owner_id = null
 - Accessible to all users
-- Only admins can modify
+- Only admins and superadmins can modify; the backoffice page Exercises followed on 2026-12-24 (#367)
 
 ## Test Strategy
 

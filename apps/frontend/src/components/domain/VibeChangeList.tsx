@@ -2,17 +2,15 @@ import type React from "react";
 import { useTranslation } from "react-i18next";
 import { MetricCard } from "@fitvibe/ui";
 import { VIBE_KEYS, type VibeKey } from "../../constants/vibes";
+import { vibeLevelFormat } from "../../lib/vibes/level";
 import { VibeMetricLabel } from "./VibeMetricLabel";
 
 export interface VibeChange {
   vibe: VibeKey;
   newLevel: number;
   change: number;
+  points: number;
 }
-
-/** Levels are shown as whole numbers; changes keep one decimal so small moves show. */
-const LEVEL_DECIMALS = 0;
-const CHANGE_DECIMALS = 1;
 
 /**
  * The Vibe levels a workout moved (issue 289): one metric card per Vibe, with the
@@ -21,11 +19,7 @@ const CHANGE_DECIMALS = 1;
  */
 export const VibeChangeList: React.FC<{ changes: VibeChange[] }> = ({ changes }) => {
   const { t, i18n } = useTranslation();
-  const level = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: LEVEL_DECIMALS });
-  const change = new Intl.NumberFormat(i18n.language, {
-    maximumFractionDigits: CHANGE_DECIMALS,
-    signDisplay: "exceptZero",
-  });
+  const format = vibeLevelFormat(i18n.language);
   // The Vibes in their usual order, not the server's.
   const ordered = [...changes].sort(
     (a, b) => VIBE_KEYS.indexOf(a.vibe) - VIBE_KEYS.indexOf(b.vibe),
@@ -37,8 +31,11 @@ export const VibeChangeList: React.FC<{ changes: VibeChange[] }> = ({ changes })
         <li key={item.vibe}>
           <MetricCard
             label={<VibeMetricLabel vibe={item.vibe} />}
-            value={change.format(item.change)}
-            supportingText={t("vibeChanges.level", { value: level.format(item.newLevel) })}
+            value={format.change(item.change)}
+            supportingText={[
+              t("vibeChanges.level", { value: format.level(item.newLevel) }),
+              t("homeSurface.session.points", { count: item.points }),
+            ].join(" · ")}
           />
         </li>
       ))}

@@ -15,6 +15,7 @@ export const SHARED_JOB_TYPES = [
   "vibe-level.decay",
   "auth.registration.dispatch",
   "auth.password-reset.dispatch",
+  "fasting.reminder.dispatch",
 ] as const;
 
 export type SharedJobType = (typeof SHARED_JOB_TYPES)[number];
@@ -79,6 +80,11 @@ export async function executeSharedJob(
     case "auth.password-reset.dispatch": {
       const { dispatchPasswordReset } = await import("../../modules/auth/auth.password.service.js");
       return dispatchPasswordReset(payload);
+    }
+    case "fasting.reminder.dispatch": {
+      const { dispatchFastReminder } =
+        await import("../../modules/fasts/fasts.reminder.service.js");
+      return dispatchFastReminder(payload);
     }
   }
 }

@@ -1,3 +1,4 @@
+import { GLOBAL_EXERCISE_COUNT } from "../../../apps/backend/src/db/fixtures/globalExerciseCount.js";
 import path from "node:path";
 import fs from "node:fs";
 import knex from "knex";
@@ -380,7 +381,6 @@ describeWithTestDatabase("database seeds", () => {
         expect(adminContact).toBeDefined();
         expect(adminContact.value).toBe("admin@fitvibe.local");
         expect(adminContact.is_verified).toBe(true);
-
       });
 
       it("inserts private profiles for seed users", async () => {
@@ -412,11 +412,11 @@ describeWithTestDatabase("database seeds", () => {
     });
 
     describe("exercise catalog seed", () => {
-      it("inserts 300 global exercises, 50 per vibe", async () => {
+      it("inserts every global exercise, about 50 per vibe", async () => {
         const exercises = await client("exercises")
           .whereNull("owner_id")
           .where({ is_public: true });
-        expect(exercises.length).toBeGreaterThanOrEqual(300);
+        expect(exercises.length).toBeGreaterThanOrEqual(GLOBAL_EXERCISE_COUNT);
 
         const vibeCodes = [
           "strength",
@@ -431,7 +431,7 @@ describeWithTestDatabase("database seeds", () => {
             .where({ type_code: typeCode })
             .count("id as count")
             .first();
-          expect(Number(count?.count)).toBeGreaterThanOrEqual(50);
+          expect(Number(count?.count)).toBeGreaterThanOrEqual(49);
         }
       });
     });

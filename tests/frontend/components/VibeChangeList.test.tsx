@@ -16,9 +16,9 @@ describe("VibeChangeList", () => {
     render(
       <VibeChangeList
         changes={[
-          { vibe: "regeneration", newLevel: 999.4, change: -1 },
-          { vibe: "strength", newLevel: 1012.5, change: 12.5 },
-          { vibe: "agility", newLevel: 1000, change: 0 },
+          { vibe: "regeneration", newLevel: 99.44, change: -1, points: 5 },
+          { vibe: "strength", newLevel: 1012.5, change: 12.5, points: 25 },
+          { vibe: "agility", newLevel: 0, change: 0, points: 5 },
         ]}
       />,
     );
@@ -30,7 +30,7 @@ describe("VibeChangeList", () => {
       "vibes.agility.name",
       "vibes.regeneration.name",
     ]);
-    expect(within(rows[0]).getByText("vibeChanges.level=1,013")).toBeInTheDocument();
+    expect(within(rows[0]).getByText(/^vibeChanges\.level=1,012\.5 · /)).toBeInTheDocument();
     expect(within(rows[0]).getByText("+12.5")).toBeInTheDocument();
     expect(within(rows[1]).getByText("0")).toBeInTheDocument();
     expect(within(rows[2]).getByText("-1")).toBeInTheDocument();

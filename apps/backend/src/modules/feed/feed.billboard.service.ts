@@ -3,15 +3,8 @@ import {
   listBillboardPerformances,
   type BillboardWindow,
 } from "./feed.billboard.repository.js";
-import {
-  findUserBookmarkedSessions,
-  findUserNoddedFeedItems,
-  getFeedItemStats,
-} from "./feed.interactions.repository.js";
-import type { FeedListResult } from "./feed.discovery.service.js";
+import { toFeedListItems, type FeedListItem } from "./feed.items.js";
 import { FEED_BILLBOARD_DEFAULT_LIMIT } from "./feed.schemas.js";
-
-type FeedListItem = FeedListResult["items"][number];
 
 export interface BillboardResult {
   period: { start: string; end: string };
@@ -43,39 +36,14 @@ export async function getBillboard(
     findBillboardAthlete(window, viewerId),
   ]);
 
-  const feedItemIds = rows.map((row) => row.feed_item_id);
-  const [stats, nodded, bookmarked] = await Promise.all([
-    getFeedItemStats(feedItemIds),
-    findUserNoddedFeedItems(viewerId, feedItemIds),
-    findUserBookmarkedSessions(
-      viewerId,
-      rows.map((row) => row.session_id),
-    ),
-  ]);
+  const items = await toFeedListItems(viewerId, rows);
 
   return {
     period: { start: window.start.toISOString(), end: window.end.toISOString() },
-    performances: rows.map((row, index) => ({
+    performances: items.map((item, index) => ({
+      ...item,
       rank: index + 1,
-      periodNods: Number(row.period_nods),
-      feedItemId: row.feed_item_id,
-      ownerId: row.owner_id,
-      ownerUsername: row.owner_username,
-      ownerDisplayName: row.owner_display_name,
-      visibility: row.visibility,
-      publishedAt: row.published_at,
-      session: {
-        id: row.session_id,
-        title: row.session_title,
-        completedAt: row.session_completed_at,
-        points: row.session_points,
-      },
-      stats: {
-        nods: stats.get(row.feed_item_id)?.nods ?? 0,
-        comments: stats.get(row.feed_item_id)?.comments ?? 0,
-        viewerHasNodded: nodded.has(row.feed_item_id),
-        viewerHasBookmarked: bookmarked.has(row.session_id),
-      },
+      periodNods: Number(rows[index].period_nods),
     })),
     athleteOfMonth: athlete
       ? {
