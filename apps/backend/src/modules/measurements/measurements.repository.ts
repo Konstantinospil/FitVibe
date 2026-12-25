@@ -272,6 +272,41 @@ export async function insertAttributeValue(
   return record.id;
 }
 
+/** The days that have a biological value, as dates in the given time zone. */
+export async function listRecordedDays(
+  userId: string,
+  attributeId: string,
+  timeZone: string,
+  trx?: Knex.Transaction,
+): Promise<string[]> {
+  const recorded = await (trx ?? db).raw<{ rows: Array<{ day: string }> }>(
+    `SELECT DISTINCT to_char(measured_at AT TIME ZONE ?, 'YYYY-MM-DD') AS day
+       FROM bio_attribute_values
+      WHERE user_id = ? AND attribute_id = ? AND deactivated_at IS NULL`,
+    [timeZone, userId, attributeId],
+  );
+  return recorded.rows.map(({ day }) => day);
+}
+
+/**
+ * Records one weight in kilograms per day, in one statement. Noon keeps the day
+ * the same in nearby time zones; today's noon may still be ahead.
+ */
+export async function insertDailyWeights(
+  userId: string,
+  attributeId: string,
+  rows: ReadonlyArray<{ day: string; kg: number }>,
+  timeZone: string,
+  trx: Knex.Transaction,
+): Promise<void> {
+  await trx.raw(
+    `INSERT INTO bio_attribute_values (user_id, attribute_id, value_number, measured_at)
+     SELECT ?, ?, file.kg, LEAST((file.day + time '12:00') AT TIME ZONE ?, now())
+       FROM unnest(?::date[], ?::numeric[]) AS file(day, kg)`,
+    [userId, attributeId, timeZone, rows.map(({ day }) => day), rows.map(({ kg }) => kg)],
+  );
+}
+
 export async function listSelections(category: "bio" | "perf", userId: string) {
   const table = selectionsTable(category);
   return db<MeasurementSelectionRow>(table).where({ user_id: userId });
