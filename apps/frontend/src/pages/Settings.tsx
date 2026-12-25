@@ -48,13 +48,9 @@ const MeasurementsPanel = lazy(async () => ({
   default: (await import("../components/profile/MeasurementsPanel")).MeasurementsPanel,
 }));
 
-const VIBEFORM_PREVIEW_STYLE = {
-  width: "calc(var(--space-3xl) * 3)",
-  marginInline: "auto",
-} as const;
-/** Holds the preview's place, in the proportions of the default form. */
+/** Holds the preview's place while it loads. */
 const VIBEFORM_PREVIEW_PLACEHOLDER = (
-  <div aria-busy="true" style={{ ...VIBEFORM_PREVIEW_STYLE, aspectRatio: "3 / 4" }} />
+  <div aria-busy="true" className="vibeform-preview vibeform-preview--loading" />
 );
 
 type SettingsSection = "profile" | "preferences" | "privacy" | "vibeform";
@@ -456,7 +452,7 @@ const Settings: React.FC = () => {
                         motionEnabled: vibeformMotionEnabled,
                       },
                     }}
-                    style={VIBEFORM_PREVIEW_STYLE}
+                    className="vibeform-preview"
                   />
                 </Suspense>
               ) : (
