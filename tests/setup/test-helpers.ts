@@ -329,6 +329,7 @@ export async function truncateAll(): Promise<void> {
     "exercise_types",
     "journal_entries",
     "fasts",
+    "user_consents",
     "bio_attribute_values",
     "bio_attribute_selections",
     "perf_attribute_values",

@@ -8,6 +8,9 @@ import * as repo from "../../../../apps/backend/src/modules/journal/journal.repo
 import { athleteRequest, responseDouble } from "../../test-helpers/http-doubles.js";
 
 jest.mock("../../../../apps/backend/src/modules/journal/journal.repository.js");
+jest.mock("../../../../apps/backend/src/modules/consent/tracking-consent.service.js", () => ({
+  withTrackingConsent: (_userId: string, work: (trx: unknown) => unknown) => work("trx"),
+}));
 
 const mockRepo = jest.mocked(repo);
 const entry = { date: "2026-12-24", mood: 4, stress: null, sleepQuality: null };
@@ -27,7 +30,7 @@ describe("journal controller (US-25.1)", () => {
     const res = responseDouble();
     const { date, ...values } = entry;
     await saveJournalHandler(athleteRequest("user-1", { params: { date }, body: values }), res);
-    expect(mockRepo.upsertEntry).toHaveBeenCalledWith("user-1", date, values);
+    expect(mockRepo.upsertEntry).toHaveBeenCalledWith("user-1", date, values, "trx");
     expect(res.json).toHaveBeenCalledWith({ entry });
     await expect(save("2026-12-25", values)).resolves.toBeUndefined();
   });

@@ -3,6 +3,7 @@ import type { Knex } from "knex";
 import * as repo from "../../../../apps/backend/src/modules/fasts/fasts.repository.js";
 import { scheduleFastReminder } from "../../../../apps/backend/src/modules/fasts/fasts.reminder.service.js";
 import * as service from "../../../../apps/backend/src/modules/fasts/fasts.service.js";
+import { withTrackingConsent } from "../../../../apps/backend/src/modules/consent/tracking-consent.service.js";
 import {
   ageRestrictedError,
   assertAdultAccount,
@@ -19,6 +20,7 @@ jest.mock("../../../../apps/backend/src/modules/users/users.age-policy.js", () =
   ...jest.requireActual<object>("../../../../apps/backend/src/modules/users/users.age-policy.js"),
   assertAdultAccount: jest.fn(),
 }));
+jest.mock("../../../../apps/backend/src/modules/consent/tracking-consent.service.js");
 
 const mockRepo = jest.mocked(repo);
 const NOW = new Date("2026-12-24T12:00:00.000Z");
@@ -36,7 +38,9 @@ const row = (overrides: Partial<repo.FastRow> = {}): repo.FastRow => ({
 describe("fasts service (US-25.3)", () => {
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(NOW);
-    mockRepo.withAthleteLocked.mockImplementation((_userId, work) => work({} as Knex.Transaction));
+    jest
+      .mocked(withTrackingConsent)
+      .mockImplementation((_userId, work) => work({} as Knex.Transaction));
     mockRepo.findRunningFast.mockResolvedValue(undefined);
     mockRepo.overlapsAnotherFast.mockResolvedValue(false);
     mockRepo.insertFast.mockImplementation((_userId, startedAt) =>

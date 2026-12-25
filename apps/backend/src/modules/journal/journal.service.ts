@@ -1,5 +1,6 @@
 import { HttpError } from "../../utils/http.js";
 import { latestDayOnEarth } from "../../utils/days.js";
+import { withTrackingConsent } from "../consent/tracking-consent.service.js";
 import * as repo from "./journal.repository.js";
 import type { JournalEntry, JournalValues } from "./journal.schemas.js";
 
@@ -19,14 +20,14 @@ export async function listEntries(
   return repo.listEntries(userId, from, to);
 }
 
-/** Creates or replaces the day's one entry. */
+/** Creates or replaces the day's one entry; needs the athlete's consent (ADR-068). */
 export async function saveEntry(
   userId: string,
   date: string,
   values: JournalValues,
 ): Promise<JournalEntry> {
   assertDayHasBegun(date);
-  return repo.upsertEntry(userId, date, values);
+  return withTrackingConsent(userId, (trx) => repo.upsertEntry(userId, date, values, trx));
 }
 
 /** Deletes the day's entry; a day without one is no error. */

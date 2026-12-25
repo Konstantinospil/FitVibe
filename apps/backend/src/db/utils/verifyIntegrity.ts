@@ -59,6 +59,7 @@ const TABLES = [
   "user_vibeform_preferences",
   "journal_entries",
   "fasts",
+  "user_consents",
 ];
 
 const VIEWS = ["session_summary", "weekly_aggregates", "mv_leaderboard"];

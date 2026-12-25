@@ -56,6 +56,7 @@ import {
   valueSchema,
   visibilitySchema,
 } from "../../../apps/backend/src/modules/measurements/measurements.controller.js";
+import { giveTrackingConsentSchema } from "../../../apps/backend/src/modules/consent/tracking-consent.schemas.js";
 import { journalRouter } from "../../../apps/backend/src/modules/journal/journal.routes.js";
 import { saveJournalEntrySchema } from "../../../apps/backend/src/modules/journal/journal.schemas.js";
 import { fastsRouter } from "../../../apps/backend/src/modules/fasts/fasts.routes.js";
@@ -93,6 +94,7 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "UpdateProfileRequest", schema: UpdateProfileSchema },
   { name: "UpdatePreferencesRequest", schema: UpdatePreferencesSchema },
   { name: "CreateUserRequest", schema: CreateUserSchema },
+  { name: "GiveTrackingConsentRequest", schema: giveTrackingConsentSchema },
   { name: "SaveJournalEntryRequest", schema: saveJournalEntrySchema },
   { name: "StartFastRequest", schema: startFastSchema },
   { name: "UpdateFastRequest", schema: updateFastSchema },
