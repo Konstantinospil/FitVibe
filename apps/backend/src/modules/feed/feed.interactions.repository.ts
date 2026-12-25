@@ -1,5 +1,6 @@
 import { db } from "../../db/connection.js";
-import { whereNoBlockBetween } from "../common/visibility.query.js";
+import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
+import type { FeedItemWithSessionRow } from "./feed.discovery.repository.js";
 
 const FEED_ITEMS_TABLE = "feed_items";
 const SESSIONS_TABLE = "sessions";
@@ -134,26 +135,32 @@ export async function findUserBookmarkedSessions(
   return new Set(rows.map((row) => row.session_id));
 }
 
-export interface BookmarkRow {
-  session_id: string;
+/** A bookmarked workout; without a feed item once its owner stopped sharing it (ADR-010). */
+export type BookmarkRow = Omit<FeedItemWithSessionRow, "feed_item_id"> & {
   feed_item_id: string | null;
-  title: string | null;
-  completed_at: string | null;
-  visibility: string;
-  owner_id: string;
-  owner_username: string;
-  owner_display_name: string;
-  created_at: string;
-  points: number | null;
+  bookmarked_at: string;
+};
+
+/**
+ * The athlete's bookmarks that still grant access (ADR-010): a later visibility
+ * change keeps them; deletion, a block or an inactive owner ends them.
+ */
+function accessibleBookmarks(userId: string) {
+  const query = db(SESSION_BOOKMARKS_TABLE)
+    .join(SESSIONS_TABLE, `${SESSIONS_TABLE}.id`, `${SESSION_BOOKMARKS_TABLE}.session_id`)
+    .join(USERS_TABLE, `${USERS_TABLE}.id`, `${SESSIONS_TABLE}.owner_id`)
+    .join(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${SESSIONS_TABLE}.owner_id`)
+    .where({ [`${SESSION_BOOKMARKS_TABLE}.user_id`]: userId })
+    .whereNull(`${SESSIONS_TABLE}.deleted_at`);
+  whereActiveAccount(query, USERS_TABLE);
+  return whereNoBlockBetween(query, userId, `${SESSIONS_TABLE}.owner_id`);
 }
 
 export async function listBookmarkedSessions(
   userId: string,
-  limit = 50,
-  offset = 0,
+  { limit, offset }: { limit: number; offset: number },
 ): Promise<BookmarkRow[]> {
-  const query = db(SESSION_BOOKMARKS_TABLE)
-    .join(SESSIONS_TABLE, `${SESSIONS_TABLE}.id`, `${SESSION_BOOKMARKS_TABLE}.session_id`)
+  return accessibleBookmarks(userId)
     .leftJoin(FEED_ITEMS_TABLE, function joinActiveFeedItem() {
       this.on(
         `${FEED_ITEMS_TABLE}.session_id`,
@@ -161,24 +168,28 @@ export async function listBookmarkedSessions(
         `${SESSION_BOOKMARKS_TABLE}.session_id`,
       ).andOnNull(`${FEED_ITEMS_TABLE}.deleted_at`);
     })
-    .join(USERS_TABLE, `${USERS_TABLE}.id`, `${SESSIONS_TABLE}.owner_id`)
-    .join(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${SESSIONS_TABLE}.owner_id`)
     .select<BookmarkRow[]>([
-      `${SESSION_BOOKMARKS_TABLE}.session_id`,
       `${FEED_ITEMS_TABLE}.id as feed_item_id`,
-      `${SESSIONS_TABLE}.title`,
-      `${SESSIONS_TABLE}.completed_at`,
-      `${SESSIONS_TABLE}.visibility`,
       `${SESSIONS_TABLE}.owner_id`,
       `${PROFILES_TABLE}.alias as owner_username`,
       `${USERS_TABLE}.display_name as owner_display_name`,
-      `${SESSION_BOOKMARKS_TABLE}.created_at`,
-      `${SESSIONS_TABLE}.points`,
+      `${SESSIONS_TABLE}.visibility`,
+      `${FEED_ITEMS_TABLE}.published_at`,
+      `${SESSIONS_TABLE}.id as session_id`,
+      `${SESSIONS_TABLE}.title as session_title`,
+      `${SESSIONS_TABLE}.completed_at as session_completed_at`,
+      `${SESSIONS_TABLE}.points as session_points`,
+      `${SESSION_BOOKMARKS_TABLE}.created_at as bookmarked_at`,
     ])
-    .where({ [`${SESSION_BOOKMARKS_TABLE}.user_id`]: userId })
-    .whereNull(`${SESSIONS_TABLE}.deleted_at`);
-  whereNoBlockBetween(query, userId, `${SESSIONS_TABLE}.owner_id`);
-  return query.orderBy(`${SESSION_BOOKMARKS_TABLE}.created_at`, "desc").limit(limit).offset(offset);
+    .orderBy(`${SESSION_BOOKMARKS_TABLE}.created_at`, "desc")
+    .orderBy(`${SESSION_BOOKMARKS_TABLE}.session_id`)
+    .limit(limit)
+    .offset(offset);
+}
+
+export async function countBookmarkedSessions(userId: string): Promise<number> {
+  const row = await accessibleBookmarks(userId).count<{ count: string | number }[]>("* as count");
+  return Number(row[0]?.count ?? 0);
 }
 
 export interface CommentRow {

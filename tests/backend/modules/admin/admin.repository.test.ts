@@ -59,7 +59,7 @@ describe("Admin Repository", () => {
 
   describe("listFeedReports", () => {
     it("should list feed reports", async () => {
-      const query: ListReportsQuery = {};
+      const query: ListReportsQuery = { status: "pending", limit: 50, offset: 0 };
       const mockReports: adminRepository.FeedReport[] = [];
 
       const dbModule = await import("../../../../apps/backend/src/db/index.js");
@@ -140,5 +140,4 @@ describe("Admin Repository", () => {
       );
     });
   });
-
 });

@@ -4,6 +4,12 @@ import { rateLimit } from "../common/rateLimiter.js";
 import { getCookieStatusHandler, saveCookiePreferencesHandler } from "./consent.controller.js";
 import { validate } from "../../utils/validation.js";
 import { SaveCookiePreferencesSchema } from "./consent.schemas.js";
+import { requireAccessToken } from "../auth/auth.middleware.js";
+import {
+  getTrackingConsentHandler,
+  giveTrackingConsentHandler,
+  withdrawTrackingConsentHandler,
+} from "./tracking-consent.controller.js";
 
 export const consentRouter = Router();
 
@@ -22,3 +28,22 @@ consentRouter.post(
   validate(SaveCookiePreferencesSchema),
   asyncHandler(saveCookiePreferencesHandler),
 );
+
+// Consent to daily tracking (ADR-068): the signed-in athlete's own.
+consentRouter
+  .route("/daily-tracking")
+  .get(
+    rateLimit("consent_tracking_read"),
+    requireAccessToken,
+    asyncHandler(getTrackingConsentHandler),
+  )
+  .post(
+    rateLimit("consent_tracking_write"),
+    requireAccessToken,
+    asyncHandler(giveTrackingConsentHandler),
+  )
+  .delete(
+    rateLimit("consent_tracking_write"),
+    requireAccessToken,
+    asyncHandler(withdrawTrackingConsentHandler),
+  );

@@ -3,14 +3,23 @@ import type { Request, Response } from "express";
 
 import {
   addBioValue,
+  addPerfValue,
   createBioAttribute,
+  createPerfAttribute,
   listBioAttributes,
+  listBioValues,
+  listPerfAttributes,
+  listPerfValues,
+  listValuesInRange,
   updateBioVisibility,
+  updatePerfVisibility,
 } from "../../../../apps/backend/src/modules/measurements/measurements.controller.js";
 import {
   addMeasurementValue,
   createMeasurementAttribute,
   listMeasurementAttributesForUser,
+  listMeasurementHistory,
+  listMeasurementsInRange,
   updateMeasurementVisibility,
 } from "../../../../apps/backend/src/modules/measurements/measurements.service.js";
 
@@ -18,8 +27,12 @@ jest.mock("../../../../apps/backend/src/modules/measurements/measurements.servic
   addMeasurementValue: jest.fn(),
   createMeasurementAttribute: jest.fn(),
   listMeasurementAttributesForUser: jest.fn(),
+  listMeasurementHistory: jest.fn(),
+  listMeasurementsInRange: jest.fn(),
   updateMeasurementVisibility: jest.fn(),
 }));
+
+const ATTRIBUTE_ID = "3f0c1f5e-7a53-4a3e-9d62-5f3d9f6a1b2c";
 
 const createResponse = () => {
   const res = {
@@ -120,21 +133,21 @@ describe("measurements controller", () => {
   it("adds a measurement value", async () => {
     const req = {
       user: { sub: "user-1" },
-      params: { attributeId: "attr-1" },
+      params: { attributeId: ATTRIBUTE_ID },
       body: { valueNumber: 10 },
     } as unknown as Request;
     const res = createResponse();
 
     jest
       .mocked(addMeasurementValue)
-      .mockResolvedValue({ attributeId: "attr-1", valueNumber: 10, measuredAt: "now" });
+      .mockResolvedValue({ attributeId: ATTRIBUTE_ID, valueNumber: 10, measuredAt: "now" });
 
     await addBioValue(req, res);
 
-    expect(addMeasurementValue).toHaveBeenCalledWith("bio", "user-1", "attr-1", 10, undefined);
+    expect(addMeasurementValue).toHaveBeenCalledWith("bio", "user-1", ATTRIBUTE_ID, 10, undefined);
     expect(res.status).toHaveBeenCalledWith(201);
     expect(res.json).toHaveBeenCalledWith({
-      latestValue: { attributeId: "attr-1", valueNumber: 10, measuredAt: "now" },
+      latestValue: { attributeId: ATTRIBUTE_ID, valueNumber: 10, measuredAt: "now" },
     });
   });
 
@@ -148,7 +161,7 @@ describe("measurements controller", () => {
     expect(res.status).toHaveBeenCalledWith(400);
 
     await addBioValue(
-      { user: { sub: "user-1" }, params: { attributeId: "attr" }, body: {} } as Request,
+      { user: { sub: "user-1" }, params: { attributeId: ATTRIBUTE_ID }, body: {} } as Request,
       res,
     );
     expect(res.status).toHaveBeenCalledWith(400);
@@ -157,14 +170,14 @@ describe("measurements controller", () => {
   it("updates visibility", async () => {
     const req = {
       user: { sub: "user-1" },
-      params: { attributeId: "attr-1" },
+      params: { attributeId: ATTRIBUTE_ID },
       body: { isVisible: true },
     } as unknown as Request;
     const res = createResponse();
 
     await updateBioVisibility(req, res);
 
-    expect(updateMeasurementVisibility).toHaveBeenCalledWith("bio", "user-1", "attr-1", true);
+    expect(updateMeasurementVisibility).toHaveBeenCalledWith("bio", "user-1", ATTRIBUTE_ID, true);
     expect(res.status).toHaveBeenCalledWith(204);
   });
 
@@ -178,9 +191,82 @@ describe("measurements controller", () => {
     expect(res.status).toHaveBeenCalledWith(400);
 
     await updateBioVisibility(
-      { user: { sub: "user-1" }, params: { attributeId: "attr" }, body: {} } as Request,
+      { user: { sub: "user-1" }, params: { attributeId: ATTRIBUTE_ID }, body: {} } as Request,
       res,
     );
     expect(res.status).toHaveBeenCalledWith(400);
+  });
+
+  it.each([
+    ["recording a value", addBioValue],
+    ["reading the history", listBioValues],
+    ["changing visibility", updateBioVisibility],
+  ])("refuses a malformed measurement ID when %s", async (_action, handler) => {
+    const res = createResponse();
+
+    await handler(
+      {
+        user: { sub: "user-1" },
+        params: { attributeId: "not-a-uuid" },
+        query: {},
+        body: { valueNumber: 10, isVisible: true },
+      } as unknown as Request,
+      res,
+    );
+
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(addMeasurementValue).not.toHaveBeenCalled();
+    expect(listMeasurementHistory).not.toHaveBeenCalled();
+    expect(updateMeasurementVisibility).not.toHaveBeenCalled();
+  });
+
+  it("keeps performance measurements apart from body measurements", async () => {
+    const request = (parts: object) =>
+      ({
+        user: { sub: "user-1" },
+        params: { attributeId: ATTRIBUTE_ID },
+        query: {},
+        ...parts,
+      }) as unknown as Request;
+    const res = createResponse();
+
+    await listPerfAttributes(request({}), res);
+    expect(listMeasurementAttributesForUser).toHaveBeenCalledWith(
+      "perf",
+      "user-1",
+      expect.anything(),
+    );
+    await listPerfValues(request({ query: { limit: "5" } }), res);
+    expect(listMeasurementHistory).toHaveBeenCalledWith("perf", "user-1", ATTRIBUTE_ID, 5);
+    await addPerfValue(request({ body: { valueNumber: 250 } }), res);
+    expect(addMeasurementValue).toHaveBeenCalledWith(
+      "perf",
+      "user-1",
+      ATTRIBUTE_ID,
+      250,
+      undefined,
+    );
+    await updatePerfVisibility(request({ body: { isVisible: false } }), res);
+    expect(updateMeasurementVisibility).toHaveBeenCalledWith("perf", "user-1", ATTRIBUTE_ID, false);
+    await createPerfAttribute(request({ body: {} }), res);
+    expect(res.status).toHaveBeenLastCalledWith(400);
+    expect(createMeasurementAttribute).not.toHaveBeenCalled();
+  });
+
+  it("lists what was recorded in a range and refuses one that is too long", async () => {
+    const from = "2026-12-01T00:00:00Z";
+    const range = (to: string) =>
+      ({ user: { sub: "user-1" }, query: { from, to, lang: "de" } }) as unknown as Request;
+    const res = createResponse();
+    jest.mocked(listMeasurementsInRange).mockResolvedValue([]);
+
+    const to = "2026-12-31T00:00:00Z";
+    await listValuesInRange(range(to), res);
+    expect(listMeasurementsInRange).toHaveBeenCalledWith("user-1", { from, to }, "de");
+    expect(res.json).toHaveBeenCalledWith({ values: [] });
+    await expect(listValuesInRange(range("2027-12-31T00:00:00Z"), res)).rejects.toMatchObject({
+      status: 400,
+      code: "INVALID_RANGE",
+    });
   });
 });

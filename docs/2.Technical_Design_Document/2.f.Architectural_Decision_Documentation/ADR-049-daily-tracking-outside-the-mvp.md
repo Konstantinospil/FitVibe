@@ -1,7 +1,7 @@
 # ADR-049: Daily tracking stays outside the MVP
 
 **Date:** 2026-12-03
-**Status:** Accepted
+**Status:** Partly superseded by ADR-063 (2026-12-22): #291, #292 and #293 are back in scope, requirement first
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** Issues #291, #292, #293, #460, #261, PRD §Vibes (Regeneration), MVP plan decision D2
 

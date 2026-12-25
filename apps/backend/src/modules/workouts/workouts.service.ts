@@ -1,3 +1,4 @@
+import { asSavedWorkout } from "../sessions/sessions.normalization.js";
 import { v4 as uuidv4 } from "uuid";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
@@ -181,7 +182,8 @@ export async function getWorkout(viewerId: string, id: string): Promise<WorkoutD
   const typeCodes = await findExerciseTypeCodes(
     session.exercises.flatMap((exercise) => (exercise.exercise_id ? [exercise.exercise_id] : [])),
   );
-  return { ...toCard(row, viewerId), ...plannedStructure(session, typeCodes) };
+  const saved = asSavedWorkout(session, row.created_at, { withResults: false });
+  return { ...toCard(row, viewerId), ...plannedStructure(saved, typeCodes) };
 }
 
 export async function renameOrShareWorkout(
@@ -261,6 +263,10 @@ export async function planWorkout(
       // Another athlete's notes stay theirs: a public workout shares only its structure.
       ...(ownWorkout ? {} : { notes: null }),
     },
-    { sharedSourceOwnerId: ownWorkout ? undefined : row.owner_id, templateId: row.id },
+    {
+      sharedSourceOwnerId: ownWorkout ? undefined : row.owner_id,
+      templateId: row.id,
+      workoutSavedAt: row.created_at,
+    },
   );
 }

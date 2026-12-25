@@ -39,6 +39,7 @@ describe("Vibeform preference service", () => {
       templateVersion: 1,
       bodyProfile: "balanced",
       motionEnabled: true,
+      useBodyMeasurements: false,
     });
   });
 
@@ -49,6 +50,7 @@ describe("Vibeform preference service", () => {
       template_version: 1,
       body_profile: "balanced",
       motion_enabled: true,
+      use_body_measurements: false,
       created_at: "2026-09-19T00:00:00.000Z",
       updated_at: "2026-09-19T00:00:00.000Z",
     });
@@ -58,6 +60,7 @@ describe("Vibeform preference service", () => {
       template_version: preferences.templateVersion,
       body_profile: preferences.bodyProfile,
       motion_enabled: preferences.motionEnabled,
+      use_body_measurements: preferences.useBodyMeasurements,
       created_at: "2026-09-19T00:00:00.000Z",
       updated_at: "2026-09-19T00:01:00.000Z",
     }));
@@ -72,6 +75,7 @@ describe("Vibeform preference service", () => {
       templateVersion: 1,
       bodyProfile: "hip-dominant",
       motionEnabled: false,
+      useBodyMeasurements: false,
     });
 
     expect(mockedRepository.upsertVibeformPreferences).toHaveBeenCalledWith(userId, {
@@ -79,6 +83,7 @@ describe("Vibeform preference service", () => {
       templateVersion: 1,
       bodyProfile: "hip-dominant",
       motionEnabled: false,
+      useBodyMeasurements: false,
     });
   });
 });
@@ -125,7 +130,30 @@ describe("Vibeform profile service", () => {
     expect(profile.metrics.agility).toBeCloseTo(normalizeVibeLevel(1000), 9);
   });
 
+  it("keeps the body neutral until the athlete opts in to body measurements (issue 271)", async () => {
+    mockedMeasurementsRepository.getLatestBioValuesByKeys.mockResolvedValue({
+      weight_kg: { key: "weight_kg", valueNumber: 81, measuredAt: "2026-09-18T00:00:00Z" },
+      height_cm: { key: "height_cm", valueNumber: 180, measuredAt: "2026-09-01T00:00:00Z" },
+    });
+    mockedSessionsRepository.listRegionalStrengthStimuli.mockResolvedValue([]);
+    mockedVibeLevelRepository.getAllDomainVibeLevels.mockResolvedValue(new Map());
+
+    const profile = await getVibeformProfile(userId, new Date("2026-09-19T18:00:00.000Z"));
+
+    expect(profile.metrics).toMatchObject({ bmi: null, heightCm: null });
+  });
+
   it("normalizes persisted source data into the renderer contract", async () => {
+    mockedRepository.findVibeformPreferences.mockResolvedValue({
+      user_id: userId,
+      template_code: "flow",
+      template_version: 1,
+      body_profile: "balanced",
+      motion_enabled: true,
+      use_body_measurements: true,
+      created_at: "2026-09-19T00:00:00.000Z",
+      updated_at: "2026-09-19T00:00:00.000Z",
+    });
     mockedMeasurementsRepository.getLatestBioValuesByKeys.mockResolvedValue({
       weight_kg: { key: "weight_kg", valueNumber: 81, measuredAt: "2026-09-18T00:00:00Z" },
       height_cm: { key: "height_cm", valueNumber: 180, measuredAt: "2026-09-01T00:00:00Z" },
@@ -158,6 +186,7 @@ describe("Vibeform profile service", () => {
         templateVersion: 1,
         bodyProfile: "balanced",
         motionEnabled: true,
+        useBodyMeasurements: true,
       },
       metrics: {
         intelligence: 0,

@@ -3,30 +3,38 @@
  */
 
 import type { Request, Response } from "express";
+import { z } from "zod";
 import { HttpError, readRouteParam } from "../../utils/http.js";
 import * as service from "./admin.service.js";
 import { db } from "../../db/index.js";
-import type { ListReportsQuery, SearchUsersQuery } from "./admin.types.js";
+import type { SearchUsersQuery } from "./admin.types.js";
 import { assertFreshPrivilegedTotp } from "./superadmin.service.js";
 import { isAdminAssignableRole } from "./admin-user-guard.js";
 
+/** Reports per page of the moderation queue. */
+export const ADMIN_REPORT_PAGE_LIMITS = { default: 50, max: 100 } as const;
+
+const reportsQuerySchema = z.object({
+  status: z.enum(["pending", "reviewed", "dismissed", "all"]).default("pending"),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .default(ADMIN_REPORT_PAGE_LIMITS.default)
+    .transform((limit) => Math.min(limit, ADMIN_REPORT_PAGE_LIMITS.max)),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
 /**
- * List feed reports
+ * List feed reports, newest first, one page at a time (US-3.7-AC02)
  * GET /api/v1/admin/reports
  */
 export async function listReportsHandler(req: Request, res: Response): Promise<void> {
-  const status = req.query.status as "pending" | "reviewed" | "dismissed" | "all" | undefined;
-  const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
-  const offset = req.query.offset ? parseInt(req.query.offset as string, 10) : 0;
-
-  const query: ListReportsQuery = {
-    status: status ?? "pending",
-    limit: Math.min(limit, 100), // Cap at 100
-    offset,
-  };
-
-  const reports = await service.listReports(query);
-  res.json({ reports });
+  const query = reportsQuerySchema.safeParse(req.query);
+  if (!query.success) {
+    throw new HttpError(400, "INVALID_QUERY", "Invalid report filter or page");
+  }
+  res.json(await service.listReports(query.data));
 }
 
 /**

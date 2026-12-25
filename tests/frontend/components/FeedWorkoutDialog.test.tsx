@@ -80,7 +80,7 @@ describe("FeedWorkoutDialog", () => {
   const onClose = vi.fn();
   const onCopied = vi.fn();
 
-  const renderDialog = (item = feedItem()) =>
+  const renderDialog = (item: api.SharedWorkout = feedItem()) =>
     render(
       <QueryClientProvider client={queryClient}>
         <FeedWorkoutDialog item={item} viewerId={VIEWER} onClose={onClose} onCopied={onCopied} />
@@ -95,6 +95,20 @@ describe("FeedWorkoutDialog", () => {
   afterEach(async () => {
     await cleanupQueryClient(queryClient);
     vi.clearAllMocks();
+  });
+
+  it("still copies and unbookmarks a workout that is no longer shared (ADR-010)", async () => {
+    renderDialog({ ...feedItem({ isBookmarked: true }), feedItemId: null });
+    const dialog = await screen.findByRole("dialog", { name: "Hill sprints" });
+
+    expect(within(dialog).getByText("feedWorkout.noLongerShared")).toBeInTheDocument();
+    expect(within(dialog).getByText("feedWorkout.copy.confirm")).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /addNod/ })).toBeNull();
+    expect(within(dialog).queryByText("feedWorkout.actions.report")).toBeNull();
+    expect(mocked.comments).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByText("feedWorkout.actions.unbookmark"));
+    await waitFor(() => expect(mocked.unbookmark).toHaveBeenCalledWith("session-1"));
   });
 
   it("offers a nod on another athlete's performance, and only its count on one's own (ADR-053)", async () => {

@@ -1,0 +1,60 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const SRC = path.resolve(__dirname, "../../../apps/frontend/src");
+const ENTRY = path.join(SRC, "bootstrap.ts");
+
+/** Who may show a section's keys: each loads its bundle (`i18n/pageStrings.ts`) first. */
+const OWNERS: Record<string, string[]> = {
+  settings: ["pages/Settings.tsx", "components/FirstLoginTwoFactorPrompt.tsx"],
+  insightsSurface: ["pages/Insights.tsx"],
+  liveWorkout: ["pages/LiveWorkout.tsx"],
+};
+
+const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g;
+
+function resolveImport(from: string, specifier: string): string | undefined {
+  // Some modules name the compiled file ("./Router.js").
+  const base = path.resolve(path.dirname(from), specifier.replace(/\.js$/, ""));
+  return [
+    `${base}.tsx`,
+    `${base}.ts`,
+    path.join(base, "index.tsx"),
+    path.join(base, "index.ts"),
+    base,
+  ]
+    .filter((file) => /\.tsx?$/.test(file))
+    .find((file) => fs.existsSync(file));
+}
+
+/** Every module the app loads, without going through the files in `stopAt`. */
+function reachable(stopAt: ReadonlySet<string>): Set<string> {
+  const seen = new Set([ENTRY]);
+  const queue = [ENTRY];
+  for (let file = queue.pop(); file; file = queue.pop()) {
+    for (const [, specifier] of fs.readFileSync(file, "utf8").matchAll(IMPORT)) {
+      const next = resolveImport(file, specifier);
+      if (next && !seen.has(next) && !stopAt.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return seen;
+}
+
+describe("page strings are used only where they are loaded", () => {
+  it.each(Object.entries(OWNERS))("%s", (section, owners) => {
+    const ownerFiles = owners.map((owner) => path.join(SRC, owner));
+    const everything = reachable(new Set());
+    // The walk works at all: it finds the owners from the entry.
+    expect(ownerFiles.filter((owner) => !everything.has(owner))).toEqual([]);
+
+    const key = new RegExp(`["'\`]${section}\\.[a-zA-Z]`);
+    const strays = [...reachable(new Set(ownerFiles))]
+      .filter((file) => key.test(fs.readFileSync(file, "utf8")))
+      .map((file) => path.relative(SRC, file));
+    expect(strays).toEqual([]);
+  });
+});

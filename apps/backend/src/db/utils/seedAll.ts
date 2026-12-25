@@ -1,13 +1,14 @@
 import db from "../index.js";
 import { logger } from "../../config/logger.js";
 import { toErrorPayload } from "../../utils/error.utils.js";
+import { GLOBAL_EXERCISE_COUNT } from "../fixtures/globalExerciseCount.js";
 
 const REQUIRED_SEED_COUNTS = [
   { table: "roles", minCount: 4 },
   { table: "genders", minCount: 4 },
   { table: "fitness_levels", minCount: 5 },
   { table: "exercise_types", minCount: 24 },
-  { table: "exercises", minCount: 300 },
+  { table: "exercises", minCount: GLOBAL_EXERCISE_COUNT },
   { table: "badge_catalog", minCount: 36 },
   { table: "bio_attributes", minCount: 11 },
   { table: "perf_attributes", minCount: 12 },

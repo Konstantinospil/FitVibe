@@ -55,7 +55,7 @@
         },
         "trainingWellness": {
           "category": "Données d'entraînement et de bien-être",
-          "examples": "Journaux d'entraînement, exercices effectués, séries/répétitions, charges, rythme, données de fréquence cardiaque ou de puissance (si connecté), RPE, mesures corporelles, vérifications de bien-être",
+          "examples": "Journaux d'entraînement, exercices effectués, séries/répétitions, charges, rythme, données de fréquence cardiaque ou de puissance (si connecté), RPE, mesures corporelles, humeur, stress et qualité du sommeil dans le Journal, heures de début et de fin des jeûnes, poids importés depuis un fichier",
           "source": "Fourni par vous ou via des intégrations que vous connectez"
         },
         "socialCommunity": {
@@ -90,7 +90,7 @@
         }
       }
     },
-    "specialCategoriesNote": "Nous n'avons pas l'intention de collecter des catégories spéciales de données (telles que les diagnostics médicaux) sauf si clairement nécessaire pour une fonctionnalité et permis par la loi. Le cas échéant, nous demanderons votre consentement explicite."
+    "specialCategoriesNote": "Nous n'avons pas l'intention de collecter des catégories spéciales de données (telles que les diagnostics médicaux) sauf si clairement nécessaire pour une fonctionnalité et permis par la loi. Le cas échéant, nous demanderons votre consentement explicite. Le suivi quotidien est une telle fonctionnalité : votre humeur, votre stress et la qualité de votre sommeil, vos périodes de jeûne et les poids que vous importez depuis un fichier sont des informations sur votre santé. Nous demandons votre consentement explicite avant d'en conserver. Vous pouvez le retirer à tout moment dans les paramètres, sous Confidentialité ; les entrées du Journal, les jeûnes et les poids importés sont alors supprimés."
   },
   "section4": {
     "title": "4. Sources d'information",
@@ -109,6 +109,7 @@
       "Fournir, exploiter et maintenir les Services, y compris les outils de planification, les journaux d'entraînement et les tableaux de bord d'analyse.",
       "Personnaliser votre expérience, par exemple en adaptant les unités, la langue et le contenu suggéré à votre profil.",
       "Générer des résumés d’entraînement, des tendances et des analyses à partir de vos données historiques.",
+      "Vous présenter le suivi quotidien que vous choisissez de tenir : votre humeur, votre stress et la qualité de votre sommeil, vos périodes de jeûne et votre poids, y compris les poids importés depuis un fichier. Vous les retrouvez dans le Journal, le calendrier et l'historique de vos mesures, et nous vous envoyons un seul rappel par e-mail lorsqu'un jeûne dure depuis 24 heures. Les entrées du Journal et les périodes de jeûne ne sont visibles que par vous et ne servent ni aux points ni aux classements.",
       "Vous authentifier, sécuriser les comptes, détecter et prévenir la fraude et les abus, et protéger l'intégrité de la plateforme.",
       "Exploiter les fonctionnalités sociales et communautaires telles que les abonnements, commentaires, classements et plans partagés lorsque vous choisissez de les utiliser.",
       "Communiquer avec vous concernant les mises à jour de service, les avis de sécurité et les messages administratifs. Les communications marketing sont envoyées uniquement où permis par la loi et selon vos préférences.",
@@ -126,7 +127,7 @@
       },
       {
         "title": "Consentement :",
-        "content": "Par exemple, lorsque vous acceptez de recevoir des e-mails marketing ou des notifications push, rendez certains contenus publics, connectez des intégrations tierces ou activez des fonctions d’analyse ou des cookies facultatifs lorsque la loi l’exige. Vous pouvez retirer votre consentement à tout moment, sans remettre en cause la licéité du traitement effectué avant ce retrait."
+        "content": "Par exemple, lorsque vous acceptez de recevoir des e-mails marketing ou des notifications push, rendez certains contenus publics, connectez des intégrations tierces ou activez des fonctions d’analyse ou des cookies facultatifs lorsque la loi l’exige. Vous pouvez retirer votre consentement à tout moment, sans remettre en cause la licéité du traitement effectué avant ce retrait. Pour les données de santé que vous enregistrez dans le suivi quotidien, nous nous fondons sur votre consentement explicite."
       },
       {
         "title": "Intérêts légitimes :",
@@ -272,7 +273,7 @@
   },
   "section13": {
     "title": "13. Données des enfants",
-    "subtitle": "Les Services ne sont pas destinés aux enfants de moins de 16 ans, ou tout âge plus élevé fixé par la loi applicable dans votre juridiction pour le consentement en ligne.",
+    "subtitle": "Les Services ne sont pas destinés aux enfants de moins de 13 ans, ou tout âge plus élevé fixé par la loi applicable dans votre juridiction pour le consentement en ligne.",
     "items": [
       "Nous ne collectons pas sciemment de données personnelles d'enfants sous l'âge minimum applicable.",
       "Si nous apprenons que nous avons collecté des données personnelles d'un tel enfant sans consentement approprié, nous les supprimerons dès que raisonnablement possible."

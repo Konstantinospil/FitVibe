@@ -6,6 +6,7 @@
 const surfaceSelectors = Object.freeze({
   "/": '[data-app-surface="home"]',
   "/calendar": ".calendar-surface[aria-labelledby='calendar-title']",
+  "/journal": '[data-app-surface="journal"]',
   "/log": '[data-app-surface="log"]',
   "/insights": '[data-app-surface="insights"]',
   "/library": '[data-app-surface="library"]',

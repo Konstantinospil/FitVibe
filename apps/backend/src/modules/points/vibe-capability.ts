@@ -4,8 +4,9 @@ import { VIBE_DOMAIN_CODES } from "./vibe-level.constants.js";
 
 /*
  * ADR-041: a per-Vibe capability with experience-softened decay. It is a
- * training-derived estimate that drives the Vibeform and Vibe balance only;
- * points, Vibe levels and leaderboards (ADR-034) never read it.
+ * training-derived estimate that drives the Vibeform, Vibe balance and the Vibe
+ * level athletes see (ADR-061). Points, leaderboards and the internal
+ * progression rating (ADR-034) never read it.
  *
  *   Retention(E, R) = exp(− k0_v / ln(E + e) · R^p)
  *   C               = V · ln(E + 1) · Retention(E, R)
@@ -88,7 +89,10 @@ export interface VibeTrainingEvent {
 
 export interface VibeCapability {
   domain: DomainCode;
-  /** Capability for display: never below the floor share of the peak. */
+  /**
+   * Capability for display: never below the floor share of the peak. This is
+   * also the Vibe level athletes see (ADR-061): 0 at the start, no upper limit.
+   */
   capability: number;
   peak: number;
   /** Capability ÷ max(peak, starter peak), in [0, 1]; null when the Vibe was never trained. */

@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../../db/connection.js";
 import { HttpError } from "../../utils/http.js";
+import { insertAudit } from "../common/audit.util.js";
 import {
   listExercises,
   getExercise,
@@ -83,6 +84,23 @@ async function ensureNameUnique(ownerId: string | null, name: string, excludeId?
   }
 }
 
+/** Global exercises reach every athlete, so each change to one is recorded. */
+async function auditGlobalChange(
+  action: "create" | "update" | "archive",
+  exercise: Pick<Exercise, "id" | "name" | "owner_id">,
+  actorUserId: string,
+) {
+  if (exercise.owner_id === null) {
+    await insertAudit({
+      actorUserId,
+      entityType: "exercises",
+      action,
+      entityId: exercise.id,
+      metadata: { name: exercise.name },
+    });
+  }
+}
+
 export async function getAll(
   userId: string,
   query: ExerciseQuery,
@@ -152,6 +170,7 @@ export async function createOne(
     throw new HttpError(500, "EXERCISE_CREATE_FAILED", "EXERCISE_CREATE_FAILED");
   }
 
+  await auditGlobalChange("create", created, userId);
   return created;
 }
 
@@ -223,6 +242,7 @@ export async function updateOne(
     if (!refreshed) {
       throw new HttpError(500, "EXERCISE_REFRESH_FAILED", "EXERCISE_REFRESH_FAILED");
     }
+    await auditGlobalChange("update", refreshed, userId);
     return refreshed;
   }
 
@@ -250,4 +270,5 @@ export async function archiveOne(id: string, userId: string, isAdmin = false): P
   if (affected === 0) {
     throw new HttpError(404, ERROR_NOT_FOUND, "EXERCISE_NOT_FOUND");
   }
+  await auditGlobalChange("archive", { ...existing, owner_id: ownerId }, userId);
 }

@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-23
 
 ---
 
 ## Criterion
 
-Users can view their bookmarked sessions via GET /api/v1/users/me/bookmarks with pagination.
+The Library's Bookmarks tab lists the athlete's bookmarked workouts, most recently bookmarked first, from `GET /api/v1/feed/bookmarks` (50 by default, at most 100, with the total). Each opens the workout dialog. A workout that is no longer shared can still be copied and unbookmarked, but not nodded, commented on or reported.
 
 **SMART Criteria Checklist**:
 
@@ -30,8 +30,9 @@ E2E tests verify bookmark collection view.
 
 ## Evidence Required
 
-- Bookmark collection view tests
-- UI screenshots
+- `tests/backend/integration/follow-bookmark-lists.integration.test.ts`
+- `tests/frontend/components/SocialLists.test.tsx`
+- `tests/frontend/e2e/community.spec.cjs`
 
 ## Verification
 
@@ -49,6 +50,6 @@ E2E tests verify bookmark collection view.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-23  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

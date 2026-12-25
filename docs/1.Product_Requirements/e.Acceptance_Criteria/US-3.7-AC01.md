@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-24
 
 ---
 
 ## Criterion
 
-Users can report inappropriate content (sessions or comments) via POST /api/v1/feed/report with reason and details; reports are idempotent.
+Users report sessions through `POST /api/v1/feed/item/:feedItemId/report` and comments through `POST /api/v1/feed/comments/:commentId/report`, with a reason and optional details. A repeated request with the same `Idempotency-Key` creates one report.
 
 **SMART Criteria Checklist**:
 
@@ -49,6 +49,6 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-24  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

@@ -27,7 +27,18 @@ const LOCALES = fs
 const WIDTHS = [320, 360, 390, 480, 640, 720, 768, 900, 1024, 1180, 1280, 1366, 1440];
 const HEIGHT = 900;
 
-const APP_ROUTES = ["/", "/calendar", "/log", "/insights", "/library", "/dashboard", "/settings"];
+const LIVE_SESSION_ID = "guard-live";
+const LIVE_ROUTE = `/start/${LIVE_SESSION_ID}`;
+const APP_ROUTES = [
+  "/",
+  "/calendar",
+  "/log",
+  "/insights",
+  "/library",
+  "/dashboard",
+  "/settings",
+  LIVE_ROUTE,
+];
 const PUBLIC_ROUTES = ["/login", "/register", "/forgot-password", "/terms"];
 
 const HOUR_MS = 3_600_000;
@@ -79,6 +90,62 @@ async function useWorkoutHistory(page: Page) {
   );
 }
 
+/** A workout in progress for `/start/:id` (#365): a recorded set, a due one and an added exercise. */
+async function useLiveWorkout(page: Page) {
+  const set = (id: string, order: number, values: object = {}) => ({
+    id,
+    order_index: order,
+    status: "planned",
+    source: "prescribed",
+    planned: { reps: 8, weight_kg: 102.5, rest_sec: 90 },
+    ...values,
+  });
+  const startedAt = new Date(Date.now() - HOUR_MS).toISOString();
+  const live = {
+    id: LIVE_SESSION_ID,
+    owner_id: "guard-owner",
+    title: "Long intervals, tempo and threshold work before the race",
+    planned_at: startedAt,
+    planned_duration_min: 60,
+    status: "in_progress",
+    visibility: "private",
+    started_at: startedAt,
+    paused_at: null,
+    paused_seconds: 0,
+    set_started_at: startedAt,
+    exercises: [
+      {
+        id: "guard-exercise-1",
+        session_id: LIVE_SESSION_ID,
+        exercise_name: "Single-arm dumbbell bench-supported row",
+        order_index: 1,
+        status: "planned",
+        source: "prescribed",
+        sets: [
+          set("guard-set-1", 1, { status: "completed", reps: 8, weight_kg: 102.5, work_sec: 45 }),
+          set("guard-set-2", 2),
+        ],
+      },
+      {
+        id: "guard-exercise-2",
+        session_id: LIVE_SESSION_ID,
+        exercise_name: "Plank",
+        order_index: 2,
+        status: "planned",
+        source: "added",
+        sets: [set("guard-set-3", 1, { source: "added", planned: { duration_sec: 60 } })],
+      },
+    ],
+  };
+  await page.route(`**/api/v1/sessions/${LIVE_SESSION_ID}`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(live),
+    }),
+  );
+}
+
 async function useLocale(page: Page, locale: string) {
   // Registered after prepareVisualPage, so these run last and win.
   await page.addInitScript((code: string) => {
@@ -127,6 +194,7 @@ for (const locale of LOCALES) {
       await prepareVisualPage(page, testInfo, { authenticated: surface.authenticated });
       await useLocale(page, locale);
       await useWorkoutHistory(page);
+      await useLiveWorkout(page);
 
       const failures: string[] = [];
       for (const route of surface.routes) {
@@ -152,6 +220,7 @@ for (const locale of LOCALES) {
 test("app pages have exactly one top-level main landmark", async ({ page }, testInfo) => {
   skipUnlessMatrix(testInfo, { themes: ["light"], viewports: ["lg"] });
   await prepareVisualPage(page, testInfo, { authenticated: true });
+  await useLiveWorkout(page);
 
   for (const route of APP_ROUTES) {
     await openPage(page, route);

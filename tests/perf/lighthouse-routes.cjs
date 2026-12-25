@@ -16,6 +16,7 @@ const publicRoutes = [
 const athleteRoutes = [
   "/",
   "/calendar",
+  "/journal",
   "/log",
   "/insights",
   "/library",
@@ -53,6 +54,8 @@ const conditionalRoutes = [
 const backofficeRoutes = [
   { mode: "backoffice-public", path: "/login" },
   { mode: "backoffice-admin", path: "/translations" },
+  { mode: "backoffice-admin", path: "/measurements" },
+  { mode: "backoffice-admin", path: "/exercises" },
   { mode: "backoffice-admin", path: "/legal-publications" },
   { mode: "backoffice-admin", path: "/messages" },
   { mode: "backoffice-admin", path: "/audit-logs" },

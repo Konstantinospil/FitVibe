@@ -65,6 +65,8 @@ export interface UserProfile {
   trainingFrequency?: string | null;
   /** `YYYY-MM-DD`, or null when the account has none; only in the owner's own profile. */
   dateOfBirth?: string | null;
+  /** Whether adults-only features are open to the account; the server decides (FR-017). */
+  isAdult?: boolean;
   locale?: string;
   preferredLang?: UserLanguage;
   defaultVisibility?: SessionVisibility;
@@ -123,6 +125,7 @@ interface UserDetail {
     fitnessLevel: string | null;
     trainingFrequency: string | null;
     dateOfBirth?: string | null;
+    isAdult?: boolean;
   };
 }
 
@@ -153,6 +156,7 @@ function toUserProfile(data: UserDetail): UserProfile {
     fitnessLevel: data.profile?.fitnessLevel ?? null,
     trainingFrequency: data.profile?.trainingFrequency ?? null,
     dateOfBirth: data.profile?.dateOfBirth ?? null,
+    isAdult: data.profile?.isAdult ?? false,
     locale: data.locale,
     preferredLang: data.preferredLang,
     defaultVisibility: data.defaultVisibility,
@@ -706,6 +710,8 @@ export interface PrivacySettings {
   showEmail: boolean;
   showWeight: boolean;
   showFitnessLevel: boolean;
+  /** Appear on leaderboards to others (ADR-048); off by default. */
+  showOnLeaderboard: boolean;
 }
 
 export async function getPrivacySettings(): Promise<PrivacySettings> {

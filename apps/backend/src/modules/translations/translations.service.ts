@@ -22,6 +22,7 @@ import type {
 } from "./translations.types.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
+import { NESTED_TRANSLATION_NAMESPACES } from "../../config/translation-namespaces.js";
 
 const ATTRIBUTE_NAMESPACE = "user_attributes";
 const DEFAULT_ATTRIBUTE_LANGUAGE = "en";
@@ -44,6 +45,8 @@ export async function getLanguageTranslations(
   return getTranslationsNested(language, namespace);
 }
 
+const NESTED_NAMESPACES: ReadonlySet<string> = new Set(NESTED_TRANSLATION_NAMESPACES);
+
 /**
  * Get all namespaces for a language merged together
  */
@@ -56,12 +59,8 @@ export async function getAllTranslationsForLanguage(
 
   for (const ns of namespaces) {
     const nsTranslations = await getTranslationsNested(language, ns);
-    if (ns === "terms") {
-      allTranslations.terms = nsTranslations;
-    } else if (ns === "privacy") {
-      allTranslations.privacy = nsTranslations;
-    } else if (ns === "cookie") {
-      allTranslations.cookie = nsTranslations;
+    if (NESTED_NAMESPACES.has(ns)) {
+      allTranslations[ns] = nsTranslations;
     } else {
       // Merge common and auth at root level
       Object.assign(allTranslations, nsTranslations);

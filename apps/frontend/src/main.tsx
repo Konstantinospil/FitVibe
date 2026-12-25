@@ -6,7 +6,7 @@ import "./styles/components.css";
 import "./styles/surfaces.css";
 import { installErrorReporting } from "./utils/errorReporter";
 import { ensurePrivateTranslationsLoaded, minimalTranslationsReady } from "./i18n/config";
-import { prefetchLegalStrings } from "./i18n/legalStrings";
+import { prefetchPageStrings } from "./i18n/pageStrings";
 // Theme store is small and needed immediately to prevent FOUC
 import { applyTheme, useThemeStore } from "./store/theme.store";
 import { useAuthStore } from "./store/auth.store";
@@ -26,7 +26,7 @@ if (import.meta.env.PROD) {
 // This only downloads strings; ProtectedRoutes still gates on readiness.
 if (useAuthStore.getState().isAuthenticated) {
   void ensurePrivateTranslationsLoaded().catch(() => undefined);
-  prefetchLegalStrings(window.location.pathname);
+  prefetchPageStrings(window.location.pathname);
   // The preference and guard reads only need the session cookie. Start them
   // now instead of after the protected-route chunk and its i18n dependencies.
   startAuthenticatedPrefetch();

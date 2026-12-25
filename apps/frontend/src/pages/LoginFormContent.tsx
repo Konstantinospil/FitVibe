@@ -45,7 +45,7 @@ const LoginFormContent: React.FC = () => {
 
     // Validate inputs
     if (!email.trim() || !password) {
-      setError(t("auth.login.fillAllFields"));
+      setError(t("auth.register.fillAllFields"));
       return;
     }
 

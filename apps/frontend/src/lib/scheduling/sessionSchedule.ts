@@ -20,6 +20,19 @@ export const localDateKey = (value: Date | string): string => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
+/** Parses a local day key back into a local date at midnight. */
+export const dayFromKey = (key: string): Date => {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+};
+
+/** The same local time a number of calendar days later (or earlier). */
+export const addDays = (date: Date, days: number): Date => {
+  const copy = new Date(date);
+  copy.setDate(copy.getDate() + days);
+  return copy;
+};
+
 /** Local time of day of an instant as `HH:MM`, the value format of a time input. */
 export const localTimeKey = (value: Date | string): string => {
   const date = new Date(value);

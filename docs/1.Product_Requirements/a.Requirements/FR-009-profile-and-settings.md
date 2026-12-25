@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-05  
+**Updated**: 2026-12-24  
 **Completed**: 2025-01-21
 
 ---
@@ -40,8 +40,10 @@ Enable users to manage their profile information, preferences, and account setti
 
 The system shall allow users to edit the following profile fields:
 
-- **Alias**: User's display name (text, max length TBD)
-- **Weight**: User's current weight with unit selection (kg/lbs)
+- **Alias**: The athlete's unique handle (3–32 characters: letters, numbers, dots, dashes, underscores; one change every 30 days)
+- **Display name**: The name shown to others (1–120 characters)
+- **Bio**: Up to 500 characters
+- **Weight**: User's current weight, 20–400 kg, shown and entered in the unit chosen in Preferences
 - **Fitness Level**: User's self-assessed fitness level (enum: beginner, intermediate, advanced, elite)
 - **Avatar**: Profile image (max 5MB, formats: JPEG, PNG, WebP)
 - **Training Frequency**: User's typical training frequency for personalization
@@ -118,8 +120,6 @@ The following fields shall be immutable after initial registration:
 
 ## Open Questions
 
-- What is the maximum length for alias/display name?
-- What are the valid weight ranges (min/max)?
 - Should there be avatar moderation/review?
 - Should training frequency be auto-calculated from logged sessions?
 
@@ -146,8 +146,8 @@ FR-009 covers ordinary profile and preference management completed under E1. The
 
 ✅ **Profile Fields**:
 
-- Alias editing (3-50 characters, URL-safe, case-insensitive unique)
-- Weight editing with unit selection (kg/lb, range 20-500 kg)
+- Alias editing (3-32 characters, URL-safe, case-insensitive unique)
+- Weight editing with unit selection (kg/lb, range 20-400 kg)
 - Fitness level selection (beginner, intermediate, advanced, elite)
 - Training frequency selection (rarely, 1_2_per_week, 3_4_per_week, 5_plus_per_week)
 
@@ -162,7 +162,7 @@ FR-009 covers ordinary profile and preference management completed under E1. The
 
 - All fields validated with Zod schemas
 - Alias uniqueness enforced (case-insensitive)
-- Weight range validation (20-500 kg)
+- Weight range validation (20-400 kg)
 - Unit conversion (lb → kg) handled automatically
 
 ✅ **Testing**:
@@ -195,5 +195,5 @@ FR-009 covers ordinary profile and preference management completed under E1. The
 
 ---
 
-**Last Updated**: 2026-12-05  
+**Last Updated**: 2026-12-24  
 **Next Review**: N/A (completed scope; the date-of-birth amendment is tracked under FR-017)

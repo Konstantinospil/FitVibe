@@ -44,12 +44,16 @@ const IMMUTABLE_PROFILE_FIELDS = ["date_of_birth", "gender", "dateOfBirth", "gen
 const updateProfileSchema = z
   .object({
     username: usernameSchema.optional(),
-    displayName: z.string().min(1).max(120).optional(),
-    bio: z.string().max(500).optional(),
+    displayName: z
+      .string()
+      .min(1)
+      .max(AUTH_SECURITY_POLICY.account.displayNameMaxLength)
+      .optional(),
+    bio: z.string().max(AUTH_SECURITY_POLICY.account.bioMaxLength).optional(),
     alias: z
       .string()
-      .min(3)
-      .max(32)
+      .min(AUTH_SECURITY_POLICY.account.aliasMinLength)
+      .max(AUTH_SECURITY_POLICY.account.aliasMaxLength)
       .regex(
         /^[a-zA-Z0-9_.-]+$/,
         "Alias may only contain letters, numbers, underscores, dots, or dashes",
@@ -114,6 +118,7 @@ const privacyPatchSchema = z
     showEmail: z.boolean().optional(),
     showWeight: z.boolean().optional(),
     showFitnessLevel: z.boolean().optional(),
+    showOnLeaderboard: z.boolean().optional(),
   })
   .refine((value) => Object.values(value).some((field) => field !== undefined), {
     message: "At least one privacy field is required",

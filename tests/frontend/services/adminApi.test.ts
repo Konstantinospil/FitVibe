@@ -36,7 +36,7 @@ describe("adminApi", () => {
       ];
 
       (apiClient.get as ReturnType<typeof vi.fn>).mockResolvedValue({
-        data: { reports: mockReports },
+        data: { data: mockReports },
       });
 
       const result = await listReports();
@@ -51,7 +51,7 @@ describe("adminApi", () => {
     it("should fetch reports with filters", async () => {
       const mockReports: FeedReport[] = [];
       (apiClient.get as ReturnType<typeof vi.fn>).mockResolvedValue({
-        data: { reports: mockReports },
+        data: { data: mockReports },
       });
 
       await listReports({ status: "pending", limit: 10, offset: 0 });

@@ -1,3 +1,4 @@
+import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import crypto from "crypto";
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
@@ -292,11 +293,11 @@ export async function canChangeAlias(
     (now.getTime() - lastChange.getTime()) / (1000 * 60 * 60 * 24),
   );
 
-  if (daysSinceChange >= 30) {
+  if (daysSinceChange >= AUTH_SECURITY_POLICY.account.aliasChangeIntervalDays) {
     return { allowed: true };
   }
 
-  const daysRemaining = 30 - daysSinceChange;
+  const daysRemaining = AUTH_SECURITY_POLICY.account.aliasChangeIntervalDays - daysSinceChange;
   return { allowed: false, daysRemaining };
 }
 

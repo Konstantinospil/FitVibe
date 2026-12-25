@@ -1,3 +1,6 @@
+import { USER_CONSENTS_TABLE } from "../consent/tracking-consent.repository.js";
+import { FASTS_TABLE } from "../fasts/fasts.repository.js";
+import { JOURNAL_TABLE } from "../journal/journal.repository.js";
 import { db } from "../../db/connection.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
@@ -95,6 +98,9 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     bookmarks,
     reports,
     workouts,
+    journal,
+    fasts,
+    trackingConsents,
     twoFactorSettings,
   ] = await Promise.all([
     db<GenericRow>("bio_attribute_values").where({ user_id: userId }).orderBy("measured_at", "asc"),
@@ -122,6 +128,13 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     db<GenericRow>("session_bookmarks").where({ user_id: userId }),
     db<GenericRow>("feed_reports").where({ reporter_id: userId }),
     db<GenericRow>("workout_templates").where({ owner_id: userId }).orderBy("created_at", "asc"),
+    // FR-018. The day as text: a date column would be read in the server's time zone.
+    db<GenericRow>(JOURNAL_TABLE)
+      .where({ user_id: userId })
+      .orderBy(`${JOURNAL_TABLE}.entry_date`, "asc")
+      .select("*", db.raw("to_char(entry_date, 'YYYY-MM-DD') AS entry_date")),
+    db<GenericRow>(FASTS_TABLE).where({ user_id: userId }).orderBy("started_at", "asc"),
+    db<GenericRow>(USER_CONSENTS_TABLE).where({ user_id: userId }).orderBy("given_at", "asc"),
     db<{ is_enabled: boolean; is_verified: boolean }>("user_2fa_settings")
       .where("user_id", userId)
       .select("is_enabled", "is_verified")
@@ -195,6 +208,9 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     workouts: workouts.length,
     personalExercises: exercises.length,
     personalRecords: personalRecords.length,
+    journal: journal.length,
+    fasts: fasts.length,
+    trackingConsents: trackingConsents.length,
     metrics: metrics.bio.length + metrics.perf.length + metrics.consents.length,
     pointsHistory: pointsHistory.length,
     badges: badges.length,
@@ -230,6 +246,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
       perf: cloneExportRows(metrics.perf),
       consents: cloneExportRows(metrics.consents),
     },
+    dailyTracking: { journal, fasts, consents: trackingConsents },
     social: {
       followers,
       following,

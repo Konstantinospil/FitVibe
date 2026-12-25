@@ -2,6 +2,7 @@
 /* eslint-disable no-console */
 import knex from "knex";
 import * as dotenv from "dotenv";
+import { TRANSLATION_NAMESPACES } from "../../config/translation-namespaces.js";
 
 // Load environment variables
 dotenv.config();
@@ -15,8 +16,6 @@ const LOCALE_NAMES: Record<Locale, string> = {
   fr: "French",
   el: "Greek",
 };
-
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
 
 // Create database connection directly
 function createDbConnection() {
@@ -58,7 +57,7 @@ const db = createDbConnection();
 async function getTranslationKeysFromDB(locale: string) {
   const keys = new Map<string, string>();
 
-  for (const namespace of NAMESPACES) {
+  for (const namespace of TRANSLATION_NAMESPACES) {
     const rows = (await db("translations")
       .select("key_path", "value")
       .where({ language: locale, namespace })) as Array<{ key_path: string; value: string }>;
@@ -212,7 +211,7 @@ async function main(): Promise<void> {
     // Generate summary
     console.log("\n✅ i18n coverage check passed!");
     console.log("\nTranslation summary:");
-    for (const namespace of NAMESPACES) {
+    for (const namespace of TRANSLATION_NAMESPACES) {
       const enCount = await db("translations")
         .where({ language: "en", namespace })
         .count("* as count")

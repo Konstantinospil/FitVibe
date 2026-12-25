@@ -3,10 +3,12 @@ import {
   activeSeconds,
   currentPosition,
   elapsedSeconds,
+  exerciseSeconds,
   fieldsFor,
   formatClock,
   nextPosition,
   restRemaining,
+  setSeconds,
   summarize,
 } from "../../../apps/frontend/src/lib/execution/liveWorkout";
 import type {
@@ -136,16 +138,22 @@ describe("live workout timers", () => {
     expect(activeSeconds(session({ paused_seconds: 5000 }), at(100))).toBe(0);
   });
 
-  it("counts down the rest after the latest recorded set", () => {
-    expect(restRemaining(session(), at(630))).toBe(60);
-    expect(restRemaining(session(), at(700))).toBe(0);
+  it("counts down the rest, then counts the set's own time", () => {
+    const value = session({ set_started_at: new Date(at(690)).toISOString() });
+    expect([restRemaining(value, at(630)), setSeconds(value, at(630))]).toEqual([60, 0]);
+    expect([restRemaining(value, at(700)), setSeconds(value, at(700))]).toEqual([0, 10]);
   });
 
-  it("uses the recorded rest before the target and ignores skipped sets", () => {
-    const value = session();
-    value.exercises[0].sets[0].rest_sec = 30;
-    expect(restRemaining(value, at(610))).toBe(20);
-    expect(restRemaining(session({ exercises: [{ ...value.exercises[2] }] }), at(610))).toBe(0);
+  it("stops the set's time during a pause", () => {
+    const paused = session({
+      set_started_at: new Date(at(600)).toISOString(),
+      paused_at: new Date(at(620)).toISOString(),
+    });
+    expect(setSeconds(paused, at(900))).toBe(20);
+  });
+
+  it("shows neither without a set timer", () => {
+    expect([restRemaining(session(), at(630)), setSeconds(session(), at(630))]).toEqual([0, 0]);
   });
 
   it("formats minutes and seconds, and hours from one hour", () => {
@@ -164,6 +172,27 @@ describe("live workout summary", () => {
       // b1 belongs to a skipped exercise, so it is not left to do.
       remainingSets: 2,
       addedSets: 1,
+      totalSets: 5,
+      completedExercises: 0,
+      totalExercises: 3,
+      addedExercises: 1,
     });
+  });
+});
+
+describe("progress through the exercises (#365)", () => {
+  it("adds the recorded sets' time to the current one's", () => {
+    const workout = session({ set_started_at: new Date(at(700)).toISOString() });
+    workout.exercises[0].sets[0].work_sec = 45;
+    expect(exerciseSeconds(workout, at(720))).toBe(65);
+  });
+
+  it("counts an exercise as done once nothing is open and something was done", () => {
+    const workout = session();
+    workout.exercises[0].sets[1].status = "skipped";
+    expect(summarize(workout).completedExercises).toBe(1);
+    // Every set skipped is not done.
+    workout.exercises[0].sets[0].status = "skipped";
+    expect(summarize(workout).completedExercises).toBe(0);
   });
 });

@@ -1,3 +1,4 @@
+import type { Knex } from "knex";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { HttpError } from "../../utils/http.js";
 import { getDateOfBirth } from "./users.profile.repository.js";
@@ -14,7 +15,7 @@ import { getDateOfBirth } from "./users.profile.repository.js";
  * {@link latestAdultBirthDate} as a parameter instead of re-deriving it.
  */
 
-const { adultAgeYears } = AUTH_SECURITY_POLICY.account;
+const { adultAgeYears, trackingConsentAgeYears } = AUTH_SECURITY_POLICY.account;
 
 export const AGE_RESTRICTED_STATUS = 403;
 export const AGE_RESTRICTED_CODE = "E.USER.AGE_RESTRICTED";
@@ -31,17 +32,35 @@ function daysInMonthUtc(year: number, monthIndex: number): number {
 }
 
 /**
- * The latest date of birth that is an adult on `now`'s UTC calendar day, as
- * `YYYY-MM-DD`: today minus `adultAgeYears` years, clamped to the end of the
+ * The latest date of birth that is `ageYears` old on `now`'s UTC calendar day, as
+ * `YYYY-MM-DD`: today minus that many years, clamped to the end of the
  * month (29 February becomes 28 February in a common year). This matches
  * PostgreSQL's `date - interval 'N years'`, and means someone born on
- * 29 February becomes an adult on 1 March in a common year.
+ * 29 February has their birthday on 1 March in a common year.
  */
-export function latestAdultBirthDate(now: Date = new Date()): string {
-  const year = now.getUTCFullYear() - adultAgeYears;
+function latestBirthDate(ageYears: number, now: Date): string {
+  const year = now.getUTCFullYear() - ageYears;
   const month = now.getUTCMonth();
   const day = Math.min(now.getUTCDate(), daysInMonthUtc(year, month));
   return new Date(Date.UTC(year, month, day)).toISOString().slice(0, ISO_DATE_LENGTH);
+}
+
+/** The latest date of birth that is an adult on `now`'s UTC calendar day. */
+export function latestAdultBirthDate(now: Date = new Date()): string {
+  return latestBirthDate(adultAgeYears, now);
+}
+
+/** Whether a date of birth has reached an age; a missing or malformed date has not. */
+function hasReachedAge(
+  dateOfBirth: string | null | undefined,
+  ageYears: number,
+  now: Date,
+): boolean {
+  if (typeof dateOfBirth !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
+    return false;
+  }
+  // ISO dates of the same length compare correctly as strings.
+  return dateOfBirth <= latestBirthDate(ageYears, now);
 }
 
 /**
@@ -49,11 +68,7 @@ export function latestAdultBirthDate(now: Date = new Date()): string {
  * A missing or malformed date is not an adult.
  */
 export function isAdult(dateOfBirth: string | null | undefined, now: Date = new Date()): boolean {
-  if (typeof dateOfBirth !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
-    return false;
-  }
-  // ISO dates of the same length compare correctly as strings.
-  return dateOfBirth <= latestAdultBirthDate(now);
+  return hasReachedAge(dateOfBirth, adultAgeYears, now);
 }
 
 /** Whether the account is an adult today; reads its date of birth once. */
@@ -68,6 +83,25 @@ export function ageRestrictedError(): HttpError {
 /** Refuse with 403 `E.USER.AGE_RESTRICTED` unless the account is an adult. */
 export async function assertAdultAccount(userId: string, now: Date = new Date()): Promise<void> {
   if (!(await isAdultAccount(userId, now))) {
+    throw ageRestrictedError();
+  }
+}
+
+/** Whether the account may consent to daily tracking today (ADR-068, US-25.5-AC04). */
+export async function isTrackingConsentAgeAccount(
+  userId: string,
+  trx?: Knex.Transaction,
+  now: Date = new Date(),
+): Promise<boolean> {
+  return hasReachedAge(await getDateOfBirth(userId, trx), trackingConsentAgeYears, now);
+}
+
+/** Refuse with 403 `E.USER.AGE_RESTRICTED` unless the account may consent to daily tracking. */
+export async function assertTrackingConsentAge(
+  userId: string,
+  trx?: Knex.Transaction,
+): Promise<void> {
+  if (!(await isTrackingConsentAgeAccount(userId, trx))) {
     throw ageRestrictedError();
   }
 }

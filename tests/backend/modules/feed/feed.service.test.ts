@@ -7,12 +7,16 @@ import * as sessionsCloneService from "../../../../apps/backend/src/modules/sess
 import * as usersRepository from "../../../../apps/backend/src/modules/users/users.repository.js";
 import * as badgesService from "../../../../apps/backend/src/modules/points/badges.service.js";
 import * as projectionService from "../../../../apps/backend/src/modules/points/gamification-projection.service.js";
+import * as privacyRepository from "../../../../apps/backend/src/modules/users/users.privacy.repository.js";
 import { HttpError } from "../../../../apps/backend/src/utils/http.js";
 
 // Mock dependencies
 jest.mock("../../../../apps/backend/src/modules/feed/feed.repository.js");
 jest.mock("../../../../apps/backend/src/modules/sessions/sessions.clone.service.js");
 jest.mock("../../../../apps/backend/src/modules/users/users.repository.js");
+jest.mock("../../../../apps/backend/src/modules/users/users.privacy.repository.js", () => ({
+  getPrivacySettings: jest.fn().mockResolvedValue({ allowFollowers: true }),
+}));
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js", () => ({
   insertAudit: jest.fn().mockResolvedValue(undefined),
 }));
@@ -32,6 +36,8 @@ const mockProjectionService = jest.mocked(projectionService);
 
 // FR-017: these suites run as an adult unless a test says otherwise.
 const mockDateOfBirth = jest.spyOn(profileRepository, "getDateOfBirth");
+const mockPrivacy = jest.mocked(privacyRepository.getPrivacySettings);
+
 describe("Feed Service", () => {
   const userId = "user-123";
   const feedItemId = "feed-item-123";
@@ -39,6 +45,9 @@ describe("Feed Service", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockPrivacy.mockResolvedValue({ allowFollowers: true } as never);
+    mockFeedRepo.findFollowedAmong.mockResolvedValue(new Set());
+    mockFeedRepo.hasBlockRelation.mockResolvedValue(false);
     mockDateOfBirth.mockResolvedValue(ADULT_TEST_DATE_OF_BIRTH);
   });
 
@@ -398,39 +407,50 @@ describe("Feed Service", () => {
   });
 
   describe("listBookmarks", () => {
-    it("should list bookmarked sessions", async () => {
-      const mockBookmarks = [
+    it("keeps a workout that is no longer shared, without feed counts (ADR-010)", async () => {
+      const row = {
+        owner_id: "owner-1",
+        owner_username: "ana",
+        owner_display_name: "Ana",
+        session_title: "Hill sprints",
+        session_completed_at: "2026-12-01T10:00:00Z",
+        session_points: 50,
+        bookmarked_at: "2026-12-02T10:00:00Z",
+      };
+      mockFeedRepo.listBookmarkedSessions.mockResolvedValue([
         {
-          session_id: sessionId,
+          ...row,
           feed_item_id: feedItemId,
-          title: "Test Session",
-          completed_at: new Date().toISOString(),
           visibility: "public",
-          owner_id: userId,
-          owner_username: "testuser",
-          owner_display_name: "Test User",
-          points: 50,
-          created_at: new Date().toISOString(),
+          published_at: "2026-12-01",
+          session_id: "s-1",
         },
-      ];
-
-      mockFeedRepo.listBookmarkedSessions.mockResolvedValue(mockBookmarks);
-      const sessionIds = [sessionId];
-      const feedItemIds = [feedItemId];
-      const statsMap = new Map();
-      statsMap.set(feedItemId, { nods: 0, comments: 0 });
-      mockFeedRepo.getFeedItemStats.mockResolvedValue(statsMap);
-      mockFeedRepo.findUserNoddedFeedItems.mockResolvedValue(new Set());
-
-      const result = await feedService.listBookmarks(userId, {});
-
-      expect(result).toBeDefined();
-      expect(Array.isArray(result)).toBe(true);
-      expect(mockFeedRepo.listBookmarkedSessions).toHaveBeenCalledWith(
-        userId,
-        undefined,
-        undefined,
+        {
+          ...row,
+          feed_item_id: null,
+          visibility: "private",
+          published_at: null,
+          session_id: "s-2",
+        },
+      ]);
+      mockFeedRepo.countBookmarkedSessions.mockResolvedValue(2);
+      mockFeedRepo.getFeedItemStats.mockResolvedValue(
+        new Map([[feedItemId, { nods: 3, comments: 1 }]]),
       );
+      mockFeedRepo.findUserNoddedFeedItems.mockResolvedValue(new Set([feedItemId]));
+      mockFeedRepo.findUserBookmarkedSessions.mockResolvedValue(new Set(["s-1", "s-2"]));
+      mockFeedRepo.findFollowedAmong.mockResolvedValue(new Set());
+
+      const result = await feedService.listBookmarks(userId, { limit: 50, offset: 0 });
+
+      expect(mockFeedRepo.getFeedItemStats).toHaveBeenCalledWith([feedItemId]);
+      expect(result).toMatchObject({
+        total: 2,
+        bookmarks: [
+          { feedItemId, stats: { nods: 3, comments: 1, viewerHasNodded: true } },
+          { feedItemId: null, stats: { nods: 0, comments: 0, viewerHasNodded: false } },
+        ],
+      });
     });
   });
 
@@ -613,23 +633,37 @@ describe("Feed Service", () => {
   });
 
   describe("getLeaderboard", () => {
-    it("should return leaderboard", async () => {
-      const mockRows = [
+    it("returns the board and the viewer's own place, even beyond the limit", async () => {
+      mockFeedRepo.getLeaderboardRows.mockResolvedValue([
+        {
+          user_id: "rival",
+          username: "rival",
+          display_name: "Rival",
+          points: "1000",
+          rank: "1",
+          badges_count: "2",
+        },
         {
           user_id: userId,
           username: "testuser",
           display_name: "Test User",
-          total_points: 1000,
-          rank: 1,
+          points: "10",
+          rank: "7",
+          badges_count: "0",
         },
-      ];
+      ]);
 
-      mockFeedRepo.getLeaderboardRows.mockResolvedValue(mockRows);
+      const result = await feedService.getLeaderboard(userId, { limit: 1 });
 
-      const result = await feedService.getLeaderboard(null, { limit: 10 });
-
-      expect(result).toHaveLength(1);
-      expect(result[0].user.username).toBe("testuser");
+      expect(result.leaderboard).toEqual([
+        {
+          rank: 1,
+          user: { id: "rival", username: "rival", displayName: "Rival" },
+          points: 1000,
+          badges: 2,
+        },
+      ]);
+      expect(result.viewer).toMatchObject({ rank: 7, points: 10 });
     });
   });
 });

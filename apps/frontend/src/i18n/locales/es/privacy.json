@@ -55,7 +55,7 @@
         },
         "trainingWellness": {
           "category": "Datos de entrenamiento y bienestar",
-          "examples": "Registros de entrenamiento, ejercicios realizados, series/repeticiones, cargas, ritmo, datos de frecuencia cardíaca o potencia (si están conectados), RPE, medidas corporales, registros de bienestar",
+          "examples": "Registros de entrenamiento, ejercicios realizados, series/repeticiones, cargas, ritmo, datos de frecuencia cardíaca o potencia (si están conectados), RPE, medidas corporales, ánimo, estrés y calidad del sueño en el Diario, horas de inicio y fin de los ayunos, pesos importados desde un archivo",
           "source": "Proporcionado por usted o a través de integraciones que conecta"
         },
         "socialCommunity": {
@@ -90,7 +90,7 @@
         }
       }
     },
-    "specialCategoriesNote": "No tenemos la intención de recopilar categorías especiales de datos (como diagnósticos médicos) a menos que sea claramente necesario para una función y permitido por la ley. Cuando sea aplicable, buscaremos su consentimiento explícito."
+    "specialCategoriesNote": "No tenemos la intención de recopilar categorías especiales de datos (como diagnósticos médicos) a menos que sea claramente necesario para una función y permitido por la ley. Cuando sea aplicable, buscaremos su consentimiento explícito. El registro diario es una de esas funciones: su ánimo, su estrés y la calidad de su sueño, sus periodos de ayuno y los pesos que importa desde un archivo son información sobre su salud. Pedimos su consentimiento explícito antes de conservarla. Puede retirarlo en cualquier momento en los ajustes, en Privacidad; entonces se eliminan las entradas del Diario, los ayunos y los pesos importados."
   },
   "section4": {
     "title": "4. Fuentes de información",
@@ -109,6 +109,7 @@
       "Proporcionar, operar y mantener los Servicios, incluyendo herramientas de planificación, registros de entrenamiento y paneles de análisis.",
       "Personalizar su experiencia, por ejemplo adaptando unidades, idioma y contenido sugerido a su perfil.",
       "Generar resúmenes de entrenamiento, tendencias y análisis a partir de tus datos históricos.",
+      "Mostrarle el registro diario que usted decide llevar: su ánimo, su estrés y la calidad de su sueño, sus periodos de ayuno y su peso, incluidos los pesos importados desde un archivo. Los verá en el Diario, en el calendario y en el historial de sus medidas, y le enviaremos un único recordatorio por correo electrónico cuando un ayuno lleve 24 horas en curso. Las entradas del Diario y los periodos de ayuno solo son visibles para usted y no se usan para puntos ni clasificaciones.",
       "Autenticarlo, asegurar cuentas, detectar y prevenir fraude y abuso, y proteger la integridad de la plataforma.",
       "Gestionar funciones sociales y comunitarias, como seguir a otros usuarios, comentarios, clasificaciones y planes compartidos, cuando decidas utilizarlas.",
       "Comunicarnos con usted sobre actualizaciones del servicio, avisos de seguridad y mensajes administrativos. Las comunicaciones de marketing se envían solo donde se permite por ley y según sus preferencias.",
@@ -126,7 +127,7 @@
       },
       {
         "title": "Consentimiento:",
-        "content": "Por ejemplo, cuando opta por correos electrónicos de marketing o notificaciones push, hace que cierto contenido sea públicamente visible, o conecta integraciones de terceros o habilita análisis opcionales y cookies donde se requiere por ley. Puede retirar el consentimiento en cualquier momento, sin afectar la licitud del procesamiento antes del retiro."
+        "content": "Por ejemplo, cuando opta por correos electrónicos de marketing o notificaciones push, hace que cierto contenido sea públicamente visible, o conecta integraciones de terceros o habilita análisis opcionales y cookies donde se requiere por ley. Puede retirar el consentimiento en cualquier momento, sin afectar la licitud del procesamiento antes del retiro. Para los datos de salud que registra en el registro diario nos basamos en su consentimiento explícito."
       },
       {
         "title": "Intereses legítimos:",
@@ -272,7 +273,7 @@
   },
   "section13": {
     "title": "13. Datos de niños",
-    "subtitle": "Los Servicios no están dirigidos a niños menores de 16 años, o cualquier edad superior establecida por la ley aplicable en su jurisdicción para el consentimiento en línea.",
+    "subtitle": "Los Servicios no están dirigidos a niños menores de 13 años, o cualquier edad superior establecida por la ley aplicable en su jurisdicción para el consentimiento en línea.",
     "items": [
       "No recopilamos intencionalmente datos personales de niños bajo la edad mínima aplicable.",
       "Si nos enteramos de que hemos recopilado datos personales de tal niño sin consentimiento apropiado, los eliminaremos tan pronto como sea razonablemente posible."

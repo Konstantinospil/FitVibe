@@ -161,6 +161,13 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-3.8-AC02 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Proposed | Integration | [US-3.8-AC02.md](./US-3.8-AC02.md) |
 | US-3.8-AC03 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Proposed | E2E         | [US-3.8-AC03.md](./US-3.8-AC03.md) |
 
+#### US-3.9: Leaderboards
+
+| AC ID       | Story                                              | Status   | Test Method | File                               |
+| ----------- | -------------------------------------------------- | -------- | ----------- | ---------------------------------- |
+| US-3.9-AC01 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC01.md](./US-3.9-AC01.md) |
+| US-3.9-AC02 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC02.md](./US-3.9-AC02.md) |
+
 ### Epic 4: Planner Completion
 
 #### US-4.1: Plan CRUD
@@ -516,7 +523,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 219
+**Total ACs**: 241
 
 ### Epic 13: WCAG 2.2 Compliance Update
 
@@ -564,6 +571,14 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-21.3-AC01 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC01.md](./US-21.3-AC01.md) |
 | US-21.3-AC02 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC02.md](./US-21.3-AC02.md) |
 | US-21.3-AC03 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | Frontend + accessibility | [US-21.3-AC03.md](./US-21.3-AC03.md) |
+
+#### US-21.4: Derived Measurements
+
+| AC ID        | Story                                                        | Status   | Test Method | File                                 |
+| ------------ | ------------------------------------------------------------ | -------- | ----------- | ------------------------------------ |
+| US-21.4-AC01 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC01.md](./US-21.4-AC01.md) |
+| US-21.4-AC02 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC02.md](./US-21.4-AC02.md) |
+| US-21.4-AC03 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC03.md](./US-21.4-AC03.md) |
 
 The remaining E21 story ACs stay deferred until their implementation comparisons are performed.
 
@@ -658,3 +673,45 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 | US-24.4-AC01 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Done     | Component + i18n check | [US-24.4-AC01.md](./US-24.4-AC01.md) |
 | US-24.4-AC02 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Component + E2E        | [US-24.4-AC02.md](./US-24.4-AC02.md) |
 | US-24.4-AC03 | [US-24.4](../d.User_stories/US-24.4-explain-the-age-rule.md) | Approved | Review                 | [US-24.4-AC03.md](./US-24.4-AC03.md) |
+
+#### US-25.1: Keep a Journal
+
+| AC ID        | Story ID                                               | Status   | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------ | -------- | ----------------------- | ------------------------------------ |
+| US-25.1-AC01 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Integration + E2E       | [US-25.1-AC01.md](./US-25.1-AC01.md) |
+| US-25.1-AC02 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Integration             | [US-25.1-AC02.md](./US-25.1-AC02.md) |
+| US-25.1-AC03 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Component + Integration | [US-25.1-AC03.md](./US-25.1-AC03.md) |
+
+#### US-25.2: Import Weight From a File
+
+| AC ID        | Story ID                                                          | Status   | Test Method             | File                                 |
+| ------------ | ----------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
+| US-25.2-AC01 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Approved | Integration + Component | [US-25.2-AC01.md](./US-25.2-AC01.md) |
+| US-25.2-AC02 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Approved | Integration + E2E       | [US-25.2-AC02.md](./US-25.2-AC02.md) |
+
+#### US-25.3: Track a Fast
+
+| AC ID        | Story ID                                             | Status   | Test Method        | File                                 |
+| ------------ | ---------------------------------------------------- | -------- | ------------------ | ------------------------------------ |
+| US-25.3-AC01 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration + E2E  | [US-25.3-AC01.md](./US-25.3-AC01.md) |
+| US-25.3-AC02 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration + E2E  | [US-25.3-AC02.md](./US-25.3-AC02.md) |
+| US-25.3-AC03 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Unit + Integration | [US-25.3-AC03.md](./US-25.3-AC03.md) |
+| US-25.3-AC04 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration        | [US-25.3-AC04.md](./US-25.3-AC04.md) |
+
+#### US-25.4: See My Days in the Calendar
+
+| AC ID        | Story ID                                                            | Status   | Test Method           | File                                 |
+| ------------ | ------------------------------------------------------------------- | -------- | --------------------- | ------------------------------------ |
+| US-25.4-AC01 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Unit + Integration    | [US-25.4-AC01.md](./US-25.4-AC01.md) |
+| US-25.4-AC02 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E + axe | [US-25.4-AC02.md](./US-25.4-AC02.md) |
+| US-25.4-AC03 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E       | [US-25.4-AC03.md](./US-25.4-AC03.md) |
+
+#### US-25.5: Consent to Daily Tracking
+
+| AC ID        | Story ID                                                          | Status   | Test Method                    | File                                 |
+| ------------ | ----------------------------------------------------------------- | -------- | ------------------------------ | ------------------------------------ |
+| US-25.5-AC01 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Component + E2E                | [US-25.5-AC01.md](./US-25.5-AC01.md) |
+| US-25.5-AC02 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Unit + Integration             | [US-25.5-AC02.md](./US-25.5-AC02.md) |
+| US-25.5-AC03 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Component + Integration + E2E  | [US-25.5-AC03.md](./US-25.5-AC03.md) |
+| US-25.5-AC04 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Unit + Integration + Component | [US-25.5-AC04.md](./US-25.5-AC04.md) |
+| US-25.5-AC05 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Integration                    | [US-25.5-AC05.md](./US-25.5-AC05.md) |

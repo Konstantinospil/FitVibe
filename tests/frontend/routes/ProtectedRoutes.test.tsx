@@ -21,6 +21,7 @@ const suspenseExperiment = vi.hoisted(() => ({
 vi.mock("../../../apps/frontend/src/contexts/AuthContext");
 vi.mock("../../../apps/frontend/src/i18n/config", () => ({
   default: { changeLanguage: vi.fn().mockResolvedValue(undefined), t: (key: string) => key },
+  ensurePageStringsLoaded: vi.fn().mockResolvedValue(undefined),
   ensurePrivateTranslationsLoaded: vi.fn().mockResolvedValue(undefined),
   loadLanguageTranslations: vi.fn().mockResolvedValue(undefined),
 }));

@@ -209,83 +209,19 @@ const MessagesPage: React.FC = () => {
               border: `1px solid ${colors.border}`,
             }}
           >
-            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "1200px" }}>
+            <table
+              className="data-table data-table--padded data-table--lined data-table--headed"
+              style={{ minWidth: "1200px" }}
+            >
               <thead>
-                <tr
-                  style={{
-                    background: "var(--color-surface-muted)",
-                  }}
-                >
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("login.email")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("messages.topic")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("messages.message")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("messages.received")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("messages.responded")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("messages.status")}
-                  </th>
-                  <th
-                    style={{
-                      padding: "1rem",
-                      textAlign: "left",
-                      color: colors.text,
-                      borderBottom: `1px solid ${colors.border}`,
-                    }}
-                  >
-                    {t("messages.actions")}
-                  </th>
+                <tr>
+                  <th>{t("login.email")}</th>
+                  <th>{t("messages.topic")}</th>
+                  <th>{t("messages.message")}</th>
+                  <th>{t("messages.received")}</th>
+                  <th>{t("messages.responded")}</th>
+                  <th>{t("messages.status")}</th>
+                  <th>{t("messages.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -293,15 +229,14 @@ const MessagesPage: React.FC = () => {
                   <tr
                     key={message.id}
                     style={{
-                      borderBottom: `1px solid ${colors.border}`,
                       background: !message.readAt
                         ? "color-mix(in srgb, var(--vibe-strength) var(--transparency-disabled), transparent)"
                         : "transparent",
                     }}
                   >
-                    <td style={{ padding: "1rem", color: colors.text }}>{message.email}</td>
-                    <td style={{ padding: "1rem", color: colors.text }}>{message.topic}</td>
-                    <td style={{ padding: "1rem", color: colors.text, maxWidth: "400px" }}>
+                    <td>{message.email}</td>
+                    <td>{message.topic}</td>
+                    <td style={{ maxWidth: "400px" }}>
                       <Button
                         onClick={() => handleViewMessage(message)}
                         style={{
@@ -321,17 +256,15 @@ const MessagesPage: React.FC = () => {
                         {message.message}
                       </Button>
                     </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
-                      {new Date(message.createdAt).toLocaleString()}
-                    </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
+                    <td>{new Date(message.createdAt).toLocaleString()}</td>
+                    <td>
                       {message.respondedAt ? (
                         new Date(message.respondedAt).toLocaleString()
                       ) : (
                         <span style={{ color: "var(--color-text-muted)" }}>-</span>
                       )}
                     </td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
+                    <td>
                       {message.readAt ? (
                         <span style={{ color: "var(--color-text-muted)" }}>
                           {t("messages.read")}
@@ -342,7 +275,7 @@ const MessagesPage: React.FC = () => {
                         </span>
                       )}
                     </td>
-                    <td style={{ padding: "1rem" }}>
+                    <td>
                       <div
                         style={{
                           display: "flex",

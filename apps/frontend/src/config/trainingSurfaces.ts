@@ -14,6 +14,29 @@ export const TRAINING_DATA_CONFIG = {
   // Performances on Home's monthly Billboard; the server returns at most 50
   // (FEED_BILLBOARD_MAX_LIMIT) and defaults to the same 10.
   homeBillboardLimit: 10,
+  // Earlier values shown when recording a measurement; the server returns at most
+  // 100 (MEASUREMENT_HISTORY_LIMITS).
+  measurementHistoryLimit: 10,
+  // Places on the Dashboard leaderboard; the server returns at most 100
+  // (FEED_LEADERBOARD_MAX_LIMIT).
+  leaderboardLimit: 10,
+  // Followers or followed athletes per page; the server returns at most 100
+  // (FEED_FOLLOW_PAGE_MAX_LIMIT).
+  followPageSize: 10,
+  // Bookmarked workouts per page; the server returns at most 100
+  // (FEED_BOOKMARK_PAGE_MAX_LIMIT).
+  libraryBookmarkPageSize: 20,
+  // Past fasts per page; the server returns at most 50 (FAST_LIST_LIMITS).
+  fastPageSize: 10,
+  // Consent to daily tracking (ADR-068): the youngest age and the version of the text
+  // `trackingConsent`. The server keeps the same two; a contract test compares them.
+  trackingConsentAgeYears: 13,
+  trackingConsentVersion: "2026-12-25",
+  // Largest weight file, in bytes; the server counts characters and enforces the
+  // same number (WEIGHT_IMPORT_LIMITS).
+  weightImportMaxBytes: 500_000,
+  // Body areas a calendar day names before it counts the rest (US-25.4-AC01).
+  calendarBodyAreasShown: 3,
   homePreviousActivitiesLimit: 6,
   // Reusable workouts (ADR-052): name bounds and Library page size. The server
   // enforces the same (WORKOUT_NAME_LIMITS, WORKOUT_LIST_MAX_LIMIT is 50).

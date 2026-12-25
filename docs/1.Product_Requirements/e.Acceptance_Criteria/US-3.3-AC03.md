@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-23
 
 ---
 
 ## Criterion
 
-Users can bookmark/unbookmark sessions via POST /api/v1/sessions/:id/bookmark and DELETE /api/v1/sessions/:id/bookmark; bookmarks are idempotent.
+An athlete can bookmark a shared workout and remove the bookmark via `POST` and `DELETE /api/v1/feed/session/:sessionId/bookmark`; both are idempotent. A bookmark keeps access after the owner stops sharing the workout; deletion or a block ends it (ADR-010).
 
 **SMART Criteria Checklist**:
 
@@ -30,8 +30,9 @@ E2E tests verify bookmark functionality.
 
 ## Evidence Required
 
-- Bookmark UI screenshots
-- Bookmark functionality tests
+- `tests/backend/integration/follow-bookmark-lists.integration.test.ts`
+- `tests/frontend/components/FeedWorkoutDialog.test.tsx`
+- `tests/frontend/e2e/community.spec.cjs`
 
 ## Verification
 
@@ -49,6 +50,6 @@ E2E tests verify bookmark functionality.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-23  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

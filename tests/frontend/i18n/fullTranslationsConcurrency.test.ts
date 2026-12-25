@@ -18,7 +18,8 @@ describe("loadFullTranslations concurrency", () => {
 
     // The app's strings are registered; the legal documents are not, since only
     // the Terms and Privacy pages need them (ensureLegalTranslationsLoaded).
-    expect(config.default.getResource("en", "translation", "settings")).toBeDefined();
+    expect(config.default.getResource("en", "translation", "homeSurface")).toBeDefined();
+    expect(config.default.getResource("en", "translation", "settings")).toBeUndefined();
     const terms = config.default.getResource("en", "translation", "terms") as
       Record<string, unknown> | undefined;
     expect(terms && "section1" in terms).toBe(false);
@@ -78,6 +79,22 @@ describe("loadFullTranslations concurrency", () => {
       Record<string, unknown> | undefined;
     expect(germanPrivacy && "consent" in germanPrivacy).toBe(true);
     expect(germanTerms && "section1" in germanTerms).toBeFalsy();
+  });
+
+  it("loads a page's strings with it, also in a language that was already there", async () => {
+    const config = await import("../../src/i18n/config");
+    await Promise.all([config.ensurePrivateTranslationsLoaded(), config.minimalTranslationsReady]);
+    await config.loadLanguageTranslations("de");
+    await config.default.changeLanguage("de");
+    await config.ensurePageStringsLoaded("settings");
+    const title = (language: string) =>
+      config.default.getResource(language, "translation", "settings.title") as string | undefined;
+    expect(title("de")).toBe("Einstellungen");
+    expect(title("en")).toBeUndefined();
+
+    // English was loaded before Settings was opened, so it still lacks these strings.
+    await config.loadLanguageTranslations("en");
+    expect(title("en")).toBe("Settings");
   });
 
   it("registers the full bundle even when started before the login strings finish", async () => {

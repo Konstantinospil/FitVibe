@@ -167,11 +167,13 @@ usersRouter.delete(
 usersRouter.get(
   "/:alias/followers",
   rateLimit("user_followers"),
+  requireAccessToken,
   asyncHandler(listFollowersHandler),
 );
 usersRouter.get(
   "/:alias/following",
   rateLimit("user_following"),
+  requireAccessToken,
   asyncHandler(listFollowingHandler),
 );
 usersRouter.get(

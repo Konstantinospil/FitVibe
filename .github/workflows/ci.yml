@@ -939,6 +939,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --no-offline
 
+      - name: Test the i18n coverage check
+        run: node --test tests/qa/check-i18n.test.cjs
+
       - name: Check i18n coverage
         id: i18n_check
         timeout-minutes: 10

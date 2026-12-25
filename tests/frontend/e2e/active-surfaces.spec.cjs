@@ -1,9 +1,7 @@
 const { test, expect } = require("./fixtures.cjs");
 const { preparePage, waitForApp } = require("./server-helpers.cjs");
-const {
-  insightsSurface,
-  navigation,
-} = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const { navigation } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const insightsSurface = require("../../../apps/frontend/src/i18n/locales/en/insightsSurface.json");
 
 test.describe("Active application surfaces", () => {
   test.beforeEach(async ({ page, athleteAccount }) => {

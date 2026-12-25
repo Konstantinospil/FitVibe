@@ -378,7 +378,11 @@ describe("workouts service (ADR-052)", () => {
           recurrence_rule: null,
           include_actual: false,
         },
-        { sharedSourceOwnerId: undefined, templateId: "workout-1" },
+        {
+          sharedSourceOwnerId: undefined,
+          templateId: "workout-1",
+          workoutSavedAt: "2026-12-01T10:00:00.000Z",
+        },
       );
     });
 
@@ -391,7 +395,11 @@ describe("workouts service (ADR-052)", () => {
         OTHER,
         "session-1",
         expect.objectContaining({ notes: null }),
-        { sharedSourceOwnerId: OWNER, templateId: "workout-1" },
+        {
+          sharedSourceOwnerId: OWNER,
+          templateId: "workout-1",
+          workoutSavedAt: "2026-12-01T10:00:00.000Z",
+        },
       );
     });
 

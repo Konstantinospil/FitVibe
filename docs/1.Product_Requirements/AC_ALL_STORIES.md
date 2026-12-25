@@ -2,7 +2,6 @@
 
 > **Authority:** Historical aggregate only. This file contains legacy/generated acceptance-criterion text and identifier collisions from earlier product-model versions. It must not be used as product SSOT or as a backlog source. Canonical acceptance criteria live as individual files under `e.Acceptance_Criteria/`; where they disagree, the individual canonical file wins.
 
-
 **Generated**: 2025-01-21
 
 ---
@@ -362,14 +361,14 @@
 
 ### US-2.4-AC01
 
-**Criterion**: Administrators can create global exercises (owner_id = null) via POST /api/v1/exercises with admin role; global exercises are accessible to all users.
+**Criterion**: Administrators create global exercises (`owner_id = null`) in the backoffice under Exercises, through `POST /api/v1/exercises`. Every athlete can find and use them. The name must be unique among active global exercises (`409`). A superadmin has the same rights.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Admin UI screenshots, access control tests
 
 ### US-2.4-AC02
 
-**Criterion**: Administrators can edit and archive global exercises; non-admin users cannot modify global exercises (403 Forbidden).
+**Criterion**: Administrators edit and archive global exercises in the backoffice; other users get `403` on create, update and archive of a global exercise. An archived exercise leaves every athlete's list, and workouts already logged keep its name. Each change is written to the audit log.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Admin edit tests, non-admin access denial
@@ -587,21 +586,21 @@
 
 ### US-3.7-AC01
 
-**Criterion**: Users can report inappropriate content (sessions or comments) via POST /api/v1/feed/report with reason and details; reports are idempotent.
+**Criterion**: Users report sessions through `POST /api/v1/feed/item/:feedItemId/report` and comments through `POST /api/v1/feed/comments/:commentId/report`, with a reason and optional details. A repeated request with the same `Idempotency-Key` creates one report.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Report UI screenshots, report creation tests
 
 ### US-3.7-AC02
 
-**Criterion**: Reports appear in admin moderation queue; admins can view reports via GET /api/v1/admin/reports with filtering and pagination.
+**Criterion**: Reports appear in the backoffice moderation queue, newest first. `GET /api/v1/admin/reports` filters by status (`pending` by default) and answers one page (50 by default, at most 100) with the total; an invalid filter or page is refused (`400`). Only pending reports can be dismissed, or their content hidden or author banned.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Admin queue tests, report list screenshots
 
 ### US-3.7-AC03
 
-**Criterion**: Report rate limiting: 10 reports per day per user; exceeding limit returns 429.
+**Criterion**: A user can file 10 reports a day, sessions and comments together; the next one answers `429`.
 
 - **Test Method**: Integration
 - **Evidence Required**: Rate limit tests

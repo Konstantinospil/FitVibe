@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Calendar from "../../src/pages/Calendar";
 import * as api from "../../src/services/api";
 import * as sessionApi from "../../src/services/sessionApi";
+import * as trackingApi from "../../src/services/trackingApi";
+import { createQueryClient } from "../../src/lib/queryClient";
 import { localDateKey } from "../../src/lib/scheduling/sessionSchedule";
 import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryClient";
 
@@ -33,6 +35,13 @@ vi.mock("../../src/services/sessionApi", async () => {
     updateSession: vi.fn(),
   };
 });
+
+vi.mock("../../src/services/trackingApi", () => ({
+  listJournal: vi.fn(),
+  listSessionMarks: vi.fn(),
+  listFastsInRange: vi.fn(),
+  listMeasurementsInRange: vi.fn(),
+}));
 
 const { apiErrorSpy } = vi.hoisted(() => ({
   apiErrorSpy: vi.fn(),
@@ -117,6 +126,11 @@ describe("Calendar", () => {
       offset: 0,
     });
     apiErrorSpy.mockClear();
+    vi.mocked(trackingApi.listJournal).mockResolvedValue([]);
+    vi.mocked(trackingApi.listSessionMarks).mockResolvedValue([]);
+    vi.mocked(trackingApi.listFastsInRange).mockResolvedValue([]);
+    vi.mocked(trackingApi.listMeasurementsInRange).mockResolvedValue([]);
+    localStorage.clear();
   });
 
   afterEach(async () => {
@@ -143,6 +157,45 @@ describe("Calendar", () => {
 
     expect(await screen.findByText("Completed Strength")).toBeInTheDocument();
     expect(await screen.findAllByText("Today Plan")).not.toHaveLength(0);
+  });
+
+  it("marks the days by mood instead of workouts and remembers it (US-25.4)", async () => {
+    vi.mocked(trackingApi.listJournal).mockResolvedValue([
+      { date: localDateKey(today), mood: 2, stress: null, sleepQuality: null },
+    ]);
+    const { unmount } = renderCalendar();
+    await screen.findByText("Completed Strength");
+    expect(trackingApi.listSessionMarks).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("calendarSurface.marks.label"), {
+      target: { value: "mood" },
+    });
+    const cell = await screen.findByRole("button", { name: /calendarSurface\.marks\.mood$/ });
+    expect(cell).toHaveTextContent("2");
+    expect(cell.closest('[role="gridcell"]')).toHaveAttribute("data-status", "warning");
+    expect(screen.getByText("calendarSurface.marks.legend.mood")).toBeInTheDocument();
+
+    unmount();
+    renderCalendar();
+    expect(screen.getByLabelText("calendarSurface.marks.label")).toHaveValue("mood");
+  });
+
+  it("shows a mood edited in the Journal when the calendar is opened again", async () => {
+    await cleanupQueryClient(queryClient);
+    queryClient = createQueryClient(); // the app's cache times, not the test helper's
+    localStorage.setItem("fitvibe:calendar-marks", "mood");
+    const entry = (mood: number) => [
+      { date: localDateKey(today), mood, stress: null, sleepQuality: null },
+    ];
+    const mark = () => document.querySelector(".calendar-month__mark")?.textContent?.trim();
+    vi.mocked(trackingApi.listJournal).mockResolvedValue(entry(2));
+    const { unmount } = renderCalendar();
+    await waitFor(() => expect(mark()).toBe("2"));
+    unmount();
+
+    vi.mocked(trackingApi.listJournal).mockResolvedValue(entry(5));
+    renderCalendar();
+    await waitFor(() => expect(mark()).toBe("5"));
   });
 
   it("loads a full 200-session calendar with backend-safe pages", async () => {

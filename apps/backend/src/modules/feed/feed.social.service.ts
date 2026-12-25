@@ -9,12 +9,17 @@ import {
 import {
   upsertFollower,
   deleteFollower,
-  listFollowers,
-  listFollowing,
+  listFollows,
+  countFollows,
+  findFollowedAmong,
   insertBlock,
   deleteBlock,
+  hasBlockRelation,
+  isFollowing,
+  type FollowDirection,
 } from "./feed.repository.js";
 import { findUserByUsername } from "../users/users.repository.js";
+import { getPrivacySettings } from "../users/users.privacy.repository.js";
 
 export async function followUserByAlias(
   followerId: string,
@@ -25,7 +30,15 @@ export async function followUserByAlias(
     throw new HttpError(404, "E.FEED.USER_NOT_FOUND", "FEED_USER_NOT_FOUND");
   }
   if (targetUser.id === followerId) {
-    throw new HttpError(400, "E.FEED.CANNOT_FOLLOW_SELF", "FEED_CANNOT_FOLLOW_SELF");
+    throw new HttpError(422, "E.FEED.CANNOT_FOLLOW_SELF", "FEED_CANNOT_FOLLOW_SELF");
+  }
+  if (await hasBlockRelation(followerId, targetUser.id)) {
+    throw new HttpError(403, "E.FEED.BLOCKED", "FEED_BLOCKED");
+  }
+  // "Allow followers" off stops new follows; athletes who already follow stay.
+  const privacy = await getPrivacySettings(targetUser.id);
+  if (!privacy?.allowFollowers && !(await isFollowing(followerId, targetUser.id))) {
+    throw new HttpError(403, "E.FEED.FOLLOW_NOT_ALLOWED", "FEED_FOLLOW_NOT_ALLOWED");
   }
 
   await upsertFollower(followerId, targetUser.id);
@@ -68,46 +81,51 @@ export async function unfollowUserByAlias(
   return { unfollowedId: targetUser.id };
 }
 
-export async function listUserFollowers(alias: string): Promise<
-  Array<{
+export interface FollowListResult {
+  users: Array<{
     id: string;
     username: string;
     displayName: string;
     followedAt: string;
-  }>
-> {
-  const targetUser = await findUserByUsername(alias);
-  if (!targetUser) {
-    throw new HttpError(404, "E.FEED.USER_NOT_FOUND", "FEED_USER_NOT_FOUND");
-  }
-  const rows = await listFollowers(targetUser.id);
-  return rows.map((row) => ({
-    id: row.follower_id,
-    username: row.follower_username,
-    displayName: row.follower_display_name,
-    followedAt: row.followed_at,
-  }));
+    /** Whether the viewer follows this athlete. */
+    viewerFollows: boolean;
+  }>;
+  total: number;
+  limit: number;
+  offset: number;
 }
 
-export async function listUserFollowing(alias: string): Promise<
-  Array<{
-    id: string;
-    username: string;
-    displayName: string;
-    followedAt: string;
-  }>
-> {
+/** An athlete's followers or the athletes they follow, newest first (US-3.5-AC02). */
+export async function listUserFollows(
+  viewerId: string,
+  alias: string,
+  direction: FollowDirection,
+  page: { limit: number; offset: number },
+): Promise<FollowListResult> {
   const targetUser = await findUserByUsername(alias);
   if (!targetUser) {
     throw new HttpError(404, "E.FEED.USER_NOT_FOUND", "FEED_USER_NOT_FOUND");
   }
-  const rows = await listFollowing(targetUser.id);
-  return rows.map((row) => ({
-    id: row.following_id,
-    username: row.following_username,
-    displayName: row.following_display_name,
-    followedAt: row.followed_at,
-  }));
+  if (targetUser.id !== viewerId && (await hasBlockRelation(viewerId, targetUser.id))) {
+    throw new HttpError(403, "E.FEED.BLOCKED", "FEED_BLOCKED");
+  }
+  const options = { userId: targetUser.id, viewerId, direction };
+  const [rows, total] = await Promise.all([listFollows(options, page), countFollows(options)]);
+  const followed = await findFollowedAmong(
+    viewerId,
+    rows.map((row) => row.user_id),
+  );
+  return {
+    users: rows.map((row) => ({
+      id: row.user_id,
+      username: row.username,
+      displayName: row.display_name,
+      followedAt: row.followed_at,
+      viewerFollows: followed.has(row.user_id),
+    })),
+    total,
+    ...page,
+  };
 }
 
 export async function blockUserByAlias(

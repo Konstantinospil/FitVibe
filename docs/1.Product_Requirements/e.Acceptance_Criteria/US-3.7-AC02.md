@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-24
 
 ---
 
 ## Criterion
 
-Reports appear in admin moderation queue; admins can view reports via GET /api/v1/admin/reports with filtering and pagination.
+Reports appear in the backoffice moderation queue, newest first. `GET /api/v1/admin/reports` filters by status (`pending` by default) and answers one page (50 by default, at most 100) with the total; an invalid filter or page is refused (`400`). Only pending reports can be dismissed, or their content hidden or author banned.
 
 **SMART Criteria Checklist**:
 
@@ -30,8 +30,8 @@ Integration tests verify admin queue functionality and E2E tests verify complete
 
 ## Evidence Required
 
-- Admin queue tests
-- Report list screenshots
+- `tests/backend/integration/content-moderation.integration.test.ts`
+- `tests/backoffice/e2e/content-reports.spec.cjs`
 
 ## Verification
 
@@ -49,6 +49,6 @@ Integration tests verify admin queue functionality and E2E tests verify complete
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-24  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}
