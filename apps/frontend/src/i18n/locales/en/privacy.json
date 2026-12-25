@@ -55,7 +55,7 @@
         },
         "trainingWellness": {
           "category": "Training & wellness data",
-          "examples": "Workout logs, exercises performed, sets/reps, loads, pace, heart‑rate or power data (if connected), RPE, body measurements, wellness check‑ins",
+          "examples": "Workout logs, exercises performed, sets/reps, loads, pace, heart‑rate or power data (if connected), RPE, body measurements, mood, stress and sleep quality in the Journal, fasting start and end times, weights imported from a file",
           "source": "Provided by you or via integrations you connect"
         },
         "socialCommunity": {
@@ -109,6 +109,7 @@
       "Provide, operate, and maintain the Services, including planning tools, training logs, and analytics dashboards.",
       "Personalize your experience, for example by adapting units, language, and suggested content to your profile.",
       "Generate training summaries, trends, and insights across your historical data.",
+      "Show you the daily record you choose to keep: your mood, stress and sleep quality, your fasting times, and your weight, including weights you import from a file. You see them in the Journal, the calendar and your measurement history, and we email you one reminder when a fast has been running for 24 hours. Journal entries and fasting times are visible only to you and are not used for points or leaderboards.",
       "Authenticate you, secure accounts, detect and prevent fraud and abuse, and protect the integrity of the platform.",
       "Operate social and community features such as following, comments, leaderboards, and shared plans, where you choose to use them.",
       "Communicate with you about service updates, security notices, and administrative messages. Marketing communications are sent only where permitted by law and according to your preferences.",

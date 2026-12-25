@@ -1,7 +1,7 @@
 # ADR-062: Leaderboards read `user_points`, not `mv_leaderboard`
 
 **Date:** 2026-12-22
-**Status:** Proposed
+**Status:** Accepted (2026-12-25)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-008 (materialized views), ADR-048 (opt-in leaderboards), ADR-055 (visibility filters), US-3.9, Issue #366, MVP plan decision D8
 

@@ -55,7 +55,7 @@
         },
         "trainingWellness": {
           "category": "Datos de entrenamiento y bienestar",
-          "examples": "Registros de entrenamiento, ejercicios realizados, series/repeticiones, cargas, ritmo, datos de frecuencia cardíaca o potencia (si están conectados), RPE, medidas corporales, registros de bienestar",
+          "examples": "Registros de entrenamiento, ejercicios realizados, series/repeticiones, cargas, ritmo, datos de frecuencia cardíaca o potencia (si están conectados), RPE, medidas corporales, ánimo, estrés y calidad del sueño en el Diario, horas de inicio y fin de los ayunos, pesos importados desde un archivo",
           "source": "Proporcionado por usted o a través de integraciones que conecta"
         },
         "socialCommunity": {
@@ -109,6 +109,7 @@
       "Proporcionar, operar y mantener los Servicios, incluyendo herramientas de planificación, registros de entrenamiento y paneles de análisis.",
       "Personalizar su experiencia, por ejemplo adaptando unidades, idioma y contenido sugerido a su perfil.",
       "Generar resúmenes de entrenamiento, tendencias y análisis a partir de tus datos históricos.",
+      "Mostrarle el registro diario que usted decide llevar: su ánimo, su estrés y la calidad de su sueño, sus periodos de ayuno y su peso, incluidos los pesos importados desde un archivo. Los verá en el Diario, en el calendario y en el historial de sus medidas, y le enviaremos un único recordatorio por correo electrónico cuando un ayuno lleve 24 horas en curso. Las entradas del Diario y los periodos de ayuno solo son visibles para usted y no se usan para puntos ni clasificaciones.",
       "Autenticarlo, asegurar cuentas, detectar y prevenir fraude y abuso, y proteger la integridad de la plataforma.",
       "Gestionar funciones sociales y comunitarias, como seguir a otros usuarios, comentarios, clasificaciones y planes compartidos, cuando decidas utilizarlas.",
       "Comunicarnos con usted sobre actualizaciones del servicio, avisos de seguridad y mensajes administrativos. Las comunicaciones de marketing se envían solo donde se permite por ley y según sus preferencias.",
