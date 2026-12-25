@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "../../src/pages/Settings";
 import * as api from "../../src/services/api";
+import { CURRENT_USER_QUERY_KEY } from "../../src/lib/auth/useCurrentUserId";
 import * as vibeApi from "../../src/lib/vibeform/api";
 
 vi.mock("../../src/hooks/useCookieConsent", () => ({
@@ -197,6 +198,17 @@ describe("Settings", () => {
     expect(await screen.findByDisplayValue("Athlete")).toBeInTheDocument();
     expect(screen.getByText("settings.preferences.title")).toBeInTheDocument();
     expect(screen.queryByText("common.loading")).not.toBeInTheDocument();
+  });
+
+  it("keeps an unsaved name when a new weight is recorded", async () => {
+    renderSettings();
+    const name = await screen.findByDisplayValue("Athlete");
+    fireEvent.change(name, { target: { value: "Unsaved Name" } });
+    const stored = await api.getCurrentUser();
+    vi.mocked(api.getCurrentUser).mockResolvedValue({ ...stored, weight: 80 });
+    await queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+    expect(await screen.findByDisplayValue("80")).toBeInTheDocument();
+    expect(name).toHaveValue("Unsaved Name");
   });
 
   it("offers the set-once date of birth in the profile panel (US-24.1)", async () => {
