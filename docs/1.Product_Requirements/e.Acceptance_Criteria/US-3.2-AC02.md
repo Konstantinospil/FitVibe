@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.2-AC02  
 **Story ID**: [US-3.2](../d.User_stories/US-3.2-session-visibility.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration + Security  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
@@ -50,6 +50,6 @@ Integration tests verify timing and security tests verify data leakage preventio
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

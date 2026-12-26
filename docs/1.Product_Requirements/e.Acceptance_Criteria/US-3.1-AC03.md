@@ -4,17 +4,17 @@
 
 **AC ID**: US-3.1-AC03  
 **Story ID**: [US-3.1](../d.User_stories/US-3.1-public-feed.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
-**Test Method**: E2E  
+**Test Method**: Integration  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
 ## Criterion
 
-Feed supports sorting by date (default), popularity (likes), and relevance; sort parameter ?sort=date|popularity|relevance.
+Feed supports sorting by date (default), popularity (nods) and relevance through `?sort=date|popularity|relevance`. Relevance orders search results (`?q=`) by where the text matches: the title first, then an exercise, then the athlete's name. Within each, a whole match comes before one at the start, and that before one elsewhere. Equal matches, and a request without a search text, are sorted by date (ADR-070).
 
 **SMART Criteria Checklist**:
 
@@ -26,12 +26,11 @@ Feed supports sorting by date (default), popularity (likes), and relevance; sort
 
 ## Test Method
 
-E2E tests verify sorting functionality.
+Integration tests check the order for each sort against a real database. Home has no search field, so there is no browser test.
 
 ## Evidence Required
 
-- Sort functionality tests
-- Sorted feed screenshots
+- `tests/backend/integration/community-criteria.integration.test.ts`
 
 ## Verification
 
@@ -49,6 +48,6 @@ E2E tests verify sorting functionality.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

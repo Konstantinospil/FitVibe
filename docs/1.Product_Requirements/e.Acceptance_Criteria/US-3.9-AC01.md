@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.9-AC01  
 **Story ID**: [US-3.9](../d.User_stories/US-3.9-leaderboards.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: High  
 **Test Method**: Integration  
 **Created**: 2026-12-22  
-**Updated**: 2026-12-22
+**Updated**: 2026-12-26
 
 ---
 
@@ -25,4 +25,4 @@ An athlete appears on another athlete's leaderboard only after turning on "Show 
 
 ---
 
-**Last Updated**: 2026-12-22
+**Last Updated**: 2026-12-26

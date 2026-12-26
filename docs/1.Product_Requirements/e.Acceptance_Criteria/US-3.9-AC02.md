@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.9-AC02  
 **Story ID**: [US-3.9](../d.User_stories/US-3.9-leaderboards.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: High  
 **Test Method**: Integration  
 **Created**: 2026-12-22  
-**Updated**: 2026-12-22
+**Updated**: 2026-12-26
 
 ---
 
@@ -26,4 +26,4 @@ The viewer always sees their own rank and points, even when they have not opted 
 
 ---
 
-**Last Updated**: 2026-12-22
+**Last Updated**: 2026-12-26

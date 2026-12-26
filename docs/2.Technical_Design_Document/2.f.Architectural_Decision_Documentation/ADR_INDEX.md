@@ -71,6 +71,7 @@
 | ADR-065 | Daily Tracking: Journal, Weight Import, Fasting and Calendar                                      | Accepted   | 2026-12-24    | [ADR-065-daily-tracking.md](./ADR-065-daily-tracking.md)                                                                             |
 | ADR-068 | Explicit Consent for Daily Tracking Data                                                          | Accepted   | 2026-12-25    | [ADR-068-explicit-consent-for-daily-tracking.md](./ADR-068-explicit-consent-for-daily-tracking.md)                                   |
 | ADR-069 | Start Without a Workout, and Guided Rounds                                                        | Accepted   | 2026-12-26    | [ADR-069-start-without-a-workout-and-guided-rounds.md](./ADR-069-start-without-a-workout-and-guided-rounds.md)                       |
+| ADR-070 | Feed Relevance, Caching and Comment Page Size                                                     | Accepted   | 2026-12-26    | [ADR-070-feed-relevance-and-caching.md](./ADR-070-feed-relevance-and-caching.md)                                                     |
 
 ## Numbering notes
 
@@ -116,3 +117,4 @@
 - ADR-065 sets the scales, day rule, weight import, one reminder after 24 hours of fasting and the calendar rules for FR-018, and deletes the fasting exercise from the catalogue.
 - ADR-068 treats Journal entries, fasts and imported weights as health data and asks for explicit consent, from 13 years, before their first use. ADR-066 and ADR-067 are written but not in this folder yet.
 - ADR-069 (accepted) lets `/start` continue the workout in progress or start an empty one, takes the exercises of a block in turn round by round, uses the rest between rounds, and lets timed rounds run by themselves, also while the page is in the background.
+- ADR-070 orders feed search by relevance (title, exercise, athlete), drops the planned 30-second feed cache, and sets comments to 50 per page.

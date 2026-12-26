@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.1-AC02  
 **Story ID**: [US-3.1](../d.User_stories/US-3.1-public-feed.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
@@ -49,6 +49,6 @@ E2E tests verify search functionality.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

@@ -4,34 +4,33 @@
 
 **AC ID**: US-3.1-AC04  
 **Story ID**: [US-3.1](../d.User_stories/US-3.1-public-feed.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Performance  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
 ## Criterion
 
-Feed response time p95 ≤400ms per PRD performance targets; feed is cached for 30s via NGINX edge caching.
+Feed response time p95 ≤400ms per PRD performance targets. The feed is not kept in a shared cache, because each answer depends on the signed-in athlete (ADR-070).
 
 **SMART Criteria Checklist**:
 
-- **Specific**: Clear performance target and caching strategy
-- **Measurable**: Response time p95 ≤400ms, cache TTL 30s
-- **Achievable**: Realistic performance target with caching
+- **Specific**: Clear performance target, and no shared cache
+- **Measurable**: Response time p95 ≤400ms
+- **Achievable**: Realistic performance target without a cache
 - **Relevant**: Ensures good user experience
 - **Time-bound**: Response time ≤400ms
 
 ## Test Method
 
-Performance tests verify response times and caching.
+Performance tests verify response times.
 
 ## Evidence Required
 
 - Performance metrics showing p95 ≤400ms
-- Cache hit ratio metrics
 
 ## Verification
 
@@ -49,6 +48,6 @@ Performance tests verify response times and caching.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

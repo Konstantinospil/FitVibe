@@ -4,17 +4,17 @@
 
 **AC ID**: US-3.4-AC02  
 **Story ID**: [US-3.4](../d.User_stories/US-3.4-comments.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
 ## Criterion
 
-Comments are displayed with author info, timestamp, and proper formatting; comments list paginated (default 20 per page).
+Comments are displayed with author info, timestamp, and proper formatting; comments list paginated (default 50 per page, at most 200).
 
 **SMART Criteria Checklist**:
 
@@ -49,6 +49,6 @@ E2E tests verify comment display.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

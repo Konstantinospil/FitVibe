@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.7-AC03  
 **Story ID**: [US-3.7](../d.User_stories/US-3.7-content-reporting.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-24
+**Updated**: 2026-12-26
 
 ---
 
@@ -48,6 +48,6 @@ Integration tests verify rate limiting behavior and error responses.
 
 ---
 
-**Last Updated**: 2026-12-24  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}
