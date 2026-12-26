@@ -285,6 +285,67 @@ describeWithTestDatabase("Integration: community criteria", () => {
     expect(await original()).toEqual(before);
   });
 
+  it("bookmarks and unbookmarks once however often it is asked, until the workout is deleted", async () => {
+    const { id } = await share("Saved");
+    const bookmark = (method: "post" | "delete") => {
+      const path = `/api/v1/feed/session/${id}/bookmark`;
+      const call = method === "post" ? request(app).post(path) : request(app).delete(path);
+      return call.set("Authorization", viewer.bearer);
+    };
+    const total = async () => {
+      const response = await request(app)
+        .get("/api/v1/feed/bookmarks")
+        .set("Authorization", viewer.bearer);
+      expect(response.status).toBe(200);
+      return (response.body as { total: number }).total;
+    };
+    for (const [method, expected] of [
+      ["post", 1],
+      ["post", 1],
+      ["delete", 0],
+      ["delete", 0],
+      ["post", 1],
+    ] as const) {
+      expect((await bookmark(method)).status).toBeLessThan(300);
+      expect(await total()).toBe(expected);
+    }
+
+    await db("sessions").where({ id }).update({ deleted_at: new Date() });
+    expect(await total()).toBe(0);
+  });
+
+  it("stores a repeated report of a workout or a comment once", async () => {
+    const { feedItemId } = await share("Reported");
+    const { id: commentId } = (await comment(viewer, feedItemId, "Buy this")).body as {
+      id: string;
+    };
+    for (const path of [`item/${feedItemId}`, `comments/${commentId}`]) {
+      const key = uuidv4();
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const response = await request(app)
+          .post(`/api/v1/feed/${path}/report`)
+          .set("Authorization", stranger.bearer)
+          .set("Idempotency-Key", key)
+          .send({ reason: "spam", details: "Advertising" });
+        expect(response.status).toBe(201);
+      }
+    }
+    const reports = await db("feed_reports")
+      .where({ feed_item_id: feedItemId })
+      .select<Array<{ comment_id: string | null; reason: string; details: string }>>(
+        "comment_id",
+        "reason",
+        "details",
+      );
+    expect(reports).toHaveLength(2);
+    expect(reports).toEqual(
+      expect.arrayContaining([
+        { comment_id: null, reason: "spam", details: "Advertising" },
+        { comment_id: commentId, reason: "spam", details: "Advertising" },
+      ]),
+    );
+  });
+
   it("copies a shared workout without the owner's notes", async () => {
     const { id } = await share("Copied");
     const response = await request(app)

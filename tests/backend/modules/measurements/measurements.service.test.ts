@@ -265,6 +265,38 @@ describe("measurements service", () => {
     });
   });
 
+  it.each([
+    ["weight", "kg", "metric", [20, 400], [20, 400], [44.0925, 881.849]],
+    ["weight", "lb", "imperial", [44, 880], [19.9581, 399.161], [44, 880]],
+    ["percentage", "percent", "metric", [1, 80], [1, 80], [1, 80]],
+    ["count", "count", "imperial", [0, 100], [0, 100], [0, 100]],
+  ] as const)(
+    "keeps both ranges of one %s definition in %s (US-21.1-AC02)",
+    async (unitType, granularity, measurementSystem, [minValue, maxValue], metric, imperial) => {
+      jest.mocked(getAttributeByNormalizedKey).mockResolvedValue(null);
+      jest.mocked(insertAttribute).mockResolvedValue("attr-1");
+      jest.mocked(getAttributeById).mockResolvedValue({ id: "attr-1" } as never);
+      jest.mocked(insertAttribute).mockClear();
+
+      await createMeasurementAttribute("bio", "user-1", {
+        label: "Range",
+        unitType,
+        granularity,
+        measurementSystem,
+        minValue,
+        maxValue,
+      });
+
+      expect(insertAttribute).toHaveBeenCalledTimes(1);
+      expect(jest.mocked(insertAttribute).mock.calls[0][1]).toMatchObject({
+        min_value_metric: expect.closeTo(metric[0], 2),
+        max_value_metric: expect.closeTo(metric[1], 2),
+        min_value_imperial: expect.closeTo(imperial[0], 2),
+        max_value_imperial: expect.closeTo(imperial[1], 2),
+      });
+    },
+  );
+
   it("rejects derived measurements without valid sources", async () => {
     jest.mocked(getAttributeByNormalizedKey).mockResolvedValue(null);
 
