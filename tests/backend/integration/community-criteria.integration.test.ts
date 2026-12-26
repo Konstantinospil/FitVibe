@@ -108,6 +108,49 @@ describeWithTestDatabase("Integration: community criteria", () => {
     expect(await feed("&q=nothing-like-this")).toEqual({ ids: [], total: 0 });
   });
 
+  it("ranks by relevance: title, then exercise, then athlete, the closest match first", async () => {
+    // The best match is the oldest, so sorting by date would turn the order round.
+    await db("users").where({ id: owner.userId }).update({ display_name: "Squat Fan" });
+    const athleteOnly = await share("Easy run", { exercises: ["Running"], hoursAgo: 1 });
+    const exerciseInside = await share("Legs", {
+      exercises: ["Running", "Front squat"],
+      hoursAgo: 2,
+    });
+    const exerciseStart = await share("Legs", { exercises: ["Squat jump"], hoursAgo: 3 });
+    const exerciseExact = await share("Legs", {
+      exercises: ["Front squat", "Squat"],
+      hoursAgo: 4,
+    });
+    const titleInside = await share("Heavy squat day", { hoursAgo: 5 });
+    const titleStart = await share("Squat day", { exercises: ["Squat"], hoursAgo: 6 });
+    const titleExact = await share("SQUAT", { hoursAgo: 7 });
+    const byRelevance = [
+      titleExact,
+      titleStart,
+      titleInside,
+      exerciseExact,
+      exerciseStart,
+      exerciseInside,
+      athleteOnly,
+    ].map(({ id }) => id);
+
+    expect(await feed("&q=squat&sort=relevance")).toEqual({ ids: byRelevance, total: 7 });
+    expect((await feed("&q=squat&sort=date")).ids).toEqual([...byRelevance].reverse());
+    const pages = [0, 3, 6].map((offset) =>
+      feed(`&q=squat&sort=relevance&limit=3&offset=${offset}`),
+    );
+    expect((await Promise.all(pages)).flatMap(({ ids }) => ids)).toEqual(byRelevance);
+  });
+
+  it("puts the newest first among equal matches, and without a search text", async () => {
+    const older = await share("Tempo run", { hoursAgo: 2 });
+    const newer = await share("Tempo ride", { hoursAgo: 1 });
+    expect((await feed("&q=tempo&sort=relevance")).ids).toEqual([newer.id, older.id]);
+    for (const blank of ["", "&q=", "&q=%20%20"]) {
+      expect((await feed(`${blank}&sort=relevance`)).ids).toEqual([newer.id, older.id]);
+    }
+  });
+
   it("counts nods once per athlete when a popular workout is searched by exercise", async () => {
     const busy = await share("Many squats", {
       exercises: ["Front squat", "Back squat", "Split squat"],

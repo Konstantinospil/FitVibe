@@ -35,12 +35,16 @@ export interface FeedItemWithSessionRow {
   session_points: number | null;
 }
 
+/** The search text as it is compared, or null when there is nothing to search for. */
+const searchText = (searchQuery?: string | null): string | null =>
+  searchQuery?.trim().toLowerCase() || null;
+
 /**
  * Keeps shared workouts whose title, exercises or athlete match the text (US-3.1-AC02).
  * Exercises are checked with EXISTS: a join would repeat a workout for each of its exercises.
  */
 function whereMatchesSearch(query: Knex.QueryBuilder, searchQuery?: string | null): void {
-  const text = searchQuery?.trim().toLowerCase();
+  const text = searchText(searchQuery);
   if (!text) {
     return;
   }
@@ -57,6 +61,37 @@ function whereMatchesSearch(query: Knex.QueryBuilder, searchQuery?: string | nul
           .whereRaw(`${SESSION_EXERCISES_TABLE}.session_id = ${SESSIONS_TABLE}.id`)
           .whereRaw(`LOWER(${SESSION_EXERCISES_TABLE}.exercise_name) LIKE ?`, [searchTerm]);
       });
+  });
+}
+
+/** How closely a column matches, best first. NULL when it doesn't. */
+const MATCH_CONDITIONS = ["= :text", "LIKE :start", "LIKE :anywhere"];
+const matchRank = (column: string): string =>
+  `CASE ${MATCH_CONDITIONS.map(
+    (condition, rank) => `WHEN LOWER(${column}) ${condition} THEN ${rank}`,
+  ).join(" ")} END`;
+
+/**
+ * Best match first (ADR-070): in the title, then in an exercise, then in the athlete's name,
+ * and within each by how closely it matches. LEAST skips the places without a match.
+ */
+function orderByRelevance(query: Knex.QueryBuilder, text: string): void {
+  const places = [
+    [matchRank(`${SESSIONS_TABLE}.title`)],
+    [
+      `(SELECT MIN(${matchRank(`${SESSION_EXERCISES_TABLE}.exercise_name`)})
+        FROM ${SESSION_EXERCISES_TABLE}
+        WHERE ${SESSION_EXERCISES_TABLE}.session_id = ${SESSIONS_TABLE}.id)`,
+    ],
+    [matchRank(`${PROFILES_TABLE}.alias`), matchRank(`${USERS_TABLE}.display_name`)],
+  ];
+  const ranks = places.flatMap((columns, place) =>
+    columns.map((rank) => `${place * MATCH_CONDITIONS.length} + ${rank}`),
+  );
+  query.orderByRaw(`LEAST(${ranks.join(", ")})`, {
+    text,
+    start: `${text}%`,
+    anywhere: `%${text}%`,
   });
 }
 
@@ -114,12 +149,12 @@ export async function listFeedSessions({
       ])
       .orderByRaw(`COUNT(${FEED_NODS_TABLE}.feed_item_id) DESC`)
       .orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc");
-  } else if (sort === "relevance") {
-    // Relevance sorting: prioritize matches in title, then exercise names, then user aliases
-    // For now, we'll use date as a fallback since true relevance requires full-text search
-    query.orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc");
   } else {
-    // Default: sort by date
+    const text = sort === "relevance" ? searchText(searchQuery) : null;
+    if (text) {
+      orderByRelevance(query, text);
+    }
+    // By date, which also orders equal matches and a relevance request without a search text.
     query
       .orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc")
       .orderBy(`${FEED_ITEMS_TABLE}.created_at`, "desc");
