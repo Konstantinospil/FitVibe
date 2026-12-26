@@ -8,10 +8,20 @@ const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
 
 function assertNoExecutableDispatchInterpolation(text) {
   const resolver = text.slice(text.indexOf("- name: Resolve CI run"), text.indexOf("\n  deploy:"));
-  assert.ok(resolver.includes("process.env.REQUESTED_CI_RUN_ID"), "manual run ID must be read as process data");
-  assert.ok(resolver.includes("Number.isSafeInteger"), "manual run ID requires safe-number validation");
+  assert.ok(
+    resolver.includes("process.env.REQUESTED_CI_RUN_ID"),
+    "manual run ID must be read as process data",
+  );
+  assert.ok(
+    resolver.includes("Number.isSafeInteger"),
+    "manual run ID requires safe-number validation",
+  );
   const code = resolver.split("script: |")[1] || "";
-  assert.doesNotMatch(code, /inputs\.ci_run_id/, "manual user input cannot enter generated JavaScript");
+  assert.doesNotMatch(
+    code,
+    /inputs\.ci_run_id/,
+    "manual user input cannot enter generated JavaScript",
+  );
 }
 
 function assertNonDestructiveBranchAudit(text) {
@@ -25,7 +35,10 @@ function assertReleaseOrdering(text) {
   assert.match(release, /needs\.build_verification\.result == 'success'/);
   assert.match(release, /needs\.build\.result == 'success'/);
   assert.match(release, /already resolves to a different digest/);
-  assert.ok(release.indexOf("Refuse mismatched immutable version tags") < release.indexOf("docker buildx imagetools create -t"));
+  assert.ok(
+    release.indexOf("Refuse mismatched immutable version tags") <
+      release.indexOf("docker buildx imagetools create -t"),
+  );
 }
 
 function assertRecoveryBoundary(text) {
@@ -40,26 +53,36 @@ function assertRecoveryBoundary(text) {
 test("workflow-dispatch data is not executable source", () => {
   const cd = read(".github/workflows/cd.yml");
   assertNoExecutableDispatchInterpolation(cd);
-  assert.throws(() => assertNoExecutableDispatchInterpolation(cd.replace("process.env.REQUESTED_CI_RUN_ID", "inputs.ci_run_id")));
+  assert.throws(() =>
+    assertNoExecutableDispatchInterpolation(
+      cd.replace("process.env.REQUESTED_CI_RUN_ID", "inputs.ci_run_id"),
+    ),
+  );
 });
 
 test("branch audit is read-only and does not delete branches", () => {
   const policy = read(".github/workflows/branch-policy.yml");
   assertNonDestructiveBranchAudit(policy);
-  assert.throws(() => assertNonDestructiveBranchAudit(policy.replace("contents: read", "contents: write")));
+  assert.throws(() =>
+    assertNonDestructiveBranchAudit(policy.replace("contents: read", "contents: write")),
+  );
   assert.throws(() => assertNonDestructiveBranchAudit(policy + "\ngithub.rest.git.deleteRef({});"));
 });
 
 test("release promotion requires the verified build and preflight", () => {
   const ci = read(".github/workflows/ci.yml");
   assertReleaseOrdering(ci);
-  assert.throws(() => assertReleaseOrdering(ci.replace("needs.build_verification.result == 'success'", "true")));
+  assert.throws(() =>
+    assertReleaseOrdering(ci.replace("needs.build_verification.result == 'success'", "true")),
+  );
 });
 
 test("failed pre-migration deployments can restore prior images", () => {
   const cd = read(".github/workflows/cd.yml");
   assertRecoveryBoundary(cd);
-  assert.throws(() => assertRecoveryBoundary(cd.replace("migration_started=1", "migration_started=0")));
+  assert.throws(() =>
+    assertRecoveryBoundary(cd.replace("migration_started=1", "migration_started=0")),
+  );
 });
 
 test("Snyk scan reports remain downloadable on failures and skipped scans", () => {
@@ -73,8 +96,14 @@ test("Snyk scan reports remain downloadable on failures and skipped scans", () =
 });
 
 function assertPinnedRetryingK6Installer(ci) {
-  const performance = ci.slice(ci.indexOf("\n  performance:"), ci.indexOf("\n  pre_main_amd64_smoke:"));
-  const install = performance.slice(performance.indexOf("      - name: Install k6"), performance.indexOf("      - name: Wait for PostgreSQL"));
+  const performance = ci.slice(
+    ci.indexOf("\n  performance:"),
+    ci.indexOf("\n  pre_main_amd64_smoke:"),
+  );
+  const install = performance.slice(
+    performance.indexOf("      - name: Install k6"),
+    performance.indexOf("      - name: Wait for PostgreSQL"),
+  );
   assert.match(install, /K6_VERSION=2\.3\.0/);
   assert.match(install, /K6_SHA256=[a-f0-9]{64}/);
   assert.match(install, /--retry 8 --retry-all-errors --retry-delay 5/);
@@ -82,14 +111,71 @@ function assertPinnedRetryingK6Installer(ci) {
   assert.match(install, /sha256sum --check --status/);
   assert.match(install, /k6 version/);
   assert.doesNotMatch(install, /continue-on-error:/);
-  assert.match(performance, /run: k6 run --summary-export=tests\/perf\/k6-summary\.json tests\/perf\/k6-smoke\.js/);
+  assert.match(
+    performance,
+    /run: k6 run --summary-export=tests\/perf\/k6-summary\.json tests\/perf\/k6-smoke\.js/,
+  );
   assert.match(performance, /node tests\/perf\/assert-budgets\.cjs tests\/perf\/k6-summary\.json/);
 }
 
 test("k6 installation retries transient failures without bypassing integrity or performance gates", () => {
   const ci = read(".github/workflows/ci.yml");
   assertPinnedRetryingK6Installer(ci);
-  assert.throws(() => assertPinnedRetryingK6Installer(ci.replace("--retry-all-errors", "--retry-connrefused")));
-  assert.throws(() => assertPinnedRetryingK6Installer(ci.replace("sha256sum --check --status", "true")));
-  assert.throws(() => assertPinnedRetryingK6Installer(ci.replace("k6 run --summary-export", "echo k6 run --summary-export")));
+  assert.throws(() =>
+    assertPinnedRetryingK6Installer(ci.replace("--retry-all-errors", "--retry-connrefused")),
+  );
+  assert.throws(() =>
+    assertPinnedRetryingK6Installer(ci.replace("sha256sum --check --status", "true")),
+  );
+  assert.throws(() =>
+    assertPinnedRetryingK6Installer(
+      ci.replace("k6 run --summary-export", "echo k6 run --summary-export"),
+    ),
+  );
+});
+
+function assertProxyFitsImageUploads(config, uploadService) {
+  const limit = /maxBytes: (\d+) \* BYTES_PER_MEBIBYTE/.exec(uploadService);
+  assert.ok(limit, "the backend image limit must be readable");
+  const proxy = /^\s*client_max_body_size (\d+)m;/m.exec(config);
+  assert.ok(proxy, "nginx's 1 MB default refuses ordinary photos");
+  assert.ok(
+    Number(proxy[1]) > Number(limit[1]),
+    "the proxy limit must leave room for multipart overhead",
+  );
+}
+
+test("the ingress lets every image through that the backend accepts", () => {
+  const uploadService = read("apps/backend/src/services/imageUpload.service.ts");
+  for (const name of ["infra/docker/prod/nginx.conf", "infra/docker/dev/nginx.conf"]) {
+    const config = read(name);
+    assertProxyFitsImageUploads(config, uploadService);
+    assert.throws(() =>
+      assertProxyFitsImageUploads(config.replace(/client_max_body_size.*/, ""), uploadService),
+    );
+  }
+});
+
+function assertMediaVolumeIsWritable(dockerfile, compose) {
+  const root = /MEDIA_STORAGE_ROOT: (\S+)/.exec(compose)?.[1];
+  assert.ok(root, "production must set a media storage root");
+  assert.ok(
+    compose.includes(`target: ${root}\n`),
+    "the media volume must be mounted at the storage root",
+  );
+  const prepare = dockerfile.indexOf(`mkdir -p ${root} && chown nodeapp:nodeapp ${root}`);
+  assert.ok(prepare > 0, "the image must create the storage root for the runtime user");
+  assert.ok(
+    prepare < dockerfile.indexOf("USER nodeapp"),
+    "only root can hand over the storage root",
+  );
+}
+
+test("the backend user owns the media volume", () => {
+  const dockerfile = read("infra/docker/prod/Dockerfile.backend");
+  const compose = read("infra/docker/prod/compose.yml");
+  assertMediaVolumeIsWritable(dockerfile, compose);
+  assert.throws(() =>
+    assertMediaVolumeIsWritable(dockerfile.replace(/RUN mkdir -p.*/, ""), compose),
+  );
 });
