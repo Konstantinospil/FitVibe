@@ -34,6 +34,9 @@ describe("prefetchPageStrings (#634)", () => {
     prefetchPageStrings("/Privacy/");
     await vi.waitFor(() => expect(requested).toEqual(["terms/de", "privacy/de"]));
     prefetchPageStrings("/settings");
+    await vi.waitFor(() => expect(requested).toContain("settings/de"));
+    // The live workout and its start page share one bundle.
+    prefetchPageStrings("/start");
     prefetchPageStrings("/start/session-1");
     await vi.waitFor(() =>
       expect(requested).toEqual(["terms/de", "privacy/de", "settings/de", "liveWorkout/de"]),

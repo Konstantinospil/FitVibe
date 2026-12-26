@@ -32,9 +32,6 @@ Athletes train intervals (Tabata, EMOM) and circuits: several exercises done in 
 ## Consequences
 
 - **Workout editor:** the exercise being edited can start an interval block or a circuit, or join the block of the exercise above it, so members are always consecutive. A member's sets follow the block's rounds. An interval's work and rest become each round's targets, and a circuit's rest follows each exercise. The editor won't save a circuit of one exercise or an interval without work. Saving an existing session sends its blocks back, so editing never flattens it.
-- **Session page and live workout:** a card before a block's first exercise shows its name (or kind), rounds, work and rest. The live workout records rounds as ordinary sets, and its rest timer uses each round's rest target.
-- **Not in this slice** (each builds on this model without a schema change):
-  - a guided interval clock that alternates work and rest and counts rounds;
-  - rest between rounds in the live rest timer;
-  - blocks in the manual Log.
+- **Session page and live workout:** a card before a block's first exercise shows its name (or kind), rounds, work and rest. The live workout records rounds as ordinary sets, takes a block's exercises in turn, counts timed work down and rests between rounds (ADR-069).
+- **Not in this slice:** blocks in the manual Log. It builds on this model without a schema change.
 - **Scoring is unchanged:** points and Vibe levels still read completed sets only (ADR-042).

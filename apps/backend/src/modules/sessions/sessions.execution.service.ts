@@ -32,6 +32,8 @@ export interface RecordSetCommand {
   rest_sec?: number | null;
   heart_rate_bpm?: number | null;
   notes?: string | null;
+  /** The round's work time ran out: record it as of that moment, not of this request. */
+  at_work_end?: boolean;
 }
 
 export interface AddSetCommand {
@@ -103,34 +105,67 @@ async function exerciseOfSession(trx: Knex.Transaction, sessionId: string, exerc
   return exercise;
 }
 
-/** The set to do now: the first planned one of the exercises that aren't skipped. */
+/**
+ * The set to do now: the first planned one of the exercises that aren't skipped.
+ * A block's members take turns, round by round (ADR-069); `openPositions` in the
+ * frontend's `lib/execution/liveWorkout.ts` follows the same order.
+ */
 async function currentSetId(trx: Knex.Transaction, sessionId: string): Promise<string | null> {
+  const blockStarts = trx("session_exercises")
+    .where({ session_id: sessionId })
+    .groupBy("block_id")
+    .select("block_id")
+    .min("order_index as starts_at")
+    .as("b");
   const set = (await trx("exercise_sets as s")
     .join("session_exercises as se", "se.id", "s.session_exercise_id")
+    .leftJoin(blockStarts, "b.block_id", "se.block_id")
     .where({ "se.session_id": sessionId, "s.status": "planned" })
     .whereNot("se.status", "skipped")
-    .orderBy([{ column: "se.order_index" }, { column: "s.order_index" }])
+    .orderByRaw("COALESCE(b.starts_at, se.order_index), s.order_index, se.order_index")
     .first("s.id")) as { id: string } | undefined;
   return set?.id ?? null;
 }
 
+/** The block's rest between rounds, when `nextSetId` opens a later round of the same block. */
+async function roundRestBetween(
+  trx: Knex.Transaction,
+  setId: string,
+  nextSetId: string | null,
+): Promise<number | null> {
+  if (!nextSetId) {
+    return null;
+  }
+  const block = (await trx("exercise_sets as s")
+    .join("session_exercises as se", "se.id", "s.session_exercise_id")
+    .join("session_blocks as b", "b.id", "se.block_id")
+    .join("session_exercises as next_se", "next_se.block_id", "b.id")
+    .join("exercise_sets as next_s", "next_s.session_exercise_id", "next_se.id")
+    .where({ "s.id": setId, "next_s.id": nextSetId })
+    .whereRaw("next_s.order_index > s.order_index")
+    .first("b.round_rest_sec")) as { round_rest_sec: number | null } | undefined;
+  return block?.round_rest_sec ?? null;
+}
+
 /**
  * Runs a command that may change which set is due, and then starts the timer of
- * the new one: after the rest that `work` reports, or at once. A rest still
- * running is kept. A command that leaves the same set due leaves its timer alone.
+ * the new one: after the rest that `work` reports, counted from `at`, or at once. A
+ * rest still running is kept. A command that leaves the same set due leaves its timer alone.
  */
 async function withSetTimer<T>(
   trx: Knex.Transaction,
   session: ActiveSession,
-  work: (dueSetId: string | null) => Promise<{ details: T; restSec?: number }>,
+  work: (dueSetId: string | null) => Promise<{ details: T; restSec?: number; at?: Date }>,
 ): Promise<T> {
   const before = await currentSetId(trx, session.id);
-  const { details, restSec } = await work(before);
+  const { details, restSec, at } = await work(before);
   if ((await currentSetId(trx, session.id)) !== before) {
     const now = Date.now();
     const runningRest = session.set_started_at ? new Date(session.set_started_at).getTime() : now;
     const start =
-      restSec === undefined ? Math.max(now, runningRest) : now + restSec * MS_PER_SECOND;
+      restSec === undefined
+        ? Math.max(now, runningRest)
+        : (at?.getTime() ?? now) + restSec * MS_PER_SECOND;
     await trx("sessions")
       .where({ id: session.id })
       .update({ set_started_at: new Date(start).toISOString() });
@@ -143,6 +178,18 @@ function workedSeconds(session: ActiveSession, now: Date): number | null {
   return session.set_started_at
     ? secondsBetween(session.set_started_at, session.paused_at ? new Date(session.paused_at) : now)
     : null;
+}
+
+/**
+ * When the running round's work time ran out (ADR-069): in the past if the page was in
+ * the background, and never later than now. Null for a round without a work time.
+ */
+function workEnd(session: ActiveSession, workSec: number | null, now: Date): Date | null {
+  if (workSec === null || !session.set_started_at || session.paused_at) {
+    return null;
+  }
+  const end = new Date(session.set_started_at).getTime() + workSec * MS_PER_SECOND;
+  return new Date(Math.min(end, now.getTime()));
 }
 
 /**
@@ -264,9 +311,15 @@ export function recordSet(
   return run(userId, sessionId, "record_set", async (trx, session) => {
     const set = (await trx("exercise_sets as s")
       .join("session_exercises as se", "se.id", "s.session_exercise_id")
+      .leftJoin("session_blocks as b", "b.id", "se.block_id")
       .where({ "s.id": setId, "se.session_id": sessionId })
-      .first("s.id", "s.recorded_at", "s.planned_rest_sec")) as
-      | { id: string; recorded_at: Date | string | null; planned_rest_sec: number | null }
+      .first("s.id", "s.recorded_at", "s.planned_rest_sec", "b.work_sec as round_work_sec")) as
+      | {
+          id: string;
+          recorded_at: Date | string | null;
+          planned_rest_sec: number | null;
+          round_work_sec: number | null;
+        }
       | undefined;
     if (!set) {
       throw new HttpError(404, "E.SESSION.SET_NOT_FOUND", "Set not found in this workout");
@@ -283,7 +336,11 @@ export function recordSet(
     }
     const completed = command.status === "completed";
     return withSetTimer(trx, session, async (dueSetId) => {
-      const now = new Date();
+      const received = new Date();
+      const now =
+        (command.at_work_end && setId === dueSetId
+          ? workEnd(session, set.round_work_sec, received)
+          : null) ?? received;
       // Only the set that was due has been timed; a correction keeps its time.
       const timed = setId === dueSetId ? { work_sec: workedSeconds(session, now) } : {};
       await trx("exercise_sets")
@@ -297,9 +354,15 @@ export function recordSet(
           ...(completed ? timed : { work_sec: null }),
           ...(command.notes !== undefined ? { notes: trimToNull(command.notes) } : {}),
         });
+      const rest = async () =>
+        performed.rest_sec ??
+        (await roundRestBetween(trx, setId, await currentSetId(trx, sessionId))) ??
+        set.planned_rest_sec ??
+        0;
       return {
         details: { set_id: setId, status: command.status },
-        restSec: completed ? (performed.rest_sec ?? set.planned_rest_sec ?? 0) : undefined,
+        restSec: completed ? await rest() : undefined,
+        at: now,
       };
     });
   });

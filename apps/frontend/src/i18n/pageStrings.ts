@@ -48,7 +48,7 @@ const PAGE_STRINGS_BY_PATH: ReadonlyArray<{ pattern: RegExp; page: PageStrings }
   { pattern: /^\/privacy$/, page: "privacy" },
   { pattern: /^\/settings$/, page: "settings" },
   { pattern: /^\/insights$/, page: "insightsSurface" },
-  { pattern: /^\/start\/[^/]+$/, page: "liveWorkout" },
+  { pattern: /^\/start(\/[^/]+)?$/, page: "liveWorkout" },
 ];
 
 /**

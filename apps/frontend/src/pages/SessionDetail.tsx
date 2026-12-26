@@ -28,7 +28,7 @@ import {
 import { blockCardProps, blocksByFirstExercise } from "../lib/sessions/blocks";
 import { useLoadUnit } from "../hooks/useLoadUnit";
 import type { LoadUnit } from "../lib/units/load";
-import { liveSessionQueryKey, liveWorkoutPath } from "../lib/execution/liveWorkout";
+import { liveSessionQueryKey, liveWorkoutPath } from "../lib/execution/livePaths";
 import { VibeChangeList } from "../components/domain/VibeChangeList";
 import { SessionResultPanel } from "../components/composites/SessionResultPanel";
 import { SessionIntakePanel } from "../components/composites/SessionIntakePanel";

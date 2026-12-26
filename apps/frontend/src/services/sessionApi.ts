@@ -436,6 +436,8 @@ export interface RecordSetRequest {
   rest_sec?: number | null;
   heart_rate_bpm?: number | null;
   notes?: string | null;
+  /** The timed round ran out: the server records it as of the end of its work time (ADR-069). */
+  at_work_end?: boolean;
 }
 
 export async function recordSet(

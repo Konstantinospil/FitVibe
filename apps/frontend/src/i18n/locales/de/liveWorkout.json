@@ -17,7 +17,10 @@
     "values": "Was du gemacht hast",
     "next": "Als Nächstes: Satz {{number}} von {{count}}",
     "done": "Alle Sätze sind erfasst. Füge einen Satz oder eine Übung hinzu oder beende das Training.",
-    "correcting": "Korrektur von Satz {{number}} von {{count}}"
+    "correcting": "Korrektur von Satz {{number}} von {{count}}",
+    "roundOf": "Runde {{number}} von {{count}}",
+    "nextRound": "Als Nächstes: Runde {{number}} von {{count}}",
+    "empty": "Füge im Trainingsplan deine erste Übung hinzu."
   },
   "outline": {
     "title": "Trainingsplan"
@@ -59,9 +62,17 @@
   "errors": {
     "save": "Die Änderung konnte nicht gespeichert werden. Versuche es erneut.",
     "notActive": "Dieses Training läuft nicht mehr. Öffne es, um die erfassten Werte zu sehen.",
-    "invalidSet": "Prüfe {{field}}."
+    "invalidSet": "Prüfe {{field}}.",
+    "load": "Deine laufenden Trainings konnten nicht geladen werden.",
+    "start": "Das Training konnte nicht gestartet werden. Versuche es erneut."
   },
   "setTime": "Dieser Satz",
   "exerciseTime": "Diese Übung: {{value}}",
-  "ofTotal": "{{value}} von {{total}}"
+  "ofTotal": "{{value}} von {{total}}",
+  "work": "Belastung",
+  "start": {
+    "description": "Starte ohne Plan und füge Übungen während des Trainings hinzu.",
+    "action": "Leeres Training starten",
+    "several": "Du hast mehrere laufende Trainings. Wähle, welches du fortsetzen möchtest."
+  }
 }

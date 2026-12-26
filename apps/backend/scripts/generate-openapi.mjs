@@ -2501,6 +2501,11 @@ const schemas = {
       rest_sec: nullable({ type: "integer", minimum: 0 }),
       heart_rate_bpm: heartRateBpm,
       notes: setNote,
+      at_work_end: {
+        type: "boolean",
+        description:
+          "The due set's timed round ran out: record it as of the end of its work time (`set_started_at` plus the block's `work_sec`), so the next round is on time after the page was in the background (ADR-069). Without effect on any other set, or while paused.",
+      },
     },
     required: ["status"],
     additionalProperties: false,

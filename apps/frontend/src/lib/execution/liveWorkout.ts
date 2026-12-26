@@ -1,4 +1,5 @@
 import type {
+  SessionBlock,
   SessionExercise,
   SessionExerciseSet,
   SessionWithExercises,
@@ -9,10 +10,6 @@ import { SET_METRIC_FIELDS, type SetMetricField } from "../forms/setMetrics";
  * Pure rules for the live workout screen (ADR-043). The server owns order and
  * state; these helpers only read the session it returned.
  */
-
-export const liveWorkoutPath = (sessionId: string) => `/start/${sessionId}`;
-
-export const liveSessionQueryKey = (sessionId: string) => ["live-session", sessionId] as const;
 
 /** Fields shown when a set has no target: repetitions with load. */
 const DEFAULT_FIELDS = SET_METRIC_FIELDS.filter(
@@ -25,20 +22,43 @@ export interface LivePosition {
   /** 1-based position of the set within its exercise. */
   setNumber: number;
   setCount: number;
+  /** The block the exercise belongs to; each of its sets is a round. */
+  block?: SessionBlock;
 }
 
 const isOpen = (set: SessionExerciseSet) => set.status === "planned";
 
-/** Every set still to do, in the server's order; skipped exercises are left out. */
+/**
+ * Every set still to do, in the server's order; skipped exercises are left out. A
+ * block's exercises take turns, round by round, as in the server's `currentSetId`.
+ */
 export function openPositions(session: SessionWithExercises): LivePosition[] {
+  const blocks = new Map((session.blocks ?? []).map((block) => [block.id, block]));
+  const startOf = ({ block_id, order_index }: SessionExercise) =>
+    session.exercises.find((other) => block_id && other.block_id === block_id)?.order_index ??
+    order_index;
   return session.exercises
     .filter((exercise) => exercise.status !== "skipped")
     .flatMap((exercise) =>
       exercise.sets.flatMap((set, index) =>
         isOpen(set)
-          ? [{ exercise, set, setNumber: index + 1, setCount: exercise.sets.length }]
+          ? [
+              {
+                exercise,
+                set,
+                setNumber: index + 1,
+                setCount: exercise.sets.length,
+                block: exercise.block_id ? blocks.get(exercise.block_id) : undefined,
+              },
+            ]
           : [],
       ),
+    )
+    .sort(
+      (a, b) =>
+        startOf(a.exercise) - startOf(b.exercise) ||
+        a.set.order_index - b.set.order_index ||
+        a.exercise.order_index - b.exercise.order_index,
     );
 }
 
@@ -113,6 +133,13 @@ export function restRemaining(session: SessionWithExercises, now: number): numbe
 export function setSeconds(session: SessionWithExercises, now: number): number {
   const end = session.paused_at ? new Date(session.paused_at).getTime() : now;
   return session.set_started_at ? secondsSince(session.set_started_at, end) : 0;
+}
+
+/** When the running round's work time runs out, in milliseconds; null if it has none. */
+export function workEndsAt(session: SessionWithExercises, workSec: number | null): number | null {
+  return workSec === null || !session.set_started_at
+    ? null
+    : new Date(session.set_started_at).getTime() + workSec * MS_PER_SECOND;
 }
 
 /**

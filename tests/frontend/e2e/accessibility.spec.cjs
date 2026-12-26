@@ -381,7 +381,6 @@ test.describe("Accessibility and localized UI acceptance", () => {
           name: messages.workoutEditor.actions.addExercise,
           exact: true,
         })
-        .first()
         .click();
 
       for (const [key, value] of [

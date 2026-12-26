@@ -9,7 +9,7 @@ const ENTRY = path.join(SRC, "bootstrap.ts");
 const OWNERS: Record<string, string[]> = {
   settings: ["pages/Settings.tsx", "components/FirstLoginTwoFactorPrompt.tsx"],
   insightsSurface: ["pages/Insights.tsx"],
-  liveWorkout: ["pages/LiveWorkout.tsx"],
+  liveWorkout: ["pages/LiveWorkout.tsx", "pages/StartWorkout.tsx"],
 };
 
 const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g;

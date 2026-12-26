@@ -78,6 +78,16 @@ const savedSession: api.SessionWithExercises = {
   exercises: [],
 };
 
+/** The picker's labelled button, and the plus that replaces it on phones by CSS (#289). */
+const addButtons = () => {
+  const buttons = screen.getAllByRole("button", { name: "workoutEditor.actions.addExercise" });
+  expect(buttons).toHaveLength(2);
+  const labelled = buttons.find((button) => button.textContent !== "")!;
+  const plus = buttons.find((button) => button.textContent === "")!;
+  expect(plus).toHaveClass("workout-editor__add");
+  return { labelled, plus };
+};
+
 describe("WorkoutEditor", () => {
   let queryClient: QueryClient;
   const onClose = vi.fn();
@@ -117,16 +127,12 @@ describe("WorkoutEditor", () => {
 
     fireEvent.change(select, { target: { value: "exercise-1" } });
 
-    const addButton = screen
-      .getAllByRole("button", { name: "workoutEditor.actions.addExercise" })
-      .find((button) => button.textContent === "workoutEditor.actions.addExercise");
-
-    expect(addButton).toBeDefined();
+    const { labelled: addButton } = addButtons();
     await waitFor(() => {
       expect(addButton).toBeEnabled();
     });
 
-    fireEvent.click(addButton as HTMLButtonElement);
+    fireEvent.click(addButton);
 
     await screen.findByLabelText("workoutEditor.fields.repetitions");
   };
@@ -465,16 +471,26 @@ describe("WorkoutEditor", () => {
     await screen.findByRole("option", { name: "Back squat" });
     fireEvent.change(select, { target: { value: "exercise-squat" } });
 
-    const addButton = screen
-      .getAllByRole("button", { name: "workoutEditor.actions.addExercise" })
-      .find((button) => button.textContent === "workoutEditor.actions.addExercise");
-
-    expect(addButton).toBeDefined();
+    const { labelled: addButton } = addButtons();
     await waitFor(() => expect(addButton).toBeEnabled());
-    fireEvent.click(addButton as HTMLButtonElement);
+    fireEvent.click(addButton);
 
     expect(await screen.findByLabelText("workoutEditor.fields.repetitions")).toBeInTheDocument();
   });
+
+  it("adds the chosen exercise with the plus used on phones (#289)", async () => {
+    renderEditor();
+    const select = await screen.findByLabelText("workoutEditor.fields.exercise");
+    await screen.findByRole("option", { name: "Push up" });
+    expect(addButtons().plus).toBeDisabled();
+
+    fireEvent.change(select, { target: { value: "exercise-1" } });
+    await waitFor(() => expect(addButtons().plus).toBeEnabled());
+    fireEvent.click(addButtons().plus);
+
+    expect(await screen.findByLabelText("workoutEditor.fields.repetitions")).toBeInTheDocument();
+  });
+
   it("retries exercise catalog loading through the active error composite", async () => {
     mockedApi.listExercises.mockRejectedValueOnce(new Error("catalog failed"));
     renderEditor();

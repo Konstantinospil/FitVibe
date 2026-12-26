@@ -1,10 +1,11 @@
 import React from "react";
-import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "../../src/pages/Home";
 import * as api from "../../src/services/api";
+import * as sessionApi from "../../src/services/sessionApi";
 import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryClient";
 
 vi.mock("react-i18next", () => ({
@@ -25,6 +26,11 @@ vi.mock("../../src/services/api", async () => {
     listSessions: vi.fn(),
   };
 });
+
+vi.mock("../../src/services/sessionApi", async () => ({
+  ...(await vi.importActual("../../src/services/sessionApi")),
+  updateSession: vi.fn(),
+}));
 
 vi.mock("../../src/store/auth.store", () => ({
   useAuthStore: (
@@ -123,13 +129,124 @@ describe("Home", () => {
     });
     mockedApi.getBillboard.mockResolvedValue(billboard);
     mockedApi.nodFeedItem.mockResolvedValue(undefined);
-    mockedApi.listSessions.mockResolvedValue(sessions);
+    listByStatus({});
     apiErrorSpy.mockClear();
   });
 
   afterEach(async () => {
     await cleanupQueryClient(queryClient);
     vi.clearAllMocks();
+  });
+
+  const NONE: api.SessionsListResponse = { data: [], total: 0, limit: 10, offset: 0 };
+  /** The athlete's workouts per status; the completed ones are always there. */
+  const listByStatus = (
+    byStatus: Partial<Record<api.SessionListItem["status"], api.SessionListItem[]>>,
+  ) =>
+    mockedApi.listSessions.mockImplementation((query) => {
+      if (query?.status === "completed") {
+        return Promise.resolve(sessions);
+      }
+      const data = (query?.status && byStatus[query.status]) ?? [];
+      return Promise.resolve({ ...NONE, data, total: data.length });
+    });
+  const workout = (
+    id: string,
+    title: string,
+    status: api.SessionListItem["status"],
+    planned_at: string,
+  ): api.SessionListItem => ({
+    ...sessions.data[0],
+    id,
+    title,
+    status,
+    planned_at,
+    completed_at: null,
+  });
+  const Location = () => <p>{useLocation().pathname}</p>;
+  const renderRoutes = () =>
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="*" element={<Location />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+  /** Start is for a workout that is planned or already running (#290, ADR-069). */
+  describe("Start", () => {
+    const START = /workoutEditor\.actions\.start/;
+    const CONTINUE = "sessionDetail.continue";
+
+    it("isn't offered without a workout planned for today or in progress", async () => {
+      renderHome();
+      await waitFor(() =>
+        expect(mockedApi.listSessions).toHaveBeenCalledWith(
+          expect.objectContaining({ status: "planned" }),
+        ),
+      );
+      expect(await screen.findByText("Morning Strength")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: START })).toBeNull();
+      expect(screen.queryByRole("button", { name: CONTINUE })).toBeNull();
+    });
+
+    it("starts a workout planned for today, the earliest first", async () => {
+      const [morning, evening] = [9, 18].map((hour) => {
+        const time = new Date();
+        time.setHours(hour, 0, 0, 0);
+        return time.toISOString();
+      });
+      listByStatus({
+        planned: [
+          workout("late", "Evening run", "planned", evening),
+          workout("early", "Leg day", "planned", morning),
+        ],
+      });
+      vi.mocked(sessionApi.updateSession).mockResolvedValue({
+        ...workout("early", "Leg day", "in_progress", morning),
+        exercises: [],
+      });
+      renderRoutes();
+
+      const buttons = await screen.findAllByRole("button", { name: START });
+      expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+        "workoutEditor.actions.start: Leg day",
+        "workoutEditor.actions.start: Evening run",
+      ]);
+      const query = mockedApi.listSessions.mock.calls.find(([q]) => q?.status === "planned")![0]!;
+      expect(new Date(query.planned_from!).getTime()).toBeLessThanOrEqual(Date.parse(morning));
+      expect(new Date(query.planned_to!).getTime()).toBeGreaterThan(Date.parse(evening));
+
+      fireEvent.click(buttons[0]);
+      expect(await screen.findByText("/start/early")).toBeInTheDocument();
+      expect(sessionApi.updateSession).toHaveBeenCalledWith("early", { status: "in_progress" });
+    });
+
+    it("opens the workout even if starting it failed, where it can be started", async () => {
+      listByStatus({
+        planned: [workout("early", "Leg day", "planned", new Date().toISOString())],
+      });
+      vi.mocked(sessionApi.updateSession).mockRejectedValue(new Error("offline"));
+      renderRoutes();
+      fireEvent.click(await screen.findByRole("button", { name: START }));
+      expect(await screen.findByText("/start/early")).toBeInTheDocument();
+    });
+
+    it("continues the workout in progress instead", async () => {
+      const now = new Date().toISOString();
+      listByStatus({
+        in_progress: [workout("running", "Intervals", "in_progress", now)],
+        planned: [workout("early", "Leg day", "planned", now)],
+      });
+      renderRoutes();
+      const button = await screen.findByRole("button", { name: CONTINUE });
+      expect(screen.queryByRole("button", { name: START })).toBeNull();
+      fireEvent.click(button);
+      expect(await screen.findByText("/start")).toBeInTheDocument();
+    });
   });
 
   const renderHome = () =>
@@ -140,6 +257,16 @@ describe("Home", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
+
+  it.each([
+    ["homeSurface.actions.log", "/log"],
+    ["homeSurface.actions.plan", "/calendar"],
+    ["homeSurface.actions.journal", "/journal"],
+  ])("opens the page behind %s (#288)", async (name, path) => {
+    renderRoutes();
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(await screen.findByText(path)).toBeInTheDocument();
+  });
 
   it("renders the production Home contract", async () => {
     renderHome();

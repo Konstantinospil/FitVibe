@@ -17,7 +17,10 @@
     "values": "What you did",
     "next": "Next: set {{number}} of {{count}}",
     "done": "Every set is recorded. Add a set or an exercise, or finish the workout.",
-    "correcting": "Correcting set {{number}} of {{count}}"
+    "correcting": "Correcting set {{number}} of {{count}}",
+    "roundOf": "Round {{number}} of {{count}}",
+    "nextRound": "Next: round {{number}} of {{count}}",
+    "empty": "Add your first exercise from the workout plan."
   },
   "outline": {
     "title": "Workout plan"
@@ -59,9 +62,17 @@
   "errors": {
     "save": "That change couldn't be saved. Try again.",
     "notActive": "This workout is no longer in progress. Open it to see what was recorded.",
-    "invalidSet": "Check {{field}}."
+    "invalidSet": "Check {{field}}.",
+    "load": "Your workouts in progress couldn't be loaded.",
+    "start": "The workout couldn't be started. Try again."
   },
   "setTime": "This set",
   "exerciseTime": "This exercise: {{value}}",
-  "ofTotal": "{{value}} of {{total}}"
+  "ofTotal": "{{value}} of {{total}}",
+  "work": "Work",
+  "start": {
+    "description": "Start without a plan and add exercises while you train.",
+    "action": "Start empty workout",
+    "several": "You have more than one workout in progress. Choose which one to continue."
+  }
 }

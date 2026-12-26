@@ -40,6 +40,7 @@ import {
   loadSessionDetail,
   loadLog,
   loadLiveWorkout,
+  loadStartWorkout,
   loadTerms,
   loadTermsReacceptance,
 } from "./protectedPageLoaders";
@@ -61,6 +62,7 @@ const Calendar = lazy(loadCalendar);
 const Journal = lazy(loadJournal);
 const SessionDetail = lazy(loadSessionDetail);
 const Log = lazy(loadLog);
+const StartWorkout = lazy(withPageStrings(loadStartWorkout, "liveWorkout"));
 const LiveWorkout = lazy(withPageStrings(loadLiveWorkout, "liveWorkout"));
 const Insights = lazy(withPageStrings(loadInsights, "insightsSurface"));
 const Library = lazy(loadLibrary);
@@ -177,6 +179,7 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
             <Route path="journal" element={page(<Journal />)} />
             <Route path="sessions/:id" element={page(<SessionDetail />)} />
             <Route path="log" element={page(<Log />)} />
+            <Route path="start" element={page(<StartWorkout />)} />
             <Route path="start/:id" element={page(<LiveWorkout />)} />
             <Route path="insights" element={page(<Insights />)} />
             <Route path="library" element={page(<Library />)} />

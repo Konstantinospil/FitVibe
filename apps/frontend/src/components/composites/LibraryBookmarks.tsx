@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@fitvibe/ui";
-import { FeedWorkoutDialog } from "./FeedWorkoutDialog";
+import { LazyFeedWorkoutDialog } from "./LazyFeedWorkoutDialog";
 import { Pager } from "./Pager";
 import { RetryErrorPanel, StatusPanel } from "./StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "./TrainingSurface";
@@ -92,7 +92,7 @@ export const LibraryBookmarks: React.FC = () => {
       )}
 
       {open ? (
-        <FeedWorkoutDialog
+        <LazyFeedWorkoutDialog
           item={open}
           viewerId={viewerId}
           onClose={() => setOpen(null)}

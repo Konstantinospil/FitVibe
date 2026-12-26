@@ -17,13 +17,13 @@ import { VibeMetricLabel } from "../domain/VibeMetricLabel";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { useLoadUnit } from "../../hooks/useLoadUnit";
 import { CALENDAR_QUERY_KEY } from "../../lib/scheduling/calendarQuery";
-import { liveSessionQueryKey, liveWorkoutPath } from "../../lib/execution/liveWorkout";
+import { useStartSession } from "../../lib/execution/useStartSession";
 import { blockCardProps } from "../../lib/sessions/blocks";
 import { plannedStartFromInput } from "../../lib/sessions/plannedStart";
 import { valuesSummary } from "../../lib/sessions/setSummary";
 import { LIBRARY_WORKOUTS_QUERY_KEY, workoutVibes } from "../../lib/workouts/workoutQuery";
 import { isValidWorkoutName } from "../../lib/workouts/workoutName";
-import { getScheduleConflictIds, updateSession } from "../../services/sessionApi";
+import { getScheduleConflictIds } from "../../services/sessionApi";
 import {
   getWorkout,
   listWorkouts,
@@ -151,19 +151,10 @@ export const LibraryWorkouts: React.FC = () => {
     },
   });
 
-  // Starting now is planning at this moment, then starting that session, as the
-  // session page does for a planned workout.
-  const start = useMutation({
-    mutationFn: async (id: string) => {
-      const created = await planWorkout(id, new Date().toISOString());
-      return updateSession(created.id, { status: "in_progress" });
-    },
-    onSuccess: async (started) => {
-      queryClient.setQueryData(liveSessionQueryKey(started.id), started);
-      await queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
-      void navigate(liveWorkoutPath(started.id));
-    },
-  });
+  // Starting now is planning at this moment, then starting that session.
+  const start = useStartSession(
+    async (id: string) => (await planWorkout(id, new Date().toISOString())).id,
+  );
 
   const update = useMutation({
     mutationFn: ({
