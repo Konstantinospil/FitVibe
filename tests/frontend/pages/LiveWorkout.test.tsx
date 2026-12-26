@@ -800,8 +800,92 @@ describe("LiveWorkout", () => {
       expect(mocked.recordSet).toHaveBeenCalledWith(
         "session-1",
         "set-2",
-        expect.objectContaining({ status: "completed", reps: 12 }),
+        expect.objectContaining({ status: "completed", reps: 12, at_work_end: true }),
       );
+    });
+
+    it("catches up with the rounds that ran out while the page was in the background", async () => {
+      // Three rounds of 20 s with 10 s rest; the page sleeps from round 2 past round 3.
+      const second = interval(5);
+      second.exercises[0].sets.push({
+        ...second.exercises[0].sets[1],
+        id: "set-3",
+        order_index: 3,
+      });
+      const third = structuredClone(second);
+      third.exercises[0].sets[1].status = "completed";
+      third.set_started_at = iso(625 + WORK_SEC + 10);
+      const done = structuredClone(third);
+      done.exercises[0].sets[2].status = "completed";
+      mocked.getSession.mockResolvedValue(second);
+      mocked.recordSet.mockResolvedValueOnce(third).mockResolvedValueOnce(done);
+      renderLive();
+      await currentSet();
+      await tickTo(630, "0:15");
+
+      vi.setSystemTime(new Date(iso(900)));
+      await waitFor(() => expect(mocked.recordSet).toHaveBeenCalledTimes(2), { timeout: 4000 });
+      expect(mocked.recordSet.mock.calls.map(([, setId, payload]) => [setId, payload])).toEqual([
+        ["set-2", expect.objectContaining({ status: "completed", at_work_end: true })],
+        ["set-3", expect.objectContaining({ status: "completed", at_work_end: true })],
+      ]);
+    });
+
+    it("leaves a round to the athlete when it can't be saved", async () => {
+      mocked.getSession.mockResolvedValue(interval(WORK_SEC - 1));
+      mocked.recordSet.mockRejectedValue(new Error("offline"));
+      renderLive();
+      await currentSet();
+      await tickTo(632, "0:00");
+      expect(await screen.findByText("liveWorkout.errors.save")).toBeInTheDocument();
+      await tickTo(634, "0:00");
+      expect(mocked.recordSet).toHaveBeenCalledTimes(1);
+
+      // Recorded by hand, it ends now.
+      fireEvent.click(screen.getByRole("button", { name: "liveWorkout.actions.completeSet" }));
+      await waitFor(() => expect(mocked.recordSet).toHaveBeenCalledTimes(2));
+      expect(mocked.recordSet.mock.calls[1][2]).not.toHaveProperty("at_work_end");
+    });
+
+    describe("screen", () => {
+      const release = vi.fn().mockResolvedValue(undefined);
+      const request = vi.fn().mockResolvedValue({ release });
+      beforeEach(() => {
+        Object.defineProperty(navigator, "wakeLock", { value: { request }, configurable: true });
+      });
+      afterEach(() => {
+        Reflect.deleteProperty(navigator, "wakeLock");
+      });
+
+      it("stays on during timed rounds, again after the page returns, until leaving", async () => {
+        mocked.getSession.mockResolvedValue(interval(5));
+        const { unmount } = renderLive();
+        await currentSet();
+        await waitFor(() => expect(request).toHaveBeenCalledExactlyOnceWith("screen"));
+        fireEvent(document, new Event("visibilitychange"));
+        await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(release).not.toHaveBeenCalled());
+        unmount();
+        expect(release).toHaveBeenCalled();
+      });
+
+      it.each([
+        ["while paused", () => interval(5, { paused_at: iso(630) })],
+        ["for ordinary sets", () => liveSession()],
+      ])("may turn off %s", async (_when, value) => {
+        mocked.getSession.mockResolvedValue(value());
+        renderLive();
+        await currentSet();
+        expect(request).not.toHaveBeenCalled();
+      });
+
+      it("goes on without a wake lock when the device refuses it", async () => {
+        request.mockRejectedValueOnce(new Error("low battery"));
+        mocked.getSession.mockResolvedValue(interval(5));
+        renderLive();
+        await currentSet();
+        await tickTo(632, "0:13");
+      });
     });
 
     it("leaves a round to the athlete that ran out while the page was closed", async () => {

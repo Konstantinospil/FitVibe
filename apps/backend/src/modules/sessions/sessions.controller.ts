@@ -552,6 +552,7 @@ const recordSetSchema = z
     ...setMetricFields,
     heart_rate_bpm: heartRateSchema,
     notes: setNoteSchema,
+    at_work_end: z.boolean().optional(),
   })
   .strict();
 

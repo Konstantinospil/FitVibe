@@ -142,6 +142,13 @@ export function setSeconds(session: SessionWithExercises, now: number): number {
   return session.set_started_at ? secondsSince(session.set_started_at, end) : 0;
 }
 
+/** When the running round's work time runs out, in milliseconds; null if it has none. */
+export function workEndsAt(session: SessionWithExercises, workSec: number | null): number | null {
+  return workSec === null || !session.set_started_at
+    ? null
+    : new Date(session.set_started_at).getTime() + workSec * MS_PER_SECOND;
+}
+
 /**
  * Time worked on the exercise the due set belongs to: its recorded sets and the
  * current one, without rest and pauses.

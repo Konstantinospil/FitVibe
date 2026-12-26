@@ -23,6 +23,7 @@ import {
   restRemaining,
   setSeconds,
   summarize,
+  workEndsAt,
   type LivePosition,
 } from "../lib/execution/liveWorkout";
 import {
@@ -40,6 +41,7 @@ import {
   type SetMetricInputs,
   type SetMetricValues,
 } from "../lib/forms/setMetrics";
+import { useScreenWakeLock } from "../lib/execution/useScreenWakeLock";
 import { useLoadUnit } from "../hooks/useLoadUnit";
 import type { LoadUnit } from "../lib/units/load";
 import { setSummary, valuesSummary, withAddedMark } from "../lib/sessions/setSummary";
@@ -109,7 +111,9 @@ type SetTimerProps = {
   session: SessionWithExercises;
   /** Seconds of work in each round of the current set's block, if it names any. */
   workSec: number | null;
-  /** The round's work time ran out while this was on screen. */
+  /** When this page was opened. */
+  openedAt: number;
+  /** The round's work time ran out since this page was opened. */
   onWorkDone: () => void;
   /** A recorded set is being corrected: only a running rest still matters. */
   correcting: boolean;
@@ -124,6 +128,7 @@ type SetTimerProps = {
 const SetTimer: React.FC<SetTimerProps> = ({
   session,
   workSec,
+  openedAt,
   onWorkDone,
   correcting,
   disabled,
@@ -135,17 +140,17 @@ const SetTimer: React.FC<SetTimerProps> = ({
   const rest = session.paused_at ? 0 : restRemaining(session, now);
   const work =
     workSec === null || rest > 0 ? null : Math.max(0, workSec - setSeconds(session, now));
-  // Only a round seen running ends by itself: one that ran out while the page was
-  // closed waits for the athlete, who may not have done it.
-  const seenRunning = useRef(false);
+  // Browsers stop a hidden page's clock, so a round that ran out in the background ends
+  // when the page returns, one after the other. One that ran out before the page was
+  // opened waits for the athlete, who may not have done it.
+  const ranOut = work === 0 && (workEndsAt(session, workSec) ?? 0) > openedAt;
+  const ended = useRef(false);
   useEffect(() => {
-    if (work === null || correcting || disabled) {
-      return;
-    }
-    if (work > 0) {
-      seenRunning.current = true;
-    } else if (seenRunning.current) {
-      seenRunning.current = false;
+    if (!ranOut) {
+      ended.current = false;
+    } else if (!correcting && !disabled && !ended.current) {
+      // Once per round: if saving fails, the athlete decides.
+      ended.current = true;
       onWorkDone();
     }
   });
@@ -460,11 +465,21 @@ const LiveWorkout: React.FC = () => {
   const [finishing, setFinishing] = useState(false);
   const [correctingId, setCorrectingId] = useState<string | null>(null);
   const setForm = useRef<HTMLFormElement>(null);
+  const [openedAt] = useState(() => Date.now());
+  // Set while a timed round that ran out submits its form.
+  const atWorkEnd = useRef(false);
   const session = query.data;
   const active = session?.status === "in_progress";
   const paused = Boolean(session?.paused_at);
   const catalog = useExerciseCatalog({ enabled: active, source: "live workout" });
   const { unit: loadUnit, ready: loadUnitReady } = useLoadUnit();
+  // Timed rounds are followed hands-free, so the screen stays on for them.
+  useScreenWakeLock(
+    active &&
+      !paused &&
+      session !== undefined &&
+      Boolean(currentPosition(session)?.block?.work_sec),
+  );
   const blockStarts = session ? blocksByFirstExercise(session) : new Map<string, SessionBlock>();
 
   const run = (input: LiveCommand, onSaved?: () => void) => {
@@ -612,7 +627,12 @@ const LiveWorkout: React.FC = () => {
                   key={current?.set.id}
                   session={session}
                   workSec={current?.block?.work_sec ?? null}
-                  onWorkDone={() => setForm.current?.requestSubmit()}
+                  openedAt={openedAt}
+                  onWorkDone={() => {
+                    atWorkEnd.current = true;
+                    setForm.current?.requestSubmit();
+                    atWorkEnd.current = false;
+                  }}
                   correcting={Boolean(correcting)}
                   disabled={busy || paused}
                   onRestart={() => run({ kind: "restartSetTimer" })}
@@ -637,6 +657,7 @@ const LiveWorkout: React.FC = () => {
                                 ...(position.set.rest_sec
                                   ? { rest_sec: position.set.rest_sec }
                                   : {}),
+                                ...(atWorkEnd.current ? { at_work_end: true } : {}),
                               }
                             : { status: "skipped" },
                         },

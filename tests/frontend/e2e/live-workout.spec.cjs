@@ -61,6 +61,37 @@ const fill = (template, values) =>
     template,
   );
 
+/** Short rounds, so a test can wait for them. */
+const TABATA = { rounds: 2, work_sec: 4, rest_sec: 3 };
+
+/** Starts a two-round interval workout live. */
+async function startIntervals(page, testInfo, hour) {
+  const exercise = await createExercise(page, `Sprint ${testInfo.testId}-${Date.now()}`);
+  const { today } = scheduleDays();
+  const session = await createPlannedSession(page, {
+    title: `Intervals ${testInfo.testId}`,
+    plannedAt: at(new Date(today.getTime() + LIVE_DAY_OFFSET * DAY_MS), hour, 0),
+    extra: {
+      exercises: [
+        {
+          order: 1,
+          exercise_id: exercise.id,
+          block_ref: 1,
+          sets: Array.from({ length: TABATA.rounds }, (_, index) => ({
+            order: index + 1,
+            planned: { duration_sec: TABATA.work_sec, rest_sec: TABATA.rest_sec },
+          })),
+        },
+      ],
+      blocks: [{ ref: 1, kind: "interval", ...TABATA }],
+    },
+  });
+  await page.goto(`/start/${session.id}`);
+  await waitForApp(page);
+  await page.getByRole("button", { name: workoutEditor.actions.start, exact: true }).click();
+  return session;
+}
+
 test.describe("Live workout", () => {
   test.beforeEach(async ({ page, athleteAccount }) => {
     await preparePage(page, { authenticated: true, account: athleteAccount });
@@ -258,30 +289,7 @@ test.describe("Live workout", () => {
   test("interval rounds run by themselves: work, rest and the next round (ADR-069)", async ({
     page,
   }, testInfo) => {
-    const TABATA = { rounds: 2, work_sec: 4, rest_sec: 3 };
-    const exercise = await createExercise(page, `Sprint ${testInfo.testId}-${Date.now()}`);
-    const { today } = scheduleDays();
-    const session = await createPlannedSession(page, {
-      title: `Intervals ${testInfo.testId}`,
-      plannedAt: at(new Date(today.getTime() + LIVE_DAY_OFFSET * DAY_MS), BASE_HOUR + 5, 0),
-      extra: {
-        exercises: [
-          {
-            order: 1,
-            exercise_id: exercise.id,
-            block_ref: 1,
-            sets: Array.from({ length: TABATA.rounds }, (_, index) => ({
-              order: index + 1,
-              planned: { duration_sec: TABATA.work_sec, rest_sec: TABATA.rest_sec },
-            })),
-          },
-        ],
-        blocks: [{ ref: 1, kind: "interval", ...TABATA }],
-      },
-    });
-    await page.goto(`/start/${session.id}`);
-    await waitForApp(page);
-    await page.getByRole("button", { name: workoutEditor.actions.start, exact: true }).click();
+    const session = await startIntervals(page, testInfo, BASE_HOUR + 5);
 
     const round = (number) =>
       page.getByText(fill(liveWorkout.current.roundOf, { number, count: TABATA.rounds }));
@@ -299,5 +307,31 @@ test.describe("Live workout", () => {
       expect(set).toMatchObject({ status: "completed", duration_sec: TABATA.work_sec });
       expect(set.work_sec).toBeGreaterThanOrEqual(TABATA.work_sec);
     }
+  });
+
+  test("interval rounds go on while the page is in the background (ADR-069)", async ({
+    page,
+  }, testInfo) => {
+    await page.clock.install();
+    const session = await startIntervals(page, testInfo, BASE_HOUR + 6);
+    await expect(page.getByText(liveWorkout.work, { exact: true })).toBeVisible();
+
+    // The browser stops the page's clock until both rounds are over on the server's.
+    const asleepSec = TABATA.rounds * (TABATA.work_sec + TABATA.rest_sec);
+    await page.clock.pauseAt(Date.now() + 1000);
+    await new Promise((resolve) => setTimeout(resolve, asleepSec * 1000));
+    expect(
+      (await fetchSession(page, session.id)).exercises[0].sets.map(({ status }) => status),
+    ).toEqual(["planned", "planned"]);
+
+    await page.clock.fastForward(asleepSec * 1000);
+    await page.clock.resume();
+    await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
+
+    // Each round has its own length and time, not those of the moment the page returned.
+    const { sets } = (await fetchSession(page, session.id)).exercises[0];
+    expect(sets.map(({ work_sec }) => work_sec)).toEqual([TABATA.work_sec, TABATA.work_sec]);
+    const [first, second] = sets.map(({ recorded_at }) => Date.parse(recorded_at));
+    expect(second - first).toBe((TABATA.rest_sec + TABATA.work_sec) * 1000);
   });
 });
