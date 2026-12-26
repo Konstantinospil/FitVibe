@@ -43,7 +43,7 @@ ADR-042 separated a set's prescription from performed work and added the `stoppe
 
 - The Start screen can resume after a reload from the server's state alone.
 - **Start screen (`/start/:id`).** Start on the session page opens it, and a workout in progress shows Continue workout there.
-  - The current set is the first `planned` set of an exercise that is not skipped, in server order.
+  - The current set is the first `planned` set of an exercise that is not skipped, in server order. A block's exercises take turns, round by round (ADR-069).
   - Its fields are the metrics it has a target for (reps and load when it has none), prefilled from the target.
   - The screen sends one command per action and replaces its cached session with the returned one.
   - The next set is shown with its target. Sets and exercises with `source = added` are marked as added here and on the session page (2026-12-24).
