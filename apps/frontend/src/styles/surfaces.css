@@ -325,6 +325,11 @@
   gap: var(--space-sm);
 }
 
+/* Adding an exercise: the picker's labelled button, or the plus on phones (issue 289). */
+.workout-editor__overview-actions .workout-editor__add {
+  display: none;
+}
+
 .workout-editor__bottom-actions {
   grid-template-columns: minmax(0, 1fr) auto;
 }
@@ -581,6 +586,14 @@
   .log-surface__grid,
   .live-surface__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workout-editor__overview-actions .workout-editor__add {
+    display: inline-flex;
+  }
+
+  .workout-editor__shell .exercise-picker > [data-component="button"] {
+    display: none;
   }
 
   /* The times stay side by side, so the current set is near the top of a phone. */

@@ -1,7 +1,7 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Minus, Play } from "lucide-react";
+import { CalendarDays, Minus, Play, Plus } from "lucide-react";
 import { Button, IconButton, InputControl, SelectControl, TextareaControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import {
@@ -285,7 +285,11 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
     });
   }, [exerciseNames, open, session]);
 
-  const addExercise = (selectedExercise: ExerciseOption) => {
+  const addExercise = (selectedExercise: ExerciseOption | undefined) => {
+    if (!selectedExercise) {
+      return;
+    }
+
     nextDraftId.current += 1;
     const draft: WorkoutExerciseDraft = {
       id: `${selectedExercise.id}-${nextDraftId.current}`,
@@ -866,6 +870,14 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
               </div>
 
               <div className="workout-editor__overview-actions">
+                {/* On phones only, where it replaces the picker's labelled button (surfaces.css). */}
+                <IconButton
+                  className="workout-editor__add"
+                  icon={<Plus />}
+                  label={t("workoutEditor.actions.addExercise")}
+                  onClick={() => addExercise(catalog.selected)}
+                  disabled={!catalog.selected || isBusy}
+                />
                 <IconButton
                   icon={<Minus />}
                   label={t("workoutEditor.actions.removeLast")}
