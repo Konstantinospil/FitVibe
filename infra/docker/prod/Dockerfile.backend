@@ -40,6 +40,9 @@ COPY --from=builder /app/apps/frontend/src/i18n/locales ./legal-authoring-locale
 RUN node -e "require('archiver'); console.log('archiver runtime dependencies OK')"
 
 RUN addgroup -S nodeapp && adduser -S nodeapp -G nodeapp
+# Docker gives a new media volume the owner of this directory. Without it the
+# volume belongs to root and every upload fails for the unprivileged user.
+RUN mkdir -p /app/storage && chown nodeapp:nodeapp /app/storage
 USER nodeapp
 
 ENV NODE_ENV=production \

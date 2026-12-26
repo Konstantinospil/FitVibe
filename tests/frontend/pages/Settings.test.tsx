@@ -304,6 +304,27 @@ describe("Settings", () => {
     });
   });
 
+  it("uploads an avatar over plain HTTP, where crypto.randomUUID does not exist", async () => {
+    vi.stubGlobal("crypto", {});
+    try {
+      renderSettings();
+      const file = new File([new Uint8Array([1, 2, 3])], "avatar.png", { type: "image/png" });
+      fireEvent.change(await screen.findByLabelText("settings.profile.avatarSelect"), {
+        target: { files: [file] },
+      });
+      fireEvent.click(await screen.findByRole("button", { name: "settings.profile.avatarUpload" }));
+
+      await waitFor(() => {
+        expect(api.uploadAvatar).toHaveBeenCalledWith(
+          file,
+          expect.stringMatching(/^[\da-f-]{36}$/),
+        );
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("does not upload a previously selected file after selecting an invalid replacement", async () => {
     renderSettings();
     const input = await screen.findByLabelText("settings.profile.avatarSelect");

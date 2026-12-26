@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { deleteAvatar, uploadAvatar } from "../../services/api";
 import { ImageFilePicker } from "../composites/ImageFilePicker";
 import { readImagePreview, type ImageFileProblem } from "../../lib/media/imageFile";
+import { generateIdempotencyKey } from "../../utils/idempotency";
 
 interface AvatarEditorProps {
   currentAvatarUrl?: string | null;
@@ -47,7 +48,7 @@ export const AvatarEditor: React.FC<AvatarEditorProps> = ({
     clearSelection();
     readImagePreview(file).then(setPreviewUrl, () => setPreviewUrl(null));
     setSelectedFile(file);
-    setIdempotencyKey(crypto.randomUUID());
+    setIdempotencyKey(generateIdempotencyKey());
     setMessage(null);
   };
 
