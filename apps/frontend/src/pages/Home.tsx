@@ -18,6 +18,7 @@ import { RetryErrorPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
 import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
+import { START_WORKOUT_PATH } from "../lib/execution/liveWorkout";
 import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
 import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
 import { logger } from "../utils/logger";
@@ -151,6 +152,9 @@ const Home: React.FC = () => {
                 })
               : t("homeSurface.activity.startHint")}
           </p>
+          <Button variant="secondary" fullWidth onClick={() => void navigate(START_WORKOUT_PATH)}>
+            {t("workoutEditor.actions.start")}
+          </Button>
           <Button variant="secondary" fullWidth onClick={() => void navigate("/log")}>
             {t("homeSurface.actions.log")}
           </Button>

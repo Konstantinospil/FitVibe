@@ -17,7 +17,10 @@
     "values": "Ce que vous avez fait",
     "next": "Ensuite : série {{number}} sur {{count}}",
     "done": "Toutes les séries sont enregistrées. Ajoutez une série ou un exercice, ou terminez la séance.",
-    "correcting": "Correction de la série {{number}} sur {{count}}"
+    "correcting": "Correction de la série {{number}} sur {{count}}",
+    "roundOf": "Tour {{number}} sur {{count}}",
+    "nextRound": "Ensuite : tour {{number}} sur {{count}}",
+    "empty": "Ajoutez votre premier exercice dans le plan de la séance."
   },
   "outline": {
     "title": "Programme de la séance"
@@ -59,9 +62,17 @@
   "errors": {
     "save": "La modification n'a pas pu être enregistrée. Réessayez.",
     "notActive": "Cette séance n'est plus en cours. Ouvrez-la pour voir ce qui a été enregistré.",
-    "invalidSet": "Vérifiez {{field}}."
+    "invalidSet": "Vérifiez {{field}}.",
+    "load": "Vos séances en cours n'ont pas pu être chargées.",
+    "start": "La séance n'a pas pu être démarrée. Réessayez."
   },
   "setTime": "Cette série",
   "exerciseTime": "Cet exercice : {{value}}",
-  "ofTotal": "{{value}} sur {{total}}"
+  "ofTotal": "{{value}} sur {{total}}",
+  "work": "Effort",
+  "start": {
+    "description": "Démarrez sans plan et ajoutez des exercices pendant l'entraînement.",
+    "action": "Démarrer une séance vide",
+    "several": "Vous avez plusieurs séances en cours. Choisissez celle à reprendre."
+  }
 }
