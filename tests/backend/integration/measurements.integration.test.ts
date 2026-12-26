@@ -9,6 +9,7 @@ import {
   truncateAll,
 } from "../../setup/test-helpers.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
+import { signInNewAdministrator } from "../test-helpers/admin-session.js";
 import { signInNewAthlete, type SignedInAthlete } from "../test-helpers/athlete-session.js";
 
 type Attribute = {
@@ -145,6 +146,25 @@ describeWithTestDatabase("Integration: profile measurements", () => {
       .get(`${BIO}/${idOf("weight_kg")}/values`)
       .set("Authorization", other.bearer);
     expect((response.body as { values: unknown[] }).values).toEqual([]);
+  });
+
+  it("refuses a derived definition that would take the weight's key (US-21.4-AC03)", async () => {
+    const admin = await signInNewAdministrator(app, "catalogue");
+    const response = await request(app)
+      .post(BIO)
+      .set("Authorization", admin.bearer)
+      .send({
+        label: "Weight (kg)",
+        unitType: "ratio",
+        granularity: "ratio",
+        measurementSystem: "metric",
+        derivedOperator: "ratio",
+        derivedFromAId: idOf("waist_circumference_cm"),
+        derivedFromBId: idOf("hip_circumference_cm"),
+      });
+
+    expect(response.status).toBe(409);
+    expect(await db("bio_attributes").where({ key: "weight_kg" })).toHaveLength(1);
   });
 
   it("lets only admins add definitions", async () => {

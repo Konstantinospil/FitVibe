@@ -3192,7 +3192,7 @@
             }
           },
           "409": {
-            "description": "`MEASUREMENT_DUPLICATE`: a definition has this name already.",
+            "description": "`MEASUREMENT_DUPLICATE`: a definition has this name or key already.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3644,7 +3644,7 @@
             }
           },
           "409": {
-            "description": "`MEASUREMENT_DUPLICATE`: a definition has this name already.",
+            "description": "`MEASUREMENT_DUPLICATE`: a definition has this name or key already.",
             "content": {
               "application/json": {
                 "schema": {

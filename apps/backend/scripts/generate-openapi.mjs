@@ -205,7 +205,7 @@ function measurementPaths(collection, kind) {
           ),
           403: described("The user is not an admin, or the CSRF check failed.", "ErrorResponse"),
           409: described(
-            "`MEASUREMENT_DUPLICATE`: a definition has this name already.",
+            "`MEASUREMENT_DUPLICATE`: a definition has this name or key already.",
             "ErrorResponse",
           ),
           ...measurementErrors,
