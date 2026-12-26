@@ -1,8 +1,8 @@
-// Test ownership: #366 (US-3.3, US-3.5, US-3.6, US-4.6).
+// Test ownership: #366 (US-3.3, US-3.4, US-3.5, US-3.6, US-3.8, US-4.6).
 // Two registered athletes against the real backend. The first shares a workout from
 // its session page; the second finds it on Home, nods it onto the Billboard, bookmarks
-// it, follows the athlete, copies it into their own plan and does it now. A second scenario saves a
-// workout to the Library and plans it again.
+// it, follows the athlete, comments on it, copies it into their own plan and does it now. A second
+// scenario saves a workout to the Library and plans it again.
 const { test, expect } = require("./fixtures.cjs");
 const {
   createFirstLoginAccount,
@@ -32,6 +32,8 @@ test.use({ timezoneId: "UTC", athleteGroup: "community" });
 const HOUR_MS = 3_600_000;
 const COPY_DAY_OFFSET = 2;
 const REPLAN_DAY_OFFSET = 3;
+const KEPT_COMMENT = "Strong pace on the last set";
+const REMOVED_COMMENT = "Posted by mistake";
 
 const startIn = (days) => {
   const { today } = scheduleDays();
@@ -51,7 +53,7 @@ test.describe("Community", () => {
     await preparePage(page, { authenticated: true, account: athleteAccount });
   });
 
-  test("share, nod, bookmark, follow, copy and start a workout", async ({
+  test("share, nod, bookmark, follow, comment, copy and start a workout", async ({
     page,
     browser,
   }, testInfo) => {
@@ -98,6 +100,27 @@ test.describe("Community", () => {
     ).toBeVisible();
     await dialog.getByRole("button", { name: startsWith(follow.follow) }).click();
     await expect(dialog.getByRole("button", { name: startsWith(follow.unfollow) })).toBeVisible();
+
+    // Comment twice, then take one back; the other is still there after a reload.
+    const { comments } = feedWorkout;
+    const discussion = dialog.getByRole("region", { name: comments.title, exact: true });
+    await expect(discussion.getByText(comments.empty)).toBeVisible();
+    for (const body of [KEPT_COMMENT, REMOVED_COMMENT]) {
+      await discussion.getByLabel(comments.add, { exact: true }).fill(body);
+      await discussion.getByRole("button", { name: comments.submit, exact: true }).click();
+      await expect(discussion.getByRole("listitem").filter({ hasText: body })).toBeVisible();
+    }
+    await discussion
+      .getByRole("listitem")
+      .filter({ hasText: REMOVED_COMMENT })
+      .getByRole("button", { name: comments.remove, exact: true })
+      .click();
+    await expect(discussion.getByText(REMOVED_COMMENT)).toBeHidden();
+    await page.reload();
+    await waitForApp(page);
+    await details.first().click();
+    await expect(discussion.getByText(KEPT_COMMENT)).toBeVisible();
+    await expect(discussion.getByRole("listitem")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(details).toHaveCount(2);
