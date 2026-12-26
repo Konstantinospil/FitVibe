@@ -18,7 +18,7 @@ type Comments = { comments: Array<{ id: string; body: string; author: { id: stri
 
 const HOUR_MS = 3_600_000;
 
-/** Feed search and paging (US-3.1), comments (US-3.4) and copies (US-3.6) over HTTP. */
+/** Feed search and order (US-3.1), sharing (US-3.2), comments (US-3.4) and copies (US-3.6). */
 describeWithTestDatabase("Integration: community criteria", () => {
   let owner: SignedInAthlete;
   let viewer: SignedInAthlete;
@@ -195,6 +195,94 @@ describeWithTestDatabase("Integration: community criteria", () => {
     const rows = await db("feed_comments").where({ feed_item_id: feedItemId });
     expect(rows).toHaveLength(2);
     expect(rows.every((row: { deleted_at: Date | null }) => row.deleted_at !== null)).toBe(true);
+  });
+
+  it("keeps a workout private until it is shared, and takes it back at once", async () => {
+    const planned = new Date(Date.now() - HOUR_MS).toISOString();
+    const created = await request(app)
+      .post("/api/v1/sessions")
+      .set("Authorization", owner.bearer)
+      .send({ title: "Hill repeats", planned_at: planned, status: "completed" });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ visibility: "private" });
+    const id = (created.body as { id: string }).id;
+    const setVisibility = async (visibility: string) => {
+      const response = await request(app)
+        .patch(`/api/v1/sessions/${id}`)
+        .set("Authorization", owner.bearer)
+        .send({ visibility });
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ visibility });
+    };
+    const copy = () =>
+      request(app).post(`/api/v1/feed/session/${id}/clone`).set("Authorization", viewer.bearer);
+    const hidden = { ids: [], total: 0 };
+
+    expect(await feed("")).toEqual(hidden);
+    expect(await feed("&q=hill")).toEqual(hidden);
+    expect((await copy().send({})).status).toBe(403);
+
+    await setVisibility("public");
+    expect(await feed("&q=hill")).toEqual({ ids: [id], total: 1 });
+    const { id: feedItemId } = await db("feed_items").where({ session_id: id }).first("id");
+    expect((await comment(viewer, feedItemId, "Nice")).status).toBe(201);
+
+    await setVisibility("private");
+    expect(await feed("")).toEqual(hidden);
+    expect(await feed("&q=hill")).toEqual(hidden);
+    expect((await copy().send({})).status).toBe(403);
+    const thread = await request(app)
+      .get(commentsPath(feedItemId))
+      .set("Authorization", viewer.bearer);
+    expect(thread.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it("lets a copy's title, date, exercises and sets change without touching the original", async () => {
+    const created = await request(app)
+      .post("/api/v1/sessions")
+      .set("Authorization", owner.bearer)
+      .send({
+        title: "Original",
+        planned_at: new Date(Date.now() - HOUR_MS).toISOString(),
+        exercises: [
+          { exercise_id: null, order: 1, sets: [{ order: 1, reps: 10, weight_kg: 100 }] },
+        ],
+      });
+    expect(created.status).toBe(201);
+    const id = (created.body as { id: string }).id;
+    await db("sessions")
+      .where({ id })
+      .update({ status: "completed", visibility: "public", completed_at: new Date() });
+    await ensureSessionPublished(owner.userId, id, "public");
+    const original = async () => {
+      const response = await request(app)
+        .get(`/api/v1/sessions/${id}`)
+        .set("Authorization", owner.bearer);
+      expect(response.status).toBe(200);
+      return response.body as unknown;
+    };
+    const before = await original();
+
+    const copied = await request(app)
+      .post(`/api/v1/feed/session/${id}/clone`)
+      .set("Authorization", viewer.bearer)
+      .send({});
+    expect(copied.status).toBe(201);
+    const changed = await request(app)
+      .patch(`/api/v1/sessions/${(copied.body as { id: string }).id}`)
+      .set("Authorization", viewer.bearer)
+      .send({
+        title: "Mine",
+        planned_at: new Date(Date.now() + HOUR_MS).toISOString(),
+        exercises: [
+          { exercise_id: null, order: 1, sets: [{ order: 1, reps: 5, weight_kg: 60 }] },
+          { exercise_id: null, order: 2, sets: [{ order: 1, reps: 8, weight_kg: 20 }] },
+        ],
+      });
+    expect(changed.status).toBe(200);
+    expect(changed.body).toMatchObject({ title: "Mine" });
+    expect((changed.body as { exercises: unknown[] }).exercises).toHaveLength(2);
+    expect(await original()).toEqual(before);
   });
 
   it("copies a shared workout without the owner's notes", async () => {

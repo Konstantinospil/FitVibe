@@ -26,7 +26,7 @@ Feed response time p95 ≤400ms per PRD performance targets. The feed is not kep
 
 ## Test Method
 
-Performance tests verify response times.
+`tests/backend/performance/feed-performance.test.ts` measures 100 requests per case over HTTP, with 1,000 shared workouts in a real database.
 
 ## Evidence Required
 
