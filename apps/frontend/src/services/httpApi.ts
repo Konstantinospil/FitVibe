@@ -1,5 +1,5 @@
 import type { AxiosError, InternalAxiosRequestConfig } from "axios";
-import axios from "axios";
+import axios, { HttpStatusCode } from "axios";
 import { useAuthStore } from "../store/auth.store";
 // Use relative URLs in development (Vite proxy handles /api -> localhost:4000)
 // Use same-origin relative URLs in the production browser; SSR may use an internal backend URL
@@ -181,6 +181,27 @@ const requestTokenRefresh = async (): Promise<void> => {
   await rawHttpClient.post("/api/v1/auth/refresh");
 };
 
+const CLIENT_ERRORS = {
+  from: Number(HttpStatusCode.BadRequest),
+  below: Number(HttpStatusCode.InternalServerError),
+};
+/** Client errors that say "not now" rather than "no". */
+const TEMPORARY_STATUSES: readonly number[] = [
+  HttpStatusCode.RequestTimeout,
+  HttpStatusCode.TooManyRequests,
+];
+
+/** Whether the server refused to renew the session, rather than failing to answer. */
+const isRefusedByServer = (error: unknown): boolean => {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  return (
+    status !== undefined &&
+    status >= CLIENT_ERRORS.from &&
+    status < CLIENT_ERRORS.below &&
+    !TEMPORARY_STATUSES.includes(status)
+  );
+};
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -236,8 +257,16 @@ apiClient.interceptors.response.use(
         }
       }
 
-      // Refresh failed - sign out and clear cookies
       processQueue(refreshError);
+      if (!isRefusedByServer(refreshError)) {
+        // No connection, such as right after a phone wakes up, or a server problem: the
+        // session may still be valid, so stay signed in and let the next request try again.
+        return Promise.reject(
+          refreshError instanceof Error ? refreshError : new Error(String(refreshError)),
+        );
+      }
+
+      // The server ended the session - sign out and clear cookies
       useAuthStore
         .getState()
         .signOut()

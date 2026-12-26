@@ -44,12 +44,12 @@ describe("API client interceptors", () => {
     );
   });
 
-  it("signs out when the refresh request fails", async () => {
+  it("signs out when the server refuses the refresh", async () => {
     const originalState = useAuthStore.getState();
     const signOut = vi.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ ...originalState, signOut });
 
-    rawMock.onPost("/api/v1/auth/refresh").reply(500);
+    rawMock.onPost("/api/v1/auth/refresh").reply(401);
     rawMock.onPost("/api/v1/auth/logout").reply(200);
     apiMock.onGet("/secure").reply(401);
 
@@ -135,36 +135,30 @@ describe("API client interceptors", () => {
     window.location = originalLocation as string & Location;
   });
 
-  it("signs out when refresh rejects a non-Error object without a response", async () => {
+  it.each<[string, () => void]>([
+    ["there is no connection", () => rawMock.onPost("/api/v1/auth/refresh").networkError()],
+    ["it times out", () => rawMock.onPost("/api/v1/auth/refresh").timeout()],
+    ["the server fails", () => rawMock.onPost("/api/v1/auth/refresh").reply(503)],
+    ["too many requests were sent", () => rawMock.onPost("/api/v1/auth/refresh").reply(429)],
+    [
+      "it rejects with something else",
+      () => rawMock.onPost("/api/v1/auth/refresh").reply(() => Promise.reject({ reason: "stale" })),
+    ],
+  ])("stays signed in when %s during the refresh, and tries again later", async (_why, fail) => {
     const originalState = useAuthStore.getState();
-    const signOut = vi.fn().mockRejectedValue(new Error("sign-out failed"));
+    const signOut = vi.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ ...originalState, signOut });
-
-    rawMock.onPost("/api/v1/auth/refresh").reply(() => Promise.reject({ reason: "stale" }));
-    rawMock.onPost("/api/v1/auth/logout").networkError();
-    apiMock.onGet("/secure").reply(401);
+    fail();
+    apiMock.onGet("/secure").replyOnce(401).onGet("/secure").replyOnce(401);
+    apiMock.onGet("/secure").reply(200, { ok: true });
 
     await expect(apiClient.get("/secure")).rejects.toThrow();
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    expect(signOut).toHaveBeenCalled();
+    expect(signOut).not.toHaveBeenCalled();
+    expect(rawMock.history.post.filter((req) => req.url === "/api/v1/auth/logout")).toHaveLength(0);
 
-    useAuthStore.setState(originalState);
-  });
-
-  it("handles refresh failure with non-Axios error", async () => {
-    const originalState = useAuthStore.getState();
-    const signOut = vi.fn();
-    useAuthStore.setState({ ...originalState, signOut });
-
-    rawMock.onPost("/api/v1/auth/refresh").reply(() => {
-      throw new Error("Network error");
-    });
-    rawMock.onPost("/api/v1/auth/logout").reply(200);
-    apiMock.onGet("/secure").reply(401);
-
-    await expect(apiClient.get("/secure")).rejects.toThrow();
-
-    expect(signOut).toHaveBeenCalled();
+    // Back online: the next request renews the session.
+    rawMock.onPost("/api/v1/auth/refresh").reply(200);
+    await expect(apiClient.get("/secure")).resolves.toMatchObject({ data: { ok: true } });
 
     useAuthStore.setState(originalState);
   });
@@ -174,7 +168,7 @@ describe("API client interceptors", () => {
     const signOut = vi.fn();
     useAuthStore.setState({ ...originalState, signOut });
 
-    rawMock.onPost("/api/v1/auth/refresh").reply(500);
+    rawMock.onPost("/api/v1/auth/refresh").reply(401);
     rawMock.onPost("/api/v1/auth/logout").reply(500);
     apiMock.onGet("/secure").reply(401);
 
@@ -190,7 +184,7 @@ describe("API client interceptors", () => {
     const signOut = vi.fn().mockResolvedValue(undefined);
     useAuthStore.setState({ ...originalState, signOut });
 
-    rawMock.onPost("/api/v1/auth/refresh").reply(500);
+    rawMock.onPost("/api/v1/auth/refresh").reply(401);
     rawMock.onPost("/api/v1/auth/logout").reply(200);
     apiMock.onGet("/secure").reply(401);
 
@@ -203,24 +197,6 @@ describe("API client interceptors", () => {
 
     expect(signOut).toHaveBeenCalled();
     expect(rawMock.history.post.filter((req) => req.url === "/api/v1/auth/logout")).toHaveLength(1);
-
-    useAuthStore.setState(originalState);
-  });
-
-  it("handles refresh error without response object", async () => {
-    const originalState = useAuthStore.getState();
-    const signOut = vi.fn();
-    useAuthStore.setState({ ...originalState, signOut });
-
-    rawMock.onPost("/api/v1/auth/refresh").reply(() => {
-      return Promise.reject(new Error("Simple error"));
-    });
-    rawMock.onPost("/api/v1/auth/logout").reply(200);
-    apiMock.onGet("/secure").reply(401);
-
-    await expect(apiClient.get("/secure")).rejects.toThrow();
-
-    expect(signOut).toHaveBeenCalled();
 
     useAuthStore.setState(originalState);
   });
