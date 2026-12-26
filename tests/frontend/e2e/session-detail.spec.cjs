@@ -22,7 +22,6 @@ const {
 } = require("./schedule-helpers.cjs");
 const {
   homeSurface,
-  liveWorkout,
   sessionBlocks,
   sessionDetail,
   workoutEditor,
@@ -129,7 +128,7 @@ test.describe("Session details", () => {
     // Back on the session page, a workout in progress offers to continue.
     await page.goto(`/sessions/${session.id}`);
     await expect(
-      page.getByRole("button", { name: liveWorkout.actions.continue, exact: true }),
+      page.getByRole("button", { name: sessionDetail.continue, exact: true }),
     ).toBeVisible();
 
     // Reuse: a private, detached copy at the chosen time, which then opens.

@@ -6,6 +6,8 @@ import { requireUser } from "../../utils/http.js";
 import { getPointsHistory, getPointsSummary } from "./points.service.js";
 import type { PointsHistoryQuery } from "./points.types.js";
 import { getBadgeCatalog, getUserBadges } from "./points.repository.js";
+import { listActiveVibeLedger } from "./vibe-level.repository.js";
+import { standingsFromLedger } from "./vibe-state.service.js";
 import { ensureGamificationProjectionFresh } from "./gamification-projection.service.js";
 
 const historyQuerySchema = z.object({
@@ -57,4 +59,20 @@ export async function getUserBadgesHandler(req: Request, res: Response): Promise
   await ensureGamificationProjectionFresh(userId);
   const badges = await getUserBadges(userId);
   res.json({ badges, total: badges.length });
+}
+
+/** Per-Vibe level and lifetime points for the Dashboard (issue 702, ADR-061). */
+export async function getVibeStandingsHandler(req: Request, res: Response): Promise<void> {
+  const userId = requireUser(req, res);
+  if (!userId) {
+    return;
+  }
+
+  await ensureGamificationProjectionFresh(userId);
+  const calculatedAt = new Date();
+  const ledger = await listActiveVibeLedger(userId, calculatedAt);
+  res.json({
+    calculated_at: calculatedAt.toISOString(),
+    vibes: standingsFromLedger(ledger, calculatedAt),
+  });
 }

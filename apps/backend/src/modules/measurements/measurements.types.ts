@@ -49,3 +49,14 @@ export interface MeasurementAttributeCreateInput {
   derivedFromBId?: string | null;
   derivedOperator?: DerivedOperator | null;
 }
+
+/** One recorded value with what is needed to show it. */
+export interface RecordedMeasurement {
+  id: string;
+  category: "bio" | "perf";
+  label: string;
+  unitType: MeasurementUnitType;
+  granularity: string;
+  valueNumber: number;
+  measuredAt: string;
+}

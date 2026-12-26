@@ -64,6 +64,8 @@ export interface Session {
   recurrence_rule?: string | null;
   /** Issue 366: the shared workout this one was copied from, if any. */
   source_session_id?: string | null;
+  /** Who the workout was copied from; only on the owner's own session detail. */
+  source_creator?: { username: string; display_name: string } | null;
   /** ADR-052: the reusable workout this session was planned from, if any. */
   template_id?: string | null;
   started_at?: string | null;
@@ -74,6 +76,11 @@ export interface Session {
   paused_at?: string | null;
   /** ADR-043: total length of finished pauses, in seconds. */
   paused_seconds?: number;
+  /**
+   * ADR-043: when the set to do now started. In the future while the rest after
+   * the last recorded set runs.
+   */
+  set_started_at?: string | null;
   calories?: number | null;
   points?: number | null;
   gamification_rebuild_required?: boolean;
@@ -126,6 +133,8 @@ export interface SessionSetInput {
   rest_sec?: number | null;
   /** Optional result of a completed set, in beats per minute (issue 89). */
   heart_rate_bpm?: number | null;
+  /** ADR-043: seconds worked on the set, without rest and pauses; live workouts only. */
+  work_sec?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;
@@ -256,6 +265,8 @@ export interface SessionExerciseSet {
   rest_sec?: number | null;
   /** Optional result of a completed set, in beats per minute (issue 89). */
   heart_rate_bpm?: number | null;
+  /** ADR-043: seconds worked on the set, without rest and pauses; live workouts only. */
+  work_sec?: number | null;
   extras?: Record<string, unknown>;
   recorded_at?: string | null;
   notes?: string | null;
@@ -286,6 +297,8 @@ export interface SessionVibeChange {
   previous_level: number;
   new_level: number;
   change: number;
+  /** Points the session earned on the Vibe. */
+  points: number;
 }
 
 export interface SessionVibeChanges {

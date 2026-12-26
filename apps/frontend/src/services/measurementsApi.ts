@@ -39,7 +39,7 @@ function collectionPath(category: MeasurementCategory): string {
 
 export async function listMeasurementAttributes(
   category: MeasurementCategory,
-  options?: { lang?: string; q?: string; includeHidden?: boolean },
+  options?: { lang?: string; q?: string; includeHidden?: boolean; asOf?: string },
 ): Promise<MeasurementAttribute[]> {
   const res = await apiClient.get<{ attributes: MeasurementAttribute[] }>(
     `/api/v1/measurements/${collectionPath(category)}/attributes`,
@@ -47,6 +47,7 @@ export async function listMeasurementAttributes(
       params: {
         ...(options?.lang ? { lang: options.lang } : {}),
         ...(options?.q ? { q: options.q } : {}),
+        ...(options?.asOf ? { asOf: options.asOf } : {}),
         ...(options?.includeHidden ? { includeHidden: "true" } : {}),
       },
     },
@@ -54,11 +55,13 @@ export async function listMeasurementAttributes(
   return res.data.attributes;
 }
 
+/** The measurements the athlete has turned on; `asOf` ignores values recorded after it. */
 export async function listEnabledMeasurementAttributes(
   category: MeasurementCategory,
   lang?: string,
+  asOf?: string,
 ): Promise<MeasurementAttribute[]> {
-  return listMeasurementAttributes(category, { lang });
+  return listMeasurementAttributes(category, { lang, asOf });
 }
 
 export async function addMeasurementValue(
@@ -82,4 +85,17 @@ export async function updateMeasurementVisibility(
     `/api/v1/measurements/${collectionPath(category)}/attributes/${attributeId}/visibility`,
     { isVisible },
   );
+}
+
+/** Recorded values, newest first (US-21.2-AC02). */
+export async function listMeasurementValues(
+  category: MeasurementCategory,
+  attributeId: string,
+  limit?: number,
+): Promise<MeasurementValue[]> {
+  const res = await apiClient.get<{ values: MeasurementValue[] }>(
+    `/api/v1/measurements/${collectionPath(category)}/attributes/${attributeId}/values`,
+    { params: limit ? { limit } : {} },
+  );
+  return res.data.values;
 }

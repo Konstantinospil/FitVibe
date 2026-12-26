@@ -930,6 +930,18 @@
       "status": "active"
     },
     {
+      "name": "i18n-coverage-check-regressions",
+      "patterns": ["^tests/qa/check-i18n\\.test\\.cjs$"],
+      "owner": "Frontend / i18n",
+      "ci_job_ids": ["i18n"],
+      "contract_sources": [".github/workflows/ci.yml", "tests/qa/check-i18n.cjs"],
+      "fixture_dependencies": ["temporary copies of the app's locale files, changed by the test"],
+      "isolation_model": "node:test temporary locale fixtures; no external service",
+      "expected_artifacts": ["CI step log"],
+      "severity": "blocking",
+      "status": "active"
+    },
+    {
       "name": "ui-literal-ast-regressions",
       "patterns": [
         "^tests/qa/audit-ui-literals\\.test\\.cjs$",

@@ -1,6 +1,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+/** Mirrors VIBEFORM_TEMPLATE_VERSIONS; the OpenAPI contract test compares them. */
+const VIBEFORM_TEMPLATE_CODES = ["flow", "standard", "broad", "slender"];
 const API_VERSION = process.env.API_VERSION ?? "1.0.0";
 
 const info = {
@@ -115,8 +117,174 @@ const pathUuid = (name) => ({
   required: true,
   schema: { type: "string", format: "uuid" },
 });
+// Body and performance measurements (E21). Pinned to the schemas and limits in
+// measurements.controller.ts by the contract test.
+const measurementUnitTypes = [
+  "length",
+  "weight",
+  "volume",
+  "ratio",
+  "count",
+  "time",
+  "power",
+  "percentage",
+];
+const measurementHistoryLimit = { minimum: 1, maximum: 100, default: 10 };
+const eitherError = (description) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: {
+        oneOf: [
+          { $ref: "#/components/schemas/ValidationErrorResponse" },
+          { $ref: "#/components/schemas/ErrorResponse" },
+        ],
+      },
+    },
+  },
+});
+const described = (description, name) => ({
+  description,
+  ...jsonContent(`#/components/schemas/${name}`),
+});
+const measurementErrors = {
+  401: described("Missing or invalid access token.", "ErrorResponse"),
+  429: described("`RATE_LIMITED`; see `Retry-After`.", "ErrorResponse"),
+};
+const measurementNotFound = described(
+  "`MEASUREMENT_ATTRIBUTE_NOT_FOUND`: no such definition in this category.",
+  "ErrorResponse",
+);
+
+/** Biometric and performance measurements share one contract under two collections. */
+function measurementPaths(collection, kind) {
+  const base = `/measurements/${collection}/attributes`;
+  const shared = { tags: ["Measurements"], security: [bearerAuth] };
+  return {
+    [base]: {
+      get: {
+        ...shared,
+        summary: `List ${kind} measurements with the current user's latest values`,
+        description:
+          "Leaves out definitions the user has hidden unless `includeHidden` is true. A derived value is calculated from its two sources on every read.",
+        parameters: [
+          { name: "q", in: "query", description: "Search text.", schema: { type: "string" } },
+          {
+            name: "lang",
+            in: "query",
+            description: "Language of the names. Without a translation the stored label is used.",
+            schema: { type: "string", minLength: 2, maxLength: 10 },
+          },
+          { name: "includeHidden", in: "query", schema: { type: "boolean", default: false } },
+          {
+            name: "asOf",
+            in: "query",
+            description: "Answer with the newest values up to this moment instead of today's.",
+            schema: { type: "string", format: "date-time" },
+          },
+        ],
+        responses: {
+          200: described("The measurements.", "MeasurementAttributeList"),
+          400: described("Invalid query (zod field report).", "ValidationErrorResponse"),
+          ...measurementErrors,
+        },
+      },
+      post: {
+        ...shared,
+        summary: `Create a ${kind} measurement definition (admin)`,
+        description:
+          "A derived definition names two different recorded definitions of the same category (US-21.4).",
+        requestBody: {
+          required: true,
+          ...jsonContent("#/components/schemas/CreateMeasurementAttributeRequest"),
+        },
+        responses: {
+          201: described("The new definition.", "MeasurementAttributeResponse"),
+          400: eitherError(
+            "Invalid body, `MEASUREMENT_LABEL_REQUIRED`, `MEASUREMENT_RANGE_INVALID` or `MEASUREMENT_DERIVED_INVALID`.",
+          ),
+          403: described("The user is not an admin, or the CSRF check failed.", "ErrorResponse"),
+          409: described(
+            "`MEASUREMENT_DUPLICATE`: a definition has this name already.",
+            "ErrorResponse",
+          ),
+          ...measurementErrors,
+        },
+      },
+    },
+    [`${base}/{attributeId}/values`]: {
+      get: {
+        ...shared,
+        summary: `List the current user's recorded values of one ${kind} measurement`,
+        description: "Newest first. Derived measurements have no recorded values.",
+        parameters: [
+          pathUuid("attributeId"),
+          {
+            name: "limit",
+            in: "query",
+            schema: { type: "integer", ...measurementHistoryLimit },
+          },
+        ],
+        responses: {
+          200: described("The recorded values.", "MeasurementValueList"),
+          400: described("Invalid ID or limit (zod field report).", "ValidationErrorResponse"),
+          404: measurementNotFound,
+          ...measurementErrors,
+        },
+      },
+      post: {
+        ...shared,
+        summary: `Record a ${kind} measurement for the current user`,
+        parameters: [pathUuid("attributeId")],
+        requestBody: {
+          required: true,
+          ...jsonContent("#/components/schemas/AddMeasurementValueRequest"),
+        },
+        responses: {
+          201: described("The recorded value.", "MeasurementValueResponse"),
+          400: eitherError(
+            "Invalid ID or body, `MEASUREMENT_OUT_OF_RANGE`, `MEASUREMENT_DATE_IN_FUTURE` or `MEASUREMENT_DERIVED_READONLY`.",
+          ),
+          403: described(
+            "`MEASUREMENT_NOT_ENABLED`: the user has hidden this measurement; or the CSRF check failed.",
+            "ErrorResponse",
+          ),
+          404: measurementNotFound,
+          ...measurementErrors,
+        },
+      },
+    },
+    [`${base}/{attributeId}/visibility`]: {
+      put: {
+        ...shared,
+        summary: `Show or hide a ${kind} measurement for the current user`,
+        description: "Hiding a measurement keeps its recorded values.",
+        parameters: [pathUuid("attributeId")],
+        requestBody: {
+          required: true,
+          ...jsonContent("#/components/schemas/UpdateMeasurementVisibilityRequest"),
+        },
+        responses: {
+          204: { description: "Saved." },
+          400: described("Invalid ID or body (zod field report).", "ValidationErrorResponse"),
+          403: described("CSRF check failed.", "ErrorResponse"),
+          404: measurementNotFound,
+          ...measurementErrors,
+        },
+      },
+    },
+  };
+}
 // A completed set's heart rate (issue 89). The contract test pins these bounds to
 // HEART_RATE_LIMITS in sessions.normalization.ts.
+/** How long a set of a live workout took (ADR-043). */
+const workSec = nullable({
+  type: "integer",
+  minimum: 0,
+  description:
+    "Seconds worked on a completed set, without rest and pauses. Only live workouts measure it.",
+});
+
 const heartRateBpm = nullable({ type: "integer", minimum: 20, maximum: 250 });
 // Free text of a session or exercise, and of a set. Pinned to SESSION_TEXT_LIMITS
 // in sessions.normalization.ts by the contract test.
@@ -248,6 +416,454 @@ const workoutValidationError = {
     description: "Invalid body or query (`error` is the zod field report).",
     ...jsonContent("#/components/schemas/ValidationErrorResponse"),
   },
+};
+
+const vibeCodes = [
+  "strength",
+  "agility",
+  "endurance",
+  "explosivity",
+  "intelligence",
+  "regeneration",
+];
+const leaderboardScopes = ["global", "friends"];
+const leaderboardPeriods = ["week", "month"];
+const privacySettingProperties = {
+  defaultVisibility: { type: "string", enum: ["private", "public", "link", "followers"] },
+  allowFollowers: { type: "boolean" },
+  showEmail: { type: "boolean" },
+  showWeight: { type: "boolean" },
+  showFitnessLevel: { type: "boolean" },
+  showOnLeaderboard: {
+    type: "boolean",
+    description: "Appear on leaderboards to other athletes (ADR-048). Off by default.",
+  },
+};
+
+const queryParameter = (name, schema, description) => ({
+  name,
+  in: "query",
+  schema,
+  ...(description ? { description } : {}),
+});
+
+const exerciseIdParameter = {
+  name: "id",
+  in: "path",
+  required: true,
+  schema: { type: "string", format: "uuid" },
+};
+
+/** Two bounds, both included; a calendar page and some room (utils/days.ts). */
+const rangeParameters = (format) =>
+  ["from", "to"].map((name) => ({
+    ...queryParameter(name, { type: "string", format }, "At most 62 days between `from` and `to`."),
+    required: true,
+  }));
+
+const journalDate = {
+  name: "date",
+  in: "path",
+  required: true,
+  description: "The athlete's calendar day. A day that has begun nowhere yet is refused.",
+  schema: { type: "string", format: "date" },
+};
+
+const journalScale = (description) => ({
+  type: "integer",
+  minimum: 1,
+  maximum: 5,
+  nullable: true,
+  default: null,
+  description,
+});
+const journalValues = {
+  mood: journalScale("1 very low to 5 very good"),
+  stress: journalScale("1 none to 5 very high"),
+  sleepQuality: journalScale("1 very poor to 5 very good"),
+};
+
+/** FR-018: the Journal, the fasting tracker, the weight import and the calendar's data. */
+const trackingErrors = {
+  400: described("Invalid date, range or body.", "ErrorResponse"),
+  ...measurementErrors,
+};
+const consentRequired =
+  "`E.CONSENT.REQUIRED`: the athlete has not agreed to the current text (ADR-068); " +
+  "`E.USER.AGE_RESTRICTED`: no date of birth, or under 13";
+const fastErrors = {
+  ...trackingErrors,
+  403: described(
+    "`E.USER.AGE_RESTRICTED`: fasting is for adults; `E.CONSENT.REQUIRED` when starting, " +
+      "correcting or ending without consent (ADR-068); or the CSRF check failed.",
+    "ErrorResponse",
+  ),
+};
+const fastNotFound = described("`FAST_NOT_FOUND`", "ErrorResponse");
+const fastImpossible = described(
+  "`FAST_IN_FUTURE`, `FAST_ENDS_BEFORE_START` or `FAST_OVERLAPS`.",
+  "ErrorResponse",
+);
+const journalOperation = { tags: ["Daily tracking"], security: [bearerAuth] };
+const body = (name) => ({
+  required: true,
+  ...jsonContent(`#/components/schemas/${name}`),
+});
+const inline = (description, properties) => ({
+  description,
+  content: {
+    "application/json": {
+      schema: { type: "object", properties, required: Object.keys(properties) },
+    },
+  },
+});
+const listOf = (name) => ({ type: "array", items: { $ref: `#/components/schemas/${name}` } });
+const weightImport = (summary) => ({
+  post: {
+    ...journalOperation,
+    summary,
+    description:
+      "CSV with the columns `date` (`YYYY-MM-DD`) and `weight`, at most 2,000 rows. A day that " +
+      "already has a weight keeps it.",
+    requestBody: body("WeightImportRequest"),
+    responses: {
+      200: described("Counts, and the rows with errors.", "WeightImportReport"),
+      ...trackingErrors,
+      400: described(
+        "Invalid body, `WEIGHT_IMPORT_COLUMNS`, `WEIGHT_IMPORT_EMPTY` or `WEIGHT_IMPORT_TOO_LONG`.",
+        "ErrorResponse",
+      ),
+      403: described(
+        `${consentRequired}; \`MEASUREMENT_NOT_ENABLED\`; or the CSRF check failed.`,
+        "ErrorResponse",
+      ),
+    },
+  },
+});
+const consentAnswer = inline("The consent.", {
+  consent: { $ref: "#/components/schemas/TrackingConsent" },
+});
+const dailyTrackingPaths = {
+  "/consent/daily-tracking": {
+    get: {
+      ...journalOperation,
+      summary: "Read the current user's consent to daily tracking",
+      responses: { 200: consentAnswer, ...measurementErrors },
+    },
+    post: {
+      ...journalOperation,
+      summary: "Agree to the Journal, fasts and imported weights being kept",
+      description: "Agreeing again keeps the first consent (ADR-068).",
+      requestBody: body("GiveTrackingConsentRequest"),
+      responses: {
+        200: consentAnswer,
+        ...trackingErrors,
+        403: described(
+          "`E.USER.AGE_RESTRICTED`: no date of birth, or under 13; or the CSRF check failed.",
+          "ErrorResponse",
+        ),
+        409: described("`E.CONSENT.VERSION_OUTDATED`: the text has changed.", "ErrorResponse"),
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Withdraw the consent and delete the data",
+      description:
+        "Deletes all Journal entries, all fasts and all weights imported from a file. " +
+        "Weights typed by hand stay.",
+      responses: {
+        204: { description: "Withdrawn and deleted, or there was nothing." },
+        ...measurementErrors,
+      },
+    },
+  },
+  "/journal": {
+    get: {
+      ...journalOperation,
+      summary: "List the current user's Journal entries, oldest first",
+      parameters: rangeParameters("date"),
+      responses: {
+        200: inline("The entries.", { entries: listOf("JournalEntry") }),
+        ...trackingErrors,
+      },
+    },
+  },
+  "/journal/{date}": {
+    put: {
+      ...journalOperation,
+      summary: "Create or replace the day's Journal entry",
+      parameters: [journalDate],
+      requestBody: body("SaveJournalEntryRequest"),
+      responses: {
+        200: inline("The entry.", { entry: { $ref: "#/components/schemas/JournalEntry" } }),
+        ...trackingErrors,
+        403: described(`${consentRequired}; or the CSRF check failed.`, "ErrorResponse"),
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Delete the day's Journal entry",
+      parameters: [journalDate],
+      responses: { 204: { description: "Deleted, or there was none." }, ...trackingErrors },
+    },
+  },
+  "/fasts": {
+    get: {
+      ...journalOperation,
+      summary: "List finished fasts, newest first",
+      parameters: [
+        queryParameter("limit", { type: "integer", minimum: 1, maximum: 50, default: 10 }),
+        queryParameter("offset", { type: "integer", minimum: 0, default: 0 }),
+      ],
+      responses: {
+        200: inline("One page.", {
+          data: listOf("Fast"),
+          total: { type: "integer" },
+          limit: { type: "integer" },
+          offset: { type: "integer" },
+        }),
+        ...fastErrors,
+      },
+    },
+    post: {
+      ...journalOperation,
+      summary: "Start a fast, now or at an earlier time",
+      description: "After 24 hours a running fast gets one reminder by email; it keeps running.",
+      requestBody: body("StartFastRequest"),
+      responses: {
+        201: inline("The running fast.", { fast: { $ref: "#/components/schemas/Fast" } }),
+        ...fastErrors,
+        409: described("`FAST_ALREADY_RUNNING`", "ErrorResponse"),
+        422: fastImpossible,
+      },
+    },
+  },
+  "/fasts/running": {
+    get: {
+      ...journalOperation,
+      summary: "Read the running fast",
+      responses: {
+        200: inline("The fast, or null.", {
+          fast: { nullable: true, allOf: [{ $ref: "#/components/schemas/Fast" }] },
+        }),
+        ...fastErrors,
+      },
+    },
+  },
+  "/fasts/range": {
+    get: {
+      ...journalOperation,
+      summary: "List every fast that touches a range, for the calendar",
+      parameters: rangeParameters("date-time"),
+      responses: { 200: inline("The fasts.", { fasts: listOf("Fast") }), ...fastErrors },
+    },
+  },
+  "/fasts/{id}": {
+    patch: {
+      ...journalOperation,
+      summary: "Correct a fast's times",
+      parameters: [pathUuid("id")],
+      requestBody: body("UpdateFastRequest"),
+      responses: {
+        200: inline("The fast.", { fast: { $ref: "#/components/schemas/Fast" } }),
+        ...fastErrors,
+        404: fastNotFound,
+        422: fastImpossible,
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Delete a fast",
+      parameters: [pathUuid("id")],
+      responses: { 204: { description: "Deleted" }, ...fastErrors, 404: fastNotFound },
+    },
+  },
+  "/fasts/{id}/end": {
+    post: {
+      ...journalOperation,
+      summary: "End a fast now",
+      description: "Ending it again keeps the first end.",
+      parameters: [pathUuid("id")],
+      responses: {
+        200: inline("The fast.", { fast: { $ref: "#/components/schemas/Fast" } }),
+        ...fastErrors,
+        404: fastNotFound,
+        422: fastImpossible,
+      },
+    },
+  },
+  "/measurements/values": {
+    get: {
+      ...journalOperation,
+      summary: "List everything the current user measured in a range",
+      parameters: [
+        ...rangeParameters("date-time"),
+        queryParameter("lang", { type: "string" }, "Language of the names."),
+      ],
+      responses: {
+        200: inline("The values, oldest first per category.", {
+          values: listOf("RecordedMeasurement"),
+        }),
+        ...trackingErrors,
+      },
+    },
+  },
+  "/measurements/weight-import/preview": weightImport("Check a weight file without saving"),
+  "/measurements/weight-import": weightImport("Record the valid rows of a weight file"),
+  "/sessions/marks": {
+    get: {
+      ...journalOperation,
+      summary: "List what the calendar marks for completed workouts",
+      description:
+        "Only workouts with a completed set. Cardio means a completed set of the type Endurance, " +
+        "Cardio or HIIT; body areas count completed sets by the exercise's muscle group.",
+      parameters: rangeParameters("date-time"),
+      responses: { 200: inline("The marks.", { marks: listOf("SessionMark") }), ...trackingErrors },
+    },
+  },
+};
+
+const dailyTrackingSchemas = {
+  GiveTrackingConsentRequest: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      version: {
+        type: "string",
+        minLength: 1,
+        maxLength: 10,
+        description: "Version of the consent text that was shown.",
+      },
+    },
+    required: ["version"],
+  },
+  TrackingConsent: {
+    type: "object",
+    properties: {
+      given: { type: "boolean" },
+      givenAt: { type: "string", format: "date-time", nullable: true },
+      eligible: {
+        type: "boolean",
+        description: "Whether the date of birth allows consent; false without one.",
+      },
+    },
+    required: ["given", "givenAt", "eligible"],
+  },
+  SaveJournalEntryRequest: {
+    type: "object",
+    description: "The whole entry; at least one value.",
+    properties: journalValues,
+    additionalProperties: false,
+  },
+  JournalEntry: {
+    type: "object",
+    properties: { date: { type: "string", format: "date" }, ...journalValues },
+    required: ["date", "mood", "stress", "sleepQuality"],
+  },
+  StartFastRequest: {
+    type: "object",
+    properties: { startedAt: { type: "string", format: "date-time" } },
+    additionalProperties: false,
+  },
+  UpdateFastRequest: {
+    type: "object",
+    description: "At least one time.",
+    properties: {
+      startedAt: { type: "string", format: "date-time" },
+      endedAt: { type: "string", format: "date-time" },
+    },
+    additionalProperties: false,
+  },
+  Fast: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      startedAt: { type: "string", format: "date-time" },
+      endedAt: { type: "string", format: "date-time", nullable: true },
+      remindAt: { type: "string", format: "date-time", description: "24 hours after the start." },
+    },
+    required: ["id", "startedAt", "endedAt", "remindAt"],
+  },
+  WeightImportRequest: {
+    type: "object",
+    properties: {
+      content: { type: "string", maxLength: 500_000 },
+      unit: { type: "string", enum: ["kg", "lb"] },
+      timeZone: { type: "string", maxLength: 64, description: "IANA name, such as Europe/Berlin." },
+    },
+    required: ["content", "unit", "timeZone"],
+    additionalProperties: false,
+  },
+  WeightImportReport: {
+    type: "object",
+    properties: {
+      ready: { type: "integer", description: "Rows that would be, or were, recorded." },
+      alreadyRecorded: { type: "integer" },
+      errors: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            line: { type: "integer" },
+            reason: {
+              type: "string",
+              enum: [
+                "missing_value",
+                "invalid_date",
+                "future_date",
+                "duplicate_date",
+                "not_a_number",
+                "out_of_range",
+              ],
+            },
+          },
+          required: ["line", "reason"],
+        },
+      },
+    },
+    required: ["ready", "alreadyRecorded", "errors"],
+  },
+  RecordedMeasurement: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      category: { type: "string", enum: ["bio", "perf"] },
+      label: { type: "string" },
+      unitType: { type: "string", enum: measurementUnitTypes },
+      granularity: { type: "string" },
+      valueNumber: { type: "number" },
+      measuredAt: { type: "string", format: "date-time" },
+    },
+    required: ["id", "category", "label", "unitType", "granularity", "valueNumber", "measuredAt"],
+  },
+  SessionMark: {
+    type: "object",
+    properties: {
+      sessionId: { type: "string", format: "uuid" },
+      plannedAt: { type: "string", format: "date-time" },
+      cardio: { type: "boolean" },
+      bodyAreas: {
+        type: "object",
+        description: "Completed sets per trained area.",
+        additionalProperties: { type: "integer" },
+      },
+    },
+    required: ["sessionId", "plannedAt", "cardio", "bodyAreas"],
+  },
+};
+
+/** What a client may send for an exercise and gets back (exercise.controller.ts). */
+const exerciseFields = {
+  name: { type: "string", minLength: 1, maxLength: 120 },
+  type_code: { type: "string", minLength: 1, maxLength: 50 },
+  muscle_group: { type: "string", maxLength: 120, nullable: true },
+  equipment: { type: "string", maxLength: 120, nullable: true },
+  tags: { type: "array", maxItems: 25, items: { type: "string", minLength: 1, maxLength: 40 } },
+  is_public: { type: "boolean" },
+  description_en: { type: "string", maxLength: 2000, nullable: true },
+  description_de: { type: "string", maxLength: 2000, nullable: true },
+  met_value: { type: "number", minimum: 0.1, maximum: 30, nullable: true },
+  seconds_per_rep: { type: "number", minimum: 0.1, maximum: 120, nullable: true },
 };
 
 const paths = {
@@ -429,6 +1045,28 @@ const paths = {
       },
     },
   },
+  "/users/me/privacy": {
+    get: {
+      summary: "Get the current user's privacy settings",
+      tags: ["Users"],
+      security: [bearerAuth],
+      responses: {
+        200: jsonContent("#/components/schemas/PrivacySettings"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+    patch: {
+      summary: "Update the current user's privacy settings",
+      tags: ["Users"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/UpdatePrivacySettingsRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/PrivacySettings"),
+        400: jsonContent("#/components/schemas/ErrorResponse"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
   "/users/{alias}": {
     get: {
       summary: "Get public profile by alias",
@@ -450,68 +1088,79 @@ const paths = {
   "/exercises": {
     get: {
       summary: "List exercises",
+      description:
+        "Global exercises, the caller's own and public ones, by name. Admins see every exercise " +
+        "and may narrow the list with `owner_id`.",
       tags: ["Exercises"],
       security: [bearerAuth],
       parameters: [
-        {
-          name: "page",
-          in: "query",
-          schema: { type: "integer", minimum: 1, default: 1 },
-        },
-        {
-          name: "limit",
-          in: "query",
-          schema: { type: "integer", minimum: 1, maximum: 100, default: 20 },
-        },
+        queryParameter("q", { type: "string", maxLength: 120 }, "Part of a name or description."),
+        queryParameter("type_code", { type: "string", maxLength: 50 }),
+        queryParameter("muscle_group", { type: "string", maxLength: 120 }),
+        queryParameter("equipment", { type: "string", maxLength: 120 }),
+        queryParameter("tags", { type: "string" }, "Comma-separated; an exercise needs all."),
+        queryParameter("is_public", { type: "boolean" }),
+        queryParameter("include_archived", { type: "boolean", default: false }),
+        queryParameter(
+          "owner_id",
+          { type: "string" },
+          "Admins only: a user id, or `global` for exercises without an owner.",
+        ),
+        queryParameter("limit", { type: "integer", minimum: 1, maximum: 100, default: 20 }),
+        queryParameter("offset", { type: "integer", minimum: 0, maximum: 10_000, default: 0 }),
       ],
       responses: {
         200: jsonContent("#/components/schemas/ExerciseListResponse"),
+        400: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
     post: {
       summary: "Create exercise",
       tags: ["Exercises"],
       security: [bearerAuth],
-      requestBody: jsonContent("#/components/schemas/ExerciseUpsertRequest"),
+      requestBody: jsonContent("#/components/schemas/CreateExerciseRequest"),
       responses: {
         201: jsonContent("#/components/schemas/Exercise"),
         400: jsonContent("#/components/schemas/ErrorResponse"),
+        403: jsonContent("#/components/schemas/ErrorResponse"),
+        409: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
   },
   "/exercises/{id}": {
-    put: {
-      summary: "Update exercise",
+    get: {
+      summary: "Read exercise",
       tags: ["Exercises"],
       security: [bearerAuth],
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      requestBody: jsonContent("#/components/schemas/ExerciseUpsertRequest"),
+      parameters: [exerciseIdParameter],
       responses: {
         200: jsonContent("#/components/schemas/Exercise"),
         404: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+    put: {
+      summary: "Update exercise",
+      description: "The owner, or an admin for any exercise. Changes to global ones are audited.",
+      tags: ["Exercises"],
+      security: [bearerAuth],
+      parameters: [exerciseIdParameter],
+      requestBody: jsonContent("#/components/schemas/UpdateExerciseRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/Exercise"),
+        400: jsonContent("#/components/schemas/ErrorResponse"),
+        403: jsonContent("#/components/schemas/ErrorResponse"),
+        404: jsonContent("#/components/schemas/ErrorResponse"),
+        409: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
     delete: {
       summary: "Archive exercise",
       tags: ["Exercises"],
       security: [bearerAuth],
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
+      parameters: [exerciseIdParameter],
       responses: {
         204: { description: "Archived" },
+        403: jsonContent("#/components/schemas/ErrorResponse"),
         404: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
@@ -619,6 +1268,12 @@ const paths = {
       "Ends the pause and adds its length to `paused_seconds`; resuming a running workout changes nothing.",
     ),
   },
+  "/sessions/{id}/set-timer/restart": {
+    post: executionOperation(
+      "Restart the timer of the current set",
+      "Sets `set_started_at` to now, which also ends a running rest. Recorded sets and the workout's own times don't change (ADR-043).",
+    ),
+  },
   "/sessions/{id}/sets/{setId}": {
     patch: executionOperation(
       "Record, correct or skip a set",
@@ -638,7 +1293,7 @@ const paths = {
   "/sessions/{id}/exercises": {
     post: executionOperation(
       "Add an exercise while training",
-      "Appends the exercise (source added) with one empty planned set. Supports Idempotency-Key.",
+      "Adds the exercise (source added) with one empty planned set: at the end, or with position now before the exercise that is due. Supports Idempotency-Key.",
       { requestBody: "#/components/schemas/AddExerciseRequest", status: 201 },
     ),
   },
@@ -958,6 +1613,44 @@ const paths = {
       },
     },
   },
+  "/points/vibes": {
+    get: {
+      summary: "Get the current user's level and lifetime points per Vibe",
+      description:
+        "Six entries in canonical order (ADR-061). A level starts at 0, has no upper limit and falls while the Vibe rests. Points add up over the athlete's lifetime and never fall.",
+      tags: ["Points"],
+      security: [bearerAuth],
+      responses: {
+        200: jsonContent("#/components/schemas/VibeStandings"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
+  "/feed/leaderboard": {
+    get: {
+      summary: "Get a points leaderboard for the current week or month",
+      description:
+        "Lists active athletes who opted in (`showOnLeaderboard`) and the viewer (ADR-048). `viewer` is the viewer's own place, even beyond the limit; it is null without points in the period.",
+      tags: ["Feed"],
+      security: [bearerAuth],
+      parameters: [
+        { name: "scope", in: "query", schema: { type: "string", enum: leaderboardScopes } },
+        { name: "period", in: "query", schema: { type: "string", enum: leaderboardPeriods } },
+        {
+          name: "limit",
+          in: "query",
+          schema: { type: "integer", minimum: 1, maximum: 100, default: 25 },
+        },
+      ],
+      responses: {
+        200: jsonContent("#/components/schemas/Leaderboard"),
+        401: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
+  ...measurementPaths("biometrics", "biometric"),
+  ...measurementPaths("performance", "performance"),
+  ...dailyTrackingPaths,
   "/vibeforms/me": {
     get: {
       summary: "Get the current user's normalized Vibeform",
@@ -1053,29 +1746,176 @@ const schemas = {
     },
     required: ["error"],
   },
+  MeasurementAttribute: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      key: { type: "string" },
+      normalizedKey: { type: "string" },
+      label: { type: "string" },
+      description: { type: ["string", "null"] },
+      unitType: { type: "string", enum: measurementUnitTypes },
+      granularity: { type: "string", description: "The unit values are recorded in, e.g. cm." },
+      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      minValueMetric: { type: ["number", "null"] },
+      maxValueMetric: { type: ["number", "null"] },
+      minValueImperial: { type: ["number", "null"] },
+      maxValueImperial: { type: ["number", "null"] },
+      isDefault: { type: "boolean", description: "Shown until the user hides it." },
+      derivedFromAId: { type: ["string", "null"], format: "uuid" },
+      derivedFromBId: { type: ["string", "null"], format: "uuid" },
+      derivedOperator: { type: ["string", "null"], enum: ["ratio", null] },
+      createdAt: { type: "string", format: "date-time" },
+      updatedAt: { type: "string", format: "date-time" },
+    },
+    required: [
+      "id",
+      "key",
+      "normalizedKey",
+      "label",
+      "description",
+      "unitType",
+      "granularity",
+      "measurementSystem",
+      "minValueMetric",
+      "maxValueMetric",
+      "minValueImperial",
+      "maxValueImperial",
+      "isDefault",
+      "derivedFromAId",
+      "derivedFromBId",
+      "derivedOperator",
+      "createdAt",
+      "updatedAt",
+    ],
+  },
+  ...dailyTrackingSchemas,
+  MeasurementValue: {
+    type: "object",
+    properties: {
+      attributeId: { type: "string", format: "uuid" },
+      valueNumber: { type: "number", description: "In the definition's own unit." },
+      measuredAt: { type: "string", format: "date-time" },
+    },
+    required: ["attributeId", "valueNumber", "measuredAt"],
+  },
+  MeasurementAttributeWithLatestValue: {
+    allOf: [
+      { $ref: "#/components/schemas/MeasurementAttribute" },
+      {
+        type: "object",
+        properties: {
+          latestValue: {
+            oneOf: [{ $ref: "#/components/schemas/MeasurementValue" }, { type: "null" }],
+          },
+          isVisible: { type: "boolean" },
+        },
+        required: ["latestValue", "isVisible"],
+      },
+    ],
+  },
+  MeasurementAttributeList: {
+    type: "object",
+    properties: {
+      attributes: {
+        type: "array",
+        items: { $ref: "#/components/schemas/MeasurementAttributeWithLatestValue" },
+      },
+    },
+    required: ["attributes"],
+  },
+  MeasurementAttributeResponse: {
+    type: "object",
+    properties: { attribute: { $ref: "#/components/schemas/MeasurementAttribute" } },
+    required: ["attribute"],
+  },
+  MeasurementValueList: {
+    type: "object",
+    properties: {
+      values: { type: "array", items: { $ref: "#/components/schemas/MeasurementValue" } },
+    },
+    required: ["values"],
+  },
+  MeasurementValueResponse: {
+    type: "object",
+    properties: { latestValue: { $ref: "#/components/schemas/MeasurementValue" } },
+    required: ["latestValue"],
+  },
+  CreateMeasurementAttributeRequest: {
+    type: "object",
+    properties: {
+      key: { type: "string", minLength: 1, maxLength: 80 },
+      label: { type: "string", minLength: 1, maxLength: 120 },
+      description: { type: "string", maxLength: 240 },
+      unitType: { type: "string", enum: measurementUnitTypes },
+      granularity: { type: "string", minLength: 1, maxLength: 32 },
+      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      minValue: { type: "number" },
+      maxValue: { type: "number" },
+      derivedFromAId: { type: "string", format: "uuid" },
+      derivedFromBId: { type: "string", format: "uuid" },
+      derivedOperator: {
+        type: "string",
+        enum: ["ratio"],
+        description: "The first source divided by the second. Needs both sources.",
+      },
+    },
+    required: ["label", "unitType", "granularity", "measurementSystem"],
+  },
+  AddMeasurementValueRequest: {
+    type: "object",
+    properties: {
+      valueNumber: { type: "number", description: "In the definition's own unit." },
+      measuredAt: {
+        type: "string",
+        format: "date-time",
+        description: "Must not be in the future. Without it the value counts as measured now.",
+      },
+    },
+    required: ["valueNumber"],
+  },
+  UpdateMeasurementVisibilityRequest: {
+    type: "object",
+    properties: { isVisible: { type: "boolean" } },
+    required: ["isVisible"],
+  },
   VibeformPreferences: {
     type: "object",
     properties: {
-      templateCode: { type: "string", enum: ["flow"] },
+      templateCode: { type: "string", enum: VIBEFORM_TEMPLATE_CODES },
       templateVersion: { type: "integer", minimum: 1 },
       bodyProfile: {
         type: "string",
         enum: ["shoulder-dominant", "balanced", "hip-dominant"],
       },
       motionEnabled: { type: "boolean" },
+      useBodyMeasurements: {
+        type: "boolean",
+        description: "Let height and weight shape the form. Off by default.",
+      },
     },
-    required: ["templateCode", "templateVersion", "bodyProfile", "motionEnabled"],
+    required: [
+      "templateCode",
+      "templateVersion",
+      "bodyProfile",
+      "motionEnabled",
+      "useBodyMeasurements",
+    ],
     additionalProperties: false,
   },
   UpdateVibeformPreferencesRequest: {
     type: "object",
     properties: {
-      templateCode: { type: "string", enum: ["flow"] },
+      templateCode: { type: "string", enum: VIBEFORM_TEMPLATE_CODES },
       bodyProfile: {
         type: "string",
         enum: ["shoulder-dominant", "balanced", "hip-dominant"],
       },
       motionEnabled: { type: "boolean" },
+      useBodyMeasurements: {
+        type: "boolean",
+        description: "Let height and weight shape the form. Off by default.",
+      },
     },
     minProperties: 1,
     additionalProperties: false,
@@ -1388,6 +2228,11 @@ const schemas = {
             description:
               "Only in the account owner's own responses (`/users/me`); null when the account has none.",
           },
+          isAdult: {
+            type: "boolean",
+            description:
+              "Only in the account owner's own responses: whether adults-only features are open to the account today (FR-017). False without a date of birth.",
+          },
         },
       },
     },
@@ -1473,55 +2318,49 @@ const schemas = {
     type: "object",
     properties: {
       id: { type: "string", format: "uuid" },
-      name: { type: "string" },
-      description: { type: "string" },
-      ownerId: { type: "string", format: "uuid", nullable: true },
-      tags: {
-        type: "array",
-        items: { type: "string" },
+      ...exerciseFields,
+      type_code: { ...exerciseFields.type_code, nullable: true },
+      owner_id: {
+        type: "string",
+        format: "uuid",
+        nullable: true,
+        description: "Null for a global exercise, which every athlete can use.",
       },
-      visibility: { type: "string", enum: ["private", "public"] },
-      createdAt: { type: "string", format: "date-time" },
-      updatedAt: { type: "string", format: "date-time" },
+      created_at: { type: "string", format: "date-time" },
+      updated_at: { type: "string", format: "date-time" },
+      archived_at: { type: "string", format: "date-time", nullable: true },
     },
-    required: ["id", "name", "visibility", "createdAt"],
+    required: ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"],
   },
-  ExerciseUpsertRequest: {
+  CreateExerciseRequest: {
     type: "object",
     properties: {
-      name: { type: "string" },
-      description: { type: "string" },
-      visibility: { type: "string", enum: ["private", "public"] },
-      tags: {
-        type: "array",
-        items: { type: "string" },
+      ...exerciseFields,
+      owner_id: {
+        type: "string",
+        format: "uuid",
+        nullable: true,
+        description:
+          "Admins only: null (their default) creates a global exercise. " +
+          "Everyone else always creates their own.",
       },
-      muscleGroups: {
-        type: "array",
-        items: { type: "string" },
-      },
-      met_value: { type: ["number", "null"], minimum: 0.1, maximum: 30 },
-      seconds_per_rep: { type: ["number", "null"], minimum: 0.1, maximum: 120 },
     },
-    required: ["name", "visibility"],
+    required: ["name", "type_code"],
+  },
+  UpdateExerciseRequest: {
+    type: "object",
+    description: "At least one field.",
+    properties: exerciseFields,
   },
   ExerciseListResponse: {
     type: "object",
     properties: {
-      data: {
-        type: "array",
-        items: { $ref: "#/components/schemas/Exercise" },
-      },
-      meta: {
-        type: "object",
-        properties: {
-          page: { type: "integer" },
-          limit: { type: "integer" },
-          total: { type: "integer" },
-        },
-      },
+      data: { type: "array", items: { $ref: "#/components/schemas/Exercise" } },
+      total: { type: "integer" },
+      limit: { type: "integer" },
+      offset: { type: "integer" },
     },
-    required: ["data", "meta"],
+    required: ["data", "total", "limit", "offset"],
   },
   SessionStatus: {
     type: "string",
@@ -1642,6 +2481,7 @@ const schemas = {
       rpe: nullable({ type: "integer", minimum: 1, maximum: 10 }),
       rest_sec: nullable({ type: "integer", minimum: 0 }),
       heart_rate_bpm: heartRateBpm,
+      work_sec: workSec,
       extras: { type: "object", additionalProperties: true },
       recorded_at: nullable({ type: "string", format: "date-time" }),
       notes: setNote,
@@ -1672,7 +2512,10 @@ const schemas = {
   },
   AddExerciseRequest: {
     type: "object",
-    properties: { exercise_id: { type: "string", format: "uuid" } },
+    properties: {
+      exercise_id: { type: "string", format: "uuid" },
+      position: { type: "string", enum: ["now", "end"], default: "end" },
+    },
     required: ["exercise_id"],
     additionalProperties: false,
   },
@@ -1778,6 +2621,12 @@ const schemas = {
         description:
           "Total length of finished pauses. Active time = elapsed − paused_seconds − open pause.",
       },
+      set_started_at: nullable({
+        type: "string",
+        format: "date-time",
+        description:
+          "When the set to do now started; in the future while the rest before it runs. A pause moves it.",
+      }),
       calories: nullable({ type: "integer" }),
       points: nullable({ type: "integer", description: "Server-awarded points once completed." }),
       gamification_rebuild_required: { type: "boolean" },
@@ -1829,6 +2678,7 @@ const schemas = {
                   rpe: nullable({ type: "integer" }),
                   rest_sec: nullable({ type: "integer" }),
                   heart_rate_bpm: heartRateBpm,
+                  work_sec: workSec,
                   extras: { type: "object", additionalProperties: true },
                   recorded_at: nullable({ type: "string", format: "date-time" }),
                   notes: nullable({ type: "string" }),
@@ -2067,6 +2917,64 @@ const schemas = {
     },
     required: ["id", "url", "mime_type", "bytes", "uploaded_at"],
   },
+  VibeStandings: {
+    type: "object",
+    properties: {
+      calculated_at: { type: "string", format: "date-time" },
+      vibes: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            vibe: { type: "string", enum: vibeCodes },
+            level: { type: "number", minimum: 0 },
+            points: { type: "number", minimum: 0 },
+            last_trained_at: { type: ["string", "null"], format: "date-time" },
+          },
+          required: ["vibe", "level", "points", "last_trained_at"],
+        },
+      },
+    },
+    required: ["calculated_at", "vibes"],
+  },
+  LeaderboardEntry: {
+    type: "object",
+    properties: {
+      rank: { type: "integer", minimum: 1 },
+      user: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          username: { type: "string" },
+          displayName: { type: "string" },
+        },
+        required: ["id", "username", "displayName"],
+      },
+      points: { type: "number" },
+      badges: { type: "integer" },
+    },
+    required: ["rank", "user", "points", "badges"],
+  },
+  Leaderboard: {
+    type: "object",
+    properties: {
+      scope: { type: "string", enum: leaderboardScopes },
+      period: { type: "string", enum: leaderboardPeriods },
+      leaderboard: { type: "array", items: { $ref: "#/components/schemas/LeaderboardEntry" } },
+      viewer: { anyOf: [{ $ref: "#/components/schemas/LeaderboardEntry" }, { type: "null" }] },
+    },
+    required: ["scope", "period", "leaderboard", "viewer"],
+  },
+  PrivacySettings: {
+    type: "object",
+    properties: privacySettingProperties,
+    required: Object.keys(privacySettingProperties),
+  },
+  UpdatePrivacySettingsRequest: {
+    type: "object",
+    properties: privacySettingProperties,
+    minProperties: 1,
+  },
   SessionVibeChanges: {
     type: "object",
     properties: {
@@ -2078,18 +2986,12 @@ const schemas = {
           properties: {
             domain_code: {
               type: "string",
-              enum: [
-                "strength",
-                "agility",
-                "endurance",
-                "explosivity",
-                "intelligence",
-                "regeneration",
-              ],
+              enum: vibeCodes,
             },
             previous_level: { type: "number" },
             new_level: { type: "number" },
             change: { type: "number" },
+            points: { type: "number" },
           },
           required: ["domain_code", "previous_level", "new_level", "change"],
           additionalProperties: false,
@@ -2146,6 +3048,8 @@ const spec = {
     { name: "Exercises", description: "Exercise catalog endpoints" },
     { name: "Sessions", description: "Planning and workout sessions" },
     { name: "Workouts", description: "Reusable workouts in the Library (ADR-052)" },
+    { name: "Daily tracking", description: "Journal, fasting and calendar data (FR-018)" },
+    { name: "Measurements", description: "Body and performance measurements (E21)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },
     { name: "System", description: "Operational endpoints" },
   ],

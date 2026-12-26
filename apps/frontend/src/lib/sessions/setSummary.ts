@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
-import type { SessionExerciseSet } from "../../services/sessionApi";
+import type { SessionExerciseSet, SessionSetSource } from "../../services/sessionApi";
+import { formatClock } from "../execution/liveWorkout";
 import { fromStoredKg, type LoadUnit } from "../units/load";
 
 /**
@@ -51,6 +52,14 @@ export function setSummary(t: Translate, set: SessionExerciseSet, unit: LoadUnit
   if (set.status !== "completed") {
     return target || t("sessionDetail.unrecorded");
   }
-  const performed = valuesSummary(t, set, unit) || t("sessionDetail.unrecorded");
+  const performed =
+    joinMetrics([
+      valuesSummary(t, set, unit),
+      metric(t, "workTime", typeof set.work_sec === "number" ? formatClock(set.work_sec) : null),
+    ]) || t("sessionDetail.unrecorded");
   return target ? `${performed} (${t("sessionDetail.target", { value: target })})` : performed;
 }
+
+/** A status or heading, followed by a mark for work added while training (issue 365). */
+export const withAddedMark = (t: Translate, text: string, source: SessionSetSource) =>
+  joinMetrics([text, source === "added" ? t("sessionDetail.added") : null]);

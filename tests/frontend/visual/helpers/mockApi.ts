@@ -907,6 +907,7 @@ const VISUAL_VIBEFORM_PROFILE = {
     templateVersion: 1,
     bodyProfile: "balanced",
     motionEnabled: true,
+    useBodyMeasurements: false,
   },
   metrics: {
     intelligence: 0.4,
@@ -942,6 +943,25 @@ export async function mockCsrfToken(page: Page) {
 }
 
 export async function mockEarnedBadges(page: Page) {
+  await page.route("**/api/v1/points/vibes", async (route) =>
+    fulfillJson(route, {
+      calculated_at: NOW_ISO,
+      vibes: [
+        { vibe: "strength", level: 128.4, points: 3420, last_trained_at: NOW_ISO },
+        { vibe: "agility", level: 12.1, points: 310, last_trained_at: NOW_ISO },
+        { vibe: "endurance", level: 64.7, points: 1280, last_trained_at: NOW_ISO },
+        { vibe: "explosivity", level: 8.3, points: 145, last_trained_at: NOW_ISO },
+        { vibe: "intelligence", level: 0, points: 0, last_trained_at: null },
+        { vibe: "regeneration", level: 21.9, points: 560, last_trained_at: NOW_ISO },
+      ],
+    }),
+  );
+  await page.route(/\/api\/v1\/feed\/users\/[^/]+\/(followers|following)(\?|$)/, async (route) =>
+    fulfillJson(route, { followers: [], following: [], total: 0, limit: 10, offset: 0 }),
+  );
+  await page.route(/\/api\/v1\/feed\/leaderboard(\?|$)/, async (route) =>
+    fulfillJson(route, { leaderboard: [], viewer: null, scope: "global", period: "week" }),
+  );
   await page.route("**/api/v1/points/badges/earned", async (route) => {
     if (route.request().method() !== "GET") {
       return route.fallback();

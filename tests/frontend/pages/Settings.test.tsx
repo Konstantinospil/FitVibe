@@ -1,9 +1,11 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Settings from "../../src/pages/Settings";
 import * as api from "../../src/services/api";
+import { CURRENT_USER_QUERY_KEY } from "../../src/lib/auth/useCurrentUserId";
+import * as trackingApi from "../../src/services/trackingApi";
 import * as vibeApi from "../../src/lib/vibeform/api";
 
 vi.mock("../../src/hooks/useCookieConsent", () => ({
@@ -35,7 +37,7 @@ const { changeLanguage, loadLanguageTranslations } = vi.hoisted(() => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
-    i18n: { changeLanguage },
+    i18n: { changeLanguage, language: "en" },
   }),
 }));
 
@@ -43,6 +45,7 @@ vi.mock("../../src/i18n/config", () => ({
   loadLanguageTranslations,
 }));
 
+vi.mock("../../src/services/trackingApi");
 vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
   return {
@@ -56,6 +59,7 @@ vi.mock("../../src/services/api", async () => {
     get2FAStatus: vi.fn(),
     uploadAvatar: vi.fn(),
     deleteAvatar: vi.fn(),
+    listEnabledMeasurementAttributes: vi.fn(),
   };
 });
 
@@ -92,8 +96,14 @@ describe("Settings", () => {
       showEmail: false,
       showWeight: false,
       showFitnessLevel: false,
+      showOnLeaderboard: false,
     });
     vi.mocked(api.get2FAStatus).mockResolvedValue({ enabled: true });
+    vi.mocked(trackingApi.getTrackingConsent).mockResolvedValue({
+      given: true,
+      givenAt: "2026-12-25T10:00:00.000Z",
+      eligible: true,
+    });
     vi.mocked(api.uploadAvatar).mockResolvedValue({
       success: true,
       fileUrl: "/api/v1/users/avatar/u1",
@@ -103,12 +113,14 @@ describe("Settings", () => {
       preview: "data:image/png;base64,preview",
     });
     vi.mocked(api.deleteAvatar).mockResolvedValue();
+    vi.mocked(api.listEnabledMeasurementAttributes).mockResolvedValue([]);
     vi.mocked(vibeApi.getMyVibeformProfile).mockResolvedValue({
       preferences: {
         templateCode: "flow",
         templateVersion: 1,
         bodyProfile: "balanced",
         motionEnabled: true,
+        useBodyMeasurements: false,
       },
       metrics: {
         intelligence: 0.4,
@@ -130,6 +142,7 @@ describe("Settings", () => {
       templateVersion: 1,
       bodyProfile: "hip-dominant",
       motionEnabled: false,
+      useBodyMeasurements: false,
     });
     vi.mocked(api.updateProfile).mockResolvedValue({
       id: "u1",
@@ -146,6 +159,7 @@ describe("Settings", () => {
       showEmail: false,
       showWeight: false,
       showFitnessLevel: false,
+      showOnLeaderboard: false,
     });
   });
 
@@ -153,6 +167,9 @@ describe("Settings", () => {
     await cleanupQueryClient(queryClient);
     vi.clearAllMocks();
   });
+
+  // Panels that load later announce their own status, so look among all of them.
+  const statusMessages = () => screen.queryAllByRole("status").map((status) => status.textContent);
 
   const renderSettings = () =>
     render(
@@ -188,6 +205,17 @@ describe("Settings", () => {
     expect(await screen.findByDisplayValue("Athlete")).toBeInTheDocument();
     expect(screen.getByText("settings.preferences.title")).toBeInTheDocument();
     expect(screen.queryByText("common.loading")).not.toBeInTheDocument();
+  });
+
+  it("keeps an unsaved name when a new weight is recorded", async () => {
+    renderSettings();
+    const name = await screen.findByDisplayValue("Athlete");
+    fireEvent.change(name, { target: { value: "Unsaved Name" } });
+    const stored = await api.getCurrentUser();
+    vi.mocked(api.getCurrentUser).mockResolvedValue({ ...stored, weight: 80 });
+    await queryClient.invalidateQueries({ queryKey: CURRENT_USER_QUERY_KEY });
+    expect(await screen.findByDisplayValue("80")).toBeInTheDocument();
+    expect(name).toHaveValue("Unsaved Name");
   });
 
   it("offers the set-once date of birth in the profile panel (US-24.1)", async () => {
@@ -293,7 +321,7 @@ describe("Settings", () => {
     expect(
       screen.queryByRole("button", { name: "settings.profile.avatarUpload" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("settings.profile.avatarInvalidType");
+    await waitFor(() => expect(statusMessages()).toContain("settings.profile.avatarInvalidType"));
     expect(api.uploadAvatar).not.toHaveBeenCalled();
   });
 
@@ -317,7 +345,7 @@ describe("Settings", () => {
     expect(
       screen.queryByRole("button", { name: "settings.profile.avatarUpload" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("settings.profile.avatarTooLarge");
+    await waitFor(() => expect(statusMessages()).toContain("settings.profile.avatarTooLarge"));
     expect(api.uploadAvatar).not.toHaveBeenCalled();
   });
 
@@ -325,19 +353,50 @@ describe("Settings", () => {
     renderSettings();
     const displayName = await screen.findByLabelText("settings.profile.displayName");
     fireEvent.change(displayName, { target: { value: "Updated" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
     await waitFor(() => {
-      expect(api.updateProfile).toHaveBeenCalledWith(
-        expect.objectContaining({ displayName: "Updated" }),
-      );
+      // Only what changed: the fields left alone can't make this save fail.
+      expect(api.updateProfile).toHaveBeenCalledWith({ displayName: "Updated" });
     });
+    await waitFor(() => expect(statusMessages()).toContain("settings.profile.savedMessage"));
+  });
+
+  it("explains an invalid field instead of sending it (#349)", async () => {
+    renderSettings();
+    const alias = await screen.findByLabelText("settings.profile.alias");
+    fireEvent.change(alias, { target: { value: "no spaces!" } });
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("settings.profile.errors.alias");
+    expect(api.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [429, "E.ALIAS_CHANGE_RATE_LIMITED", "settings.profile.errors.aliasTooSoon"],
+    [409, "E.PROFILE_UPDATE_FAILED", "settings.profile.errors.aliasUnavailable"],
+    [500, "E.INTERNAL", "settings.profile.saveError"],
+  ])("says why the server refused a profile (%i)", async (status, code, message) => {
+    vi.mocked(api.updateProfile).mockRejectedValue(
+      Object.assign(new Error(code), {
+        isAxiosError: true,
+        response: { status, data: { error: { code } } },
+      }),
+    );
+    renderSettings();
+    const alias = await screen.findByLabelText("settings.profile.alias");
+    fireEvent.change(alias, { target: { value: "new-alias" } });
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    // What was typed stays, to be corrected.
+    expect(alias).toHaveValue("new-alias");
   });
 
   it("edits weight, fitness level and training frequency through the profile API", async () => {
     renderSettings();
 
-    const weight = await screen.findByLabelText("settings.profile.weight");
+    const weight = await screen.findByLabelText("logSurface.fields.weight");
     const fitnessLevel = screen.getByLabelText("settings.profile.fitnessLevel");
     const trainingFrequency = screen.getByLabelText("settings.profile.trainingFrequency");
 
@@ -348,7 +407,7 @@ describe("Settings", () => {
     fireEvent.change(weight, { target: { value: "80.5" } });
     fireEvent.change(fitnessLevel, { target: { value: "advanced" } });
     fireEvent.change(trainingFrequency, { target: { value: "5_plus_per_week" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
     await waitFor(() => {
       expect(api.updateProfile).toHaveBeenCalledWith(
@@ -370,14 +429,14 @@ describe("Settings", () => {
 
     renderSettings();
 
-    const weight = await screen.findByLabelText("settings.profile.weight");
+    const weight = await screen.findByLabelText("logSurface.fields.weightLb");
     expect(weight).toHaveValue(165.35);
     // 20-400 kg in pounds, rounded inwards so both ends are accepted.
     await waitFor(() => expect(weight).toHaveAttribute("min", "44.1"));
     expect(weight).toHaveAttribute("max", "881.84");
 
     fireEvent.change(weight, { target: { value: "170" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
     await waitFor(() => {
       expect(api.updateProfile).toHaveBeenCalledWith(
@@ -416,7 +475,7 @@ describe("Settings", () => {
     fireEvent.change(language, { target: { value: "de" } });
     fireEvent.click(screen.getByRole("button", { name: "settings.preferences.saveButton" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("settings.preferences.saveError");
+    expect(await screen.findByRole("alert")).toHaveTextContent("settings.preferences.saveError");
     expect(changeLanguage).not.toHaveBeenCalled();
   });
 
@@ -426,15 +485,30 @@ describe("Settings", () => {
     const bodyProfile = await screen.findByLabelText("settings.vibeform.bodyProfile");
     fireEvent.change(bodyProfile, { target: { value: "hip-dominant" } });
     fireEvent.click(screen.getByRole("switch", { name: "settings.vibeform.motion" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[1]);
+    fireEvent.click(screen.getByRole("switch", { name: "settings.vibeform.useBodyMeasurements" }));
+    fireEvent.click(screen.getByRole("button", { name: "settings.vibeform.saveButton" }));
 
     await waitFor(() => {
       expect(vibeApi.updateMyVibeformPreferences).toHaveBeenCalledWith({
         templateCode: "flow",
         bodyProfile: "hip-dominant",
         motionEnabled: false,
+        useBodyMeasurements: true,
       });
     });
+  });
+
+  it("opens the consent to daily tracking from the Privacy section (US-25.5-AC03)", async () => {
+    renderSettings();
+    const privacy = (await screen.findByText("settings.privacy.title")).closest<HTMLElement>(
+      ".training-panel",
+    )!;
+    expect(trackingApi.getTrackingConsent).not.toHaveBeenCalled();
+    fireEvent.click(within(privacy).getByRole("button", { name: "trackingConsent.manage" }));
+    const dialog = await screen.findByRole("dialog", { name: "trackingConsent.title" });
+    expect(
+      await within(dialog).findByRole("button", { name: "trackingConsent.withdraw" }),
+    ).toBeInTheDocument();
   });
 
   it("persists privacy toggles through the canonical privacy API", async () => {
@@ -443,13 +517,42 @@ describe("Settings", () => {
       name: "settings.privacy.allowFollowers",
     });
     fireEvent.click(followers);
-    fireEvent.click(screen.getAllByRole("button", { name: "common.save" })[2]);
+    fireEvent.click(screen.getByRole("switch", { name: "settings.privacy.showOnLeaderboard" }));
+    fireEvent.click(screen.getByRole("button", { name: "settings.privacy.saveButton" }));
 
     await waitFor(() => {
       expect(api.updatePrivacySettings).toHaveBeenCalledWith(
-        expect.objectContaining({ allowFollowers: false }),
+        expect.objectContaining({ allowFollowers: false, showOnLeaderboard: true }),
       );
     });
+  });
+
+  it("says beside the section's own button whether it was saved (#349)", async () => {
+    let answer: () => void = () => undefined;
+    vi.mocked(api.updatePrivacySettings).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve({} as Awaited<ReturnType<typeof api.updatePrivacySettings>>);
+        }),
+    );
+    renderSettings();
+    const save = await screen.findByRole("button", { name: "settings.privacy.saveButton" });
+    const section = within(save.closest<HTMLElement>(".training-panel")!);
+
+    fireEvent.click(save);
+    // Nothing claims success before the server has answered.
+    await waitFor(() => expect(api.updatePrivacySettings).toHaveBeenCalled());
+    expect(screen.queryByText("settings.privacy.savedMessage")).not.toBeInTheDocument();
+    answer();
+    expect(await section.findByText("settings.privacy.savedMessage")).toHaveAttribute(
+      "role",
+      "status",
+    );
+
+    vi.mocked(api.updatePrivacySettings).mockRejectedValueOnce(new Error("offline"));
+    fireEvent.click(save);
+    expect(await section.findByRole("alert")).toHaveTextContent("settings.privacy.saveError");
+    expect(section.queryByText("settings.privacy.savedMessage")).not.toBeInTheDocument();
   });
 });
 

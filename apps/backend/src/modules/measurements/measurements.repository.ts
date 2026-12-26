@@ -74,15 +74,19 @@ export async function listAttributes(
   const table = attributesTable(category);
   const query = db<MeasurementAttributeRow>({ a: table })
     .select("a.*")
-    .orderBy("a.created_at", "asc");
+    .whereNull("a.deactivated_at")
+    .orderBy([{ column: "a.created_at" }, { column: "a.label" }]);
 
   if (lang) {
-    query.leftJoin({ t: "translations" }, function joinTranslations() {
-      this.on("t.namespace", db.raw("?", ["user_attributes"]))
-        .andOn("t.language", db.raw("?", [lang]))
-        .andOnNull("t.deleted_at")
-        .andOn("t.key_path", db.raw("concat('user_attributes.', ??)", ["a.key"]));
-    });
+    // The label in the athlete's language, or the catalogue's own when untranslated.
+    query
+      .select(db.raw("COALESCE(t.value, a.label) AS label"))
+      .leftJoin({ t: "translations" }, function joinTranslations() {
+        this.on("t.namespace", db.raw("?", ["user_attributes"]))
+          .andOn("t.language", db.raw("?", [lang]))
+          .andOnNull("t.deleted_at")
+          .andOn("t.key_path", db.raw("concat('user_attributes.', ??)", ["a.key"]));
+      });
   }
 
   if (q) {
@@ -145,7 +149,12 @@ export async function withMeasurementTransaction<T>(
   return db.transaction(work);
 }
 
-export async function listLatestAttributeValues(category: "bio" | "perf", userId: string) {
+/** The newest value of each definition, or the newest up to `asOf`. */
+export async function listLatestAttributeValues(
+  category: "bio" | "perf",
+  userId: string,
+  asOf?: string,
+) {
   const table = valuesTable(category);
   const result = await db.raw<{ rows: MeasurementValueRow[] }>(
     `
@@ -159,11 +168,43 @@ export async function listLatestAttributeValues(category: "bio" | "perf", userId
       FROM ${table}
       WHERE user_id = ?
         AND deactivated_at IS NULL
+        AND measured_at <= COALESCE(?::timestamptz, 'infinity')
       ORDER BY attribute_id, measured_at DESC, created_at DESC
     `,
-    [userId],
+    [userId, asOf ?? null],
   );
   return result.rows ?? [];
+}
+
+/** Every value recorded in a range, oldest first, with the definition it belongs to. */
+export async function listAttributeValuesInRange(
+  category: "bio" | "perf",
+  userId: string,
+  from: string,
+  to: string,
+): Promise<MeasurementValueRow[]> {
+  return db<MeasurementValueRow>(valuesTable(category))
+    .where({ user_id: userId })
+    .whereNull("deactivated_at")
+    .whereBetween("measured_at", [from, to])
+    .orderBy([{ column: "measured_at" }, { column: "created_at" }]);
+}
+
+/** A user's recorded values for one definition, newest measurement first. */
+export async function listAttributeValues(
+  category: "bio" | "perf",
+  userId: string,
+  attributeId: string,
+  limit: number,
+): Promise<MeasurementValueRow[]> {
+  return db<MeasurementValueRow>(valuesTable(category))
+    .where({ user_id: userId, attribute_id: attributeId })
+    .whereNull("deactivated_at")
+    .orderBy([
+      { column: "measured_at", order: "desc" },
+      { column: "created_at", order: "desc" },
+    ])
+    .limit(limit);
 }
 
 /**
@@ -229,6 +270,49 @@ export async function insertAttributeValue(
     })
     .returning("id")) as Array<{ id: string }>;
   return record.id;
+}
+
+/** The days that have a biological value, as dates in the given time zone. */
+export async function listRecordedDays(
+  userId: string,
+  attributeId: string,
+  timeZone: string,
+  trx?: Knex.Transaction,
+): Promise<string[]> {
+  const recorded = await (trx ?? db).raw<{ rows: Array<{ day: string }> }>(
+    `SELECT DISTINCT to_char(measured_at AT TIME ZONE ?, 'YYYY-MM-DD') AS day
+       FROM bio_attribute_values
+      WHERE user_id = ? AND attribute_id = ? AND deactivated_at IS NULL`,
+    [timeZone, userId, attributeId],
+  );
+  return recorded.rows.map(({ day }) => day);
+}
+
+/**
+ * Records one weight in kilograms per day, in one statement, marked as imported. Noon keeps the day
+ * the same in nearby time zones; today's noon may still be ahead.
+ */
+export async function insertDailyWeights(
+  userId: string,
+  attributeId: string,
+  rows: ReadonlyArray<{ day: string; kg: number }>,
+  timeZone: string,
+  trx: Knex.Transaction,
+): Promise<void> {
+  await trx.raw(
+    `INSERT INTO bio_attribute_values (user_id, attribute_id, value_number, measured_at, is_imported)
+     SELECT ?, ?, file.kg, LEAST((file.day + time '12:00') AT TIME ZONE ?, now()), true
+       FROM unnest(?::date[], ?::numeric[]) AS file(day, kg)`,
+    [userId, attributeId, timeZone, rows.map(({ day }) => day), rows.map(({ kg }) => kg)],
+  );
+}
+
+/** Deletes the weights that came from a file; typed values stay (US-25.5-AC03). */
+export async function deleteImportedWeights(
+  userId: string,
+  trx: Knex.Transaction,
+): Promise<number> {
+  return trx("bio_attribute_values").where({ user_id: userId, is_imported: true }).del();
 }
 
 export async function listSelections(category: "bio" | "perf", userId: string) {

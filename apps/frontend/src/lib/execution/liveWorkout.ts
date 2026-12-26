@@ -52,24 +52,37 @@ export function nextPosition(session: SessionWithExercises): LivePosition | null
   return openPositions(session)[1] ?? null;
 }
 
+/** Any set of the workout by id, such as a recorded one to correct. */
+export function positionOf(session: SessionWithExercises, setId: string): LivePosition | null {
+  for (const exercise of session.exercises) {
+    const index = exercise.sets.findIndex((set) => set.id === setId);
+    if (index >= 0) {
+      const set = exercise.sets[index];
+      return { exercise, set, setNumber: index + 1, setCount: exercise.sets.length };
+    }
+  }
+  return null;
+}
+
 /**
- * Fields to record for a set: those it has a target for (or reps and load), then
- * the optional results every set offers, such as heart rate.
+ * Fields to record for a set: those it has a target or a result for (or reps and
+ * load), then the optional results every set offers, such as heart rate.
  */
 export function fieldsFor(set: SessionExerciseSet): readonly SetMetricField[] {
   const targeted = SET_METRIC_FIELDS.filter(
     ({ metric, resultOnly }) =>
       !resultOnly &&
       metric !== "heart_rate_bpm" &&
-      set.planned?.[metric] !== null &&
-      set.planned?.[metric] !== undefined,
+      (set.planned?.[metric] ?? set[metric] ?? null) !== null,
   );
   const resultOnly = SET_METRIC_FIELDS.filter((field) => field.resultOnly);
   return [...(targeted.length > 0 ? targeted : DEFAULT_FIELDS), ...resultOnly];
 }
 
+const MS_PER_SECOND = 1000;
+
 const secondsSince = (value: string, now: number) =>
-  Math.max(0, Math.floor((now - new Date(value).getTime()) / 1000));
+  Math.max(0, Math.floor((now - new Date(value).getTime()) / MS_PER_SECOND));
 
 /** Wall-clock time since the start, in seconds. */
 export function elapsedSeconds(session: SessionWithExercises, now: number): number {
@@ -86,23 +99,29 @@ export function activeSeconds(session: SessionWithExercises, now: number): numbe
   return Math.max(0, elapsedSeconds(session, now) - (session.paused_seconds ?? 0) - openPause);
 }
 
-/** Seconds of rest left after the most recently recorded set, or 0. */
+/**
+ * Seconds of rest left before the current set starts, or 0. Rounded down: `now`
+ * is up to a second old, so rounding up could show more than the whole rest.
+ */
 export function restRemaining(session: SessionWithExercises, now: number): number {
-  let latest: SessionExerciseSet | null = null;
-  for (const exercise of session.exercises) {
-    for (const set of exercise.sets) {
-      if (set.status === "completed" && set.recorded_at) {
-        if (!latest || new Date(set.recorded_at) > new Date(latest.recorded_at!)) {
-          latest = set;
-        }
-      }
-    }
-  }
-  const rest = latest ? (latest.rest_sec ?? latest.planned?.rest_sec ?? 0) : 0;
-  if (!latest || rest <= 0) {
-    return 0;
-  }
-  return Math.max(0, rest - secondsSince(latest.recorded_at!, now));
+  return session.set_started_at
+    ? Math.max(0, Math.floor((new Date(session.set_started_at).getTime() - now) / MS_PER_SECOND))
+    : 0;
+}
+
+/** Time spent on the current set, without pauses; 0 while its rest runs. */
+export function setSeconds(session: SessionWithExercises, now: number): number {
+  const end = session.paused_at ? new Date(session.paused_at).getTime() : now;
+  return session.set_started_at ? secondsSince(session.set_started_at, end) : 0;
+}
+
+/**
+ * Time worked on the exercise the due set belongs to: its recorded sets and the
+ * current one, without rest and pauses.
+ */
+export function exerciseSeconds(session: SessionWithExercises, now: number): number {
+  const recorded = currentPosition(session)?.exercise.sets ?? [];
+  return recorded.reduce((total, set) => total + (set.work_sec ?? 0), setSeconds(session, now));
 }
 
 /** `m:ss`, or `h:mm:ss` from one hour. */
@@ -120,6 +139,12 @@ export interface WorkoutSummary {
   skippedSets: number;
   remainingSets: number;
   addedSets: number;
+  /** Every set of the workout, whatever became of it. */
+  totalSets: number;
+  /** Exercises with nothing left to do and at least one set done. */
+  completedExercises: number;
+  totalExercises: number;
+  addedExercises: number;
 }
 
 export function summarize(session: SessionWithExercises): WorkoutSummary {
@@ -129,5 +154,12 @@ export function summarize(session: SessionWithExercises): WorkoutSummary {
     skippedSets: sets.filter((set) => set.status === "skipped").length,
     remainingSets: openPositions(session).length,
     addedSets: sets.filter((set) => set.source === "added").length,
+    totalSets: sets.length,
+    completedExercises: session.exercises.filter(
+      ({ status, sets: own }) =>
+        status !== "skipped" && !own.some(isOpen) && own.some((set) => set.status === "completed"),
+    ).length,
+    totalExercises: session.exercises.length,
+    addedExercises: session.exercises.filter(({ source }) => source === "added").length,
   };
 }

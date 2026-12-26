@@ -18,7 +18,13 @@ import { FormFeedback } from "../components/composites/FormStack";
 import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
 import { durationOf, sessionEnd } from "../lib/scheduling/sessionSchedule";
 import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
-import { joinMetrics, loadMetric, metric, setSummary } from "../lib/sessions/setSummary";
+import {
+  joinMetrics,
+  loadMetric,
+  metric,
+  setSummary,
+  withAddedMark,
+} from "../lib/sessions/setSummary";
 import { blockCardProps, blocksByFirstExercise } from "../lib/sessions/blocks";
 import { useLoadUnit } from "../hooks/useLoadUnit";
 import type { LoadUnit } from "../lib/units/load";
@@ -69,7 +75,7 @@ const SessionExercises: React.FC<{ session: SessionWithExercises }> = ({ session
           ) : null}
           <TrainingSummaryCard
             title={exercise.exercise_name || t("workoutEditor.exerciseFallback")}
-            meta={t("sessionDetail.prescription")}
+            meta={withAddedMark(t, t("sessionDetail.prescription"), exercise.source)}
             supporting={exerciseSummary(t, exercise, unit)}
           />
           {exercise.notes ? <p>{exercise.notes}</p> : null}
@@ -77,7 +83,7 @@ const SessionExercises: React.FC<{ session: SessionWithExercises }> = ({ session
             <TrainingSummaryCard
               key={set.id}
               title={t("sessionDetail.set", { number: set.order_index })}
-              meta={t(SET_META_KEYS[set.status])}
+              meta={withAddedMark(t, t(SET_META_KEYS[set.status]), set.source)}
               supporting={setSummary(t, set, unit)}
             />
           ))}
@@ -229,7 +235,15 @@ const SessionDetail: React.FC = () => {
                 value: t(`visibility.labels.${session.visibility}`),
               })}
             </p>
-            {session.source_session_id ? <p>{t("sessionDetail.copiedFromFeed")}</p> : null}
+            {session.source_session_id ? (
+              <p>
+                {session.source_creator
+                  ? t("sessionDetail.copiedFrom", {
+                      name: session.source_creator.display_name || session.source_creator.username,
+                    })
+                  : t("sessionDetail.copiedFromFeed")}
+              </p>
+            ) : null}
             {isOwner && session.status === "completed" ? (
               <>
                 <Button
@@ -275,7 +289,7 @@ const SessionDetail: React.FC = () => {
             ) : null}
             {isOwner && session.status === "in_progress" ? (
               <Button onClick={() => void navigate(liveWorkoutPath(session.id))}>
-                {t("liveWorkout.actions.continue")}
+                {t("sessionDetail.continue")}
               </Button>
             ) : null}
             {start.isError ? (
@@ -314,6 +328,7 @@ const SessionDetail: React.FC = () => {
                               vibe: change.domain_code,
                               newLevel: change.new_level,
                               change: change.change,
+                              points: change.points,
                             },
                           ]
                         : [],

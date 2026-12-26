@@ -40,7 +40,7 @@ Users need the ability to report inappropriate sessions or comments. Reports app
 
 - Reports are idempotent
 - Rate limiting: 10 reports per day
-- Admin queue with filtering and pagination
+- Admin queue with filtering and pagination; it was unreadable in the backoffice until 2026-12-24 because the page and the API disagreed on the answer shape
 
 ## Test Strategy
 

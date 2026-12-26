@@ -51,10 +51,10 @@ export async function listReports(params?: {
   limit?: number;
   offset?: number;
 }): Promise<FeedReport[]> {
-  const response = await apiClient.get<{ reports: FeedReport[] }>("/api/v1/admin/reports", {
+  const response = await apiClient.get<{ data: FeedReport[] }>("/api/v1/admin/reports", {
     params,
   });
-  return response.data.reports;
+  return response.data.data;
 }
 
 export async function moderateReport(

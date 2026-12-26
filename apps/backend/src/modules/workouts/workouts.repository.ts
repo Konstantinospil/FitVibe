@@ -106,6 +106,9 @@ function cardQuery(viewerId: string): Knex.QueryBuilder {
     });
 }
 
+/** Leaves out exercises added while training after the workout was saved (ADR-052 §3). */
+const PART_OF_WORKOUT = "NOT (se.source = 'added' AND se.created_at > w.created_at)";
+
 /** Built per query, so importing this module needs no database connection. */
 function cardColumns(): Array<string | Knex.Raw> {
   return [
@@ -114,13 +117,14 @@ function cardColumns(): Array<string | Knex.Raw> {
     "u.display_name as owner_display_name",
     "s.planned_duration_min",
     db.raw(
-      "(SELECT COUNT(*) FROM session_exercises se WHERE se.session_id = s.id) AS exercise_count",
+      `(SELECT COUNT(*) FROM session_exercises se
+       WHERE se.session_id = s.id AND ${PART_OF_WORKOUT}) AS exercise_count`,
     ),
     db.raw(
       `(SELECT array_agg(DISTINCT e.type_code ORDER BY e.type_code)
         FROM session_exercises se
         JOIN exercises e ON e.id = se.exercise_id
-       WHERE se.session_id = s.id AND e.type_code IS NOT NULL) AS type_codes`,
+       WHERE se.session_id = s.id AND e.type_code IS NOT NULL AND ${PART_OF_WORKOUT}) AS type_codes`,
     ),
   ];
 }

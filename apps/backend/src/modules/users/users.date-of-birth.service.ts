@@ -1,5 +1,6 @@
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
+import { isAdult } from "./users.age-policy.js";
 import { getMe } from "./users.service.js";
 import {
   getDateOfBirth,
@@ -18,7 +19,7 @@ import type { UserDetail } from "./users.types.js";
 export const DATE_OF_BIRTH_ALREADY_SET_CODE = "E.USER.DATE_OF_BIRTH_ALREADY_SET";
 export const DATE_OF_BIRTH_SET_AUDIT_ACTION = "date_of_birth_set";
 
-/** Adds the owner's own date of birth to their profile view. */
+/** Adds the owner's own date of birth, and what it allows, to their profile view. */
 export async function withOwnDateOfBirth(detail: UserDetail): Promise<UserDetail> {
   const dateOfBirth = await getDateOfBirth(detail.id);
   return {
@@ -31,6 +32,7 @@ export async function withOwnDateOfBirth(detail: UserDetail): Promise<UserDetail
       fitnessLevel: detail.profile?.fitnessLevel ?? null,
       trainingFrequency: detail.profile?.trainingFrequency ?? null,
       dateOfBirth,
+      isAdult: isAdult(dateOfBirth),
     },
   };
 }

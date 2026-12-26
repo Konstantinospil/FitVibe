@@ -13,11 +13,11 @@ const {
 } = require("./server-helpers.cjs");
 const { DAY_MS, createExercise } = require("./schedule-helpers.cjs");
 const {
-  insightsSurface,
   navigation,
   vibeBalance,
   vibes,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const insightsSurface = require("../../../apps/frontend/src/i18n/locales/en/insightsSurface.json");
 
 const VIBE_ORDER = [
   "strength",

@@ -149,7 +149,7 @@ describe("Exercise Repository", () => {
 
       const result = await exerciseRepository.getExercise(exerciseId, userId);
 
-      expect(result).toEqual(mockExercise);
+      expect(result).toEqual({ ...mockExercise, met_value: null, seconds_per_rep: null });
       expect(queryBuilders["exercises"]?.where).toHaveBeenCalledWith({ id: exerciseId });
     });
   });
@@ -227,7 +227,7 @@ describe("Exercise Repository", () => {
 
       const result = await exerciseRepository.getExerciseRaw(exerciseId);
 
-      expect(result).toEqual(mockExercise);
+      expect(result).toEqual({ ...mockExercise, met_value: null, seconds_per_rep: null });
       expect(queryBuilders["exercises"]?.where).toHaveBeenCalledWith({ id: exerciseId });
     });
   });

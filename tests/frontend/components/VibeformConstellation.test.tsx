@@ -7,17 +7,7 @@ import {
 } from "../../../apps/frontend/src/components/domain/VibeformConstellation";
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: { label?: string; level?: string }) => {
-      if (key === "vibeBadge.showLevel") {
-        return `${options?.label}. Show level`;
-      }
-      if (key === "vibeBadge.showIcon") {
-        return `${options?.label}: ${options?.level}. Show vibe icon`;
-      }
-      return key;
-    },
-  }),
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 
 const profile: VibeformProfile = {
@@ -26,6 +16,7 @@ const profile: VibeformProfile = {
     templateVersion: 1,
     bodyProfile: "balanced",
     motionEnabled: false,
+    useBodyMeasurements: false,
   },
   metrics: {
     intelligence: 0.4,
@@ -56,7 +47,9 @@ describe("VibeformConstellation", () => {
   it("composes the persisted Vibeform with all six reusable Vibe controls", () => {
     const { container } = render(<VibeformConstellation profile={profile} labels={labels} />);
 
-    expect(container.querySelector("[data-component='vibeform-constellation']")).toBeInTheDocument();
+    expect(
+      container.querySelector("[data-component='vibeform-constellation']"),
+    ).toBeInTheDocument();
     expect(
       container.querySelectorAll("[data-component='vibeform-constellation-slot']"),
     ).toHaveLength(6);
@@ -89,14 +82,15 @@ describe("VibeformConstellation", () => {
     ).toBeInTheDocument();
   });
 
-  it("passes backend-supported levels through to the existing VibeBadge contract", () => {
+  it("shows the supplied level and points in each slot", () => {
     render(
-      <VibeformConstellation profile={profile} labels={labels} levels={{ strength: "Level 4" }} />,
+      <VibeformConstellation
+        profile={profile}
+        labels={labels}
+        standings={{ strength: { level: "Level 4", points: "20 points" } }}
+      />,
     );
 
-    const strength = screen.getByRole("button", { name: "Strength. Show level" });
-    fireEvent.click(strength);
-
-    expect(screen.getByText("Level 4")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Strength Level 4 20 points" })).toBeVisible();
   });
 });

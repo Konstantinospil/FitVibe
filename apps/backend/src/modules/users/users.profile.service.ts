@@ -1,3 +1,4 @@
+import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { db } from "../../db/connection.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
@@ -60,11 +61,12 @@ export async function updateProfile(userId: string, dto: UpdateProfileDTO): Prom
     if (normalizedAlias !== currentAlias) {
       const aliasChangeCheck = await canChangeAlias(userId);
       if (!aliasChangeCheck.allowed) {
-        const daysRemaining = aliasChangeCheck.daysRemaining ?? 30;
+        const intervalDays = AUTH_SECURITY_POLICY.account.aliasChangeIntervalDays;
+        const daysRemaining = aliasChangeCheck.daysRemaining ?? intervalDays;
         throw new HttpError(
           429,
           "E.ALIAS_CHANGE_RATE_LIMITED",
-          `Alias can only be changed once per 30 days. Please try again in ${daysRemaining} day${daysRemaining === 1 ? "" : "s"}.`,
+          `Alias can only be changed once per ${intervalDays} days. Please try again in ${daysRemaining} day${daysRemaining === 1 ? "" : "s"}.`,
         );
       }
 

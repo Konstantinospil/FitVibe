@@ -10,6 +10,7 @@ export const UpdateVibeformPreferencesSchema = z
     templateCode: z.enum(templateCodes).optional(),
     bodyProfile: z.enum(VIBEFORM_BODY_PROFILES).optional(),
     motionEnabled: z.boolean().optional(),
+    useBodyMeasurements: z.boolean().optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, {

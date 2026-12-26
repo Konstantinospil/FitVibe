@@ -125,6 +125,9 @@
 
   /* Shared primitive dimension authority */
   --textarea-min-height: 10rem;
+  --control-checkbox-size: 24px;
+  --control-strong-border-width: 2px;
+  --control-transition-duration: 150ms;
   /* Mirrors --brand-mark-sm in apps/frontend/src/styles/tokens.css. */
   --brand-mark-sm: 32px;
 
@@ -1053,6 +1056,52 @@ small {
   background: var(--color-warning-bg);
   border: 1px solid var(--color-warning-border);
   color: var(--color-warning-text);
+}
+
+/* Data tables: the parts every table shares. Widths stay with each table. */
+.data-table-scroll {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table--padded {
+  --data-table-cell-padding: var(--space-md);
+}
+
+.data-table--compact {
+  --data-table-cell-padding: var(--space-sm);
+}
+
+.data-table--dense {
+  --data-table-cell-padding: var(--space-xs);
+}
+
+.data-table--padded > * > tr > :is(th, td) {
+  padding: var(--data-table-cell-padding);
+}
+
+.data-table--padded > * > tr > th {
+  text-align: start;
+}
+
+.data-table--lined {
+  color: var(--color-text-primary);
+}
+
+.data-table--lined > tbody > tr {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.data-table--headed > thead > tr {
+  background: var(--color-surface-muted);
+}
+
+.data-table--headed > thead > tr > th {
+  border-bottom: 1px solid var(--color-border);
 }
 
 /* List Styles */

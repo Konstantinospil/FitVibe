@@ -549,6 +549,117 @@ export async function getOpsStatus(): Promise<OpsStatusResponse> {
   return res.data;
 }
 
+export type MeasurementCategory = "bio" | "perf";
+
+export const MEASUREMENT_UNIT_TYPES = [
+  "length",
+  "weight",
+  "volume",
+  "ratio",
+  "count",
+  "time",
+  "power",
+  "percentage",
+] as const;
+export type MeasurementUnitType = (typeof MEASUREMENT_UNIT_TYPES)[number];
+
+export interface MeasurementDefinition {
+  id: string;
+  key: string;
+  label: string;
+  description: string | null;
+  unitType: MeasurementUnitType;
+  granularity: string;
+  measurementSystem: "metric" | "imperial";
+  minValueMetric: number | null;
+  maxValueMetric: number | null;
+  minValueImperial: number | null;
+  maxValueImperial: number | null;
+  derivedFromAId: string | null;
+  derivedFromBId: string | null;
+  derivedOperator: "ratio" | null;
+}
+
+export interface CreateMeasurementRequest {
+  label: string;
+  description?: string;
+  unitType: MeasurementUnitType;
+  granularity: string;
+  measurementSystem: "metric" | "imperial";
+  minValue?: number;
+  maxValue?: number;
+  derivedFromAId?: string;
+  derivedFromBId?: string;
+  derivedOperator?: "ratio";
+}
+
+const measurementPath = (category: MeasurementCategory) =>
+  `/api/v1/measurements/${category === "bio" ? "biometrics" : "performance"}/attributes`;
+
+export const measurementsApi = {
+  list: async (category: MeasurementCategory, lang: string) => {
+    const response = await apiClient.get<{ attributes: MeasurementDefinition[] }>(
+      measurementPath(category),
+      { params: { includeHidden: "true", lang } },
+    );
+    return response.data.attributes;
+  },
+  create: async (category: MeasurementCategory, payload: CreateMeasurementRequest) => {
+    await apiClient.post(measurementPath(category), payload);
+  },
+};
+
+export interface GlobalExercise {
+  id: string;
+  name: string;
+  type_code: string | null;
+  muscle_group: string | null;
+  equipment: string | null;
+  tags: string[];
+  description_en: string | null;
+  met_value: number | null;
+  seconds_per_rep: number | null;
+  archived_at: string | null;
+}
+
+export type GlobalExerciseRequest = Omit<GlobalExercise, "id" | "type_code" | "archived_at"> & {
+  type_code: string;
+};
+
+export interface GlobalExerciseQuery {
+  q?: string;
+  include_archived: boolean;
+  limit: number;
+  offset: number;
+}
+
+const EXERCISES_PATH = "/api/v1/exercises";
+
+/** Exercises without an owner, which every athlete can use (US-2.4). */
+export const globalExercisesApi = {
+  types: async () => {
+    const response =
+      await apiClient.get<Array<{ code: string; name: string }>>("/api/v1/exercise-types");
+    return response.data;
+  },
+  list: async (query: GlobalExerciseQuery) => {
+    const response = await apiClient.get<{ data: GlobalExercise[]; total: number }>(
+      EXERCISES_PATH,
+      { params: { ...query, owner_id: "global" } },
+    );
+    return response.data;
+  },
+  create: async (body: GlobalExerciseRequest) => {
+    await apiClient.post(EXERCISES_PATH, { ...body, owner_id: null });
+  },
+  update: async (id: string, body: GlobalExerciseRequest) => {
+    await apiClient.put(`${EXERCISES_PATH}/${id}`, body);
+  },
+  archive: async (id: string) => {
+    await apiClient.delete(`${EXERCISES_PATH}/${id}`);
+  },
+};
+
 export const messagesApi = {
   list: async (params?: {
     limit?: number;

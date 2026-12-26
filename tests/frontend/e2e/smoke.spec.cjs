@@ -1,6 +1,10 @@
 const { test, expect } = require("./fixtures.cjs");
 const { expectApiHttpError } = require("./browser-diagnostics.cjs");
-const { navigation } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const {
+  logSurface,
+  navigation,
+} = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const settings = require("../../../apps/frontend/src/i18n/locales/en/settings.json");
 const {
   preparePage,
   waitForApp,
@@ -453,15 +457,12 @@ test("[E2E-SMOKE-013] athlete saves complete editable profile across navigation"
 
   await page.getByRole("textbox", { name: /display name/i }).fill(name);
   await page.getByRole("textbox", { name: /^alias$/i }).fill(alias);
-  await page.getByRole("spinbutton", { name: /^weight$/i }).fill(weight);
+  await page.getByRole("spinbutton", { name: logSurface.fields.weight }).fill(weight);
   await page.getByRole("combobox", { name: /fitness level/i }).selectOption(fitnessLevel);
   await page.getByRole("combobox", { name: /training frequency/i }).selectOption(trainingFrequency);
 
   const profilePatch = observeMutation(page, "PATCH", "/api/v1/users/me");
-  await page
-    .getByRole("button", { name: /^save$/i })
-    .first()
-    .click();
+  await page.getByRole("button", { name: settings.profile.saveButton, exact: true }).click();
 
   await expect
     .poll(async () => {
@@ -491,7 +492,9 @@ test("[E2E-SMOKE-013] athlete saves complete editable profile across navigation"
   await waitForApp(page);
   await expect(page.getByRole("textbox", { name: /display name/i })).toHaveValue(name);
   await expect(page.getByRole("textbox", { name: /^alias$/i })).toHaveValue(alias);
-  await expect(page.getByRole("spinbutton", { name: /^weight$/i })).toHaveValue(weight);
+  await expect(page.getByRole("spinbutton", { name: logSurface.fields.weight })).toHaveValue(
+    weight,
+  );
   await expect(page.getByRole("combobox", { name: /fitness level/i })).toHaveValue(fitnessLevel);
   await expect(page.getByRole("combobox", { name: /training frequency/i })).toHaveValue(
     trainingFrequency,
@@ -514,14 +517,13 @@ test("[E2E-SMOKE-014] Settings rejects invalid profile edits and preserves persi
   const alias = page.getByRole("textbox", { name: /^alias$/i });
   await alias.fill("invalid alias with spaces!");
 
-  expectApiHttpError(page, "PATCH", "/api/v1/users/me", 422);
   const mutation = observeMutation(page, "PATCH", "/api/v1/users/me");
-  await page
-    .getByRole("button", { name: /^save$/i })
-    .first()
-    .click();
-  await expect(page.getByRole("status")).toContainText(/could not|failed|error|unable/i);
-  mutation.assertExactlyOnce(422);
+  await page.getByRole("button", { name: settings.profile.saveButton, exact: true }).click();
+  // Explained before anything is sent; the server's own 422 is covered by the API tests.
+  await expect(page.getByRole("alert")).toHaveText(
+    settings.profile.errors.alias.replace("{{min}}", "3").replace("{{max}}", "32"),
+  );
+  mutation.assertNone();
   mutation.stop();
 
   const after = await apiGet(page, "/api/v1/users/me");
@@ -622,10 +624,7 @@ test("[E2E-SMOKE-016] athlete changes Vibeform and Dashboard reflects saved prof
   const original = await bodyProfile.inputValue();
   const changed = original === "balanced" ? "hip-dominant" : "balanced";
   await bodyProfile.selectOption(changed);
-  const save = page
-    .locator(".training-panel")
-    .filter({ has: page.getByText("Vibeform", { exact: true }) })
-    .getByRole("button", { name: /^save$/i });
+  const save = page.getByRole("button", { name: settings.vibeform.saveButton, exact: true });
   const mutation = observeMutation(page, "PUT", "/api/v1/vibeforms/me/preferences");
   const responsePromise = page.waitForResponse(
     (response) =>
@@ -642,6 +641,13 @@ test("[E2E-SMOKE-016] athlete changes Vibeform and Dashboard reflects saved prof
   await expect(page.locator("[data-app-surface='dashboard']")).toBeVisible();
   await page.getByRole("link", { name: /^settings$/i }).click();
   await expect(page.getByRole("combobox", { name: /body profile/i })).toHaveValue(changed);
+
+  // The server keeps the choice, and a fresh page shows it (#349).
+  const stored = await apiGet(page, "/api/v1/vibeforms/me");
+  expect(stored.preferences.bodyProfile).toBe(changed);
+  await page.reload();
+  await waitForApp(page);
+  await expect(page.getByRole("combobox", { name: /body profile/i })).toHaveValue(changed);
 });
 
 test("[E2E-SMOKE-017] Home and Dashboard retrieve real feed, completed activity, badges and Vibeform", async ({
@@ -653,7 +659,9 @@ test("[E2E-SMOKE-017] Home and Dashboard retrieve real feed, completed activity,
   await apiGet(page, "/api/v1/feed?scope=public&limit=10&sort=date");
   await page.getByRole("link", { name: /^dashboard$/i }).click();
   await expect(page.locator("[data-app-surface='dashboard']")).toBeVisible();
-  await expect(page.locator("[data-app-surface='dashboard'] button[aria-pressed]")).toHaveCount(6);
+  await expect(
+    page.locator("[data-app-surface='dashboard'] .vibeform-constellation button[aria-pressed]"),
+  ).toHaveCount(6);
 });
 
 test("[E2E-SMOKE-018] athlete uses Library exercise to open workout planning across surfaces", async ({

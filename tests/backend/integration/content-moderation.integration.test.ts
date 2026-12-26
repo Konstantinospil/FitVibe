@@ -27,7 +27,11 @@ import {
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 import { v4 as uuidv4 } from "uuid";
 import { getCurrentTermsVersion } from "../../../apps/backend/src/config/terms.js";
+import { signInNewAdministrator } from "../test-helpers/admin-session.js";
 import { ADULT_TEST_DATE_OF_BIRTH } from "../test-helpers/athlete-session.js";
+
+/** US-3.7-AC03. */
+const REPORTS_PER_DAY = 10;
 
 describeWithTestDatabase("Integration: Content Moderation", () => {
   // Increase timeout for integration tests with multiple operations
@@ -35,7 +39,7 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
 
   let user1: { id: string; email: string; accessToken: string };
   let user2: { id: string; email: string; accessToken: string };
-  let admin: { id: string; email: string; accessToken: string };
+  let admin: { id: string; accessToken: string };
   let feedItemId: string;
   let adminTotpSecret: string;
 
@@ -111,93 +115,9 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
         accessToken: login2.body.tokens?.accessToken || "",
       };
 
-      // Create admin user
-      const adminId = uuidv4();
-      const adminResult = await createUser({
-        id: adminId,
-        username: "admin",
-        display_name: "Admin",
-        date_of_birth: ADULT_TEST_DATE_OF_BIRTH,
-        status: "active",
-        role_code: "admin",
-        password_hash: passwordHash,
-        primaryEmail: "admin@example.com",
-        emailVerified: true,
-        terms_accepted: true,
-        terms_accepted_at: now,
-        terms_version: getCurrentTermsVersion(),
-      });
-
-      const loginAdmin = await request(app).post("/api/v1/auth/login").send({
-        email: "admin@example.com",
-        password,
-      });
-
-      const passwordOnlyToken: string = loginAdmin.body.tokens?.accessToken || "";
-      // Test ownership: #557. A password-only administrator can enroll MFA,
-      // but must not access the moderation queue until a verified second login.
-      const blocked = await request(app)
-        .get("/api/v1/admin/reports")
-        .set("Authorization", `Bearer ${passwordOnlyToken}`);
-      expect(blocked.status).toBe(403);
-
-      const setup = await request(app)
-        .get("/api/v1/auth/2fa/setup")
-        .set("Authorization", `Bearer ${passwordOnlyToken}`);
-      expect(setup.status).toBe(200);
-      const secret: string = setup.body.secret;
-      adminTotpSecret = secret;
-      expect(secret).toEqual(expect.any(String));
-
-      const enabled = await request(app)
-        .post("/api/v1/auth/2fa/verify")
-        .set("Authorization", `Bearer ${passwordOnlyToken}`)
-        .send({ code: authenticator.generate(secret) });
-      expect(enabled.status).toBe(200);
-
-      const loginWithMfa = await request(app).post("/api/v1/auth/login").send({
-        email: "admin@example.com",
-        password,
-      });
-      expect(loginWithMfa.body).toMatchObject({
-        requires2FA: true,
-        pendingSessionId: expect.any(String),
-      });
-
-      const verification = await request(app)
-        .post("/api/v1/auth/login/verify-2fa")
-        .send({
-          pendingSessionId: loginWithMfa.body.pendingSessionId,
-          code: authenticator.generate(secret),
-        });
-      expect(verification.status).toBe(200);
-      const nextPassword = "Moonlit Cedar River Lantern 2026!";
-      const changed = await request(app)
-        .post("/api/v1/users/change-password")
-        .set("Authorization", `Bearer ${verification.body.tokens?.accessToken}`)
-        .send({ currentPassword: password, newPassword: nextPassword });
-      expect(changed.status).toBe(204);
-
-      const nextLogin = await request(app).post("/api/v1/auth/login").send({
-        email: "admin@example.com",
-        password: nextPassword,
-      });
-      expect(nextLogin.body).toMatchObject({
-        requires2FA: true,
-        pendingSessionId: expect.any(String),
-      });
-      const nextVerification = await request(app)
-        .post("/api/v1/auth/login/verify-2fa")
-        .send({
-          pendingSessionId: nextLogin.body.pendingSessionId,
-          code: authenticator.generate(secret),
-        });
-      expect(nextVerification.status).toBe(200);
-      admin = {
-        id: adminId,
-        email: "admin@example.com",
-        accessToken: nextVerification.body.tokens?.accessToken || "",
-      };
+      const administrator = await signInNewAdministrator(app, "moderator");
+      admin = { id: administrator.userId, accessToken: administrator.token };
+      adminTotpSecret = administrator.totpSecret;
 
       // Create a public session for user1
       const sessionResponse = await request(app)
@@ -252,23 +172,48 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
     expect(response.status).toBe(201);
   });
 
-  it("should show reports in admin moderation queue", async () => {
-    // Create a report
-    await request(app)
-      .post(`/api/v1/feed/item/${feedItemId}/report`)
-      .set("Authorization", `Bearer ${user2.accessToken}`)
-      .send({
+  it("shows reports in the moderation queue with filter, total and pages", async () => {
+    for (const details of ["First report", "Second report"]) {
+      const created = await request(app)
+        .post(`/api/v1/feed/item/${feedItemId}/report`)
+        .set("Authorization", `Bearer ${user2.accessToken}`)
+        .send({ reason: "inappropriate", details });
+      expect(created.status).toBe(201);
+    }
+    const queue = (query: Record<string, string | number>, token = admin.accessToken) =>
+      request(app)
+        .get("/api/v1/admin/reports")
+        .query(query)
+        .set("Authorization", `Bearer ${token}`);
+
+    const firstPage = await queue({ limit: 1 });
+    expect(firstPage.status).toBe(200);
+    expect(firstPage.body).toMatchObject({ total: 2, limit: 1, offset: 0 });
+    expect(firstPage.body.data).toEqual([
+      expect.objectContaining({
+        feedItemId,
         reason: "inappropriate",
-        details: "Test report",
-      });
+        details: "Second report",
+        status: "pending",
+        contentAuthorId: user1.id,
+      }),
+    ]);
+    const secondPage = await queue({ limit: 1, offset: 1 });
+    expect(secondPage.body.data).toEqual([expect.objectContaining({ details: "First report" })]);
 
-    // Admin should be able to list reports
-    const response = await request(app)
-      .get("/api/v1/admin/reports")
-      .set("Authorization", `Bearer ${admin.accessToken}`);
+    const dismissed = await request(app)
+      .post(`/api/v1/admin/reports/${firstPage.body.data[0].id}/moderate`)
+      .set("Authorization", `Bearer ${admin.accessToken}`)
+      .send({ action: "dismiss" });
+    expect(dismissed.status).toBe(200);
+    expect((await queue({ status: "pending" })).body.total).toBe(1);
+    expect((await queue({ status: "dismissed" })).body.data).toEqual([
+      expect.objectContaining({ details: "Second report", status: "dismissed" }),
+    ]);
+    expect((await queue({ status: "all" })).body.total).toBe(2);
 
-    expect(response.status).toBe(200);
-    expect(Array.isArray(response.body.reports)).toBe(true);
+    expect((await queue({ status: "open" })).status).toBe(400);
+    expect((await queue({}, user2.accessToken)).status).toBe(403);
   });
 
   it("enforces fresh single-use administrator TOTP before hiding a reported item", async () => {
@@ -332,23 +277,16 @@ describeWithTestDatabase("Integration: Content Moderation", () => {
     expect(row).toBeUndefined();
   });
 
-  it("should enforce rate limiting on reports", async () => {
-    // Try to create more than 10 reports (rate limit is 10 per day)
-    const reports = [];
-    for (let i = 0; i < 12; i++) {
+  it("accepts 10 reports per user and day and then answers 429", async () => {
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt <= REPORTS_PER_DAY; attempt += 1) {
       const response = await request(app)
         .post(`/api/v1/feed/item/${feedItemId}/report`)
         .set("Authorization", `Bearer ${user2.accessToken}`)
-        .send({
-          reason: "inappropriate",
-          details: `Test report ${i}`,
-        });
-      reports.push(response.status);
+        .send({ reason: "inappropriate", details: `Test report ${attempt}` });
+      statuses.push(response.status);
     }
 
-    // At least one should be rate limited (429)
-    const rateLimited = reports.some((status) => status === 429);
-    // Note: Rate limiting may not trigger in test environment, but structure is in place
-    expect(reports.length).toBe(12);
+    expect(statuses).toEqual([...Array<number>(REPORTS_PER_DAY).fill(201), 429]);
   });
 });

@@ -25,6 +25,10 @@ import {
   UpdatePreferencesSchema,
   CreateUserSchema,
 } from "../../../apps/backend/src/modules/users/users.controller.js";
+import {
+  createExerciseSchema,
+  updateExerciseSchema,
+} from "../../../apps/backend/src/modules/exercises/exercise.controller.js";
 import { CreateExerciseTypeSchema } from "../../../apps/backend/src/modules/exercise-types/exerciseTypes.controller.js";
 import { UpdateVibeformPreferencesSchema } from "../../../apps/backend/src/modules/vibeforms/vibeforms.schemas.js";
 import { ClientErrorReportSchema } from "../../../apps/backend/src/modules/client-errors/client-errors.schemas.js";
@@ -46,6 +50,22 @@ import {
   saveWorkoutSchema,
   updateWorkoutSchema,
 } from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
+import {
+  createAttributeSchema,
+  MEASUREMENT_HISTORY_LIMITS,
+  valueSchema,
+  visibilitySchema,
+} from "../../../apps/backend/src/modules/measurements/measurements.controller.js";
+import { giveTrackingConsentSchema } from "../../../apps/backend/src/modules/consent/tracking-consent.schemas.js";
+import { journalRouter } from "../../../apps/backend/src/modules/journal/journal.routes.js";
+import { saveJournalEntrySchema } from "../../../apps/backend/src/modules/journal/journal.schemas.js";
+import { fastsRouter } from "../../../apps/backend/src/modules/fasts/fasts.routes.js";
+import {
+  startFastSchema,
+  updateFastSchema,
+} from "../../../apps/backend/src/modules/fasts/fasts.schemas.js";
+import { weightImportSchema } from "../../../apps/backend/src/modules/measurements/measurements.controller.js";
+import { measurementsRouter } from "../../../apps/backend/src/modules/measurements/measurements.routes.js";
 import openApiSpec from "../../../apps/backend/openapi/openapi.json";
 
 type SchemaMapEntry = {
@@ -74,12 +94,22 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "UpdateProfileRequest", schema: UpdateProfileSchema },
   { name: "UpdatePreferencesRequest", schema: UpdatePreferencesSchema },
   { name: "CreateUserRequest", schema: CreateUserSchema },
+  { name: "GiveTrackingConsentRequest", schema: giveTrackingConsentSchema },
+  { name: "SaveJournalEntryRequest", schema: saveJournalEntrySchema },
+  { name: "StartFastRequest", schema: startFastSchema },
+  { name: "UpdateFastRequest", schema: updateFastSchema },
+  { name: "WeightImportRequest", schema: weightImportSchema },
+  { name: "CreateExerciseRequest", schema: createExerciseSchema },
+  { name: "UpdateExerciseRequest", schema: updateExerciseSchema },
   { name: "CreateExerciseTypeRequest", schema: CreateExerciseTypeSchema },
   { name: "UpdateVibeformPreferencesRequest", schema: UpdateVibeformPreferencesSchema },
   { name: "ClientErrorReportRequest", schema: ClientErrorReportSchema },
   { name: "SaveWorkoutRequest", schema: saveWorkoutSchema },
   { name: "UpdateWorkoutRequest", schema: updateWorkoutSchema },
   { name: "PlanWorkoutRequest", schema: planWorkoutSchema },
+  { name: "CreateMeasurementAttributeRequest", schema: createAttributeSchema },
+  { name: "AddMeasurementValueRequest", schema: valueSchema },
+  { name: "UpdateMeasurementVisibilityRequest", schema: visibilitySchema },
 ];
 
 type JsonSchemaObject = {
@@ -296,6 +326,51 @@ describe("OpenAPI contract alignment", () => {
     expect(Object.keys(paths["/workouts/{id}"] ?? {}).sort()).toEqual(["delete", "get", "patch"]);
   });
 
+  it.each([
+    ["measurements", measurementsRouter],
+    ["journal", journalRouter],
+    ["fasts", fastsRouter],
+  ])("documents every route under /%s, and only those", (mount, router) => {
+    const served = router.stack
+      .flatMap(({ route }) =>
+        route
+          ? route.stack
+              .filter(({ method }) => method)
+              .map(({ method }) => `${method} /${mount}${route.path === "/" ? "" : route.path}`)
+          : [],
+      )
+      .map((operation) => operation.replace(/:(\w+)/g, "{$1}"));
+    const documented = Object.entries((openApiSpec as any).paths)
+      .filter(([path]) => path === `/${mount}` || path.startsWith(`/${mount}/`))
+      .flatMap(([path, operations]) =>
+        Object.keys(operations as object).map((method) => `${method} ${path}`),
+      );
+
+    expect(documented.sort()).toEqual([...new Set(served)].sort());
+  });
+
+  it("documents measurement lengths and history within the server's limits", () => {
+    const { components, paths } = openApiSpec as any;
+    const server = z.toJSONSchema(createAttributeSchema, { target: "openapi-3.0", io: "input" });
+    const documented = components.schemas.CreateMeasurementAttributeRequest.properties;
+    for (const field of ["key", "label", "description", "granularity"]) {
+      const { minLength, maxLength } = (server.properties as any)[field];
+      expect([documented[field].minLength, documented[field].maxLength]).toEqual([
+        minLength,
+        maxLength,
+      ]);
+    }
+    for (const collection of ["biometrics", "performance"]) {
+      const limit = paths[
+        `/measurements/${collection}/attributes/{attributeId}/values`
+      ].get.parameters.find((parameter: { name: string }) => parameter.name === "limit");
+      expect(limit.schema).toMatchObject({
+        default: MEASUREMENT_HISTORY_LIMITS.default,
+        maximum: MEASUREMENT_HISTORY_LIMITS.max,
+      });
+    }
+  });
+
   it("keeps calculated Vibeform fields read-only on the preference update operation", () => {
     const operation = (openApiSpec as any).paths?.["/vibeforms/me/preferences"]?.put;
     const requestReference = operation?.requestBody?.content?.["application/json"]?.schema?.$ref;
@@ -303,7 +378,7 @@ describe("OpenAPI contract alignment", () => {
 
     expect(requestReference).toBe("#/components/schemas/UpdateVibeformPreferencesRequest");
     expect(Object.keys(requestSchema.properties).sort()).toEqual(
-      ["bodyProfile", "motionEnabled", "templateCode"].sort(),
+      ["bodyProfile", "motionEnabled", "templateCode", "useBodyMeasurements"].sort(),
     );
     expect(requestSchema.additionalProperties).toBe(false);
     expect(requestSchema.properties).not.toHaveProperty("metrics");

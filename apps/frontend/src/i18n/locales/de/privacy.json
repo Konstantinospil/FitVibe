@@ -55,7 +55,7 @@
         },
         "trainingWellness": {
           "category": "Trainings- & Wellness-Daten",
-          "examples": "Workout-Protokolle, ausgeführte Übungen, Sätze/Wiederholungen, Gewichte, Tempo, Herzfrequenz- oder Leistungsdaten (falls verbunden), RPE, Körpermaße, Wellness-Check-ins",
+          "examples": "Workout-Protokolle, ausgeführte Übungen, Sätze/Wiederholungen, Gewichte, Tempo, Herzfrequenz- oder Leistungsdaten (falls verbunden), RPE, Körpermaße, Stimmung, Stress und Schlafqualität im Journal, Beginn und Ende von Fastenzeiten, aus einer Datei importierte Gewichte",
           "source": "Von Ihnen bereitgestellt oder über von Ihnen verbundene Integrationen"
         },
         "socialCommunity": {
@@ -90,7 +90,7 @@
         }
       }
     },
-    "specialCategoriesNote": "Wir beabsichtigen nicht, besondere Kategorien von Daten (wie medizinische Diagnosen) zu sammeln, es sei denn, dies ist für eine Funktion eindeutig erforderlich und gesetzlich zulässig. Wo anwendbar, werden wir Ihre ausdrückliche Einwilligung einholen."
+    "specialCategoriesNote": "Wir beabsichtigen nicht, besondere Kategorien von Daten (wie medizinische Diagnosen) zu sammeln, es sei denn, dies ist für eine Funktion eindeutig erforderlich und gesetzlich zulässig. Wo anwendbar, werden wir Ihre ausdrückliche Einwilligung einholen. Das tägliche Tracking ist eine solche Funktion: Ihre Stimmung, Ihr Stress und Ihre Schlafqualität, Ihre Fastenzeiten und die Gewichte, die Sie aus einer Datei importieren, sind Angaben zu Ihrer Gesundheit. Wir holen Ihre ausdrückliche Einwilligung ein, bevor wir etwas davon speichern. Sie können sie jederzeit in den Einstellungen unter Datenschutz widerrufen; dann werden die Journaleinträge, Fastenzeiten und importierten Gewichte gelöscht."
   },
   "section4": {
     "title": "4. Informationsquellen",
@@ -109,6 +109,7 @@
       "Die Dienste bereitzustellen, zu betreiben und zu warten, einschließlich Planungstools, Trainingsprotokollen und Analyse-Dashboards.",
       "Ihre Erfahrung zu personalisieren, z.B. durch Anpassung von Einheiten, Sprache und vorgeschlagenem Inhalt an Ihr Profil.",
       "Trainingszusammenfassungen, Trends und Erkenntnisse aus Ihren historischen Daten zu erstellen.",
+      "Ihnen die täglichen Angaben anzuzeigen, die Sie freiwillig festhalten: Stimmung, Stress und Schlafqualität, Fastenzeiten und Gewicht, auch aus einer Datei importierte Gewichte. Sie sehen sie im Journal, im Kalender und im Verlauf Ihrer Messwerte, und wir erinnern Sie einmal per E-Mail, wenn ein Fasten seit 24 Stunden läuft. Journaleinträge und Fastenzeiten sind nur für Sie sichtbar und werden nicht für Punkte oder Ranglisten verwendet.",
       "Sie zu authentifizieren, Konten zu sichern, Betrug und Missbrauch zu erkennen und zu verhindern und die Integrität der Plattform zu schützen.",
       "Soziale und Community-Funktionen wie Folgen, Kommentare, Bestenlisten und geteilte Pläne zu betreiben, wo Sie sich entscheiden, sie zu nutzen.",
       "Mit Ihnen über Service-Updates, Sicherheitshinweise und administrative Nachrichten zu kommunizieren. Marketing-Kommunikation wird nur dort gesendet, wo gesetzlich erlaubt und gemäß Ihren Präferenzen.",
@@ -126,7 +127,7 @@
       },
       {
         "title": "Einwilligung:",
-        "content": "Zum Beispiel, wenn Sie sich für Marketing-E-Mails oder Push-Benachrichtigungen anmelden, bestimmte Inhalte öffentlich sichtbar machen oder Drittanbieter-Integrationen verbinden oder optionale Analysen und Cookies aktivieren, wo gesetzlich erforderlich. Sie können Ihre Einwilligung jederzeit widerrufen, ohne die Rechtmäßigkeit der Verarbeitung vor dem Widerruf zu beeinträchtigen."
+        "content": "Zum Beispiel, wenn Sie sich für Marketing-E-Mails oder Push-Benachrichtigungen anmelden, bestimmte Inhalte öffentlich sichtbar machen oder Drittanbieter-Integrationen verbinden oder optionale Analysen und Cookies aktivieren, wo gesetzlich erforderlich. Sie können Ihre Einwilligung jederzeit widerrufen, ohne die Rechtmäßigkeit der Verarbeitung vor dem Widerruf zu beeinträchtigen. Für die Gesundheitsdaten, die Sie im täglichen Tracking erfassen, stützen wir uns auf Ihre ausdrückliche Einwilligung."
       },
       {
         "title": "Berechtigte Interessen:",
@@ -272,7 +273,7 @@
   },
   "section13": {
     "title": "13. Daten von Kindern",
-    "subtitle": "Die Dienste richten sich nicht an Kinder unter 16 Jahren oder jedes höhere Alter, das von anwendbarem Recht in Ihrer Rechtsordnung für Online-Einwilligung festgelegt wurde.",
+    "subtitle": "Die Dienste richten sich nicht an Kinder unter 13 Jahren oder jedes höhere Alter, das von anwendbarem Recht in Ihrer Rechtsordnung für Online-Einwilligung festgelegt wurde.",
     "items": [
       "Wir sammeln wissentlich keine personenbezogenen Daten von Kindern unter dem anwendbaren Mindestalter.",
       "Wenn wir erfahren, dass wir personenbezogene Daten von einem solchen Kind ohne angemessene Einwilligung gesammelt haben, werden wir sie so schnell wie möglich löschen."

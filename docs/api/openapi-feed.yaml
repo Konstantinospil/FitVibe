@@ -726,6 +726,21 @@ paths:
             type: string
             minLength: 3
             maxLength: 50
+        - name: limit
+          in: query
+          description: "Number of results per page (default: 20, max: 100)"
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          description: "Number of results to skip (default: 0)"
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         "200":
           description: Successful response
@@ -735,6 +750,8 @@ paths:
                 $ref: "#/components/schemas/FollowersResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: A block stands between the two athletes (`E.FEED.BLOCKED`)
         "404":
           $ref: "#/components/responses/NotFound"
   /feed/users/{alias}/following:
@@ -758,6 +775,21 @@ paths:
             type: string
             minLength: 3
             maxLength: 50
+        - name: limit
+          in: query
+          description: "Number of results per page (default: 20, max: 100)"
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          description: "Number of results to skip (default: 0)"
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         "200":
           description: Successful response
@@ -767,6 +799,8 @@ paths:
                 $ref: "#/components/schemas/FollowingResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: A block stands between the two athletes (`E.FEED.BLOCKED`)
         "404":
           $ref: "#/components/responses/NotFound"
   /feed/users/{alias}/block:
@@ -1240,20 +1274,47 @@ components:
           description: Whether the session is now bookmarked
     BookmarksResponse:
       type: object
-      required:
-        - bookmarks
+      required: [bookmarks, total, limit, offset]
       properties:
         bookmarks:
           type: array
           items:
             type: object
+            description: >-
+              The fields of a feed item plus `bookmarkedAt`. `feedItemId` is null once
+              the owner stopped sharing the workout; the bookmark still grants access (ADR-010).
             properties:
-              sessionId:
+              feedItemId:
                 type: string
                 format: uuid
+                nullable: true
+              ownerId:
+                type: string
+                format: uuid
+              ownerUsername:
+                type: string
+              ownerDisplayName:
+                type: string
+              visibility:
+                type: string
+              publishedAt:
+                type: string
+                format: date-time
+                nullable: true
+              session:
+                type: object
+              stats:
+                type: object
               bookmarkedAt:
                 type: string
                 format: date-time
+        total:
+          type: integer
+          description: All entries, across pages
+        limit:
+          type: integer
+        offset:
+          type: integer
     ReportRequest:
       type: object
       required:
@@ -1300,15 +1361,14 @@ components:
           description: Unfollowed relationship ID
     FollowersResponse:
       type: object
-      required:
-        - followers
+      required: [followers, total, limit, offset]
       properties:
         followers:
           type: array
           items:
             type: object
             properties:
-              userId:
+              id:
                 type: string
                 format: uuid
               username:
@@ -1318,17 +1378,26 @@ components:
               followedAt:
                 type: string
                 format: date-time
+              viewerFollows:
+                type: boolean
+                description: Whether the authenticated user follows this athlete
+        total:
+          type: integer
+          description: All entries, across pages
+        limit:
+          type: integer
+        offset:
+          type: integer
     FollowingResponse:
       type: object
-      required:
-        - following
+      required: [following, total, limit, offset]
       properties:
         following:
           type: array
           items:
             type: object
             properties:
-              userId:
+              id:
                 type: string
                 format: uuid
               username:
@@ -1338,6 +1407,16 @@ components:
               followedAt:
                 type: string
                 format: date-time
+              viewerFollows:
+                type: boolean
+                description: Whether the authenticated user follows this athlete
+        total:
+          type: integer
+          description: All entries, across pages
+        limit:
+          type: integer
+        offset:
+          type: integer
     BlockResponse:
       type: object
       required:

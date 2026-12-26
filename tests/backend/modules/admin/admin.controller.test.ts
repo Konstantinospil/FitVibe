@@ -45,7 +45,12 @@ describe("Admin Controller", () => {
 
   describe("listReportsHandler", () => {
     it("should list reports with default parameters", async () => {
-      const mockReports = [{ id: "report-1", status: "pending" }];
+      const mockReports = {
+        data: [{ id: "report-1", status: "pending" }],
+        total: 1,
+        limit: 50,
+        offset: 0,
+      } as never;
       mockAdminService.listReports.mockResolvedValue(mockReports);
 
       await listReportsHandler(mockRequest as Request, mockResponse as Response);
@@ -55,11 +60,16 @@ describe("Admin Controller", () => {
         limit: 50,
         offset: 0,
       });
-      expect(mockResponse.json).toHaveBeenCalledWith({ reports: mockReports });
+      expect(mockResponse.json).toHaveBeenCalledWith(mockReports);
     });
 
     it("should list reports with custom status", async () => {
-      const mockReports = [{ id: "report-1", status: "reviewed" }];
+      const mockReports = {
+        data: [{ id: "report-1", status: "reviewed" }],
+        total: 1,
+        limit: 50,
+        offset: 0,
+      } as never;
       mockRequest.query = { status: "reviewed" };
       mockAdminService.listReports.mockResolvedValue(mockReports);
 
@@ -73,7 +83,7 @@ describe("Admin Controller", () => {
     });
 
     it("should list reports with custom limit and offset", async () => {
-      const mockReports = [{ id: "report-1" }];
+      const mockReports = { data: [{ id: "report-1" }], total: 1, limit: 50, offset: 0 } as never;
       mockRequest.query = { limit: "25", offset: "10" };
       mockAdminService.listReports.mockResolvedValue(mockReports);
 
@@ -87,7 +97,7 @@ describe("Admin Controller", () => {
     });
 
     it("should cap limit at 100", async () => {
-      const mockReports = [{ id: "report-1" }];
+      const mockReports = { data: [{ id: "report-1" }], total: 1, limit: 50, offset: 0 } as never;
       mockRequest.query = { limit: "200" };
       mockAdminService.listReports.mockResolvedValue(mockReports);
 
@@ -99,6 +109,18 @@ describe("Admin Controller", () => {
         offset: 0,
       });
     });
+
+    it.each([{ status: "open" }, { limit: "many" }, { limit: "0" }, { offset: "-1" }])(
+      "rejects the invalid query %j",
+      async (query) => {
+        mockRequest.query = query;
+
+        await expect(
+          listReportsHandler(mockRequest as Request, mockResponse as Response),
+        ).rejects.toMatchObject({ status: 400, code: "INVALID_QUERY" });
+        expect(mockAdminService.listReports).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe("moderateReportHandler", () => {
@@ -216,48 +238,59 @@ describe("Admin Controller", () => {
       expect(assertFreshPrivilegedTotp).not.toHaveBeenCalled();
     });
 
-    it.each([undefined, null])("rejects an absent moderation body (%s) without a server error", async (body) => {
-      mockRequest.params = { reportId: "report-123" };
-      mockRequest.body = body;
-      await expect(moderateReportHandler(mockRequest as Request, mockResponse as Response))
-        .rejects.toMatchObject({ status: 400, code: "INVALID_ACTION" });
-      expect(mockAdminService.moderateReport).not.toHaveBeenCalled();
-      expect(assertFreshPrivilegedTotp).not.toHaveBeenCalled();
-    });
+    it.each([undefined, null])(
+      "rejects an absent moderation body (%s) without a server error",
+      async (body) => {
+        mockRequest.params = { reportId: "report-123" };
+        mockRequest.body = body;
+        await expect(
+          moderateReportHandler(mockRequest as Request, mockResponse as Response),
+        ).rejects.toMatchObject({ status: 400, code: "INVALID_ACTION" });
+        expect(mockAdminService.moderateReport).not.toHaveBeenCalled();
+        expect(assertFreshPrivilegedTotp).not.toHaveBeenCalled();
+      },
+    );
 
-    it.each([undefined, null])("rejects an absent user-action body (%s) without a server error", async (body) => {
-      mockRequest.params = { userId: "user-123" };
-      mockRequest.body = body;
-      await expect(userActionHandler(mockRequest as Request, mockResponse as Response))
-        .rejects.toMatchObject({ status: 400, code: "INVALID_ACTION" });
-      expect(mockAdminService.performUserAction).not.toHaveBeenCalled();
-      expect(assertFreshPrivilegedTotp).not.toHaveBeenCalled();
-    });
+    it.each([undefined, null])(
+      "rejects an absent user-action body (%s) without a server error",
+      async (body) => {
+        mockRequest.params = { userId: "user-123" };
+        mockRequest.body = body;
+        await expect(
+          userActionHandler(mockRequest as Request, mockResponse as Response),
+        ).rejects.toMatchObject({ status: 400, code: "INVALID_ACTION" });
+        expect(mockAdminService.performUserAction).not.toHaveBeenCalled();
+        expect(assertFreshPrivilegedTotp).not.toHaveBeenCalled();
+      },
+    );
 
     it("blocks report hiding without a fresh TOTP before the service call", async () => {
       mockRequest.params = { reportId: "report-123" };
       mockRequest.body = { action: "hide" };
-      await expect(moderateReportHandler(mockRequest as Request, mockResponse as Response))
-        .rejects.toMatchObject({ status: 403, code: "ADMIN_STEP_UP_REQUIRED" });
+      await expect(
+        moderateReportHandler(mockRequest as Request, mockResponse as Response),
+      ).rejects.toMatchObject({ status: 403, code: "ADMIN_STEP_UP_REQUIRED" });
       expect(mockAdminService.moderateReport).not.toHaveBeenCalled();
     });
 
     it("blocks user suspension without a fresh TOTP before the service call", async () => {
       mockRequest.params = { userId: "user-123" };
       mockRequest.body = { action: "suspend" };
-      await expect(userActionHandler(mockRequest as Request, mockResponse as Response))
-        .rejects.toMatchObject({ status: 403, code: "ADMIN_STEP_UP_REQUIRED" });
+      await expect(
+        userActionHandler(mockRequest as Request, mockResponse as Response),
+      ).rejects.toMatchObject({ status: 403, code: "ADMIN_STEP_UP_REQUIRED" });
       expect(mockAdminService.performUserAction).not.toHaveBeenCalled();
     });
 
     it("rejects a replayed or invalid TOTP without performing moderation", async () => {
       mockRequest.params = { reportId: "report-123" };
       mockRequest.body = { action: "ban", totpCode: "123456" };
-      jest.mocked(assertFreshPrivilegedTotp).mockRejectedValue(
-        new HttpError(409, "PRIVILEGED_TOTP_ALREADY_USED", "TOTP already used"),
-      );
-      await expect(moderateReportHandler(mockRequest as Request, mockResponse as Response))
-        .rejects.toMatchObject({ status: 409, code: "PRIVILEGED_TOTP_ALREADY_USED" });
+      jest
+        .mocked(assertFreshPrivilegedTotp)
+        .mockRejectedValue(new HttpError(409, "PRIVILEGED_TOTP_ALREADY_USED", "TOTP already used"));
+      await expect(
+        moderateReportHandler(mockRequest as Request, mockResponse as Response),
+      ).rejects.toMatchObject({ status: 409, code: "PRIVILEGED_TOTP_ALREADY_USED" });
       expect(mockAdminService.moderateReport).not.toHaveBeenCalled();
     });
   });

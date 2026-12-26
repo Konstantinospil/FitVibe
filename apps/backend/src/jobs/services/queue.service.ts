@@ -12,6 +12,8 @@ export interface QueueJob {
    * never logged, and durable queues drop the job as soon as it completes.
    */
   sensitive?: boolean;
+  /** Run the job no sooner than this many milliseconds from now. */
+  delayMs?: number;
 }
 
 export interface DeadLetterJob extends QueueJob {
@@ -71,7 +73,18 @@ export class QueueService {
   /**
    * Enqueue a job for processing
    */
-  enqueue(job: QueueJob): void {
+  enqueue({ delayMs, ...job }: QueueJob): void {
+    if (delayMs && delayMs > 0) {
+      const timerId = setTimeout(() => {
+        this.activeTimers.delete(timerId);
+        this.enqueue(job);
+      }, delayMs);
+      // A job due in hours must not keep a stopping process alive.
+      timerId.unref();
+      this.activeTimers.add(timerId);
+      return;
+    }
+
     const enrichedJob: QueueJob = {
       ...job,
       attemptCount: job.attemptCount ?? 0,

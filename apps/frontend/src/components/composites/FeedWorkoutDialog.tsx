@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button, TextareaControl } from "@fitvibe/ui";
 import { FeedComments } from "./FeedComments";
+import { FollowButton } from "./FollowButton";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
 import { Modal } from "./Modal";
 import { NodButton } from "./NodButton";
@@ -16,11 +17,11 @@ import {
   cloneSessionFromFeed,
   reportFeedItem,
   unbookmarkSession,
-  type FeedItem,
+  type SharedWorkout,
 } from "../../services/api";
 
 export interface FeedWorkoutDialogProps {
-  item: FeedItem;
+  item: SharedWorkout;
   /** The signed-in athlete: no bookmark or report on their own workouts. */
   viewerId?: string;
   onClose: () => void;
@@ -44,6 +45,7 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
   const reasonId = useId();
   const ownWorkout = item.user.id === viewerId;
   const sessionId = item.session.id;
+  const { feedItemId } = item;
 
   const [start, setStart] = useState("");
   const plannedAt = plannedStartFromInput(start);
@@ -67,7 +69,11 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
   });
 
   const report = useMutation({
-    mutationFn: (text: string) => reportFeedItem(item.feedItemId, { reason: text }),
+    mutationFn: async (text: string) => {
+      if (feedItemId) {
+        await reportFeedItem(feedItemId, { reason: text });
+      }
+    },
   });
 
   const name = item.user.displayName || item.user.username;
@@ -115,7 +121,7 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
               >
                 {t("feedWorkout.copy.confirm")}
               </Button>
-              <NodButton item={item} viewerId={viewerId} />
+              {feedItemId ? <NodButton item={{ ...item, feedItemId }} viewerId={viewerId} /> : null}
               {!ownWorkout ? (
                 <Button
                   type="button"
@@ -127,7 +133,7 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
                   {saved ? t("feedWorkout.actions.unbookmark") : t("feedWorkout.actions.bookmark")}
                 </Button>
               ) : null}
-              {!ownWorkout ? (
+              {!ownWorkout && feedItemId ? (
                 <Button
                   type="button"
                   variant="ghost"
@@ -145,6 +151,14 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
               <FormFeedback tone="danger">{t("feedWorkout.bookmarkError")}</FormFeedback>
             ) : null}
           </FormStack>
+        ) : null}
+
+        {!ownWorkout ? (
+          <FollowButton
+            username={item.user.username}
+            name={name}
+            following={Boolean(item.isFollowing)}
+          />
         ) : null}
 
         {reporting ? (
@@ -190,11 +204,15 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
           </section>
         ) : null}
 
-        <FeedComments
-          feedItemId={item.feedItemId}
-          viewerId={viewerId}
-          viewerOwnsWorkout={ownWorkout}
-        />
+        {feedItemId ? (
+          <FeedComments
+            feedItemId={feedItemId}
+            viewerId={viewerId}
+            viewerOwnsWorkout={ownWorkout}
+          />
+        ) : (
+          <p className="typography-supporting text-secondary">{t("feedWorkout.noLongerShared")}</p>
+        )}
       </FormStack>
     </Modal>
   );

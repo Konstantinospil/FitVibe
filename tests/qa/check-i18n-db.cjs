@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* eslint-disable no-console */
 const { db } = require("../../apps/backend/src/db/connection.js");
+const { NAMESPACES } = require("./i18n-namespaces.cjs");
 
 const LOCALES = ["en", "de", "es", "fr", "el"];
 const LOCALE_NAMES = {
@@ -10,8 +11,6 @@ const LOCALE_NAMES = {
   fr: "French",
   el: "Greek",
 };
-
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
 
 /**
  * Get all translation keys from database for a locale

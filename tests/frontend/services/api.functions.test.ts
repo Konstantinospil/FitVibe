@@ -1089,9 +1089,10 @@ describe("API Service Functions", () => {
       await expect(getUserBadges()).resolves.toEqual({ badges: [], total: 0 });
       apiMock.onGet("/api/v1/points/badges").reply(200, { badges: [], total: 0 });
       await expect(getBadgeCatalog()).resolves.toEqual({ badges: [], total: 0 });
-      apiMock.onGet("/api/v1/leaderboards").reply(200, { entries: [], total: 0 });
-      await expect(getLeaderboard({ type: "global", period: "week" })).resolves.toMatchObject({
-        entries: [],
+      apiMock.onGet("/api/v1/feed/leaderboard").reply(200, { leaderboard: [], viewer: null });
+      await expect(getLeaderboard({ scope: "global", period: "week" })).resolves.toEqual({
+        leaderboard: [],
+        viewer: null,
       });
 
       apiMock.onPost("/api/v1/users/change-password").replyOnce(204);

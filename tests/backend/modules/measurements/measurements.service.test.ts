@@ -29,9 +29,7 @@ jest.mock("../../../../apps/backend/src/modules/measurements/measurements.reposi
   listLatestAttributeValues: jest.fn(),
   listSelections: jest.fn(),
   upsertSelection: jest.fn(),
-  withMeasurementTransaction: jest.fn(async (work: (trx: unknown) => Promise<unknown>) =>
-    work({}),
-  ),
+  withMeasurementTransaction: jest.fn(async (work: (trx: unknown) => Promise<unknown>) => work({})),
 }));
 
 jest.mock("../../../../apps/backend/src/modules/translations/translations.repository.js", () => ({
@@ -277,6 +275,27 @@ describe("measurements service", () => {
     ).rejects.toMatchObject({ code: "MEASUREMENT_DERIVED_INVALID" });
   });
 
+  it("rejects a source that is itself derived (US-21.4-AC01)", async () => {
+    jest.mocked(getAttributeByNormalizedKey).mockResolvedValue(null);
+    jest.mocked(getAttributeById).mockResolvedValueOnce({ id: "a" } as never);
+    jest
+      .mocked(getAttributeById)
+      .mockResolvedValueOnce({ id: "b", derived_operator: "ratio" } as never);
+
+    await expect(
+      createMeasurementAttribute("bio", "user-1", {
+        label: "ratio of a ratio",
+        unitType: "ratio",
+        granularity: "ratio",
+        measurementSystem: "metric",
+        derivedOperator: "ratio",
+        derivedFromAId: "a",
+        derivedFromBId: "b",
+      }),
+    ).rejects.toMatchObject({ code: "MEASUREMENT_DERIVED_INVALID" });
+    expect(insertAttribute).not.toHaveBeenCalled();
+  });
+
   it("adds measurement values with range validation", async () => {
     jest.mocked(getAttributeById).mockResolvedValueOnce(null);
 
@@ -330,9 +349,11 @@ describe("measurements service", () => {
       updated_at: "2025-01-01",
     });
 
-    jest.mocked(listSelections).mockResolvedValue([
-      { user_id: "user-1", attribute_id: "range", is_visible: true, created_at: "2025-01-01" },
-    ]);
+    jest
+      .mocked(listSelections)
+      .mockResolvedValue([
+        { user_id: "user-1", attribute_id: "range", is_visible: true, created_at: "2025-01-01" },
+      ]);
 
     await expect(addMeasurementValue("bio", "user-1", "range", 1)).rejects.toMatchObject({
       code: "MEASUREMENT_OUT_OF_RANGE",
@@ -386,9 +407,11 @@ describe("measurements service", () => {
       updated_at: "2025-01-01",
     });
 
-    jest.mocked(listSelections).mockResolvedValue([
-      { user_id: "user-1", attribute_id: "ok", is_visible: true, created_at: "2025-01-01" },
-    ]);
+    jest
+      .mocked(listSelections)
+      .mockResolvedValue([
+        { user_id: "user-1", attribute_id: "ok", is_visible: true, created_at: "2025-01-01" },
+      ]);
 
     const result = await addMeasurementValue("bio", "user-1", "ok", 10);
 

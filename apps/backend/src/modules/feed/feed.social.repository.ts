@@ -1,4 +1,5 @@
 import { db } from "../../db/connection.js";
+import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
 
 const USERS_TABLE = "users";
 const PROFILES_TABLE = "profiles";
@@ -10,18 +11,20 @@ type FollowerLinkRow = {
   following_id: string;
 };
 
-export interface FollowerRow {
-  follower_id: string;
-  follower_username: string;
-  follower_display_name: string;
+/** `followers`: who follows the athlete. `following`: whom the athlete follows. */
+export type FollowDirection = "followers" | "following";
+
+export interface FollowRow {
+  user_id: string;
+  username: string;
+  display_name: string;
   followed_at: string;
 }
 
-export interface FollowingRow {
-  following_id: string;
-  following_username: string;
-  following_display_name: string;
-  followed_at: string;
+export interface FollowListOptions {
+  userId: string;
+  viewerId: string;
+  direction: FollowDirection;
 }
 
 export async function isFollowing(followerId: string, followingId: string): Promise<boolean> {
@@ -30,6 +33,18 @@ export async function isFollowing(followerId: string, followingId: string): Prom
     .where({ follower_id: followerId, following_id: followingId })
     .first();
   return Boolean(row);
+}
+
+/** Which of `userIds` the viewer follows, in one query. */
+export async function findFollowedAmong(viewerId: string, userIds: string[]): Promise<Set<string>> {
+  if (userIds.length === 0) {
+    return new Set();
+  }
+  const rows = await db<FollowerLinkRow>(FOLLOWERS_TABLE)
+    .select("following_id")
+    .where({ follower_id: viewerId })
+    .whereIn("following_id", [...new Set(userIds)]);
+  return new Set(rows.map((row) => row.following_id));
 }
 
 export async function deleteFollower(followerId: string, followingId: string): Promise<number> {
@@ -55,36 +70,38 @@ export async function upsertFollower(followerId: string, followingId: string): P
   return true;
 }
 
-export async function listFollowers(userId: string): Promise<FollowerRow[]> {
-  const rows = await db(FOLLOWERS_TABLE)
-    .join(USERS_TABLE, `${USERS_TABLE}.id`, `${FOLLOWERS_TABLE}.follower_id`)
-    .join(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${FOLLOWERS_TABLE}.follower_id`)
-    .select<FollowerRow[]>([
-      `${USERS_TABLE}.id as follower_id`,
-      `${PROFILES_TABLE}.alias as follower_username`,
-      `${USERS_TABLE}.display_name as follower_display_name`,
-      `${FOLLOWERS_TABLE}.created_at as followed_at`,
-    ])
-    .where({ [`${FOLLOWERS_TABLE}.following_id`]: userId })
-    .orderBy(`${FOLLOWERS_TABLE}.created_at`, "desc");
-
-  return rows;
+/** One side of an athlete's follows, without inactive accounts or ones the viewer has a block with. */
+function visibleFollows({ userId, viewerId, direction }: FollowListOptions) {
+  const [own, other] =
+    direction === "followers" ? ["following_id", "follower_id"] : ["follower_id", "following_id"];
+  const query = db(FOLLOWERS_TABLE)
+    .join(USERS_TABLE, `${USERS_TABLE}.id`, `${FOLLOWERS_TABLE}.${other}`)
+    .join(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${USERS_TABLE}.id`)
+    .where({ [`${FOLLOWERS_TABLE}.${own}`]: userId });
+  whereActiveAccount(query, USERS_TABLE);
+  return whereNoBlockBetween(query, viewerId, `${USERS_TABLE}.id`);
 }
 
-export async function listFollowing(userId: string): Promise<FollowingRow[]> {
-  const rows = await db(FOLLOWERS_TABLE)
-    .join(USERS_TABLE, `${USERS_TABLE}.id`, `${FOLLOWERS_TABLE}.following_id`)
-    .join(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${FOLLOWERS_TABLE}.following_id`)
-    .select<FollowingRow[]>([
-      `${USERS_TABLE}.id as following_id`,
-      `${PROFILES_TABLE}.alias as following_username`,
-      `${USERS_TABLE}.display_name as following_display_name`,
+export async function listFollows(
+  options: FollowListOptions,
+  { limit, offset }: { limit: number; offset: number },
+): Promise<FollowRow[]> {
+  return visibleFollows(options)
+    .select<FollowRow[]>([
+      `${USERS_TABLE}.id as user_id`,
+      `${PROFILES_TABLE}.alias as username`,
+      `${USERS_TABLE}.display_name`,
       `${FOLLOWERS_TABLE}.created_at as followed_at`,
     ])
-    .where({ [`${FOLLOWERS_TABLE}.follower_id`]: userId })
-    .orderBy(`${FOLLOWERS_TABLE}.created_at`, "desc");
+    .orderBy(`${FOLLOWERS_TABLE}.created_at`, "desc")
+    .orderBy(`${USERS_TABLE}.id`)
+    .limit(limit)
+    .offset(offset);
+}
 
-  return rows;
+export async function countFollows(options: FollowListOptions): Promise<number> {
+  const row = await visibleFollows(options).count<{ count: string | number }[]>("* as count");
+  return Number(row[0]?.count ?? 0);
 }
 
 export async function hasBlockRelation(userA: string, userB: string): Promise<boolean> {

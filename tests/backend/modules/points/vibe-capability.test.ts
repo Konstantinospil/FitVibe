@@ -148,3 +148,34 @@ describe("calculateVibeCapabilities", () => {
     );
   });
 });
+
+describe("the Vibe level athletes see (ADR-061)", () => {
+  const levelOn = (events: VibeTrainingEvent[], dayIndex: number) =>
+    calculateVibeCapabilities(events, day(dayIndex)).get("strength")?.capability ?? 0;
+
+  it("starts at 0 and builds from the days after the first workout", () => {
+    const first = [{ domain: "strength" as const, at: day(0), impact: 1 }];
+    expect(levelOn([], 0)).toBe(0);
+    expect(levelOn(first, 0)).toBe(0);
+    expect(levelOn(first, 1)).toBeGreaterThan(0);
+  });
+
+  it("keeps rising with years of steady training, without a ceiling", () => {
+    const years = (count: number) =>
+      Array.from({ length: count * 183 }, (_, index) => ({
+        domain: "strength" as const,
+        at: day(index * 2),
+        impact: 1,
+      }));
+    const [one, three, nine] = [1, 3, 9].map((count) => levelOn(years(count), count * 365));
+    expect(three).toBeGreaterThan(one);
+    expect(nine).toBeGreaterThan(three);
+  });
+
+  it("falls with rest, but never below the floor share of the athlete's best", () => {
+    const { events, lastDay } = steadyBlock("strength");
+    const best = levelOn(events, lastDay);
+    expect(levelOn(events, lastDay + 60)).toBeLessThan(best);
+    expect(levelOn(events, lastDay + 3650)).toBeCloseTo(best * CAPABILITY_FLOOR_SHARE, 6);
+  });
+});

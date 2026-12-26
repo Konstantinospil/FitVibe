@@ -105,6 +105,7 @@ function toPreferences(row: VibeformPreferenceRow): VibeformPreferences {
     templateVersion: row.template_version,
     bodyProfile: row.body_profile,
     motionEnabled: row.motion_enabled,
+    useBodyMeasurements: row.use_body_measurements,
   };
 }
 
@@ -125,6 +126,7 @@ export async function updateVibeformPreferences(
     templateVersion: VIBEFORM_TEMPLATE_VERSIONS[templateCode],
     bodyProfile: update.bodyProfile ?? current.bodyProfile,
     motionEnabled: update.motionEnabled ?? current.motionEnabled,
+    useBodyMeasurements: update.useBodyMeasurements ?? current.useBodyMeasurements,
   };
   return toPreferences(await upsertVibeformPreferences(userId, next));
 }
@@ -147,7 +149,10 @@ export async function getVibeformProfile(
   const capabilities = capabilitiesFromLedger(ledger, to);
   const vibeInput = (domain: DomainCode) => getVibeInput(domainLevels, capabilities, domain);
 
-  const measuredHeight = bioValues.height_cm?.valueNumber;
+  // Height and weight shape the form only after the athlete opts in (issue 271);
+  // without them the renderer draws a neutral body.
+  const body = preferences.useBodyMeasurements ? bioValues : {};
+  const measuredHeight = body.height_cm?.valueNumber;
   const heightCm =
     typeof measuredHeight === "number" && Number.isFinite(measuredHeight) && measuredHeight > 0
       ? measuredHeight
@@ -163,7 +168,7 @@ export async function getVibeformProfile(
     strength: vibeInput("strength"),
     upperBodyLoad: normalizeRegionalLoad(regionalLoad.upper + fullBodyShare),
     lowerBodyLoad: normalizeRegionalLoad(regionalLoad.lower + fullBodyShare),
-    bmi: calculateBmi(bioValues.weight_kg?.valueNumber, heightCm ?? undefined),
+    bmi: calculateBmi(body.weight_kg?.valueNumber, heightCm ?? undefined),
     heightCm,
   };
 

@@ -8,14 +8,14 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-24  
 **Completed**: 2025-12-14
 
 ---
 
 ## Criterion
 
-Administrators can edit and archive global exercises; non-admin users cannot modify global exercises (403 Forbidden).
+Administrators edit and archive global exercises in the backoffice; other users get `403` on create, update and archive of a global exercise. An archived exercise leaves every athlete's list, and workouts already logged keep its name. Each change is written to the audit log.
 
 **SMART Criteria Checklist**:
 
@@ -31,8 +31,8 @@ Integration tests verify access control and E2E tests verify UI behavior.
 
 ## Evidence Required
 
-- Admin edit tests
-- Non-admin access denial verification
+- `tests/backend/integration/global-exercises.integration.test.ts`
+- `tests/backoffice/e2e/global-exercises.spec.cjs`
 
 ## Verification
 
@@ -50,6 +50,6 @@ Integration tests verify access control and E2E tests verify UI behavior.
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-24  
 **Verified By**: Development Team  
 **Verified Date**: 2025-12-14

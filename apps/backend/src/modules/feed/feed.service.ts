@@ -3,8 +3,7 @@ export { getBillboard, type BillboardResult } from "./feed.billboard.service.js"
 export {
   followUserByAlias,
   unfollowUserByAlias,
-  listUserFollowers,
-  listUserFollowing,
+  listUserFollows,
   blockUserByAlias,
   unblockUserByAlias,
 } from "./feed.social.service.js";

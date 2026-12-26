@@ -22,6 +22,7 @@ export async function upsertVibeformPreferences(
       template_version: preferences.templateVersion,
       body_profile: preferences.bodyProfile,
       motion_enabled: preferences.motionEnabled,
+      use_body_measurements: preferences.useBodyMeasurements,
       created_at: now,
       updated_at: now,
     })
@@ -31,6 +32,7 @@ export async function upsertVibeformPreferences(
       template_version: preferences.templateVersion,
       body_profile: preferences.bodyProfile,
       motion_enabled: preferences.motionEnabled,
+      use_body_measurements: preferences.useBodyMeasurements,
       updated_at: now,
     })
     .returning("*");

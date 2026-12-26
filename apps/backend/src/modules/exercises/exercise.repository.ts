@@ -2,6 +2,37 @@ import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
 import type { Exercise, ExerciseQuery, PaginatedResult } from "./exercise.types.js";
 
+/** The API's exercise shape; the table keeps the text in `description`. */
+const exerciseColumns = () => [
+  "id",
+  "owner_id",
+  "name",
+  "type_code",
+  "muscle_group",
+  "equipment",
+  "tags",
+  "is_public",
+  db.raw("description as description_en"),
+  db.raw("NULL as description_de"),
+  "met_value",
+  "seconds_per_rep",
+  "created_at",
+  "updated_at",
+  "archived_at",
+];
+
+const toNumber = (value: unknown) => (value === null || value === undefined ? null : Number(value));
+
+/** Postgres returns decimals as text; the API answers with numbers. */
+const toExercise = (row: Exercise): Exercise => ({
+  ...row,
+  met_value: toNumber(row.met_value),
+  seconds_per_rep: toNumber(row.seconds_per_rep),
+});
+
+/** The driver would send a list as a Postgres array, which a jsonb column rejects. */
+const toTagsColumn = (tags: string[]) => JSON.stringify(tags);
+
 function applyOwnershipFilter(
   query: Knex.QueryBuilder<Exercise, Exercise[]>,
   userId: string,
@@ -72,49 +103,40 @@ export async function listExercises(
 
   const data = await baseQuery
     .clone()
-    .select(
-      "id",
-      "owner_id",
-      "name",
-      "type_code",
-      "muscle_group",
-      "equipment",
-      "tags",
-      "is_public",
-      db.raw("description as description_en"),
-      db.raw("NULL as description_de"),
-      "met_value",
-      "seconds_per_rep",
-      "created_at",
-      "updated_at",
-      "archived_at",
-    )
+    .select(exerciseColumns())
     .orderBy("name")
     .limit(limit)
     .offset(offset);
 
-  return { data: data as unknown as Exercise[], total, limit, offset };
+  return { data: (data as unknown as Exercise[]).map(toExercise), total, limit, offset };
 }
 
 export async function getExercise(id: string, scopeUserId: string) {
-  return db<Exercise>("exercises")
+  const row = await db<Exercise>("exercises")
     .where({ id })
     .whereNull("archived_at")
     .andWhere((builder) => {
       builder.whereNull("owner_id").orWhere("owner_id", scopeUserId).orWhere("is_public", true);
     })
-    .first();
+    .select(exerciseColumns())
+    .first<Exercise | undefined>();
+  return row ? toExercise(row) : undefined;
 }
 
 export async function getExerciseRaw(id: string) {
-  return db<Exercise>("exercises").where({ id }).first();
+  const row = await db<Exercise>("exercises")
+    .where({ id })
+    .select(exerciseColumns())
+    .first<Exercise | undefined>();
+  return row ? toExercise(row) : undefined;
 }
 
 export async function createExercise(row: Exercise) {
-  const { description_en, description_de, ...rest } = row;
+  const { description_en, description_de, tags, ...rest } = row;
   void description_de;
   return db("exercises").insert({
     ...rest,
+    tags: toTagsColumn(tags),
     description: description_en,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -123,11 +145,14 @@ export async function createExercise(row: Exercise) {
 }
 
 export async function updateExercise(id: string, updates: Partial<Exercise>) {
-  const { description_en, description_de, ...rest } = updates;
+  const { description_en, description_de, tags, ...rest } = updates;
   void description_de;
   const patch: Record<string, unknown> = { ...rest, updated_at: new Date().toISOString() };
   if (description_en !== undefined) {
     patch.description = description_en;
+  }
+  if (tags !== undefined) {
+    patch.tags = toTagsColumn(tags);
   }
   return db("exercises").where({ id }).update(patch);
 }

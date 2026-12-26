@@ -16,8 +16,8 @@ describe("i18n config", () => {
 
     expect(i18n.hasResourceBundle("en", "translation")).toBe(true);
     expect(i18n.t("navigation.back")).toBe("Back");
-    expect(i18n.t("gamification.badges.title")).toBe("Badges");
-    expect(i18n.t("feed.follow.follow")).toBe("Follow");
+    expect(i18n.t("calendarSurface.title")).toBe("Calendar");
+    expect(i18n.t("journal.fields.mood")).toBe("Mood");
   });
 
   it("loads another language from locale JSON files", async () => {

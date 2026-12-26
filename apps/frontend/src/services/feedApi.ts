@@ -27,7 +27,18 @@ export interface FeedItem {
   commentsCount: number;
   isNodded?: boolean;
   isBookmarked?: boolean;
+  /** Whether the viewer follows the athlete (US-3.5). */
+  isFollowing?: boolean;
 }
+
+/**
+ * A shared workout as the workout dialog shows it. A bookmark outlives sharing
+ * (ADR-010): without a feed item there is nothing left to nod or comment on.
+ */
+export type SharedWorkout = Omit<FeedItem, "feedItemId"> & { feedItemId: string | null };
+
+/** A workout from another athlete that the viewer bookmarked (US-3.3). */
+export type BookmarkedWorkout = SharedWorkout & { bookmarkedAt: string };
 
 export interface FeedResponse {
   items: FeedItem[];
@@ -55,6 +66,7 @@ interface FeedItemPayload {
     comments: number;
     viewerHasNodded: boolean;
     viewerHasBookmarked: boolean;
+    viewerFollowsOwner: boolean;
   };
 }
 
@@ -90,8 +102,30 @@ const toFeedItem = (item: FeedItemPayload): FeedItem => {
     commentsCount: item.stats.comments,
     isNodded: item.stats.viewerHasNodded,
     isBookmarked: item.stats.viewerHasBookmarked,
+    isFollowing: item.stats.viewerFollowsOwner,
   };
 };
+
+/** One page of the athlete's bookmarked workouts, most recently bookmarked first. */
+export async function listBookmarks(page: {
+  limit: number;
+  offset: number;
+}): Promise<{ bookmarks: BookmarkedWorkout[]; total: number }> {
+  const res = await apiClient.get<{
+    bookmarks: Array<
+      Omit<FeedItemPayload, "feedItemId"> & { feedItemId: string | null; bookmarkedAt: string }
+    >;
+    total: number;
+  }>("/api/v1/feed/bookmarks", { params: page });
+  return {
+    bookmarks: res.data.bookmarks.map(({ bookmarkedAt, feedItemId, ...item }) => ({
+      ...toFeedItem({ ...item, feedItemId: feedItemId ?? "" }),
+      feedItemId,
+      bookmarkedAt,
+    })),
+    total: res.data.total,
+  };
+}
 
 export async function getFeed(
   params: {
@@ -197,6 +231,37 @@ export async function cloneSessionFromFeed(
 
 export async function followUser(alias: string): Promise<void> {
   await apiClient.post(`${feedUserPath(alias)}/follow`);
+}
+
+export const FOLLOW_DIRECTIONS = ["following", "followers"] as const;
+export type FollowDirection = (typeof FOLLOW_DIRECTIONS)[number];
+
+export interface FollowedAthlete {
+  id: string;
+  username: string;
+  displayName: string;
+  followedAt: string;
+  /** Whether the viewer follows this athlete. */
+  viewerFollows: boolean;
+}
+
+/** One page of an athlete's followers, or of the athletes they follow (US-3.5). */
+export async function listFollows(
+  alias: string,
+  direction: FollowDirection,
+  page: { limit: number; offset: number },
+): Promise<{ users: FollowedAthlete[]; total: number }> {
+  const res = await apiClient.get<
+    Partial<Record<FollowDirection, FollowedAthlete[]>> & { total: number }
+  >(
+    direction === "followers"
+      ? `${feedUserPath(alias)}/followers`
+      : `${feedUserPath(alias)}/following`,
+    {
+      params: page,
+    },
+  );
+  return { users: res.data[direction] ?? [], total: res.data.total };
 }
 
 export async function unfollowUser(alias: string): Promise<void> {

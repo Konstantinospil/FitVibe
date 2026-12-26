@@ -1,9 +1,9 @@
 import type { Knex } from "knex";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { TRANSLATION_NAMESPACES } from "../../config/translation-namespaces.js";
 
 const SUPPORTED_LANGUAGES = ["en", "de", "fr", "es", "el"];
-const NAMESPACES = ["common", "auth", "terms", "privacy", "cookie"];
 
 function flattenObject(obj: Record<string, unknown>, prefix = ""): Record<string, string> {
   const result: Record<string, string> = {};
@@ -49,7 +49,7 @@ export async function seed(knex: Knex): Promise<void> {
   }> = [];
 
   for (const language of SUPPORTED_LANGUAGES) {
-    for (const namespace of NAMESPACES) {
+    for (const namespace of TRANSLATION_NAMESPACES) {
       const flatTranslations = loadTranslationFile(language, namespace);
       for (const [keyPath, value] of Object.entries(flatTranslations)) {
         translations.push({

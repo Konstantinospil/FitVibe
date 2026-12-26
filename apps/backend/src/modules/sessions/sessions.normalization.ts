@@ -10,6 +10,7 @@ import type {
   SessionExerciseSet,
   SessionSetInput,
   SessionSetPlannedValues,
+  SessionWithExercises,
 } from "./sessions.types.js";
 
 const intervalPattern =
@@ -275,6 +276,14 @@ function normalizeSet(set: SessionSetInput, order: number, setContext: string) {
     );
   }
 
+  if (set.work_sec !== undefined && set.work_sec !== null && status !== "completed") {
+    throw new HttpError(
+      422,
+      "E.SESSION.INVALID_SET",
+      `${setContext}: only a completed set can have work_sec`,
+    );
+  }
+
   if (status === "planned") {
     if (set.recorded_at) {
       throw new HttpError(
@@ -311,6 +320,7 @@ function normalizeSet(set: SessionSetInput, order: number, setContext: string) {
     planned: planned && hasMetricValue(planned) ? planned : null,
     ...performed,
     heart_rate_bpm: heartRate,
+    work_sec: set.work_sec ?? null,
     extras: normalizeExtras(set.extras),
     recorded_at: set.recorded_at ? new Date(set.recorded_at).toISOString() : null,
     notes: trimToNull(set.notes),
@@ -445,6 +455,7 @@ export function convertExistingExerciseToInput(
               rpe: set.rpe ?? undefined,
               rest_sec: set.rest_sec ?? undefined,
               heart_rate_bpm: set.heart_rate_bpm ?? undefined,
+              work_sec: set.work_sec ?? undefined,
               extras: set.extras ? { ...set.extras } : undefined,
               recorded_at: set.recorded_at ?? undefined,
               notes: set.notes ?? undefined,
@@ -458,6 +469,45 @@ export function convertExistingExerciseToInput(
               planned: set.planned ?? (set.status === "completed" ? performedValuesOf(set) : null),
             },
       ),
+  };
+}
+
+const byOrder = (a: { order_index: number }, b: { order_index: number }) =>
+  a.order_index - b.order_index;
+
+/**
+ * A session as the Library workout saved from it (ADR-052): the plan as it was,
+ * whatever happened while training it. Work the athlete added after saving is
+ * left out, and a skipped set is planned work again. `withResults` keeps what was
+ * done, which the owner's copy falls back to for a set without a target.
+ */
+export function asSavedWorkout(
+  session: SessionWithExercises,
+  savedAt: Date | string,
+  { withResults }: { withResults: boolean },
+): SessionWithExercises {
+  const saved = new Date(savedAt).getTime();
+  const wasThere = (row: { source: string; created_at?: string }) =>
+    row.source !== "added" || !row.created_at || new Date(row.created_at).getTime() <= saved;
+  return {
+    ...session,
+    exercises: session.exercises
+      .filter(wasThere)
+      .sort(byOrder)
+      .map((exercise, position) => ({
+        ...exercise,
+        order_index: position + 1,
+        sets: exercise.sets
+          .filter(wasThere)
+          .sort(byOrder)
+          .map((set, index) => ({
+            ...set,
+            ...(withResults && set.status === "completed"
+              ? {}
+              : { ...EMPTY_SET_METRICS, status: "planned" as const }),
+            order_index: index + 1,
+          })),
+      })),
   };
 }
 

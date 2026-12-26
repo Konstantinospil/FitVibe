@@ -144,7 +144,6 @@ describeWithTestDatabase("database migrations", () => {
   });
 
   describe("table schemas after a single fresh migration", () => {
-
     it("creates roles table with correct schema", async () => {
       const hasTable = await schemaHasTable(client, FINAL_SCHEMA, "roles");
       expect(hasTable).toBe(true);
@@ -229,6 +228,7 @@ describeWithTestDatabase("database migrations", () => {
           "body_profile",
           "created_at",
           "motion_enabled",
+          "use_body_measurements",
           "template_code",
           "template_version",
           "updated_at",
@@ -239,6 +239,7 @@ describeWithTestDatabase("database migrations", () => {
       expect(columns.template_version.defaultValue).toContain("1");
       expect(columns.body_profile.defaultValue).toContain("balanced");
       expect(columns.motion_enabled.defaultValue).toContain("true");
+      expect(columns.use_body_measurements.defaultValue).toContain("false");
     });
 
     it("links one vibeform preference record to each user", async () => {
@@ -287,7 +288,9 @@ describeWithTestDatabase("database migrations", () => {
           AND t.relname = 'user_vibeform_preferences'
           AND c.contype = 'c'
       `);
-      const definitions = checks.rows.map((row: { definition: string }) => row.definition).join(" ");
+      const definitions = checks.rows
+        .map((row: { definition: string }) => row.definition)
+        .join(" ");
       expect(definitions).toContain("shoulder-dominant");
       expect(definitions).toContain("balanced");
       expect(definitions).toContain("hip-dominant");

@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Archive, Eye, Pencil, Plus } from "lucide-react";
 import { Button, InputControl, SelectControl } from "@fitvibe/ui";
@@ -11,18 +11,25 @@ import { FormActions } from "../components/composites/FormStack";
 import { Modal } from "../components/composites/Modal";
 import { Pager } from "../components/composites/Pager";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { RetryErrorPanel } from "../components/composites/StatusPanel";
+import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
-import { LibraryWorkouts } from "../components/composites/LibraryWorkouts";
 import OptionSwitch from "../components/composites/OptionSwitch";
 import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
 import { logger } from "../utils/logger";
 
+// Downloaded when their tab opens, so they stay out of the Library's first load.
+const LibraryWorkouts = lazy(async () => ({
+  default: (await import("../components/composites/LibraryWorkouts")).LibraryWorkouts,
+}));
+const LibraryBookmarks = lazy(async () => ({
+  default: (await import("../components/composites/LibraryBookmarks")).LibraryBookmarks,
+}));
+
 const PAGE_SIZE = 20;
 
 /** The Library's tabs; `?tab=workouts` (LIBRARY_WORKOUTS_PATH) opens the saved workouts (ADR-052). */
-const LIBRARY_TABS = ["exercises", "workouts"] as const;
+const LIBRARY_TABS = ["exercises", "workouts", "bookmarks"] as const;
 type LibraryTab = (typeof LIBRARY_TABS)[number];
 
 const isLibraryTab = (value: string | null): value is LibraryTab =>
@@ -183,7 +190,11 @@ const Library: React.FC = () => {
         optionLabel={(option) => t(`librarySurface.sections.${option}`)}
       />
 
-      {tab === "workouts" ? <LibraryWorkouts /> : null}
+      {tab === "exercises" ? null : (
+        <Suspense fallback={<StatusPanel kind="loading">{t("common.loading")}</StatusPanel>}>
+          {tab === "workouts" ? <LibraryWorkouts /> : <LibraryBookmarks />}
+        </Suspense>
+      )}
 
       {tab === "exercises" ? (
         <>

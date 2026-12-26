@@ -328,38 +328,23 @@ const SettingsPage: React.FC = () => {
             border: `1px solid ${colors.border}`,
           }}
         >
-          <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "720px" }}>
+          <table
+            className="data-table data-table--padded data-table--lined data-table--headed"
+            style={{ minWidth: "720px" }}
+          >
             <thead>
-              <tr style={{ background: colors.surfaceMuted }}>
-                <th
-                  style={{
-                    padding: "1rem",
-                    textAlign: "left",
-                    color: colors.text,
-                    borderBottom: `1px solid ${colors.border}`,
-                  }}
-                >
-                  {t("settings.action")}
-                </th>
-                <th
-                  style={{
-                    padding: "1rem",
-                    textAlign: "left",
-                    color: colors.text,
-                    borderBottom: `1px solid ${colors.border}`,
-                  }}
-                >
-                  {t("settings.uiName")}
-                </th>
+              <tr>
+                <th>{t("settings.action")}</th>
+                <th>{t("settings.uiName")}</th>
               </tr>
             </thead>
             <tbody>
               {filteredMappings.map((mapping) => {
                 const isEditing = editingAction === mapping.action;
                 return (
-                  <tr key={mapping.action} style={{ borderBottom: `1px solid ${colors.border}` }}>
-                    <td style={{ padding: "1rem", color: colors.text }}>{mapping.action}</td>
-                    <td style={{ padding: "1rem", color: colors.text }}>
+                  <tr key={mapping.action}>
+                    <td>{mapping.action}</td>
+                    <td>
                       {isEditing ? (
                         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                           <InputControl

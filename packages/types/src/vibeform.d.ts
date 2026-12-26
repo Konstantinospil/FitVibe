@@ -1,11 +1,13 @@
 export type VibeformBodyProfile = "shoulder-dominant" | "balanced" | "hip-dominant";
-export type VibeformTemplateCode = "flow";
+export type VibeformTemplateCode = "flow" | "standard" | "broad" | "slender";
 
 export interface VibeformPreferences {
   templateCode: VibeformTemplateCode;
   templateVersion: number;
   bodyProfile: VibeformBodyProfile;
   motionEnabled: boolean;
+  /** Let height and weight shape the form; off by default (issue 271). */
+  useBodyMeasurements: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export interface UpdateVibeformPreferencesInput {
   templateCode?: VibeformTemplateCode;
   bodyProfile?: VibeformBodyProfile;
   motionEnabled?: boolean;
+  useBodyMeasurements?: boolean;
 }
 
 export interface VibeformProfile {

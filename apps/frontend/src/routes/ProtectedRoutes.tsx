@@ -8,7 +8,12 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { queryClient as defaultQueryClient } from "../lib/queryClient";
-import i18n, { ensurePrivateTranslationsLoaded, loadLanguageTranslations } from "../i18n/config";
+import i18n, {
+  ensurePageStringsLoaded,
+  ensurePrivateTranslationsLoaded,
+  loadLanguageTranslations,
+} from "../i18n/config";
+import type { PageStrings } from "../i18n/pageStrings";
 import { getUserPreferences } from "../services/api";
 import { takePrefetched } from "../utils/authenticatedPrefetch";
 import { readDehydratedStateFromDocument } from "../ssr/dehydratedState";
@@ -28,6 +33,7 @@ import {
   loadDashboard,
   loadHome,
   loadInsights,
+  loadJournal,
   loadLibrary,
   loadPrivacy,
   loadSettings,
@@ -38,15 +44,28 @@ import {
   loadTermsReacceptance,
 } from "./protectedPageLoaders";
 
+/**
+ * A page that renders strings of its own (`i18n/pageStrings`): it shows once both
+ * have arrived. Pages render after the account language is set, so the strings come
+ * in that language.
+ */
+const withPageStrings =
+  <T,>(load: () => Promise<T>, page: PageStrings) =>
+  async (): Promise<T> => {
+    const [module] = await Promise.all([load(), ensurePageStringsLoaded(page)]);
+    return module;
+  };
+
 const Home = lazy(loadHome);
 const Calendar = lazy(loadCalendar);
+const Journal = lazy(loadJournal);
 const SessionDetail = lazy(loadSessionDetail);
 const Log = lazy(loadLog);
-const LiveWorkout = lazy(loadLiveWorkout);
-const Insights = lazy(loadInsights);
+const LiveWorkout = lazy(withPageStrings(loadLiveWorkout, "liveWorkout"));
+const Insights = lazy(withPageStrings(loadInsights, "insightsSurface"));
 const Library = lazy(loadLibrary);
 const Dashboard = lazy(loadDashboard);
-const Settings = lazy(loadSettings);
+const Settings = lazy(withPageStrings(loadSettings, "settings"));
 const Terms = lazy(loadTerms);
 const Privacy = lazy(loadPrivacy);
 const Cookie = lazy(loadCookie);
@@ -155,6 +174,7 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
           <Route element={<MainLayout />}>
             <Route index element={page(<Home />)} />
             <Route path="calendar" element={page(<Calendar />)} />
+            <Route path="journal" element={page(<Journal />)} />
             <Route path="sessions/:id" element={page(<SessionDetail />)} />
             <Route path="log" element={page(<Log />)} />
             <Route path="start/:id" element={page(<LiveWorkout />)} />

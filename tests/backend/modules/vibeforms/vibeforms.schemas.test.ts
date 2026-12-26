@@ -15,6 +15,10 @@ describe("UpdateVibeformPreferencesSchema", () => {
     });
   });
 
+  it.each(["standard", "broad", "slender"] as const)("accepts the %s build", (templateCode) => {
+    expect(UpdateVibeformPreferencesSchema.parse({ templateCode })).toEqual({ templateCode });
+  });
+
   it("rejects unknown templates", () => {
     expect(
       UpdateVibeformPreferencesSchema.safeParse({ templateCode: "unknown-template" }).success,

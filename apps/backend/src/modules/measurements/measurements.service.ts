@@ -6,6 +6,7 @@ import type {
   MeasurementSystem,
   MeasurementUnitType,
   MeasurementValue,
+  RecordedMeasurement,
 } from "./measurements.types.js";
 import {
   type MeasurementAttributeRow,
@@ -14,6 +15,8 @@ import {
   insertAttribute,
   insertAttributeValue,
   listAttributes,
+  listAttributeValues,
+  listAttributeValuesInRange,
   listLatestAttributeValues,
   listSelections,
   upsertSelection,
@@ -184,11 +187,11 @@ function assertWithinRange(attribute: MeasurementAttribute, valueNumber: number)
 export async function listMeasurementAttributesForUser(
   category: "bio" | "perf",
   userId: string,
-  options?: { q?: string; includeHidden?: boolean; lang?: string },
+  options?: { q?: string; includeHidden?: boolean; lang?: string; asOf?: string },
 ): Promise<MeasurementAttributeWithLatestValue[]> {
   const [attributes, latestValues, selections] = await Promise.all([
     listAttributes(category, options?.q, options?.lang),
-    listLatestAttributeValues(category, userId),
+    listLatestAttributeValues(category, userId, options?.asOf),
     listSelections(category, userId),
   ]);
   const latestMap = new Map<string, MeasurementValue>();
@@ -232,6 +235,40 @@ export async function listMeasurementAttributesForUser(
   return result;
 }
 
+/** What the athlete measured in a range, for the calendar's day details (US-25.4-AC03). */
+export async function listMeasurementsInRange(
+  userId: string,
+  range: { from: string; to: string },
+  lang?: string,
+): Promise<RecordedMeasurement[]> {
+  const perCategory = await Promise.all(
+    (["bio", "perf"] as const).map(async (category) => {
+      const [attributes, values] = await Promise.all([
+        listAttributes(category, undefined, lang),
+        listAttributeValuesInRange(category, userId, range.from, range.to),
+      ]);
+      const byId = new Map(attributes.map((attribute) => [attribute.id, attribute]));
+      return values.flatMap((value) => {
+        const attribute = byId.get(value.attribute_id);
+        return attribute
+          ? [
+              {
+                id: value.id,
+                category,
+                label: attribute.label,
+                unitType: attribute.unit_type,
+                granularity: attribute.granularity,
+                valueNumber: Number(value.value_number),
+                measuredAt: value.measured_at,
+              },
+            ]
+          : [];
+      });
+    }),
+  );
+  return perCategory.flat();
+}
+
 export async function createMeasurementAttribute(
   category: "bio" | "perf",
   userId: string,
@@ -271,6 +308,14 @@ export async function createMeasurementAttribute(
       ]);
       if (!sourceA || !sourceB) {
         throw new HttpError(400, "MEASUREMENT_DERIVED_INVALID", "Derived sources not found");
+      }
+      // Sources must hold recorded values; a derived source has none (US-21.4-AC01).
+      if (sourceA.derived_operator || sourceB.derived_operator) {
+        throw new HttpError(
+          400,
+          "MEASUREMENT_DERIVED_INVALID",
+          "Derived sources must be recorded measurements",
+        );
       }
     }
 
@@ -364,6 +409,9 @@ export async function addMeasurementValue(
     throw new HttpError(403, "MEASUREMENT_NOT_ENABLED", "Measurement is not enabled");
   }
 
+  if (measuredAt && new Date(measuredAt).getTime() > Date.now()) {
+    throw new HttpError(400, "MEASUREMENT_DATE_IN_FUTURE", "Measurement date is in the future");
+  }
   assertWithinRange(attribute, valueNumber);
   await insertAttributeValue(category, userId, attributeId, valueNumber, measuredAt);
   return {
@@ -384,4 +432,22 @@ export async function updateMeasurementVisibility(
     throw new HttpError(404, "MEASUREMENT_ATTRIBUTE_NOT_FOUND", "Attribute not found");
   }
   await upsertSelection(category, userId, attributeId, isVisible);
+}
+
+/** The user's own recorded history for one definition, newest first (US-21.2-AC02). */
+export async function listMeasurementHistory(
+  category: "bio" | "perf",
+  userId: string,
+  attributeId: string,
+  limit: number,
+): Promise<MeasurementValue[]> {
+  if (!(await getAttributeById(category, attributeId))) {
+    throw new HttpError(404, "MEASUREMENT_ATTRIBUTE_NOT_FOUND", "Attribute not found");
+  }
+  const rows = await listAttributeValues(category, userId, attributeId, limit);
+  return rows.map((row) => ({
+    attributeId: row.attribute_id,
+    valueNumber: Number(row.value_number),
+    measuredAt: row.measured_at,
+  }));
 }
