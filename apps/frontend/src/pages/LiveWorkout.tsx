@@ -107,27 +107,61 @@ const LiveTime: React.FC<LiveTimeProps> = ({ session, seconds, className }) => {
 
 type SetTimerProps = {
   session: SessionWithExercises;
+  /** Seconds of work in each round of the current set's block, if it names any. */
+  workSec: number | null;
+  /** The round's work time ran out while this was on screen. */
+  onWorkDone: () => void;
   /** A recorded set is being corrected: only a running rest still matters. */
   correcting: boolean;
   disabled: boolean;
   onRestart: () => void;
 };
 
-/** The rest left, then the time on the current set and on its exercise. */
-const SetTimer: React.FC<SetTimerProps> = ({ session, correcting, disabled, onRestart }) => {
+/**
+ * The rest left, then the time on the current set and on its exercise. A timed round
+ * counts its work down instead, and ends by itself (ADR-069).
+ */
+const SetTimer: React.FC<SetTimerProps> = ({
+  session,
+  workSec,
+  onWorkDone,
+  correcting,
+  disabled,
+  onRestart,
+}) => {
   const { t } = useTranslation();
   const now = useClock(true);
   const due = currentPosition(session) !== null;
   const rest = session.paused_at ? 0 : restRemaining(session, now);
+  const work =
+    workSec === null || rest > 0 ? null : Math.max(0, workSec - setSeconds(session, now));
+  // Only a round seen running ends by itself: one that ran out while the page was
+  // closed waits for the athlete, who may not have done it.
+  const seenRunning = useRef(false);
+  useEffect(() => {
+    if (work === null || correcting || disabled) {
+      return;
+    }
+    if (work > 0) {
+      seenRunning.current = true;
+    } else if (seenRunning.current) {
+      seenRunning.current = false;
+      onWorkDone();
+    }
+  });
   if (rest === 0 && (!due || correcting)) {
     return null;
   }
   const resting = rest > 0;
   return (
     <div className="live-rest">
-      <span>{t(resting ? "liveWorkout.rest" : "liveWorkout.setTime")}</span>
+      <span>
+        {t(
+          resting ? "liveWorkout.rest" : work === null ? "liveWorkout.setTime" : "liveWorkout.work",
+        )}
+      </span>
       <span className="live-rest__value" role="timer">
-        {formatClock(resting ? rest : setSeconds(session, now))}
+        {formatClock(resting ? rest : (work ?? setSeconds(session, now)))}
       </span>
       {due ? (
         <span className="typography-supporting text-secondary">
@@ -151,6 +185,8 @@ const SetTimer: React.FC<SetTimerProps> = ({ session, correcting, disabled, onRe
 };
 
 type CurrentSetProps = {
+  /** Lets a timed round submit its values when its work time ends. */
+  formRef: React.Ref<HTMLFormElement>;
   position: LivePosition;
   loadUnit: LoadUnit;
   disabled: boolean;
@@ -162,6 +198,7 @@ type CurrentSetProps = {
 
 /** The set to do now, or a recorded one to correct: its target, the values, and the actions. */
 const CurrentSet: React.FC<CurrentSetProps> = ({
+  formRef,
   position,
   loadUnit,
   disabled,
@@ -207,16 +244,26 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
   };
 
   return (
-    <FormStack className="live-set" noValidate onSubmit={complete} aria-labelledby="live-set-title">
+    <FormStack
+      ref={formRef}
+      className="live-set"
+      noValidate
+      onSubmit={complete}
+      aria-labelledby="live-set-title"
+    >
       <div className="live-set__heading">
         <h2 ref={heading} tabIndex={-1} id="live-set-title" className="typography-section-title">
           {exerciseName(t, exercise)}
         </h2>
         <p className="text-secondary">
-          {t(correcting ? "liveWorkout.current.correcting" : "liveWorkout.current.setOf", {
-            number: setNumber,
-            count: setCount,
-          })}
+          {t(
+            correcting
+              ? "liveWorkout.current.correcting"
+              : position.block
+                ? "liveWorkout.current.roundOf"
+                : "liveWorkout.current.setOf",
+            { number: setNumber, count: setCount },
+          )}
         </p>
       </div>
       <p className="live-set__target text-secondary">
@@ -412,6 +459,7 @@ const LiveWorkout: React.FC = () => {
   const { query, command, finish, update } = useLiveWorkout(id);
   const [finishing, setFinishing] = useState(false);
   const [correctingId, setCorrectingId] = useState<string | null>(null);
+  const setForm = useRef<HTMLFormElement>(null);
   const session = query.data;
   const active = session?.status === "in_progress";
   const paused = Boolean(session?.paused_at);
@@ -561,13 +609,17 @@ const LiveWorkout: React.FC = () => {
                   <FormFeedback tone="info">{t("liveWorkout.pausedNotice")}</FormFeedback>
                 ) : null}
                 <SetTimer
+                  key={current?.set.id}
                   session={session}
+                  workSec={current?.block?.work_sec ?? null}
+                  onWorkDone={() => setForm.current?.requestSubmit()}
                   correcting={Boolean(correcting)}
                   disabled={busy || paused}
                   onRestart={() => run({ kind: "restartSetTimer" })}
                 />
                 {position ? (
                   <CurrentSet
+                    formRef={setForm}
                     key={`${position.set.id}:${loadUnit}:${position.set.status}`}
                     position={position}
                     loadUnit={loadUnit}
@@ -593,15 +645,21 @@ const LiveWorkout: React.FC = () => {
                     }
                   />
                 ) : (
-                  <div className="training-empty">{t("liveWorkout.current.done")}</div>
+                  <div className="training-empty">
+                    {t(
+                      session.exercises.length > 0
+                        ? "liveWorkout.current.done"
+                        : "liveWorkout.current.empty",
+                    )}
+                  </div>
                 )}
                 {next ? (
                   <TrainingSummaryCard
                     title={exerciseName(t, next.exercise)}
-                    meta={t("liveWorkout.current.next", {
-                      number: next.setNumber,
-                      count: next.setCount,
-                    })}
+                    meta={t(
+                      next.block ? "liveWorkout.current.nextRound" : "liveWorkout.current.next",
+                      { number: next.setNumber, count: next.setCount },
+                    )}
                     supporting={
                       valuesSummary(t, next.set.planned, loadUnit) ||
                       t("liveWorkout.current.noTarget")

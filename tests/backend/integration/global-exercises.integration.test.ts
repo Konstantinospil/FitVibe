@@ -97,6 +97,20 @@ describeWithTestDatabase("Integration: global exercises", () => {
     );
   });
 
+  it("offers athletes their own, global and public exercises, but no archived or private ones (#289)", async () => {
+    const other = await signInNewAthlete(app, "other");
+    const own = (name: string) => ({ ...SQUAT, name });
+    await create(own("Global"));
+    await create(own("Mine"), athlete.bearer);
+    await create({ ...own("Shared"), is_public: true }, other.bearer);
+    await create(own("Private to another"), other.bearer);
+    const archived = await create(own("Archived"), athlete.bearer);
+    expect((await archive(archived.body.id, athlete.bearer)).status).toBe(204);
+
+    expect((await list({}, athlete.bearer)).sort()).toEqual(["Global", "Mine", "Shared"]);
+    expect(await list({ q: "shar" }, athlete.bearer)).toEqual(["Shared"]);
+  });
+
   it("lists only global exercises for the catalogue filter", async () => {
     await create(SQUAT);
     expect((await create({ ...SQUAT, name: "My squat" }, athlete.bearer)).status).toBe(201);

@@ -33,6 +33,7 @@ const APP_ROUTES = [
   "/",
   "/calendar",
   "/log",
+  "/start",
   "/insights",
   "/library",
   "/dashboard",

@@ -17,7 +17,10 @@
     "values": "Lo que hiciste",
     "next": "Siguiente: serie {{number}} de {{count}}",
     "done": "Todas las series están registradas. Añade una serie o un ejercicio, o termina el entrenamiento.",
-    "correcting": "Corrigiendo la serie {{number}} de {{count}}"
+    "correcting": "Corrigiendo la serie {{number}} de {{count}}",
+    "roundOf": "Ronda {{number}} de {{count}}",
+    "nextRound": "Siguiente: ronda {{number}} de {{count}}",
+    "empty": "Añade tu primer ejercicio en el plan del entrenamiento."
   },
   "outline": {
     "title": "Plan del entrenamiento"
@@ -59,9 +62,17 @@
   "errors": {
     "save": "No se pudo guardar el cambio. Inténtalo de nuevo.",
     "notActive": "Este entrenamiento ya no está en curso. Ábrelo para ver lo registrado.",
-    "invalidSet": "Revisa {{field}}."
+    "invalidSet": "Revisa {{field}}.",
+    "load": "No se han podido cargar tus entrenamientos en curso.",
+    "start": "No se ha podido empezar el entrenamiento. Inténtalo de nuevo."
   },
   "setTime": "Esta serie",
   "exerciseTime": "Este ejercicio: {{value}}",
-  "ofTotal": "{{value}} de {{total}}"
+  "ofTotal": "{{value}} de {{total}}",
+  "work": "Trabajo",
+  "start": {
+    "description": "Empieza sin plan y añade ejercicios mientras entrenas.",
+    "action": "Empezar entrenamiento vacío",
+    "several": "Tienes más de un entrenamiento en curso. Elige cuál quieres continuar."
+  }
 }

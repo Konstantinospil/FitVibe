@@ -742,4 +742,86 @@ describe("LiveWorkout", () => {
     );
     expect(await currentSet()).toBeInTheDocument();
   });
+
+  it("asks for a first exercise when the workout is empty (ADR-069)", async () => {
+    mocked.getSession.mockResolvedValue(liveSession({ exercises: [], set_started_at: START }));
+    renderLive();
+
+    expect(await screen.findByText("liveWorkout.current.empty")).toBeInTheDocument();
+    expect(screen.queryByText("liveWorkout.current.done")).not.toBeInTheDocument();
+  });
+
+  /** Timed rounds: 20 s of work each, counted down (ADR-069, #290). */
+  describe("interval rounds", () => {
+    const WORK_SEC = 20;
+    /** Round 1 is done; round 2 started `runningSec` seconds before the fixed clock. */
+    const interval = (runningSec: number, overrides: Partial<SessionWithExercises> = {}) => {
+      const value = liveSession({ set_started_at: iso(630 - runningSec), ...overrides });
+      value.exercises[0].block_id = "block-1";
+      value.blocks = [
+        {
+          id: "block-1",
+          kind: "interval",
+          name: null,
+          rounds: 2,
+          work_sec: WORK_SEC,
+          rest_sec: 10,
+          round_rest_sec: null,
+        },
+      ];
+      return value;
+    };
+    /** Moves the clock on and waits for the page's next tick. */
+    const tickTo = async (seconds: number, expected: string) => {
+      vi.setSystemTime(new Date(iso(seconds)));
+      await waitFor(
+        () => expect(screen.getByText("liveWorkout.work").nextSibling).toHaveTextContent(expected),
+        { timeout: 3000 },
+      );
+    };
+
+    it("counts the round's work down and records it when the time is up", async () => {
+      mocked.getSession.mockResolvedValue(interval(5));
+      mocked.recordSet.mockResolvedValue(afterSecondSet());
+      renderLive();
+
+      expect(
+        await screen.findByText("liveWorkout.current.roundOf(number=2,count=2)"),
+      ).toBeInTheDocument();
+      await tickTo(630, "0:15");
+      expect(mocked.recordSet).not.toHaveBeenCalled();
+
+      // What the athlete entered meanwhile is saved with the round.
+      fireEvent.change(screen.getByLabelText("workoutEditor.fields.repetitions"), {
+        target: { value: "12" },
+      });
+      vi.setSystemTime(new Date(iso(630 + WORK_SEC)));
+      await waitFor(() => expect(mocked.recordSet).toHaveBeenCalledTimes(1), { timeout: 3000 });
+      expect(mocked.recordSet).toHaveBeenCalledWith(
+        "session-1",
+        "set-2",
+        expect.objectContaining({ status: "completed", reps: 12 }),
+      );
+    });
+
+    it("leaves a round to the athlete that ran out while the page was closed", async () => {
+      mocked.getSession.mockResolvedValue(interval(WORK_SEC + 60));
+      renderLive();
+
+      await currentSet();
+      await tickTo(632, "0:00");
+      await tickTo(634, "0:00");
+      expect(mocked.recordSet).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: "liveWorkout.actions.completeSet" })).toBeEnabled();
+    });
+
+    it("holds the round's time while paused", async () => {
+      mocked.getSession.mockResolvedValue(interval(5, { paused_at: iso(630) }));
+      renderLive();
+
+      await currentSet();
+      await tickTo(630 + WORK_SEC * 2, "0:15");
+      expect(mocked.recordSet).not.toHaveBeenCalled();
+    });
+  });
 });

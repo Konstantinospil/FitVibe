@@ -1,4 +1,4 @@
-// Test ownership: #365 (live workout execution, ADR-043); reload/resume: #290.
+// Test ownership: #365 (live workout execution, ADR-043); reload/resume and rounds: #290.
 // Session page → Start → record against the real backend: complete a set with
 // changed values, skip one, add one and complete it, pause and resume, then
 // finish. Reloading mid-rest and while paused loses nothing, because the screen
@@ -253,5 +253,51 @@ test.describe("Live workout", () => {
         weight_kg: 60,
       }),
     ]);
+  });
+
+  test("interval rounds run by themselves: work, rest and the next round (ADR-069)", async ({
+    page,
+  }, testInfo) => {
+    const TABATA = { rounds: 2, work_sec: 4, rest_sec: 3 };
+    const exercise = await createExercise(page, `Sprint ${testInfo.testId}-${Date.now()}`);
+    const { today } = scheduleDays();
+    const session = await createPlannedSession(page, {
+      title: `Intervals ${testInfo.testId}`,
+      plannedAt: at(new Date(today.getTime() + LIVE_DAY_OFFSET * DAY_MS), BASE_HOUR + 5, 0),
+      extra: {
+        exercises: [
+          {
+            order: 1,
+            exercise_id: exercise.id,
+            block_ref: 1,
+            sets: Array.from({ length: TABATA.rounds }, (_, index) => ({
+              order: index + 1,
+              planned: { duration_sec: TABATA.work_sec, rest_sec: TABATA.rest_sec },
+            })),
+          },
+        ],
+        blocks: [{ ref: 1, kind: "interval", ...TABATA }],
+      },
+    });
+    await page.goto(`/start/${session.id}`);
+    await waitForApp(page);
+    await page.getByRole("button", { name: workoutEditor.actions.start, exact: true }).click();
+
+    const round = (number) =>
+      page.getByText(fill(liveWorkout.current.roundOf, { number, count: TABATA.rounds }));
+    await expect(round(1)).toBeVisible();
+    await expect(page.getByText(liveWorkout.work, { exact: true })).toBeVisible();
+    // Nothing is clicked from here on.
+    await expect(page.getByText(liveWorkout.rest, { exact: true })).toBeVisible();
+    await expect(round(2)).toBeVisible();
+    await expect(page.getByText(liveWorkout.work, { exact: true })).toBeVisible();
+    await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
+
+    const { exercises } = await fetchSession(page, session.id);
+    expect(exercises[0].sets).toHaveLength(TABATA.rounds);
+    for (const set of exercises[0].sets) {
+      expect(set).toMatchObject({ status: "completed", duration_sec: TABATA.work_sec });
+      expect(set.work_sec).toBeGreaterThanOrEqual(TABATA.work_sec);
+    }
   });
 });

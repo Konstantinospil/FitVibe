@@ -1,4 +1,5 @@
 import type {
+  SessionBlock,
   SessionExercise,
   SessionExerciseSet,
   SessionWithExercises,
@@ -10,7 +11,10 @@ import { SET_METRIC_FIELDS, type SetMetricField } from "../forms/setMetrics";
  * state; these helpers only read the session it returned.
  */
 
-export const liveWorkoutPath = (sessionId: string) => `/start/${sessionId}`;
+/** Continues the workout in progress, or starts one without a plan (ADR-069). */
+export const START_WORKOUT_PATH = "/start";
+
+export const liveWorkoutPath = (sessionId: string) => `${START_WORKOUT_PATH}/${sessionId}`;
 
 export const liveSessionQueryKey = (sessionId: string) => ["live-session", sessionId] as const;
 
@@ -25,20 +29,43 @@ export interface LivePosition {
   /** 1-based position of the set within its exercise. */
   setNumber: number;
   setCount: number;
+  /** The block the exercise belongs to; each of its sets is a round. */
+  block?: SessionBlock;
 }
 
 const isOpen = (set: SessionExerciseSet) => set.status === "planned";
 
-/** Every set still to do, in the server's order; skipped exercises are left out. */
+/**
+ * Every set still to do, in the server's order; skipped exercises are left out. A
+ * block's exercises take turns, round by round, as in the server's `currentSetId`.
+ */
 export function openPositions(session: SessionWithExercises): LivePosition[] {
+  const blocks = new Map((session.blocks ?? []).map((block) => [block.id, block]));
+  const startOf = ({ block_id, order_index }: SessionExercise) =>
+    session.exercises.find((other) => block_id && other.block_id === block_id)?.order_index ??
+    order_index;
   return session.exercises
     .filter((exercise) => exercise.status !== "skipped")
     .flatMap((exercise) =>
       exercise.sets.flatMap((set, index) =>
         isOpen(set)
-          ? [{ exercise, set, setNumber: index + 1, setCount: exercise.sets.length }]
+          ? [
+              {
+                exercise,
+                set,
+                setNumber: index + 1,
+                setCount: exercise.sets.length,
+                block: exercise.block_id ? blocks.get(exercise.block_id) : undefined,
+              },
+            ]
           : [],
       ),
+    )
+    .sort(
+      (a, b) =>
+        startOf(a.exercise) - startOf(b.exercise) ||
+        a.set.order_index - b.set.order_index ||
+        a.exercise.order_index - b.exercise.order_index,
     );
 }
 

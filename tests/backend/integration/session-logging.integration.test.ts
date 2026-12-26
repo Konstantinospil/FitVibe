@@ -221,6 +221,27 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
     }
   });
 
+  it("keeps nothing of a save that fails halfway (#289)", async () => {
+    const good = { order: 1, exercise_id: exerciseId, sets: [{ order: 1, reps: 5 }] };
+    // Passes every check of the request, but the database refuses the unknown exercise.
+    const exercises = [good, { order: 2, exercise_id: uuidv4() }];
+
+    const log = await post({ status: "completed", planned_at: hoursFromNow(-2), exercises });
+    expect(log.status).toBeGreaterThanOrEqual(400);
+    expect(await db("sessions").where({ owner_id: athlete.userId })).toEqual([]);
+
+    const planned = await post({ planned_at: hoursFromNow(-2), exercises: [good] });
+    const stored = () => db("sessions").where({ id: planned.body.id }).first();
+    const before = await stored();
+    const finish = await patch(planned.body.id, { status: "completed", exercises });
+    expect(finish.status).toBeGreaterThanOrEqual(400);
+    expect(await stored()).toEqual(before);
+    expect(before).toMatchObject({ status: "planned", started_at: null, completed_at: null });
+    expect(
+      await db("session_exercises").where({ session_id: planned.body.id }).pluck("exercise_id"),
+    ).toEqual([exerciseId]);
+  });
+
   it("reuses a logged workout as a prescription", async () => {
     const logged = await post({
       status: "completed",

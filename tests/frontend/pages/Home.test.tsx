@@ -1,5 +1,5 @@
 import React from "react";
-import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -140,6 +140,27 @@ describe("Home", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
+
+  it.each([
+    ["workoutEditor.actions.start", "/start"],
+    ["homeSurface.actions.log", "/log"],
+    ["homeSurface.actions.plan", "/calendar"],
+    ["homeSurface.actions.journal", "/journal"],
+  ])("opens the page behind %s (#288)", async (name, path) => {
+    const Location = () => <p>{useLocation().pathname}</p>;
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="*" element={<Location />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(await screen.findByText(path)).toBeInTheDocument();
+  });
 
   it("renders the production Home contract", async () => {
     renderHome();

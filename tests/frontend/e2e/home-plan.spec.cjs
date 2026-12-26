@@ -1,6 +1,6 @@
-// Test ownership: #289 (entry-point navigation, Home → Plan).
+// Test ownership: #289 (entry-point navigation, Home → Plan), #288 (Home's Plan action).
 // Home → Calendar → Plan a workout against the real backend: the athlete leaves
-// Home through the main navigation, picks a day, plans a workout with one
+// Home through its Plan action, picks a day, plans a workout with one
 // exercise in the workout editor, finds it under that day and opens it. The
 // server stores it as a planned, private workout at the start of that day.
 const { test, expect } = require("./fixtures.cjs");
@@ -16,7 +16,6 @@ const {
 const {
   calendarSurface,
   homeSurface,
-  navigation,
   sessionDetail,
   workoutEditor,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
@@ -47,10 +46,7 @@ test.describe("Home → Plan", () => {
     await waitForApp(page);
     await expect(page.getByRole("heading", { level: 1, name: homeSurface.title })).toBeVisible();
 
-    await page
-      .getByRole("navigation", { name: navigation.main, exact: true })
-      .getByRole("link", { name: navigation.calendar, exact: true })
-      .click();
+    await page.getByRole("button", { name: homeSurface.actions.plan, exact: true }).click();
     await expect(page).toHaveURL(/\/calendar$/);
     await expect(
       page.getByRole("heading", { level: 1, name: calendarSurface.title }),
@@ -84,7 +80,6 @@ test.describe("Home → Plan", () => {
     await exerciseList.selectOption({ label: exerciseName });
     await editor
       .getByRole("button", { name: workoutEditor.actions.addExercise, exact: true })
-      .first()
       .click();
 
     await editor.getByRole("button", { name: workoutEditor.actions.plan, exact: true }).click();
