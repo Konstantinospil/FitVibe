@@ -18,6 +18,7 @@ const athleteRoutes = [
   "/calendar",
   "/journal",
   "/log",
+  "/start",
   "/insights",
   "/library",
   "/dashboard",
