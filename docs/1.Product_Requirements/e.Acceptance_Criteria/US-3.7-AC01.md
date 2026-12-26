@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.7-AC01  
 **Story ID**: [US-3.7](../d.User_stories/US-3.7-content-reporting.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
@@ -35,9 +35,9 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+
+- `tests/backend/integration/community-criteria.integration.test.ts`: a repeated report of a workout or a comment is stored once
 
 ## Related Artifacts
 
@@ -49,6 +49,4 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ---
 
-**Last Updated**: 2026-12-26  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

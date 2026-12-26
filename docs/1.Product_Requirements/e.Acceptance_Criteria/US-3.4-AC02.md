@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.4-AC02  
 **Story ID**: [US-3.4](../d.User_stories/US-3.4-comments.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -35,9 +35,11 @@ E2E tests verify comment display.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+
+- `tests/backend/modules/feed/feed.controller.test.ts`: 50 by default and at most 200
+- `tests/frontend/components/FeedWorkoutDialog.test.tsx`: author, time and text
+- `tests/frontend/e2e/community.spec.cjs`: comments are listed
 
 ## Related Artifacts
 
@@ -49,6 +51,4 @@ E2E tests verify comment display.
 
 ---
 
-**Last Updated**: 2026-12-26  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

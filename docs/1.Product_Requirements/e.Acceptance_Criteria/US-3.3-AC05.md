@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.3-AC05  
 **Story ID**: [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + component + visual  
 **Created**: 2026-12-03  
-**Updated**: 2026-12-03
+**Updated**: 2026-12-26
 
 ---
 
@@ -42,8 +42,13 @@ Integration + component + visual.
 - **Requirement**: [FR-011](../a.Requirements/FR-011-sharing-and-community.md)
 - **ADR**: [ADR-053](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)
 
+## Verification
+
+Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+
+- `tests/backend/integration/feed-nods-billboard.integration.test.ts`: the month, the ranking, all ties and who counts
+- `tests/frontend/pages/Home.test.tsx`: the Billboard, and its empty and error states
+
 ---
 
-**Last Updated**: 2026-12-03  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26
