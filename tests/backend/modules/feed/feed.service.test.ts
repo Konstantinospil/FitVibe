@@ -155,9 +155,17 @@ describe("Feed Service", () => {
           visibility: "private",
           recurrence_rule: null,
           include_actual: false,
+          notes: null,
         },
         { sharedSourceOwnerId: ownerId },
       );
+    });
+
+    it("keeps the athlete's own notes when they copy their own shared workout", async () => {
+      mockFeedRepo.findSessionById.mockResolvedValue({ ...sharedSource, owner_id: userId });
+      await feedService.cloneSessionFromFeed(userId, sessionId);
+      const [, , dto] = mockSessionsCloneService.cloneOne.mock.calls[0];
+      expect(dto).not.toHaveProperty("notes");
     });
 
     it("plans the copy for now when no start time is given", async () => {
