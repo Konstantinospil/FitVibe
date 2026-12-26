@@ -194,6 +194,40 @@ describeWithTestDatabase("Integration: Exercise Snapshots", () => {
     expect(preservedSnapshot.exercise_name).not.toBe("Modified Exercise Name");
   });
 
+  it("keeps the recorded name when a workout is edited after a rename (#289)", async () => {
+    const send = (method: "post" | "put" | "patch", path: string, body: object) =>
+      request(app)[method](`/api/v1${path}`).set("Authorization", `Bearer ${authToken}`).send(body);
+    const exercises = (reps: number) => [
+      { order: 1, exercise_id: exerciseId, sets: [{ order: 1, planned: { reps } }] },
+    ];
+    const planned = await send("post", "/sessions", {
+      planned_at: new Date(Date.now() - 3_600_000).toISOString(),
+      exercises: exercises(5),
+    });
+    expect(planned.status).toBe(201);
+    const path = `/sessions/${planned.body.id}`;
+    const rows = () => db("session_exercises").where({ session_id: planned.body.id });
+    const [before] = await rows();
+    await send("put", `/exercises/${exerciseId}`, { name: "Modified Exercise Name" });
+
+    const edited = await send("patch", path, { exercises: exercises(6) });
+    expect(edited.status).toBe(200);
+    expect(edited.body.exercises[0]).toMatchObject({
+      exercise_name: "Original Exercise Name",
+      sets: [expect.objectContaining({ planned: expect.objectContaining({ reps: 6 }) })],
+    });
+    // The row was replaced, and still carries the name recorded first.
+    const [replaced] = await rows();
+    expect(replaced.id).not.toBe(before.id);
+
+    // Once completed, the exercises can't be replaced at all.
+    expect((await send("patch", path, { status: "completed" })).status).toBe(200);
+    expect((await send("patch", path, { exercises: exercises(7) })).status).toBe(409);
+    expect(await rows()).toEqual([
+      expect.objectContaining({ id: replaced.id, exercise_name: "Original Exercise Name" }),
+    ]);
+  });
+
   it("should preserve exercise name snapshot when exercise is archived", async () => {
     // Create a session with the exercise
     const tomorrow = new Date();

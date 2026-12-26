@@ -117,16 +117,14 @@ describe("WorkoutEditor", () => {
 
     fireEvent.change(select, { target: { value: "exercise-1" } });
 
-    const addButton = screen
-      .getAllByRole("button", { name: "workoutEditor.actions.addExercise" })
-      .find((button) => button.textContent === "workoutEditor.actions.addExercise");
-
-    expect(addButton).toBeDefined();
+    // One button only, with its label visible (#289).
+    const addButton = screen.getByRole("button", { name: "workoutEditor.actions.addExercise" });
+    expect(addButton).toHaveTextContent("workoutEditor.actions.addExercise");
     await waitFor(() => {
       expect(addButton).toBeEnabled();
     });
 
-    fireEvent.click(addButton as HTMLButtonElement);
+    fireEvent.click(addButton);
 
     await screen.findByLabelText("workoutEditor.fields.repetitions");
   };
@@ -465,13 +463,11 @@ describe("WorkoutEditor", () => {
     await screen.findByRole("option", { name: "Back squat" });
     fireEvent.change(select, { target: { value: "exercise-squat" } });
 
-    const addButton = screen
-      .getAllByRole("button", { name: "workoutEditor.actions.addExercise" })
-      .find((button) => button.textContent === "workoutEditor.actions.addExercise");
-
-    expect(addButton).toBeDefined();
+    // One button only, with its label visible (#289).
+    const addButton = screen.getByRole("button", { name: "workoutEditor.actions.addExercise" });
+    expect(addButton).toHaveTextContent("workoutEditor.actions.addExercise");
     await waitFor(() => expect(addButton).toBeEnabled());
-    fireEvent.click(addButton as HTMLButtonElement);
+    fireEvent.click(addButton);
 
     expect(await screen.findByLabelText("workoutEditor.fields.repetitions")).toBeInTheDocument();
   });
