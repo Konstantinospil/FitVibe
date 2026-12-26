@@ -56,7 +56,7 @@
 
 [data-component="checkbox"],[data-component="switch"]{display:flex;flex-direction:column;gap:var(--space-xs)}
 [data-component="checkbox"][data-state="disabled"],[data-component="switch"][data-state="disabled"]{opacity:var(--opacity-disabled)}
-[data-component="checkbox"] label,[data-component="switch"] label{display:inline-flex;align-items:flex-start;gap:var(--space-sm);cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-family-body);font-weight:var(--font-weight-regular);font-size:var(--type-control-size);line-height:var(--type-control-line-height);letter-spacing:var(--type-control-letter-spacing)}
+[data-component="checkbox"] label,[data-component="switch"] label{position:relative;display:inline-flex;align-items:flex-start;gap:var(--space-sm);cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-family-body);font-weight:var(--font-weight-regular);font-size:var(--type-control-size);line-height:var(--type-control-line-height);letter-spacing:var(--type-control-letter-spacing)}
 [data-component="switch"] label{align-items:center}
 [data-component="checkbox"][data-state="disabled"] label,[data-component="switch"][data-state="disabled"] label{cursor:not-allowed}
 [data-component="checkbox"] [data-slot="checkbox-box"]{width:var(--control-checkbox-size);height:var(--control-checkbox-size);flex:none;display:grid;place-items:center;border-radius:var(--radius-sm);border:var(--control-strong-border-width) solid var(--color-secondary);background:var(--color-surface);color:var(--color-secondary-on);transition:background var(--control-transition-duration) ease,border-color var(--control-transition-duration) ease;pointer-events:none}
@@ -74,6 +74,8 @@
 [data-component="switch"][data-state="disabled"][data-checked="true"] [data-slot="switch-thumb"]{background:var(--color-text-muted);border-color:var(--color-text-muted)}
 [data-component="switch"]:focus-within [data-slot="switch-track"]{outline:var(--control-strong-border-width) solid var(--color-focus);outline-offset:var(--control-switch-inset)}
 [data-component="switch"][data-state="disabled"] [data-slot="switch-track"]{cursor:not-allowed}
+/* The label is the containing block of its hidden input. Without it, the input is laid out outside the
+   scrolling content, and focusing it scrolls the whole app shell out of view. */
 [data-component="checkbox"] input,[data-component="switch"] input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Shared field controls */
