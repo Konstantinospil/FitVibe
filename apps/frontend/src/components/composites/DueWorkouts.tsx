@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@fitvibe/ui";
 import { Play } from "lucide-react";
 import { TrainingSummaryCard } from "./TrainingSurface";
-import { START_WORKOUT_PATH } from "../../lib/execution/liveWorkout";
+import { START_WORKOUT_PATH } from "../../lib/execution/livePaths";
 import { useStartSession } from "../../lib/execution/useStartSession";
 import { CALENDAR_QUERY_KEY } from "../../lib/scheduling/calendarQuery";
 import { localDateKey } from "../../lib/scheduling/sessionSchedule";

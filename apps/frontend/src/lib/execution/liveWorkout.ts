@@ -11,13 +11,6 @@ import { SET_METRIC_FIELDS, type SetMetricField } from "../forms/setMetrics";
  * state; these helpers only read the session it returned.
  */
 
-/** Continues the workout in progress, or starts one without a plan (ADR-069). */
-export const START_WORKOUT_PATH = "/start";
-
-export const liveWorkoutPath = (sessionId: string) => `${START_WORKOUT_PATH}/${sessionId}`;
-
-export const liveSessionQueryKey = (sessionId: string) => ["live-session", sessionId] as const;
-
 /** Fields shown when a set has no target: repetitions with load. */
 const DEFAULT_FIELDS = SET_METRIC_FIELDS.filter(
   ({ metric }) => metric === "reps" || metric === "weight_kg",

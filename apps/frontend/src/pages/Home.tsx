@@ -12,7 +12,7 @@ import {
   type SessionListItem,
 } from "../services/api";
 import { DueWorkouts } from "../components/composites/DueWorkouts";
-import { FeedWorkoutDialog } from "../components/composites/FeedWorkoutDialog";
+import { LazyFeedWorkoutDialog } from "../components/composites/LazyFeedWorkoutDialog";
 import HomeFeedCard from "../components/composites/HomeFeedCard";
 import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
@@ -296,7 +296,7 @@ const Home: React.FC = () => {
         </TrainingPanel>
       </div>
       {openWorkout ? (
-        <FeedWorkoutDialog
+        <LazyFeedWorkoutDialog
           item={openWorkout}
           viewerId={viewerId}
           onClose={() => setOpenWorkout(null)}

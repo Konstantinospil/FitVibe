@@ -6,7 +6,7 @@ import { Button } from "@fitvibe/ui";
 import { FormFeedback } from "../components/composites/FormStack";
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
-import { liveWorkoutPath } from "../lib/execution/liveWorkout";
+import { liveWorkoutPath } from "../lib/execution/livePaths";
 import { useStartSession } from "../lib/execution/useStartSession";
 import { createSession, listSessions } from "../services/sessionApi";
 

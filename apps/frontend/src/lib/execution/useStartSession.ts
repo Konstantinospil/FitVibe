@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { updateSession } from "../../services/sessionApi";
 import { CALENDAR_QUERY_KEY } from "../scheduling/calendarQuery";
-import { liveSessionQueryKey, liveWorkoutPath } from "./liveWorkout";
+import { liveSessionQueryKey, liveWorkoutPath } from "./livePaths";
 
 /**
  * Starts a planned workout and opens it live. `plannedId` returns its id, and may
