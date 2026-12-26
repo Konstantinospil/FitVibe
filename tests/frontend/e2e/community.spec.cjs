@@ -1,7 +1,7 @@
 // Test ownership: #366 (US-3.3, US-3.5, US-3.6, US-4.6).
 // Two registered athletes against the real backend. The first shares a workout from
 // its session page; the second finds it on Home, nods it onto the Billboard, bookmarks
-// it, follows the athlete and copies it into their own plan. A second scenario saves a
+// it, follows the athlete, copies it into their own plan and does it now. A second scenario saves a
 // workout to the Library and plans it again.
 const { test, expect } = require("./fixtures.cjs");
 const {
@@ -18,6 +18,7 @@ const {
   fetchSession,
   scheduleDays,
 } = require("./schedule-helpers.cjs");
+const liveWorkout = require("../../../apps/frontend/src/i18n/locales/en/liveWorkout.json");
 const {
   feedWorkout,
   follow,
@@ -50,7 +51,10 @@ test.describe("Community", () => {
     await preparePage(page, { authenticated: true, account: athleteAccount });
   });
 
-  test("share, nod, bookmark, follow and copy a workout", async ({ page, browser }, testInfo) => {
+  test("share, nod, bookmark, follow, copy and start a workout", async ({
+    page,
+    browser,
+  }, testInfo) => {
     const title = uniqueName("Shared");
     const ownerPage = await browser.newPage();
     let sharedId;
@@ -113,6 +117,29 @@ test.describe("Community", () => {
       source_session_id: sharedId,
     });
     expect(new Date(copy.planned_at).toISOString()).toBe(start.toISOString());
+
+    // Do it now: another copy, already running (#290).
+    await page.goto("/");
+    await waitForApp(page);
+    await details.first().click();
+    await dialog
+      .getByRole("button", { name: librarySurface.workouts.actions.start, exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/start\/[0-9a-f-]+$/);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    const running = sessionIdOf(page);
+    expect(running).not.toBe(copy.id);
+    expect(await fetchSession(page, running)).toMatchObject({
+      status: "in_progress",
+      visibility: "private",
+      source_session_id: sharedId,
+    });
+    await page.getByRole("button", { name: liveWorkout.actions.finish, exact: true }).click();
+    await page
+      .getByRole("dialog", { name: liveWorkout.finish.title })
+      .getByRole("button", { name: liveWorkout.actions.saveCompleted, exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${running}$`));
 
     // The bookmark is in the Library and can be removed from there.
     await page.goto("/library?tab=bookmarks");

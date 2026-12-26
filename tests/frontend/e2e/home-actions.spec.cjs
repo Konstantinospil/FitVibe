@@ -1,13 +1,13 @@
 // Test ownership: #288 (Home's New action), #290 (Start without a workout, ADR-069).
 // Home's actions against the real backend. New opens the workout editor on Home and
-// saves a planned, private workout. Start opens an empty workout, which is filled while
-// training, is continued by the same action after leaving it, and is finished as an
-// ordinary completed workout. Home's Plan, Log and Journal actions are covered by
+// saves a planned, private workout; phones add exercises with a plus (#289). Start is
+// there for a workout planned for today; once it runs, Home continues it. `/start`
+// itself opens an empty workout, which is filled while training. Home's Plan, Log and Journal actions are covered by
 // home-plan, manual-log and daily-tracking.
 const { AxeBuilder } = require("@axe-core/playwright");
 const { test, expect } = require("./fixtures.cjs");
 const { preparePage, waitForApp } = require("./server-helpers.cjs");
-const { createExercise, fetchSession } = require("./schedule-helpers.cjs");
+const { createExercise, createPlannedSession, fetchSession } = require("./schedule-helpers.cjs");
 const {
   homeSurface,
   planner,
@@ -66,15 +66,74 @@ test.describe("Home actions", () => {
     expect(saved.exercises.map(({ exercise_id }) => exercise_id)).toEqual([exercise.id]);
   });
 
-  test("Start fills an empty workout, continues it and finishes it", async ({ page }, testInfo) => {
+  test("the editor adds exercises with one button: a plus on phones", async ({
+    page,
+  }, testInfo) => {
+    const exercise = await createExercise(page, `Plus press ${testInfo.testId}-${Date.now()}`);
+    await openHome(page);
+    await button(page, homeSurface.actions.new).click();
+    const editor = page.getByRole("dialog", { name: workoutEditor.title });
+    // Playwright, like a screen reader, only finds buttons that aren't hidden.
+    const add = button(editor, workoutEditor.actions.addExercise);
+    await expect(add).toHaveCount(1);
+    await expect(add).toHaveText(workoutEditor.actions.addExercise);
+
+    await page.setViewportSize(PHONE);
+    await expect(add).toHaveCount(1);
+    await expect(add).toHaveText("");
+    await addExercise(editor, exercise.name);
+    await expect(editor.getByLabel(workoutEditor.fields.repetitions)).toBeVisible();
+  });
+
+  test("Start runs the workout planned for today, and Home continues it", async ({
+    page,
+  }, testInfo) => {
+    await page.setViewportSize(PHONE);
+    const title = `Today ${testInfo.testId}-${Date.now()}`;
+    const exercise = await createExercise(page, `Today press ${testInfo.testId}-${Date.now()}`);
+    const planned = await createPlannedSession(page, {
+      title,
+      plannedAt: new Date(),
+      extra: { exercises: [{ exercise_id: exercise.id, order: 1 }] },
+    });
+
+    await openHome(page);
+    const start = button(page, `${workoutEditor.actions.start}: ${title}`);
+    await expect(start).toHaveText(workoutEditor.actions.start);
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations).toEqual([]);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      "no sideways scrolling",
+    ).toBe(true);
+    await start.click();
+    await expect(page).toHaveURL(new RegExp(`/start/${planned.id}$`));
+    await expect(button(page, liveWorkout.actions.finish)).toBeVisible();
+    expect(await fetchSession(page, planned.id)).toMatchObject({ status: "in_progress" });
+
+    await openHome(page);
+    await expect(start).toHaveCount(0);
+    await button(page, sessionDetail.continue).click();
+    await expect(page).toHaveURL(new RegExp(`/start/${planned.id}$`));
+
+    await button(page, liveWorkout.actions.finish).click();
+    const dialog = page.getByRole("dialog", { name: liveWorkout.finish.title });
+    await button(dialog, liveWorkout.actions.saveCompleted).click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${planned.id}$`));
+    await openHome(page);
+    await expect(button(page, sessionDetail.continue)).toHaveCount(0);
+  });
+
+  test("an empty workout is filled while training, continued and finished", async ({
+    page,
+  }, testInfo) => {
     // A workout from start to result, left once in between: allow twice the default budget.
     test.setTimeout(60_000);
     await page.setViewportSize(PHONE);
     const exercise = await createExercise(page, `Start squat ${testInfo.testId}-${Date.now()}`);
 
-    await openHome(page);
-    await button(page, workoutEditor.actions.start).click();
-    await expect(page).toHaveURL(/\/start$/);
+    await page.goto("/start");
+    await waitForApp(page);
     const startEmpty = button(page, liveWorkout.start.action);
     await expect(startEmpty).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -100,9 +159,9 @@ test.describe("Home actions", () => {
     await button(current, liveWorkout.actions.completeSet).click();
     await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
 
-    // Leave, and Start on Home finds the same workout with what was recorded.
+    // Leave, and Home finds the same workout with what was recorded.
     await openHome(page);
-    await button(page, workoutEditor.actions.start).click();
+    await button(page, sessionDetail.continue).click();
     await expect(page).toHaveURL(new RegExp(`/start/${id}$`));
     await expect(page.getByText(liveWorkout.current.done)).toBeVisible();
 
@@ -118,7 +177,7 @@ test.describe("Home actions", () => {
       expect.objectContaining({ status: "completed", reps: 5 }),
     ]);
 
-    // Nothing is in progress any more, so Start offers a new workout.
+    // Nothing is in progress any more, so the page offers a new workout.
     await page.goto("/start");
     await waitForApp(page);
     await expect(startEmpty).toBeVisible();

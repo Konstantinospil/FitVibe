@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button, TextareaControl } from "@fitvibe/ui";
+import { Play } from "lucide-react";
 import { FeedComments } from "./FeedComments";
 import { FollowButton } from "./FollowButton";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
@@ -10,6 +11,7 @@ import { Modal } from "./Modal";
 import { NodButton } from "./NodButton";
 import { PlannedStartField } from "./PlannedStartField";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
+import { useStartSession } from "../../lib/execution/useStartSession";
 import { FEED_QUERY_KEY } from "../../lib/feed/feedQuery";
 import { plannedStartFromInput } from "../../lib/sessions/plannedStart";
 import {
@@ -31,8 +33,8 @@ export interface FeedWorkoutDialogProps {
 
 /**
  * A workout from Home's feed (MVP step 5, US-3.3–3.7): nod the athlete's
- * performance (ADR-053), copy it into one's own plan at a chosen start, bookmark
- * it, read and write comments, or report it.
+ * performance (ADR-053), do it now, copy it into one's own plan at a chosen start,
+ * bookmark it, read and write comments, or report it.
  */
 export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
   item,
@@ -58,6 +60,10 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
     mutationFn: (at: string) => cloneSessionFromFeed(sessionId, at),
     onSuccess: (created) => onCopied(created.id),
   });
+
+  // Doing it now is a copy planned for this moment, then started (ADR-069).
+  const startNow = useStartSession(async () => (await cloneSessionFromFeed(sessionId)).id);
+  const copying = copy.isPending || startNow.isPending;
 
   const bookmark = useMutation({
     mutationFn: (next: boolean) =>
@@ -115,8 +121,18 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
             />
             <FormActions>
               <Button
+                type="button"
+                leadingIcon={<Play />}
+                disabled={copying}
+                isLoading={startNow.isPending}
+                onClick={() => startNow.mutate()}
+              >
+                {t("librarySurface.workouts.actions.start")}
+              </Button>
+              <Button
                 type="submit"
-                disabled={plannedAt === null || copy.isPending}
+                variant="secondary"
+                disabled={plannedAt === null || copying}
                 isLoading={copy.isPending}
               >
                 {t("feedWorkout.copy.confirm")}
@@ -144,7 +160,7 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
                 </Button>
               ) : null}
             </FormActions>
-            {copy.isError ? (
+            {copy.isError || startNow.isError ? (
               <FormFeedback tone="danger">{t("feedWorkout.copy.error")}</FormFeedback>
             ) : null}
             {bookmark.isError ? (

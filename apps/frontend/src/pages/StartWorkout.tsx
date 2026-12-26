@@ -1,14 +1,14 @@
 import type React from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
 import { Button } from "@fitvibe/ui";
 import { FormFeedback } from "../components/composites/FormStack";
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
-import { liveSessionQueryKey, liveWorkoutPath } from "../lib/execution/liveWorkout";
-import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
-import { createSession, listSessions, updateSession } from "../services/sessionApi";
+import { liveWorkoutPath } from "../lib/execution/liveWorkout";
+import { useStartSession } from "../lib/execution/useStartSession";
+import { createSession, listSessions } from "../services/sessionApi";
 
 /**
  * `/start` without a workout (ADR-069, issue 290): continues the one in progress, or
@@ -17,7 +17,6 @@ import { createSession, listSessions, updateSession } from "../services/sessionA
 const StartWorkout: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const running = useQuery({
     queryKey: ["sessions", "in-progress"],
     queryFn: () => listSessions({ status: "in_progress" }),
@@ -25,21 +24,16 @@ const StartWorkout: React.FC = () => {
     gcTime: 0,
   });
 
-  const start = useMutation({
-    mutationFn: async () => {
+  const start = useStartSession(
+    async () => {
       const created = await createSession({
         planned_at: new Date().toISOString(),
         visibility: "private",
       });
-      // If only this step fails, the live page offers to start the stored workout.
-      return updateSession(created.id, { status: "in_progress" }).catch(() => created);
+      return created.id;
     },
-    onSuccess: async (session) => {
-      queryClient.setQueryData(liveSessionQueryKey(session.id), session);
-      await queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
-      void navigate(liveWorkoutPath(session.id), { replace: true });
-    },
-  });
+    { replace: true },
+  );
 
   const sessions = running.data?.data ?? [];
   if (sessions.length === 1) {
