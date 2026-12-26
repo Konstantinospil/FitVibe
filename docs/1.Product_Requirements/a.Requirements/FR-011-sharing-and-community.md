@@ -153,7 +153,7 @@ Added 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_
 
 - Feed response time p95 ≤400ms
 - Nod count updates within ≤500ms
-- Feed cached for 30s via NGINX edge caching
+- Feed not kept in a shared cache, because it depends on the athlete (ADR-070)
 
 ### Business Constraints
 

@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.5-AC02  
 **Story ID**: [US-3.5](../d.User_stories/US-3.5-user-following.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-23
+**Updated**: 2026-12-26
 
 ---
 
@@ -50,6 +50,6 @@ Integration tests verify count updates and E2E tests verify UI display.
 
 ---
 
-**Last Updated**: 2026-12-23  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

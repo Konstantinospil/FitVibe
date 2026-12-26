@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.3-AC04  
 **Story ID**: [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-23
+**Updated**: 2026-12-26
 
 ---
 
@@ -50,6 +50,6 @@ E2E tests verify bookmark collection view.
 
 ---
 
-**Last Updated**: 2026-12-23  
+**Last Updated**: 2026-12-26  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

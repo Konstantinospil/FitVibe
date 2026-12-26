@@ -110,14 +110,16 @@ describeWithTestDatabase("Integration: follow and bookmark lists", () => {
     expect((await follows(viewer, "following")).ids).toEqual([ana.userId]);
   });
 
-  it("leaves out suspended athletes and blocks, in the list and in the total", async () => {
+  it("leaves out suspended and deleted athletes and blocks, in the list and in the total", async () => {
     await follow(ana, viewer, "2026-12-01T10:00:00Z");
     await follow(ben, viewer, "2026-12-02T10:00:00Z");
-    await db("users").where({ id: ben.userId }).update({ status: "suspended" });
-    expect(await follows(viewer, "followers")).toMatchObject({
-      ids: [ana.userId],
-      body: { total: 1 },
-    });
+    for (const status of ["suspended", "pending_deletion", "deleted"]) {
+      await db("users").where({ id: ben.userId }).update({ status });
+      expect(await follows(viewer, "followers")).toMatchObject({
+        ids: [ana.userId],
+        body: { total: 1 },
+      });
+    }
 
     await block(ana, viewer);
     expect(await follows(viewer, "followers")).toMatchObject({ ids: [], body: { total: 0 } });

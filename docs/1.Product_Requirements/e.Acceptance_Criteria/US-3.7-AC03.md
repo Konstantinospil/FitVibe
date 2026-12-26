@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.7-AC03  
 **Story ID**: [US-3.7](../d.User_stories/US-3.7-content-reporting.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-24
+**Updated**: 2026-12-26
 
 ---
 
@@ -34,9 +34,9 @@ Integration tests verify rate limiting behavior and error responses.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/content-moderation.integration.test.ts`: 10 reports a day, then 429
 
 ## Related Artifacts
 
@@ -48,6 +48,4 @@ Integration tests verify rate limiting behavior and error responses.
 
 ---
 
-**Last Updated**: 2026-12-24  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

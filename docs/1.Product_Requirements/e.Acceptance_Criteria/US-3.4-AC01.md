@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.4-AC01  
 **Story ID**: [US-3.4](../d.User_stories/US-3.4-comments.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
@@ -35,9 +35,10 @@ E2E tests verify comment creation.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/community-criteria.integration.test.ts`: a repeated request is stored once; 500 characters are the limit
+- `tests/frontend/e2e/community.spec.cjs`: commenting
 
 ## Related Artifacts
 
@@ -49,6 +50,4 @@ E2E tests verify comment creation.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

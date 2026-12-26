@@ -131,11 +131,13 @@ describe("Feed Repository", () => {
       const result = await feedRepository.listFeedSessions(options);
 
       expect(result).toEqual(mockRows);
-      expect(queryBuilders["feed_items"]?.leftJoin).toHaveBeenCalledWith(
+      // A join would repeat a workout for each of its exercises.
+      expect(queryBuilders["feed_items"]?.leftJoin).not.toHaveBeenCalledWith(
         "session_exercises",
-        "session_exercises.session_id",
-        "sessions.id",
+        expect.anything(),
+        expect.anything(),
       );
+      expect(queryBuilders["feed_items"]?.where).toHaveBeenCalledWith(expect.any(Function));
     });
 
     it("should apply popularity sorting when sort is popularity", async () => {

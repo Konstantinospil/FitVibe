@@ -1284,6 +1284,47 @@ describe("Sessions Service", () => {
 
       await expect(sessionsService.cloneOne(userId, "source-123", {})).rejects.toThrow(HttpError);
     });
+
+    it("copies a shared workout as private and planless, and credits its source", async () => {
+      const shared = {
+        ...sourceSession,
+        owner_id: "owner-1",
+        plan_id: "owners-plan",
+        visibility: "public",
+        status: "completed",
+      } as SessionWithExercises;
+      mockSessionsRepo.getSessionWithDetails
+        .mockResolvedValueOnce(shared)
+        .mockResolvedValueOnce({ ...shared, id: sessionId, owner_id: userId, plan_id: null });
+
+      await sessionsService.cloneOne(
+        userId,
+        "source-123",
+        { include_actual: true, notes: null },
+        { sharedSourceOwnerId: "owner-1" },
+      );
+
+      expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith("source-123", "owner-1");
+      expect(mockSessionsRepo.createSession.mock.calls.at(-1)?.[0]).toMatchObject({
+        owner_id: userId,
+        status: "planned",
+        visibility: "private",
+        plan_id: null,
+        notes: null,
+        source_session_id: "source-123",
+      });
+    });
+
+    it("reports a copy that can't be read back", async () => {
+      mockSessionsRepo.getSessionWithDetails
+        .mockResolvedValueOnce(sourceSession)
+        .mockResolvedValueOnce(null as never);
+
+      await expect(sessionsService.cloneOne(userId, "source-123", {})).rejects.toMatchObject({
+        status: 500,
+        code: "E.SESSION.CLONE_FAILED",
+      });
+    });
   });
 
   describe("applyRecurrence", () => {

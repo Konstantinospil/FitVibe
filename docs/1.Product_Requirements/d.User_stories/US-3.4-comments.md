@@ -40,7 +40,7 @@ Users need the ability to comment on public sessions with proper formatting, pag
 ## Technical Notes
 
 - Comments: plain text, max 500 chars
-- Pagination: default 20 per page
+- Pagination: default 50 per page, at most 200
 - Rate limiting: 20 comments per hour
 - Soft-delete via deleted_at
 

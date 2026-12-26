@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.5-AC01  
 **Story ID**: [US-3.5](../d.User_stories/US-3.5-user-following.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
@@ -36,9 +36,10 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/leaderboard-follow.integration.test.ts`: following, and 422 for oneself
+- `tests/frontend/e2e/community.spec.cjs`: following and unfollowing
 
 ## Related Artifacts
 
@@ -50,6 +51,4 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26
