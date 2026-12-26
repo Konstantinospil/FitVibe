@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.9-AC02  
 **Story ID**: [US-3.9](../d.User_stories/US-3.9-leaderboards.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: High  
 **Test Method**: Integration  
 **Created**: 2026-12-22  
@@ -23,6 +23,12 @@ The viewer always sees their own rank and points, even when they have not opted 
 - returns the viewer's place beyond the limit;
 - counts only the current period;
 - limits the friends scope to followed athletes.
+
+## Verification
+
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/leaderboard-follow.integration.test.ts`: the viewer's own place, both boards, and the current period only
 
 ---
 

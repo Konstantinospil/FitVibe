@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.2-AC01  
 **Story ID**: [US-3.2](../d.User_stories/US-3.2-session-visibility.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
@@ -35,9 +35,9 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/community-criteria.integration.test.ts`: private by default, then shared and taken back
 
 ## Related Artifacts
 
@@ -49,6 +49,4 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ---
 
-**Last Updated**: 2026-12-26  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

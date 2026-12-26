@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.1-AC04  
 **Story ID**: [US-3.1](../d.User_stories/US-3.1-public-feed.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Performance  
 **Created**: 2025-01-21  
@@ -34,9 +34,9 @@ Feed response time p95 ≤400ms per PRD performance targets. The feed is not kep
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/performance/feed-performance.test.ts`: p95 of 100 requests is at most 400 ms for the first page, a late page, popularity and a search by relevance, with 1,000 shared workouts
 
 ## Related Artifacts
 
@@ -48,6 +48,4 @@ Feed response time p95 ≤400ms per PRD performance targets. The feed is not kep
 
 ---
 
-**Last Updated**: 2026-12-26  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

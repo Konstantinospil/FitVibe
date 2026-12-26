@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.3-AC01  
 **Story ID**: [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Unit + integration + component  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-03
+**Updated**: 2026-12-26
 
 ---
 
@@ -41,8 +41,13 @@ Unit + integration + component.
 - **Requirement**: [FR-011](../a.Requirements/FR-011-sharing-and-community.md)
 - **ADR**: [ADR-053](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)
 
+## Verification
+
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/feed-nods-billboard.integration.test.ts`: the nod rules
+- `tests/frontend/e2e/community.spec.cjs`: giving a nod
+
 ---
 
-**Last Updated**: 2026-12-03  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.8-AC01  
 **Story ID**: [US-3.8](../d.User_stories/US-3.8-social-testing.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Unit  
 **Created**: 2025-01-21  
@@ -34,9 +34,9 @@ Unit tests with coverage reporting.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/modules/feed/`: these unit tests, with `sessions.service.test.ts`, cover 95.8 % of the lines of the feed interaction, social, session, publication and discovery services and the clone service. Measured locally on 26 December 2026; the tests passed in CI
 
 ## Related Artifacts
 
@@ -48,6 +48,4 @@ Unit tests with coverage reporting.
 
 ---
 
-**Last Updated**: 2026-12-26  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.1-AC03  
 **Story ID**: [US-3.1](../d.User_stories/US-3.1-public-feed.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
@@ -34,9 +34,9 @@ Integration tests check the order for each sort against a real database. Home ha
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/community-criteria.integration.test.ts`: the order for relevance, date and popularity, also across pages
 
 ## Related Artifacts
 
@@ -48,6 +48,4 @@ Integration tests check the order for each sort against a real database. Home ha
 
 ---
 
-**Last Updated**: 2026-12-26  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26
