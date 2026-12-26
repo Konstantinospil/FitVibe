@@ -8,6 +8,7 @@ jest.mock("../../../../apps/backend/src/db/connection.js", () => {
 import { db } from "../../../../apps/backend/src/db/connection.js";
 import {
   getAttributeById,
+  getAttributeByKey,
   getAttributeByNormalizedKey,
   insertAttribute,
   insertAttributeValue,
@@ -59,7 +60,7 @@ describe("measurements repository", () => {
     expect(query.orWhereILike).toHaveBeenCalledWith("t.value", "%We%");
   });
 
-  it("fetches attributes by id and normalized key", async () => {
+  it("fetches attributes by id, normalized key and key", async () => {
     const row = { id: "attr-1" };
     const query = {
       where: jest.fn().mockReturnThis(),
@@ -74,6 +75,9 @@ describe("measurements repository", () => {
     expect(byKey).toEqual(row);
     expect(query.where).toHaveBeenCalledWith({ id: "attr-1" });
     expect(query.where).toHaveBeenCalledWith({ normalized_key: "normalized" });
+
+    expect(await getAttributeByKey("bio", "weight_kg")).toEqual(row);
+    expect(query.where).toHaveBeenCalledWith({ key: "weight_kg" });
   });
 
   it("inserts attributes and returns ids", async () => {

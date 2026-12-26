@@ -11,6 +11,7 @@ import type {
 import {
   type MeasurementAttributeRow,
   getAttributeById,
+  getAttributeByKey,
   getAttributeByNormalizedKey,
   insertAttribute,
   insertAttributeValue,
@@ -284,7 +285,11 @@ export async function createMeasurementAttribute(
       throw new HttpError(400, "MEASUREMENT_LABEL_REQUIRED", "Label is required");
     }
     const normalizedLabel = normalizeLabel(label);
-    const existing = await getAttributeByNormalizedKey(category, normalizedLabel, trx);
+    const key = input.key?.trim() ? slugifyKey(input.key) : slugifyKey(label);
+    // The key too: the profile finds the weight definition by it (US-21.4-AC03).
+    const existing =
+      (await getAttributeByNormalizedKey(category, normalizedLabel, trx)) ??
+      (await getAttributeByKey(category, key, trx));
     if (existing) {
       throw new HttpError(409, "MEASUREMENT_DUPLICATE", "Attribute already exists");
     }
@@ -319,7 +324,6 @@ export async function createMeasurementAttribute(
       }
     }
 
-    const key = input.key?.trim() ? slugifyKey(input.key) : slugifyKey(label);
     const normalizedKey = normalizedLabel;
     const range = normalizeRange(
       input.unitType,
