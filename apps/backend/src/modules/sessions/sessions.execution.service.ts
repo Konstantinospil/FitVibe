@@ -103,15 +103,46 @@ async function exerciseOfSession(trx: Knex.Transaction, sessionId: string, exerc
   return exercise;
 }
 
-/** The set to do now: the first planned one of the exercises that aren't skipped. */
+/**
+ * The set to do now: the first planned one of the exercises that aren't skipped.
+ * A block's members take turns, round by round (ADR-069); `openPositions` in the
+ * frontend's `lib/execution/liveWorkout.ts` follows the same order.
+ */
 async function currentSetId(trx: Knex.Transaction, sessionId: string): Promise<string | null> {
+  const blockStarts = trx("session_exercises")
+    .where({ session_id: sessionId })
+    .groupBy("block_id")
+    .select("block_id")
+    .min("order_index as starts_at")
+    .as("b");
   const set = (await trx("exercise_sets as s")
     .join("session_exercises as se", "se.id", "s.session_exercise_id")
+    .leftJoin(blockStarts, "b.block_id", "se.block_id")
     .where({ "se.session_id": sessionId, "s.status": "planned" })
     .whereNot("se.status", "skipped")
-    .orderBy([{ column: "se.order_index" }, { column: "s.order_index" }])
+    .orderByRaw("COALESCE(b.starts_at, se.order_index), s.order_index, se.order_index")
     .first("s.id")) as { id: string } | undefined;
   return set?.id ?? null;
+}
+
+/** The block's rest between rounds, when `nextSetId` opens a later round of the same block. */
+async function roundRestBetween(
+  trx: Knex.Transaction,
+  setId: string,
+  nextSetId: string | null,
+): Promise<number | null> {
+  if (!nextSetId) {
+    return null;
+  }
+  const block = (await trx("exercise_sets as s")
+    .join("session_exercises as se", "se.id", "s.session_exercise_id")
+    .join("session_blocks as b", "b.id", "se.block_id")
+    .join("session_exercises as next_se", "next_se.block_id", "b.id")
+    .join("exercise_sets as next_s", "next_s.session_exercise_id", "next_se.id")
+    .where({ "s.id": setId, "next_s.id": nextSetId })
+    .whereRaw("next_s.order_index > s.order_index")
+    .first("b.round_rest_sec")) as { round_rest_sec: number | null } | undefined;
+  return block?.round_rest_sec ?? null;
 }
 
 /**
@@ -297,9 +328,14 @@ export function recordSet(
           ...(completed ? timed : { work_sec: null }),
           ...(command.notes !== undefined ? { notes: trimToNull(command.notes) } : {}),
         });
+      const rest = async () =>
+        performed.rest_sec ??
+        (await roundRestBetween(trx, setId, await currentSetId(trx, sessionId))) ??
+        set.planned_rest_sec ??
+        0;
       return {
         details: { set_id: setId, status: command.status },
-        restSec: completed ? (performed.rest_sec ?? set.planned_rest_sec ?? 0) : undefined,
+        restSec: completed ? await rest() : undefined,
       };
     });
   });
