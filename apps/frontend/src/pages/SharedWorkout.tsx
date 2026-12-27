@@ -40,7 +40,11 @@ const SharedWorkout: React.FC = () => {
   };
 
   return (
-    <section className="training-page" aria-labelledby="shared-workout-title">
+    <section
+      className="training-page"
+      aria-labelledby="shared-workout-title"
+      data-app-surface="shared"
+    >
       <div>
         <h1 id="shared-workout-title">{workout?.title || t("social.shared.title")}</h1>
         {workout ? <p>{byline()}</p> : null}

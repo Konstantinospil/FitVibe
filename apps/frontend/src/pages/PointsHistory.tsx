@@ -40,7 +40,7 @@ const PointsHistory: React.FC = () => {
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
 
   return (
-    <section className="training-page" aria-labelledby="points-title">
+    <section className="training-page" aria-labelledby="points-title" data-app-surface="points">
       <div>
         <h1 id="points-title">{t("pointsHistory.title")}</h1>
         <p>{t("pointsHistory.intro")}</p>

@@ -93,7 +93,7 @@ const Social: React.FC = () => {
   });
 
   return (
-    <section className="training-page" aria-labelledby="social-title">
+    <section className="training-page" aria-labelledby="social-title" data-app-surface="social">
       <div>
         <h1 id="social-title">{t("social.title")}</h1>
         <p>{t("social.intro")}</p>

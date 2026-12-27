@@ -4,7 +4,6 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import PublicPageLayout from "../components/PublicPageLayout";
 import Login from "../pages/Login";
 import { LoadingFallback } from "../components/LoadingFallback";
-import { SHARED_WORKOUT_PATH } from "../lib/social/shareLinks";
 import { ensureLegalTranslationsLoaded, loadFullTranslations } from "../i18n/config";
 
 const TwoFactorVerificationLogin = lazy(() => import("../pages/TwoFactorVerificationLogin"));
@@ -87,7 +86,7 @@ const PublicRoutes: React.FC = () => (
         }
       />
       <Route path="/terms-reacceptance" element={<TermsReacceptance />} />
-      <Route path={SHARED_WORKOUT_PATH} element={<SignInFirst />} />
+      <Route path="/shared" element={<SignInFirst />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   </Suspense>

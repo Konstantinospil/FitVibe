@@ -25,7 +25,7 @@ const Badges: React.FC = () => {
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
 
   return (
-    <section className="training-page" aria-labelledby="badges-title">
+    <section className="training-page" aria-labelledby="badges-title" data-app-surface="badges">
       <div>
         <h1 id="badges-title">{t("badges.title")}</h1>
         <p>{t("badges.intro")}</p>
