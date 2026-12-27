@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.5-AC02  
 **Story ID**: [US-3.5](../d.User_stories/US-3.5-user-following.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
@@ -36,9 +36,11 @@ Integration tests verify count updates and E2E tests verify UI display.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+
+- `tests/backend/integration/follow-bookmark-lists.integration.test.ts`: order, total, sign-in, blocks, and suspended or deleted accounts
+- `tests/backend/modules/feed/feed.controller.test.ts`: 20 by default and at most 100
+- `tests/frontend/components/SocialLists.test.tsx`: both lists on the Dashboard
 
 ## Related Artifacts
 
@@ -50,6 +52,4 @@ Integration tests verify count updates and E2E tests verify UI display.
 
 ---
 
-**Last Updated**: 2026-12-26  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26
