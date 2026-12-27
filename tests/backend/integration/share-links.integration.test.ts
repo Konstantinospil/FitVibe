@@ -8,6 +8,7 @@ import {
 import app from "../../../apps/backend/src/app.js";
 import { SHARE_TOKEN_HEADER } from "../../../apps/backend/src/modules/share-links/share-links.schemas.js";
 import db from "../../../apps/backend/src/db/index.js";
+import { executeAccountDeletion } from "../../../apps/backend/src/modules/users/dsr.service.js";
 import { collectUserData } from "../../../apps/backend/src/modules/users/users.export.service.js";
 import { latestAdultBirthDate } from "../../../apps/backend/src/modules/users/users.age-policy.js";
 import {
@@ -271,6 +272,14 @@ describeWithTestDatabase("Integration: share links", () => {
     const link = (await create()).body;
     const data = await collectUserData(owner.userId);
     expect(data.social.shareLinks).toEqual([expect.objectContaining({ id: link.id })]);
+  });
+
+  it("is deleted with its owner's account", async () => {
+    const { token } = (await create()).body;
+    await db("users").where({ id: owner.userId }).update({ status: "pending_deletion" });
+    await executeAccountDeletion(owner.userId);
+    expect(await db("session_share_links").where({ owner_id: owner.userId })).toEqual([]);
+    expectNotFound(await open(token));
   });
 });
 

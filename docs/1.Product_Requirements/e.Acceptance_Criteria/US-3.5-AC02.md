@@ -8,7 +8,7 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-26
+**Updated**: 2026-12-27
 
 ---
 
@@ -19,7 +19,7 @@
 **SMART Criteria Checklist**:
 
 - **Specific**: Clear count update and display requirements
-- **Measurable**: Counts update correctly, displayed on profiles, paginated lists
+- **Measurable**: Counts update correctly, displayed on the athlete's own Dashboard (ADR-072), paginated lists
 - **Achievable**: Standard count pattern
 - **Relevant**: User experience requirement
 - **Time-bound**: N/A
@@ -52,4 +52,4 @@ Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-26
+**Last Updated**: 2026-12-27
