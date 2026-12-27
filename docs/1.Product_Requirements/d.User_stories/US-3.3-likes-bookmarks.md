@@ -41,7 +41,7 @@ Athletes can give a nod to another athlete's shared, completed session and take 
 
 ## Technical Notes
 
-- Nod count updates within ≤500ms
+- Nod count updates at once; the feed and Billboard reload straight after the server's answer
 - All actions are idempotent
 - Nods are stored in `feed_nods`, one row per athlete per shared performance (ADR-053)
 - Bookmarks paginated

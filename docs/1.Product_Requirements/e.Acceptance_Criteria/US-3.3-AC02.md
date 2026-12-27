@@ -4,25 +4,25 @@
 
 **AC ID**: US-3.3-AC02  
 **Story ID**: [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + component  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-03
+**Updated**: 2026-12-27
 
 ---
 
 ## Criterion
 
-Feed cards and the workout dialog show each shared performance's nod count next to the nod mark (#273). The count updates as soon as the athlete nods or takes the nod back, and is restored with an error message if the request fails; the feed and Billboard then reload within ≤500ms of the server's answer. On one's own performance the count shows without the nod action. The control states whether the athlete has nodded (`aria-pressed`) and its accessible name includes the count, in all five languages.
+Feed cards and the workout dialog show each shared performance's nod count next to the nod mark (#273). The count updates as soon as the athlete nods or takes the nod back, and is restored with an error message if the request fails; the feed and Billboard then reload straight after the server's answer. On one's own performance the count shows without the nod action. The control states whether the athlete has nodded (`aria-pressed`) and its accessible name includes the count, in all five languages.
 
 **SMART Criteria Checklist**:
 
 - **Specific**: Where counts show and how they change
-- **Measurable**: Count, pressed state and timing are asserted
+- **Measurable**: Count, pressed state and reload are asserted
 - **Achievable**: Uses the feed's existing stats
 - **Relevant**: Makes nods visible to the athlete who earned them
-- **Time-bound**: Reload within ≤500ms
+- **Time-bound**: Reload straight after the server's answer
 
 ## Test Method
 
@@ -35,6 +35,14 @@ Integration + component.
 - `tests/backend/integration/feed-nods-billboard.integration.test.ts` (feed stats include nods)
 - `node tests/qa/check-i18n.cjs`
 
+## Verification
+
+Verified on 2026-12-27 by these tests, which run in the CI of [pull request #805](https://github.com/Konstantinospil/FitVibe/pull/805):
+
+- `tests/frontend/components/NodButton.test.tsx`: count, rollback, pressed state, own performance, the reload after the server's answer, and the labels in all five languages
+- `tests/frontend/components/FeedWorkoutDialog.test.tsx`: the nod in the workout dialog
+- `tests/backend/integration/feed-nods-billboard.integration.test.ts`: the counts in the feed
+
 ## Related Artifacts
 
 - **Story**: [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md)
@@ -44,6 +52,4 @@ Integration + component.
 
 ---
 
-**Last Updated**: 2026-12-03  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-27

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NodButton } from "../../src/components/composites/NodButton";
+import { FEED_QUERY_KEY } from "../../src/lib/feed/feedQuery";
 import * as api from "../../src/services/api";
 import { useThemeStore } from "../../src/store/theme.store";
 import nodIcon from "../../src/assets/nod.svg";
@@ -135,6 +136,28 @@ describe("NodButton", () => {
       "POST",
     );
   });
+
+  it.each(["is stored", "fails"])(
+    "reloads the feed and the Billboard once the nod %s, not before",
+    async (outcome) => {
+      let answer = () => {};
+      mocked.nod.mockReturnValue(
+        new Promise<void>((resolve, reject) => {
+          answer = () => (outcome === "fails" ? reject(new Error("network")) : resolve());
+        }),
+      );
+      const reload = vi.spyOn(queryClient, "invalidateQueries");
+      renderNod();
+
+      fireEvent.click(screen.getByRole("button"));
+      await waitFor(() => expect(mocked.nod).toHaveBeenCalled());
+      expect(reload).not.toHaveBeenCalled();
+
+      answer();
+      // Home's feed and Billboard queries both start with this key.
+      await waitFor(() => expect(reload).toHaveBeenCalledWith({ queryKey: FEED_QUERY_KEY }));
+    },
+  );
 
   it("shows the count without an action on the athlete's own performance", () => {
     renderNod(performance({ user: { id: VIEWER, username: "me" } }));
