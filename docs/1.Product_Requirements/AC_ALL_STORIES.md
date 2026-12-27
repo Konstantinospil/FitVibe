@@ -479,7 +479,7 @@
 
 ### US-3.3-AC02
 
-**Criterion**: Like counts update in real-time within ≤500ms; like count displayed on feed items and session details.
+**Criterion**: Nod counts on feed cards and in the workout dialog change as soon as the athlete nods or takes the nod back, and are restored if the request fails; the feed and Billboard reload straight after the server's answer.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Count update tests, UI screenshots, API response times
@@ -561,7 +561,7 @@
 
 ### US-3.6-AC01
 
-**Criterion**: Users can clone public sessions via POST /api/v1/sessions/:id/clone or POST /api/v1/feed/session/:sessionId/clone; cloned session created as planned session for current user.
+**Criterion**: Users can copy another athlete's shared session via POST /api/v1/feed/session/:sessionId/clone; the copy is a planned session of the current user. POST /api/v1/sessions/:id/clone copies only the user's own sessions and answers 404 for others.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Clone functionality tests, cloned session verification

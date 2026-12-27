@@ -63,7 +63,7 @@ Changed from likes 2026-12-03 ([ADR-053](../../2.Technical_Design_Document/2.f.A
 - **One per Performance**: At most one nod per user per shared session; nodding again changes nothing, and a nod can be taken back
 - **No Self-Nods**: Users cannot nod their own sessions (422)
 - **Visible Only**: Users can only nod performances they can currently see in the feed
-- **Nod Count**: Display the nod count on shared sessions, updated within ≤500ms
+- **Nod Count**: Display the nod count on shared sessions, updated at once; the feed and Billboard reload straight after the server's answer
 - **History Kept**: Nods are never reset; monthly views read the retained history
 
 #### Monthly Billboard
@@ -152,7 +152,7 @@ Added 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_
 ### Technical Constraints
 
 - Feed response time p95 ≤400ms
-- Nod count updates within ≤500ms
+- Nod count updates at once; the feed and Billboard reload straight after the server's answer
 - Feed not kept in a shared cache, because it depends on the athlete (ADR-070)
 
 ### Business Constraints

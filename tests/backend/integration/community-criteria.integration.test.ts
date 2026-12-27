@@ -346,14 +346,24 @@ describeWithTestDatabase("Integration: community criteria", () => {
     );
   });
 
-  it("copies a shared workout without the owner's notes", async () => {
+  it("copies a shared workout, without the owner's notes, through the feed only", async () => {
     const { id } = await share("Copied");
+    const direct = await request(app)
+      .post(`/api/v1/sessions/${id}/clone`)
+      .set("Authorization", viewer.bearer)
+      .send({});
+    expect(direct.status).toBe(404);
     const response = await request(app)
       .post(`/api/v1/feed/session/${id}/clone`)
       .set("Authorization", viewer.bearer)
       .send({});
     expect(response.status).toBe(201);
-    expect(response.body).toMatchObject({ source_session_id: id, notes: null });
+    expect(response.body).toMatchObject({
+      owner_id: viewer.userId,
+      status: "planned",
+      source_session_id: id,
+      notes: null,
+    });
     // The owner keeps theirs.
     expect(await db("sessions").where({ id }).first("notes")).toEqual({
       notes: "Only for me: sore knee",
