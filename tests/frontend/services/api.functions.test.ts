@@ -1044,10 +1044,12 @@ describe("API Service Functions", () => {
       apiMock.onGet("/api/v1/points").reply(200, { balance: 10 });
       await expect(getPointsBalance()).resolves.toEqual({ balance: 10 });
       apiMock
-        .onGet("/api/v1/points/history")
-        .reply(200, { entries: [], total: 0, limit: 20, offset: 0 });
-      await expect(getPointsHistory({ limit: 10 })).resolves.toMatchObject({ entries: [] });
-      await expect(getPointsHistory()).resolves.toMatchObject({ entries: [] });
+        .onGet("/api/v1/points/history", { params: { limit: 10, cursor: "next" } })
+        .reply(200, { items: [], nextCursor: null });
+      await expect(getPointsHistory({ limit: 10, cursor: "next" })).resolves.toEqual({
+        items: [],
+        nextCursor: null,
+      });
 
       apiMock.onGet("/api/v1/points/badges/earned").reply(200, { badges: [], total: 0 });
       await expect(getUserBadges()).resolves.toEqual({ badges: [], total: 0 });
