@@ -19,18 +19,6 @@ const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete"]);
 /** Stand-in for interpolated path segments; a valid UUID satisfies id-shaped params. */
 const SAMPLE_SEGMENT = "00000000-0000-4000-8000-000000000000";
 
-/**
- * Client calls with no backend route, each tied to an open issue. Entries must be removed
- * once fixed; a stale entry fails the test so this list can only shrink.
- */
-const UNUSED_FRONTEND_CLIENT =
-  "athlete frontend: unused client function, no UI caller (found by #649 check)";
-const KNOWN_UNRESOLVED: Record<string, string> = {
-  "POST /api/v1/system/read-only/enable": UNUSED_FRONTEND_CLIENT,
-  "POST /api/v1/system/read-only/disable": UNUSED_FRONTEND_CLIENT,
-  "POST /api/v1/admin/users/:param/unsuspend": UNUSED_FRONTEND_CLIENT,
-};
-
 interface ClientCall {
   method: string;
   path: string;
@@ -200,19 +188,8 @@ describe("client API calls resolve to mounted backend routes", () => {
     }
   });
 
-  it("has no unresolved client calls beyond the tracked allowlist", () => {
+  it("has no client call without a backend route", () => {
     const unresolved = calls.filter((call) => !resolves(router.stack, call.method, call.path));
-    const unexpected = unresolved
-      .filter((call) => !(key(call) in KNOWN_UNRESOLVED))
-      .map((call) => `${key(call)}  (${call.location})`);
-    expect(unexpected).toEqual([]);
-  });
-
-  it("keeps the allowlist free of entries that now resolve", () => {
-    const unresolvedKeys = new Set(
-      calls.filter((call) => !resolves(router.stack, call.method, call.path)).map(key),
-    );
-    const stale = Object.keys(KNOWN_UNRESOLVED).filter((entry) => !unresolvedKeys.has(entry));
-    expect(stale).toEqual([]);
+    expect(unresolved.map((call) => `${key(call)}  (${call.location})`)).toEqual([]);
   });
 });

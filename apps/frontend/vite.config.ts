@@ -184,12 +184,6 @@ export default defineConfig(async () => {
       testTimeout: 30000, // 30 second timeout per test (increased to catch slow tests)
       hookTimeout: 15000, // 15 second timeout for hooks (increased for i18n loading)
       teardownTimeout: 15000, // 15 second timeout for teardown (increased for cleanup)
-      // Prevent tests from hanging by detecting open handles
-      detectOpenHandles: true,
-      // Force-exit skips Istanbul reporters and leaves only coverage/.tmp,
-      // which GitHub's upload-artifact ignores (hidden files). Keep it off
-      // whenever coverage is collected; CI job timeouts still bound hangs.
-      forceExit: !coverageEnabled,
       forceRerunTriggers: ["**/src/**", "**/tests/**"],
       // Ensure dependencies are resolved correctly for setup files
       // Inline all test dependencies to ensure they're resolved from the correct node_modules

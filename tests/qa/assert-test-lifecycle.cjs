@@ -62,7 +62,13 @@ function afterEachRestoresTimers(content, framework) {
   return false;
 }
 
+// Vitest has no such options, so in its configuration they would do nothing at all.
+const viteConfigs = ["apps/frontend/vite.config.ts", "apps/backoffice/vite.config.ts"].map((file) =>
+  path.join(root, file),
+);
+
 const forceExitFiles = [
+  ...viteConfigs,
   path.join(root, "package.json"),
   path.join(root, "apps/backend/package.json"),
   path.join(root, "apps/backend/jest.config.cjs"),
@@ -75,7 +81,15 @@ for (const absolutePath of forceExitFiles) {
   const content = fs.readFileSync(absolutePath, "utf8");
   if (/--forceExit\b|\bforceExit\s*:/.test(content)) {
     failures.push(
-      toRelative(absolutePath) + ": forced Jest termination is forbidden; fix the open handle instead",
+      toRelative(absolutePath) + ": forced termination is forbidden; fix the open handle instead",
+    );
+  }
+}
+
+for (const absolutePath of viteConfigs) {
+  if (fs.existsSync(absolutePath) && /\bdetectOpenHandles\s*:/.test(fs.readFileSync(absolutePath, "utf8"))) {
+    failures.push(
+      toRelative(absolutePath) + ": Vitest has no detectOpenHandles option; it does nothing here",
     );
   }
 }

@@ -32,8 +32,6 @@ import {
   deleteSession,
   cloneSession,
   getSystemReadOnlyStatus,
-  enableReadOnlyMode,
-  disableReadOnlyMode,
   getFeedReports,
   moderateContent,
   searchUsers,
@@ -63,7 +61,6 @@ import {
   followUser,
   unfollowUser,
   getVibePoints,
-  unsuspendUser,
   getPointsBalance,
   getPointsHistory,
   getUserBadges,
@@ -728,28 +725,6 @@ describe("API Service Functions", () => {
     });
   });
 
-  describe("enableReadOnlyMode", () => {
-    it("should enable read-only mode", async () => {
-      const mockResponse = { success: true, message: "Read-only mode enabled" };
-      apiMock.onPost("/api/v1/system/read-only/enable").reply(200, mockResponse);
-
-      const result = await enableReadOnlyMode({ reason: "Maintenance" });
-
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe("disableReadOnlyMode", () => {
-    it("should disable read-only mode", async () => {
-      const mockResponse = { success: true, message: "Read-only mode disabled" };
-      apiMock.onPost("/api/v1/system/read-only/disable").reply(200, mockResponse);
-
-      const result = await disableReadOnlyMode({ notes: "Maintenance complete" });
-
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
   describe("getFeedReports", () => {
     it("should get feed reports", async () => {
       const mockResponse = {
@@ -1065,15 +1040,6 @@ describe("API Service Functions", () => {
         .reply(200, { period_months: 12, months: [], overall: {}, vibes: [] });
       await expect(getVibePoints()).resolves.toMatchObject({ period_months: 12 });
       await expect(getVibePoints(6)).resolves.toMatchObject({ period_months: 12 });
-
-      apiMock
-        .onPost("/api/v1/admin/users/u1/unsuspend")
-        .reply(200, { success: true, message: "ok" });
-      await expect(unsuspendUser("u1")).resolves.toEqual({ success: true, message: "ok" });
-      await expect(unsuspendUser("u1", { reason: "appeal" })).resolves.toEqual({
-        success: true,
-        message: "ok",
-      });
 
       apiMock.onGet("/api/v1/points").reply(200, { balance: 10 });
       await expect(getPointsBalance()).resolves.toEqual({ balance: 10 });
