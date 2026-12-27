@@ -56,16 +56,16 @@ import {
  * in that language.
  */
 const withPageStrings =
-  <T,>(load: () => Promise<T>, page: PageStrings) =>
+  <T,>(load: () => Promise<T>, ...pages: PageStrings[]) =>
   async (): Promise<T> => {
-    const [module] = await Promise.all([load(), ensurePageStringsLoaded(page)]);
+    const [module] = await Promise.all([load(), ...pages.map(ensurePageStringsLoaded)]);
     return module;
   };
 
 const Home = lazy(loadHome);
 const Calendar = lazy(loadCalendar);
-const Journal = lazy(loadJournal);
-const SessionDetail = lazy(loadSessionDetail);
+const Journal = lazy(withPageStrings(loadJournal, "trackingConsent"));
+const SessionDetail = lazy(withPageStrings(loadSessionDetail, "social"));
 const Log = lazy(loadLog);
 const StartWorkout = lazy(withPageStrings(loadStartWorkout, "liveWorkout"));
 const LiveWorkout = lazy(withPageStrings(loadLiveWorkout, "liveWorkout"));
@@ -73,10 +73,10 @@ const Insights = lazy(withPageStrings(loadInsights, "insightsSurface"));
 const Library = lazy(loadLibrary);
 const Dashboard = lazy(withPageStrings(loadDashboard, "badges"));
 const Badges = lazy(withPageStrings(loadBadges, "badges"));
-const PointsHistory = lazy(loadPointsHistory);
+const PointsHistory = lazy(withPageStrings(loadPointsHistory, "pointsHistory"));
 const Social = lazy(withPageStrings(loadSocial, "social"));
 const SharedWorkout = lazy(withPageStrings(loadSharedWorkout, "social"));
-const Settings = lazy(withPageStrings(loadSettings, "settings"));
+const Settings = lazy(withPageStrings(loadSettings, "settings", "trackingConsent"));
 const Terms = lazy(loadTerms);
 const Privacy = lazy(loadPrivacy);
 const Cookie = lazy(loadCookie);

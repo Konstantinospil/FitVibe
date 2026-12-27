@@ -11,7 +11,10 @@ const OWNERS: Record<string, string[]> = {
   insightsSurface: ["pages/Insights.tsx"],
   liveWorkout: ["pages/LiveWorkout.tsx", "pages/StartWorkout.tsx"],
   badges: ["pages/Badges.tsx", "pages/Dashboard.tsx"],
-  social: ["pages/Social.tsx", "pages/SharedWorkout.tsx"],
+  social: ["pages/Social.tsx", "pages/SharedWorkout.tsx", "pages/SessionDetail.tsx"],
+  pointsHistory: ["pages/PointsHistory.tsx"],
+  trackingConsent: ["pages/Journal.tsx", "pages/Settings.tsx"],
+  progressPhotos: ["components/profile/loadMeasurementsPanel.ts"],
 };
 
 const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g;

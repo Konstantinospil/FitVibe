@@ -9,6 +9,11 @@ export const NESTED_TRANSLATION_NAMESPACES = [
   "settings",
   "insightsSurface",
   "liveWorkout",
+  "badges",
+  "social",
+  "pointsHistory",
+  "trackingConsent",
+  "progressPhotos",
 ] as const;
 
 /**

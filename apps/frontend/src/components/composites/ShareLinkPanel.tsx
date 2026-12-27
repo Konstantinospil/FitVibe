@@ -43,8 +43,8 @@ export const ShareLinkPanel: React.FC<ShareLinkPanelProps> = ({ session, onVisib
   });
 
   return (
-    <TrainingPanel title={t("shareLink.title")}>
-      <p className="typography-supporting text-secondary">{t("shareLink.description")}</p>
+    <TrainingPanel title={t("social.link.title")}>
+      <p className="typography-supporting text-secondary">{t("social.link.description")}</p>
       {link ? (
         <ShareLinkField
           link={link}
@@ -64,7 +64,7 @@ export const ShareLinkPanel: React.FC<ShareLinkPanelProps> = ({ session, onVisib
             disabled={create.isPending}
             onClick={() => create.mutate()}
           >
-            {t(session.visibility === "link" ? "shareLink.show" : "shareLink.create")}
+            {t(session.visibility === "link" ? "social.link.show" : "social.link.create")}
           </Button>
         </FormActions>
       )}
@@ -72,8 +72,8 @@ export const ShareLinkPanel: React.FC<ShareLinkPanelProps> = ({ session, onVisib
         <FormFeedback tone="danger">
           {t(
             apiErrorCode(create.error) === AGE_RESTRICTED_CODE
-              ? "shareLink.ageRestricted"
-              : "shareLink.createError",
+              ? "social.link.ageRestricted"
+              : "social.link.createError",
           )}
         </FormFeedback>
       ) : null}

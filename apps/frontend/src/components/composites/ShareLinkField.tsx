@@ -38,12 +38,12 @@ export const ShareLinkField: React.FC<ShareLinkFieldProps> = ({ link, onRevoked 
         ref={field}
         readOnly
         value={url}
-        aria-label={t("shareLink.address")}
+        aria-label={t("social.link.address")}
         onFocus={(event) => event.currentTarget.select()}
       />
       <FormActions>
         <Button type="button" variant="secondary" onClick={() => copy.mutate()}>
-          {t("shareLink.copy")}
+          {t("social.link.copy")}
         </Button>
         <Button
           type="button"
@@ -52,13 +52,15 @@ export const ShareLinkField: React.FC<ShareLinkFieldProps> = ({ link, onRevoked 
           disabled={revoke.isPending}
           onClick={() => revoke.mutate()}
         >
-          {t("shareLink.revoke")}
+          {t("social.link.revoke")}
         </Button>
       </FormActions>
-      {copy.isSuccess ? <FormFeedback tone="success">{t("shareLink.copied")}</FormFeedback> : null}
-      {copy.isError ? <FormFeedback tone="info">{t("shareLink.copyError")}</FormFeedback> : null}
+      {copy.isSuccess ? (
+        <FormFeedback tone="success">{t("social.link.copied")}</FormFeedback>
+      ) : null}
+      {copy.isError ? <FormFeedback tone="info">{t("social.link.copyError")}</FormFeedback> : null}
       {revoke.isError ? (
-        <FormFeedback tone="danger">{t("shareLink.revokeError")}</FormFeedback>
+        <FormFeedback tone="danger">{t("social.link.revokeError")}</FormFeedback>
       ) : null}
     </FormStack>
   );

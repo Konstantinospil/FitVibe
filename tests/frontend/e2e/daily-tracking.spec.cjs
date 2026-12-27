@@ -17,10 +17,11 @@ const {
   homeSurface,
   journal,
   measurements,
-  progressPhotos,
-  trackingConsent,
   weightImport,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+
+const progressPhotos = require("../../../apps/frontend/src/i18n/locales/en/progressPhotos.json");
+const trackingConsent = require("../../../apps/frontend/src/i18n/locales/en/trackingConsent.json");
 
 const { marks } = calendarSurface;
 const MINOR_AGE_YEARS = 16;

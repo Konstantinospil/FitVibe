@@ -19,6 +19,11 @@ vi.mock("../../src/i18n/locales/de/liveWorkout.json", () => {
   return { default: { title: "Training" } };
 });
 
+vi.mock("../../src/i18n/locales/de/trackingConsent.json", () => {
+  requested.push("trackingConsent/de");
+  return { default: { title: "Einwilligung" } };
+});
+
 import { prefetchPageStrings } from "../../src/i18n/pageStrings";
 
 describe("prefetchPageStrings (#634)", () => {
@@ -34,18 +39,25 @@ describe("prefetchPageStrings (#634)", () => {
     prefetchPageStrings("/Privacy/");
     await vi.waitFor(() => expect(requested).toEqual(["terms/de", "privacy/de"]));
     prefetchPageStrings("/settings");
-    await vi.waitFor(() => expect(requested).toContain("settings/de"));
+    // Settings also shows the consent to daily tracking.
+    await vi.waitFor(() => expect(requested).toContain("trackingConsent/de"));
     // The live workout and its start page share one bundle.
     prefetchPageStrings("/start");
     prefetchPageStrings("/start/session-1");
     await vi.waitFor(() =>
-      expect(requested).toEqual(["terms/de", "privacy/de", "settings/de", "liveWorkout/de"]),
+      expect(requested).toEqual([
+        "terms/de",
+        "privacy/de",
+        "settings/de",
+        "trackingConsent/de",
+        "liveWorkout/de",
+      ]),
     );
   });
 
   it("requests nothing on other pages; the cookie policy ships with the app strings", async () => {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, "de");
-    for (const path of ["/cookie", "/sessions/session-1", "/dashboard", "/"]) {
+    for (const path of ["/cookie", "/calendar", "/log", "/"]) {
       prefetchPageStrings(path);
     }
     await vi.dynamicImportSettled();

@@ -32,5 +32,19 @@
     "notFound": "Este enlace no funciona. Puede que se haya revocado o que el entrenamiento ya no se comparta.",
     "error": "No se pudo cargar el entrenamiento.",
     "home": "Ir a Inicio"
+  },
+  "link": {
+    "title": "Enlace para compartir",
+    "description": "El enlace muestra a atletas con sesión iniciada este entrenamiento tal como se planeó, sin tus resultados ni tus notas. Funciona hasta que lo revoques.",
+    "create": "Crear enlace",
+    "show": "Mostrar enlace",
+    "address": "Dirección del enlace",
+    "copy": "Copiar enlace",
+    "revoke": "Revocar enlace",
+    "copied": "Copiado.",
+    "copyError": "Aquí no se pudo copiar. La dirección está marcada para que la copies tú.",
+    "revokeError": "No se pudo revocar el enlace. Inténtalo de nuevo.",
+    "createError": "No se pudo crear el enlace. Inténtalo de nuevo.",
+    "ageRestricted": "Compartir es solo para adultos. Lo decide tu fecha de nacimiento en los ajustes."
   }
 }

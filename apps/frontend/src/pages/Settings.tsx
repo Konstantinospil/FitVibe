@@ -14,6 +14,7 @@ import {
   updateUserPreferences,
 } from "../services/api";
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
+import { loadMeasurementsPanel } from "../components/profile/loadMeasurementsPanel";
 import type { VibeformTemplateCode } from "@fitvibe/types";
 import { getMyVibeformProfile, updateMyVibeformPreferences } from "../lib/vibeform/api";
 import {
@@ -46,9 +47,7 @@ const VibeformRenderer = lazy(async () => ({
 // Opened from the Privacy section; nothing of it loads before that.
 const TrackingConsentDialog = lazy(() => import("../components/tracking/TrackingConsentDialog"));
 // Last on the page and not part of its main content.
-const MeasurementsPanel = lazy(async () => ({
-  default: (await import("../components/profile/MeasurementsPanel")).MeasurementsPanel,
-}));
+const MeasurementsPanel = lazy(loadMeasurementsPanel);
 
 /** Holds the preview's place while it loads. */
 const VIBEFORM_PREVIEW_PLACEHOLDER = (

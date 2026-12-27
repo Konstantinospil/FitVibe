@@ -14,6 +14,11 @@ const NAMESPACES = [
   "settings",
   "insightsSurface",
   "liveWorkout",
+  "badges",
+  "social",
+  "pointsHistory",
+  "trackingConsent",
+  "progressPhotos",
 ];
 
 module.exports = { NAMESPACES };

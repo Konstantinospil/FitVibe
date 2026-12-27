@@ -14,13 +14,12 @@ const {
 const { createExercise, createPlannedSession, fetchSession } = require("./schedule-helpers.cjs");
 const badges = require("../../../apps/frontend/src/i18n/locales/en/badges.json");
 const social = require("../../../apps/frontend/src/i18n/locales/en/social.json");
+const pointsHistory = require("../../../apps/frontend/src/i18n/locales/en/pointsHistory.json");
 const {
   block,
   dashboard,
   feedWorkout,
-  pointsHistory,
   sessionDetail,
-  shareLink,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
 
 const HOUR_MS = 3_600_000;
@@ -90,8 +89,8 @@ test.describe("Social", () => {
     const { id } = await logWorkout(page, title);
     await page.goto(`/sessions/${id}`);
     await waitForApp(page);
-    await button(page, shareLink.create).click();
-    const url = await page.getByLabel(shareLink.address, { exact: true }).inputValue();
+    await button(page, social.link.create).click();
+    const url = await page.getByLabel(social.link.address, { exact: true }).inputValue();
     expect(url).toMatch(/\/shared#[\w-]{32,}$/);
     expect((await fetchSession(page, id)).visibility).toBe("link");
 
@@ -120,9 +119,9 @@ test.describe("Social", () => {
       await page.getByRole("link", { name: dashboard.socialLink }).click();
       await expect(page.getByRole("heading", { level: 1, name: social.title })).toBeVisible();
       const entry = page.getByRole("listitem").filter({ hasText: title });
-      await expect(entry.getByLabel(shareLink.address)).toHaveValue(url);
+      await expect(entry.getByLabel(social.link.address)).toHaveValue(url);
       await expectNoSidewaysScroll(page);
-      await button(entry, shareLink.revoke).click();
+      await button(entry, social.link.revoke).click();
       await expect(entry).toHaveCount(0);
       expect((await fetchSession(page, id)).visibility).toBe("private");
 

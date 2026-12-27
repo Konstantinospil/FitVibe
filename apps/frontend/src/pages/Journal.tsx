@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { IconButton, InputControl } from "@fitvibe/ui";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
+import { loadMeasurementsPanel } from "../components/profile/loadMeasurementsPanel";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { JournalEntryPanel } from "../components/tracking/JournalEntryPanel";
 import {
@@ -15,9 +16,7 @@ import { useIsAdult } from "../lib/auth/useIsAdult";
 import { addDays, dayFromKey, localDateKey } from "../lib/scheduling/sessionSchedule";
 
 // Beside or below the entry and not part of the page's main content.
-const MeasurementsPanel = lazy(async () => ({
-  default: (await import("../components/profile/MeasurementsPanel")).MeasurementsPanel,
-}));
+const MeasurementsPanel = lazy(loadMeasurementsPanel);
 const FastingPanel = lazy(async () => ({
   default: (await import("../components/tracking/FastingPanel")).FastingPanel,
 }));

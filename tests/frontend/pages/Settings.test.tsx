@@ -43,6 +43,7 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("../../src/i18n/config", () => ({
   loadLanguageTranslations,
+  ensurePageStringsLoaded: () => Promise.resolve(),
 }));
 
 vi.mock("../../src/services/trackingApi");

@@ -32,5 +32,19 @@
     "notFound": "This link doesn't work. It may have been revoked, or the workout isn't shared any more.",
     "error": "The workout couldn't be loaded.",
     "home": "Go to Home"
+  },
+  "link": {
+    "title": "Share link",
+    "description": "A link shows signed-in athletes this workout as planned, without your results or notes. It works until you revoke it.",
+    "create": "Create link",
+    "show": "Show link",
+    "address": "Address of the link",
+    "copy": "Copy link",
+    "revoke": "Revoke link",
+    "copied": "Copied.",
+    "copyError": "Copying didn't work here. The address is marked, so you can copy it yourself.",
+    "revokeError": "The link couldn't be revoked. Try again.",
+    "createError": "The link couldn't be created. Try again.",
+    "ageRestricted": "Sharing is for adults. Your date of birth in Settings decides that."
   }
 }

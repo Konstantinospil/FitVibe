@@ -32,5 +32,19 @@
     "notFound": "Ce lien ne fonctionne pas. Il a peut-être été révoqué, ou l'entraînement n'est plus partagé.",
     "error": "L'entraînement n'a pas pu être chargé.",
     "home": "Aller à l'accueil"
+  },
+  "link": {
+    "title": "Lien de partage",
+    "description": "Le lien montre aux athlètes connectés cet entraînement tel que prévu, sans vos résultats ni vos notes. Il fonctionne jusqu'à ce que vous le révoquiez.",
+    "create": "Créer un lien",
+    "show": "Afficher le lien",
+    "address": "Adresse du lien",
+    "copy": "Copier le lien",
+    "revoke": "Révoquer le lien",
+    "copied": "Copié.",
+    "copyError": "La copie n'a pas fonctionné ici. L'adresse est sélectionnée pour que vous la copiiez vous-même.",
+    "revokeError": "Le lien n'a pas pu être révoqué. Réessayez.",
+    "createError": "Le lien n'a pas pu être créé. Réessayez.",
+    "ageRestricted": "Le partage est réservé aux adultes. Votre date de naissance dans les paramètres en décide."
   }
 }

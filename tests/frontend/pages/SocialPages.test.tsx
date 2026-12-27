@@ -77,25 +77,25 @@ describe("Social, badges and points pages", () => {
   describe("Social (US-3.10-AC03, US-3.11-AC04)", () => {
     it("copies a link, and marks the address when the browser forbids copying", async () => {
       show(<Social />);
-      await press("shareLink.copy");
-      expect(await screen.findByText("shareLink.copied")).toBeInTheDocument();
+      await press("social.link.copy");
+      expect(await screen.findByText("social.link.copied")).toBeInTheDocument();
       expect(writeText).toHaveBeenCalledWith(url);
 
       writeText.mockRejectedValueOnce(new Error("denied"));
-      await press("shareLink.copy");
-      expect(await screen.findByText("shareLink.copyError")).toBeInTheDocument();
-      const field = screen.getByLabelText<HTMLInputElement>("shareLink.address");
+      await press("social.link.copy");
+      expect(await screen.findByText("social.link.copyError")).toBeInTheDocument();
+      const field = screen.getByLabelText<HTMLInputElement>("social.link.address");
       expect([field.selectionStart, field.selectionEnd]).toEqual([0, url.length]);
     });
 
     it("revokes a link and says when that failed", async () => {
       vi.mocked(links.revokeShareLink).mockRejectedValueOnce(new Error("offline"));
       show(<Social />);
-      await press("shareLink.revoke");
-      expect(await screen.findByText("shareLink.revokeError")).toBeInTheDocument();
+      await press("social.link.revoke");
+      expect(await screen.findByText("social.link.revokeError")).toBeInTheDocument();
 
       vi.mocked(links.listShareLinks).mockResolvedValue({ data: [], total: 0 });
-      await press("shareLink.revoke");
+      await press("social.link.revoke");
       expect(await screen.findByText("social.links.empty")).toBeInTheDocument();
       expect(links.revokeShareLink).toHaveBeenLastCalledWith("link-1");
     });
@@ -136,23 +136,23 @@ describe("Social, badges and points pages", () => {
         </MemoryRouter>
       );
       const { rerender } = render(panel("private"));
-      await press("shareLink.create");
+      await press("social.link.create");
       await waitFor(() => expect(onVisibility).toHaveBeenLastCalledWith("link"));
 
       rerender(panel("link"));
-      expect(screen.getByLabelText("shareLink.address")).toHaveValue(url);
-      await press("shareLink.revoke");
+      expect(screen.getByLabelText("social.link.address")).toHaveValue(url);
+      await press("social.link.revoke");
       await waitFor(() => expect(onVisibility).toHaveBeenLastCalledWith("private"));
-      expect(await screen.findByRole("button", { name: "shareLink.show" })).toBeInTheDocument();
+      expect(await screen.findByRole("button", { name: "social.link.show" })).toBeInTheDocument();
     });
 
     it.each([
-      ["E.USER.AGE_RESTRICTED", "shareLink.ageRestricted"],
-      ["E.OTHER", "shareLink.createError"],
+      ["E.USER.AGE_RESTRICTED", "social.link.ageRestricted"],
+      ["E.OTHER", "social.link.createError"],
     ])("explains %s", async (code, text) => {
       vi.mocked(links.createShareLink).mockRejectedValue(apiError(code));
       show(<ShareLinkPanel session={{ id: "s1", visibility: "public" }} onVisibility={vi.fn()} />);
-      await press("shareLink.create");
+      await press("social.link.create");
       expect(await screen.findByText(text)).toBeInTheDocument();
     });
   });

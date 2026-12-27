@@ -32,5 +32,19 @@
     "notFound": "Dieser Link funktioniert nicht. Vielleicht wurde er widerrufen, oder das Training wird nicht mehr geteilt.",
     "error": "Das Training konnte nicht geladen werden.",
     "home": "Zur Startseite"
+  },
+  "link": {
+    "title": "Link zum Teilen",
+    "description": "Ein Link zeigt angemeldeten Athleten dieses Training wie geplant, ohne deine Ergebnisse oder Notizen. Er funktioniert, bis du ihn widerrufst.",
+    "create": "Link erstellen",
+    "show": "Link anzeigen",
+    "address": "Adresse des Links",
+    "copy": "Link kopieren",
+    "revoke": "Link widerrufen",
+    "copied": "Kopiert.",
+    "copyError": "Das Kopieren hat hier nicht geklappt. Die Adresse ist markiert, du kannst sie selbst kopieren.",
+    "revokeError": "Der Link konnte nicht widerrufen werden. Versuche es noch einmal.",
+    "createError": "Der Link konnte nicht erstellt werden. Versuche es noch einmal.",
+    "ageRestricted": "Teilen ist Erwachsenen vorbehalten. Dein Geburtsdatum in den Einstellungen entscheidet das."
   }
 }

@@ -1,0 +1,20 @@
+{
+  "title": "Progress photos",
+  "add": "Add progress photo",
+  "day": "Taken on",
+  "invalidDay": "Choose a day that is not in the future.",
+  "choose": "Choose photo",
+  "chooseOther": "Choose another photo",
+  "save": "Save photo",
+  "previewAlt": "The photo you chose",
+  "unreadable": "This photo couldn't be read. Choose another one.",
+  "open": "Open the progress photo from {{date}}",
+  "alt": "Progress photo from {{date}}",
+  "empty": "No progress photos yet.",
+  "emptyDay": "No progress photo on this day.",
+  "loadError": "Your progress photos couldn't be loaded.",
+  "delete": "Delete photo",
+  "deleteTitle": "Delete this photo?",
+  "deleteMessage": "The photo is deleted for good. This can't be undone.",
+  "deleteError": "The photo couldn't be deleted. Try again."
+}
