@@ -962,6 +962,10 @@ export async function mockEarnedBadges(page: Page) {
   await page.route(/\/api\/v1\/feed\/leaderboard(\?|$)/, async (route) =>
     fulfillJson(route, { leaderboard: [], viewer: null, scope: "global", period: "week" }),
   );
+  // Progress photos in the Measurements section (Settings and Journal).
+  await page.route(/\/api\/v1\/users\/me\/body-progress\/photos(\?|$)/, async (route) =>
+    fulfillJson(route, { photos: [], total: 0, limit: 6, offset: 0 }),
+  );
   await page.route("**/api/v1/points/badges/earned", async (route) => {
     if (route.request().method() !== "GET") {
       return route.fallback();
