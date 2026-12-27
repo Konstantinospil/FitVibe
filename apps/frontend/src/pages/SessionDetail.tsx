@@ -30,6 +30,7 @@ import { useLoadUnit } from "../hooks/useLoadUnit";
 import type { LoadUnit } from "../lib/units/load";
 import { liveSessionQueryKey, liveWorkoutPath } from "../lib/execution/livePaths";
 import { VibeChangeList } from "../components/domain/VibeChangeList";
+import { ShareLinkPanel } from "../components/composites/ShareLinkPanel";
 import { SessionResultPanel } from "../components/composites/SessionResultPanel";
 import { SessionIntakePanel } from "../components/composites/SessionIntakePanel";
 import { isVibeKey } from "../constants/vibes";
@@ -120,6 +121,8 @@ const SessionDetail: React.FC = () => {
         : false,
   });
   const session = query.data;
+  // A link-only workout is shared, but not in the feed.
+  const inFeed = session?.visibility === "public" || session?.visibility === "followers";
   const isOwner = Boolean(session && userId && session.owner_id === userId);
   // Points and Vibe changes are written in one transaction, so once points show,
   // the changes are there too (issue 289).
@@ -250,17 +253,15 @@ const SessionDetail: React.FC = () => {
                   variant="secondary"
                   disabled={busy}
                   isLoading={share.isPending}
-                  aria-pressed={session.visibility !== "private"}
+                  aria-pressed={inFeed}
                   onClick={() =>
                     share.mutate({
                       sessionId: session.id,
-                      shared: session.visibility === "private",
+                      shared: !inFeed,
                     })
                   }
                 >
-                  {session.visibility === "private"
-                    ? t("sessionDetail.shareToFeed")
-                    : t("sessionDetail.stopSharing")}
+                  {inFeed ? t("sessionDetail.stopSharing") : t("sessionDetail.shareToFeed")}
                 </Button>
                 {share.isError ? (
                   <FormFeedback tone="danger">{t("sessionDetail.saveError")}</FormFeedback>
@@ -296,6 +297,14 @@ const SessionDetail: React.FC = () => {
               <FormFeedback tone="danger">{t("sessionDetail.saveError")}</FormFeedback>
             ) : null}
           </TrainingPanel>
+          {isOwner && session.status === "completed" ? (
+            <ShareLinkPanel
+              session={session}
+              onVisibility={(visibility) =>
+                queryClient.setQueryData(queryKey, { ...session, visibility })
+              }
+            />
+          ) : null}
           <SessionResultPanel
             session={session}
             isOwner={isOwner}

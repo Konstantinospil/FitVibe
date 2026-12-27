@@ -7,6 +7,7 @@ import AuthPageLayout from "../components/AuthPageLayout";
 import { Button, CodeField, TextLink } from "@fitvibe/ui";
 import { FormFeedback, FormStack } from "../components/composites/FormStack";
 import { useAuth } from "../contexts/AuthContext";
+import { returnPath } from "../lib/auth/returnPath";
 import { getAdministratorPasswordPolicyStatus, verify2FALogin } from "../services/api";
 import { useRequiredFieldValidation } from "../hooks/useRequiredFieldValidation";
 
@@ -25,7 +26,7 @@ const TwoFactorVerificationLogin: React.FC = () => {
   const state = location.state as LocationState | null;
 
   const pendingSessionId = state?.pendingSessionId;
-  const from = state?.from || "/";
+  const from = returnPath(state);
 
   const [code, setCode] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

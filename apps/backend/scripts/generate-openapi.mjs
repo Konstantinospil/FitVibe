@@ -1777,14 +1777,22 @@ const paths = {
       },
     },
   },
-  "/share-links/open/{token}": {
+  "/share-links/open": {
     get: {
       summary: "Open a share link",
       description:
         "The workout with its planned structure. What the owner actually did and their notes are never included. Opening another athlete's link is recorded in the audit log.",
       tags: ["Share links"],
       security: [bearerAuth],
-      parameters: [{ name: "token", in: "path", required: true, schema: { type: "string" } }],
+      parameters: [
+        {
+          name: "X-Share-Token",
+          in: "header",
+          required: true,
+          schema: { type: "string" },
+          description: "The token of the link. Not part of the path, so that no log keeps it.",
+        },
+      ],
       responses: {
         200: jsonContent("#/components/schemas/SharedWorkout"),
         ...socialErrors,

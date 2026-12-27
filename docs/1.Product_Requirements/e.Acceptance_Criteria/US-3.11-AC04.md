@@ -18,8 +18,9 @@ The page of a completed workout lets its owner create, copy and revoke the link.
 
 ## Evidence Required
 
-- Component tests of the workout page, the Social page and the shared-workout page
-- A browser test from creating the link to opening it as another athlete, and again after it was revoked
+- `tests/frontend/pages/SocialPages.test.tsx`
+- `tests/frontend/lib/auth/returnPath.test.ts`
+- `tests/frontend/e2e/social.spec.cjs`: from creating the link to opening it as another athlete, and again after it was revoked
 
 ---
 

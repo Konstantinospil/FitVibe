@@ -298,12 +298,12 @@ describe("TermsReacceptance page", () => {
 
     await waitFor(
       () => {
-        const termsLinks = screen.getAllByRole("link").filter(
-          (link) => link.getAttribute("href") === "/terms",
-        );
-        const privacyLinks = screen.getAllByRole("link").filter(
-          (link) => link.getAttribute("href") === "/privacy",
-        );
+        const termsLinks = screen
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("href") === "/terms");
+        const privacyLinks = screen
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("href") === "/privacy");
         expect(termsLinks.length).toBeGreaterThan(0);
         expect(privacyLinks.length).toBeGreaterThan(0);
       },

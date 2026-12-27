@@ -6,6 +6,7 @@ import {
   up,
 } from "../../../apps/backend/src/db/migrations/202612270002_create_session_share_links.js";
 import app from "../../../apps/backend/src/app.js";
+import { SHARE_TOKEN_HEADER } from "../../../apps/backend/src/modules/share-links/share-links.schemas.js";
 import db from "../../../apps/backend/src/db/index.js";
 import { collectUserData } from "../../../apps/backend/src/modules/users/users.export.service.js";
 import { latestAdultBirthDate } from "../../../apps/backend/src/modules/users/users.age-policy.js";
@@ -29,7 +30,7 @@ describeWithTestDatabase("Integration: share links", () => {
   const create = (id = sessionId, bearer = owner.bearer) =>
     request(app).post(LINKS).set("Authorization", bearer).send({ session_id: id });
   const open = (token: string, bearer = reader.bearer) =>
-    request(app).get(`${LINKS}/open/${token}`).set("Authorization", bearer);
+    request(app).get(`${LINKS}/open`).set("Authorization", bearer).set(SHARE_TOKEN_HEADER, token);
   const list = async (bearer = owner.bearer) =>
     (await request(app).get(LINKS).set("Authorization", bearer).expect(200)).body as {
       data: Array<{ id: string; token: string; session: { id: string } }>;
@@ -126,9 +127,14 @@ describeWithTestDatabase("Integration: share links", () => {
     expect(text).not.toContain(sessionId);
   });
 
+  it("answers 404 without a token", async () => {
+    const response = await request(app).get(`${LINKS}/open`).set("Authorization", reader.bearer);
+    expect(response.status).toBe(404);
+  });
+
   it("answers 401 without signing in and shows nothing of the workout", async () => {
     const { token } = (await create()).body;
-    const response = await request(app).get(`${LINKS}/open/${token}`);
+    const response = await request(app).get(`${LINKS}/open`).set(SHARE_TOKEN_HEADER, token);
     expect(response.status).toBe(401);
     expect(JSON.stringify(response.body)).not.toContain("Leg day");
   });

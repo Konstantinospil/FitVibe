@@ -1,6 +1,6 @@
 import type React from "react";
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   HydrationBoundary,
   QueryClientProvider,
@@ -15,6 +15,7 @@ import i18n, {
 } from "../i18n/config";
 import type { PageStrings } from "../i18n/pageStrings";
 import { getUserPreferences } from "../services/api";
+import { returnPath } from "../lib/auth/returnPath";
 import { takePrefetched } from "../utils/authenticatedPrefetch";
 import { readDehydratedStateFromDocument } from "../ssr/dehydratedState";
 import { useAfterLargestPaint } from "../hooks/useAfterLargestPaint";
@@ -28,6 +29,7 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { LoadingFallback } from "../components/LoadingFallback";
 import {
   loadAdminPasswordUpdate,
+  loadBadges,
   loadCalendar,
   loadCookie,
   loadDashboard,
@@ -35,9 +37,12 @@ import {
   loadInsights,
   loadJournal,
   loadLibrary,
+  loadPointsHistory,
   loadPrivacy,
   loadSettings,
   loadSessionDetail,
+  loadSharedWorkout,
+  loadSocial,
   loadLog,
   loadLiveWorkout,
   loadStartWorkout,
@@ -66,7 +71,11 @@ const StartWorkout = lazy(withPageStrings(loadStartWorkout, "liveWorkout"));
 const LiveWorkout = lazy(withPageStrings(loadLiveWorkout, "liveWorkout"));
 const Insights = lazy(withPageStrings(loadInsights, "insightsSurface"));
 const Library = lazy(loadLibrary);
-const Dashboard = lazy(loadDashboard);
+const Dashboard = lazy(withPageStrings(loadDashboard, "badges"));
+const Badges = lazy(withPageStrings(loadBadges, "badges"));
+const PointsHistory = lazy(loadPointsHistory);
+const Social = lazy(withPageStrings(loadSocial, "social"));
+const SharedWorkout = lazy(withPageStrings(loadSharedWorkout, "social"));
 const Settings = lazy(withPageStrings(loadSettings, "settings"));
 const Terms = lazy(loadTerms);
 const Privacy = lazy(loadPrivacy);
@@ -89,6 +98,12 @@ const page = (element: React.ReactElement) => (
     <Suspense fallback={pageFallback}>{element}</Suspense>
   </ErrorBoundary>
 );
+
+/**
+ * Signing in swaps the public routes for these while the address is still
+ * `/login`, so going on to the requested page is decided here.
+ */
+const AfterSignIn: React.FC = () => <Navigate to={returnPath(useLocation().state)} replace />;
 
 type ProtectedRoutesProps = {
   queryClient?: QueryClient;
@@ -184,6 +199,10 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
             <Route path="insights" element={page(<Insights />)} />
             <Route path="library" element={page(<Library />)} />
             <Route path="dashboard" element={page(<Dashboard />)} />
+            <Route path="badges" element={page(<Badges />)} />
+            <Route path="points" element={page(<PointsHistory />)} />
+            <Route path="social" element={page(<Social />)} />
+            <Route path="shared" element={page(<SharedWorkout />)} />
             <Route path="settings" element={page(<Settings />)} />
             <Route path="terms" element={page(<Terms />)} />
             <Route path="privacy" element={page(<Privacy />)} />
@@ -192,7 +211,7 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Route>
-        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="/login/*" element={<AfterSignIn />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

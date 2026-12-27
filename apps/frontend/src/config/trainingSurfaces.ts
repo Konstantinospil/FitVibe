@@ -26,6 +26,11 @@ export const TRAINING_DATA_CONFIG = {
   // Bookmarked workouts per page; the server returns at most 100
   // (FEED_BOOKMARK_PAGE_MAX_LIMIT).
   libraryBookmarkPageSize: 20,
+  // Share links or blocked athletes per page; the server returns at most 100
+  // (SHARE_LINK_PAGE_MAX_LIMIT, FEED_BLOCK_PAGE_MAX_LIMIT).
+  socialPageSize: 10,
+  // Points entries loaded at a time; the server returns at most 100.
+  pointsHistoryPageSize: 25,
   // Past fasts per page; the server returns at most 50 (FAST_LIST_LIMITS).
   fastPageSize: 10,
   // Progress photos per page; the server returns at most 100 (PROGRESS_PHOTO_PAGE_LIMITS).

@@ -1,0 +1,36 @@
+{
+  "title": "Social",
+  "intro": "Ce que vous partagez par lien et qui vous avez bloqué.",
+  "back": "Retour au tableau de bord",
+  "links": {
+    "title": "Mes liens",
+    "description": "Chaque lien fonctionne pour les athlètes connectés jusqu'à ce que vous le révoquiez. Il montre l'entraînement tel que vous l'avez prévu, jamais vos résultats ni vos notes.",
+    "untitled": "Entraînement",
+    "completed": "Terminé le {{date}}",
+    "empty": "Vous n'avez aucun lien. Ouvrez un entraînement terminé pour en créer un.",
+    "loading": "Chargement des liens…",
+    "error": "Vos liens n'ont pas pu être chargés."
+  },
+  "blocked": {
+    "title": "Athlètes bloqués",
+    "description": "Ils ne voient pas ce que vous partagez et vous ne voyez pas ce qu'ils partagent. Personne n'est informé d'un blocage.",
+    "since": "Bloqué le {{date}}",
+    "unblock": "Débloquer",
+    "unblockFor": "Débloquer {{name}}",
+    "empty": "Vous n'avez bloqué personne.",
+    "loading": "Chargement des athlètes bloqués…",
+    "error": "Les athlètes bloqués n'ont pas pu être chargés.",
+    "unblockError": "Cela n'a pas fonctionné. Réessayez."
+  },
+  "shared": {
+    "title": "Entraînement partagé",
+    "by": "Partagé par {{name}}",
+    "byAt": "Partagé par {{name}} · terminé le {{date}}",
+    "own": "C'est votre propre lien. Voici ce que voient les autres.",
+    "planned": "Entraînement prévu",
+    "loading": "Chargement de l'entraînement…",
+    "notFound": "Ce lien ne fonctionne pas. Il a peut-être été révoqué, ou l'entraînement n'est plus partagé.",
+    "error": "L'entraînement n'a pas pu être chargé.",
+    "home": "Aller à l'accueil"
+  }
+}

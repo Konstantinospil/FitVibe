@@ -198,7 +198,9 @@
     "lastTrained": "Zuletzt trainiert am {{date}}",
     "neverTrained": "Noch nicht trainiert",
     "levelNote": "Level beginnen bei 0 und haben keine Obergrenze. Training hebt ein Level, Pausen senken es. Ein hohes Level zu halten braucht also regelmäßiges Training. Punkte kommen immer nur dazu.",
-    "vibesError": "Deine Vibe-Level konnten nicht geladen werden."
+    "vibesError": "Deine Vibe-Level konnten nicht geladen werden.",
+    "pointsHistoryLink": "Punkteverlauf",
+    "socialLink": "Links und blockierte Athleten"
   },
   "verifyEmail": {
     "eyebrow": "E-Mail-Verifizierung",
@@ -374,9 +376,47 @@
       "removeError": "Der Kommentar konnte nicht entfernt werden.",
       "add": "Kommentar schreiben",
       "submit": "Kommentar senden",
-      "addError": "Der Kommentar konnte nicht gesendet werden."
+      "addError": "Der Kommentar konnte nicht gesendet werden.",
+      "report": "Melden",
+      "reportTitle": "Diesen Kommentar melden"
     },
     "noLongerShared": "Dieses Training wird nicht mehr geteilt. Du kannst es weiterhin kopieren."
+  },
+  "block": {
+    "action": "{{name}} blockieren",
+    "title": "{{name}} blockieren?",
+    "message": "Ihr seht geteilte Trainings, Links und Follower-Listen des anderen nicht mehr und könnt einander nicht folgen, zunicken oder kommentieren. {{name}} erfährt davon nichts. Auf der Seite „Social“ kannst du es zurücknehmen.",
+    "confirm": "Blockieren",
+    "error": "Das hat nicht geklappt. Versuche es noch einmal."
+  },
+  "shareLink": {
+    "title": "Link zum Teilen",
+    "description": "Ein Link zeigt angemeldeten Athleten dieses Training wie geplant, ohne deine Ergebnisse oder Notizen. Er funktioniert, bis du ihn widerrufst.",
+    "create": "Link erstellen",
+    "show": "Link anzeigen",
+    "address": "Adresse des Links",
+    "copy": "Link kopieren",
+    "revoke": "Link widerrufen",
+    "copied": "Kopiert.",
+    "copyError": "Das Kopieren hat hier nicht geklappt. Die Adresse ist markiert, du kannst sie selbst kopieren.",
+    "revokeError": "Der Link konnte nicht widerrufen werden. Versuche es noch einmal.",
+    "createError": "Der Link konnte nicht erstellt werden. Versuche es noch einmal.",
+    "ageRestricted": "Teilen ist Erwachsenen vorbehalten. Dein Geburtsdatum in den Einstellungen entscheidet das."
+  },
+  "pointsHistory": {
+    "title": "Punkteverlauf",
+    "intro": "Jedes Mal, wenn du Punkte bekommen hast, das Neueste zuerst.",
+    "session": "Training: {{title}}",
+    "untitledSession": "Training",
+    "streak": "Serie von {{days}} Tagen",
+    "seasonal": "Bonus: {{name}}",
+    "other": "Andere Punkte",
+    "open": "Training öffnen",
+    "more": "Mehr anzeigen",
+    "empty": "Noch keine Punkte. Schließe ein Training ab, um welche zu bekommen.",
+    "loading": "Punkte werden geladen …",
+    "error": "Deine Punkte konnten nicht geladen werden.",
+    "back": "Zurück zum Dashboard"
   },
   "calendarSurface": {
     "title": "Kalender",

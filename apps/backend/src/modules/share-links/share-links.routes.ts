@@ -32,7 +32,7 @@ shareLinksRouter.delete(
   asyncHandler(revokeShareLinkHandler),
 );
 shareLinksRouter.get(
-  "/open/:token",
+  "/open",
   rateLimit("share_links_open"),
   requireAccessToken,
   asyncHandler(openShareLinkHandler),

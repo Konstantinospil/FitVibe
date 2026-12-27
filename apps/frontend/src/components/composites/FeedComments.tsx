@@ -4,10 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button, TextareaControl } from "@fitvibe/ui";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
+import { ReportForm } from "./ReportForm";
 import { RetryErrorPanel, StatusPanel } from "./StatusPanel";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { FEED_QUERY_KEY } from "../../lib/feed/feedQuery";
-import { addComment, deleteComment, getFeedItemComments } from "../../services/api";
+import { addComment, deleteComment, getFeedItemComments, reportComment } from "../../services/api";
 
 export interface FeedCommentsProps {
   feedItemId: string;
@@ -17,7 +18,7 @@ export interface FeedCommentsProps {
   viewerOwnsWorkout: boolean;
 }
 
-/** Comments on one shared workout: the list, a box to add one, and removal. */
+/** Comments on one shared workout: the list, a box to add one, removal, and reports. */
 export const FeedComments: React.FC<FeedCommentsProps> = ({
   feedItemId,
   viewerId,
@@ -27,6 +28,7 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
   const queryClient = useQueryClient();
   const fieldId = useId();
   const [draft, setDraft] = useState("");
+  const [reportedId, setReportedId] = useState<string | null>(null);
   const queryKey = [...FEED_QUERY_KEY, "comments", feedItemId] as const;
 
   const comments = useQuery({
@@ -91,6 +93,23 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
                 >
                   {t("feedWorkout.comments.remove")}
                 </Button>
+              ) : null}
+              {comment.author.id !== viewerId ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={t("feedWorkout.comments.reportTitle")}
+                  aria-expanded={reportedId === comment.id}
+                  onClick={() => setReportedId((open) => (open === comment.id ? null : comment.id))}
+                >
+                  {t("feedWorkout.comments.report")}
+                </Button>
+              ) : null}
+              {reportedId === comment.id ? (
+                <ReportForm
+                  title={t("feedWorkout.comments.reportTitle")}
+                  onReport={(reason) => reportComment(comment.id, { reason })}
+                />
               ) : null}
             </li>
           ))}

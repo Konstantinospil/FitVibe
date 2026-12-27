@@ -1,0 +1,36 @@
+{
+  "title": "Social",
+  "intro": "Was du per Link teilst und wen du blockiert hast.",
+  "back": "Zurück zum Dashboard",
+  "links": {
+    "title": "Meine Links",
+    "description": "Jeder Link funktioniert für angemeldete Athleten, bis du ihn widerrufst. Er zeigt das Training so, wie du es geplant hast, nie deine Ergebnisse oder Notizen.",
+    "untitled": "Training",
+    "completed": "Abgeschlossen am {{date}}",
+    "empty": "Du hast keine Links. Öffne ein abgeschlossenes Training, um einen zu erstellen.",
+    "loading": "Links werden geladen …",
+    "error": "Deine Links konnten nicht geladen werden."
+  },
+  "blocked": {
+    "title": "Blockierte Athleten",
+    "description": "Sie sehen nicht, was du teilst, und du siehst nicht, was sie teilen. Niemand erfährt, dass er blockiert ist.",
+    "since": "Blockiert am {{date}}",
+    "unblock": "Freigeben",
+    "unblockFor": "{{name}} freigeben",
+    "empty": "Du hast niemanden blockiert.",
+    "loading": "Blockierte Athleten werden geladen …",
+    "error": "Die blockierten Athleten konnten nicht geladen werden.",
+    "unblockError": "Das hat nicht geklappt. Versuche es noch einmal."
+  },
+  "shared": {
+    "title": "Geteiltes Training",
+    "by": "Geteilt von {{name}}",
+    "byAt": "Geteilt von {{name}} · abgeschlossen am {{date}}",
+    "own": "Das ist dein eigener Link. So sehen ihn andere.",
+    "planned": "Geplantes Training",
+    "loading": "Training wird geladen …",
+    "notFound": "Dieser Link funktioniert nicht. Vielleicht wurde er widerrufen, oder das Training wird nicht mehr geteilt.",
+    "error": "Das Training konnte nicht geladen werden.",
+    "home": "Zur Startseite"
+  }
+}

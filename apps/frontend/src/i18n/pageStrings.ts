@@ -6,7 +6,8 @@
  * - The Terms and Privacy documents: unpublished (legacy) legal documents render
  *   from them. The cookie policy ships with the app strings (`cookie.json`), which
  *   every page already has.
- * - Settings, Insights and the live workout: loaded together with their page
+ * - Settings, Insights, the live workout, badges (also on the Dashboard) and the
+ *   Social and shared-workout pages: loaded together with their page
  *   (`withPageStrings` in `routes/ProtectedRoutes`). Anything else that shows one of
  *   their keys must load the bundle first; `pageStringsUsage.test.ts` checks that.
  *
@@ -19,7 +20,8 @@ import { detectLanguage } from "./language";
 
 export type LegalDocumentType = "terms" | "privacy" | "cookie";
 type LegalStringsDocument = Exclude<LegalDocumentType, "cookie">;
-export type PageStrings = LegalStringsDocument | "settings" | "insightsSurface" | "liveWorkout";
+export type PageStrings =
+  LegalStringsDocument | "settings" | "insightsSurface" | "liveWorkout" | "badges" | "social";
 
 type StringsModule = { default: Record<string, unknown> };
 
@@ -31,6 +33,8 @@ const PAGE_STRINGS: Readonly<Record<PageStrings, (language: string) => Promise<S
     import(`./locales/${language}/insightsSurface.json`) as Promise<StringsModule>,
   liveWorkout: (language) =>
     import(`./locales/${language}/liveWorkout.json`) as Promise<StringsModule>,
+  badges: (language) => import(`./locales/${language}/badges.json`) as Promise<StringsModule>,
+  social: (language) => import(`./locales/${language}/social.json`) as Promise<StringsModule>,
 };
 
 export function hasOwnLegalStrings(
@@ -48,6 +52,8 @@ const PAGE_STRINGS_BY_PATH: ReadonlyArray<{ pattern: RegExp; page: PageStrings }
   { pattern: /^\/privacy$/, page: "privacy" },
   { pattern: /^\/settings$/, page: "settings" },
   { pattern: /^\/insights$/, page: "insightsSurface" },
+  { pattern: /^\/(dashboard|badges)$/, page: "badges" },
+  { pattern: /^\/(social|shared)$/, page: "social" },
   { pattern: /^\/start(\/[^/]+)?$/, page: "liveWorkout" },
 ];
 

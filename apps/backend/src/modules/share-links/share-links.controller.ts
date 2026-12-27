@@ -1,7 +1,8 @@
 import type { Request, Response } from "express";
-import { readRouteParam, requireUserId } from "../../utils/http.js";
+import { requireUserId } from "../../utils/http.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
 import {
+  SHARE_TOKEN_HEADER,
   createShareLinkSchema,
   listShareLinksSchema,
   shareLinkIdSchema,
@@ -58,6 +59,7 @@ export async function revokeShareLinkHandler(req: Request, res: Response): Promi
   res.status(STATUS_NO_CONTENT).send();
 }
 
+/** GET /share-links/open, with the token in the `X-Share-Token` header. */
 export async function openShareLinkHandler(req: Request, res: Response): Promise<void> {
-  res.json(await openShareLink(requireUserId(req), readRouteParam(req.params.token, "token")));
+  res.json(await openShareLink(requireUserId(req), req.get(SHARE_TOKEN_HEADER) ?? ""));
 }

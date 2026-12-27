@@ -17,12 +17,19 @@ const {
   homeSurface,
   journal,
   measurements,
+  progressPhotos,
   trackingConsent,
   weightImport,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
 
 const { marks } = calendarSurface;
 const MINOR_AGE_YEARS = 16;
+// A 2 × 2 PNG; the server re-encodes it as JPEG.
+const PHOTO = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGMQqTghUnGCAUIBACJuBVHN4L5xAAAAAElFTkSuQmCC",
+  "base64",
+);
+const startsWith = (template) => new RegExp(`^${template.split("{{")[0]}`);
 const daysAgo = (days) => dayKey(new Date(Date.now() - days * DAY_MS));
 
 test.use({ timezoneId: "UTC", athleteGroup: "daily-tracking" });
@@ -106,6 +113,38 @@ test.describe("Daily tracking", () => {
       await check();
       await expect(dialog.getByText(/^To import: 0\. Already recorded: 1\./)).toBeVisible();
       await expect(button(dialog, "Import (0)")).toBeDisabled();
+    });
+
+    test("add, open and delete a progress photo of a day (US-25.6-AC02)", async ({ page }) => {
+      const day = daysAgo(2);
+      await openJournal(page, day);
+      const photos = panel(page, measurements.title);
+      await expect(photos.getByText(progressPhotos.emptyDay)).toBeVisible();
+      await button(photos, progressPhotos.add).click();
+      const form = page.getByRole("dialog", { name: progressPhotos.add });
+      await expect(form.getByLabel(progressPhotos.day)).toHaveValue(day);
+      await form
+        .locator('input[type="file"]')
+        .setInputFiles({ name: "me.png", mimeType: "image/png", buffer: PHOTO });
+      await expect(form.getByAltText(progressPhotos.previewAlt)).toBeVisible();
+      await button(form, progressPhotos.save).click();
+      await expect(form).toBeHidden();
+
+      const thumbnail = photos.getByRole("button", { name: startsWith(progressPhotos.open) });
+      await expect(thumbnail).toHaveCount(1);
+      // It really loads, not only its address.
+      await expect
+        .poll(() => thumbnail.locator("img").evaluate((image) => image.naturalWidth))
+        .toBeGreaterThan(0);
+      await expectNoSidewaysScroll(page);
+
+      await page.goto("/settings");
+      await waitForApp(page);
+      await expect(thumbnail).toHaveCount(1);
+      await thumbnail.click();
+      await button(page, progressPhotos.delete).click();
+      await button(page, progressPhotos.delete).click();
+      await expect(photos.getByText(progressPhotos.empty)).toBeVisible();
     });
 
     test("a fast goes on after a reload until it is ended (US-25.3-AC01)", async ({ page }) => {

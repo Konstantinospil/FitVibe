@@ -21,7 +21,7 @@
 
 ## Description
 
-An athlete can block another athlete from a shared workout or a comment. The Social page lists the blocked athletes, and each can be unblocked there. The blocked athlete is never told.
+An athlete can block another athlete from a shared workout. The Social page lists the blocked athletes, and each can be unblocked there. The blocked athlete is never told.
 
 ## Related Acceptance Criteria
 
@@ -38,8 +38,8 @@ An athlete can block another athlete from a shared workout or a comment. The Soc
 ## Definition of Done
 
 - [ ] All acceptance criteria verified with CI evidence
-- [ ] Code implemented (server and app)
-- [ ] Integration, component and browser tests written
+- [x] Code implemented (server and app)
+- [x] Integration, component and browser tests written
 
 ---
 

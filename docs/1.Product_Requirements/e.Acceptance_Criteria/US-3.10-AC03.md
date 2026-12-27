@@ -14,12 +14,13 @@
 
 ## Criterion
 
-A shared workout and a comment of another athlete offer "Block", which asks for confirmation and says what it does. The Social page, reached from the Dashboard, lists the blocked athletes with "Unblock", and has its own texts for loading, an error and an empty list, in all five languages.
+A shared workout of another athlete offers "Block", which asks for confirmation and says what it does; afterwards their shared workouts are gone from Home. The Social page, reached from the Dashboard, lists the blocked athletes with "Unblock", and has its own texts for loading, an error and an empty list, in all five languages.
 
 ## Evidence Required
 
-- Component tests of the Social page and the feed dialog
-- A browser test that blocks and unblocks an athlete
+- `tests/frontend/pages/SocialPages.test.tsx`
+- `tests/frontend/components/FeedWorkoutDialog.test.tsx`
+- `tests/frontend/e2e/social.spec.cjs`: blocks and unblocks an athlete
 
 ---
 

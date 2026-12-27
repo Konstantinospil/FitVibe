@@ -3288,7 +3288,7 @@
         }
       }
     },
-    "/share-links/open/{token}": {
+    "/share-links/open": {
       "get": {
         "summary": "Open a share link",
         "description": "The workout with its planned structure. What the owner actually did and their notes are never included. Opening another athlete's link is recorded in the audit log.",
@@ -3302,12 +3302,13 @@
         ],
         "parameters": [
           {
-            "name": "token",
-            "in": "path",
+            "name": "X-Share-Token",
+            "in": "header",
             "required": true,
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "The token of the link. Not part of the path, so that no log keeps it."
           }
         ],
         "responses": {

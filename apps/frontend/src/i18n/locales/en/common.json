@@ -198,7 +198,9 @@
     "lastTrained": "Last trained on {{date}}",
     "neverTrained": "Not trained yet",
     "levelNote": "Levels start at 0 and have no upper limit. Training raises a level and rest lowers it, so a high one takes steady work to keep. Points only ever add up.",
-    "vibesError": "Your Vibe levels could not be loaded."
+    "vibesError": "Your Vibe levels could not be loaded.",
+    "pointsHistoryLink": "Points history",
+    "socialLink": "Share links and blocked athletes"
   },
   "verifyEmail": {
     "eyebrow": "Email verification",
@@ -374,9 +376,47 @@
       "removeError": "The comment could not be removed.",
       "add": "Add a comment",
       "submit": "Post comment",
-      "addError": "The comment could not be posted."
+      "addError": "The comment could not be posted.",
+      "report": "Report",
+      "reportTitle": "Report this comment"
     },
     "noLongerShared": "The athlete no longer shares this workout. You can still copy it."
+  },
+  "block": {
+    "action": "Block {{name}}",
+    "title": "Block {{name}}?",
+    "message": "You will no longer see each other's shared workouts, share links and follower lists, and can't follow, nod or comment. {{name}} isn't told. You can take it back on the Social page.",
+    "confirm": "Block",
+    "error": "That didn't work. Try again."
+  },
+  "shareLink": {
+    "title": "Share link",
+    "description": "A link shows signed-in athletes this workout as planned, without your results or notes. It works until you revoke it.",
+    "create": "Create link",
+    "show": "Show link",
+    "address": "Address of the link",
+    "copy": "Copy link",
+    "revoke": "Revoke link",
+    "copied": "Copied.",
+    "copyError": "Copying didn't work here. The address is marked, so you can copy it yourself.",
+    "revokeError": "The link couldn't be revoked. Try again.",
+    "createError": "The link couldn't be created. Try again.",
+    "ageRestricted": "Sharing is for adults. Your date of birth in Settings decides that."
+  },
+  "pointsHistory": {
+    "title": "Points history",
+    "intro": "Every time you earned points, newest first.",
+    "session": "Workout: {{title}}",
+    "untitledSession": "Workout",
+    "streak": "Streak of {{days}} days",
+    "seasonal": "Bonus: {{name}}",
+    "other": "Other points",
+    "open": "Open workout",
+    "more": "Show more",
+    "empty": "No points yet. Complete a workout to earn some.",
+    "loading": "Loading points…",
+    "error": "Your points couldn't be loaded.",
+    "back": "Back to the Dashboard"
   },
   "calendarSurface": {
     "title": "Calendar",

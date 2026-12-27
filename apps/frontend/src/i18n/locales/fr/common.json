@@ -198,7 +198,9 @@
     "lastTrained": "Dernier entraînement : {{date}}",
     "neverTrained": "Pas encore entraîné",
     "levelNote": "Les niveaux partent de 0 et n'ont pas de plafond. L'entraînement fait monter un niveau et le repos le fait baisser : en garder un élevé demande de la régularité. Les points ne font que s'ajouter.",
-    "vibesError": "Vos niveaux de Vibe n'ont pas pu être chargés."
+    "vibesError": "Vos niveaux de Vibe n'ont pas pu être chargés.",
+    "pointsHistoryLink": "Historique des points",
+    "socialLink": "Liens et athlètes bloqués"
   },
   "verifyEmail": {
     "eyebrow": "Vérification de l'e-mail",
@@ -374,9 +376,47 @@
       "removeError": "Le commentaire n’a pas pu être supprimé.",
       "add": "Ajouter un commentaire",
       "submit": "Publier le commentaire",
-      "addError": "Le commentaire n’a pas pu être publié."
+      "addError": "Le commentaire n’a pas pu être publié.",
+      "report": "Signaler",
+      "reportTitle": "Signaler ce commentaire"
     },
     "noLongerShared": "L’athlète ne partage plus cet entraînement. Tu peux encore le copier."
+  },
+  "block": {
+    "action": "Bloquer {{name}}",
+    "title": "Bloquer {{name}} ?",
+    "message": "Vous ne verrez plus les entraînements partagés, les liens et les listes d'abonnés l'un de l'autre, et ne pourrez plus vous suivre, vous saluer ni commenter. {{name}} n'en est pas informé. Vous pouvez l'annuler sur la page Social.",
+    "confirm": "Bloquer",
+    "error": "Cela n'a pas fonctionné. Réessayez."
+  },
+  "shareLink": {
+    "title": "Lien de partage",
+    "description": "Le lien montre aux athlètes connectés cet entraînement tel que prévu, sans vos résultats ni vos notes. Il fonctionne jusqu'à ce que vous le révoquiez.",
+    "create": "Créer un lien",
+    "show": "Afficher le lien",
+    "address": "Adresse du lien",
+    "copy": "Copier le lien",
+    "revoke": "Révoquer le lien",
+    "copied": "Copié.",
+    "copyError": "La copie n'a pas fonctionné ici. L'adresse est sélectionnée pour que vous la copiiez vous-même.",
+    "revokeError": "Le lien n'a pas pu être révoqué. Réessayez.",
+    "createError": "Le lien n'a pas pu être créé. Réessayez.",
+    "ageRestricted": "Le partage est réservé aux adultes. Votre date de naissance dans les paramètres en décide."
+  },
+  "pointsHistory": {
+    "title": "Historique des points",
+    "intro": "Chaque fois que vous avez gagné des points, du plus récent au plus ancien.",
+    "session": "Entraînement : {{title}}",
+    "untitledSession": "Entraînement",
+    "streak": "Série de {{days}} jours",
+    "seasonal": "Bonus : {{name}}",
+    "other": "Autres points",
+    "open": "Ouvrir l'entraînement",
+    "more": "Afficher plus",
+    "empty": "Pas encore de points. Terminez un entraînement pour en gagner.",
+    "loading": "Chargement des points…",
+    "error": "Vos points n'ont pas pu être chargés.",
+    "back": "Retour au tableau de bord"
   },
   "calendarSurface": {
     "title": "Calendrier",

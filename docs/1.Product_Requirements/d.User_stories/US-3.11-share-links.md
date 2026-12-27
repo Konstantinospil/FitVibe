@@ -39,8 +39,8 @@ The owner of a completed workout creates a link, copies it and can revoke it at 
 ## Definition of Done
 
 - [ ] All acceptance criteria verified with CI evidence
-- [ ] Code implemented (server and app)
-- [ ] Integration, component and browser tests written
+- [x] Code implemented (server and app)
+- [x] Integration, component and browser tests written
 
 ---
 

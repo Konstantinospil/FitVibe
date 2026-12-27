@@ -31,8 +31,11 @@
 - **Database:** a new table for link tokens, `session_share_links`, with a tested rollback. Data export and account deletion cover it.
 - **Backend:** `GET /feed/blocks` returns the athlete's own list of blocked athletes. The routes under `/share-links` create, list, revoke and open links. Blocking overrides a link (ADR-010). The age rules apply to creating and reading (FR-017, #736). `POST /feed/session/:id/link` is removed.
 - **What a link shows:** the planned structure only, as for copies in the Library (ADR-052).
+- **The token stays out of every log.** A link reads `/shared#<token>`: browsers never send the part after `#` to a server. The app passes the token on in the header `X-Share-Token`, not in the path.
 - **Making a workout private ends its link.** Reopening it pauses the link until the workout is completed again.
 - **Frontend:** the Social page, points history and badge catalogue, and photos in the Measurements section, in five languages, with browser tests. "Link-only" is no longer a default visibility, because a workout only becomes link-only by creating a link.
+- **Pages:** `/social`, `/shared`, `/points` and `/badges`. The Dashboard links to the first and the last two. The badge page leaves out badges that wait for a feature FitVibe doesn't have (`criteria.requires`), because nobody can earn them. Badge names and descriptions are translated in the app; the catalogue in the database stays English.
+- **Return after signing in:** a share link comes back to the workout, also through the two-factor step.
 - **Consent:** the text names progress photos and gets a new version. A consent counts only for the current version, so everyone who already agreed is asked again before they can save new Journal entries, fasts, weight imports or photos.
 - **Data export:** it must contain the images. Until now it only listed the photos, so the export offered before a withdrawal would not save them.
 - **Age:** the consent needs a date of birth showing 13 or older, so uploading does too. The legal review of that age (ADR-068) now also covers body photos.

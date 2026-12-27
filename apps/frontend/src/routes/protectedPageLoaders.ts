@@ -44,6 +44,10 @@ export const loadLiveWorkout = memoizeImport(() => import("../pages/LiveWorkout"
 export const loadInsights = memoizeImport(() => import("../pages/Insights"));
 export const loadLibrary = memoizeImport(() => import("../pages/Library"));
 export const loadDashboard = memoizeImport(() => import("../pages/Dashboard"));
+export const loadBadges = memoizeImport(() => import("../pages/Badges"));
+export const loadPointsHistory = memoizeImport(() => import("../pages/PointsHistory"));
+export const loadSocial = memoizeImport(() => import("../pages/Social"));
+export const loadSharedWorkout = memoizeImport(() => import("../pages/SharedWorkout"));
 export const loadSettings = memoizeImport(() => import("../pages/Settings"));
 export const loadTerms = memoizeImport(() => import("../pages/Terms"));
 export const loadPrivacy = memoizeImport(() => import("../pages/Privacy"));
@@ -60,6 +64,10 @@ const PAGE_LOADERS_BY_PATH: Readonly<Record<string, () => Promise<ModuleWithDefa
   "/insights": loadInsights,
   "/library": loadLibrary,
   "/dashboard": loadDashboard,
+  "/badges": loadBadges,
+  "/points": loadPointsHistory,
+  "/social": loadSocial,
+  "/shared": loadSharedWorkout,
   "/settings": loadSettings,
   "/terms": loadTerms,
   "/privacy": loadPrivacy,

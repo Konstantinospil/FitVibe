@@ -174,11 +174,9 @@ describe("Privacy page", () => {
       requiredAction: "acknowledge",
       needsAcceptance: false,
     };
-    getLegalDocumentsStatus
-      .mockResolvedValueOnce({ privacy: accepted })
-      .mockResolvedValueOnce({
-        privacy: { ...accepted, accepted: false, acceptedVersion: null, needsAcceptance: true },
-      });
+    getLegalDocumentsStatus.mockResolvedValueOnce({ privacy: accepted }).mockResolvedValueOnce({
+      privacy: { ...accepted, accepted: false, acceptedVersion: null, needsAcceptance: true },
+    });
 
     renderPrivacy();
     fireEvent.click(await screen.findByRole("button", { name: "Revoke acknowledgement" }));
@@ -186,5 +184,4 @@ describe("Privacy page", () => {
     await waitFor(() => expect(revokePrivacyPolicy).toHaveBeenCalledOnce());
     expect(await screen.findByRole("button", { name: "Acknowledge" })).toBeInTheDocument();
   });
-
 });

@@ -58,6 +58,8 @@ app.use((error: HttpError, _req: Request, res: Response, _next: NextFunction) =>
 const create = (body: object = { session_id: SESSION }) =>
   request(app).post("/share-links").send(body);
 
+const open = (token: string) => request(app).get("/share-links/open").set("X-Share-Token", token);
+
 /** The rules around share links, without a database (ADR-071, US-3.11). */
 describe("share links", () => {
   beforeEach(() => {
@@ -159,7 +161,7 @@ describe("share links", () => {
     };
     jest.mocked(readPlannedStructure).mockResolvedValue({ exercises: [], blocks: [] });
     mockRepo.findSharedWorkout.mockResolvedValueOnce(opened);
-    expect((await request(app).get("/share-links/open/secret")).body).toEqual({
+    expect((await open("secret")).body).toEqual({
       title: "Leg day",
       completedAt: row.completed_at,
       owner: { username: "anna", displayName: "Anna" },
@@ -170,13 +172,13 @@ describe("share links", () => {
     expect(insertAudit).toHaveBeenCalledTimes(1);
 
     mockRepo.findSharedWorkout.mockResolvedValueOnce({ ...opened, owner_id: "athlete" });
-    expect((await request(app).get("/share-links/open/secret")).body.isOwner).toBe(true);
+    expect((await open("secret")).body.isOwner).toBe(true);
     expect(insertAudit).toHaveBeenCalledTimes(1);
   });
 
   it("answers 404 for a link that doesn't open", async () => {
     mockRepo.findSharedWorkout.mockResolvedValue(undefined);
-    const response = await request(app).get("/share-links/open/wrong");
+    const response = await open("wrong");
     expect([response.status, response.body.code]).toEqual([404, "E.SHARE_LINK.NOT_FOUND"]);
   });
 });

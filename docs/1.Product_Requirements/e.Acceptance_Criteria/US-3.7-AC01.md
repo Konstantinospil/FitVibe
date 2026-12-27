@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-26
+**Updated**: 2026-12-27
 
 ---
 
 ## Criterion
 
-Users report sessions through `POST /api/v1/feed/item/:feedItemId/report` and comments through `POST /api/v1/feed/comments/:commentId/report`, with a reason and optional details. A repeated request with the same `Idempotency-Key` creates one report.
+Users report sessions through `POST /api/v1/feed/item/:feedItemId/report` and comments through `POST /api/v1/feed/comments/:commentId/report`, with a reason and optional details. A repeated request with the same `Idempotency-Key` creates one report. In the app, a shared workout and each comment of someone else offer "Report".
 
 **SMART Criteria Checklist**:
 
@@ -30,8 +30,8 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Evidence Required
 
-- Report UI screenshots
-- Report creation tests
+- `tests/backend/integration/community-criteria.integration.test.ts`
+- `tests/frontend/e2e/social.spec.cjs`: an athlete reports a comment
 
 ## Verification
 

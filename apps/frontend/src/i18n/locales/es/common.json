@@ -198,7 +198,9 @@
     "lastTrained": "Último entrenamiento: {{date}}",
     "neverTrained": "Aún sin entrenar",
     "levelNote": "Los niveles empiezan en 0 y no tienen límite. Entrenar sube un nivel y descansar lo baja, así que mantener uno alto exige constancia. Los puntos solo se suman.",
-    "vibesError": "No se pudieron cargar tus niveles de Vibe."
+    "vibesError": "No se pudieron cargar tus niveles de Vibe.",
+    "pointsHistoryLink": "Historial de puntos",
+    "socialLink": "Enlaces y atletas bloqueados"
   },
   "verifyEmail": {
     "eyebrow": "Verificación de correo electrónico",
@@ -374,9 +376,47 @@
       "removeError": "No se pudo eliminar el comentario.",
       "add": "Añadir un comentario",
       "submit": "Publicar comentario",
-      "addError": "No se pudo publicar el comentario."
+      "addError": "No se pudo publicar el comentario.",
+      "report": "Denunciar",
+      "reportTitle": "Denunciar este comentario"
     },
     "noLongerShared": "El atleta ya no comparte este entrenamiento. Todavía puedes copiarlo."
+  },
+  "block": {
+    "action": "Bloquear a {{name}}",
+    "title": "¿Bloquear a {{name}}?",
+    "message": "Dejaréis de ver los entrenamientos compartidos, los enlaces y las listas de seguidores del otro, y no podréis seguiros, dar reconocimientos ni comentar. {{name}} no recibe ningún aviso. Puedes deshacerlo en la página Social.",
+    "confirm": "Bloquear",
+    "error": "No ha funcionado. Inténtalo de nuevo."
+  },
+  "shareLink": {
+    "title": "Enlace para compartir",
+    "description": "El enlace muestra a atletas con sesión iniciada este entrenamiento tal como se planeó, sin tus resultados ni tus notas. Funciona hasta que lo revoques.",
+    "create": "Crear enlace",
+    "show": "Mostrar enlace",
+    "address": "Dirección del enlace",
+    "copy": "Copiar enlace",
+    "revoke": "Revocar enlace",
+    "copied": "Copiado.",
+    "copyError": "Aquí no se pudo copiar. La dirección está marcada para que la copies tú.",
+    "revokeError": "No se pudo revocar el enlace. Inténtalo de nuevo.",
+    "createError": "No se pudo crear el enlace. Inténtalo de nuevo.",
+    "ageRestricted": "Compartir es solo para adultos. Lo decide tu fecha de nacimiento en los ajustes."
+  },
+  "pointsHistory": {
+    "title": "Historial de puntos",
+    "intro": "Cada vez que ganaste puntos, lo más reciente primero.",
+    "session": "Entrenamiento: {{title}}",
+    "untitledSession": "Entrenamiento",
+    "streak": "Racha de {{days}} días",
+    "seasonal": "Bono: {{name}}",
+    "other": "Otros puntos",
+    "open": "Abrir entrenamiento",
+    "more": "Mostrar más",
+    "empty": "Aún no hay puntos. Completa un entrenamiento para ganarlos.",
+    "loading": "Cargando puntos…",
+    "error": "No se pudieron cargar tus puntos.",
+    "back": "Volver al panel"
   },
   "calendarSurface": {
     "title": "Calendario",
