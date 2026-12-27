@@ -35,7 +35,7 @@ Integration tests verify clone functionality and E2E tests verify complete workf
 
 ## Verification
 
-Verified on 2026-12-27 by these tests, which run in the CI of [pull request #804](https://github.com/Konstantinospil/FitVibe/pull/804):
+Verified on 2026-12-27 by these tests, which run in the CI of [pull request #805](https://github.com/Konstantinospil/FitVibe/pull/805):
 
 - `tests/backend/integration/community-criteria.integration.test.ts`: a planned copy through the feed, and 404 on the other route
 - `tests/frontend/e2e/community.spec.cjs`: copying from Home

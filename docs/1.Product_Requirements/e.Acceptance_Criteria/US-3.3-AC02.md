@@ -37,7 +37,7 @@ Integration + component.
 
 ## Verification
 
-Verified on 2026-12-27 by these tests, which run in the CI of [pull request #804](https://github.com/Konstantinospil/FitVibe/pull/804):
+Verified on 2026-12-27 by these tests, which run in the CI of [pull request #805](https://github.com/Konstantinospil/FitVibe/pull/805):
 
 - `tests/frontend/components/NodButton.test.tsx`: count, rollback, pressed state, own performance, the reload after the server's answer, and the labels in all five languages
 - `tests/frontend/components/FeedWorkoutDialog.test.tsx`: the nod in the workout dialog
