@@ -24,6 +24,7 @@ import {
   FEED_BLOCK_PAGE_MAX_LIMIT,
   ReportFeedItemSchema,
 } from "../../../apps/backend/src/modules/feed/feed.schemas.js";
+import { PROGRESS_PHOTO_PAGE_LIMITS } from "../../../apps/backend/src/modules/users/users.body-progress.schemas.js";
 import { shareLinksRouter } from "../../../apps/backend/src/modules/share-links/share-links.routes.js";
 import {
   SHARE_LINK_PAGE_DEFAULT_LIMIT,
@@ -364,6 +365,11 @@ describe("OpenAPI contract alignment", () => {
   it.each([
     ["/share-links", SHARE_LINK_PAGE_DEFAULT_LIMIT, SHARE_LINK_PAGE_MAX_LIMIT],
     ["/feed/blocks", FEED_BLOCK_PAGE_DEFAULT_LIMIT, FEED_BLOCK_PAGE_MAX_LIMIT],
+    [
+      "/users/me/body-progress/photos",
+      PROGRESS_PHOTO_PAGE_LIMITS.defaultLimit,
+      PROGRESS_PHOTO_PAGE_LIMITS.maxLimit,
+    ],
   ])("documents the page size of %s within the server's limits", (path, fallback, maximum) => {
     const limit = (openApiSpec as any).paths[path].get.parameters.find(
       (parameter: { name: string }) => parameter.name === "limit",

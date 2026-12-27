@@ -155,7 +155,6 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   user_body_progress_photo_delete: { points: 30, duration: 60 },
   user_body_progress_photo_get: { points: 120, duration: 60 },
   user_body_progress_photo_upload: { points: 10, duration: 60 },
-  user_body_progress_weight: { points: 30, duration: 60 },
   user_contacts_delete: { points: 10, duration: 300 },
   user_contacts_email: { points: 10, duration: 300 },
   user_contacts_get: { points: 20, duration: 60 },

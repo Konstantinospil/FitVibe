@@ -25,6 +25,7 @@ FR-018: a Journal with one entry per day, a weight import, a fasting tracker for
 - [US-25.3: Track a Fast](../d.User_stories/US-25.3-track-a-fast.md)
 - [US-25.4: See My Days in the Calendar](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md)
 - [US-25.5: Consent to Daily Tracking](../d.User_stories/US-25.5-consent-to-daily-tracking.md)
+- [US-25.6: Progress Photos](../d.User_stories/US-25.6-progress-photos.md)
 
 ## Dependencies
 

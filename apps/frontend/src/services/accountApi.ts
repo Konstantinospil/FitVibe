@@ -224,56 +224,6 @@ export async function deleteAvatar(): Promise<void> {
   await apiClient.delete("/api/v1/users/me/avatar");
 }
 
-export interface BodyWeightEntry {
-  id: string;
-  weightKg: number;
-  measuredAt: string;
-}
-
-export interface BodyProgressPhoto {
-  id: string;
-  fileUrl: string;
-  mimeType: string | null;
-  bytes: number | null;
-  createdAt: string;
-}
-
-export interface BodyProgressResponse {
-  weights: BodyWeightEntry[];
-  photos: BodyProgressPhoto[];
-}
-
-export async function getBodyProgress(): Promise<BodyProgressResponse> {
-  const res = await apiClient.get<BodyProgressResponse>("/api/v1/users/me/body-progress");
-  return res.data;
-}
-
-export async function addBodyWeight(payload: {
-  weightKg: number;
-  measuredAt?: string;
-}): Promise<BodyWeightEntry> {
-  const res = await apiClient.post<BodyWeightEntry>(
-    "/api/v1/users/me/body-progress/weight",
-    payload,
-  );
-  return res.data;
-}
-
-export async function uploadBodyProgressPhoto(file: File): Promise<BodyProgressPhoto> {
-  const formData = new FormData();
-  formData.append("photo", file);
-  const res = await apiClient.post<BodyProgressPhoto>(
-    "/api/v1/users/me/body-progress/photo",
-    formData,
-    { headers: { "Content-Type": "multipart/form-data" } },
-  );
-  return res.data;
-}
-
-export async function deleteBodyProgressPhoto(id: string): Promise<void> {
-  await apiClient.delete(`/api/v1/users/me/body-progress/photo/${id}`);
-}
-
 export type LoginResponse =
   | {
       requires2FA: false;

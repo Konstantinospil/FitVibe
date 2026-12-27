@@ -2,7 +2,11 @@ import { USER_CONSENTS_TABLE } from "../consent/tracking-consent.repository.js";
 import { SHARE_LINKS_TABLE } from "../share-links/share-links.repository.js";
 import { FASTS_TABLE } from "../fasts/fasts.repository.js";
 import { JOURNAL_TABLE } from "../journal/journal.repository.js";
+import path from "node:path";
+import { logger } from "../../config/logger.js";
 import { db } from "../../db/connection.js";
+import { findStorageObjectPath } from "../../services/mediaStorage.service.js";
+import type { ArchiveFile } from "./user-data-archive.service.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import type { ContactRow, UserRow, ProfileRow } from "./users.repository.js";
@@ -25,6 +29,7 @@ type MediaRow = {
   media_type: string | null;
   bytes: number | null;
   created_at: string;
+  taken_on: string | null;
 };
 type UserStateHistoryRow = {
   id: string;
@@ -34,6 +39,28 @@ type UserStateHistoryRow = {
   new_value: unknown;
   changed_at: string;
 };
+
+/** Where the image is inside the archive, for example `media/body_progress/<id>.jpg`. */
+const archivePath = (row: MediaRow) =>
+  `media/${row.target_type}/${row.id}${path.extname(row.storage_key)}`;
+
+/** The athlete's images to put next to the JSON; one whose file is missing is left out. */
+export async function collectUserMediaFiles(userId: string): Promise<ArchiveFile[]> {
+  const rows = await db<MediaRow>("media").where({ owner_id: userId }).orderBy("created_at", "asc");
+  const files = await Promise.all(
+    rows.map(async (row) => ({
+      name: archivePath(row),
+      path: await findStorageObjectPath(row.storage_key),
+    })),
+  );
+  return files.flatMap(({ name, path: filePath }) => {
+    if (filePath === null) {
+      logger.warn({ name }, "[data-export] image file is missing");
+      return [];
+    }
+    return [{ name, path: filePath }];
+  });
+}
 
 function cloneExportRows<T extends object>(rows: T[]): T[] {
   return rows.map((row) => ({ ...row }));
@@ -117,10 +144,8 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     db<BadgeRow>("badges").where({ user_id: userId }).orderBy("awarded_at", "asc"),
     db<GenericRow>("followers").where({ following_id: userId }).orderBy("created_at", "asc"),
     db<GenericRow>("followers").where({ follower_id: userId }).orderBy("created_at", "asc"),
-    db<GenericRow>("user_blocks")
-      .where({ blocker_id: userId })
-      .orWhere({ blocked_id: userId })
-      .orderBy("created_at", "asc"),
+    // Only the athlete's own blocks: nobody learns that someone blocked them (US-3.10).
+    db<GenericRow>("user_blocks").where({ blocker_id: userId }).orderBy("created_at", "asc"),
     db<GenericRow>("personal_records").where({ user_id: userId }).orderBy("achieved_at", "asc"),
     db<GenericRow>("user_domain_vibe_levels").where({ user_id: userId }),
     db<GenericRow>("vibe_level_changes").where({ user_id: userId }).orderBy("created_at", "asc"),
@@ -174,7 +199,8 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
 
   const mediaRows = await db<MediaRow>("media")
     .where({ owner_id: userId })
-    .orderBy("created_at", "asc");
+    .orderBy("created_at", "asc")
+    .select<MediaRow[]>("*", db.raw("to_char(taken_on, 'YYYY-MM-DD') AS taken_on"));
   const media = mediaRows.map((row) => ({
     id: row.id,
     targetType: row.target_type,
@@ -185,6 +211,8 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     mediaType: row.media_type,
     bytes: row.bytes ?? null,
     createdAt: row.created_at,
+    takenOn: row.taken_on,
+    archivePath: archivePath(row),
   }));
 
   const stateHistory = await db<UserStateHistoryRow>("user_state_history")
@@ -238,7 +266,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
 
   return {
     meta: {
-      schemaVersion: "2.0.0",
+      schemaVersion: "2.1.0",
       exportedAt: new Date().toISOString(),
       recordCounts,
     },

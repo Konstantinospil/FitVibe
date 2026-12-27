@@ -303,6 +303,20 @@ describe("Community services", () => {
   });
 
   describe("blocks", () => {
+    it("lists whom the athlete blocked, and when", async () => {
+      const blockedAt = "2026-12-27T10:00:00.000Z";
+      repo.listBlocks.mockResolvedValue({
+        rows: [{ user_id: OTHER, username: "ben", display_name: "Ben", blocked_at: blockedAt }],
+        total: 7,
+      });
+      await expect(feedService.listBlockedUsers(VIEWER, { limit: 1, offset: 2 })).resolves.toEqual({
+        blocked: [{ id: OTHER, username: "ben", displayName: "Ben", blockedAt }],
+        total: 7,
+        limit: 1,
+        offset: 2,
+      });
+    });
+
     it("refuses blocking oneself and unknown athletes", async () => {
       athlete(VIEWER);
       await expect(feedService.blockUserByAlias(VIEWER, "me")).rejects.toMatchObject(

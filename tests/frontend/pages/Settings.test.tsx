@@ -99,6 +99,7 @@ describe("Settings", () => {
       showOnLeaderboard: false,
     });
     vi.mocked(api.get2FAStatus).mockResolvedValue({ enabled: true });
+    vi.mocked(trackingApi.listProgressPhotos).mockResolvedValue({ photos: [], total: 0 });
     vi.mocked(trackingApi.getTrackingConsent).mockResolvedValue({
       given: true,
       givenAt: "2026-12-25T10:00:00.000Z",

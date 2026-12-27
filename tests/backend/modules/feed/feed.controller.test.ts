@@ -395,6 +395,22 @@ describe("Feed Controller", () => {
     });
   });
 
+  describe("listBlocksHandler", () => {
+    it("lists the athlete's own blocks, at most one full page", async () => {
+      const page = { blocked: [], total: 0, limit: 100, offset: 5 };
+      mockRequest.query = { limit: "5000", offset: "5" };
+      mockFeedService.listBlockedUsers.mockResolvedValue(page);
+
+      await feedController.listBlocksHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockFeedService.listBlockedUsers).toHaveBeenCalledWith(userId, {
+        limit: 100,
+        offset: 5,
+      });
+      expect(mockResponse.json).toHaveBeenCalledWith(page);
+    });
+  });
+
   describe("listCommentsHandler", () => {
     it("should list comments successfully", async () => {
       const mockComments = [{ id: "comment-1" }, { id: "comment-2" }];

@@ -10,6 +10,7 @@ import {
   updatePassword,
   requestAccountDeletion,
   collectUserData,
+  collectUserMediaFiles,
   listContacts,
   updatePrimaryEmail,
   updatePhoneNumber,
@@ -355,11 +356,11 @@ export async function exportData(req: Request, res: Response): Promise<void> {
     return;
   }
 
-  const data = await collectUserData(userId);
+  const [data, files] = await Promise.all([collectUserData(userId), collectUserMediaFiles(userId)]);
   res.setHeader("Content-Type", "application/zip");
   res.setHeader("Content-Disposition", 'attachment; filename="fitvibe_user_export.zip"');
 
-  await writeUserDataArchive(res, data);
+  await writeUserDataArchive(res, data, files);
 }
 
 export async function getPreferences(req: Request, res: Response): Promise<void> {

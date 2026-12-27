@@ -732,3 +732,10 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 | US-25.5-AC03 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Component + Integration + E2E  | [US-25.5-AC03.md](./US-25.5-AC03.md) |
 | US-25.5-AC04 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Unit + Integration + Component | [US-25.5-AC04.md](./US-25.5-AC04.md) |
 | US-25.5-AC05 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Integration                    | [US-25.5-AC05.md](./US-25.5-AC05.md) |
+
+#### US-25.6: Progress Photos
+
+| AC ID        | Story                                                   | Status   | Test Method     | File                                 |
+| ------------ | ------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
+| US-25.6-AC01 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Proposed | Integration     | [US-25.6-AC01.md](./US-25.6-AC01.md) |
+| US-25.6-AC02 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Proposed | Component + E2E | [US-25.6-AC02.md](./US-25.6-AC02.md) |

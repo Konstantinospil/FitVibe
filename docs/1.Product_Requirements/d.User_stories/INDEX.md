@@ -205,6 +205,7 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-25.3 | Track a Fast                              | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 5            | [US-25.3-track-a-fast.md](./US-25.3-track-a-fast.md)                                                           |
 | US-25.4 | See My Days in the Calendar               | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 5            | [US-25.4-see-my-days-in-the-calendar.md](./US-25.4-see-my-days-in-the-calendar.md)                             |
 | US-25.5 | Consent to Daily Tracking                 | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 5            | [US-25.5-consent-to-daily-tracking.md](./US-25.5-consent-to-daily-tracking.md)                                 |
+| US-25.6 | Progress Photos                           | [E25](../b.Epics/E25-daily-tracking.md)   | Progressing | 5            | [US-25.6-progress-photos.md](./US-25.6-progress-photos.md)                                                     |
 
 ---
 

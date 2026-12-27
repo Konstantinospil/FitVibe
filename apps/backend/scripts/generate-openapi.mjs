@@ -418,25 +418,25 @@ const workoutValidationError = {
   },
 };
 
-// Share links and blocked athletes; mirrors modules/share-links/share-links.schemas.ts
-// and the block page limits in modules/feed/feed.schemas.ts.
-const socialPageLimits = { defaultLimit: 20, maxLimit: 100 };
-const socialPageParameters = [
+// Share links, blocked athletes and progress photos; mirrors SHARE_LINK_PAGE_*,
+// FEED_BLOCK_PAGE_* and PROGRESS_PHOTO_PAGE_LIMITS in the backend.
+const ownListPageLimits = { defaultLimit: 20, maxLimit: 100 };
+const ownListPageParameters = [
   {
     name: "limit",
     in: "query",
     schema: {
       type: "integer",
       minimum: 1,
-      maximum: socialPageLimits.maxLimit,
-      default: socialPageLimits.defaultLimit,
+      maximum: ownListPageLimits.maxLimit,
+      default: ownListPageLimits.defaultLimit,
     },
   },
   { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
 ];
-const socialPageProperties = {
+const ownListPageProperties = {
   total: { type: "integer", minimum: 0 },
-  limit: { type: "integer", minimum: 1, maximum: socialPageLimits.maxLimit },
+  limit: { type: "integer", minimum: 1, maximum: ownListPageLimits.maxLimit },
   offset: { type: "integer", minimum: 0 },
 };
 const socialErrors = { 401: workoutErrors[401], 429: workoutErrors[429] };
@@ -582,7 +582,7 @@ const dailyTrackingPaths = {
     },
     post: {
       ...journalOperation,
-      summary: "Agree to the Journal, fasts and imported weights being kept",
+      summary: "Agree to the Journal, fasts, imported weights and progress photos being kept",
       description: "Agreeing again keeps the first consent (ADR-068).",
       requestBody: body("GiveTrackingConsentRequest"),
       responses: {
@@ -599,11 +599,89 @@ const dailyTrackingPaths = {
       ...journalOperation,
       summary: "Withdraw the consent and delete the data",
       description:
-        "Deletes all Journal entries, all fasts and all weights imported from a file. " +
+        "Deletes all Journal entries, all fasts, all weights imported from a file and all progress photos. " +
         "Weights typed by hand stay.",
       responses: {
         204: { description: "Withdrawn and deleted, or there was nothing." },
         ...measurementErrors,
+      },
+    },
+  },
+  "/users/me/body-progress/photos": {
+    get: {
+      ...journalOperation,
+      summary: "List the current user's progress photos, newest day first",
+      description: "Works without the consent to daily tracking (ADR-071).",
+      parameters: [
+        queryParameter("day", { type: "string", format: "date" }),
+        queryParameter("limit", {
+          type: "integer",
+          minimum: 1,
+          maximum: ownListPageLimits.maxLimit,
+          default: ownListPageLimits.defaultLimit,
+        }),
+        queryParameter("offset", { type: "integer", minimum: 0, default: 0 }),
+      ],
+      responses: {
+        200: inline("One page.", { photos: listOf("ProgressPhoto"), ...ownListPageProperties }),
+        ...trackingErrors,
+      },
+    },
+    post: {
+      ...journalOperation,
+      summary: "Add a progress photo for a day",
+      description:
+        "The image is scanned for malware, checked to be what it claims, and re-encoded as JPEG without metadata.",
+      requestBody: {
+        required: true,
+        content: {
+          "multipart/form-data": {
+            schema: {
+              type: "object",
+              properties: {
+                takenOn: {
+                  type: "string",
+                  format: "date",
+                  description: "The day the photo belongs to; not in the future.",
+                },
+                photo: { type: "string", format: "binary", description: imageUploadDescription },
+              },
+              required: ["takenOn", "photo"],
+            },
+          },
+        },
+      },
+      responses: {
+        201: described("The photo.", "ProgressPhoto"),
+        ...trackingErrors,
+        403: described(`${consentRequired}; or the CSRF check failed.`, "ErrorResponse"),
+        422: described("The file is not an accepted image.", "ErrorResponse"),
+      },
+    },
+  },
+  "/users/me/body-progress/photos/{id}": {
+    get: {
+      ...journalOperation,
+      summary: "The image of a progress photo",
+      description: "Owner only: anyone else gets the same 404 as for a photo that doesn't exist.",
+      parameters: [pathUuid("id")],
+      responses: {
+        200: {
+          description: "The image; never kept in a cache.",
+          content: { "image/jpeg": { schema: { type: "string", format: "binary" } } },
+        },
+        ...trackingErrors,
+        404: described("`E.PROGRESS_PHOTO.NOT_FOUND`", "ErrorResponse"),
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Delete a progress photo and its image",
+      parameters: [pathUuid("id")],
+      responses: {
+        204: { description: "Deleted." },
+        ...trackingErrors,
+        404: described("`E.PROGRESS_PHOTO.NOT_FOUND`", "ErrorResponse"),
       },
     },
   },
@@ -1649,7 +1727,7 @@ const paths = {
       description: "Open links only, newest first (ADR-071).",
       tags: ["Share links"],
       security: [bearerAuth],
-      parameters: socialPageParameters,
+      parameters: ownListPageParameters,
       responses: {
         200: jsonContent("#/components/schemas/ShareLinkList"),
         ...workoutValidationError,
@@ -1720,7 +1798,7 @@ const paths = {
       description: "Newest first. Nobody can read another athlete's list or see who blocked them.",
       tags: ["Feed"],
       security: [bearerAuth],
-      parameters: socialPageParameters,
+      parameters: ownListPageParameters,
       responses: {
         200: jsonContent("#/components/schemas/BlockedAthleteList"),
         ...socialErrors,
@@ -2955,7 +3033,7 @@ const schemas = {
     type: "object",
     properties: {
       data: { type: "array", items: { $ref: "#/components/schemas/ShareLink" } },
-      ...socialPageProperties,
+      ...ownListPageProperties,
     },
     required: ["data", "total", "limit", "offset"],
   },
@@ -2990,7 +3068,7 @@ const schemas = {
           required: ["id", "username", "displayName", "blockedAt"],
         },
       },
-      ...socialPageProperties,
+      ...ownListPageProperties,
     },
     required: ["blocked", "total", "limit", "offset"],
   },
@@ -3096,6 +3174,17 @@ const schemas = {
     required: ["entries", "totals"],
   },
   SessionIntakeEntryInput: intakeEntryInput,
+  ProgressPhoto: {
+    type: "object",
+    description: "A progress photo (ADR-071); only its owner can see it.",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      fileUrl: { type: "string" },
+      takenOn: { type: "string", format: "date" },
+      createdAt: { type: "string", format: "date-time" },
+    },
+    required: ["id", "fileUrl", "takenOn", "createdAt"],
+  },
   SessionPhoto: {
     type: "object",
     description: "A workout photo (ADR-044). A replaced photo has a new id and url.",
