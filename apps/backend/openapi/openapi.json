@@ -70,7 +70,9 @@
     "/auth/register/options": {
       "get": {
         "summary": "Get registration reference options",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "responses": {
           "200": {
             "content": {
@@ -97,7 +99,9 @@
       "post": {
         "summary": "Start email-first registration (ADR-039)",
         "description": "Step 1. Accepts only an address and always answers 202 with the same body. The outcome is delivered by email: a continue link for a new address, a notice for an existing account.",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -141,7 +145,9 @@
     "/auth/register/intent": {
       "post": {
         "summary": "Look up the address an emailed registration link belongs to",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -186,7 +192,9 @@
       "post": {
         "summary": "Finish registration for the holder of an emailed link",
         "description": "Step 2. Creates an active, verified account and consumes the link. A taken username is reported because the caller has proved mailbox ownership.",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -208,7 +216,9 @@
                     "description": "Optional profile photo: JPEG, PNG, or WebP image up to 5 MB"
                   }
                 },
-                "required": ["payload"]
+                "required": [
+                  "payload"
+                ]
               }
             }
           }
@@ -265,7 +275,9 @@
     "/auth/login": {
       "post": {
         "summary": "Login with credentials",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -300,7 +312,9 @@
     "/auth/refresh": {
       "post": {
         "summary": "Refresh access token",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -340,7 +354,9 @@
     "/auth/logout": {
       "post": {
         "summary": "Logout current session",
-        "tags": ["Auth"],
+        "tags": [
+          "Auth"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -365,7 +381,9 @@
     "/users/me": {
       "get": {
         "summary": "Get current user profile",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -394,7 +412,9 @@
       },
       "patch": {
         "summary": "Update profile",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -453,7 +473,9 @@
       "put": {
         "summary": "Add a date of birth, once",
         "description": "For an account without a date of birth (US-24.1). Same rules as registration: an age within the account limits, so never in the future. After it is set, only an admin can correct it. The audit entry records who and when, not the date.",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -522,7 +544,9 @@
     "/users/me/preferences": {
       "get": {
         "summary": "Get user preferences",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -551,7 +575,9 @@
       },
       "patch": {
         "summary": "Update user preferences",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -600,7 +626,9 @@
     "/users/me/privacy": {
       "get": {
         "summary": "Get the current user's privacy settings",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -629,7 +657,9 @@
       },
       "patch": {
         "summary": "Update the current user's privacy settings",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -678,7 +708,9 @@
     "/users/{alias}": {
       "get": {
         "summary": "Get public profile by alias",
-        "tags": ["Users"],
+        "tags": [
+          "Users"
+        ],
         "parameters": [
           {
             "name": "alias",
@@ -715,7 +747,9 @@
       "get": {
         "summary": "List exercises",
         "description": "Global exercises, the caller's own and public ones, by name. Admins see every exercise and may narrow the list with `owner_id`.",
-        "tags": ["Exercises"],
+        "tags": [
+          "Exercises"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -830,7 +864,9 @@
       },
       "post": {
         "summary": "Create exercise",
-        "tags": ["Exercises"],
+        "tags": [
+          "Exercises"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -888,7 +924,9 @@
     "/exercises/{id}": {
       "get": {
         "summary": "Read exercise",
-        "tags": ["Exercises"],
+        "tags": [
+          "Exercises"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -929,7 +967,9 @@
       "put": {
         "summary": "Update exercise",
         "description": "The owner, or an admin for any exercise. Changes to global ones are audited.",
-        "tags": ["Exercises"],
+        "tags": [
+          "Exercises"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1005,7 +1045,9 @@
       },
       "delete": {
         "summary": "Archive exercise",
-        "tags": ["Exercises"],
+        "tags": [
+          "Exercises"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1050,7 +1092,9 @@
     "/sessions": {
       "get": {
         "summary": "List sessions",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1079,7 +1123,9 @@
       },
       "post": {
         "summary": "Create session",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1130,7 +1176,9 @@
       "patch": {
         "summary": "Update a session (details, schedule, status, exercises)",
         "description": "Partial update: only the fields sent change. There is no ETag or If-Match check; the last write wins.\n\nScheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.\n\nStatus: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises requires reopening it first (409 `E.SESSION.REOPEN_REQUIRED`).\n\nSending `exercises` replaces the session's exercises and sets.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1251,7 +1299,9 @@
       "post": {
         "summary": "Pause a workout in progress",
         "description": "Starts a pause; pausing again changes nothing. Pauses do not count as active time (ADR-043).",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1346,7 +1396,9 @@
       "post": {
         "summary": "Resume a paused workout",
         "description": "Ends the pause and adds its length to `paused_seconds`; resuming a running workout changes nothing.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1441,7 +1493,9 @@
       "post": {
         "summary": "Restart the timer of the current set",
         "description": "Sets `set_started_at` to now, which also ends a running rest. Recorded sets and the workout's own times don't change (ADR-043).",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1536,7 +1590,9 @@
       "patch": {
         "summary": "Record, correct or skip a set",
         "description": "completed stores the performed values (a correction keeps the first recorded_at); skipped clears them. The set's prescription is never changed.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1659,7 +1715,9 @@
       "post": {
         "summary": "Add an exercise while training",
         "description": "Adds the exercise (source added) with one empty planned set: at the end, or with position now before the exercise that is due. Supports Idempotency-Key.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1763,7 +1821,9 @@
       "post": {
         "summary": "Add a set while training",
         "description": "Appends a planned set (source added) to the exercise and brings a skipped exercise back. Supports Idempotency-Key.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1876,7 +1936,9 @@
       "post": {
         "summary": "Skip an exercise",
         "description": "Marks the exercise skipped and its remaining planned sets skipped; recorded sets stay.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -1979,7 +2041,9 @@
     "/sessions/{id}/estimate": {
       "get": {
         "summary": "Estimate planned session duration and intensity",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2022,7 +2086,9 @@
       "get": {
         "summary": "Vibe level changes a completed session caused",
         "description": "Owner only. Lists the active Vibe level changes from completing this session, one per Vibe it trained. Empty until the session is completed and its points are processed. Returns 404 for a missing session and for someone else's.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2065,7 +2131,9 @@
       "post": {
         "summary": "Record water or food energy for a workout",
         "description": "Owner only (ADR-045). Once the session has started or is completed (409 E.SESSION.INTAKE_NOT_STARTED otherwise); 404 for a missing session and for someone else's. Returns the session's intake.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2136,7 +2204,9 @@
       "delete": {
         "summary": "Remove an intake entry",
         "description": "Owner only. Returns the session's remaining intake.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2188,7 +2258,9 @@
       "post": {
         "summary": "Add or replace the photo of a completed workout",
         "description": "Owner only (ADR-044). The image is scanned for malware, checked to be what it claims, and re-encoded as JPEG without metadata. Replaces an existing photo. Allowed once the session is completed, either outcome (409 E.SESSION.PHOTO_NOT_COMPLETED otherwise); 404 for a missing session and for someone else's.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2218,7 +2290,9 @@
                     "description": "JPEG, PNG, or WebP image up to 5 MB"
                   }
                 },
-                "required": ["photo"]
+                "required": [
+                  "photo"
+                ]
               }
             }
           }
@@ -2265,7 +2339,9 @@
       "delete": {
         "summary": "Remove the workout photo",
         "description": "Owner only. Succeeds when there is no photo too; 404 for a missing session and for someone else's.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2302,7 +2378,9 @@
       "get": {
         "summary": "The workout photo's image",
         "description": "Owner only. Safe to cache: a replaced photo has a new id. 404 for anyone else, a missing session or an old id.",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2355,7 +2433,9 @@
     "/sessions/{id}/reopen": {
       "post": {
         "summary": "Reopen a completed session for correction",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2406,7 +2486,9 @@
     "/sessions/{id}/complete": {
       "patch": {
         "summary": "Mark session complete",
-        "tags": ["Sessions"],
+        "tags": [
+          "Sessions"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2458,7 +2540,9 @@
       "get": {
         "summary": "List workouts in the Library",
         "description": "`mine`: the athlete's own workouts, private and public. `public`: every public workout the athlete may see, their own included. Archived workouts and workouts whose source session was deleted are never listed. Newest first.",
-        "tags": ["Workouts"],
+        "tags": [
+          "Workouts"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2471,7 +2555,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["mine", "public"]
+              "enum": [
+                "mine",
+                "public"
+              ]
             }
           },
           {
@@ -2549,7 +2636,9 @@
       "post": {
         "summary": "Save a session as a workout",
         "description": "Saves one of the athlete's sessions as a private workout named after the session's title unless `name` is given. Saving a session that already has a workout returns that workout with 200.",
-        "tags": ["Workouts"],
+        "tags": [
+          "Workouts"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2642,7 +2731,9 @@
       "get": {
         "summary": "A workout with its planned structure",
         "description": "Exercises, prescribed sets and blocks. What the owner actually did and the session's notes are never included.",
-        "tags": ["Workouts"],
+        "tags": [
+          "Workouts"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2703,7 +2794,9 @@
       },
       "patch": {
         "summary": "Rename or share a workout (owner only)",
-        "tags": ["Workouts"],
+        "tags": [
+          "Workouts"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2794,7 +2887,9 @@
       "delete": {
         "summary": "Remove a workout from the Library (owner only)",
         "description": "Archives the workout. Its source session and every session planned from it stay as they are.",
-        "tags": ["Workouts"],
+        "tags": [
+          "Workouts"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2852,7 +2947,9 @@
       "post": {
         "summary": "Plan a workout",
         "description": "Creates a private planned session for the athlete at `planned_at` with the workout's exercises, prescribed sets and blocks, outside any plan, titled with the workout's name. Another athlete's notes are not copied. A time that overlaps another active session is refused.",
-        "tags": ["Workouts"],
+        "tags": [
+          "Workouts"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2942,11 +3039,393 @@
         }
       }
     },
+    "/share-links": {
+      "get": {
+        "summary": "List the athlete's own share links",
+        "description": "Open links only, newest first (ADR-071).",
+        "tags": [
+          "Share links"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLinkList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create the share link of a completed workout",
+        "description": "Returns the open link with 200 when the workout already has one. A private workout becomes a `link` workout. The link works for signed-in athletes until it is revoked or the workout is made private.",
+        "tags": [
+          "Share links"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShareLinkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The link the workout already has.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLink"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The new link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.SESSION.NOT_FOUND`: not one of the athlete's sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.SHARE_LINK.SESSION_NOT_COMPLETED`: only finished workouts have links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/share-links/{id}": {
+      "delete": {
+        "summary": "Revoke a share link (owner only)",
+        "description": "Ends the link for good. A workout that was only shared by link is private again.",
+        "tags": [
+          "Share links"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Revoked."
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.SHARE_LINK.NOT_FOUND`: wrong or revoked, or the workout can't be opened now (private, reopened or deleted, a block between the two athletes, or an owner without an active adult account). The answer never says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/share-links/open/{token}": {
+      "get": {
+        "summary": "Open a share link",
+        "description": "The workout with its planned structure. What the owner actually did and their notes are never included. Opening another athlete's link is recorded in the audit log.",
+        "tags": [
+          "Share links"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedWorkout"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.SHARE_LINK.NOT_FOUND`: wrong or revoked, or the workout can't be opened now (private, reopened or deleted, a block between the two athletes, or an owner without an active adult account). The answer never says which.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/feed/blocks": {
+      "get": {
+        "summary": "List the athletes the signed-in athlete has blocked",
+        "description": "Newest first. Nobody can read another athlete's list or see who blocked them.",
+        "tags": [
+          "Feed"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockedAthleteList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/points/vibes": {
       "get": {
         "summary": "Get the current user's level and lifetime points per Vibe",
         "description": "Six entries in canonical order (ADR-061). A level starts at 0, has no upper limit and falls while the Vibe rests. Points add up over the athlete's lifetime and never fall.",
-        "tags": ["Points"],
+        "tags": [
+          "Points"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2978,7 +3457,9 @@
       "get": {
         "summary": "Get a points leaderboard for the current week or month",
         "description": "Lists active athletes who opted in (`showOnLeaderboard`) and the viewer (ADR-048). `viewer` is the viewer's own place, even beyond the limit; it is null without points in the period.",
-        "tags": ["Feed"],
+        "tags": [
+          "Feed"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -2990,7 +3471,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["global", "friends"]
+              "enum": [
+                "global",
+                "friends"
+              ]
             }
           },
           {
@@ -2998,7 +3482,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["week", "month"]
+              "enum": [
+                "week",
+                "month"
+              ]
             }
           },
           {
@@ -3036,7 +3523,9 @@
     },
     "/measurements/biometrics/attributes": {
       "get": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3125,7 +3614,9 @@
         }
       },
       "post": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3216,7 +3707,9 @@
     },
     "/measurements/biometrics/attributes/{attributeId}/values": {
       "get": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3299,7 +3792,9 @@
         }
       },
       "post": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3400,7 +3895,9 @@
     },
     "/measurements/biometrics/attributes/{attributeId}/visibility": {
       "put": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3488,7 +3985,9 @@
     },
     "/measurements/performance/attributes": {
       "get": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3577,7 +4076,9 @@
         }
       },
       "post": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3668,7 +4169,9 @@
     },
     "/measurements/performance/attributes/{attributeId}/values": {
       "get": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3751,7 +4254,9 @@
         }
       },
       "post": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3852,7 +4357,9 @@
     },
     "/measurements/performance/attributes/{attributeId}/visibility": {
       "put": {
-        "tags": ["Measurements"],
+        "tags": [
+          "Measurements"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3940,7 +4447,9 @@
     },
     "/consent/daily-tracking": {
       "get": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -3959,7 +4468,9 @@
                       "$ref": "#/components/schemas/TrackingConsent"
                     }
                   },
-                  "required": ["consent"]
+                  "required": [
+                    "consent"
+                  ]
                 }
               }
             }
@@ -3987,7 +4498,9 @@
         }
       },
       "post": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4017,7 +4530,9 @@
                       "$ref": "#/components/schemas/TrackingConsent"
                     }
                   },
-                  "required": ["consent"]
+                  "required": [
+                    "consent"
+                  ]
                 }
               }
             }
@@ -4075,7 +4590,9 @@
         }
       },
       "delete": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4112,7 +4629,9 @@
     },
     "/journal": {
       "get": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4156,7 +4675,9 @@
                       }
                     }
                   },
-                  "required": ["entries"]
+                  "required": [
+                    "entries"
+                  ]
                 }
               }
             }
@@ -4196,7 +4717,9 @@
     },
     "/journal/{date}": {
       "put": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4237,7 +4760,9 @@
                       "$ref": "#/components/schemas/JournalEntry"
                     }
                   },
-                  "required": ["entry"]
+                  "required": [
+                    "entry"
+                  ]
                 }
               }
             }
@@ -4285,7 +4810,9 @@
         }
       },
       "delete": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4343,7 +4870,9 @@
     },
     "/fasts": {
       "get": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4395,7 +4924,12 @@
                       "type": "integer"
                     }
                   },
-                  "required": ["data", "total", "limit", "offset"]
+                  "required": [
+                    "data",
+                    "total",
+                    "limit",
+                    "offset"
+                  ]
                 }
               }
             }
@@ -4443,7 +4977,9 @@
         }
       },
       "post": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4473,7 +5009,9 @@
                       "$ref": "#/components/schemas/Fast"
                     }
                   },
-                  "required": ["fast"]
+                  "required": [
+                    "fast"
+                  ]
                 }
               }
             }
@@ -4543,7 +5081,9 @@
     },
     "/fasts/running": {
       "get": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4567,7 +5107,9 @@
                       ]
                     }
                   },
-                  "required": ["fast"]
+                  "required": [
+                    "fast"
+                  ]
                 }
               }
             }
@@ -4617,7 +5159,9 @@
     },
     "/fasts/range": {
       "get": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4661,7 +5205,9 @@
                       }
                     }
                   },
-                  "required": ["fasts"]
+                  "required": [
+                    "fasts"
+                  ]
                 }
               }
             }
@@ -4711,7 +5257,9 @@
     },
     "/fasts/{id}": {
       "patch": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4751,7 +5299,9 @@
                       "$ref": "#/components/schemas/Fast"
                     }
                   },
-                  "required": ["fast"]
+                  "required": [
+                    "fast"
+                  ]
                 }
               }
             }
@@ -4819,7 +5369,9 @@
         }
       },
       "delete": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4896,7 +5448,9 @@
     },
     "/fasts/{id}/end": {
       "post": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -4927,7 +5481,9 @@
                       "$ref": "#/components/schemas/Fast"
                     }
                   },
-                  "required": ["fast"]
+                  "required": [
+                    "fast"
+                  ]
                 }
               }
             }
@@ -4997,7 +5553,9 @@
     },
     "/measurements/values": {
       "get": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -5049,7 +5607,9 @@
                       }
                     }
                   },
-                  "required": ["values"]
+                  "required": [
+                    "values"
+                  ]
                 }
               }
             }
@@ -5089,7 +5649,9 @@
     },
     "/measurements/weight-import/preview": {
       "post": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -5163,7 +5725,9 @@
     },
     "/measurements/weight-import": {
       "post": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -5237,7 +5801,9 @@
     },
     "/sessions/marks": {
       "get": {
-        "tags": ["Daily tracking"],
+        "tags": [
+          "Daily tracking"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -5282,7 +5848,9 @@
                       }
                     }
                   },
-                  "required": ["marks"]
+                  "required": [
+                    "marks"
+                  ]
                 }
               }
             }
@@ -5323,7 +5891,9 @@
     "/vibeforms/me": {
       "get": {
         "summary": "Get the current user's normalized Vibeform",
-        "tags": ["Vibeforms"],
+        "tags": [
+          "Vibeforms"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -5354,7 +5924,9 @@
     "/vibeforms/me/preferences": {
       "put": {
         "summary": "Update the current user's Vibeform preferences",
-        "tags": ["Vibeforms"],
+        "tags": [
+          "Vibeforms"
+        ],
         "security": [
           {
             "bearerAuth": []
@@ -5404,7 +5976,9 @@
       "post": {
         "summary": "Report a browser error (ADR-040)",
         "description": "Public, CSRF-protected and rate-limited. Reports carry no identity; the server strips query strings, fragments and email addresses before logging.",
-        "tags": ["System"],
+        "tags": [
+          "System"
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -5451,7 +6025,9 @@
     "/health": {
       "get": {
         "summary": "Liveness probe",
-        "tags": ["System"],
+        "tags": [
+          "System"
+        ],
         "responses": {
           "200": {
             "description": "Service healthy",
@@ -5475,7 +6051,9 @@
     "/metrics": {
       "get": {
         "summary": "Prometheus metrics",
-        "tags": ["System"],
+        "tags": [
+          "System"
+        ],
         "responses": {
           "200": {
             "description": "Prometheus exposition format",
@@ -5522,10 +6100,15 @@
                 "format": "uuid"
               }
             },
-            "required": ["code", "message"]
+            "required": [
+              "code",
+              "message"
+            ]
           }
         },
-        "required": ["error"]
+        "required": [
+          "error"
+        ]
       },
       "MeasurementAttribute": {
         "type": "object",
@@ -5544,11 +6127,23 @@
             "type": "string"
           },
           "description": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "unitType": {
             "type": "string",
-            "enum": ["length", "weight", "volume", "ratio", "count", "time", "power", "percentage"]
+            "enum": [
+              "length",
+              "weight",
+              "volume",
+              "ratio",
+              "count",
+              "time",
+              "power",
+              "percentage"
+            ]
           },
           "granularity": {
             "type": "string",
@@ -5556,35 +6151,62 @@
           },
           "measurementSystem": {
             "type": "string",
-            "enum": ["metric", "imperial"]
+            "enum": [
+              "metric",
+              "imperial"
+            ]
           },
           "minValueMetric": {
-            "type": ["number", "null"]
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "maxValueMetric": {
-            "type": ["number", "null"]
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "minValueImperial": {
-            "type": ["number", "null"]
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "maxValueImperial": {
-            "type": ["number", "null"]
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "isDefault": {
             "type": "boolean",
             "description": "Shown until the user hides it."
           },
           "derivedFromAId": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "derivedFromBId": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "uuid"
           },
           "derivedOperator": {
-            "type": ["string", "null"],
-            "enum": ["ratio", null]
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ratio",
+              null
+            ]
           },
           "createdAt": {
             "type": "string",
@@ -5627,7 +6249,9 @@
             "description": "Version of the consent text that was shown."
           }
         },
-        "required": ["version"]
+        "required": [
+          "version"
+        ]
       },
       "TrackingConsent": {
         "type": "object",
@@ -5645,7 +6269,11 @@
             "description": "Whether the date of birth allows consent; false without one."
           }
         },
-        "required": ["given", "givenAt", "eligible"]
+        "required": [
+          "given",
+          "givenAt",
+          "eligible"
+        ]
       },
       "SaveJournalEntryRequest": {
         "type": "object",
@@ -5710,7 +6338,12 @@
             "description": "1 very poor to 5 very good"
           }
         },
-        "required": ["date", "mood", "stress", "sleepQuality"]
+        "required": [
+          "date",
+          "mood",
+          "stress",
+          "sleepQuality"
+        ]
       },
       "StartFastRequest": {
         "type": "object",
@@ -5759,7 +6392,12 @@
             "description": "24 hours after the start."
           }
         },
-        "required": ["id", "startedAt", "endedAt", "remindAt"]
+        "required": [
+          "id",
+          "startedAt",
+          "endedAt",
+          "remindAt"
+        ]
       },
       "WeightImportRequest": {
         "type": "object",
@@ -5770,7 +6408,10 @@
           },
           "unit": {
             "type": "string",
-            "enum": ["kg", "lb"]
+            "enum": [
+              "kg",
+              "lb"
+            ]
           },
           "timeZone": {
             "type": "string",
@@ -5778,7 +6419,11 @@
             "description": "IANA name, such as Europe/Berlin."
           }
         },
-        "required": ["content", "unit", "timeZone"],
+        "required": [
+          "content",
+          "unit",
+          "timeZone"
+        ],
         "additionalProperties": false
       },
       "WeightImportReport": {
@@ -5811,11 +6456,18 @@
                   ]
                 }
               },
-              "required": ["line", "reason"]
+              "required": [
+                "line",
+                "reason"
+              ]
             }
           }
         },
-        "required": ["ready", "alreadyRecorded", "errors"]
+        "required": [
+          "ready",
+          "alreadyRecorded",
+          "errors"
+        ]
       },
       "RecordedMeasurement": {
         "type": "object",
@@ -5826,14 +6478,26 @@
           },
           "category": {
             "type": "string",
-            "enum": ["bio", "perf"]
+            "enum": [
+              "bio",
+              "perf"
+            ]
           },
           "label": {
             "type": "string"
           },
           "unitType": {
             "type": "string",
-            "enum": ["length", "weight", "volume", "ratio", "count", "time", "power", "percentage"]
+            "enum": [
+              "length",
+              "weight",
+              "volume",
+              "ratio",
+              "count",
+              "time",
+              "power",
+              "percentage"
+            ]
           },
           "granularity": {
             "type": "string"
@@ -5878,7 +6542,12 @@
             }
           }
         },
-        "required": ["sessionId", "plannedAt", "cardio", "bodyAreas"]
+        "required": [
+          "sessionId",
+          "plannedAt",
+          "cardio",
+          "bodyAreas"
+        ]
       },
       "MeasurementValue": {
         "type": "object",
@@ -5896,7 +6565,11 @@
             "format": "date-time"
           }
         },
-        "required": ["attributeId", "valueNumber", "measuredAt"]
+        "required": [
+          "attributeId",
+          "valueNumber",
+          "measuredAt"
+        ]
       },
       "MeasurementAttributeWithLatestValue": {
         "allOf": [
@@ -5920,7 +6593,10 @@
                 "type": "boolean"
               }
             },
-            "required": ["latestValue", "isVisible"]
+            "required": [
+              "latestValue",
+              "isVisible"
+            ]
           }
         ]
       },
@@ -5934,7 +6610,9 @@
             }
           }
         },
-        "required": ["attributes"]
+        "required": [
+          "attributes"
+        ]
       },
       "MeasurementAttributeResponse": {
         "type": "object",
@@ -5943,7 +6621,9 @@
             "$ref": "#/components/schemas/MeasurementAttribute"
           }
         },
-        "required": ["attribute"]
+        "required": [
+          "attribute"
+        ]
       },
       "MeasurementValueList": {
         "type": "object",
@@ -5955,7 +6635,9 @@
             }
           }
         },
-        "required": ["values"]
+        "required": [
+          "values"
+        ]
       },
       "MeasurementValueResponse": {
         "type": "object",
@@ -5964,7 +6646,9 @@
             "$ref": "#/components/schemas/MeasurementValue"
           }
         },
-        "required": ["latestValue"]
+        "required": [
+          "latestValue"
+        ]
       },
       "CreateMeasurementAttributeRequest": {
         "type": "object",
@@ -5985,7 +6669,16 @@
           },
           "unitType": {
             "type": "string",
-            "enum": ["length", "weight", "volume", "ratio", "count", "time", "power", "percentage"]
+            "enum": [
+              "length",
+              "weight",
+              "volume",
+              "ratio",
+              "count",
+              "time",
+              "power",
+              "percentage"
+            ]
           },
           "granularity": {
             "type": "string",
@@ -5994,7 +6687,10 @@
           },
           "measurementSystem": {
             "type": "string",
-            "enum": ["metric", "imperial"]
+            "enum": [
+              "metric",
+              "imperial"
+            ]
           },
           "minValue": {
             "type": "number"
@@ -6012,11 +6708,18 @@
           },
           "derivedOperator": {
             "type": "string",
-            "enum": ["ratio"],
+            "enum": [
+              "ratio"
+            ],
             "description": "The first source divided by the second. Needs both sources."
           }
         },
-        "required": ["label", "unitType", "granularity", "measurementSystem"]
+        "required": [
+          "label",
+          "unitType",
+          "granularity",
+          "measurementSystem"
+        ]
       },
       "AddMeasurementValueRequest": {
         "type": "object",
@@ -6031,7 +6734,9 @@
             "description": "Must not be in the future. Without it the value counts as measured now."
           }
         },
-        "required": ["valueNumber"]
+        "required": [
+          "valueNumber"
+        ]
       },
       "UpdateMeasurementVisibilityRequest": {
         "type": "object",
@@ -6040,14 +6745,21 @@
             "type": "boolean"
           }
         },
-        "required": ["isVisible"]
+        "required": [
+          "isVisible"
+        ]
       },
       "VibeformPreferences": {
         "type": "object",
         "properties": {
           "templateCode": {
             "type": "string",
-            "enum": ["flow", "standard", "broad", "slender"]
+            "enum": [
+              "flow",
+              "standard",
+              "broad",
+              "slender"
+            ]
           },
           "templateVersion": {
             "type": "integer",
@@ -6055,7 +6767,11 @@
           },
           "bodyProfile": {
             "type": "string",
-            "enum": ["shoulder-dominant", "balanced", "hip-dominant"]
+            "enum": [
+              "shoulder-dominant",
+              "balanced",
+              "hip-dominant"
+            ]
           },
           "motionEnabled": {
             "type": "boolean"
@@ -6079,11 +6795,20 @@
         "properties": {
           "templateCode": {
             "type": "string",
-            "enum": ["flow", "standard", "broad", "slender"]
+            "enum": [
+              "flow",
+              "standard",
+              "broad",
+              "slender"
+            ]
           },
           "bodyProfile": {
             "type": "string",
-            "enum": ["shoulder-dominant", "balanced", "hip-dominant"]
+            "enum": [
+              "shoulder-dominant",
+              "balanced",
+              "hip-dominant"
+            ]
           },
           "motionEnabled": {
             "type": "boolean"
@@ -6140,10 +6865,16 @@
             "maximum": 1
           },
           "bmi": {
-            "type": ["number", "null"]
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "heightCm": {
-            "type": ["number", "null"]
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -6177,7 +6908,12 @@
             "format": "date-time"
           }
         },
-        "required": ["preferences", "metrics", "calculationVersion", "calculatedAt"],
+        "required": [
+          "preferences",
+          "metrics",
+          "calculationVersion",
+          "calculatedAt"
+        ],
         "additionalProperties": false
       },
       "AuthSuccessResponse": {
@@ -6196,7 +6932,11 @@
             "example": 900
           }
         },
-        "required": ["accessToken", "refreshToken", "expiresIn"]
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresIn"
+        ]
       },
       "RegistrationReferenceOption": {
         "type": "object",
@@ -6208,7 +6948,10 @@
             "type": "string"
           }
         },
-        "required": ["code", "description"],
+        "required": [
+          "code",
+          "description"
+        ],
         "additionalProperties": false
       },
       "RegistrationOptions": {
@@ -6236,11 +6979,18 @@
                 "type": "number"
               }
             },
-            "required": ["minKg", "maxKg"],
+            "required": [
+              "minKg",
+              "maxKg"
+            ],
             "additionalProperties": false
           }
         },
-        "required": ["genders", "fitnessLevels", "weight"],
+        "required": [
+          "genders",
+          "fitnessLevels",
+          "weight"
+        ],
         "additionalProperties": false
       },
       "ClientErrorReportRequest": {
@@ -6248,7 +6998,11 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["error", "unhandledrejection", "logger"]
+            "enum": [
+              "error",
+              "unhandledrejection",
+              "logger"
+            ]
           },
           "message": {
             "type": "string",
@@ -6269,7 +7023,11 @@
             "maxLength": 200
           }
         },
-        "required": ["kind", "message", "route"],
+        "required": [
+          "kind",
+          "message",
+          "route"
+        ],
         "additionalProperties": false
       },
       "StartRegistrationRequest": {
@@ -6286,7 +7044,9 @@
             "description": "UI language of the request; used for the email it sends."
           }
         },
-        "required": ["email"],
+        "required": [
+          "email"
+        ],
         "additionalProperties": false
       },
       "RegistrationStartedResponse": {
@@ -6296,7 +7056,9 @@
             "type": "string"
           }
         },
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "additionalProperties": false
       },
       "RegistrationIntentRequest": {
@@ -6309,7 +7071,9 @@
             "pattern": "^[A-Za-z0-9_-]+$"
           }
         },
-        "required": ["token"],
+        "required": [
+          "token"
+        ],
         "additionalProperties": false
       },
       "RegistrationIntentResponse": {
@@ -6324,7 +7088,10 @@
             "format": "date-time"
           }
         },
-        "required": ["email", "expiresAt"],
+        "required": [
+          "email",
+          "expiresAt"
+        ],
         "additionalProperties": false
       },
       "RegistrationCompletedResponse": {
@@ -6336,10 +7103,15 @@
           },
           "passwordWarning": {
             "type": "string",
-            "enum": ["PASSWORD_BREACHED", "BREACH_CHECK_UNAVAILABLE"]
+            "enum": [
+              "PASSWORD_BREACHED",
+              "BREACH_CHECK_UNAVAILABLE"
+            ]
           }
         },
-        "required": ["user"],
+        "required": [
+          "user"
+        ],
         "additionalProperties": false
       },
       "CompleteRegistrationRequest": {
@@ -6419,7 +7191,11 @@
             "type": "boolean"
           }
         },
-        "required": ["token", "password", "terms_accepted"],
+        "required": [
+          "token",
+          "password",
+          "terms_accepted"
+        ],
         "additionalProperties": false
       },
       "LoginRequest": {
@@ -6435,7 +7211,10 @@
             "minLength": 1
           }
         },
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "additionalProperties": false
       },
       "ForgotPasswordRequest": {
@@ -6446,7 +7225,9 @@
             "format": "email"
           }
         },
-        "required": ["email"]
+        "required": [
+          "email"
+        ]
       },
       "ResetPasswordRequest": {
         "type": "object",
@@ -6461,7 +7242,10 @@
             "maxLength": 128
           }
         },
-        "required": ["token", "newPassword"]
+        "required": [
+          "token",
+          "newPassword"
+        ]
       },
       "ResendVerificationRequest": {
         "type": "object",
@@ -6471,7 +7255,9 @@
             "format": "email"
           }
         },
-        "required": ["email"]
+        "required": [
+          "email"
+        ]
       },
       "Verify2FALoginRequest": {
         "type": "object",
@@ -6487,7 +7273,10 @@
             "pattern": "^(?:\\\\d{6}|[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})$"
           }
         },
-        "required": ["pendingSessionId", "code"]
+        "required": [
+          "pendingSessionId",
+          "code"
+        ]
       },
       "ReportFeedItemRequest": {
         "type": "object",
@@ -6502,7 +7291,9 @@
             "maxLength": 500
           }
         },
-        "required": ["reason"]
+        "required": [
+          "reason"
+        ]
       },
       "CreateUserRequest": {
         "type": "object",
@@ -6529,7 +7320,11 @@
           },
           "role": {
             "type": "string",
-            "enum": ["athlete", "coach", "support"]
+            "enum": [
+              "athlete",
+              "coach",
+              "support"
+            ]
           },
           "locale": {
             "type": "string",
@@ -6537,14 +7332,30 @@
           },
           "preferredLang": {
             "type": "string",
-            "enum": ["en", "de", "fr", "es", "el"]
+            "enum": [
+              "en",
+              "de",
+              "fr",
+              "es",
+              "el"
+            ]
           },
           "status": {
             "type": "string",
-            "enum": ["pending_verification", "active", "suspended"]
+            "enum": [
+              "pending_verification",
+              "active",
+              "suspended"
+            ]
           }
         },
-        "required": ["username", "displayName", "email", "password", "role"]
+        "required": [
+          "username",
+          "displayName",
+          "email",
+          "password",
+          "role"
+        ]
       },
       "CreateExerciseTypeRequest": {
         "type": "object",
@@ -6564,7 +7375,10 @@
             "maxLength": 255
           }
         },
-        "required": ["code", "name"]
+        "required": [
+          "code",
+          "name"
+        ]
       },
       "RefreshRequest": {
         "type": "object",
@@ -6573,7 +7387,9 @@
             "type": "string"
           }
         },
-        "required": ["refreshToken"]
+        "required": [
+          "refreshToken"
+        ]
       },
       "UserProfile": {
         "type": "object",
@@ -6609,12 +7425,18 @@
             "format": "date-time"
           },
           "met_value": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "minimum": 0.1,
             "maximum": 30
           },
           "seconds_per_rep": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "minimum": 0.1,
             "maximum": 120
           },
@@ -6622,7 +7444,10 @@
             "type": "object",
             "properties": {
               "dateOfBirth": {
-                "type": ["string", "null"],
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "format": "date",
                 "description": "Only in the account owner's own responses (`/users/me`); null when the account has none."
               },
@@ -6633,7 +7458,13 @@
             }
           }
         },
-        "required": ["id", "email", "alias", "status", "createdAt"]
+        "required": [
+          "id",
+          "email",
+          "alias",
+          "status",
+          "createdAt"
+        ]
       },
       "SetDateOfBirthRequest": {
         "type": "object",
@@ -6644,7 +7475,9 @@
             "example": "2000-01-15"
           }
         },
-        "required": ["date_of_birth"],
+        "required": [
+          "date_of_birth"
+        ],
         "additionalProperties": false
       },
       "PublicProfile": {
@@ -6672,21 +7505,35 @@
             }
           }
         },
-        "required": ["alias"]
+        "required": [
+          "alias"
+        ]
       },
       "UserPreferences": {
         "type": "object",
         "properties": {
           "language": {
             "type": "string",
-            "enum": ["en", "de", "fr", "es", "el"]
+            "enum": [
+              "en",
+              "de",
+              "fr",
+              "es",
+              "el"
+            ]
           },
           "measurementSystem": {
             "type": "string",
-            "enum": ["metric", "imperial"]
+            "enum": [
+              "metric",
+              "imperial"
+            ]
           }
         },
-        "required": ["language", "measurementSystem"],
+        "required": [
+          "language",
+          "measurementSystem"
+        ],
         "additionalProperties": false
       },
       "UpdateProfileRequest": {
@@ -6718,15 +7565,28 @@
           },
           "weightUnit": {
             "type": "string",
-            "enum": ["kg", "lb"]
+            "enum": [
+              "kg",
+              "lb"
+            ]
           },
           "fitnessLevel": {
             "type": "string",
-            "enum": ["beginner", "intermediate", "advanced", "elite"]
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced",
+              "elite"
+            ]
           },
           "trainingFrequency": {
             "type": "string",
-            "enum": ["rarely", "1_2_per_week", "3_4_per_week", "5_plus_per_week"]
+            "enum": [
+              "rarely",
+              "1_2_per_week",
+              "3_4_per_week",
+              "5_plus_per_week"
+            ]
           }
         },
         "allOf": [
@@ -6737,7 +7597,9 @@
                   "const": "lb"
                 }
               },
-              "required": ["weightUnit"]
+              "required": [
+                "weightUnit"
+              ]
             },
             "then": {
               "properties": {
@@ -6764,11 +7626,20 @@
         "properties": {
           "language": {
             "type": "string",
-            "enum": ["en", "de", "fr", "es", "el"]
+            "enum": [
+              "en",
+              "de",
+              "fr",
+              "es",
+              "el"
+            ]
           },
           "measurementSystem": {
             "type": "string",
-            "enum": ["metric", "imperial"]
+            "enum": [
+              "metric",
+              "imperial"
+            ]
           }
         },
         "additionalProperties": false
@@ -6855,7 +7726,15 @@
             "nullable": true
           }
         },
-        "required": ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"]
+        "required": [
+          "id",
+          "name",
+          "type_code",
+          "owner_id",
+          "tags",
+          "is_public",
+          "archived_at"
+        ]
       },
       "CreateExerciseRequest": {
         "type": "object",
@@ -6921,7 +7800,10 @@
             "description": "Admins only: null (their default) creates a global exercise. Everyone else always creates their own."
           }
         },
-        "required": ["name", "type_code"]
+        "required": [
+          "name",
+          "type_code"
+        ]
       },
       "UpdateExerciseRequest": {
         "type": "object",
@@ -7002,11 +7884,21 @@
             "type": "integer"
           }
         },
-        "required": ["data", "total", "limit", "offset"]
+        "required": [
+          "data",
+          "total",
+          "limit",
+          "offset"
+        ]
       },
       "SessionStatus": {
         "type": "string",
-        "enum": ["planned", "in_progress", "completed", "canceled"]
+        "enum": [
+          "planned",
+          "in_progress",
+          "completed",
+          "canceled"
+        ]
       },
       "Session": {
         "type": "object",
@@ -7037,22 +7929,36 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "followers", "public"]
+            "enum": [
+              "private",
+              "followers",
+              "public"
+            ]
           }
         },
-        "required": ["id", "status", "scheduledAt"]
+        "required": [
+          "id",
+          "status",
+          "scheduledAt"
+        ]
       },
       "SessionCreateRequest": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["planned", "completed"],
+            "enum": [
+              "planned",
+              "completed"
+            ],
             "description": "completed logs a past workout in one request: started_at = planned_at, completed_at = planned_at + planned_duration_min (not later than now). planned_at must not be in the future (422 E.SESSION.LOG_IN_FUTURE)."
           },
           "completion_outcome": {
             "type": "string",
-            "enum": ["completed", "stopped_early"],
+            "enum": [
+              "completed",
+              "stopped_early"
+            ],
             "description": "Only with status completed; defaults to completed."
           },
           "plan_id": {
@@ -7078,7 +7984,12 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "followers", "public", "link"]
+            "enum": [
+              "private",
+              "followers",
+              "public",
+              "link"
+            ]
           },
           "notes": {
             "type": "string",
@@ -7101,7 +8012,10 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "enum": ["water", "energy"]
+                  "enum": [
+                    "water",
+                    "energy"
+                  ]
                 },
                 "amount": {
                   "type": "integer",
@@ -7109,7 +8023,10 @@
                   "maximum": 5000
                 }
               },
-              "required": ["kind", "amount"],
+              "required": [
+                "kind",
+                "amount"
+              ],
               "additionalProperties": false
             },
             "description": "What was drunk and eaten during a logged workout (ADR-045), recorded at its end. Only with status completed (400 E.SESSION.INTAKE_WITHOUT_RESULT otherwise)."
@@ -7134,7 +8051,9 @@
             "description": "Interval and circuit blocks (ADR-046). Members set block_ref and must follow each other in exercise order; a circuit needs at least 2 (422 E.SESSION.INVALID_BLOCK otherwise)."
           }
         },
-        "required": ["planned_at"]
+        "required": [
+          "planned_at"
+        ]
       },
       "SessionExerciseInput": {
         "type": "object",
@@ -7154,12 +8073,18 @@
           },
           "status": {
             "type": "string",
-            "enum": ["planned", "skipped"],
+            "enum": [
+              "planned",
+              "skipped"
+            ],
             "description": "An exercise is done when its sets are; skipped is an explicit athlete action (ADR-043)."
           },
           "source": {
             "type": "string",
-            "enum": ["prescribed", "added"],
+            "enum": [
+              "prescribed",
+              "added"
+            ],
             "description": "prescribed: part of the plan; added: added while training."
           },
           "notes": {
@@ -7280,7 +8205,9 @@
             "nullable": true
           }
         },
-        "required": ["order"],
+        "required": [
+          "order"
+        ],
         "additionalProperties": false
       },
       "SessionBlockInput": {
@@ -7293,7 +8220,10 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["interval", "circuit"],
+            "enum": [
+              "interval",
+              "circuit"
+            ],
             "description": "interval: timed work and rest for each member (work_sec required). circuit: the members back to back."
           },
           "name": {
@@ -7328,7 +8258,11 @@
             "description": "Rest between rounds."
           }
         },
-        "required": ["ref", "kind", "rounds"],
+        "required": [
+          "ref",
+          "kind",
+          "rounds"
+        ],
         "additionalProperties": false
       },
       "SessionBlock": {
@@ -7341,7 +8275,10 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["interval", "circuit"],
+            "enum": [
+              "interval",
+              "circuit"
+            ],
             "description": "interval: timed work and rest for each member (work_sec required). circuit: the members back to back."
           },
           "name": {
@@ -7376,7 +8313,15 @@
             "description": "Rest between rounds."
           }
         },
-        "required": ["id", "kind", "name", "rounds", "work_sec", "rest_sec", "round_rest_sec"]
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "rounds",
+          "work_sec",
+          "rest_sec",
+          "round_rest_sec"
+        ]
       },
       "SessionSetInput": {
         "type": "object",
@@ -7392,12 +8337,19 @@
           },
           "status": {
             "type": "string",
-            "enum": ["planned", "completed", "skipped"],
+            "enum": [
+              "planned",
+              "completed",
+              "skipped"
+            ],
             "description": "Only completed sets are performed work and count for scoring (ADR-042)."
           },
           "source": {
             "type": "string",
-            "enum": ["prescribed", "added"],
+            "enum": [
+              "prescribed",
+              "added"
+            ],
             "description": "prescribed: part of the plan; added: added while training."
           },
           "planned": {
@@ -7497,7 +8449,9 @@
             "nullable": true
           }
         },
-        "required": ["order"],
+        "required": [
+          "order"
+        ],
         "additionalProperties": false
       },
       "RecordSetRequest": {
@@ -7505,7 +8459,10 @@
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["completed", "skipped"]
+            "enum": [
+              "completed",
+              "skipped"
+            ]
           },
           "reps": {
             "type": "integer",
@@ -7554,7 +8511,9 @@
             "description": "The due set's timed round ran out: record it as of the end of its work time (`set_started_at` plus the block's `work_sec`), so the next round is on time after the page was in the background (ADR-069). Without effect on any other set, or while paused."
           }
         },
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "additionalProperties": false
       },
       "AddSetRequest": {
@@ -7611,11 +8570,16 @@
           },
           "position": {
             "type": "string",
-            "enum": ["now", "end"],
+            "enum": [
+              "now",
+              "end"
+            ],
             "default": "end"
           }
         },
-        "required": ["exercise_id"],
+        "required": [
+          "exercise_id"
+        ],
         "additionalProperties": false
       },
       "SessionUpdateRequest": {
@@ -7644,16 +8608,29 @@
           },
           "status": {
             "type": "string",
-            "enum": ["planned", "in_progress", "completed", "canceled"]
+            "enum": [
+              "planned",
+              "in_progress",
+              "completed",
+              "canceled"
+            ]
           },
           "completion_outcome": {
             "type": "string",
-            "enum": ["completed", "stopped_early"],
+            "enum": [
+              "completed",
+              "stopped_early"
+            ],
             "description": "Only when the session transitions to completed; defaults to completed (400 E.SESSION.OUTCOME_WITHOUT_COMPLETION otherwise)."
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "followers", "public", "link"]
+            "enum": [
+              "private",
+              "followers",
+              "public",
+              "link"
+            ]
           },
           "notes": {
             "type": "string",
@@ -7737,7 +8714,12 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "followers", "public", "link"]
+            "enum": [
+              "private",
+              "followers",
+              "public",
+              "link"
+            ]
           },
           "notes": {
             "type": "string",
@@ -7795,7 +8777,10 @@
                 "type": "string"
               }
             },
-            "required": ["id", "name"],
+            "required": [
+              "id",
+              "name"
+            ],
             "nullable": true
           },
           "started_at": {
@@ -7810,7 +8795,10 @@
           },
           "completion_outcome": {
             "type": "string",
-            "enum": ["completed", "stopped_early"],
+            "enum": [
+              "completed",
+              "stopped_early"
+            ],
             "description": "How a completed session ended. Neither outcome counts as failure.",
             "nullable": true
           },
@@ -7898,12 +8886,18 @@
                 },
                 "status": {
                   "type": "string",
-                  "enum": ["planned", "skipped"],
+                  "enum": [
+                    "planned",
+                    "skipped"
+                  ],
                   "description": "An exercise is done when its sets are; skipped is an explicit athlete action (ADR-043)."
                 },
                 "source": {
                   "type": "string",
-                  "enum": ["prescribed", "added"],
+                  "enum": [
+                    "prescribed",
+                    "added"
+                  ],
                   "description": "prescribed: part of the plan; added: added while training."
                 },
                 "notes": {
@@ -8024,12 +9018,19 @@
                       },
                       "status": {
                         "type": "string",
-                        "enum": ["planned", "completed", "skipped"],
+                        "enum": [
+                          "planned",
+                          "completed",
+                          "skipped"
+                        ],
                         "description": "Only completed sets are performed work and count for scoring (ADR-042)."
                       },
                       "source": {
                         "type": "string",
-                        "enum": ["prescribed", "added"],
+                        "enum": [
+                          "prescribed",
+                          "added"
+                        ],
                         "description": "prescribed: part of the plan; added: added while training."
                       },
                       "planned": {
@@ -8121,11 +9122,23 @@
                         "nullable": true
                       }
                     },
-                    "required": ["id", "order_index", "status", "source"]
+                    "required": [
+                      "id",
+                      "order_index",
+                      "status",
+                      "source"
+                    ]
                   }
                 }
               },
-              "required": ["id", "session_id", "order_index", "status", "source", "sets"]
+              "required": [
+                "id",
+                "session_id",
+                "order_index",
+                "status",
+                "source",
+                "sets"
+              ]
             }
           }
         },
@@ -8152,7 +9165,9 @@
             "maxLength": 100
           }
         },
-        "required": ["session_id"],
+        "required": [
+          "session_id"
+        ],
         "additionalProperties": false
       },
       "UpdateWorkoutRequest": {
@@ -8166,7 +9181,10 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "public"]
+            "enum": [
+              "private",
+              "public"
+            ]
           }
         },
         "additionalProperties": false
@@ -8179,7 +9197,9 @@
             "format": "date-time"
           }
         },
-        "required": ["planned_at"],
+        "required": [
+          "planned_at"
+        ],
         "additionalProperties": false
       },
       "WorkoutCard": {
@@ -8196,7 +9216,10 @@
           },
           "visibility": {
             "type": "string",
-            "enum": ["private", "public"]
+            "enum": [
+              "private",
+              "public"
+            ]
           },
           "owner": {
             "type": "object",
@@ -8212,7 +9235,11 @@
                 "type": "string"
               }
             },
-            "required": ["id", "username", "displayName"]
+            "required": [
+              "id",
+              "username",
+              "displayName"
+            ]
           },
           "isOwner": {
             "type": "boolean"
@@ -8339,11 +9366,21 @@
                             "nullable": true
                           }
                         },
-                        "required": ["order", "planned"]
+                        "required": [
+                          "order",
+                          "planned"
+                        ]
                       }
                     }
                   },
-                  "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+                  "required": [
+                    "order",
+                    "exerciseId",
+                    "name",
+                    "typeCode",
+                    "blockId",
+                    "sets"
+                  ]
                 }
               },
               "blocks": {
@@ -8353,8 +9390,291 @@
                 }
               }
             },
-            "required": ["exercises", "blocks"]
+            "required": [
+              "exercises",
+              "blocks"
+            ]
           }
+        ]
+      },
+      "CreateShareLinkRequest": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "additionalProperties": false
+      },
+      "ShareLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string",
+            "description": "The secret part of the link."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "session": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string",
+                "nullable": true
+              },
+              "completedAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "completedAt"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "token",
+          "createdAt",
+          "session"
+        ]
+      },
+      "ShareLinkList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShareLink"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "limit",
+          "offset"
+        ]
+      },
+      "SharedWorkout": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "username",
+              "displayName"
+            ]
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "exerciseId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "typeCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "blockId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "order": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "planned": {
+                        "type": "object",
+                        "description": "The set's prescription (targets). Performed values are the top-level set fields.",
+                        "properties": {
+                          "reps": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "weight_kg": {
+                            "type": "number",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "distance_m": {
+                            "type": "number",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "duration_sec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "rpe": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10,
+                            "nullable": true
+                          },
+                          "rest_sec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          }
+                        },
+                        "additionalProperties": false,
+                        "nullable": true
+                      }
+                    },
+                    "required": [
+                      "order",
+                      "planned"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "order",
+                "exerciseId",
+                "name",
+                "typeCode",
+                "blockId",
+                "sets"
+              ]
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionBlock"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "completedAt",
+          "owner",
+          "isOwner",
+          "exercises",
+          "blocks"
+        ]
+      },
+      "BlockedAthleteList": {
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "blockedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "username",
+                "displayName",
+                "blockedAt"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "blocked",
+          "total",
+          "limit",
+          "offset"
         ]
       },
       "WorkoutListResponse": {
@@ -8380,7 +9700,12 @@
             "minimum": 0
           }
         },
-        "required": ["data", "total", "limit", "offset"]
+        "required": [
+          "data",
+          "total",
+          "limit",
+          "offset"
+        ]
       },
       "ScheduleConflictResponse": {
         "type": "object",
@@ -8390,7 +9715,9 @@
             "properties": {
               "code": {
                 "type": "string",
-                "enum": ["E.SESSION.SCHEDULE_CONFLICT"]
+                "enum": [
+                  "E.SESSION.SCHEDULE_CONFLICT"
+                ]
               },
               "message": {
                 "type": "string"
@@ -8408,16 +9735,24 @@
                     "description": "Active sessions whose planned time overlaps the requested one."
                   }
                 },
-                "required": ["conflictingSessionIds"]
+                "required": [
+                  "conflictingSessionIds"
+                ]
               },
               "requestId": {
                 "type": "string"
               }
             },
-            "required": ["code", "message", "details"]
+            "required": [
+              "code",
+              "message",
+              "details"
+            ]
           }
         },
-        "required": ["error"]
+        "required": [
+          "error"
+        ]
       },
       "ValidationErrorResponse": {
         "type": "object",
@@ -8442,10 +9777,15 @@
                 }
               }
             },
-            "required": ["formErrors", "fieldErrors"]
+            "required": [
+              "formErrors",
+              "fieldErrors"
+            ]
           }
         },
-        "required": ["error"]
+        "required": [
+          "error"
+        ]
       },
       "SessionListResponse": {
         "type": "object",
@@ -8471,7 +9811,10 @@
             }
           }
         },
-        "required": ["data", "meta"]
+        "required": [
+          "data",
+          "meta"
+        ]
       },
       "SessionIntake": {
         "type": "object",
@@ -8488,7 +9831,10 @@
                 },
                 "kind": {
                   "type": "string",
-                  "enum": ["water", "energy"]
+                  "enum": [
+                    "water",
+                    "energy"
+                  ]
                 },
                 "amount": {
                   "type": "integer",
@@ -8499,7 +9845,12 @@
                   "format": "date-time"
                 }
               },
-              "required": ["id", "kind", "amount", "recorded_at"]
+              "required": [
+                "id",
+                "kind",
+                "amount",
+                "recorded_at"
+              ]
             }
           },
           "totals": {
@@ -8514,10 +9865,16 @@
                 "minimum": 0
               }
             },
-            "required": ["water_ml", "energy_kcal"]
+            "required": [
+              "water_ml",
+              "energy_kcal"
+            ]
           }
         },
-        "required": ["entries", "totals"]
+        "required": [
+          "entries",
+          "totals"
+        ]
       },
       "SessionIntakeEntryInput": {
         "type": "object",
@@ -8525,7 +9882,10 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["water", "energy"]
+            "enum": [
+              "water",
+              "energy"
+            ]
           },
           "amount": {
             "type": "integer",
@@ -8533,7 +9893,10 @@
             "maximum": 5000
           }
         },
-        "required": ["kind", "amount"],
+        "required": [
+          "kind",
+          "amount"
+        ],
         "additionalProperties": false
       },
       "SessionPhoto": {
@@ -8550,7 +9913,9 @@
           },
           "mime_type": {
             "type": "string",
-            "enum": ["image/jpeg"]
+            "enum": [
+              "image/jpeg"
+            ]
           },
           "bytes": {
             "type": "integer",
@@ -8561,7 +9926,13 @@
             "format": "date-time"
           }
         },
-        "required": ["id", "url", "mime_type", "bytes", "uploaded_at"]
+        "required": [
+          "id",
+          "url",
+          "mime_type",
+          "bytes",
+          "uploaded_at"
+        ]
       },
       "VibeStandings": {
         "type": "object",
@@ -8595,15 +9966,26 @@
                   "minimum": 0
                 },
                 "last_trained_at": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "format": "date-time"
                 }
               },
-              "required": ["vibe", "level", "points", "last_trained_at"]
+              "required": [
+                "vibe",
+                "level",
+                "points",
+                "last_trained_at"
+              ]
             }
           }
         },
-        "required": ["calculated_at", "vibes"]
+        "required": [
+          "calculated_at",
+          "vibes"
+        ]
       },
       "LeaderboardEntry": {
         "type": "object",
@@ -8626,7 +10008,11 @@
                 "type": "string"
               }
             },
-            "required": ["id", "username", "displayName"]
+            "required": [
+              "id",
+              "username",
+              "displayName"
+            ]
           },
           "points": {
             "type": "number"
@@ -8635,18 +10021,29 @@
             "type": "integer"
           }
         },
-        "required": ["rank", "user", "points", "badges"]
+        "required": [
+          "rank",
+          "user",
+          "points",
+          "badges"
+        ]
       },
       "Leaderboard": {
         "type": "object",
         "properties": {
           "scope": {
             "type": "string",
-            "enum": ["global", "friends"]
+            "enum": [
+              "global",
+              "friends"
+            ]
           },
           "period": {
             "type": "string",
-            "enum": ["week", "month"]
+            "enum": [
+              "week",
+              "month"
+            ]
           },
           "leaderboard": {
             "type": "array",
@@ -8665,14 +10062,23 @@
             ]
           }
         },
-        "required": ["scope", "period", "leaderboard", "viewer"]
+        "required": [
+          "scope",
+          "period",
+          "leaderboard",
+          "viewer"
+        ]
       },
       "PrivacySettings": {
         "type": "object",
         "properties": {
           "defaultVisibility": {
             "type": "string",
-            "enum": ["private", "public", "link", "followers"]
+            "enum": [
+              "private",
+              "public",
+              "followers"
+            ]
           },
           "allowFollowers": {
             "type": "boolean"
@@ -8705,7 +10111,11 @@
         "properties": {
           "defaultVisibility": {
             "type": "string",
-            "enum": ["private", "public", "link", "followers"]
+            "enum": [
+              "private",
+              "public",
+              "followers"
+            ]
           },
           "allowFollowers": {
             "type": "boolean"
@@ -8762,19 +10172,30 @@
                   "type": "number"
                 }
               },
-              "required": ["domain_code", "previous_level", "new_level", "change"],
+              "required": [
+                "domain_code",
+                "previous_level",
+                "new_level",
+                "change"
+              ],
               "additionalProperties": false
             }
           }
         },
-        "required": ["session_id", "changes"],
+        "required": [
+          "session_id",
+          "changes"
+        ],
         "additionalProperties": false
       },
       "SessionEstimate": {
         "type": "object",
         "properties": {
           "activeDurationSec": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "restDurationSec": {
@@ -8782,19 +10203,31 @@
             "minimum": 0
           },
           "minimumTotalDurationSec": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "minimum": 0
           },
           "normalizedMet": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "minimum": 0
           },
           "estimatedKcalPerMin": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "minimum": 0
           },
           "estimatedActiveKcal": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "minimum": 0
           },
           "complete": {

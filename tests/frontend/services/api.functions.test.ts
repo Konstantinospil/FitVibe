@@ -79,8 +79,6 @@ import {
   getFeedItemComments,
   addComment,
   deleteComment,
-  createShareLink,
-  revokeShareLink,
 } from "../../src/services/api";
 
 describe("API Service Functions", () => {
@@ -1145,12 +1143,6 @@ describe("API Service Functions", () => {
       expect(JSON.parse(apiMock.history.post.at(-1)?.data as string)).toEqual({ body: "nice" });
       apiMock.onDelete("/api/v1/feed/comments/c1").reply(204);
       await expect(deleteComment("c1")).resolves.toBeUndefined();
-      apiMock
-        .onPost("/api/v1/sessions/s1/share")
-        .reply(200, { url: "https://x", token: "t", shareLink: "l" });
-      await expect(createShareLink("s1")).resolves.toMatchObject({ token: "t" });
-      apiMock.onDelete("/api/v1/sessions/s1/share").reply(204);
-      await expect(revokeShareLink("s1")).resolves.toBeUndefined();
     });
   });
 });

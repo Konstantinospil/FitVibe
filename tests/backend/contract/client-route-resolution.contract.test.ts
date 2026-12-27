@@ -26,8 +26,6 @@ const SAMPLE_SEGMENT = "00000000-0000-4000-8000-000000000000";
 const UNUSED_FRONTEND_CLIENT =
   "athlete frontend: unused client function, no UI caller (found by #649 check)";
 const KNOWN_UNRESOLVED: Record<string, string> = {
-  "POST /api/v1/sessions/:param/share": UNUSED_FRONTEND_CLIENT,
-  "DELETE /api/v1/sessions/:param/share": UNUSED_FRONTEND_CLIENT,
   "POST /api/v1/system/read-only/enable": UNUSED_FRONTEND_CLIENT,
   "POST /api/v1/system/read-only/disable": UNUSED_FRONTEND_CLIENT,
   "POST /api/v1/admin/users/:param/unsuspend": UNUSED_FRONTEND_CLIENT,

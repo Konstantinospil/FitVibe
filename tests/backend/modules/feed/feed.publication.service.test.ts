@@ -1,13 +1,16 @@
 import * as publication from "../../../../apps/backend/src/modules/feed/feed.publication.service.js";
 import * as repo from "../../../../apps/backend/src/modules/feed/feed.publication.repository.js";
+import * as shareLinks from "../../../../apps/backend/src/modules/share-links/share-links.repository.js";
 import * as audit from "../../../../apps/backend/src/modules/common/audit.util.js";
 import * as profileRepository from "../../../../apps/backend/src/modules/users/users.profile.repository.js";
 import { ADULT_TEST_DATE_OF_BIRTH } from "../../test-helpers/age.js";
 
 jest.mock("../../../../apps/backend/src/modules/feed/feed.publication.repository.js");
+jest.mock("../../../../apps/backend/src/modules/share-links/share-links.repository.js");
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js");
 
 const mockRepo = jest.mocked(repo);
+const mockShareLinks = jest.mocked(shareLinks);
 const mockAudit = jest.mocked(audit);
 const mockDateOfBirth = jest.spyOn(profileRepository, "getDateOfBirth");
 
@@ -102,5 +105,19 @@ describe("feed.publication.service", () => {
       expect(mockRepo.retireSessionFeedItem).toHaveBeenCalledWith("session-1");
       expect(mockDateOfBirth).not.toHaveBeenCalled();
     });
+
+    it.each([
+      ["completed", "private", true],
+      ["canceled", "public", true],
+      ["completed", "link", false],
+      ["in_progress", "link", false],
+    ])(
+      "for a %s %s session, ends its share link: %s (ADR-071)",
+      async (status, visibility, ends) => {
+        await publication.reconcileSessionPublication("user-1", "session-1", status, visibility);
+
+        expect(mockShareLinks.revokeSessionLink).toHaveBeenCalledTimes(ends ? 1 : 0);
+      },
+    );
   });
 });

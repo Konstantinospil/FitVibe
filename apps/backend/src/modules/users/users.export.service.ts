@@ -1,4 +1,5 @@
 import { USER_CONSENTS_TABLE } from "../consent/tracking-consent.repository.js";
+import { SHARE_LINKS_TABLE } from "../share-links/share-links.repository.js";
 import { FASTS_TABLE } from "../fasts/fasts.repository.js";
 import { JOURNAL_TABLE } from "../journal/journal.repository.js";
 import { db } from "../../db/connection.js";
@@ -101,6 +102,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     journal,
     fasts,
     trackingConsents,
+    shareLinks,
     twoFactorSettings,
   ] = await Promise.all([
     db<GenericRow>("bio_attribute_values").where({ user_id: userId }).orderBy("measured_at", "asc"),
@@ -135,6 +137,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
       .select("*", db.raw("to_char(entry_date, 'YYYY-MM-DD') AS entry_date")),
     db<GenericRow>(FASTS_TABLE).where({ user_id: userId }).orderBy("started_at", "asc"),
     db<GenericRow>(USER_CONSENTS_TABLE).where({ user_id: userId }).orderBy("given_at", "asc"),
+    db<GenericRow>(SHARE_LINKS_TABLE).where({ owner_id: userId }).orderBy("created_at", "asc"),
     db<{ is_enabled: boolean; is_verified: boolean }>("user_2fa_settings")
       .where("user_id", userId)
       .select("is_enabled", "is_verified")
@@ -221,6 +224,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     followers: followers.length,
     following: following.length,
     blocks: blocks.length,
+    shareLinks: shareLinks.length,
     stateHistory: stateHistory.length,
   };
 
@@ -251,6 +255,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
       followers,
       following,
       blocks,
+      shareLinks,
     },
     exercises: {
       personal: exercises,

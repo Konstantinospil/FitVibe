@@ -8,18 +8,18 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-27  
 **Completed**: 2025-12-14
 
 ---
 
 ## Criterion
 
-Exercise selector supports search and filtering; selected exercise is added to session with proper reference.
+Exercise selector supports search by name, without filters (ADR-072; the Library has filters); selected exercise is added to session with proper reference.
 
 **SMART Criteria Checklist**:
 
-- **Specific**: Clear search/filter capability and selection behavior
+- **Specific**: Clear search capability and selection behavior
 - **Measurable**: Search works, exercise added with reference
 - **Achievable**: Standard selector pattern
 - **Relevant**: Enhances exercise selection usability
@@ -50,6 +50,6 @@ E2E tests verify selector search and selection.
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-27  
 **Verified By**: Development Team  
 **Verified Date**: 2025-12-14

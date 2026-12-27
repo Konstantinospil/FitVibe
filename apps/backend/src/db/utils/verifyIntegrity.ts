@@ -60,6 +60,7 @@ const TABLES = [
   "journal_entries",
   "fasts",
   "user_consents",
+  "session_share_links",
 ];
 
 const VIEWS = ["session_summary", "weekly_aggregates", "mv_leaderboard"];

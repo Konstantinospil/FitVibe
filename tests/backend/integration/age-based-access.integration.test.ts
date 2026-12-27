@@ -65,6 +65,13 @@ describeWithTestDatabase("Integration: age-based access (FR-017, US-24.2-AC02)",
       });
   }
 
+  function createShareLink(athlete: SignedInAthlete, sessionId: string): request.Test {
+    return request(app)
+      .post("/api/v1/share-links")
+      .set("Authorization", athlete.bearer)
+      .send({ session_id: sessionId });
+  }
+
   async function feedItemIdOf(sessionId: string): Promise<string | undefined> {
     const row = await db("feed_items")
       .where({ session_id: sessionId })
@@ -169,13 +176,14 @@ describeWithTestDatabase("Integration: age-based access (FR-017, US-24.2-AC02)",
       it("refuses publishing and share links, and publishes nothing", async () => {
         const sessionId = await sharedBeforeTheGate(restricted, "completed");
 
-        for (const route of ["publish", "link"]) {
-          const response = await request(app)
-            .post(`/api/v1/feed/session/${sessionId}/${route}`)
-            .set("Authorization", restricted.bearer);
-          expectAgeRestricted(response);
-        }
+        expectAgeRestricted(
+          await request(app)
+            .post(`/api/v1/feed/session/${sessionId}/publish`)
+            .set("Authorization", restricted.bearer),
+        );
+        expectAgeRestricted(await createShareLink(restricted, sessionId));
         expect(await feedItemIdOf(sessionId)).toBeUndefined();
+        expect(await db("session_share_links").where({ session_id: sessionId })).toEqual([]);
       });
 
       it("refuses commenting, and stores no comment", async () => {
@@ -313,9 +321,7 @@ describeWithTestDatabase("Integration: age-based access (FR-017, US-24.2-AC02)",
       expect(publish.status).toBe(201);
       expect(publish.body.feedItemId).toBe(adultFeedItemId);
 
-      const link = await request(app)
-        .post(`/api/v1/feed/session/${adultSessionId}/link`)
-        .set("Authorization", adult.bearer);
+      const link = await createShareLink(adult, adultSessionId);
       expect(link.status).toBe(201);
 
       const comment = await request(app)

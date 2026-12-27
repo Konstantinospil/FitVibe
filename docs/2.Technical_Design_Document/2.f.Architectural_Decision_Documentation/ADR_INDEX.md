@@ -72,6 +72,8 @@
 | ADR-068 | Explicit Consent for Daily Tracking Data                                                          | Accepted   | 2026-12-25    | [ADR-068-explicit-consent-for-daily-tracking.md](./ADR-068-explicit-consent-for-daily-tracking.md)                                   |
 | ADR-069 | Start Without a Workout, and Guided Rounds                                                        | Accepted   | 2026-12-26    | [ADR-069-start-without-a-workout-and-guided-rounds.md](./ADR-069-start-without-a-workout-and-guided-rounds.md)                       |
 | ADR-070 | Feed Relevance, Caching and Comment Page Size                                                     | Accepted   | 2026-12-26    | [ADR-070-feed-relevance-and-caching.md](./ADR-070-feed-relevance-and-caching.md)                                                     |
+| ADR-071 | Progress Photos Return, and Pages for Share Links, Points History and Badges                      | Accepted   | 2026-12-27    | [ADR-071-progress-photos-and-social-pages.md](./ADR-071-progress-photos-and-social-pages.md)                                         |
+| ADR-072 | No Filters in the Exercise Picker, Follower Counts on the Dashboard, Archived Names Reusable      | Accepted   | 2026-12-27    | [ADR-072-exercise-picker-follower-counts-archived-names.md](./ADR-072-exercise-picker-follower-counts-archived-names.md)             |
 
 ## Numbering notes
 
@@ -118,3 +120,5 @@
 - ADR-068 treats Journal entries, fasts and imported weights as health data and asks for explicit consent, from 13 years, before their first use. ADR-066 and ADR-067 are written but not in this folder yet.
 - ADR-069 (accepted) lets `/start` continue the workout in progress or start an empty one, takes the exercises of a block in turn round by round, uses the rest between rounds, and lets timed rounds run by themselves, also while the page is in the background.
 - ADR-070 orders feed search by relevance (title, exercise, athlete), drops the planned 30-second feed cache, and sets comments to 50 per page.
+- ADR-071 brings progress photos back under the daily-tracking consent and builds share links that only signed-in athletes can open, a Social page, points history and the badge catalogue.
+- ADR-072 keeps the exercise picker to search only, shows follower counts on the Dashboard only, and lets the name of an archived exercise be used again.

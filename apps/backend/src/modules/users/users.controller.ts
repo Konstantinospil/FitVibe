@@ -113,7 +113,8 @@ const changePasswordSchema = z.object({
 
 const privacyPatchSchema = z
   .object({
-    defaultVisibility: z.enum(["private", "public", "link", "followers"]).optional(),
+    // Not "link": a link belongs to one workout (ADR-071).
+    defaultVisibility: z.enum(["private", "public", "followers"]).optional(),
     allowFollowers: z.boolean().optional(),
     showEmail: z.boolean().optional(),
     showWeight: z.boolean().optional(),

@@ -162,6 +162,7 @@ export interface UserDataExportBundle {
     followers: Record<string, unknown>[];
     following: Record<string, unknown>[];
     blocks: Record<string, unknown>[];
+    shareLinks: Record<string, unknown>[];
   };
   exercises: {
     personal: Record<string, unknown>[];

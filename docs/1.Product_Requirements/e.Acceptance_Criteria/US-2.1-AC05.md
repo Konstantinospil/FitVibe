@@ -8,14 +8,14 @@
 **Priority**: Medium  
 **Test Method**: Unit + API negative  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-27  
 **Completed**: 2025-12-14
 
 ---
 
 ## Criterion
 
-Exercise name uniqueness enforced per owner: (owner_id, normalized_name) unique constraint; duplicate names rejected with 409 CONFLICT.
+Exercise name uniqueness enforced per owner: a unique index on the owner and the normalized name (no outer spaces, capital letters ignored) covers all exercises that aren't archived, and global exercises count as one owner; duplicate names are rejected with `409 EXERCISE_DUPLICATE`, also when two requests arrive at the same time. The name of an archived exercise can be used again (ADR-072).
 
 **SMART Criteria Checklist**:
 
@@ -31,7 +31,7 @@ Unit tests for validation logic and API negative tests for error responses.
 
 ## Evidence Required
 
-- Uniqueness test results
+- `tests/backend/integration/exercise-name-uniqueness.integration.test.ts`
 - Error responses showing 409 CONFLICT
 
 ## Verification
@@ -50,6 +50,6 @@ Unit tests for validation logic and API negative tests for error responses.
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-27  
 **Verified By**: Development Team  
 **Verified Date**: 2025-12-14

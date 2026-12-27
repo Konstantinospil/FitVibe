@@ -394,20 +394,6 @@ export async function cloneSession(
   return res.data;
 }
 
-// Share Links API
-export async function createShareLink(
-  sessionId: string,
-): Promise<{ shareLink: string; url: string; token: string }> {
-  const res = await apiClient.post<{ shareLink: string; url: string; token: string }>(
-    `/api/v1/sessions/${sessionId}/share`,
-  );
-  return res.data;
-}
-
-export async function revokeShareLink(sessionId: string): Promise<void> {
-  await apiClient.delete(`/api/v1/sessions/${sessionId}/share`);
-}
-
 export interface SessionEstimate {
   activeDurationSec: number | null;
   restDurationSec: number;

@@ -24,7 +24,7 @@ FitVibe ships a **global exercise library** (curated by admins) but must allow u
 
 ## Decision
 
-Use **admin‑owned global records** where `owner_id IS NULL`. **User‑owned** exercises have `owner_id = <user_id>`. Enforce **normalized uniqueness**: `UNIQUE (lower(name), COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'))`.
+Use **admin‑owned global records** where `owner_id IS NULL`. **User‑owned** exercises have `owner_id = <user_id>`. Enforce **normalized uniqueness** among exercises that aren't archived: the unique index `exercises_owner_name_active_unique` on `(owner_id, lower(btrim(name)))`, `NULLS NOT DISTINCT`, `WHERE archived_at IS NULL`. All global exercises count as one owner.
 
 ### Rules
 
@@ -63,3 +63,4 @@ If forks add too much complexity, fallback to **global + per-user alias table** 
 ## Change Log
 
 - **1.0 (2025-10-13):** Initial proposal.
+- **1.1 (2026-12-27):** The name of an archived exercise can be used again (ADR-072). The database now enforces the rule (migration `202612270001`, #808 A1).

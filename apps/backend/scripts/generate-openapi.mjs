@@ -418,6 +418,36 @@ const workoutValidationError = {
   },
 };
 
+// Share links and blocked athletes; mirrors modules/share-links/share-links.schemas.ts
+// and the block page limits in modules/feed/feed.schemas.ts.
+const socialPageLimits = { defaultLimit: 20, maxLimit: 100 };
+const socialPageParameters = [
+  {
+    name: "limit",
+    in: "query",
+    schema: {
+      type: "integer",
+      minimum: 1,
+      maximum: socialPageLimits.maxLimit,
+      default: socialPageLimits.defaultLimit,
+    },
+  },
+  { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+];
+const socialPageProperties = {
+  total: { type: "integer", minimum: 0 },
+  limit: { type: "integer", minimum: 1, maximum: socialPageLimits.maxLimit },
+  offset: { type: "integer", minimum: 0 },
+};
+const socialErrors = { 401: workoutErrors[401], 429: workoutErrors[429] };
+const shareLinkNotFound = {
+  404: {
+    description:
+      "`E.SHARE_LINK.NOT_FOUND`: wrong or revoked, or the workout can't be opened now (private, reopened or deleted, a block between the two athletes, or an owner without an active adult account). The answer never says which.",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+
 const vibeCodes = [
   "strength",
   "agility",
@@ -429,7 +459,7 @@ const vibeCodes = [
 const leaderboardScopes = ["global", "friends"];
 const leaderboardPeriods = ["week", "month"];
 const privacySettingProperties = {
-  defaultVisibility: { type: "string", enum: ["private", "public", "link", "followers"] },
+  defaultVisibility: { type: "string", enum: ["private", "public", "followers"] },
   allowFollowers: { type: "boolean" },
   showEmail: { type: "boolean" },
   showWeight: { type: "boolean" },
@@ -1613,6 +1643,90 @@ const paths = {
       },
     },
   },
+  "/share-links": {
+    get: {
+      summary: "List the athlete's own share links",
+      description: "Open links only, newest first (ADR-071).",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      parameters: socialPageParameters,
+      responses: {
+        200: jsonContent("#/components/schemas/ShareLinkList"),
+        ...workoutValidationError,
+        ...socialErrors,
+      },
+    },
+    post: {
+      summary: "Create the share link of a completed workout",
+      description:
+        "Returns the open link with 200 when the workout already has one. A private workout becomes a `link` workout. The link works for signed-in athletes until it is revoked or the workout is made private.",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/CreateShareLinkRequest"),
+      responses: {
+        200: {
+          description: "The link the workout already has.",
+          ...jsonContent("#/components/schemas/ShareLink"),
+        },
+        201: { description: "The new link.", ...jsonContent("#/components/schemas/ShareLink") },
+        ...workoutValidationError,
+        ...ageRestrictedError,
+        ...socialErrors,
+        404: {
+          description: "`E.SESSION.NOT_FOUND`: not one of the athlete's sessions.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        422: {
+          description: "`E.SHARE_LINK.SESSION_NOT_COMPLETED`: only finished workouts have links.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+      },
+    },
+  },
+  "/share-links/{id}": {
+    delete: {
+      summary: "Revoke a share link (owner only)",
+      description:
+        "Ends the link for good. A workout that was only shared by link is private again.",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      responses: {
+        204: { description: "Revoked." },
+        ...workoutValidationError,
+        ...socialErrors,
+        ...shareLinkNotFound,
+      },
+    },
+  },
+  "/share-links/open/{token}": {
+    get: {
+      summary: "Open a share link",
+      description:
+        "The workout with its planned structure. What the owner actually did and their notes are never included. Opening another athlete's link is recorded in the audit log.",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      parameters: [{ name: "token", in: "path", required: true, schema: { type: "string" } }],
+      responses: {
+        200: jsonContent("#/components/schemas/SharedWorkout"),
+        ...socialErrors,
+        ...shareLinkNotFound,
+      },
+    },
+  },
+  "/feed/blocks": {
+    get: {
+      summary: "List the athletes the signed-in athlete has blocked",
+      description: "Newest first. Nobody can read another athlete's list or see who blocked them.",
+      tags: ["Feed"],
+      security: [bearerAuth],
+      parameters: socialPageParameters,
+      responses: {
+        200: jsonContent("#/components/schemas/BlockedAthleteList"),
+        ...socialErrors,
+      },
+    },
+  },
   "/points/vibes": {
     get: {
       summary: "Get the current user's level and lifetime points per Vibe",
@@ -1727,6 +1841,36 @@ const paths = {
       },
     },
   },
+};
+
+/** What a workout planned, as shown to other athletes (Library and share links). */
+const plannedStructureProperties = {
+  exercises: {
+    type: "array",
+    items: {
+      type: "object",
+      properties: {
+        order: { type: "integer", minimum: 1 },
+        exerciseId: nullable({ type: "string", format: "uuid" }),
+        name: nullable({ type: "string" }),
+        typeCode: nullable({ type: "string" }),
+        blockId: nullable({ type: "string", format: "uuid" }),
+        sets: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              order: { type: "integer", minimum: 1 },
+              planned: plannedSetValuesObject,
+            },
+            required: ["order", "planned"],
+          },
+        },
+      },
+      required: ["order", "exerciseId", "name", "typeCode", "blockId", "sets"],
+    },
+  },
+  blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
 };
 
 const schemas = {
@@ -2777,36 +2921,78 @@ const schemas = {
       {
         type: "object",
         properties: {
-          exercises: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                order: { type: "integer", minimum: 1 },
-                exerciseId: nullable({ type: "string", format: "uuid" }),
-                name: nullable({ type: "string" }),
-                typeCode: nullable({ type: "string" }),
-                blockId: nullable({ type: "string", format: "uuid" }),
-                sets: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      order: { type: "integer", minimum: 1 },
-                      planned: plannedSetValuesObject,
-                    },
-                    required: ["order", "planned"],
-                  },
-                },
-              },
-              required: ["order", "exerciseId", "name", "typeCode", "blockId", "sets"],
-            },
-          },
-          blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
+          ...plannedStructureProperties,
         },
         required: ["exercises", "blocks"],
       },
     ],
+  },
+  CreateShareLinkRequest: {
+    type: "object",
+    properties: { session_id: { type: "string", format: "uuid" } },
+    required: ["session_id"],
+    additionalProperties: false,
+  },
+  ShareLink: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      token: { type: "string", description: "The secret part of the link." },
+      createdAt: { type: "string", format: "date-time" },
+      session: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          title: nullable({ type: "string" }),
+          completedAt: nullable({ type: "string", format: "date-time" }),
+        },
+        required: ["id", "title", "completedAt"],
+      },
+    },
+    required: ["id", "token", "createdAt", "session"],
+  },
+  ShareLinkList: {
+    type: "object",
+    properties: {
+      data: { type: "array", items: { $ref: "#/components/schemas/ShareLink" } },
+      ...socialPageProperties,
+    },
+    required: ["data", "total", "limit", "offset"],
+  },
+  SharedWorkout: {
+    type: "object",
+    properties: {
+      title: nullable({ type: "string" }),
+      completedAt: nullable({ type: "string", format: "date-time" }),
+      owner: {
+        type: "object",
+        properties: { username: { type: "string" }, displayName: { type: "string" } },
+        required: ["username", "displayName"],
+      },
+      isOwner: { type: "boolean" },
+      ...plannedStructureProperties,
+    },
+    required: ["title", "completedAt", "owner", "isOwner", "exercises", "blocks"],
+  },
+  BlockedAthleteList: {
+    type: "object",
+    properties: {
+      blocked: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", format: "uuid" },
+            username: { type: "string" },
+            displayName: { type: "string" },
+            blockedAt: { type: "string", format: "date-time" },
+          },
+          required: ["id", "username", "displayName", "blockedAt"],
+        },
+      },
+      ...socialPageProperties,
+    },
+    required: ["blocked", "total", "limit", "offset"],
   },
   WorkoutListResponse: {
     type: "object",

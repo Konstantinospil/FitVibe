@@ -1,4 +1,5 @@
 import { insertAudit } from "../common/audit.util.js";
+import { revokeSessionLink } from "../share-links/share-links.repository.js";
 import { isAdultAccount } from "../users/users.age-policy.js";
 import {
   insertSessionFeedItemAtomic,
@@ -35,6 +36,11 @@ export async function reconcileSessionPublication(
   status: string,
   visibility: string,
 ): Promise<void> {
+  // ADR-071: private means nobody else sees it, so the workout's link ends too.
+  // A reopened workout keeps its link, which works again once it is finished.
+  if (visibility === "private" || status === "canceled") {
+    await revokeSessionLink(sessionId);
+  }
   if (status === "completed" && (visibility === "public" || visibility === "followers")) {
     // FR-017: a restricted account's session that was shared before the gate
     // isn't published again; one already on the feed is kept and hidden at

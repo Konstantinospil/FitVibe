@@ -14,6 +14,7 @@ import {
   getFeedHandler,
   getLeaderboardHandler,
   nodFeedItemHandler,
+  listBlocksHandler,
   listBookmarksHandler,
   listCommentsHandler,
   listFollowersHandler,
@@ -67,14 +68,6 @@ feedRouter.post(
   requireAccessToken,
   rateLimitByUser("feed_publish_user"),
   rateLimit("feed_publish"),
-  asyncHandler(publishSessionHandler),
-);
-
-feedRouter.post(
-  "/session/:sessionId/link",
-  requireAccessToken,
-  rateLimitByUser("feed_link_user"),
-  rateLimit("feed_link"),
   asyncHandler(publishSessionHandler),
 );
 
@@ -156,6 +149,13 @@ feedRouter.post(
   rateLimitByUser("feed_report_user"),
   rateLimit("feed_report_comment"),
   asyncHandler(reportCommentHandler),
+);
+
+feedRouter.get(
+  "/blocks",
+  requireAccessToken,
+  rateLimit("feed_blocks_list"),
+  asyncHandler(listBlocksHandler),
 );
 
 feedRouter.post(

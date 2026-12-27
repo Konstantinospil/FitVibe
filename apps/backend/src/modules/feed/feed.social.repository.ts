@@ -134,3 +134,37 @@ export async function insertBlock(blockerId: string, blockedId: string): Promise
 export async function deleteBlock(blockerId: string, blockedId: string): Promise<number> {
   return db(USER_BLOCKS_TABLE).where({ blocker_id: blockerId, blocked_id: blockedId }).del();
 }
+
+export interface BlockRow {
+  user_id: string;
+  username: string;
+  display_name: string;
+  blocked_at: string;
+}
+
+/** Whom the athlete blocked, newest first. Suspended accounts stay in it, so they can be unblocked. */
+export async function listBlocks(
+  blockerId: string,
+  { limit, offset }: { limit: number; offset: number },
+): Promise<{ rows: BlockRow[]; total: number }> {
+  const blocks = () =>
+    db(USER_BLOCKS_TABLE)
+      .join(USERS_TABLE, `${USERS_TABLE}.id`, `${USER_BLOCKS_TABLE}.blocked_id`)
+      .join(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${USERS_TABLE}.id`)
+      .where({ [`${USER_BLOCKS_TABLE}.blocker_id`]: blockerId });
+  const [rows, countRow] = await Promise.all([
+    blocks()
+      .select<BlockRow[]>([
+        `${USERS_TABLE}.id as user_id`,
+        `${PROFILES_TABLE}.alias as username`,
+        `${USERS_TABLE}.display_name`,
+        `${USER_BLOCKS_TABLE}.created_at as blocked_at`,
+      ])
+      .orderBy(`${USER_BLOCKS_TABLE}.created_at`, "desc")
+      .orderBy(`${USERS_TABLE}.id`)
+      .limit(limit)
+      .offset(offset),
+    blocks().count<{ count: string | number }[]>("* as count"),
+  ]);
+  return { rows, total: Number(countRow[0]?.count ?? 0) };
+}

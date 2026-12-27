@@ -162,18 +162,34 @@ function plannedStructure(
   };
 }
 
-/** A visible workout with its planned structure (US-4.6-AC02). */
-export async function getWorkout(viewerId: string, id: string): Promise<WorkoutDetail> {
-  const row = await loadVisibleCard(viewerId, id);
-  const session = await getSessionWithDetails(row.source_session_id, row.owner_id);
+/**
+ * What a session planned, for showing it to another athlete; undefined when the
+ * session no longer exists. The caller checks first that the viewer may see it.
+ * `savedAt` leaves out work added later, as in a Library workout.
+ */
+export async function readPlannedStructure(
+  sessionId: string,
+  ownerId: string,
+  savedAt: Date | string = new Date(),
+): Promise<Pick<WorkoutDetail, "exercises" | "blocks"> | undefined> {
+  const session = await getSessionWithDetails(sessionId, ownerId);
   if (!session) {
-    throw notFound();
+    return undefined;
   }
   const typeCodes = await findExerciseTypeCodes(
     session.exercises.flatMap((exercise) => (exercise.exercise_id ? [exercise.exercise_id] : [])),
   );
-  const saved = asSavedWorkout(session, row.created_at, { withResults: false });
-  return { ...toCard(row, viewerId), ...plannedStructure(saved, typeCodes) };
+  return plannedStructure(asSavedWorkout(session, savedAt, { withResults: false }), typeCodes);
+}
+
+/** A visible workout with its planned structure (US-4.6-AC02). */
+export async function getWorkout(viewerId: string, id: string): Promise<WorkoutDetail> {
+  const row = await loadVisibleCard(viewerId, id);
+  const structure = await readPlannedStructure(row.source_session_id, row.owner_id, row.created_at);
+  if (!structure) {
+    throw notFound();
+  }
+  return { ...toCard(row, viewerId), ...structure };
 }
 
 export async function renameOrShareWorkout(

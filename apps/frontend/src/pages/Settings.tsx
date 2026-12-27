@@ -261,7 +261,7 @@ const Settings: React.FC = () => {
       () => ({ messageKey: "settings.privacy.saveError" }),
       async () => {
         await updatePrivacySettings({
-          defaultVisibility: defaultVisibility as "private" | "followers" | "link" | "public",
+          defaultVisibility: defaultVisibility as "private" | "followers" | "public",
           allowFollowers,
           showEmail,
           showWeight,
@@ -520,7 +520,6 @@ const Settings: React.FC = () => {
                 >
                   <option value="private">{t("visibility.labels.private")}</option>
                   <option value="followers">{t("visibility.labels.followers")}</option>
-                  <option value="link">{t("visibility.labels.link")}</option>
                   <option value="public">{t("visibility.labels.public")}</option>
                 </SelectControl>
               </label>

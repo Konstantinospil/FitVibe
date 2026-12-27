@@ -9,7 +9,7 @@
 **Story Points**: 3  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-27  
 **Completed**: 2025-12-14
 
 ---
@@ -22,7 +22,7 @@
 
 ## Description
 
-Users need an exercise selector component that displays personal exercises, global exercises, and public exercises (excluding archived). The selector should support search and filtering.
+Users need an exercise selector component that displays personal exercises, global exercises, and public exercises (excluding archived). The selector supports search. It has no filters (ADR-072).
 
 ## Related Acceptance Criteria
 
@@ -42,7 +42,7 @@ Users need an exercise selector component that displays personal exercises, glob
 
 - Displays: personal, global, and public exercises
 - Excludes archived exercises
-- Supports search and filtering
+- Supports search by name
 
 ## Test Strategy
 

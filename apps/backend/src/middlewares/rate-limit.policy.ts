@@ -63,6 +63,7 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   feed_billboard: { points: 60, duration: 60 },
   feed_billboard_user: { points: 60, duration: 60 },
   feed_block_user: { points: 50, duration: 86400 },
+  feed_blocks_list: { points: 60, duration: 60 },
   feed_bookmark: { points: 100, duration: 300 },
   feed_bookmark_list: { points: 60, duration: 60 },
   feed_bookmark_list_user: { points: 60, duration: 60 },
@@ -82,8 +83,6 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   feed_following_list_user: { points: 120, duration: 60 },
   feed_leaderboard: { points: 60, duration: 60 },
   feed_leaderboard_user: { points: 60, duration: 60 },
-  feed_link: { points: 20, duration: 60 },
-  feed_link_user: { points: 20, duration: 60 },
   feed_nod: { points: 100, duration: 300 },
   feed_nod_user: { points: 100, duration: 300 },
   feed_public: { points: 120, duration: 60 },
@@ -185,6 +184,11 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   user_update: { points: 20, duration: 60 },
   vibeforms_me_get: { points: 60, duration: 60 },
   vibeforms_me_preferences_put: { points: 20, duration: 60 },
+  // Links to single workouts (ADR-071). Opening is low, so tokens can't be tried out.
+  share_links_create: { points: 20, duration: 60 },
+  share_links_list: { points: 60, duration: 60 },
+  share_links_open: { points: 30, duration: 60 },
+  share_links_revoke: { points: 20, duration: 60 },
   // Reusable workouts (ADR-052): Library browsing, saving and planning.
   workouts_create: { points: 20, duration: 60 },
   workouts_delete: { points: 20, duration: 60 },

@@ -168,6 +168,23 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-3.9-AC01 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC01.md](./US-3.9-AC01.md) |
 | US-3.9-AC02 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC02.md](./US-3.9-AC02.md) |
 
+#### US-3.10: Blocking Athletes
+
+| AC ID        | Story                                                     | Status   | Test Method     | File                                 |
+| ------------ | --------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
+| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Proposed | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
+| US-3.10-AC02 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Proposed | Integration     | [US-3.10-AC02.md](./US-3.10-AC02.md) |
+| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Proposed | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
+
+#### US-3.11: Share Links
+
+| AC ID        | Story                                               | Status   | Test Method     | File                                 |
+| ------------ | --------------------------------------------------- | -------- | --------------- | ------------------------------------ |
+| US-3.11-AC01 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Integration     | [US-3.11-AC01.md](./US-3.11-AC01.md) |
+| US-3.11-AC02 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Integration     | [US-3.11-AC02.md](./US-3.11-AC02.md) |
+| US-3.11-AC03 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Integration     | [US-3.11-AC03.md](./US-3.11-AC03.md) |
+| US-3.11-AC04 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Component + E2E | [US-3.11-AC04.md](./US-3.11-AC04.md) |
+
 ### Epic 4: Planner Completion
 
 #### US-4.1: Plan CRUD
