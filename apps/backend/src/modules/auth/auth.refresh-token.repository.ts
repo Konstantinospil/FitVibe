@@ -36,23 +36,6 @@ export async function getRefreshByHash(
     .first();
 }
 
-export async function revokeRefreshByUserId(user_id: string) {
-  return db("refresh_tokens").where({ user_id }).update({ revoked_at: new Date().toISOString() });
-}
-
-export async function revokeRefreshBySession(session_jti: string) {
-  return db("refresh_tokens")
-    .where({ session_jti })
-    .update({ revoked_at: new Date().toISOString() });
-}
-
-export async function revokeRefreshByUserExceptSession(user_id: string, session_jti: string) {
-  return db("refresh_tokens")
-    .where({ user_id })
-    .whereNot({ session_jti })
-    .update({ revoked_at: new Date().toISOString() });
-}
-
 export async function findRefreshTokenRaw(
   token_hash: string,
 ): Promise<RefreshTokenRecord | undefined> {

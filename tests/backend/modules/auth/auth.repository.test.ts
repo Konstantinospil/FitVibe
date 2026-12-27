@@ -505,46 +505,6 @@ describe("Auth Repository", () => {
     });
   });
 
-  describe("revokeRefreshByUserId", () => {
-    it("should revoke refresh tokens by user id", async () => {
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["refresh_tokens"] = newBuilder;
-      newBuilder.update.mockResolvedValue(3);
-
-      await authRepository.revokeRefreshByUserId(userId);
-
-      expect(newBuilder.where).toHaveBeenCalledWith({ user_id: userId });
-      expect(newBuilder.update).toHaveBeenCalled();
-    });
-  });
-
-  describe("revokeRefreshBySession", () => {
-    it("should revoke refresh token by session", async () => {
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["refresh_tokens"] = newBuilder;
-      newBuilder.update.mockResolvedValue(1);
-
-      await authRepository.revokeRefreshBySession("session-123");
-
-      expect(newBuilder.where).toHaveBeenCalledWith({ session_jti: "session-123" });
-      expect(newBuilder.update).toHaveBeenCalled();
-    });
-  });
-
-  describe("revokeRefreshByUserExceptSession", () => {
-    it("should revoke refresh tokens by user except session", async () => {
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["refresh_tokens"] = newBuilder;
-      newBuilder.update.mockResolvedValue(2);
-
-      await authRepository.revokeRefreshByUserExceptSession(userId, "session-123");
-
-      expect(newBuilder.where).toHaveBeenCalledWith({ user_id: userId });
-      expect(newBuilder.whereNot).toHaveBeenCalledWith({ session_jti: "session-123" });
-      expect(newBuilder.update).toHaveBeenCalled();
-    });
-  });
-
   describe("findRefreshTokenRaw", () => {
     it("should find refresh token raw", async () => {
       const mockToken = {
@@ -811,47 +771,6 @@ describe("Auth Repository", () => {
         user_agent: "Mozilla/5.0",
         ip: "192.168.1.1",
       });
-    });
-  });
-
-  describe("revokeSessionById", () => {
-    it("should revoke session by id", async () => {
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["auth_sessions"] = newBuilder;
-      newBuilder.update.mockResolvedValue(1);
-
-      await authRepository.revokeSessionById("session-123");
-
-      expect(newBuilder.where).toHaveBeenCalledWith({ jti: "session-123" });
-      expect(newBuilder.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          revoked_at: expect.any(String),
-        }),
-      );
-    });
-  });
-
-  describe("revokeSessionsByUserId", () => {
-    it("should revoke sessions by user id", async () => {
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["auth_sessions"] = newBuilder;
-      newBuilder.update.mockResolvedValue(3);
-
-      await authRepository.revokeSessionsByUserId(userId);
-
-      expect(newBuilder.where).toHaveBeenCalledWith({ user_id: userId });
-      expect(newBuilder.whereNull).toHaveBeenCalledWith("revoked_at");
-      expect(newBuilder.update).toHaveBeenCalled();
-    });
-
-    it("should exclude session when excludeJti provided", async () => {
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["auth_sessions"] = newBuilder;
-      newBuilder.update.mockResolvedValue(2);
-
-      await authRepository.revokeSessionsByUserId(userId, "session-123");
-
-      expect(newBuilder.andWhereNot).toHaveBeenCalledWith({ jti: "session-123" });
     });
   });
 

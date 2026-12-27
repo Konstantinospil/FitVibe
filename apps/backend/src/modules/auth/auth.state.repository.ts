@@ -101,6 +101,23 @@ export async function revokeSessionFamilyAtomic(sessionJti: string): Promise<voi
   });
 }
 
+/** Ends every session of the athlete except the one they are using. */
+export async function revokeOtherSessionsAtomic(userId: string, keepJti: string): Promise<void> {
+  await db.transaction(async (trx) => {
+    const now = new Date().toISOString();
+    await trx("refresh_tokens")
+      .where({ user_id: userId })
+      .whereNot({ session_jti: keepJti })
+      .whereNull("revoked_at")
+      .update({ revoked_at: now });
+    await trx("auth_sessions")
+      .where({ user_id: userId })
+      .whereNot({ jti: keepJti })
+      .whereNull("revoked_at")
+      .update({ revoked_at: now });
+  });
+}
+
 export async function revokeUserAuthStateAtomic(
   userId: string,
   trx?: Knex.Transaction,

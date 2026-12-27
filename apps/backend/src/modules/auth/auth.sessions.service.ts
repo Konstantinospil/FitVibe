@@ -2,11 +2,9 @@ import { HttpError } from "../../utils/http.js";
 import {
   findSessionById,
   listSessionsByUserId,
-  revokeRefreshBySession,
-  revokeRefreshByUserExceptSession,
-  revokeRefreshByUserId,
-  revokeSessionById,
-  revokeSessionsByUserId,
+  revokeOtherSessionsAtomic,
+  revokeSessionFamilyAtomic,
+  revokeUserAuthStateAtomic,
 } from "./auth.repository.js";
 import type { SessionRecord, SessionRevokeOptions, SessionView } from "./auth.types.js";
 import { recordAuthAuditEvent, sanitizeAuthUserAgent } from "./auth.audit.js";
@@ -45,8 +43,7 @@ export async function revokeSessions(
       throw new HttpError(404, "AUTH_SESSION_NOT_FOUND", "AUTH_SESSION_NOT_FOUND");
     }
     if (!session.revoked_at) {
-      await revokeSessionById(sessionId);
-      await revokeRefreshBySession(sessionId);
+      await revokeSessionFamilyAtomic(sessionId);
       revokedCount = 1;
     }
     await recordAuthAuditEvent(userId, "auth.session_revoke_single", {
@@ -63,8 +60,7 @@ export async function revokeSessions(
   if (revokeAll) {
     const targets = sessions.filter((session) => !session.revoked_at);
     if (targets.length) {
-      await revokeSessionsByUserId(userId);
-      await revokeRefreshByUserId(userId);
+      await revokeUserAuthStateAtomic(userId);
     }
     revokedCount = targets.length;
     await recordAuthAuditEvent(userId, "auth.session_revoke_all", {
@@ -85,8 +81,7 @@ export async function revokeSessions(
       (session) => !session.revoked_at && session.jti !== currentSessionId,
     );
     if (targets.length) {
-      await revokeSessionsByUserId(userId, currentSessionId);
-      await revokeRefreshByUserExceptSession(userId, currentSessionId);
+      await revokeOtherSessionsAtomic(userId, currentSessionId);
     }
     revokedCount = targets.length;
     await recordAuthAuditEvent(userId, "auth.session_revoke_others", {

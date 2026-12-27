@@ -1,5 +1,6 @@
 import { asSavedWorkout } from "../sessions/sessions.normalization.js";
 import { v4 as uuidv4 } from "uuid";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { cloneOne } from "../sessions/sessions.clone.service.js";
@@ -29,8 +30,6 @@ import type {
   WorkoutListScope,
   WorkoutVisibility,
 } from "./workouts.types.js";
-
-const UNIQUE_VIOLATION = "23505";
 
 function notFound(): HttpError {
   return new HttpError(404, "E.WORKOUT.NOT_FOUND", "WORKOUT_NOT_FOUND");
@@ -69,15 +68,6 @@ async function loadOwnCard(ownerId: string, id: string): Promise<WorkoutCardRow>
     throw notFound();
   }
   return row;
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === UNIQUE_VIOLATION
-  );
 }
 
 /**

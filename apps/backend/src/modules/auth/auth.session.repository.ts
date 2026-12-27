@@ -42,18 +42,6 @@ export async function updateSession(
   return db("auth_sessions").where({ jti }).update(patch);
 }
 
-export async function revokeSessionById(jti: string) {
-  return db("auth_sessions").where({ jti }).update({ revoked_at: new Date().toISOString() });
-}
-
-export async function revokeSessionsByUserId(user_id: string, excludeJti?: string) {
-  const query = db("auth_sessions").where({ user_id }).whereNull("revoked_at");
-  if (excludeJti) {
-    query.andWhereNot({ jti: excludeJti });
-  }
-  return query.update({ revoked_at: new Date().toISOString() });
-}
-
 export async function purgeExpiredSessions(olderThan: Date) {
   return db("auth_sessions").where("expires_at", "<", olderThan.toISOString()).del();
 }
