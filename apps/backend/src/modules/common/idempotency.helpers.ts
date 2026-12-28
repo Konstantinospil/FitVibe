@@ -1,6 +1,11 @@
 import type { Request, Response } from "express";
 import { HttpError } from "../../utils/http.js";
-import { resolveIdempotency, persistIdempotencyResult } from "./idempotency.service.js";
+import { logger } from "../../config/logger.js";
+import {
+  persistIdempotencyResult,
+  releaseIdempotencyKey,
+  resolveIdempotency,
+} from "./idempotency.service.js";
 
 /**
  * Extract and validate the Idempotency-Key header from request
@@ -110,8 +115,6 @@ export async function handleIdempotentRequest<T>(
   const route = getRouteTemplate(req);
   const method = req.method;
 
-  let recordId: string | null = null;
-
   // Check if this is a replay or new request
   const resolution = await resolveIdempotency(
     {
@@ -143,15 +146,17 @@ export async function handleIdempotentRequest<T>(
     );
   }
 
-  recordId = resolution.recordId;
+  const { recordId } = resolution;
 
-  // Execute the handler
-  const result = await handler();
+  const result = await handler().catch(async (error: unknown) => {
+    // Nothing was done, so the same key may try again. The first error is the one to report.
+    await releaseIdempotencyKey(recordId).catch((releaseError: unknown) => {
+      logger.error({ err: releaseError, recordId }, "[idempotency] Could not release a failed key");
+    });
+    throw error;
+  });
 
-  // Persist the result
-  if (recordId) {
-    await persistIdempotencyResult(recordId, result.status, result.body);
-  }
+  await persistIdempotencyResult(recordId, result.status, result.body);
 
   // Send response
   res.set("Idempotency-Key", key);
