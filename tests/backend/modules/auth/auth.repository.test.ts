@@ -431,29 +431,6 @@ describe("Auth Repository", () => {
     });
   });
 
-  describe("insertRefreshToken", () => {
-    it("should insert refresh token", async () => {
-      const tokenRow = {
-        id: "token-123",
-        user_id: userId,
-        token_hash: "hash",
-        session_jti: "session-123",
-        expires_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        revoked_at: null,
-      };
-
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["refresh_tokens"] = newBuilder;
-      newBuilder.returning.mockResolvedValue([tokenRow]);
-
-      const result = await authRepository.insertRefreshToken(tokenRow);
-
-      expect(result).toEqual([tokenRow]);
-      expect(newBuilder.insert).toHaveBeenCalledWith(tokenRow);
-    });
-  });
-
   describe("revokeRefreshByHash", () => {
     it("should revoke refresh token by hash", async () => {
       const newBuilder = createMockQueryBuilder();
@@ -670,29 +647,6 @@ describe("Auth Repository", () => {
       expect(result).toBe(10);
       expect(newBuilder.where).toHaveBeenCalledWith({ token_type: "email_verification" });
       expect(newBuilder.andWhere).toHaveBeenCalledWith("created_at", "<", olderThan.toISOString());
-    });
-  });
-
-  describe("createAuthSession", () => {
-    it("should create auth session", async () => {
-      const sessionRow = {
-        jti: "session-123",
-        user_id: userId,
-        expires_at: new Date().toISOString(),
-        user_agent: "Mozilla/5.0",
-        ip: "192.168.1.1",
-        created_at: new Date().toISOString(),
-        revoked_at: null,
-      };
-
-      const newBuilder = createMockQueryBuilder();
-      queryBuilders["auth_sessions"] = newBuilder;
-      newBuilder.returning.mockResolvedValue([sessionRow]);
-
-      const result = await authRepository.createAuthSession(sessionRow);
-
-      expect(result).toEqual([sessionRow]);
-      expect(newBuilder.insert).toHaveBeenCalledWith(sessionRow);
     });
   });
 

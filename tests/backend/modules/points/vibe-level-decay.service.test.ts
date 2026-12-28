@@ -5,13 +5,11 @@ import type { DomainVibeLevel } from "../../../../apps/backend/src/modules/point
 jest.mock("../../../../apps/backend/src/modules/points/vibe-level.repository.js");
 
 type MockTransaction = jest.Mock & {
-  raw: jest.Mock;
   transaction: jest.Mock;
 };
 
 function createMockTransaction(): MockTransaction {
   const trx = jest.fn() as MockTransaction;
-  trx.raw = jest.fn().mockResolvedValue({ rows: [{ acquired: true }] });
   trx.transaction = jest.fn((callback) => Promise.resolve(callback(trx)));
   return trx;
 }
@@ -57,15 +55,15 @@ describe("Vibe Level Decay Service", () => {
     mockVibeLevelRepo.updateDomainVibeLevel.mockResolvedValue(undefined);
   });
 
-  describe("applyVibeLevelDecay", () => {
+  describe("applyVibeLevelDecayForUser", () => {
     it("applies decay from the rating re-read under the user lock", async () => {
       const rating = createRating();
       mockVibeLevelRepo.getStaleDomainVibeLevels.mockResolvedValue([rating]);
       mockVibeLevelRepo.getDomainVibeLevel.mockResolvedValue(rating);
 
-      const result = await decayService.applyVibeLevelDecay();
+      const result = await decayService.applyVibeLevelDecayForUser("user-1");
 
-      expect(result).toEqual({ skipped: false, decayed: 1 });
+      expect(result).toEqual({ decayed: 1 });
       expect(mockVibeLevelRepo.lockVibeLevelsForUser).toHaveBeenCalledWith(
         "user-1",
         expect.anything(),
@@ -98,9 +96,9 @@ describe("Vibe Level Decay Service", () => {
       mockVibeLevelRepo.getStaleDomainVibeLevels.mockResolvedValue([staleCandidate]);
       mockVibeLevelRepo.getDomainVibeLevel.mockResolvedValue(freshCurrent);
 
-      const result = await decayService.applyVibeLevelDecay();
+      const result = await decayService.applyVibeLevelDecayForUser("user-1");
 
-      expect(result).toEqual({ skipped: false, decayed: 0 });
+      expect(result).toEqual({ decayed: 0 });
       expect(mockVibeLevelRepo.lockVibeLevelsForUser).toHaveBeenCalled();
       expect(mockVibeLevelRepo.updateDomainVibeLevel).not.toHaveBeenCalled();
       expect(mockVibeLevelRepo.insertVibeLevelChange).not.toHaveBeenCalled();
@@ -113,7 +111,7 @@ describe("Vibe Level Decay Service", () => {
       mockVibeLevelRepo.getStaleDomainVibeLevels.mockResolvedValue([staleCandidate]);
       mockVibeLevelRepo.getDomainVibeLevel.mockResolvedValue(lockedCurrent);
 
-      await decayService.applyVibeLevelDecay();
+      await decayService.applyVibeLevelDecayForUser("user-1");
 
       expect(mockVibeLevelRepo.updateDomainVibeLevel).toHaveBeenCalledWith(
         "user-1",
@@ -125,26 +123,12 @@ describe("Vibe Level Decay Service", () => {
       );
     });
 
-    it("skips when another decay run holds the global advisory lock", async () => {
-      mockDb.transaction.mockImplementationOnce((callback) => {
-        const trx = createMockTransaction();
-        trx.raw.mockResolvedValueOnce({ rows: [{ acquired: false }] });
-        return Promise.resolve(callback(trx));
-      });
-
-      const result = await decayService.applyVibeLevelDecay();
-
-      expect(result).toEqual({ skipped: true, decayed: 0 });
-      expect(mockVibeLevelRepo.getStaleDomainVibeLevels).not.toHaveBeenCalled();
-      expect(mockVibeLevelRepo.updateDomainVibeLevel).not.toHaveBeenCalled();
-    });
-
     it("caps long inactivity decay and rating-deviation growth", async () => {
       const rating = createRating({ last_updated_at: daysAgo(60) });
       mockVibeLevelRepo.getStaleDomainVibeLevels.mockResolvedValue([rating]);
       mockVibeLevelRepo.getDomainVibeLevel.mockResolvedValue(rating);
 
-      await decayService.applyVibeLevelDecay();
+      await decayService.applyVibeLevelDecayForUser("user-1");
 
       expect(mockVibeLevelRepo.updateDomainVibeLevel).toHaveBeenCalledWith(
         "user-1",
@@ -164,7 +148,7 @@ describe("Vibe Level Decay Service", () => {
       mockVibeLevelRepo.getStaleDomainVibeLevels.mockResolvedValue([rating]);
       mockVibeLevelRepo.getDomainVibeLevel.mockResolvedValue(rating);
 
-      await decayService.applyVibeLevelDecay();
+      await decayService.applyVibeLevelDecayForUser("user-1");
 
       expect(mockVibeLevelRepo.updateDomainVibeLevel).toHaveBeenCalledWith(
         "user-1",
@@ -182,7 +166,7 @@ describe("Vibe Level Decay Service", () => {
         domain_code: "strength",
       });
       const second = createRating({
-        user_id: "user-2",
+        user_id: "user-1",
         domain_code: "endurance",
       });
       mockVibeLevelRepo.getStaleDomainVibeLevels.mockResolvedValue([first, second]);
@@ -193,9 +177,9 @@ describe("Vibe Level Decay Service", () => {
         .mockRejectedValueOnce(new Error("write failed"))
         .mockResolvedValueOnce(undefined);
 
-      const result = await decayService.applyVibeLevelDecay();
+      const result = await decayService.applyVibeLevelDecayForUser("user-1");
 
-      expect(result).toEqual({ skipped: false, decayed: 1 });
+      expect(result).toEqual({ decayed: 1 });
       expect(mockVibeLevelRepo.updateDomainVibeLevel).toHaveBeenCalledTimes(2);
       expect(mockVibeLevelRepo.insertVibeLevelChange).toHaveBeenCalledTimes(1);
     });

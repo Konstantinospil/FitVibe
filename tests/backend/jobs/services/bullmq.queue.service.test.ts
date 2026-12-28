@@ -39,6 +39,8 @@ jest.mock("bullmq", () => {
       return Promise.resolve(job);
     }
 
+    upsertJobScheduler = jest.fn().mockResolvedValue(undefined);
+
     count() {
       return Promise.resolve(this.jobs.length);
     }
@@ -183,14 +185,14 @@ describe("BullMQQueueService", () => {
   it("enqueues jobs and reports queue stats", async () => {
     const service = new BullMQQueueService();
     services.push(service);
-    const queue = queueRegistry.get("leaderboard.refresh")!;
+    const queue = queueRegistry.get("points.seasonal_events.evaluate")!;
     queue.stats = { waiting: 2, active: 1, completed: 5, failed: 0, delayed: 0 };
 
-    await service.enqueue({ name: "leaderboard.refresh", payload: { trigger: true } });
-    const stats = await service.getQueueStats("leaderboard.refresh");
+    await service.enqueue({ name: "points.seasonal_events.evaluate", payload: { trigger: true } });
+    const stats = await service.getQueueStats("points.seasonal_events.evaluate");
 
     expect(stats).toMatchObject({ waiting: 3, active: 1, completed: 5 });
-    expect(queue.jobs[0]).toMatchObject({ name: "leaderboard.refresh" });
+    expect(queue.jobs[0]).toMatchObject({ name: "points.seasonal_events.evaluate" });
   });
 
   it("passes a delay on to the queue", async () => {
@@ -202,6 +204,23 @@ describe("BullMQQueueService", () => {
     await service.enqueue({ name: "fasting.reminder.dispatch", payload: {}, delayMs: 5000 });
 
     expect(add).toHaveBeenCalledWith("fasting.reminder.dispatch", {}, { delay: 5000 });
+  });
+
+  it("schedules a recurring job under the job's name", async () => {
+    const service = new BullMQQueueService();
+    services.push(service);
+    const queue = queueRegistry.get("audit.outbox.flush")!;
+
+    await service.scheduleRecurring({ name: "audit.outbox.flush", payload: {} }, 60_000);
+
+    expect(queue.upsertJobScheduler).toHaveBeenCalledWith(
+      "audit.outbox.flush",
+      { every: 60_000 },
+      { name: "audit.outbox.flush", data: {} },
+    );
+    await expect(
+      service.scheduleRecurring({ name: "unknown.job", payload: {} }, 60_000),
+    ).rejects.toThrow("No queue registered for job type: unknown.job");
   });
 
   it("supports listing failed jobs and manual retry/remove", async () => {

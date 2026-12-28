@@ -93,6 +93,12 @@ const clientErrorReportsCounter = new client.Counter({
   labelNames: ["kind"],
 });
 
+// Set by the scheduled replay (ADR-037). Records that keep failing keep it above zero.
+const auditOutboxBacklog = new client.Gauge({
+  name: "audit_outbox_backlog",
+  help: "Audit records that could not be written yet, counted after the last scheduled replay",
+});
+
 register.registerMetric(httpRequestDuration);
 register.registerMetric(httpRequestsTotal);
 register.registerMetric(refreshReuseCounter);
@@ -105,6 +111,7 @@ register.registerMetric(accountsOverLockoutThreshold);
 register.registerMetric(accountLockoutMonitorConfigured);
 register.registerMetric(pointsAwardedCounter);
 register.registerMetric(clientErrorReportsCounter);
+register.registerMetric(auditOutboxBacklog);
 
 function resolveRouteLabel(req: Request): string {
   const maybeRoute: unknown = req.route;
@@ -173,6 +180,10 @@ export async function metricsRoute(_req: Request, res: Response) {
   res.set("Content-Type", register.contentType);
   const metrics = await register.metrics();
   res.end(metrics);
+}
+
+export function setAuditOutboxBacklog(records: number): void {
+  auditOutboxBacklog.set(records);
 }
 
 export function incrementRefreshReuse() {

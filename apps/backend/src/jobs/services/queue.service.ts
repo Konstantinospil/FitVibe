@@ -46,6 +46,7 @@ export class QueueService {
   private handlers: Map<string, JobHandler> = new Map();
   private processing = false;
   private activeTimers: Set<NodeJS.Timeout> = new Set();
+  private recurringTimers: Map<string, NodeJS.Timeout> = new Map();
 
   constructor() {
     this.registerDefaultHandlers();
@@ -103,6 +104,17 @@ export class QueueService {
         logger.error({ error }, "[queue] Error during job processing");
       });
     });
+  }
+
+  /**
+   * Run a job on a fixed interval, for as long as this process lives
+   */
+  scheduleRecurring(job: QueueJob, everyMs: number): void {
+    clearInterval(this.recurringTimers.get(job.name));
+    const timerId = setInterval(() => this.enqueue(job), everyMs);
+    // A schedule must not keep a stopping process alive.
+    timerId.unref();
+    this.recurringTimers.set(job.name, timerId);
   }
 
   /**
@@ -287,6 +299,10 @@ export class QueueService {
       clearTimeout(timerId);
     }
     this.activeTimers.clear();
+    for (const timerId of this.recurringTimers.values()) {
+      clearInterval(timerId);
+    }
+    this.recurringTimers.clear();
 
     // Clear queues
     this.queue = [];

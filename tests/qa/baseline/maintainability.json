@@ -24,7 +24,6 @@
     "apps/backend/src/modules/auth/auth.2fa-login.service.ts": 1,
     "apps/backend/src/modules/auth/auth.audit.ts": 2,
     "apps/backend/src/modules/auth/auth.controller.ts": 7,
-    "apps/backend/src/modules/auth/auth.fk-retry.ts": 1,
     "apps/backend/src/modules/auth/auth.password.service.ts": 3,
     "apps/backend/src/modules/auth/auth.registration.service.ts": 3,
     "apps/backend/src/modules/auth/auth.schemas.ts": 3,

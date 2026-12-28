@@ -77,6 +77,9 @@ export async function startServer(): Promise<void> {
     }
   }
 
+  const { startRecurringJobs } = await import("./jobs/services/recurring-jobs.service.js");
+  await startRecurringJobs();
+
   app.listen(env.PORT, () => {
     logger.info({ port: env.PORT }, "FitVibe Backend running");
   });

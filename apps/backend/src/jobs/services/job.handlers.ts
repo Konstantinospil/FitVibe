@@ -1,18 +1,14 @@
 import { runRetentionSweep } from "../../services/retention.service.js";
 import { evaluateStreakBonus } from "../../modules/points/streaks.service.js";
 import { evaluateSeasonalEvents } from "../../modules/points/seasonal-events.service.js";
-import db from "../../db/index.js";
-import { flushAuditOutbox } from "../../modules/common/audit-outbox.service.js";
-import { applyVibeLevelDecay } from "./vibe-level-decay.service.js";
+import { replayAuditOutbox } from "../../modules/common/audit-outbox.service.js";
 
 export const SHARED_JOB_TYPES = [
   "retention.sweep",
-  "leaderboard.refresh",
   "points.streaks.evaluate",
   "points.seasonal_events.evaluate",
   "points.projection.reconcile",
   "audit.outbox.flush",
-  "vibe-level.decay",
   "auth.registration.dispatch",
   "auth.password-reset.dispatch",
   "fasting.reminder.dispatch",
@@ -43,10 +39,6 @@ export async function executeSharedJob(
   switch (name) {
     case "retention.sweep":
       return runRetentionSweep();
-    case "leaderboard.refresh":
-      await db.raw("SELECT public.refresh_session_summary(TRUE);");
-      await db.raw("REFRESH MATERIALIZED VIEW mv_leaderboard;");
-      return { success: true };
     case "points.streaks.evaluate": {
       const { userId, sessionId, completedAt } = requireSessionEvaluationPayload(payload);
       return evaluateStreakBonus(userId, sessionId, completedAt);
@@ -69,9 +61,7 @@ export async function executeSharedJob(
       });
     }
     case "audit.outbox.flush":
-      return { flushed: await flushAuditOutbox() };
-    case "vibe-level.decay":
-      return applyVibeLevelDecay();
+      return replayAuditOutbox();
     case "auth.registration.dispatch": {
       const { dispatchRegistrationRequest } =
         await import("../../modules/auth/auth.registration.service.js");

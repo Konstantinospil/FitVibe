@@ -1,5 +1,4 @@
 import { db } from "../../db/connection.js";
-import { withUserForeignKeyVisibilityRetry } from "./auth.fk-retry.js";
 
 interface RefreshTokenInsert {
   id: string;
@@ -13,12 +12,6 @@ interface RefreshTokenInsert {
 
 export interface RefreshTokenRecord extends RefreshTokenInsert {
   revoked_at: string | null;
-}
-
-export async function insertRefreshToken(row: RefreshTokenInsert): Promise<RefreshTokenRecord[]> {
-  return withUserForeignKeyVisibilityRetry("refresh_tokens", () =>
-    db<RefreshTokenRecord>("refresh_tokens").insert(row).returning("*"),
-  );
 }
 
 export async function revokeRefreshByHash(token_hash: string) {

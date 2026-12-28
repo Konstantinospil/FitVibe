@@ -3,12 +3,13 @@
 **Status:** Accepted  
 **Date:** 2026-09-27  
 **Issue:** #279
+**Amended:** 2026-12-28 (#808, B5)
 
 ## Context
 
 FitVibe has a common background-job interface with an in-memory adapter and a BullMQ/Redis adapter. The in-memory adapter is useful for local development and isolated tests, but queued work and retry state disappear on process restart. Production previously allowed `REDIS_ENABLED=false`, which made that volatile adapter an implicit production option.
 
-The shared job catalogue includes retention cleanup, leaderboard refresh, streak and seasonal-event evaluation, gamification projection reconciliation, audit-outbox flushing, and vibe-level decay.
+The shared job catalogue then included retention cleanup, leaderboard refresh, streak and seasonal-event evaluation, gamification projection reconciliation, audit-outbox flushing, and vibe-level decay.
 
 ## Decision
 
@@ -22,15 +23,39 @@ Production requires Redis/BullMQ.
 - Queue health is included in the application health response.
 - CI runs a real Redis/BullMQ integration contract covering enqueue/worker processing and retry-to-failure behavior.
 
-## Job classification
+## Jobs that run
 
-All current `SHARED_JOB_TYPES` are routed through the durable production adapter.
+All `SHARED_JOB_TYPES` go through the durable production adapter, and no production job is intentionally lossy. A test compares this table with the code.
 
-- Retention and audit-outbox jobs protect compliance/audit invariants.
-- Gamification, streak, seasonal-event, and vibe-decay jobs are derived/reconcilable state, but restart loss would delay correctness and therefore still use the durable adapter.
-- Leaderboard refresh is fully derivable but uses the same durable path for operational consistency.
+| Job                               | Started by                                                                                                                | Why it must survive a restart                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `points.projection.reconcile`     | A saved, changed or deleted workout                                                                                       | Points and Vibe levels would stay out of date |
+| `points.streaks.evaluate`         | A completed workout                                                                                                       | The streak bonus would be missing             |
+| `points.seasonal_events.evaluate` | A completed workout                                                                                                       | The event bonus would be missing              |
+| `auth.registration.dispatch`      | A registration                                                                                                            | The email would never be sent                 |
+| `auth.password-reset.dispatch`    | A password reset request                                                                                                  | The email would never be sent                 |
+| `fasting.reminder.dispatch`       | A started fast, delayed until its end                                                                                     | The reminder would never be sent              |
+| `audit.outbox.flush`              | A schedule, every five minutes                                                                                            | Stored audit records would stay unwritten     |
+| `retention.sweep`                 | **Nothing yet.** Its schedule belongs to account deletion (#96, ADR-050); until then an operator runs `pnpm db:retention` | Deleted accounts would stay in the database   |
 
-No current production shared job is intentionally lossy.
+### Recurring jobs
+
+`startRecurringJobs` registers them when the server starts. In production, BullMQ keeps each schedule in Redis under the job's name, so a restart updates it instead of adding a second one. Development uses a timer in the process.
+
+### Audit outbox
+
+A new audit record already replays stored ones (ADR-016). On a quiet server that can take hours, so the schedule replays them too. Each run:
+
+1. writes the records with the fewest failed attempts first, so that records that keep failing can't block the others;
+2. writes a record without its actor if the account was deleted more than five minutes ago. `audit_log` clears the actor on deletion anyway, and such a record could otherwise never be written;
+3. sets the metric `audit_outbox_backlog`. The alert `AuditRecordsNotWritten` fires when records are left for 15 minutes.
+
+### Removed jobs
+
+Nothing ever queued these two:
+
+- **`leaderboard.refresh`:** leaderboards read `user_points` (ADR-062), so `mv_leaderboard` has no reader.
+- **`vibe-level.decay`:** the decay is part of every gamification reconciliation. A run for all athletes would lower levels during a break, which ADR-041 rejects.
 
 ## Rate limiting
 

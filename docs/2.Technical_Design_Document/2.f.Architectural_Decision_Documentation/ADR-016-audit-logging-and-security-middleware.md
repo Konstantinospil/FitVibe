@@ -65,7 +65,7 @@ This ADR defines the standard middleware stack, audit event model, storage/reten
    - A failed primary `audit_log` insert is persisted to the database-backed `audit_outbox` for later replay rather than being treated as successful delivery.
    - Replay is **at-least-once attempted and idempotent at the audit-event ID**: insertion into `audit_log` uses the original event ID and duplicate IDs are ignored before the outbox row is removed.
    - Short actor-FK visibility races may be retried synchronously with a bounded delay before falling back to the outbox.
-   - Replay may be opportunistic; a full transactional outbox coupling business state and audit state is **not** implied by this mechanism. If both the primary audit insert and outbox persistence fail, the application logs that audit durability has failed; this ADR does not claim atomic business-operation/audit-event commit.
+   - Replay is opportunistic, with the next audit record, and also runs every five minutes (ADR-037). A full transactional outbox coupling business state and audit state is **not** implied by this mechanism. If both the primary audit insert and outbox persistence fail, the application logs that audit durability has failed; this ADR does not claim atomic business-operation/audit-event commit.
    - This mechanism is the recovery path required by the audit durability policy, not an independent source of business truth.
 
 6. **Storage, Retention, and Integrity**
@@ -86,9 +86,10 @@ This ADR defines the standard middleware stack, audit event model, storage/reten
    - **Access controls**: least-privileged roles for log readers; auditable access to the log platform.
 
 10. **Testing & CI Integration**
-   - **Automated checks** ensure security headers, CORS policy, and CSRF tokens on protected routes (ZAP baseline in CI).
-   - Unit/integration tests assert: no PII in logs, correlation propagation, and audit events for critical actions.
-   - **Performance gate:** k6 smoke must pass with budgets; log sampling configurable for test envs.
+
+- **Automated checks** ensure security headers, CORS policy, and CSRF tokens on protected routes (ZAP baseline in CI).
+- Unit/integration tests assert: no PII in logs, correlation propagation, and audit events for critical actions.
+- **Performance gate:** k6 smoke must pass with budgets; log sampling configurable for test envs.
 
 ---
 
@@ -132,7 +133,8 @@ This ADR defines the standard middleware stack, audit event model, storage/reten
 
 ## Status Log
 
-| Version | Date       | Change                                                | Author   |
-| ------- | ---------- | ----------------------------------------------------- | -------- |
-| v1.0    | 2025-10-14 | Initial ADR for security middleware and audit logging | Reviewer |
+| Version | Date       | Change                                                                                                                              | Author                              |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| v1.0    | 2025-10-14 | Initial ADR for security middleware and audit logging                                                                               | Reviewer                            |
 | v1.1    | 2026-09-24 | Document bounded audit-write retry and durable idempotent database outbox replay semantics introduced during backend debt reduction | FitVibe Engineering / Product Owner |
+| v1.2    | 2026-12-28 | Stored audit records are also replayed on a schedule (#808, ADR-037)                                                                | FitVibe team (with Claude)          |

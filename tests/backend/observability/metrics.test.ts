@@ -37,6 +37,7 @@ jest.mock("prom-client", () => {
 import {
   metricsMiddleware,
   metricsRoute,
+  setAuditOutboxBacklog,
   incrementRefreshReuse,
   incrementPointsAwarded,
   incrementAuthFailedLogin,
@@ -139,6 +140,13 @@ describe("Metrics", () => {
       );
       expect(mockResponse.end).toHaveBeenCalledWith("mock metrics output");
       expect(mockGaugeInstance.set).toHaveBeenCalledWith(0);
+    });
+  });
+
+  describe("setAuditOutboxBacklog", () => {
+    it("exports how many audit records are still waiting", () => {
+      setAuditOutboxBacklog(3);
+      expect(mockGaugeInstance.set).toHaveBeenCalledWith(3);
     });
   });
 
