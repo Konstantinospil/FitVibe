@@ -1,6 +1,5 @@
 import { db } from "../../db/connection.js";
 import { logger } from "../../config/logger.js";
-import { setAuditOutboxBacklog } from "../../observability/metrics.js";
 import { isMissingActorError } from "./audit-errors.js";
 
 /**
@@ -88,11 +87,14 @@ export async function flushAuditOutbox(limit = 100): Promise<number> {
   return flushed;
 }
 
+/** Records that aren't in the audit log yet. */
+export async function countAuditOutbox(): Promise<number> {
+  const row = await db("audit_outbox").count({ count: "*" }).first<{ count: number | string }>();
+  return Number(row?.count ?? 0);
+}
+
 /** The scheduled run: writes stored records and reports how many still can't be written. */
 export async function replayAuditOutbox(): Promise<{ flushed: number; remaining: number }> {
   const flushed = await flushAuditOutbox();
-  const row = await db("audit_outbox").count({ count: "*" }).first<{ count: number | string }>();
-  const remaining = Number(row?.count ?? 0);
-  setAuditOutboxBacklog(remaining);
-  return { flushed, remaining };
+  return { flushed, remaining: await countAuditOutbox() };
 }

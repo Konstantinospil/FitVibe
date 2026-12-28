@@ -504,7 +504,7 @@ jobs:
         id: backend_unit_tests
         timeout-minutes: 15
         run: |
-          pnpm --filter @fitvibe/backend exec jest --coverage --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json
+          pnpm --filter @fitvibe/backend exec jest --coverage --maxWorkers=2 --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json
 
       - name: Backend unit tests, looking for open handles
         timeout-minutes: 10

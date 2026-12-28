@@ -1,7 +1,8 @@
 /**
  * Operations that generate-openapi.mjs describes in short form: what the route does, who
  * may call it, its parameters, its request body and its status codes. They don't describe
- * the response body yet. openapi.contract.test.ts compares every entry with the live app.
+ * the response body yet. openapi-routes.contract.test.ts compares them with
+ * the live app: routes and access rules for all, and bodies where `validate` checks them.
  */
 
 const string = { type: "string" };
@@ -148,18 +149,18 @@ const ROUTES = {
   "post /users/change-password": [
     "Users",
     "Change the caller's password. 200 carries a warning about the new password",
-    { body: body({ currentPassword: string, newPassword: string }), status: [200, 204] },
+    { body: body({ currentPassword: text(128), newPassword: text(128, 12) }), status: [200, 204] },
   ],
   "delete /users/me": [
     "Users",
     "Schedule the deletion of the caller's account",
-    { body: body({ password: string }), status: 202 },
+    { body: body({ password: text(128, 12) }), status: 202 },
   ],
   "get /users/me/contacts": ["Users", "List the caller's email addresses and phone numbers"],
   "put /users/me/contacts/email": [
     "Users",
     "Change the caller's email address",
-    { body: body({ email: { type: "string", format: "email" } }) },
+    { body: body({ email: { type: "string", format: "email", maxLength: 254 } }) },
   ],
   "put /users/me/contacts/phone": [
     "Users",
@@ -241,7 +242,10 @@ const ROUTES = {
   "patch /exercise-types/{code}": [
     "Exercises",
     "Change an exercise type",
-    { ...ADMIN, body: body({ "name?": text(100, 3), "description?": text(255, 0) }) },
+    {
+      ...ADMIN,
+      body: body({ "name?": text(100, 3), "description?": { type: "string", maxLength: 255 } }),
+    },
   ],
   "delete /exercise-types/{code}": [
     "Exercises",
@@ -258,8 +262,8 @@ const ROUTES = {
       body: body({
         "planned_at?": dateTime,
         "date_offset_days?": { ...integer, minimum: -365, maximum: 365 },
-        "title?": orNull(string),
-        "notes?": orNull(string),
+        "title?": orNull(text(100, 2)),
+        "notes?": orNull({ type: "string", maxLength: 1000 }),
         "visibility?": visibility,
         "recurrence_rule?": orNull({ type: "string", maxLength: 255 }),
         "plan_id?": orNull(uuid),
@@ -279,8 +283,8 @@ const ROUTES = {
         "include_actual?": boolean,
         "plan_id?": orNull(uuid),
         "visibility?": visibility,
-        "title?": orNull(string),
-        "notes?": orNull(string),
+        "title?": orNull(text(100, 2)),
+        "notes?": orNull({ type: "string", maxLength: 1000 }),
         "recurrence_rule?": orNull({ type: "string", maxLength: 255 }),
       }),
       status: 201,

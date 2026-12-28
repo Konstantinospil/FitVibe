@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import client from "prom-client";
 import { env } from "../config/env.js";
+import { logger } from "../config/logger.js";
 import { requestRoute } from "../utils/request-route.js";
 
 const register = new client.Registry();
@@ -93,10 +94,10 @@ const clientErrorReportsCounter = new client.Counter({
   labelNames: ["kind"],
 });
 
-// Set by the scheduled replay (ADR-037). Records that keep failing keep it above zero.
+// Counted for each scrape: only one replica runs the replay (ADR-037), but all are scraped.
 const auditOutboxBacklog = new client.Gauge({
   name: "audit_outbox_backlog",
-  help: "Audit records that could not be written yet, counted after the last scheduled replay",
+  help: "Audit records that could not be written yet",
 });
 
 register.registerMetric(httpRequestDuration);
@@ -175,15 +176,22 @@ async function updateAccountLockoutIncidents(): Promise<void> {
   accountsOverLockoutThreshold.set(Number(row?.count ?? 0));
 }
 
+async function updateAuditOutboxBacklog(): Promise<void> {
+  const { countAuditOutbox } = await import("../modules/common/audit-outbox.service.js");
+  auditOutboxBacklog.set(await countAuditOutbox());
+}
+
 export async function metricsRoute(_req: Request, res: Response) {
-  await updateAccountLockoutIncidents();
+  // Without the database, the other metrics matter most: keep the last value and go on.
+  await Promise.all([
+    updateAccountLockoutIncidents(),
+    updateAuditOutboxBacklog().catch((err: unknown) => {
+      logger.warn({ err }, "[metrics] Could not count the stored audit records");
+    }),
+  ]);
   res.set("Content-Type", register.contentType);
   const metrics = await register.metrics();
   res.end(metrics);
-}
-
-export function setAuditOutboxBacklog(records: number): void {
-  auditOutboxBacklog.set(records);
 }
 
 export function incrementRefreshReuse() {

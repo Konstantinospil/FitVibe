@@ -1,6 +1,8 @@
 /**
  * The API description covers exactly the routes the server has (#808, C3): no route is
- * missing, none is invented, and access rules and validated bodies match.
+ * missing, none is invented, and access rules match. Bodies are compared where a route
+ * checks them with `validate`; many handlers parse their body themselves, and those
+ * entries are only as good as their author.
  */
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -48,6 +50,9 @@ const NOT_ALWAYS_REGISTERED = new Map([
   ["get /metrics", "Registered only when METRICS_ENABLED is set, for Prometheus."],
 ]);
 
+/** What the description must say about a field like the server's own schema. */
+const FIELD_RULES = ["type", "minLength", "maxLength", "minimum", "maximum", "enum", "format"];
+
 interface Operation {
   security?: unknown[];
   "x-required-role"?: string;
@@ -55,7 +60,7 @@ interface Operation {
 }
 interface SchemaObject {
   $ref?: string;
-  properties?: Record<string, unknown>;
+  properties?: Record<string, Record<string, unknown>>;
   required?: string[];
 }
 
@@ -110,7 +115,7 @@ describe("the API description matches the registered routes", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("lists the fields that the server validates in a request body", () => {
+  it("lists the fields and limits that the server validates in a request body", () => {
     const wrong = [...routes].flatMap(([key, { bodySchema }]) => {
       const content = operations.get(key)?.requestBody?.content;
       if (!bodySchema) {
@@ -124,7 +129,9 @@ describe("the API description matches the registered routes", () => {
       }) as SchemaObject;
       const fields = (schema?: SchemaObject) =>
         JSON.stringify([
-          Object.keys(schema?.properties ?? {}).sort(),
+          Object.entries(schema?.properties ?? {})
+            .map(([name, field]) => [name, ...FIELD_RULES.map((rule) => field[rule] ?? null)])
+            .sort(),
           [...(schema?.required ?? [])].sort(),
         ]);
       return fields(documented) === fields(actual) ? [] : [`${key}: ${fields(actual)}`];

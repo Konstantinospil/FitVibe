@@ -34,10 +34,14 @@ jest.mock("prom-client", () => {
   };
 });
 
+const mockCountAuditOutbox = jest.fn();
+jest.mock("../../../apps/backend/src/modules/common/audit-outbox.service.js", () => ({
+  countAuditOutbox: () => mockCountAuditOutbox() as Promise<number>,
+}));
+
 import {
   metricsMiddleware,
   metricsRoute,
-  setAuditOutboxBacklog,
   incrementRefreshReuse,
   incrementPointsAwarded,
   incrementAuthFailedLogin,
@@ -131,6 +135,8 @@ describe("Metrics", () => {
   });
 
   describe("metricsRoute", () => {
+    beforeEach(() => mockCountAuditOutbox.mockResolvedValue(0));
+
     it("should return metrics in Prometheus format", async () => {
       await metricsRoute(mockRequest as Request, mockResponse as Response);
 
@@ -143,10 +149,17 @@ describe("Metrics", () => {
     });
   });
 
-  describe("setAuditOutboxBacklog", () => {
-    it("exports how many audit records are still waiting", () => {
-      setAuditOutboxBacklog(3);
+  describe("audit_outbox_backlog", () => {
+    it("is counted for every scrape, so it is right on each replica", async () => {
+      mockCountAuditOutbox.mockResolvedValue(3);
+      await metricsRoute(mockRequest as Request, mockResponse as Response);
       expect(mockGaugeInstance.set).toHaveBeenCalledWith(3);
+    });
+
+    it("doesn't take the other metrics down when the database is away", async () => {
+      mockCountAuditOutbox.mockRejectedValue(new Error("connection refused"));
+      await metricsRoute(mockRequest as Request, mockResponse as Response);
+      expect(mockResponse.end).toHaveBeenCalledWith("mock metrics output");
     });
   });
 

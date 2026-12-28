@@ -432,7 +432,7 @@ const AuditLogsPage: React.FC = () => {
             <div
               style={{
                 position: "absolute",
-                top: "calc(100% + calc(var(--space-xs) / 2))",
+                top: "calc(100% + var(--space-xs) / 2)",
                 left: 0,
                 zIndex: 10,
                 minWidth: "var(--admin-field-width-md)",

@@ -478,7 +478,9 @@
                 "type": "object",
                 "properties": {
                   "password": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
                   }
                 },
                 "required": ["password"]
@@ -7923,10 +7925,14 @@
                 "type": "object",
                 "properties": {
                   "currentPassword": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
                   },
                   "newPassword": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128
                   }
                 },
                 "required": ["currentPassword", "newPassword"]
@@ -8038,7 +8044,8 @@
                 "properties": {
                   "email": {
                     "type": "string",
-                    "format": "email"
+                    "format": "email",
+                    "maxLength": 254
                   }
                 },
                 "required": ["email"]
@@ -9308,7 +9315,6 @@
                   },
                   "description": {
                     "type": "string",
-                    "minLength": 0,
                     "maxLength": 255
                   }
                 }
@@ -9480,10 +9486,13 @@
                   },
                   "title": {
                     "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100,
                     "nullable": true
                   },
                   "notes": {
                     "type": "string",
+                    "maxLength": 1000,
                     "nullable": true
                   },
                   "visibility": {
@@ -9614,10 +9623,13 @@
                   },
                   "title": {
                     "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100,
                     "nullable": true
                   },
                   "notes": {
                     "type": "string",
+                    "maxLength": 1000,
                     "nullable": true
                   },
                   "recurrence_rule": {
@@ -17300,13 +17312,13 @@
           "alias": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 50,
+            "maxLength": 32,
             "pattern": "^[a-zA-Z0-9_\\-.]+$"
           },
           "username": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 50,
+            "maxLength": 32,
             "pattern": "^[a-zA-Z0-9_\\-.]+$"
           },
           "password": {
@@ -17428,9 +17440,7 @@
           },
           "code": {
             "type": "string",
-            "minLength": 6,
-            "maxLength": 9,
-            "pattern": "^(?:\\\\d{6}|[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})$"
+            "pattern": "^(?:\\d{6}|[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})$"
           }
         },
         "required": ["pendingSessionId", "code"]

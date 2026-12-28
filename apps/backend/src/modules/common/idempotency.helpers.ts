@@ -149,7 +149,9 @@ export async function handleIdempotentRequest<T>(
   const { recordId } = resolution;
 
   const result = await handler().catch(async (error: unknown) => {
-    // Nothing was done, so the same key may try again. The first error is the one to report.
+    // The same key may try again. A handler that saves and then fails in a later step
+    // would save twice, so such steps belong in its transaction or only log (ADR-007).
+    // The first error is the one to report.
     await releaseIdempotencyKey(recordId).catch((releaseError: unknown) => {
       logger.error({ err: releaseError, recordId }, "[idempotency] Could not release a failed key");
     });

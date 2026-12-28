@@ -48,7 +48,9 @@ A new audit record already replays stored ones (ADR-016). On a quiet server that
 
 1. writes the records with the fewest failed attempts first, so that records that keep failing can't block the others;
 2. writes a record without its actor if the account was deleted more than five minutes ago. `audit_log` clears the actor on deletion anyway, and such a record could otherwise never be written;
-3. sets the metric `audit_outbox_backlog`. The alert `AuditRecordsNotWritten` fires when records are left for 15 minutes.
+3. returns how many records are left.
+
+The metric `audit_outbox_backlog` is counted for every scrape, not by the job: only one replica runs the job, but Prometheus reads them all. The alert `AuditRecordsNotWritten` fires when records are left for 15 minutes.
 
 ### Removed jobs
 

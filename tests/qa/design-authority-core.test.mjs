@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { analyzeDesignSources } from "./design-authority-core.mjs";
@@ -95,4 +96,21 @@ test("accepts an exception only with a reason", () => {
     `const a = <rect\n  // architecture-inline: javascript-hover -- ${reason}\n  onPointerEnter={() => setHovered(1)}\n/>;`;
   assert.deepEqual(inline(page("Shows the value of one bar.")), []);
   assert.deepEqual(inline(page("ok")), [INLINE_RULES.hover]);
+});
+test("the Backoffice copies of shared component tokens match the athlete app", () => {
+  const tokens = (file) => {
+    const css = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+    return new Map(
+      [...css.matchAll(/^\s*(--(?:control|field|avatar|modal-width)-[\w-]+):\s*([^;]+);/gm)].map(
+        ([, name, value]) => [name, value],
+      ),
+    );
+  };
+  const source = tokens("apps/frontend/src/styles/tokens.css");
+  const copies = [...tokens("apps/backoffice/src/styles/global.css")];
+  assert.ok(copies.length > 0);
+  assert.deepEqual(
+    copies.filter(([name, value]) => source.get(name) !== value),
+    [],
+  );
 });

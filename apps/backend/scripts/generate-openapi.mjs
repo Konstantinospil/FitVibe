@@ -2328,13 +2328,13 @@ const schemas = {
       alias: {
         type: "string",
         minLength: 3,
-        maxLength: 50,
+        maxLength: 32,
         pattern: "^[a-zA-Z0-9_\\-.]+$",
       },
       username: {
         type: "string",
         minLength: 3,
-        maxLength: 50,
+        maxLength: 32,
         pattern: "^[a-zA-Z0-9_\\-.]+$",
       },
       password: {
@@ -2415,9 +2415,7 @@ const schemas = {
       pendingSessionId: { type: "string", format: "uuid" },
       code: {
         type: "string",
-        minLength: 6,
-        maxLength: 9,
-        pattern: "^(?:\\\\d{6}|[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})$",
+        pattern: "^(?:\\d{6}|[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})$",
       },
     },
     required: ["pendingSessionId", "code"],

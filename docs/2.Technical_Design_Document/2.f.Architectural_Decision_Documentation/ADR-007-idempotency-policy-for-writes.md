@@ -33,7 +33,7 @@ Writes that create something or that a client may repeat accept an optional **`I
 - Same key, same payload, finished: the stored answer is returned and nothing runs again.
 - Same key, different payload: `409 E.IDEMPOTENCY.MISMATCH`.
 - Same key while the first request is still running: `409 E.IDEMPOTENCY.IN_PROGRESS`.
-- **A request that failed releases its key,** so the same key can try again. Failures are not stored or replayed.
+- **A request that failed releases its key,** so the same key can try again. Failures are not stored or replayed. A handler that saves and then fails in a later step would save twice on the next try, so such a step belongs in the transaction or only logs its failure, as the summary refresh after a saved workout does. Two steps don't follow this yet: updating the plan's progress and publishing to the feed after a workout is saved.
 
 ### Storage & concurrency
 

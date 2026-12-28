@@ -1,6 +1,6 @@
 /**
  * Inline styles and hover handlers in TSX (#414, #808 B6). Pure functions over
- * { path: source }, so every rule has its own test (inline-style-core.test.mjs).
+ * { path: source }, so every rule has its own test (design-authority-core.test.mjs).
  *
  * A justified exception carries a marker on the same or the previous line:
  *
