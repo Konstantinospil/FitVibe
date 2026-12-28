@@ -107,7 +107,7 @@ const PrivilegeManagementPage: React.FC = () => {
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: "var(--space-md)",
-                borderBottom: "1px solid var(--color-border)",
+                borderBottom: "var(--control-border-width) solid var(--color-border)",
                 paddingBottom: "var(--space-md)",
               }}
             >

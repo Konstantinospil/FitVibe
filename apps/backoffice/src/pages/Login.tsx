@@ -68,26 +68,26 @@ const Login: React.FC = () => {
         background: colors.bg,
       }}
     >
-      <div style={{ position: "absolute", top: "1.5rem", right: "1.5rem" }}>
+      <div style={{ position: "absolute", top: "var(--space-lg)", right: "var(--space-lg)" }}>
         <ThemeToggle />
       </div>
       <div
         style={{
           width: "100%",
-          maxWidth: "400px",
-          padding: "2rem",
+          maxWidth: "var(--admin-field-width-lg)",
+          padding: "var(--space-xl)",
           background: colors.surface,
           borderRadius: "var(--radius-sm)",
-          border: `1px solid ${colors.border}`,
+          border: `var(--control-border-width) solid ${colors.border}`,
         }}
       >
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: "2rem" }}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: "var(--space-xl)" }}>
           <img src={logo} alt={t("common.logoAlt")} width={96} height={96} loading="eager" />
         </div>
         <h1
           style={{
             color: colors.text,
-            marginBottom: "1.5rem",
+            marginBottom: "var(--space-lg)",
             fontSize: "var(--type-section-title-size)",
             textAlign: "center",
           }}
@@ -99,11 +99,8 @@ const Login: React.FC = () => {
             void handleSubmit(e);
           }}
         >
-          <div style={{ marginBottom: "1rem" }}>
-            <label
-              htmlFor={emailId}
-              style={{ display: "block", color: colors.text, marginBottom: "0.5rem" }}
-            >
+          <div style={{ marginBottom: "var(--space-md)" }}>
+            <label htmlFor={emailId} className="admin-form-label">
               {t("login.email")}
             </label>
             <InputControl
@@ -113,22 +110,10 @@ const Login: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                background: "var(--color-input-bg)",
-                border: `1px solid ${colors.border}`,
-                borderRadius: "var(--radius-sm)",
-                color: colors.text,
-                fontSize: "var(--type-body-size)",
-              }}
             />
           </div>
-          <div style={{ marginBottom: "1.5rem" }}>
-            <label
-              htmlFor={passwordId}
-              style={{ display: "block", color: colors.text, marginBottom: "0.5rem" }}
-            >
+          <div style={{ marginBottom: "var(--space-lg)" }}>
+            <label htmlFor={passwordId} className="admin-form-label">
               {t("login.password")}
             </label>
             <InputControl
@@ -138,15 +123,6 @@ const Login: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                background: "var(--color-input-bg)",
-                border: `1px solid ${colors.border}`,
-                borderRadius: "var(--radius-sm)",
-                color: colors.text,
-                fontSize: "var(--type-body-size)",
-              }}
             />
           </div>
           {error && (
@@ -154,7 +130,7 @@ const Login: React.FC = () => {
               role="alert"
               style={{
                 color: colors.error,
-                marginBottom: "1rem",
+                marginBottom: "var(--space-md)",
                 fontSize: "var(--type-supporting-size)",
               }}
             >
@@ -166,7 +142,7 @@ const Login: React.FC = () => {
             disabled={loading}
             style={{
               width: "100%",
-              padding: "0.75rem",
+              padding: "var(--space-sm)",
               background: loading ? colors.border : colors.accent,
               color: "var(--color-primary-on)",
               border: "none",

@@ -1,6 +1,6 @@
 import type React from "react";
 import { forwardRef, useId, useState } from "react";
-export type CheckboxState = "inactive" | "active" | "hover" | "error" | "disabled";
+export type CheckboxState = "inactive" | "active" | "error" | "disabled";
 export interface CheckboxProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type" | "style" | "className"
@@ -31,19 +31,16 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       checkboxId = id ?? generatedId,
       helperId = helperText && !error ? `${checkboxId}-helper` : undefined,
       errorId = error ? `${checkboxId}-error` : undefined;
-    const [hovered, setHovered] = useState(false),
-      [uncontrolledChecked, setUncontrolledChecked] = useState(Boolean(defaultChecked));
+    const [uncontrolledChecked, setUncontrolledChecked] = useState(Boolean(defaultChecked));
     const controlled = checked !== undefined,
       isChecked = controlled ? Boolean(checked) : uncontrolledChecked;
     const state: CheckboxState = disabled
       ? "disabled"
       : error
         ? "error"
-        : hovered
-          ? "hover"
-          : isChecked
-            ? "active"
-            : "inactive";
+        : isChecked
+          ? "active"
+          : "inactive";
     return (
       <div
         className={className}
@@ -52,11 +49,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         data-checked={isChecked || undefined}
         style={style}
       >
-        <label
-          htmlFor={checkboxId}
-          onMouseEnter={() => !disabled && setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-        >
+        <label htmlFor={checkboxId}>
           <span aria-hidden="true" data-slot="checkbox-box">
             {isChecked ? (
               <svg

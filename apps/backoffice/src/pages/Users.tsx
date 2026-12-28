@@ -334,19 +334,18 @@ const UsersPage: React.FC = () => {
           }}
         />
       ) : null}
-      <h1
+      <h1 className="admin-page-title">{t("nav.users")}</h1>
+
+      <div
         style={{
-          color: colors.text,
-          marginBottom: "2rem",
-          fontSize: "var(--type-page-title-size)",
+          marginBottom: "var(--space-xl)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "var(--space-md)",
         }}
       >
-        {t("nav.users")}
-      </h1>
-
-      <div style={{ marginBottom: "2rem", display: "flex", flexDirection: "column", gap: "1rem" }}>
         {/* Filter Tabs */}
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div className="flex flex--wrap flex--gap-xs">
           {(
             [
               ["all", t("users.filter.all")],
@@ -365,7 +364,7 @@ const UsersPage: React.FC = () => {
               style={{
                 background: filter === value ? colors.surfaceMuted : "transparent",
                 color: colors.text,
-                border: `1px solid ${colors.border}`,
+                border: `var(--control-border-width) solid ${colors.border}`,
               }}
             >
               {label}
@@ -380,7 +379,7 @@ const UsersPage: React.FC = () => {
           placeholder={t("users.searchPlaceholder")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{ maxWidth: "500px" }}
+          style={{ maxWidth: "var(--modal-width-sm)" }}
         />
       </div>
 
@@ -389,9 +388,9 @@ const UsersPage: React.FC = () => {
           style={{
             background: "var(--color-danger-bg)",
             color: "var(--color-danger-text)",
-            padding: "1rem",
+            padding: "var(--space-md)",
             borderRadius: "var(--radius-sm)",
-            marginBottom: "1rem",
+            marginBottom: "var(--space-md)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -404,7 +403,7 @@ const UsersPage: React.FC = () => {
             size="sm"
             aria-label={t("users.dismissError")}
             onClick={() => setErrorMessage(null)}
-            style={{ color: colors.text, padding: "0 0.5rem", boxShadow: "none" }}
+            style={{ color: colors.text, padding: "0 var(--space-xs)", boxShadow: "none" }}
           >
             ×
           </Button>
@@ -414,7 +413,7 @@ const UsersPage: React.FC = () => {
       {isLoading ? (
         <div style={{ color: colors.text }}>{t("common.loading")}</div>
       ) : error ? (
-        <div style={{ color: "var(--color-danger-text)", padding: "2rem" }}>
+        <div style={{ color: "var(--color-danger-text)", padding: "var(--space-xl)" }}>
           {t("users.error.load")}
         </div>
       ) : (
@@ -424,13 +423,13 @@ const UsersPage: React.FC = () => {
               background: colors.surface,
               borderRadius: "var(--radius-sm)",
               overflow: "hidden",
-              border: `1px solid ${colors.border}`,
+              border: `var(--control-border-width) solid ${colors.border}`,
             }}
           >
             <table className="data-table data-table--padded data-table--lined data-table--headed">
               <thead>
                 <tr>
-                  <th style={{ width: "60px" }}>{t("users.avatar")}</th>
+                  <th style={{ width: "var(--admin-column-xs)" }}>{t("users.avatar")}</th>
                   <th>{t("users.username")}</th>
                   <th>{t("users.email")}</th>
                   <th>{t("users.statusLabel")}</th>
@@ -472,12 +471,7 @@ const UsersPage: React.FC = () => {
                           <img
                             src={avatarUrl}
                             alt={user.username}
-                            style={{
-                              width: "40px",
-                              height: "40px",
-                              borderRadius: "var(--radius-full)",
-                              objectFit: "cover",
-                            }}
+                            className="admin-avatar"
                             onError={(e) => {
                               // Fallback to initials if image fails to load
                               const target = e.target as HTMLImageElement;
@@ -485,41 +479,14 @@ const UsersPage: React.FC = () => {
                               const parent = target.parentElement;
                               if (parent && !parent.querySelector(".avatar-initials")) {
                                 const initialsDiv = document.createElement("div");
-                                initialsDiv.className = "avatar-initials";
+                                initialsDiv.className = "admin-avatar avatar-initials";
                                 initialsDiv.textContent = initials;
-                                initialsDiv.style.cssText = `
-                                width: 40px;
-                                height: 40px;
-                                borderRadius: var(--radius-full);
-                                display: flex;
-                                alignItems: center;
-                                justifyContent: center;
-                                background: ${colors.border};
-                                color: ${colors.text};
-                                fontSize: var(--type-supporting-size);
-                                fontWeight: var(--font-weight-semibold);
-                              `;
                                 parent.appendChild(initialsDiv);
                               }
                             }}
                           />
                         ) : (
-                          <div
-                            style={{
-                              width: "40px",
-                              height: "40px",
-                              borderRadius: "var(--radius-full)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              background: colors.border,
-                              color: colors.text,
-                              fontSize: "var(--type-supporting-size)",
-                              fontWeight: "var(--font-weight-semibold)",
-                            }}
-                          >
-                            {initials}
-                          </div>
+                          <div className="admin-avatar avatar-initials">{initials}</div>
                         )}
                       </td>
                       <td>
@@ -582,7 +549,7 @@ const UsersPage: React.FC = () => {
                           : "—"}
                       </td>
                       <td>
-                        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                        <div className="flex flex--wrap flex--gap-xs">
                           {!user.deactivated_at ? (
                             <Button
                               type="button"
@@ -610,7 +577,7 @@ const UsersPage: React.FC = () => {
                             style={{
                               background: colors.surfaceMuted,
                               color: colors.text,
-                              border: `1px solid ${colors.border}`,
+                              border: `var(--control-border-width) solid ${colors.border}`,
                             }}
                           >
                             {t("users.changeRole")}
@@ -625,7 +592,7 @@ const UsersPage: React.FC = () => {
                             style={{
                               background: "var(--color-info-text)",
                               color: "var(--color-secondary-on)",
-                              border: "1px solid var(--color-info-text)",
+                              border: "var(--control-border-width) solid var(--color-info-text)",
                             }}
                           >
                             {t("users.sendVerification")}
@@ -640,7 +607,7 @@ const UsersPage: React.FC = () => {
                             style={{
                               background: "var(--color-warning-text)",
                               color: "var(--color-secondary-on)",
-                              border: "1px solid var(--color-warning-text)",
+                              border: "var(--control-border-width) solid var(--color-warning-text)",
                             }}
                           >
                             {t("users.resetPassword")}
@@ -684,30 +651,14 @@ const UsersPage: React.FC = () => {
             </table>
           </div>
 
-          {filteredUsers.length === 0 && (
-            <div style={{ color: colors.text, textAlign: "center", padding: "2rem" }}>
-              {t("users.empty")}
-            </div>
-          )}
+          {filteredUsers.length === 0 && <div className="admin-empty">{t("users.empty")}</div>}
         </>
       )}
 
       {/* Change Role Modal */}
       {showRoleModal && selectedUser && (
         <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "var(--modal-backdrop)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: "2rem",
-          }}
+          className="admin-dialog-backdrop"
           onClick={() => {
             setShowRoleModal(false);
             setSelectedUser(null);
@@ -718,17 +669,17 @@ const UsersPage: React.FC = () => {
             style={{
               background: colors.surface,
               borderRadius: "var(--radius-sm)",
-              border: `1px solid ${colors.border}`,
-              maxWidth: "500px",
+              border: `var(--control-border-width) solid ${colors.border}`,
+              maxWidth: "var(--modal-width-sm)",
               width: "100%",
-              padding: "2rem",
+              padding: "var(--space-xl)",
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <h2
               style={{
                 color: colors.text,
-                marginBottom: "1.5rem",
+                marginBottom: "var(--space-lg)",
                 fontSize: "var(--type-section-title-size)",
               }}
             >
@@ -736,17 +687,8 @@ const UsersPage: React.FC = () => {
                 user: selectedUser.display_name || selectedUser.username,
               })}
             </h2>
-            <div style={{ marginBottom: "1.5rem" }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  color: colors.text,
-                  fontSize: "var(--type-supporting-size)",
-                }}
-              >
-                {t("users.selectRole")}
-              </label>
+            <div style={{ marginBottom: "var(--space-lg)" }}>
+              <label className="admin-form-label--compact">{t("users.selectRole")}</label>
               <SelectControl
                 aria-label={t("users.selectRole")}
                 value={selectedRole}
@@ -759,17 +701,8 @@ const UsersPage: React.FC = () => {
                 ))}
               </SelectControl>
             </div>
-            <div style={{ marginBottom: "1.5rem" }}>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  color: colors.text,
-                  fontSize: "var(--type-supporting-size)",
-                }}
-              >
-                {t("users.reasonOptional")}
-              </label>
+            <div style={{ marginBottom: "var(--space-lg)" }}>
+              <label className="admin-form-label--compact">{t("users.reasonOptional")}</label>
               <TextareaControl
                 aria-label={t("users.reasonLabel")}
                 value={actionReason}
@@ -778,7 +711,7 @@ const UsersPage: React.FC = () => {
                 rows={3}
               />
             </div>
-            <div style={{ display: "flex", gap: "1rem", justifyContent: "flex-end" }}>
+            <div style={{ display: "flex", gap: "var(--space-md)", justifyContent: "flex-end" }}>
               <Button
                 type="button"
                 variant="ghost"
@@ -788,7 +721,10 @@ const UsersPage: React.FC = () => {
                   setSelectedRole("");
                   setActionReason("");
                 }}
-                style={{ color: colors.text, border: `1px solid ${colors.border}` }}
+                style={{
+                  color: colors.text,
+                  border: `var(--control-border-width) solid ${colors.border}`,
+                }}
               >
                 {t("common.cancel")}
               </Button>

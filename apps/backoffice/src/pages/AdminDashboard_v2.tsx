@@ -1,5 +1,4 @@
 import type React from "react";
-import { useState } from "react";
 import { useUiText } from "../i18n/ui";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuthStore } from "../store/auth.store";
@@ -22,7 +21,6 @@ const AdminDashboardV2: React.FC = () => {
   const t = useUiText();
   const location = useLocation();
   const role = useAuthStore((state) => state.user?.role);
-  const [hoveredPath, setHoveredPath] = useState<string | null>(null);
 
   const items = [
     {
@@ -93,40 +91,22 @@ const AdminDashboardV2: React.FC = () => {
   return (
     <div className="grid grid--gap-md">
       <div>
-        <h2 style={{ marginBottom: "0.35rem" }}>{t("nav.dashboard")}</h2>
+        <h2 style={{ marginBottom: "calc(var(--space-xs) / 2)" }}>{t("nav.dashboard")}</h2>
       </div>
 
       <div
         className="grid grid--gap-sm"
         style={{
-          maxHeight: "calc(100vh - 260px)",
+          maxHeight: "calc(100vh - var(--admin-nav-offset))",
           overflowY: "auto",
-          paddingRight: "0.25rem",
+          paddingRight: "calc(var(--space-xs) / 2)",
         }}
       >
         {items.map((item) => {
           const isActive = location.pathname === item.path;
-          const isExpanded = hoveredPath === item.path;
           return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              onMouseEnter={() => setHoveredPath(item.path)}
-              onMouseLeave={() => setHoveredPath(null)}
-              style={{
-                padding: isExpanded ? "1rem" : "0.8rem",
-                borderRadius: "var(--radius-md)",
-                border: `1px solid ${isActive ? "var(--color-accent)" : "var(--color-border)"}`,
-                background: isActive
-                  ? "var(--surface-success-subtle)"
-                  : "var(--color-surface-glass)",
-                color: "inherit",
-                display: "grid",
-                gap: "0.5rem",
-                transition: "all 160ms ease",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+            <NavLink key={item.path} to={item.path} className="admin-nav-link">
+              <div className="flex flex--align-center flex--gap-xs">
                 <span
                   style={{
                     color: isActive ? "var(--color-accent)" : "var(--color-text-secondary)",
@@ -136,15 +116,7 @@ const AdminDashboardV2: React.FC = () => {
                 </span>
                 <span className="text-09 font-weight-600">{item.label}</span>
               </div>
-              <span
-                className="text-08 text-secondary"
-                style={{
-                  maxHeight: isExpanded ? "120px" : "0",
-                  opacity: isExpanded ? "var(--opacity-full)" : "var(--opacity-disabled)",
-                  overflow: "hidden",
-                  transition: "max-height 160ms ease, opacity 160ms ease",
-                }}
-              >
+              <span className="admin-nav-link__description text-08 text-secondary">
                 {item.description}
               </span>
             </NavLink>
