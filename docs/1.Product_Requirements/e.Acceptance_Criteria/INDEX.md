@@ -298,9 +298,9 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                             | Status   | Test Method       | File                               |
 | ----------- | ------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
-| US-6.1-AC01 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Approved | Integration + E2E | [US-6.1-AC01.md](./US-6.1-AC01.md) |
-| US-6.1-AC02 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Approved | Integration + E2E | [US-6.1-AC02.md](./US-6.1-AC02.md) |
-| US-6.1-AC03 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Approved | Component + E2E   | [US-6.1-AC03.md](./US-6.1-AC03.md) |
+| US-6.1-AC01 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Verified | Integration + E2E | [US-6.1-AC01.md](./US-6.1-AC01.md) |
+| US-6.1-AC02 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Verified | Integration + E2E | [US-6.1-AC02.md](./US-6.1-AC02.md) |
+| US-6.1-AC03 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Verified | Component + E2E   | [US-6.1-AC03.md](./US-6.1-AC03.md) |
 
 #### US-6.2: Account Deletion
 

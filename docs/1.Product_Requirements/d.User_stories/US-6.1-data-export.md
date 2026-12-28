@@ -5,7 +5,7 @@
 **Story ID**: US-6.1  
 **Epic ID**: [E6](../b.Epics/E6-privacy-and-gdpr.md)  
 **Title**: Data Export  
-**Status**: Progressing  
+**Status**: Done  
 **Story Points**: 5  
 **Priority**: High  
 **Created**: 2025-01-21  
@@ -51,11 +51,11 @@ Users can request an authenticated export of their portable FitVibe data and rec
 
 ## Definition of Done
 
-- [ ] All acceptance criteria met
-- [ ] Code implemented and reviewed
-- [ ] Tests written and passing (≥80% coverage)
-- [ ] Documentation updated
-- [ ] Evidence collected for all ACs
+- [x] All acceptance criteria met
+- [x] Code implemented and reviewed
+- [x] Tests written and passing (≥80% coverage)
+- [x] Documentation updated
+- [x] Evidence collected for all ACs
 
 ---
 

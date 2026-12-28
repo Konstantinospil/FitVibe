@@ -67,14 +67,14 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 
 ### Epic 6: Privacy & GDPR
 
-| ID     | Title              | Epic                                    | Status      | Story Points | File                                                           |
-| ------ | ------------------ | --------------------------------------- | ----------- | ------------ | -------------------------------------------------------------- |
-| US-6.1 | Data Export        | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Progressing | 5            | [US-6.1-data-export.md](./US-6.1-data-export.md)               |
-| US-6.2 | Account Deletion   | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open        | 8            | [US-6.2-account-deletion.md](./US-6.2-account-deletion.md)     |
-| US-6.3 | Consent Management | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open        | 5            | [US-6.3-consent-management.md](./US-6.3-consent-management.md) |
-| US-6.4 | Privacy Settings   | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open        | 3            | [US-6.4-privacy-settings.md](./US-6.4-privacy-settings.md)     |
-| US-6.5 | Audit Logging      | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open        | 3            | [US-6.5-audit-logging.md](./US-6.5-audit-logging.md)           |
-| US-6.6 | GDPR Testing       | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open        | 3            | [US-6.6-gdpr-testing.md](./US-6.6-gdpr-testing.md)             |
+| ID     | Title              | Epic                                    | Status | Story Points | File                                                           |
+| ------ | ------------------ | --------------------------------------- | ------ | ------------ | -------------------------------------------------------------- |
+| US-6.1 | Data Export        | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Done   | 5            | [US-6.1-data-export.md](./US-6.1-data-export.md)               |
+| US-6.2 | Account Deletion   | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open   | 8            | [US-6.2-account-deletion.md](./US-6.2-account-deletion.md)     |
+| US-6.3 | Consent Management | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open   | 5            | [US-6.3-consent-management.md](./US-6.3-consent-management.md) |
+| US-6.4 | Privacy Settings   | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open   | 3            | [US-6.4-privacy-settings.md](./US-6.4-privacy-settings.md)     |
+| US-6.5 | Audit Logging      | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open   | 3            | [US-6.5-audit-logging.md](./US-6.5-audit-logging.md)           |
+| US-6.6 | GDPR Testing       | [E6](../b.Epics/E6-privacy-and-gdpr.md) | Open   | 3            | [US-6.6-gdpr-testing.md](./US-6.6-gdpr-testing.md)             |
 
 ### Epic 7: Performance Optimization
 

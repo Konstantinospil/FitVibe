@@ -4,7 +4,7 @@
 
 **AC ID**: US-6.1-AC02  
 **Story ID**: [US-6.1](../d.User_stories/US-6.1-data-export.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: High  
 **Test Method**: E2E DSR  
 **Created**: 2025-01-21  
@@ -27,8 +27,7 @@ Integration + E2E
 
 ## Verification
 
-- [ ] Criterion satisfied
-- [ ] Evidence linked
+Verified on 2026-12-28 against [CI run 52300885761](https://github.com/Konstantinospil/FitVibe/actions/runs/52300885761) (pull request #809 at `424595f3`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
