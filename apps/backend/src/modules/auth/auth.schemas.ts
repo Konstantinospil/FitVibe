@@ -10,11 +10,15 @@ export const passwordPolicy = z
   .min(password.minLengthFloor, "passwordMinLength")
   .max(password.maxLength);
 
-const aliasSchema = z
+/**
+ * A name as registration, Settings and the administration accept it (ADR-079).
+ * Longer names from before stay valid until their owner changes them.
+ */
+export const usernameSchema = z
   .string()
-  .min(account.usernameMinLength)
-  .max(account.usernameMaxLength)
-  .regex(/^[a-zA-Z0-9_\-.]+$/, "usernameFormat");
+  .min(account.aliasMinLength)
+  .max(account.aliasMaxLength)
+  .regex(/^[a-zA-Z0-9_.-]+$/, "usernameFormat");
 
 /** Whether a date of birth gives an age within `minAgeYears`–`maxAgeYears` today (UTC). */
 function isDateOfBirthInRange(dateOfBirth: string): boolean {
@@ -78,8 +82,8 @@ export const RegistrationIntentSchema = z.object({
 export const CompleteRegistrationSchema = z
   .object({
     token: registrationTokenSchema,
-    alias: aliasSchema.optional(),
-    username: aliasSchema.optional(),
+    alias: usernameSchema.optional(),
+    username: usernameSchema.optional(),
     password: passwordPolicy,
     profile: registerProfileSchema.optional(),
     terms_accepted: z.boolean(),

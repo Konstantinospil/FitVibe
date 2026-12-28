@@ -16,6 +16,8 @@
 
 Users report sessions through `POST /api/v1/feed/item/:feedItemId/report` and comments through `POST /api/v1/feed/comments/:commentId/report`, with a reason and optional details. A repeated request with the same `Idempotency-Key` creates one report. In the app, a shared workout and each comment of someone else offer "Report".
 
+> The route differs from the first version of this criterion. ADR-079 records the decision.
+
 **SMART Criteria Checklist**:
 
 - **Specific**: Clear API endpoint and report content types

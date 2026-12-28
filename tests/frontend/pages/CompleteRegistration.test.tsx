@@ -55,7 +55,7 @@ void testI18n.use(initReactI18next).init({
         "auth.register.photoChange": "Change photo",
         "auth.register.avatarFallback": "Athlete",
         "auth.register.usernameLabel": "Username (optional)",
-        "auth.register.usernameHelp": "3-50 characters",
+        "auth.register.usernameHelp": "3-32 characters",
         "auth.register.passwordLabel": "Password",
         "auth.register.confirmPasswordLabel": "Confirm Password",
         "auth.register.passwordMismatch": "Passwords do not match",
@@ -153,6 +153,17 @@ describe("CompleteRegistration (email-first step 2)", () => {
     expect(email).toHaveValue("jamie.runner@example.com");
     expect(email).toHaveAttribute("readonly");
     expect(screen.getByRole("textbox", { name: /username/i })).toHaveValue("jamie.runner");
+  });
+
+  it("shortens a suggested username to the length the server accepts", async () => {
+    vi.mocked(api.getRegistrationIntent).mockResolvedValue({
+      email: `${"long.".repeat(10)}name@example.com`,
+      expiresAt: "2026-11-25T12:00:00.000Z",
+    });
+    renderPage();
+    const username = await screen.findByPlaceholderText<HTMLInputElement>("username");
+    await waitFor(() => expect(username.value).toHaveLength(ACCOUNT_LIMITS.aliasMaxLength));
+    expect(username.maxLength).toBe(ACCOUNT_LIMITS.aliasMaxLength);
   });
 
   it("lets password managers and pasting fill the new password (WCAG 3.3.8)", async () => {

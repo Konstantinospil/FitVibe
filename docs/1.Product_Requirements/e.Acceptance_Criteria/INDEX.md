@@ -551,6 +551,45 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 **Total ACs**: 241
 
+### Epic 12: Coach Training Units
+
+#### US-12.1: Training Unit CRUD
+
+| AC ID        | Story                                                      | Status   | Test Method       | File                                 |
+| ------------ | ---------------------------------------------------------- | -------- | ----------------- | ------------------------------------ |
+| US-12.1-AC01 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | Integration       | [US-12.1-AC01.md](./US-12.1-AC01.md) |
+| US-12.1-AC02 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | Integration + E2E | [US-12.1-AC02.md](./US-12.1-AC02.md) |
+| US-12.1-AC03 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | Integration + E2E | [US-12.1-AC03.md](./US-12.1-AC03.md) |
+| US-12.1-AC04 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | E2E               | [US-12.1-AC04.md](./US-12.1-AC04.md) |
+| US-12.1-AC05 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | E2E               | [US-12.1-AC05.md](./US-12.1-AC05.md) |
+
+#### US-12.2: Training Unit Assignment
+
+| AC ID        | Story                                                            | Status   | Test Method       | File                                 |
+| ------------ | ---------------------------------------------------------------- | -------- | ----------------- | ------------------------------------ |
+| US-12.2-AC01 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | Integration       | [US-12.2-AC01.md](./US-12.2-AC01.md) |
+| US-12.2-AC02 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | Integration + E2E | [US-12.2-AC02.md](./US-12.2-AC02.md) |
+| US-12.2-AC03 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | Integration       | [US-12.2-AC03.md](./US-12.2-AC03.md) |
+| US-12.2-AC04 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | E2E               | [US-12.2-AC04.md](./US-12.2-AC04.md) |
+| US-12.2-AC05 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | E2E               | [US-12.2-AC05.md](./US-12.2-AC05.md) |
+
+#### US-12.3: Exercise Parameter Modification
+
+| AC ID        | Story                                                                   | Status   | Test Method       | File                                 |
+| ------------ | ----------------------------------------------------------------------- | -------- | ----------------- | ------------------------------------ |
+| US-12.3-AC01 | [US-12.3](../d.User_stories/US-12.3-exercise-parameter-modification.md) | Proposed | Integration + E2E | [US-12.3-AC01.md](./US-12.3-AC01.md) |
+| US-12.3-AC02 | [US-12.3](../d.User_stories/US-12.3-exercise-parameter-modification.md) | Proposed | E2E               | [US-12.3-AC02.md](./US-12.3-AC02.md) |
+
+#### US-12.4: Coach-Athlete Relationship Management
+
+| AC ID        | Story                                                                         | Status   | Test Method            | File                                 |
+| ------------ | ----------------------------------------------------------------------------- | -------- | ---------------------- | ------------------------------------ |
+| US-12.4-AC01 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + E2E      | [US-12.4-AC01.md](./US-12.4-AC01.md) |
+| US-12.4-AC02 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + E2E      | [US-12.4-AC02.md](./US-12.4-AC02.md) |
+| US-12.4-AC03 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + E2E      | [US-12.4-AC03.md](./US-12.4-AC03.md) |
+| US-12.4-AC04 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | E2E                    | [US-12.4-AC04.md](./US-12.4-AC04.md) |
+| US-12.4-AC05 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + Security | [US-12.4-AC05.md](./US-12.4-AC05.md) |
+
 ### Epic 13: WCAG 2.2 Compliance Update
 
 | AC ID        | Story                                                                        | Status   | Test Method                         | File                                 |

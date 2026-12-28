@@ -1,7 +1,7 @@
 # ADR-056: How the age gate is enforced on the server
 
 **Date:** 2026-12-06
-**Status:** Proposed
+**Status:** Accepted (2026-12-28, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-054 §8 (age-based access), ADR-055 (shared building blocks), ADR-052 (reusable workouts), ADR-053 (nods), FR-017, E24, US-24.2-AC01, US-24.2-AC02, US-24.2-AC03, Issues #730, #732, #735, #736
 

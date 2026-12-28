@@ -35,7 +35,10 @@ const AVATAR_PROBLEM_KEYS: Record<ImageFileProblem, string> = {
 type LinkState = "checking" | "ready" | "invalid" | "expired" | "done";
 
 function usernameFromEmail(email: string): string {
-  return email.split("@")[0].replace(/[^a-zA-Z0-9_.-]/g, "_");
+  return email
+    .split("@")[0]
+    .replace(/[^a-zA-Z0-9_.-]/g, "_")
+    .slice(0, ACCOUNT_LIMITS.aliasMaxLength);
 }
 
 function errorCodeOf(err: unknown): string | undefined {
@@ -196,8 +199,8 @@ const CompleteRegistration: React.FC = () => {
 
     const finalUsername = username.trim() || usernameFromEmail(email);
     if (
-      finalUsername.length < ACCOUNT_LIMITS.usernameMinLength ||
-      finalUsername.length > ACCOUNT_LIMITS.usernameMaxLength ||
+      finalUsername.length < ACCOUNT_LIMITS.aliasMinLength ||
+      finalUsername.length > ACCOUNT_LIMITS.aliasMaxLength ||
       !/^[a-zA-Z0-9_.-]+$/.test(finalUsername)
     ) {
       setError(t("errors.USER_USERNAME_INVALID"));
@@ -423,8 +426,8 @@ const CompleteRegistration: React.FC = () => {
           onChange={(event) => setUsername(event.target.value)}
           autoComplete="username"
           disabled={isSubmitting}
-          minLength={ACCOUNT_LIMITS.usernameMinLength}
-          maxLength={ACCOUNT_LIMITS.usernameMaxLength}
+          minLength={ACCOUNT_LIMITS.aliasMinLength}
+          maxLength={ACCOUNT_LIMITS.aliasMaxLength}
           pattern="[a-zA-Z0-9_.\-]+"
         />
 

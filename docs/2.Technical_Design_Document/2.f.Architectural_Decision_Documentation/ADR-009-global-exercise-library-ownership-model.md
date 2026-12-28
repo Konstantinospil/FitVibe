@@ -7,7 +7,7 @@
 
 id: ADR-009
 title: "Global Exercise Library Ownership Model"
-status: "Proposed"
+status: "Accepted"
 date: "2025-10-13"
 owners: ["Dr. Konstantinos Pilpilidis"]
 version: "1.2"

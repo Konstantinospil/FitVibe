@@ -7,7 +7,7 @@
 
 id: ADR-007
 title: "Idempotency Policy for Writes"
-status: "Proposed"
+status: "Accepted"
 date: "2025-10-13"
 owners: ["Dr. Konstantinos Pilpilidis"]
 version: "1.1"

@@ -1,7 +1,7 @@
 # ADR-078: Accepting New Terms After a Refused Sign-In
 
 **Date:** 2026-12-28
-**Status:** Proposed (built on `fix/808-closed-issue-gaps`; waiting for the product owner)
+**Status:** Accepted (2026-12-28, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** #808 (B3), #251, #252, #253, #277, #741, ADR-032, US-19.3, NFR-001
 

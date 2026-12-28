@@ -35,7 +35,7 @@ Unit tests for validation logic and API negative tests for error responses.
 
 ## Verification
 
-Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above. The limit of 32 characters holds in Settings. Registration allows 50; whether that stays is an open decision in #808 (C1).
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above. The limit also applies at registration since 28 December 2026 (ADR-079); `tests/backend/integration/email-first-registration.integration.test.ts` checks that.
 
 ## Related Artifacts
 

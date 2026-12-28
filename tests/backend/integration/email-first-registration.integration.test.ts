@@ -237,6 +237,18 @@ describeWithTestDatabase("Email-first registration (ADR-039)", () => {
     expect((await complete({ token: second, username: "newest-link" })).status).toBe(201);
   });
 
+  it("accepts a name of 32 characters and no longer one, like Settings (US-1.1-AC02)", async () => {
+    const email = "name-limit@example.com";
+    await start(email);
+    await settled(email, 1);
+    const token = continueToken(mailTo(email)[0]);
+
+    const tooLong = await complete({ token, username: "n".repeat(33) });
+    expect(tooLong.status).toBeGreaterThanOrEqual(400);
+    expect(tooLong.status).toBeLessThan(500);
+    expect((await complete({ token, username: "n".repeat(32) })).status).toBe(201);
+  });
+
   it("reports a taken username to the link holder and keeps the link usable", async () => {
     const email = "alias-clash@example.com";
     await start(email);

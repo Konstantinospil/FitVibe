@@ -25,20 +25,11 @@ import {
   updateUserPreferences,
 } from "./users.service.js";
 import { getContactById, getUserMetrics } from "./users.repository.js";
-import { dateOfBirthSchema, passwordPolicy } from "../auth/auth.schemas.js";
+import { dateOfBirthSchema, passwordPolicy, usernameSchema } from "../auth/auth.schemas.js";
 import { setOwnDateOfBirth, withOwnDateOfBirth } from "./users.date-of-birth.service.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
 import { writeUserDataArchive } from "./user-data-archive.service.js";
 import { BODY_WEIGHT_KG_LIMITS, lbToKg } from "../../utils/units.js";
-
-const usernameSchema = z
-  .string()
-  .min(3)
-  .max(50)
-  .regex(
-    /^[a-zA-Z0-9_.-]+$/,
-    "Username may only contain letters, numbers, underscores, dots, or dashes",
-  );
 
 const IMMUTABLE_PROFILE_FIELDS = ["date_of_birth", "gender", "dateOfBirth", "genderCode"] as const;
 
@@ -51,15 +42,7 @@ const updateProfileSchema = z
       .max(AUTH_SECURITY_POLICY.account.displayNameMaxLength)
       .optional(),
     bio: z.string().max(AUTH_SECURITY_POLICY.account.bioMaxLength).optional(),
-    alias: z
-      .string()
-      .min(AUTH_SECURITY_POLICY.account.aliasMinLength)
-      .max(AUTH_SECURITY_POLICY.account.aliasMaxLength)
-      .regex(
-        /^[a-zA-Z0-9_.-]+$/,
-        "Alias may only contain letters, numbers, underscores, dots, or dashes",
-      )
-      .optional(),
+    alias: usernameSchema.optional(),
     weight: z
       .number()
       .positive()

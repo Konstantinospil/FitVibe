@@ -2433,7 +2433,7 @@ const schemas = {
   CreateUserRequest: {
     type: "object",
     properties: {
-      username: { type: "string", minLength: 3, maxLength: 50 },
+      username: { type: "string", minLength: 3, maxLength: 32 },
       displayName: { type: "string", minLength: 1, maxLength: 120 },
       email: { type: "string", format: "email", maxLength: 254 },
       password: { type: "string", minLength: 12, maxLength: 128 },
@@ -2514,7 +2514,7 @@ const schemas = {
   UpdateProfileRequest: {
     type: "object",
     properties: {
-      username: { type: "string", minLength: 3, maxLength: 50 },
+      username: { type: "string", minLength: 3, maxLength: 32 },
       displayName: { type: "string", minLength: 1, maxLength: 120 },
       bio: { type: "string", maxLength: 500 },
       alias: { type: "string", minLength: 3, maxLength: 32 },

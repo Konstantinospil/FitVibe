@@ -17456,7 +17456,7 @@
           "username": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 50
+            "maxLength": 32
           },
           "displayName": {
             "type": "string",
@@ -17605,7 +17605,7 @@
           "username": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 50
+            "maxLength": 32
           },
           "displayName": {
             "type": "string",
