@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { env } from "../../config/env.js";
+import { parseEncryptionKey } from "../../utils/encryption-key.js";
 
 const ENVELOPE_PREFIX = "enc:v1";
 const AAD = Buffer.from("fitvibe:totp:v1", "utf8");
@@ -10,13 +11,9 @@ function resolveKey(): Buffer {
     throw new Error("TOTP_ENCRYPTION_KEY is required for TOTP secret encryption");
   }
 
-  if (/^[0-9a-fA-F]{64}$/.test(raw)) {
-    return Buffer.from(raw, "hex");
-  }
-
-  const decoded = Buffer.from(raw, "base64");
-  if (decoded.length === 32) {
-    return decoded;
+  const key = parseEncryptionKey(raw);
+  if (key) {
+    return key;
   }
 
   throw new Error("TOTP_ENCRYPTION_KEY must be a 32-byte key encoded as 64 hex chars or base64");

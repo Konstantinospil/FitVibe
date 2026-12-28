@@ -264,7 +264,7 @@ describe("enhanced security middleware", () => {
     // Verify logger.warn was called with missing headers info
     expect(logger.warn).toHaveBeenCalledWith(
       expect.objectContaining({
-        path: "/secure",
+        route: "/secure",
         headers: expect.any(Object),
         missingCount: expect.any(Number),
       }),

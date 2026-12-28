@@ -2685,6 +2685,7 @@ jobs:
           source = source.replace("events {}", "pid /tmp/fitvibe-e2e-nginx.pid;\nerror_log /tmp/fitvibe-e2e-nginx-error.log;\n\nevents {}")
           source = source.replace("server backend:4000;", "server 127.0.0.1:4000;")
           source = source.replace("server frontend:4173;", "server 127.0.0.1:4173;")
+          source = source.replace("/etc/nginx/log-privacy.conf", str(Path("infra/nginx/log-privacy.conf").resolve()))
           source = source.replace("listen 80;", "listen 4180;")
           Path("/tmp/fitvibe-e2e-nginx.conf").write_text(source)
           PY
@@ -2793,6 +2794,7 @@ jobs:
           source = source.replace("events {}", "pid /tmp/fitvibe-backoffice-nginx.pid;\nerror_log /tmp/fitvibe-backoffice-nginx-error.log;\n\nevents {}")
           source = source.replace("server backend:4000;", "server 127.0.0.1:4000;")
           source = source.replace("server frontend:4173;", "server 127.0.0.1:4174;")
+          source = source.replace("/etc/nginx/log-privacy.conf", str(Path("infra/nginx/log-privacy.conf").resolve()))
           source = source.replace("listen 80;", "listen 4182;")
           Path("/tmp/fitvibe-backoffice-nginx.conf").write_text(source)
           PY

@@ -22,6 +22,7 @@ const EMAIL_PATTERN = /[^\s@/'"<>()]+@[^\s@/'"<>()]+\.[a-z]{2,}/gi;
 // Query strings and fragments can carry one-time tokens (registration,
 // password reset, verification links).
 const URL_QUERY_OR_FRAGMENT = /[?#][^\s'"<>()]*/g;
+const UUID_PATTERN = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
 
 // Browser noise that is not an application error:
 // - "Script error." is all a browser exposes for cross-origin scripts.
@@ -38,8 +39,16 @@ let installed = false;
 let reportsSent = 0;
 const reported = new Set<string>();
 
+/** Text that is safe to log: also used by the page server (ssr/serverLog.ts). */
+export function withoutPersonalData(value: string): string {
+  return value
+    .replace(URL_QUERY_OR_FRAGMENT, "")
+    .replace(EMAIL_PATTERN, "[email]")
+    .replace(UUID_PATTERN, "[id]");
+}
+
 function sanitize(value: string, limit: number): string {
-  return value.replace(URL_QUERY_OR_FRAGMENT, "").replace(EMAIL_PATTERN, "[email]").slice(0, limit);
+  return withoutPersonalData(value).slice(0, limit);
 }
 
 function describe(reason: unknown): { message: string; stack?: string } {

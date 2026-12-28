@@ -1,8 +1,8 @@
+import { EMAIL_PATTERN } from "../../config/log-privacy.js";
 import { logger } from "../../config/logger.js";
 import { incrementClientErrorReport } from "../../observability/metrics.js";
 import type { ClientErrorReport } from "./client-errors.schemas.js";
 
-const EMAIL_PATTERN = /[^\s@/'"<>()]+@[^\s@/'"<>()]+\.[a-z]{2,}/gi;
 // Query strings and fragments can carry one-time tokens (registration,
 // password reset, verification links). Drop everything after ? or # up to the
 // next whitespace or quote.

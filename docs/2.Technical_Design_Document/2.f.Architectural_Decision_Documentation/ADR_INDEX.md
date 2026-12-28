@@ -78,6 +78,7 @@
 | ADR-074 | A Block Hides Comments Everywhere and Ends Follows                                                | Accepted   | 2026-12-28    | [ADR-074-block-hides-comments-and-ends-follows.md](./ADR-074-block-hides-comments-and-ends-follows.md)                               |
 | ADR-075 | API Features Without a Page Stay                                                                  | Accepted   | 2026-12-28    | [ADR-075-api-features-without-a-page-stay.md](./ADR-075-api-features-without-a-page-stay.md)                                         |
 | ADR-076 | Personal Data Export as a Direct Download                                                         | Accepted   | 2026-12-28    | [ADR-076-personal-data-export-as-a-direct-download.md](./ADR-076-personal-data-export-as-a-direct-download.md)                       |
+| ADR-077 | No Personal Data in Server Logs, Users Only as a Hash                                             | Accepted   | 2026-12-28    | [ADR-077-no-personal-data-in-server-logs.md](./ADR-077-no-personal-data-in-server-logs.md)                                           |
 
 ## Numbering notes
 
@@ -130,3 +131,4 @@
 - ADR-074 hides comments between two athletes with a block everywhere, and ends their follows for good.
 - ADR-075 keeps API features that no page uses, and both sets of routes for following.
 - ADR-076 makes the personal data export a direct download without the 24-hour limits, offers it in Settings, and a test keeps it complete.
+- ADR-077 keeps personal data out of all server logs: users appear only as a keyed hash, addresses as route patterns and IP addresses shortened.

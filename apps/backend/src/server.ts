@@ -7,7 +7,7 @@ function isEnabled(value: string | undefined): boolean {
 }
 
 async function bootstrapRuntimeSecrets(): Promise<void> {
-  loadEnv();
+  loadEnv({ quiet: true });
 
   const [{ logger }, secrets] = await Promise.all([
     import("./config/logger.js"),

@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import client from "prom-client";
 import { env } from "../config/env.js";
+import { requestRoute } from "../utils/request-route.js";
 
 const register = new client.Registry();
 
@@ -116,7 +117,7 @@ function resolveRouteLabel(req: Request): string {
   if (req.baseUrl) {
     return req.baseUrl;
   }
-  return req.originalUrl.split("?")[0];
+  return requestRoute(req);
 }
 
 export function metricsMiddleware(req: Request, res: Response, next: NextFunction) {

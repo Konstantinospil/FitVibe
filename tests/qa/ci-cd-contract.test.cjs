@@ -156,6 +156,33 @@ test("the ingress lets every image through that the backend accepts", () => {
   }
 });
 
+test("no web server logs addresses, IDs or tokens (ADR-077)", () => {
+  const include = "include /etc/nginx/log-privacy.conf;";
+  for (const name of ["infra/docker/prod/nginx.conf", "infra/nginx/nginx.conf"]) {
+    const config = read(name);
+    assert.ok(config.includes(include), `${name} must use the shared log format`);
+    assert.doesNotMatch(config, /access_log (?!off)|log_format|error_log/, name);
+  }
+  const backoffice = read("infra/docker/prod/backoffice.nginx.conf");
+  assert.match(backoffice, /access_log \S+ privacy_json;/);
+
+  for (const name of ["infra/docker/prod/Dockerfile.ingress", "infra/nginx/Dockerfile"]) {
+    assert.match(read(name), /COPY \S*log-privacy\.conf \/etc\/nginx\/log-privacy\.conf/);
+  }
+  assert.match(
+    read("infra/docker/prod/Dockerfile.backoffice"),
+    /COPY \S*log-privacy\.conf \/etc\/nginx\/conf\.d\//,
+  );
+
+  const format = /log_format privacy_json[^;]+;/.exec(read("infra/nginx/log-privacy.conf"))?.[0];
+  assert.ok(format, "the shared log format must exist");
+  assert.doesNotMatch(
+    format,
+    /\$(request|request_uri|uri|args|query_string|remote_addr|remote_user|http_\w+)\b/,
+  );
+  assert.doesNotMatch(read("infra/observability/promtail-config.yml"), /user_?id/i);
+});
+
 function assertMediaVolumeIsWritable(dockerfile, compose) {
   const root = /MEDIA_STORAGE_ROOT: (\S+)/.exec(compose)?.[1];
   assert.ok(root, "production must set a media storage root");
