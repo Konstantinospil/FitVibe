@@ -498,7 +498,15 @@ jobs:
       - name: Backend unit tests & coverage
         id: backend_unit_tests
         timeout-minutes: 15
-        run: pnpm --filter @fitvibe/backend exec jest --coverage --maxWorkers=2 --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json
+        # Looking for open handles makes Jest run the suites in one process.
+        run: |
+          set -o pipefail
+          pnpm --filter @fitvibe/backend exec jest --coverage --detectOpenHandles --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json 2>&1 | tee /tmp/jest-unit.log
+
+      - name: Fail on open handles
+        run: |
+          node --test tests/qa/assert-no-open-handles.test.cjs
+          node tests/qa/assert-no-open-handles.cjs /tmp/jest-unit.log
 
       - name: Fail on unexpected skipped tests
         if: always()
@@ -1171,7 +1179,13 @@ jobs:
           REDIS_PORT: "6379"
         # maxWorkers=1: these suites truncate a shared Postgres DB and IP-keyed
         # brute-force counters collide when two workers run in parallel.
-        run: mkdir -p apps/backend/coverage && pnpm --filter @fitvibe/backend exec jest --maxWorkers=1 --testMatch="**/integration/**/*.integration.test.ts" --testPathIgnorePatterns="/node_modules/" --json --outputFile=coverage/jest-integration.json
+        run: |
+          set -o pipefail
+          mkdir -p apps/backend/coverage
+          pnpm --filter @fitvibe/backend exec jest --maxWorkers=1 --detectOpenHandles --testMatch="**/integration/**/*.integration.test.ts" --testPathIgnorePatterns="/node_modules/" --json --outputFile=coverage/jest-integration.json 2>&1 | tee /tmp/jest-integration.log
+
+      - name: Fail on open handles
+        run: node tests/qa/assert-no-open-handles.cjs /tmp/jest-integration.log
 
       - name: Fail on unexpected skipped tests
         if: always()
@@ -2819,6 +2833,15 @@ jobs:
           path: tests/perf/lhci-output/backoffice
           retention-days: 30
           if-no-files-found: error
+
+      # Last, because every athlete in the database must accept the new terms afterwards.
+      - name: Publish terms in the Backoffice and accept them in the athlete app
+        if: matrix.shard == 1
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:4180
+          PLAYWRIGHT_BACKOFFICE_URL: http://127.0.0.1:4182
+        run: pnpm exec playwright test --config tests/backoffice/real/playwright.config.cjs
 
       - name: Stop E2E runtime
         if: always()

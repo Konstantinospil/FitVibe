@@ -930,6 +930,25 @@
       "status": "active"
     },
     {
+      "name": "backoffice-real-legal-publication",
+      "patterns": ["^tests/backoffice/real/[^/]+\\.spec\\.cjs$"],
+      "owner": "Backoffice / legal",
+      "ci_job_ids": ["e2e"],
+      "contract_sources": [
+        "tests/backoffice/real/playwright.config.cjs",
+        "docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-032-legal-document-publication-snapshots.md",
+        "docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-078-accepting-new-terms-after-a-refused-sign-in.md"
+      ],
+      "fixture_dependencies": [
+        "apps/backend/scripts/create-e2e-publisher.ts",
+        "both apps, the real backend and the disposable E2E database of shard 1"
+      ],
+      "isolation_model": "last step of shard 1: it publishes terms that every athlete must then accept",
+      "expected_artifacts": ["CI step log"],
+      "severity": "blocking",
+      "status": "active"
+    },
+    {
       "name": "i18n-coverage-check-regressions",
       "patterns": ["^tests/qa/check-i18n\\.test\\.cjs$"],
       "owner": "Frontend / i18n",
@@ -969,6 +988,18 @@
       ],
       "isolation_model": "node:test; TypeScript AST in process; no browser or external service",
       "expected_artifacts": ["ui-literal-audit-${{ github.run_id }}"],
+      "severity": "blocking",
+      "status": "active"
+    },
+    {
+      "name": "open-handle-check-regressions",
+      "patterns": ["^tests/qa/assert-no-open-handles\\.test\\.cjs$"],
+      "owner": "QA / repository quality",
+      "ci_job_ids": ["backend_tests"],
+      "contract_sources": [".github/workflows/ci.yml", "tests/qa/assert-no-open-handles.cjs"],
+      "fixture_dependencies": ["synthetic Jest output"],
+      "isolation_model": "node:test in process",
+      "expected_artifacts": ["CI step log"],
       "severity": "blocking",
       "status": "active"
     }
