@@ -47,8 +47,8 @@ async function post(request, route, data) {
   return response.json().catch(() => ({}));
 }
 
-/** The Backoffice has no page for the second factor, so the sign-in uses the API. */
-async function signInAsPublisher(request) {
+/** Creates an administrator with two-factor sign-in and returns an unused backup code. */
+async function createPublisher(request) {
   execFileSync(
     "pnpm",
     ["--filter", "@fitvibe/backend", "exec", "tsx", "scripts/create-e2e-publisher.ts"],
@@ -64,8 +64,17 @@ async function signInAsPublisher(request) {
   const { secret, backupCodes } = await setup.json();
   await post(request, "/2fa/enable", { code: authenticator.generate(secret) });
   await post(request, "/logout", {});
-  const { pendingSessionId } = await post(request, "/login", credentials);
-  await post(request, "/login/verify-2fa", { pendingSessionId, code: backupCodes[0] });
+  return backupCodes[0];
+}
+
+async function signInAsPublisher(page, code) {
+  await page.goto(`${BACKOFFICE_ORIGIN}/login`);
+  await page.getByLabel(backoffice["login.email"]).fill(PUBLISHER);
+  await page.getByLabel(backoffice["login.password"]).fill(PASSWORD);
+  await page.getByRole("button", { name: backoffice["login.submit"], exact: true }).click();
+  await page.getByLabel(backoffice["login.code"]).fill(code);
+  await page.getByRole("button", { name: backoffice["login.verify"] }).click();
+  await expect(page).not.toHaveURL(/\/login$/);
 }
 
 async function signInAsAthlete(page) {
@@ -90,9 +99,10 @@ test("new terms are published in the Backoffice and accepted in the athlete app"
   await athlete.clearCookies();
 
   const admin = await browser.newContext({ locale: "en-US" });
-  await signInAsPublisher(admin.request);
+  const backupCode = await createPublisher(admin.request);
   const page = await admin.newPage();
   await page.addInitScript(() => window.localStorage.setItem("fitvibe:language", "en"));
+  await signInAsPublisher(page, backupCode);
   await page.goto(`${BACKOFFICE_ORIGIN}/legal-publications`);
   const history = page.getByRole("table");
   await expect(history).toBeVisible();

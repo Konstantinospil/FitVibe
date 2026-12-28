@@ -4,7 +4,14 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Shield } from "lucide-react";
 import AuthPageLayout from "../components/AuthPageLayout";
-import { Button, CodeField, TextLink } from "@fitvibe/ui";
+import {
+  Button,
+  CodeField,
+  SECOND_FACTOR_CODE_MAX_LENGTH,
+  TextLink,
+  isSecondFactorCode,
+  toSecondFactorCode,
+} from "@fitvibe/ui";
 import { FormFeedback, FormStack } from "../components/composites/FormStack";
 import { useAuth } from "../contexts/AuthContext";
 import { returnPath } from "../lib/auth/returnPath";
@@ -102,14 +109,8 @@ const TwoFactorVerificationLogin: React.FC = () => {
   };
 
   const handleCodeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value
-      .toUpperCase()
-      .replace(/[^A-Z0-9-]/g, "")
-      .slice(0, 9);
-    setCode(value);
+    setCode(toSecondFactorCode(event.target.value));
   };
-
-  const isValidCode = /^\d{6}$/.test(code) || /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(code);
 
   const handleBackToLogin = () => {
     void navigate("/login", { replace: true });
@@ -141,7 +142,7 @@ const TwoFactorVerificationLogin: React.FC = () => {
           onChange={handleCodeChange}
           autoComplete="one-time-code"
           disabled={isSubmitting}
-          maxLength={9}
+          maxLength={SECOND_FACTOR_CODE_MAX_LENGTH}
           autoFocus
         />
 
@@ -149,7 +150,7 @@ const TwoFactorVerificationLogin: React.FC = () => {
           type="submit"
           fullWidth
           isLoading={isSubmitting}
-          disabled={isSubmitting || !isValidCode}
+          disabled={isSubmitting || !isSecondFactorCode(code)}
         >
           {isSubmitting ? t("auth.twoFactor.verifying") : t("auth.twoFactor.verify")}
         </Button>

@@ -4,6 +4,7 @@ export * from "./TextLink";
 export * from "./IconButton";
 export * from "./DropdownMenu";
 export * from "./CodeField";
+export * from "./secondFactorCode";
 export * from "./PasswordField";
 export * from "./Switch";
 export * from "./Checkbox";
