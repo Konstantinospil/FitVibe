@@ -6909,13 +6909,8 @@
     },
     "/auth/terms/accept": {
       "post": {
-        "summary": "Accept the current terms",
+        "summary": "Accept the current terms. Needs an access token, or the cookie that a sign-in sets when it is refused with `TERMS_VERSION_OUTDATED`",
         "tags": ["Auth"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -6943,16 +6938,6 @@
           },
           "400": {
             "description": "Invalid request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in.",
             "content": {
               "application/json": {
                 "schema": {

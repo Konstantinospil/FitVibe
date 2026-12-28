@@ -98,8 +98,8 @@ const ROUTES = {
   ],
   "post /auth/terms/accept": [
     "Auth",
-    "Accept the current terms",
-    { body: body({ terms_accepted: boolean }) },
+    "Accept the current terms. Needs an access token, or the cookie that a sign-in sets when it is refused with `TERMS_VERSION_OUTDATED`",
+    { ...PUBLIC, body: body({ terms_accepted: boolean }) },
   ],
   "post /auth/terms/revoke": ["Auth", "Withdraw the acceptance of the terms"],
   "post /auth/privacy/accept": [

@@ -79,6 +79,7 @@
 | ADR-075 | API Features Without a Page Stay                                                                  | Accepted   | 2026-12-28    | [ADR-075-api-features-without-a-page-stay.md](./ADR-075-api-features-without-a-page-stay.md)                                         |
 | ADR-076 | Personal Data Export as a Direct Download                                                         | Accepted   | 2026-12-28    | [ADR-076-personal-data-export-as-a-direct-download.md](./ADR-076-personal-data-export-as-a-direct-download.md)                       |
 | ADR-077 | No Personal Data in Server Logs, Users Only as a Hash                                             | Accepted   | 2026-12-28    | [ADR-077-no-personal-data-in-server-logs.md](./ADR-077-no-personal-data-in-server-logs.md)                                           |
+| ADR-078 | Accepting New Terms After a Refused Sign-In                                                       | Proposed   | 2026-12-28    | [ADR-078-accepting-new-terms-after-a-refused-sign-in.md](./ADR-078-accepting-new-terms-after-a-refused-sign-in.md)                   |
 
 ## Numbering notes
 
@@ -132,3 +133,4 @@
 - ADR-075 keeps API features that no page uses, and both sets of routes for following.
 - ADR-076 makes the personal data export a direct download without the 24-hour limits, offers it in Settings, and a test keeps it complete.
 - ADR-077 keeps personal data out of all server logs: users appear only as a keyed hash, addresses as route patterns and IP addresses shortened.
+- ADR-078 (proposed) lets a person whose sign-in was refused because of new terms accept them with a one-time pass. Before, a material version of the terms locked everyone out.

@@ -140,10 +140,11 @@ describe("the API description matches the registered routes", () => {
         env: { ...process.env, OPENAPI_OUTPUT_DIR: directory },
         stdio: "pipe",
       });
-      const fresh = readFileSync(path.join(directory, "openapi.json"), "utf8");
-      const committed = readFileSync(path.join(BACKEND, "openapi/openapi.json"), "utf8");
+      // The pre-commit hook reformats the committed file, so only the content counts.
+      const content = (folder: string) =>
+        JSON.stringify(JSON.parse(readFileSync(path.join(folder, "openapi.json"), "utf8")));
       // A plain comparison: a diff of the whole file would be unreadable.
-      expect(fresh.trim() === committed.trim()).toBe(true);
+      expect(content(directory) === content(path.join(BACKEND, "openapi"))).toBe(true);
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }

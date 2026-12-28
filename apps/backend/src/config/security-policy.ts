@@ -39,6 +39,11 @@ export const AUTH_SECURITY_POLICY = {
     minLength: 20,
     maxLength: 128,
   },
+  // ADR-078: lets a person whose sign-in was refused accept the new terms.
+  termsAcceptance: {
+    cookieName: "fitvibe_terms",
+    ttlMinutes: 15,
+  },
   timing: {
     minOperationMs: 300,
     jitterMs: 10,
