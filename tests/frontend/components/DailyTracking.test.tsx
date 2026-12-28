@@ -184,7 +184,7 @@ describe("daily tracking", () => {
       expect(await screen.findByText("trackingConsent.withdrawWarning")).toBeInTheDocument();
       expect(screen.getByText(/^trackingConsent\.givenOn\(.*2026/)).toBeInTheDocument();
 
-      fireEvent.click(button("trackingConsent.export"));
+      fireEvent.click(button("settings.dataExport.download"));
       await waitFor(() =>
         expect(downloadBlob).toHaveBeenCalledWith(file, "fitvibe_user_export.zip"),
       );
@@ -203,8 +203,8 @@ describe("daily tracking", () => {
       vi.mocked(tracking.withdrawTrackingConsent).mockRejectedValue(new Error("offline"));
       show(<TrackingConsentDialog onClose={vi.fn()} />);
       await screen.findByText("trackingConsent.withdrawWarning");
-      fireEvent.click(button("trackingConsent.export"));
-      expect(await screen.findByText("trackingConsent.exportError")).toBeInTheDocument();
+      fireEvent.click(button("settings.dataExport.download"));
+      expect(await screen.findByText("settings.dataExport.error")).toBeInTheDocument();
       fireEvent.click(button("trackingConsent.withdraw"));
       expect(await screen.findByText("trackingConsent.saveError")).toBeInTheDocument();
     });

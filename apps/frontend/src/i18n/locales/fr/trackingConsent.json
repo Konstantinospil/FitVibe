@@ -11,10 +11,8 @@
   "manage": "Consentement au suivi",
   "givenOn": "Vous avez donné ce consentement le {{date}}.",
   "withdrawWarning": "Si vous retirez votre consentement, toutes vos entrées du Journal, tous vos jeûnes, tous les poids importés et toutes vos photos de progression sont supprimés. Cette action est irréversible. Les poids que vous avez saisis vous-même sont conservés.",
-  "export": "Télécharger mes données",
   "withdraw": "Retirer et supprimer",
   "withdrawn": "Votre consentement est retiré et les données sont supprimées.",
   "saveError": "L'opération a échoué. Réessayez.",
-  "exportError": "Vos données n'ont pas pu être téléchargées. Réessayez.",
   "loadError": "Votre consentement n'a pas pu être chargé."
 }

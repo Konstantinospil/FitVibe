@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, InputControl, SelectControl, Switch, TextareaControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { loadLanguageTranslations } from "../i18n/config";
 import {
   get2FAStatus,
@@ -26,6 +27,7 @@ import { FormFeedback } from "../components/composites/FormStack";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
+import { DataExportButton } from "../components/profile/DataExportButton";
 import { TwoFactorManagement } from "../components/profile/TwoFactorManagement";
 import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
@@ -554,6 +556,17 @@ const Settings: React.FC = () => {
               <Button type="button" variant="secondary" onClick={() => setManagingConsent(true)}>
                 {t("trackingConsent.manage")}
               </Button>
+            </div>
+          </TrainingPanel>
+
+          <TrainingPanel title={t("settings.dataExport.title")}>
+            <div className="form">
+              <p>{t("settings.dataExport.description")}</p>
+              <p>
+                {t("settings.dataExport.rights")}{" "}
+                <Link to="/privacy">{t("settings.dataExport.privacyLink")}</Link>
+              </p>
+              <DataExportButton />
             </div>
           </TrainingPanel>
 

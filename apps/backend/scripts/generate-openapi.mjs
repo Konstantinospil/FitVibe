@@ -1124,6 +1124,29 @@ const paths = {
       },
     },
   },
+  "/users/me/export": {
+    get: {
+      summary: "Download all personal data",
+      description:
+        "A ZIP file, created for this answer and not stored: `user_data.json` with everything FitVibe stores about the user, and the user's images under `media/`. It holds no passwords, codes or tokens. `meta.privacyPolicyUrl` explains purposes, recipients, storage periods and rights. At most twice an hour per user (ADR-076).",
+      tags: ["Users"],
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: {
+          description: "The ZIP file.",
+          content: { "application/zip": { schema: { type: "string", format: "binary" } } },
+        },
+        401: {
+          description: "Not signed in.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        429: {
+          description: "Downloaded twice within the last hour.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+      },
+    },
+  },
   "/users/me/date-of-birth": {
     put: {
       summary: "Add a date of birth, once",

@@ -24,7 +24,9 @@
 
 ## DSR pipeline
 
-1. User triggers delete/export in-app.
+An export is a direct download in Settings; no copy is stored (ADR-076). Deletion:
+
+1. User triggers delete in-app.
 2. `users` row marked `pending_deletion` and scheduled via `purge_scheduled_at`.
 3. Retention job (`pnpm retention:run`) processes due deletions, dropping linked
    sessions, exercises, media, follower edges, and anonymising audit trails.

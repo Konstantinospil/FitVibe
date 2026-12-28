@@ -44,13 +44,14 @@ describe("prefetchPageStrings (#634)", () => {
     // The live workout and its start page share one bundle.
     prefetchPageStrings("/start");
     prefetchPageStrings("/start/session-1");
+    // The two bundles of Settings load side by side, so either can come first.
     await vi.waitFor(() =>
-      expect(requested).toEqual([
-        "terms/de",
+      expect([...requested].sort()).toEqual([
+        "liveWorkout/de",
         "privacy/de",
         "settings/de",
+        "terms/de",
         "trackingConsent/de",
-        "liveWorkout/de",
       ]),
     );
   });

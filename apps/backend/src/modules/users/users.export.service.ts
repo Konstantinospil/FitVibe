@@ -3,6 +3,7 @@ import { SHARE_LINKS_TABLE } from "../share-links/share-links.repository.js";
 import { FASTS_TABLE } from "../fasts/fasts.repository.js";
 import { JOURNAL_TABLE } from "../journal/journal.repository.js";
 import path from "node:path";
+import { env } from "../../config/env.js";
 import { logger } from "../../config/logger.js";
 import { db } from "../../db/connection.js";
 import { findStorageObjectPath } from "../../services/mediaStorage.service.js";
@@ -12,6 +13,28 @@ import { insertAudit } from "../common/audit.util.js";
 import type { ContactRow, UserRow, ProfileRow } from "./users.repository.js";
 import type { UserDataExportBundle } from "./users.types.js";
 import { INTAKE_TABLE, SESSION_BLOCKS_TABLE } from "../sessions/sessions.repository.js";
+
+/**
+ * Tables that refer to a user but are left out of the export, and why (ADR-076). A
+ * test compares this list with the database, so a new table can't be forgotten.
+ */
+export const TABLES_NOT_EXPORTED: Readonly<Record<string, string>> = {
+  auth_tokens: "secret: only hashes of one-time links",
+  backup_codes: "secret: only hashes of sign-in codes",
+  pending_2fa_sessions: "secret: sign-ins that wait for the second step",
+  privileged_totp_uses: "secret: used administrator codes",
+  refresh_tokens: "secret: only hashes; the sign-ins are exported from auth_sessions",
+  sudo_grants: "secret: short-lived administrator permissions",
+  user_password_history: "secret: only hashes of earlier passwords",
+  idempotency_keys: "technical: copies of recent answers, deleted after a day",
+  user_2fa_invitations: "technical: whether a hint was closed",
+  user_gamification_projection_state: "technical: whether points must be recalculated",
+  app_setting_revisions: "work of an administrator; their own actions are in the activity",
+  app_settings_state: "work of an administrator; their own actions are in the activity",
+  blacklist: "work of an administrator; their own actions are in the activity",
+  legal_document_versions: "work of an administrator; their own actions are in the activity",
+  translations: "work of an administrator; their own actions are in the activity",
+};
 
 type SessionRow = { id: string; owner_id: string };
 type SessionExerciseRow = { id: string; session_id: string };
@@ -30,6 +53,14 @@ type MediaRow = {
   bytes: number | null;
   created_at: string;
   taken_on: string | null;
+};
+type TwoFactorRow = {
+  is_enabled: boolean;
+  is_verified: boolean;
+  recovery_email: string | null;
+  recovery_phone: string | null;
+  enabled_at: string | null;
+  last_used_at: string | null;
 };
 type UserStateHistoryRow = {
   id: string;
@@ -131,6 +162,14 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     trackingConsents,
     shareLinks,
     twoFactorSettings,
+    pointsRevisions,
+    bioSelections,
+    perfSelections,
+    legalAcceptances,
+    signIns,
+    vibeformPreferences,
+    contactMessages,
+    activity,
   ] = await Promise.all([
     db<GenericRow>("bio_attribute_values").where({ user_id: userId }).orderBy("measured_at", "asc"),
     db<GenericRow>("perf_attribute_values")
@@ -163,10 +202,37 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     db<GenericRow>(FASTS_TABLE).where({ user_id: userId }).orderBy("started_at", "asc"),
     db<GenericRow>(USER_CONSENTS_TABLE).where({ user_id: userId }).orderBy("given_at", "asc"),
     db<GenericRow>(SHARE_LINKS_TABLE).where({ owner_id: userId }).orderBy("created_at", "asc"),
-    db<{ is_enabled: boolean; is_verified: boolean }>("user_2fa_settings")
+    // Without the secret that creates the codes.
+    db<TwoFactorRow>("user_2fa_settings")
       .where("user_id", userId)
-      .select("is_enabled", "is_verified")
+      .select(
+        "is_enabled",
+        "is_verified",
+        "recovery_email",
+        "recovery_phone",
+        "enabled_at",
+        "last_used_at",
+      )
       .first(),
+    db<GenericRow>("points_event_revisions").where({ user_id: userId }).orderBy("revised_at"),
+    db<GenericRow>("bio_attribute_selections").where({ user_id: userId }).orderBy("created_at"),
+    db<GenericRow>("perf_attribute_selections").where({ user_id: userId }).orderBy("created_at"),
+    db<GenericRow>("legal_document_acceptances").where({ user_id: userId }).orderBy("accepted_at"),
+    // Not the session's identifier: a sign-in is recognised by it.
+    db<GenericRow>("auth_sessions")
+      .where({ user_id: userId })
+      .orderBy("created_at")
+      .select("user_agent", "ip", "created_at", "last_active_at", "expires_at", "revoked_at"),
+    db<GenericRow>("user_vibeform_preferences").where({ user_id: userId }).first(),
+    db<GenericRow>("contact_messages")
+      .where({ user_id: userId })
+      .orderBy("created_at")
+      .select("id", "email", "topic", "message", "created_at", "responded_at", "response"),
+    // Not the metadata: it can name other people.
+    db<GenericRow>("audit_log")
+      .where({ actor_user_id: userId })
+      .orderBy("created_at")
+      .select("action", "entity_type", "entity_id", "outcome", "created_at"),
   ]);
   const metrics = {
     bio: bioValues as unknown as GenericRow[],
@@ -177,25 +243,32 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
   const sessionIds = sessions.map((session) => session.id);
   const totalPoints = pointsHistory.reduce((sum, record) => sum + Number(record.points ?? 0), 0);
 
-  const [sessionExercises, exerciseSets, sessionIntake, sessionBlocks] = await Promise.all([
-    sessionIds.length
-      ? db<SessionExerciseRow>("session_exercises").whereIn("session_id", sessionIds)
-      : Promise.resolve([]),
-    sessionIds.length
-      ? db<GenericRow>("exercise_sets")
-          .join("session_exercises", "session_exercises.id", "exercise_sets.session_exercise_id")
-          .whereIn("session_exercises.session_id", sessionIds)
-          .select("exercise_sets.*")
-      : Promise.resolve([]),
-    // ADR-045: water and food energy recorded with workouts.
-    sessionIds.length
-      ? db<GenericRow>(INTAKE_TABLE).whereIn("session_id", sessionIds).orderBy("recorded_at")
-      : Promise.resolve([]),
-    // ADR-046: interval and circuit blocks; members carry session_exercises.block_id.
-    sessionIds.length
-      ? db<GenericRow>(SESSION_BLOCKS_TABLE).whereIn("session_id", sessionIds)
-      : Promise.resolve([]),
-  ]);
+  const [sessionExercises, exerciseSets, sessionIntake, sessionBlocks, plannedExercises] =
+    await Promise.all([
+      sessionIds.length
+        ? db<SessionExerciseRow>("session_exercises").whereIn("session_id", sessionIds)
+        : Promise.resolve([]),
+      sessionIds.length
+        ? db<GenericRow>("exercise_sets")
+            .join("session_exercises", "session_exercises.id", "exercise_sets.session_exercise_id")
+            .whereIn("session_exercises.session_id", sessionIds)
+            .select("exercise_sets.*")
+        : Promise.resolve([]),
+      // ADR-045: water and food energy recorded with workouts.
+      sessionIds.length
+        ? db<GenericRow>(INTAKE_TABLE).whereIn("session_id", sessionIds).orderBy("recorded_at")
+        : Promise.resolve([]),
+      // ADR-046: interval and circuit blocks; members carry session_exercises.block_id.
+      sessionIds.length
+        ? db<GenericRow>(SESSION_BLOCKS_TABLE).whereIn("session_id", sessionIds)
+        : Promise.resolve([]),
+      sessionIds.length
+        ? db<GenericRow>("planned_exercise_attributes as planned")
+            .join("session_exercises", "session_exercises.id", "planned.session_exercise_id")
+            .whereIn("session_exercises.session_id", sessionIds)
+            .select("planned.*")
+        : Promise.resolve([]),
+    ]);
 
   const mediaRows = await db<MediaRow>("media")
     .where({ owner_id: userId })
@@ -254,6 +327,10 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     blocks: blocks.length,
     shareLinks: shareLinks.length,
     stateHistory: stateHistory.length,
+    legalAcceptances: legalAcceptances.length,
+    signIns: signIns.length,
+    contactMessages: contactMessages.length,
+    activity: activity.length,
   };
 
   await insertAudit({
@@ -266,9 +343,12 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
 
   return {
     meta: {
-      schemaVersion: "2.1.0",
+      schemaVersion: "2.2.0",
       exportedAt: new Date().toISOString(),
       recordCounts,
+      // Why the data is processed, who receives it, how long it is kept and which
+      // rights the athlete has (GDPR Article 15(1)).
+      privacyPolicyUrl: `${env.frontendUrl}/privacy`,
     },
     user: { ...userRecord },
     profile,
@@ -277,6 +357,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
       bio: cloneExportRows(metrics.bio),
       perf: cloneExportRows(metrics.perf),
       consents: cloneExportRows(metrics.consents),
+      selections: { bio: bioSelections, perf: perfSelections },
     },
     dailyTracking: { journal, fasts, consents: trackingConsents },
     social: {
@@ -293,6 +374,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     sessions: {
       items: sessions,
       exercises: sessionExercises,
+      plannedExercises,
       sets: exerciseSets,
       blocks: sessionBlocks,
       intake: sessionIntake,
@@ -301,6 +383,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     points: {
       total: totalPoints,
       history: pointsHistory,
+      revisions: pointsRevisions,
     },
     badges,
     vibe: {
@@ -317,6 +400,17 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     twoFactor: {
       isEnabled: Boolean(twoFactorSettings?.is_enabled),
       isVerified: Boolean(twoFactorSettings?.is_verified),
+      recoveryEmail: twoFactorSettings?.recovery_email ?? null,
+      recoveryPhone: twoFactorSettings?.recovery_phone ?? null,
+      enabledAt: twoFactorSettings?.enabled_at ?? null,
+      lastUsedAt: twoFactorSettings?.last_used_at ?? null,
+    },
+    account: {
+      legalAcceptances,
+      signIns,
+      activity,
+      contactMessages,
+      vibeformPreferences: vibeformPreferences ?? null,
     },
     media,
     stateHistory,

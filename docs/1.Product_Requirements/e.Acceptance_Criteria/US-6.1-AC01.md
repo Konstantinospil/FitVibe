@@ -8,21 +8,23 @@
 **Priority**: High  
 **Test Method**: E2E DSR  
 **Created**: 2025-01-21  
-**Updated**: 2026-09-25
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
-An authenticated user can request their portable data via `GET /api/v1/users/me/export` and receive a machine-readable export containing the applicable user, profile, session/training, exercise, points/badges and related portable records.
+A signed-in athlete downloads everything FitVibe stores about them with `GET /api/v1/users/me/export`: a ZIP file with `user_data.json` and their images. Every table that refers to a user is exported or excluded with a reason, and a test compares this with the database. The export names the privacy policy, which explains purposes, recipients, storage periods and rights. Requesting and completing an export is recorded in the audit log.
 
 ## Test Method
 
-Integration + E2E DSR
+Integration + E2E
 
 ## Evidence Required
 
-- Authenticated response, export fixture, completeness assertions
+- `tests/backend/integration/data-export.integration.test.ts`
+- `tests/backend/integration/progress-photos.integration.test.ts`: the images
+- `tests/frontend/e2e/data-export.spec.cjs`: the file is opened
 
 ## Verification
 
@@ -39,6 +41,6 @@ Integration + E2E DSR
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-28  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

@@ -692,9 +692,12 @@ export async function deleteAccount(payload: DeleteAccountRequest): Promise<Dele
   return res.data;
 }
 
+/** Everything FitVibe stores about the athlete, as a ZIP file (US-6.1). */
 export async function exportUserData(): Promise<Blob> {
   const res = await apiClient.get<Blob>("/api/v1/users/me/export", {
     responseType: "blob",
+    // With many photos the download takes longer than other requests may.
+    timeout: 0,
   });
   return res.data;
 }

@@ -21,6 +21,7 @@ const {
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
 
 const progressPhotos = require("../../../apps/frontend/src/i18n/locales/en/progressPhotos.json");
+const { dataExport } = require("../../../apps/frontend/src/i18n/locales/en/settings.json");
 const trackingConsent = require("../../../apps/frontend/src/i18n/locales/en/trackingConsent.json");
 
 const { marks } = calendarSurface;
@@ -230,7 +231,7 @@ test.describe("Daily tracking", () => {
     await button(page, trackingConsent.manage).click();
     const dialog = page.getByRole("dialog", { name: trackingConsent.title });
     const download = page.waitForEvent("download");
-    await button(dialog, trackingConsent.export).click();
+    await button(dialog, dataExport.download).click();
     expect((await download).suggestedFilename()).toBe("fitvibe_user_export.zip");
     await button(dialog, trackingConsent.withdraw).click();
     await expect(dialog.getByText(trackingConsent.withdrawn)).toBeVisible();

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@fitvibe/ui";
 import { FormActions, FormFeedback, FormStack } from "../composites/FormStack";
 import { Modal } from "../composites/Modal";
+import { DataExportButton } from "../profile/DataExportButton";
 import { TrackingConsentGate, useTrackingConsent } from "./TrackingConsentGate";
 import { CURRENT_USER_QUERY_KEY } from "../../lib/auth/useCurrentUserId";
 import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
@@ -12,11 +13,7 @@ import {
   JOURNAL_QUERY_KEY,
   TRACKING_CONSENT_QUERY_KEY,
 } from "../../lib/tracking/tracking";
-import { exportUserData } from "../../services/accountApi";
 import { withdrawTrackingConsent } from "../../services/trackingApi";
-import { downloadBlob } from "../../utils/downloadBlob";
-
-const EXPORT_FILE_NAME = "fitvibe_user_export.zip";
 
 /** The given consent, with the data export and the withdrawal (US-25.5-AC03). */
 const GivenConsent: React.FC<{
@@ -24,9 +21,6 @@ const GivenConsent: React.FC<{
 }> = ({ withdraw }) => {
   const { t, i18n } = useTranslation();
   const givenAt = useTrackingConsent().data?.givenAt;
-  const download = useMutation({
-    mutationFn: async () => downloadBlob(await exportUserData(), EXPORT_FILE_NAME),
-  });
 
   return (
     <FormStack as="div">
@@ -42,21 +36,11 @@ const GivenConsent: React.FC<{
       <p>{t("trackingConsent.data")}</p>
       <p>{t("trackingConsent.purpose")}</p>
       <FormFeedback tone="warning">{t("trackingConsent.withdrawWarning")}</FormFeedback>
-      {download.isError ? (
-        <FormFeedback tone="danger">{t("trackingConsent.exportError")}</FormFeedback>
-      ) : null}
       {withdraw.isError ? (
         <FormFeedback tone="danger">{t("trackingConsent.saveError")}</FormFeedback>
       ) : null}
       <FormActions>
-        <Button
-          type="button"
-          variant="secondary"
-          isLoading={download.isPending}
-          onClick={() => download.mutate()}
-        >
-          {t("trackingConsent.export")}
-        </Button>
+        <DataExportButton />
         <Button
           type="button"
           variant="danger"

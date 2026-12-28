@@ -5,11 +5,11 @@
 **Story ID**: US-6.1  
 **Epic ID**: [E6](../b.Epics/E6-privacy-and-gdpr.md)  
 **Title**: Data Export  
-**Status**: Open  
+**Status**: Progressing  
 **Story Points**: 5  
 **Priority**: High  
 **Created**: 2025-01-21  
-**Updated**: 2026-09-25
+**Updated**: 2026-12-28
 
 ---
 
@@ -26,7 +26,8 @@ Users can request an authenticated export of their portable FitVibe data and rec
 ## Related Acceptance Criteria
 
 - [US-6.1-AC01](../e.Acceptance_Criteria/US-6.1-AC01.md): Data export generation
-- [US-6.1-AC02](../e.Acceptance_Criteria/US-6.1-AC02.md): Export link and completeness
+- [US-6.1-AC02](../e.Acceptance_Criteria/US-6.1-AC02.md): Private direct download
+- [US-6.1-AC03](../e.Acceptance_Criteria/US-6.1-AC03.md): Download in Settings
 
 ## Dependencies
 
@@ -37,6 +38,7 @@ Users can request an authenticated export of their portable FitVibe data and rec
 
 ## Technical Notes
 
+- Decision: ADR-076 (direct download, no 24-hour limits, complete by test).
 - Export may be generated synchronously while the data volume remains appropriate for an authenticated request.
 - Use asynchronous generation only if measured data volume makes direct generation unreliable.
 - Do not persist a temporary export artifact unless that becomes operationally necessary.
@@ -57,5 +59,5 @@ Users can request an authenticated export of their portable FitVibe data and rec
 
 ---
 
-**Last Updated**: 2026-09-25  
+**Last Updated**: 2026-12-28  
 **Next Review**: after implementation comparison

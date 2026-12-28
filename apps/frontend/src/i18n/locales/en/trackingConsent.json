@@ -11,10 +11,8 @@
   "manage": "Tracking consent",
   "givenOn": "You gave this consent on {{date}}.",
   "withdrawWarning": "If you withdraw, all your Journal entries, fasts, imported weights and progress photos are deleted. This can't be undone. Weights you typed in yourself stay.",
-  "export": "Download my data",
   "withdraw": "Withdraw and delete",
   "withdrawn": "Your consent is withdrawn and the data is deleted.",
   "saveError": "That didn't work. Try again.",
-  "exportError": "Your data couldn't be downloaded. Try again.",
   "loadError": "Your consent couldn't be loaded."
 }

@@ -556,6 +556,7 @@ describe("Users Controller", () => {
         "Content-Disposition",
         'attachment; filename="fitvibe_user_export.zip"',
       );
+      expect(mockResponse.setHeader).toHaveBeenCalledWith("Cache-Control", "private, no-store");
       expect(mockUserDataArchive.writeUserDataArchive).toHaveBeenCalledWith(
         mockResponse,
         mockData,

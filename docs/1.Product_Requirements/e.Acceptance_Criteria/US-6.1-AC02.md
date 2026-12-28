@@ -1,4 +1,4 @@
-# US-6.1-AC02: Export Link and Completeness
+# US-6.1-AC02: Private Direct Download
 
 ---
 
@@ -8,21 +8,22 @@
 **Priority**: High  
 **Test Method**: E2E DSR  
 **Created**: 2025-01-21  
-**Updated**: 2026-09-25
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
-The export is delivered only to the authenticated account and contains the complete portable dataset defined by the export service. A separate 24-hour stored download link is not required unless direct generation later becomes operationally unsuitable.
+The export goes only to the signed-in athlete, directly in the answer. No copy or download link stays on the server or in a cache (ADR-076). It holds no passwords, codes, tokens or data of other athletes. An athlete can download it twice an hour.
 
 ## Test Method
 
-Security + E2E DSR
+Integration + E2E
 
 ## Evidence Required
 
-- Authorization tests, completeness verification, confirmation that no unnecessary persistent export artifact is created
+- `tests/backend/integration/data-export.integration.test.ts`
+- `tests/backend/modules/users/users.controller.test.ts`: no caching
 
 ## Verification
 
@@ -39,6 +40,6 @@ Security + E2E DSR
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-28  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

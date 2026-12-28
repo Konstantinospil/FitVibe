@@ -359,6 +359,8 @@ export async function exportData(req: Request, res: Response): Promise<void> {
   const [data, files] = await Promise.all([collectUserData(userId), collectUserMediaFiles(userId)]);
   res.setHeader("Content-Type", "application/zip");
   res.setHeader("Content-Disposition", 'attachment; filename="fitvibe_user_export.zip"');
+  // Created for this answer only: no copy stays on the server or in a cache (ADR-076).
+  res.setHeader("Cache-Control", "private, no-store");
 
   await writeUserDataArchive(res, data, files);
 }

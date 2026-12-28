@@ -11,10 +11,8 @@
   "manage": "Consentimiento del registro",
   "givenOn": "Diste este consentimiento el {{date}}.",
   "withdrawWarning": "Si lo retiras, se eliminan todas tus entradas del Diario, tus ayunos, los pesos importados y tus fotos de progreso. No se puede deshacer. Los pesos que escribiste tú se conservan.",
-  "export": "Descargar mis datos",
   "withdraw": "Retirar y eliminar",
   "withdrawn": "Tu consentimiento se ha retirado y los datos se han eliminado.",
   "saveError": "No ha funcionado. Inténtalo de nuevo.",
-  "exportError": "No se pudieron descargar tus datos. Inténtalo de nuevo.",
   "loadError": "No se pudo cargar tu consentimiento."
 }

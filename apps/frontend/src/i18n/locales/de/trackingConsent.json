@@ -11,10 +11,8 @@
   "manage": "Tracking-Einwilligung",
   "givenOn": "Du hast am {{date}} eingewilligt.",
   "withdrawWarning": "Wenn du widerrufst, werden alle deine Journaleinträge, Fastenzeiten, importierten Gewichte und Fortschrittsfotos gelöscht. Das lässt sich nicht rückgängig machen. Selbst eingegebene Gewichte bleiben.",
-  "export": "Daten herunterladen",
   "withdraw": "Widerrufen und löschen",
   "withdrawn": "Deine Einwilligung ist widerrufen und die Daten sind gelöscht.",
   "saveError": "Das hat nicht geklappt. Versuche es erneut.",
-  "exportError": "Deine Daten konnten nicht heruntergeladen werden. Versuche es erneut.",
   "loadError": "Deine Einwilligung konnte nicht geladen werden."
 }

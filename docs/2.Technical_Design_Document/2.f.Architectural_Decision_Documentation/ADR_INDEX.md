@@ -77,6 +77,7 @@
 | ADR-073 | Correcting a Finished Workout in One Step                                                         | Accepted   | 2026-12-28    | [ADR-073-correcting-a-finished-workout.md](./ADR-073-correcting-a-finished-workout.md)                                               |
 | ADR-074 | A Block Hides Comments Everywhere and Ends Follows                                                | Accepted   | 2026-12-28    | [ADR-074-block-hides-comments-and-ends-follows.md](./ADR-074-block-hides-comments-and-ends-follows.md)                               |
 | ADR-075 | API Features Without a Page Stay                                                                  | Accepted   | 2026-12-28    | [ADR-075-api-features-without-a-page-stay.md](./ADR-075-api-features-without-a-page-stay.md)                                         |
+| ADR-076 | Personal Data Export as a Direct Download                                                         | Accepted   | 2026-12-28    | [ADR-076-personal-data-export-as-a-direct-download.md](./ADR-076-personal-data-export-as-a-direct-download.md)                       |
 
 ## Numbering notes
 
@@ -128,3 +129,4 @@
 - ADR-073 lets athletes correct a finished workout in one step, which keeps its finish time and share, and recalculates its points.
 - ADR-074 hides comments between two athletes with a block everywhere, and ends their follows for good.
 - ADR-075 keeps API features that no page uses, and both sets of routes for following.
+- ADR-076 makes the personal data export a direct download without the 24-hour limits, offers it in Settings, and a test keeps it complete.
