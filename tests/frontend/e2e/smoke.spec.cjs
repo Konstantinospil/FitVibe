@@ -220,15 +220,14 @@ test("[E2E-SMOKE-005] calendar loads real sessions, allows exercise selection an
   const selectedExerciseId = await option.getAttribute("value");
   const selectedExerciseName = await option.textContent();
   expect(selectedExerciseId).toBeTruthy();
-  // Searching leaves only exercises with that name (US-2.5-AC02).
+  // Searching by name shortens the list and keeps that exercise (US-2.5-AC02). Others may
+  // stay too, because the search also covers descriptions.
+  const allExercises = await exerciseSelect.locator("option").count();
   await editor.getByRole("textbox", { name: "Exercise Search" }).fill(selectedExerciseName);
   await expect
-    .poll(async () =>
-      (await exerciseSelect.locator("option").allTextContents())
-        .slice(1)
-        .every((name) => name.toLowerCase().includes(selectedExerciseName.toLowerCase())),
-    )
-    .toBe(true);
+    .poll(async () => exerciseSelect.locator("option").count())
+    .toBeLessThan(allExercises);
+  await expect(exerciseSelect.locator(`option[value="${selectedExerciseId}"]`)).toHaveCount(1);
   await exerciseSelect.selectOption(selectedExerciseId);
   await editor
     .locator('button[data-component="button"]')

@@ -15,7 +15,7 @@
 
 ## Criterion
 
-Exercise selector supports search by name, without filters (ADR-072; the Library has filters); selected exercise is added to session with proper reference.
+Exercise selector supports search by name and description, without filters (ADR-072; the Library has filters); selected exercise is added to session with proper reference.
 
 **SMART Criteria Checklist**:
 
