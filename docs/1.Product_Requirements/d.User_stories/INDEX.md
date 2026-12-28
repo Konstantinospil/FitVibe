@@ -39,8 +39,8 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-3.7  | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
 | US-3.8  | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
 | US-3.9  | Leaderboards       | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 5            | [US-3.9-leaderboards.md](./US-3.9-leaderboards.md)             |
-| US-3.10 | Blocking Athletes  | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 3            | [US-3.10-blocking-athletes.md](./US-3.10-blocking-athletes.md) |
-| US-3.11 | Share Links        | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 5            | [US-3.11-share-links.md](./US-3.11-share-links.md)             |
+| US-3.10 | Blocking Athletes  | [E3](../b.Epics/E3-sharing-and-community.md) | Done        | 3            | [US-3.10-blocking-athletes.md](./US-3.10-blocking-athletes.md) |
+| US-3.11 | Share Links        | [E3](../b.Epics/E3-sharing-and-community.md) | Done        | 5            | [US-3.11-share-links.md](./US-3.11-share-links.md)             |
 
 ### Epic 4: Planner Completion
 

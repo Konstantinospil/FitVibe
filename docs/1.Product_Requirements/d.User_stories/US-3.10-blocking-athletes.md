@@ -5,11 +5,11 @@
 **Story ID**: US-3.10  
 **Epic ID**: [E3](../b.Epics/E3-sharing-and-community.md)  
 **Title**: Blocking Athletes  
-**Status**: Progressing  
+**Status**: Done  
 **Story Points**: 3  
 **Priority**: Medium  
 **Created**: 2026-12-27  
-**Updated**: 2026-12-27
+**Updated**: 2026-12-28
 
 ---
 
@@ -37,10 +37,10 @@ An athlete can block another athlete from a shared workout. The Social page list
 
 ## Definition of Done
 
-- [ ] All acceptance criteria verified with CI evidence
+- [x] All acceptance criteria verified with CI evidence
 - [x] Code implemented (server and app)
 - [x] Integration, component and browser tests written
 
 ---
 
-**Last Updated**: 2026-12-27
+**Last Updated**: 2026-12-28

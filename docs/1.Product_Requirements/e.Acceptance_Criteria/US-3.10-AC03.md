@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.10-AC03  
 **Story ID**: [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: High  
 **Test Method**: Component + E2E  
 **Created**: 2026-12-27  
-**Updated**: 2026-12-27
+**Updated**: 2026-12-28
 
 ---
 
@@ -22,6 +22,10 @@ A shared workout of another athlete offers "Block", which asks for confirmation 
 - `tests/frontend/components/FeedWorkoutDialog.test.tsx`
 - `tests/frontend/e2e/social.spec.cjs`: blocks and unblocks an athlete
 
+## Verification
+
+Verified on 2026-12-28 against [CI run 52193602314](https://github.com/Konstantinospil/FitVibe/actions/runs/52193602314) (pull request #809 at `d6936785`, all jobs green), with the tests named above.
+
 ---
 
-**Last Updated**: 2026-12-27
+**Last Updated**: 2026-12-28

@@ -149,7 +149,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                   | Status   | Test Method       | File                               |
 | ----------- | ------------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
-| US-3.7-AC01 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Proposed | Integration + E2E | [US-3.7-AC01.md](./US-3.7-AC01.md) |
+| US-3.7-AC01 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Verified | Integration + E2E | [US-3.7-AC01.md](./US-3.7-AC01.md) |
 | US-3.7-AC02 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Proposed | Integration + E2E | [US-3.7-AC02.md](./US-3.7-AC02.md) |
 | US-3.7-AC03 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Proposed | Integration       | [US-3.7-AC03.md](./US-3.7-AC03.md) |
 
@@ -172,18 +172,18 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID        | Story                                                     | Status   | Test Method     | File                                 |
 | ------------ | --------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
-| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Proposed | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
-| US-3.10-AC02 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Proposed | Integration     | [US-3.10-AC02.md](./US-3.10-AC02.md) |
-| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Proposed | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
+| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
+| US-3.10-AC02 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC02.md](./US-3.10-AC02.md) |
+| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
 
 #### US-3.11: Share Links
 
 | AC ID        | Story                                               | Status   | Test Method     | File                                 |
 | ------------ | --------------------------------------------------- | -------- | --------------- | ------------------------------------ |
-| US-3.11-AC01 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Integration     | [US-3.11-AC01.md](./US-3.11-AC01.md) |
-| US-3.11-AC02 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Integration     | [US-3.11-AC02.md](./US-3.11-AC02.md) |
-| US-3.11-AC03 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Integration     | [US-3.11-AC03.md](./US-3.11-AC03.md) |
-| US-3.11-AC04 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Proposed | Component + E2E | [US-3.11-AC04.md](./US-3.11-AC04.md) |
+| US-3.11-AC01 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Integration     | [US-3.11-AC01.md](./US-3.11-AC01.md) |
+| US-3.11-AC02 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Integration     | [US-3.11-AC02.md](./US-3.11-AC02.md) |
+| US-3.11-AC03 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Integration     | [US-3.11-AC03.md](./US-3.11-AC03.md) |
+| US-3.11-AC04 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Component + E2E | [US-3.11-AC04.md](./US-3.11-AC04.md) |
 
 ### Epic 4: Planner Completion
 
@@ -737,5 +737,5 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 | AC ID        | Story                                                   | Status   | Test Method     | File                                 |
 | ------------ | ------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
-| US-25.6-AC01 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Proposed | Integration     | [US-25.6-AC01.md](./US-25.6-AC01.md) |
-| US-25.6-AC02 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Proposed | Component + E2E | [US-25.6-AC02.md](./US-25.6-AC02.md) |
+| US-25.6-AC01 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Verified | Integration     | [US-25.6-AC01.md](./US-25.6-AC01.md) |
+| US-25.6-AC02 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Verified | Component + E2E | [US-25.6-AC02.md](./US-25.6-AC02.md) |

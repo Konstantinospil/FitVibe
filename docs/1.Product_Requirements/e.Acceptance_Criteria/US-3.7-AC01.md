@@ -8,7 +8,7 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-27
+**Updated**: 2026-12-28
 
 ---
 
@@ -35,7 +35,9 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Verification
 
-Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+Verified on 2026-12-28 against [CI run 52193602314](https://github.com/Konstantinospil/FitVibe/actions/runs/52193602314) (pull request #809 at `d6936785`, all jobs green), with the tests named above.
+
+Earlier: verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
 
 - `tests/backend/integration/community-criteria.integration.test.ts`: a repeated report of a workout or a comment is stored once
 
@@ -49,4 +51,4 @@ Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-26
+**Last Updated**: 2026-12-28

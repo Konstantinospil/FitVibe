@@ -8,7 +8,7 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-27  
+**Updated**: 2026-12-28  
 **Completed**: 2025-12-14
 
 ---
@@ -31,8 +31,7 @@ E2E tests verify selector search and selection.
 
 ## Evidence Required
 
-- Selector search tests
-- Exercise addition verification
+- `tests/frontend/e2e/smoke.spec.cjs`, E2E-SMOKE-005: an athlete searches for an exercise, adds it, and the server stores the workout with its id
 
 ## Verification
 
@@ -50,6 +49,6 @@ E2E tests verify selector search and selection.
 
 ---
 
-**Last Updated**: 2026-12-27  
+**Last Updated**: 2026-12-28  
 **Verified By**: Development Team  
 **Verified Date**: 2025-12-14
