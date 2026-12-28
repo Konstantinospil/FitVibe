@@ -172,9 +172,9 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID        | Story                                                     | Status   | Test Method     | File                                 |
 | ------------ | --------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
-| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Approved | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
+| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
 | US-3.10-AC02 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC02.md](./US-3.10-AC02.md) |
-| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Approved | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
+| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
 
 #### US-3.11: Share Links
 
@@ -243,8 +243,8 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                | Status   | Test Method        | File                               |
 | ----------- | ---------------------------------------------------- | -------- | ------------------ | ---------------------------------- |
-| US-5.1-AC01 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Proposed | Integration + E2E  | [US-5.1-AC01.md](./US-5.1-AC01.md) |
-| US-5.1-AC02 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Proposed | Unit + Integration | [US-5.1-AC02.md](./US-5.1-AC02.md) |
+| US-5.1-AC01 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Integration + E2E  | [US-5.1-AC01.md](./US-5.1-AC01.md) |
+| US-5.1-AC02 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Unit + Integration | [US-5.1-AC02.md](./US-5.1-AC02.md) |
 | US-5.1-AC03 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Proposed | E2E                | [US-5.1-AC03.md](./US-5.1-AC03.md) |
 
 #### US-5.2: GPX Import
@@ -288,9 +288,9 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                            | Status   | Test Method     | File                               |
 | ----------- | ---------------------------------------------------------------- | -------- | --------------- | ---------------------------------- |
-| US-5.7-AC01 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Proposed | Integration     | [US-5.7-AC01.md](./US-5.7-AC01.md) |
-| US-5.7-AC02 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Proposed | Integration     | [US-5.7-AC02.md](./US-5.7-AC02.md) |
-| US-5.7-AC03 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Proposed | Component + E2E | [US-5.7-AC03.md](./US-5.7-AC03.md) |
+| US-5.7-AC01 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Integration     | [US-5.7-AC01.md](./US-5.7-AC01.md) |
+| US-5.7-AC02 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Integration     | [US-5.7-AC02.md](./US-5.7-AC02.md) |
+| US-5.7-AC03 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Component + E2E | [US-5.7-AC03.md](./US-5.7-AC03.md) |
 
 ### Epic 6: Privacy & GDPR
 

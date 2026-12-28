@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.10-AC03  
 **Story ID**: [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: High  
 **Test Method**: Component + E2E  
 **Created**: 2026-12-27  
@@ -24,7 +24,7 @@ A shared workout of another athlete, and a comment of someone other than its own
 
 ## Verification
 
-The criterion was extended on 2026-12-28 with comments (ADR-074). Its earlier version was verified in CI run 52193602314; the new part needs a new run.
+Verified on 2026-12-28 against [CI run 52266292576](https://github.com/Konstantinospil/FitVibe/actions/runs/52266292576) (pull request #809 at `6b338cc2`, all jobs green), with the tests named above.
 
 ---
 

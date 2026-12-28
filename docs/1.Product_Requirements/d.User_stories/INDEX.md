@@ -39,7 +39,7 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 | US-3.7  | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
 | US-3.8  | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Open        | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
 | US-3.9  | Leaderboards       | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 5            | [US-3.9-leaderboards.md](./US-3.9-leaderboards.md)             |
-| US-3.10 | Blocking Athletes  | [E3](../b.Epics/E3-sharing-and-community.md) | Progressing | 3            | [US-3.10-blocking-athletes.md](./US-3.10-blocking-athletes.md) |
+| US-3.10 | Blocking Athletes  | [E3](../b.Epics/E3-sharing-and-community.md) | Done        | 3            | [US-3.10-blocking-athletes.md](./US-3.10-blocking-athletes.md) |
 | US-3.11 | Share Links        | [E3](../b.Epics/E3-sharing-and-community.md) | Done        | 5            | [US-3.11-share-links.md](./US-3.11-share-links.md)             |
 
 ### Epic 4: Planner Completion
@@ -55,15 +55,15 @@ Execution hosts after the 2026-10-03 false-positive remap are listed in [CURRENT
 
 ### Epic 5: Logging & Import
 
-| ID     | Title                      | Epic                                      | Status      | Story Points | File                                                                           |
-| ------ | -------------------------- | ----------------------------------------- | ----------- | ------------ | ------------------------------------------------------------------------------ |
-| US-5.1 | Manual Logging             | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.1-manual-logging.md](./US-5.1-manual-logging.md)                         |
-| US-5.2 | GPX Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.2-gpx-import.md](./US-5.2-gpx-import.md)                                 |
-| US-5.3 | FIT Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.3-fit-import.md](./US-5.3-fit-import.md)                                 |
-| US-5.4 | Metric Calculation         | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.4-metric-calculation.md](./US-5.4-metric-calculation.md)                 |
-| US-5.5 | Offline Support            | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.5-offline-support.md](./US-5.5-offline-support.md)                       |
-| US-5.6 | Import Testing             | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.6-import-testing.md](./US-5.6-import-testing.md)                         |
-| US-5.7 | Correct a Finished Workout | [E5](../b.Epics/E5-logging-and-import.md) | Progressing | 5            | [US-5.7-correct-a-finished-workout.md](./US-5.7-correct-a-finished-workout.md) |
+| ID     | Title                      | Epic                                      | Status | Story Points | File                                                                           |
+| ------ | -------------------------- | ----------------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------ |
+| US-5.1 | Manual Logging             | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.1-manual-logging.md](./US-5.1-manual-logging.md)                         |
+| US-5.2 | GPX Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.2-gpx-import.md](./US-5.2-gpx-import.md)                                 |
+| US-5.3 | FIT Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.3-fit-import.md](./US-5.3-fit-import.md)                                 |
+| US-5.4 | Metric Calculation         | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 3            | [US-5.4-metric-calculation.md](./US-5.4-metric-calculation.md)                 |
+| US-5.5 | Offline Support            | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.5-offline-support.md](./US-5.5-offline-support.md)                       |
+| US-5.6 | Import Testing             | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 3            | [US-5.6-import-testing.md](./US-5.6-import-testing.md)                         |
+| US-5.7 | Correct a Finished Workout | [E5](../b.Epics/E5-logging-and-import.md) | Done   | 5            | [US-5.7-correct-a-finished-workout.md](./US-5.7-correct-a-finished-workout.md) |
 
 ### Epic 6: Privacy & GDPR
 

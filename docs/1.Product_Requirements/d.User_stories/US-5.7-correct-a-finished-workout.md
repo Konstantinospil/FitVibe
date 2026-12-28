@@ -5,7 +5,7 @@
 **Story ID**: US-5.7  
 **Epic ID**: [E5](../b.Epics/E5-logging-and-import.md)  
 **Title**: Correct a Finished Workout  
-**Status**: Progressing  
+**Status**: Done  
 **Story Points**: 5  
 **Priority**: High  
 **Created**: 2026-12-28  
@@ -37,7 +37,7 @@ From a completed workout, the athlete opens a page with everything that was reco
 
 ## Definition of Done
 
-- [ ] All acceptance criteria verified with CI evidence
+- [x] All acceptance criteria verified with CI evidence
 - [x] Code implemented (server and app)
 - [x] Integration, component and browser tests written
 

@@ -4,7 +4,7 @@
 
 **AC ID**: US-5.7-AC02  
 **Story ID**: [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: High  
 **Test Method**: Integration  
 **Created**: 2026-12-28  
@@ -19,6 +19,10 @@ A planned set or exercise can't be removed (`422 E.SESSION.PLANNED_WORK`); its s
 ## Evidence Required
 
 - `tests/backend/integration/session-correction.integration.test.ts`
+
+## Verification
+
+Verified on 2026-12-28 against [CI run 52266292576](https://github.com/Konstantinospil/FitVibe/actions/runs/52266292576) (pull request #809 at `6b338cc2`, all jobs green), with the tests named above.
 
 ---
 
