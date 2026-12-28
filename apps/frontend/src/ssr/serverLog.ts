@@ -8,6 +8,7 @@ import { withoutPersonalData } from "../utils/errorReporter.js";
 
 type ServerLogLevel = "info" | "warn" | "error";
 
+const UUID_PATTERN = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi;
 const PAGE_SEGMENT = /^\/[a-z0-9_-]*/;
 
 /** `/reset-password?token=…` becomes `/reset-password`, `/sessions/<id>` becomes `/sessions`. */
@@ -35,12 +36,14 @@ export function writeServerLog(
   }
 }
 
+const cleanText = (text: string): string => withoutPersonalData(text).replace(UUID_PATTERN, "[id]");
+
 function describeError(error: unknown): { message: string; stack?: string } {
   if (!(error instanceof Error)) {
-    return { message: withoutPersonalData(String(error)) };
+    return { message: cleanText(String(error)) };
   }
   return {
-    message: withoutPersonalData(error.message),
-    ...(error.stack ? { stack: withoutPersonalData(error.stack) } : {}),
+    message: cleanText(error.message),
+    ...(error.stack ? { stack: cleanText(error.stack) } : {}),
   };
 }

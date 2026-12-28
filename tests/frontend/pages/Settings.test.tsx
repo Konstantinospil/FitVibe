@@ -188,7 +188,8 @@ describe("Settings", () => {
     expect(await screen.findByDisplayValue("Athlete")).toBeInTheDocument();
     expect(screen.getByText("settings.preferences.title")).toBeInTheDocument();
     expect(screen.getByText("settings.privacy.title")).toBeInTheDocument();
-    expect(screen.getByText("settings.security.enabled")).toBeInTheDocument();
+    // Far down the page, so it loads on its own.
+    expect(await screen.findByText("settings.security.enabled")).toBeInTheDocument();
   });
 
   it("shows the panels together once every section has loaded, so none is pushed down", async () => {

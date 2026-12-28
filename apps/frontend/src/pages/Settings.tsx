@@ -28,7 +28,6 @@ import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
 import { DataExportButton } from "../components/profile/DataExportButton";
-import { TwoFactorManagement } from "../components/profile/TwoFactorManagement";
 import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
 import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
@@ -50,6 +49,9 @@ const VibeformRenderer = lazy(async () => ({
 const TrackingConsentDialog = lazy(() => import("../components/tracking/TrackingConsentDialog"));
 // Last on the page and not part of its main content.
 const MeasurementsPanel = lazy(loadMeasurementsPanel);
+const TwoFactorManagement = lazy(async () => ({
+  default: (await import("../components/profile/TwoFactorManagement")).TwoFactorManagement,
+}));
 
 /** Holds the preview's place while it loads. */
 const VIBEFORM_PREVIEW_PLACEHOLDER = (
@@ -574,14 +576,16 @@ const Settings: React.FC = () => {
             <CookiePreferences />
           </TrainingPanel>
 
-          <TrainingPanel title={t("settings.security.title")}>
-            <TwoFactorManagement
-              enabled={twoFactorQuery.data?.enabled ?? false}
-              onStatusChanged={() => twoFactorQuery.refetch()}
-            />
-          </TrainingPanel>
+          {/* Last: these load on their own, so they must not push another panel down. */}
+          <LateTrainingPanel title={t("settings.security.title")}>
+            <TrainingPanel title={t("settings.security.title")}>
+              <TwoFactorManagement
+                enabled={twoFactorQuery.data?.enabled ?? false}
+                onStatusChanged={() => twoFactorQuery.refetch()}
+              />
+            </TrainingPanel>
+          </LateTrainingPanel>
 
-          {/* Last: it loads on its own, so it must not push another panel down. */}
           <LateTrainingPanel title={t("measurements.title")}>
             <MeasurementsPanel />
           </LateTrainingPanel>
