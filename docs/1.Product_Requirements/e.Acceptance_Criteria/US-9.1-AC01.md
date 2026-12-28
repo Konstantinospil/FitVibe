@@ -4,7 +4,7 @@
 
 **AC ID**: US-9.1-AC01
 **Story ID**: [US-9.1](../d.User_stories/US-9.1-structured-logging.md)
-**Status**: Proposed
+**Status**: Verified
 **Priority**: Medium
 **Test Method**: Integration
 **Created**: 2025-01-21
@@ -35,6 +35,10 @@ Integration tests verify log format and PII scanning.
 - `tests/backend/middlewares/request-logger.test.ts`: the fields of a request
 - `tests/frontend/ssr/serverLog.test.ts`: the page server
 - `tests/qa/ci-cd-contract.test.cjs`: the web servers
+
+## Verification
+
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (branch of pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 

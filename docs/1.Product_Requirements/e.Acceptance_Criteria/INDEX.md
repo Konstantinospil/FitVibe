@@ -453,7 +453,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                    | Status   | Test Method | File                               |
 | ----------- | -------------------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-9.1-AC01 | [US-9.1](../d.User_stories/US-9.1-structured-logging.md) | Proposed | Integration | [US-9.1-AC01.md](./US-9.1-AC01.md) |
+| US-9.1-AC01 | [US-9.1](../d.User_stories/US-9.1-structured-logging.md) | Verified | Integration | [US-9.1-AC01.md](./US-9.1-AC01.md) |
 | US-9.1-AC02 | [US-9.1](../d.User_stories/US-9.1-structured-logging.md) | Proposed | Integration | [US-9.1-AC02.md](./US-9.1-AC02.md) |
 
 #### US-9.2: Prometheus Metrics
