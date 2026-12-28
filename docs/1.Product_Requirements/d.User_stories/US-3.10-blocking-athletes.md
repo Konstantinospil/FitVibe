@@ -5,7 +5,7 @@
 **Story ID**: US-3.10  
 **Epic ID**: [E3](../b.Epics/E3-sharing-and-community.md)  
 **Title**: Blocking Athletes  
-**Status**: Done  
+**Status**: Progressing  
 **Story Points**: 3  
 **Priority**: Medium  
 **Created**: 2026-12-27  
@@ -21,7 +21,7 @@
 
 ## Description
 
-An athlete can block another athlete from a shared workout. The Social page lists the blocked athletes, and each can be unblocked there. The blocked athlete is never told.
+An athlete can block another athlete from a shared workout or a comment. The two then see nothing of each other, comments included, and no longer follow each other. The Social page lists the blocked athletes, and each can be unblocked there. The blocked athlete is never told.
 
 ## Related Acceptance Criteria
 
@@ -33,11 +33,11 @@ An athlete can block another athlete from a shared workout. The Social page list
 
 - [FR-011: Sharing & Community](../a.Requirements/FR-011-sharing-and-community.md)
 - [US-3.5: User Following](./US-3.5-user-following.md)
-- ADR-010 (a block overrides every grant), ADR-071 (Social page)
+- ADR-010 (a block overrides every grant), ADR-071 (Social page), ADR-074 (comments and follows)
 
 ## Definition of Done
 
-- [x] All acceptance criteria verified with CI evidence
+- [ ] All acceptance criteria verified with CI evidence
 - [x] Code implemented (server and app)
 - [x] Integration, component and browser tests written
 

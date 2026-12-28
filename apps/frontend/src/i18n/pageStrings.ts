@@ -32,7 +32,8 @@ export type PageStrings =
   | "social"
   | "trackingConsent"
   | "progressPhotos"
-  | "pointsHistory";
+  | "pointsHistory"
+  | "correctWorkout";
 
 type StringsModule = { default: Record<string, unknown> };
 
@@ -52,6 +53,8 @@ const PAGE_STRINGS: Readonly<Record<PageStrings, (language: string) => Promise<S
     import(`./locales/${language}/progressPhotos.json`) as Promise<StringsModule>,
   pointsHistory: (language) =>
     import(`./locales/${language}/pointsHistory.json`) as Promise<StringsModule>,
+  correctWorkout: (language) =>
+    import(`./locales/${language}/correctWorkout.json`) as Promise<StringsModule>,
 };
 
 export function hasOwnLegalStrings(
@@ -71,6 +74,7 @@ const PAGE_STRINGS_BY_PATH: ReadonlyArray<{ pattern: RegExp; page: PageStrings }
   { pattern: /^\/insights$/, page: "insightsSurface" },
   { pattern: /^\/(dashboard|badges)$/, page: "badges" },
   { pattern: /^\/(social|shared|sessions\/[^/]+)$/, page: "social" },
+  { pattern: /^\/sessions\/[^/]+\/correct$/, page: "correctWorkout" },
   { pattern: /^\/points$/, page: "pointsHistory" },
   { pattern: /^\/(journal|settings)$/, page: "trackingConsent" },
   { pattern: /^\/start(\/[^/]+)?$/, page: "liveWorkout" },

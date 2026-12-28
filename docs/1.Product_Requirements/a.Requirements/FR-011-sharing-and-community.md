@@ -111,8 +111,8 @@ Changed from likes 2026-12-03 ([ADR-053](../../2.Technical_Design_Document/2.f.A
 
 Added 2026-12-27 (ADR-071).
 
-- **Block and Unblock**: Users can block another user and take it back; follows between the two have no effect while the block exists
-- **Stronger than Sharing**: While a block exists, neither can see the other's shared workouts or share links, or comment on them
+- **Block and Unblock**: Users can block another user and take it back; a block ends the follows between the two for good (ADR-074)
+- **Stronger than Sharing**: While a block exists, neither can see the other's shared workouts, share links or comments (also not under a third athlete's workout), or comment on them
 - **Own List**: Users see the athletes they have blocked, visible only to themselves; nobody learns that they were blocked
 
 ### Leaderboards

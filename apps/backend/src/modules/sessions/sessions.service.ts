@@ -37,7 +37,11 @@ import {
   ensurePlanExists,
   trimToNull,
 } from "./sessions.normalization.js";
-import { DEFAULT_SESSION_DURATION_MIN, type ScheduleWindow } from "./sessions.schedule.js";
+import {
+  DEFAULT_SESSION_DURATION_MIN,
+  performedTimes,
+  type ScheduleWindow,
+} from "./sessions.schedule.js";
 import { closedPause } from "./sessions.execution.service.js";
 import { assertVisibilityAllowed } from "../users/users.age-policy.js";
 import { archiveWorkoutsForSession } from "../workouts/workouts.repository.js";
@@ -137,29 +141,12 @@ export async function getSessionVibeChanges(
   };
 }
 
-/**
- * A logged workout (manual Log, ADR-042) started at its planned time and lasted
- * its planned length, but it cannot end in the future.
- */
 function resultNoteWithoutResult(): HttpError {
   return new HttpError(
     400,
     "E.SESSION.RESULT_NOTE_WITHOUT_RESULT",
     "result_note is only accepted for a completed session",
   );
-}
-
-function loggedWorkoutTimes(plannedAt: string, durationMin: number, now: Date) {
-  const start = new Date(plannedAt);
-  if (start.getTime() > now.getTime()) {
-    throw new HttpError(
-      422,
-      "E.SESSION.LOG_IN_FUTURE",
-      "A logged workout must have started in the past",
-    );
-  }
-  const end = Math.min(start.getTime() + durationMin * 60_000, now.getTime());
-  return { started_at: start.toISOString(), completed_at: new Date(end).toISOString() };
 }
 
 export async function createOne(
@@ -207,7 +194,7 @@ export async function createOne(
     recurrence_rule: trimToNull(dto.recurrence_rule),
     ...(logging
       ? {
-          ...loggedWorkoutTimes(plannedAt, plannedDurationMin, now),
+          ...performedTimes(plannedAt, plannedDurationMin, now),
           completion_outcome: dto.completion_outcome ?? "completed",
         }
       : {}),

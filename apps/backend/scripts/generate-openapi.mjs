@@ -88,6 +88,14 @@ const exerciseStatusSchema = {
   description:
     "An exercise is done when its sets are; skipped is an explicit athlete action (ADR-043).",
 };
+// Mirrors SESSION_SIZE_LIMITS and SESSION_DURATION_LIMITS of the sessions module.
+const sessionSizeLimits = { exercises: 50, setsPerExercise: 100, sets: 5000 };
+const sessionDurationLimits = { minimum: 5, maximum: 720 };
+const correctedIds = {
+  type: "array",
+  maxItems: sessionSizeLimits.sets,
+  items: { type: "string", format: "uuid" },
+};
 const executionErrors = {
   400: {
     description: "Invalid body (zod field report).",
@@ -286,6 +294,15 @@ const workSec = nullable({
 });
 
 const heartRateBpm = nullable({ type: "integer", minimum: 20, maximum: 250 });
+/** Performed values of a set in a correction (ADR-073). */
+const correctedSetValues = {
+  reps: nullable({ type: "integer", minimum: 0 }),
+  weight_kg: nullable({ type: "number", minimum: 0 }),
+  distance_m: nullable({ type: "number", minimum: 0 }),
+  duration_sec: nullable({ type: "integer", minimum: 0 }),
+  rpe: nullable({ type: "integer", minimum: 1, maximum: 10 }),
+  heart_rate_bpm: heartRateBpm,
+};
 // Free text of a session or exercise, and of a set. Pinned to SESSION_TEXT_LIMITS
 // in sessions.normalization.ts by the contract test.
 const sessionNote = nullable({ type: "string", maxLength: 1000 });
@@ -1309,7 +1326,7 @@ const paths = {
         "",
         "Scheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.",
         "",
-        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises requires reopening it first (409 `E.SESSION.REOPEN_REQUIRED`).",
+        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.",
         "",
         "Sending `exercises` replaces the session's exercises and sets.",
       ].join("\n"),
@@ -1573,6 +1590,37 @@ const paths = {
         200: jsonContent("#/components/schemas/Session"),
         404: jsonContent("#/components/schemas/ErrorResponse"),
         409: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
+  "/sessions/{id}/correct": {
+    post: {
+      ...executionOperation(
+        "Correct a completed workout",
+        [
+          "Send only what changes; it is saved as a whole or not at all. The workout stays completed, so its share, nods, comments and link stay, and its points are recalculated in the background (`points` is null until then) (ADR-073).",
+          "",
+          "`performed` moves the workout: it lasted `duration_min` plus its pauses, and cannot end in the future. A logged workout, which has no plan of its own, moves in the calendar too.",
+          "",
+          "Planned sets and exercises cannot be removed: mark their sets as skipped. An exercise of a block keeps one set per round. Added sets and exercises count as done. Supports Idempotency-Key.",
+        ].join("\n"),
+        { requestBody: "#/components/schemas/CorrectSessionRequest" },
+      ),
+      responses: {
+        200: {
+          description: "The whole workout after the correction.",
+          ...jsonContent("#/components/schemas/SessionWithExercises"),
+        },
+        ...executionErrors,
+        409: {
+          description: "`E.SESSION.NOT_COMPLETED`: the workout is not completed.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        422: {
+          description:
+            "`E.SESSION.PLANNED_WORK`: planned work cannot be removed. `E.SESSION.BLOCK_ROUNDS`: no set can be added to an exercise of a block. `E.SESSION.INVALID_SET`: a skipped set has values. `E.SESSION.LOG_IN_FUTURE`: the workout would start in the future.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
       },
     },
   },
@@ -2738,6 +2786,72 @@ const schemas = {
       },
     },
     required: ["status"],
+    additionalProperties: false,
+  },
+  CorrectSessionRequest: {
+    type: "object",
+    minProperties: 1,
+    properties: {
+      performed: {
+        type: "object",
+        properties: {
+          started_at: { type: "string", format: "date-time" },
+          duration_min: { type: "integer", ...sessionDurationLimits },
+        },
+        required: ["started_at", "duration_min"],
+        additionalProperties: false,
+      },
+      sets: {
+        type: "array",
+        maxItems: sessionSizeLimits.sets,
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", format: "uuid" },
+            status: { type: "string", enum: ["completed", "skipped"] },
+            ...correctedSetValues,
+          },
+          required: ["id", "status"],
+          additionalProperties: false,
+        },
+      },
+      added_sets: {
+        type: "array",
+        maxItems: sessionSizeLimits.setsPerExercise,
+        items: {
+          type: "object",
+          properties: {
+            exercise_row_id: { type: "string", format: "uuid" },
+            ...correctedSetValues,
+          },
+          required: ["exercise_row_id"],
+          additionalProperties: false,
+        },
+      },
+      added_exercises: {
+        type: "array",
+        maxItems: sessionSizeLimits.exercises,
+        items: {
+          type: "object",
+          properties: {
+            exercise_id: { type: "string", format: "uuid" },
+            sets: {
+              type: "array",
+              maxItems: sessionSizeLimits.setsPerExercise,
+              items: {
+                type: "object",
+                properties: correctedSetValues,
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["exercise_id", "sets"],
+          additionalProperties: false,
+        },
+      },
+      removed_set_ids: correctedIds,
+      removed_exercise_row_ids: correctedIds,
+    },
     additionalProperties: false,
   },
   AddSetRequest: {

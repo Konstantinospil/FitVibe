@@ -1175,7 +1175,7 @@
     "/sessions/{id}": {
       "patch": {
         "summary": "Update a session (details, schedule, status, exercises)",
-        "description": "Partial update: only the fields sent change. There is no ETag or If-Match check; the last write wins.\n\nScheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.\n\nStatus: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises requires reopening it first (409 `E.SESSION.REOPEN_REQUIRED`).\n\nSending `exercises` replaces the session's exercises and sets.",
+        "description": "Partial update: only the fields sent change. There is no ETag or If-Match check; the last write wins.\n\nScheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.\n\nStatus: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.\n\nSending `exercises` replaces the session's exercises and sets.",
         "tags": [
           "Sessions"
         ],
@@ -2472,6 +2472,122 @@
             }
           },
           "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{id}/correct": {
+      "post": {
+        "summary": "Correct a completed workout",
+        "description": "Send only what changes; it is saved as a whole or not at all. The workout stays completed, so its share, nods, comments and link stay, and its points are recalculated in the background (`points` is null until then) (ADR-073).\n\n`performed` moves the workout: it lasted `duration_min` plus its pauses, and cannot end in the future. A logged workout, which has no plan of its own, moves in the calendar too.\n\nPlanned sets and exercises cannot be removed: mark their sets as skipped. An exercise of a block keeps one set per round. Added sets and exercises count as done. Supports Idempotency-Key.",
+        "tags": [
+          "Sessions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The whole workout after the correction.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionWithExercises"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body (zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.SESSION.NOT_FOUND`, or the set/exercise is not part of this workout.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`E.SESSION.NOT_COMPLETED`: the workout is not completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.SESSION.PLANNED_WORK`: planned work cannot be removed. `E.SESSION.BLOCK_ROUNDS`: no set can be added to an exercise of a block. `E.SESSION.INVALID_SET`: a skipped set has values. `E.SESSION.LOG_IN_FUTURE`: the workout would start in the future.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8872,6 +8988,214 @@
         "required": [
           "status"
         ],
+        "additionalProperties": false
+      },
+      "CorrectSessionRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "performed": {
+            "type": "object",
+            "properties": {
+              "started_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "duration_min": {
+                "type": "integer",
+                "minimum": 5,
+                "maximum": 720
+              }
+            },
+            "required": [
+              "started_at",
+              "duration_min"
+            ],
+            "additionalProperties": false
+          },
+          "sets": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "completed",
+                    "skipped"
+                  ]
+                },
+                "reps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "weight_kg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "distance_m": {
+                  "type": "number",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "duration_sec": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "rpe": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10,
+                  "nullable": true
+                },
+                "heart_rate_bpm": {
+                  "type": "integer",
+                  "minimum": 20,
+                  "maximum": 250,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "id",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "added_sets": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise_row_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reps": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "weight_kg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "distance_m": {
+                  "type": "number",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "duration_sec": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "nullable": true
+                },
+                "rpe": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10,
+                  "nullable": true
+                },
+                "heart_rate_bpm": {
+                  "type": "integer",
+                  "minimum": 20,
+                  "maximum": 250,
+                  "nullable": true
+                }
+              },
+              "required": [
+                "exercise_row_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "added_exercises": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "exercise_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "sets": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "reps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "nullable": true
+                      },
+                      "weight_kg": {
+                        "type": "number",
+                        "minimum": 0,
+                        "nullable": true
+                      },
+                      "distance_m": {
+                        "type": "number",
+                        "minimum": 0,
+                        "nullable": true
+                      },
+                      "duration_sec": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "nullable": true
+                      },
+                      "rpe": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10,
+                        "nullable": true
+                      },
+                      "heart_rate_bpm": {
+                        "type": "integer",
+                        "minimum": 20,
+                        "maximum": 250,
+                        "nullable": true
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "exercise_id",
+                "sets"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "removed_set_ids": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "removed_exercise_row_ids": {
+            "type": "array",
+            "maxItems": 5000,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
         "additionalProperties": false
       },
       "AddSetRequest": {

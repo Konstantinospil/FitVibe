@@ -105,7 +105,11 @@ describe("Community services", () => {
       await expect(
         feedService.listComments(FEED_ITEM, { limit: 5, offset: 10, viewerId: VIEWER }),
       ).resolves.toEqual([commentView]);
-      expect(repo.listCommentsForFeedItem).toHaveBeenCalledWith(FEED_ITEM, 5, 10);
+      expect(repo.listCommentsForFeedItem).toHaveBeenCalledWith(FEED_ITEM, {
+        limit: 5,
+        offset: 10,
+        viewerId: VIEWER,
+      });
     });
 
     it("doesn't list comments across a block", async () => {
@@ -243,11 +247,12 @@ describe("Community services", () => {
       await expect(feedService.followUserByAlias(VIEWER, "someone")).rejects.toMatchObject(
         refusal(status, code),
       );
-      expect(repo.upsertFollower).not.toHaveBeenCalled();
+      expect(repo.followUnlessBlocked).not.toHaveBeenCalled();
     });
 
     it("keeps the follow when badges and their reconciliation both fail", async () => {
       athlete(OWNER);
+      repo.followUnlessBlocked.mockResolvedValue(true);
       badges.evaluateBadgesForFollow.mockRejectedValue(new Error("badges"));
       projection.markGamificationStale.mockRejectedValue(new Error("stale"));
       await expect(feedService.followUserByAlias(VIEWER, "someone")).resolves.toEqual({

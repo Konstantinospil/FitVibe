@@ -7,7 +7,7 @@ import {
   scheduleGamificationReconciliation,
 } from "../points/gamification-projection.service.js";
 import {
-  upsertFollower,
+  followUnlessBlocked,
   deleteFollower,
   listFollows,
   countFollows,
@@ -42,7 +42,9 @@ export async function followUserByAlias(
     throw new HttpError(403, "E.FEED.FOLLOW_NOT_ALLOWED", "FEED_FOLLOW_NOT_ALLOWED");
   }
 
-  await upsertFollower(followerId, targetUser.id);
+  if (!(await followUnlessBlocked(followerId, targetUser.id))) {
+    throw new HttpError(403, "E.FEED.BLOCKED", "FEED_BLOCKED");
+  }
   try {
     await evaluateBadgesForFollow(followerId);
   } catch (error) {

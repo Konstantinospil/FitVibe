@@ -4,7 +4,7 @@
 
 **AC ID**: US-3.10-AC03  
 **Story ID**: [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md)  
-**Status**: Verified  
+**Status**: Approved  
 **Priority**: High  
 **Test Method**: Component + E2E  
 **Created**: 2026-12-27  
@@ -14,7 +14,7 @@
 
 ## Criterion
 
-A shared workout of another athlete offers "Block", which asks for confirmation and says what it does; afterwards their shared workouts are gone from Home. The Social page, reached from the Dashboard, lists the blocked athletes with "Unblock", and has its own texts for loading, an error and an empty list, in all five languages.
+A shared workout of another athlete, and a comment of someone other than its owner, offers "Block", which asks for confirmation and says what it does; afterwards their shared workouts are gone from Home. The Social page, reached from the Dashboard, lists the blocked athletes with "Unblock", and has its own texts for loading, an error and an empty list, in all five languages.
 
 ## Evidence Required
 
@@ -24,7 +24,7 @@ A shared workout of another athlete offers "Block", which asks for confirmation 
 
 ## Verification
 
-Verified on 2026-12-28 against [CI run 52193602314](https://github.com/Konstantinospil/FitVibe/actions/runs/52193602314) (pull request #809 at `d6936785`, all jobs green), with the tests named above.
+The criterion was extended on 2026-12-28 with comments (ADR-074). Its earlier version was verified in CI run 52193602314; the new part needs a new run.
 
 ---
 

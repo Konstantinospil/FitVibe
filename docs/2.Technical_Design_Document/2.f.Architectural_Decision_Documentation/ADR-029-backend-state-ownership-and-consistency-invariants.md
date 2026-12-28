@@ -94,6 +94,7 @@ This decision extends the older Public/Link/Private visibility model: visibility
 - Derived scoring must be retryable and idempotent.
 - Concurrent derivation attempts for the same completed scoring lifecycle must converge rather than create duplicate current scoring state or surface uniqueness races as normal application behavior.
 - A completed session is stable until an explicit reopen transition.
+- Correcting a completed session (ADR-073) is that transition in one step: it reopens, changes and completes the session in one transaction, keeps its completion time and share, and rescores it.
 - Reopen moves the session back into an editable/unscored lifecycle state and may be used to correct any recorded workout fact, including fields used by scoring.
 - Accuracy of the workout record takes precedence over preserving a previous gamification result. Gamification must reconcile to corrected authoritative workout data.
 - Re-completion reconciles the derived scoring state for that session rather than stacking an unrelated second award.
@@ -218,13 +219,13 @@ A full transactional outbox is not mandated by this ADR. Phase 16 decides whethe
 
 ## Alternatives Considered
 
-| Option | Description | Reason Rejected |
-| --- | --- | --- |
-| Preserve multiple mutable representations | Keep session/feed/actual/legal versions independently synchronized | Creates stale-state risk and recurring reconciliation debt |
-| Make all side effects transactional | Hold source transaction open while queues/providers/derivations run | External systems cannot participate reliably in the same DB transaction and would increase failure coupling |
-| Eventual consistency everywhere | Treat all projections and security/privacy state as eventually consistent | Unacceptable for authorization, privacy, and critical security controls |
-| Continue timestamp-derived legal versions | Infer legal version from translation/filesystem metadata | Does not provide a deliberate legal publication/acceptance boundary |
-| Structured secrets throughout application code | Expose provider-specific objects to consumers | Couples application semantics to secret-provider storage formats |
+| Option                                         | Description                                                               | Reason Rejected                                                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Preserve multiple mutable representations      | Keep session/feed/actual/legal versions independently synchronized        | Creates stale-state risk and recurring reconciliation debt                                                  |
+| Make all side effects transactional            | Hold source transaction open while queues/providers/derivations run       | External systems cannot participate reliably in the same DB transaction and would increase failure coupling |
+| Eventual consistency everywhere                | Treat all projections and security/privacy state as eventually consistent | Unacceptable for authorization, privacy, and critical security controls                                     |
+| Continue timestamp-derived legal versions      | Infer legal version from translation/filesystem metadata                  | Does not provide a deliberate legal publication/acceptance boundary                                         |
+| Structured secrets throughout application code | Expose provider-specific objects to consumers                             | Couples application semantics to secret-provider storage formats                                            |
 
 ---
 
@@ -254,11 +255,12 @@ A full transactional outbox is not mandated by this ADR. Phase 16 decides whethe
 
 ## Status Log
 
-| Version | Date | Change | Author |
-| --- | --- | --- | --- |
-| v1.0 | 2026-09-22 | Accepted state ownership and consistency invariants after Phase 11 product-owner interview | FitVibe Engineering / Product Owner |
-| v1.1 | 2026-09-22 | Clarified bookmark as a durable user access grant (key-door capability); detailed revocation semantics deferred to Phase 12 | FitVibe Engineering / Product Owner |
-| v1.2 | 2026-09-22 | Finalized key-door precedence: unbookmark removes grant; no owner per-user bookmark revoke; link revoke preserves existing bookmark; block and deletion override access | FitVibe Engineering / Product Owner |
-| v1.3 | 2026-09-23 | Corrected gamification authority: completed sessions are primary truth; points/Vibe/badges are recomputable derived state and historical points may be rewritten | FitVibe Engineering / Product Owner |
-| v1.4 | 2026-09-23 | Prioritized workout-record correctness: reopened completed sessions may correct scoring-relevant data; defined hybrid recalculation, convergence and audit-retention policy | FitVibe Engineering / Product Owner |
-| v1.5 | 2026-09-23 | Implemented Phase 13: explicit reopen lifecycle, rebuildable gamification projection, audit revisions, deterministic replay, on-demand stale reconciliation and gap-free points pagination; PR #238 merged after full CI/CodeQL verification | FitVibe Engineering / Product Owner |
+| Version | Date       | Change                                                                                                                                                                                                                                       | Author                              |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| v1.0    | 2026-09-22 | Accepted state ownership and consistency invariants after Phase 11 product-owner interview                                                                                                                                                   | FitVibe Engineering / Product Owner |
+| v1.1    | 2026-09-22 | Clarified bookmark as a durable user access grant (key-door capability); detailed revocation semantics deferred to Phase 12                                                                                                                  | FitVibe Engineering / Product Owner |
+| v1.2    | 2026-09-22 | Finalized key-door precedence: unbookmark removes grant; no owner per-user bookmark revoke; link revoke preserves existing bookmark; block and deletion override access                                                                      | FitVibe Engineering / Product Owner |
+| v1.3    | 2026-09-23 | Corrected gamification authority: completed sessions are primary truth; points/Vibe/badges are recomputable derived state and historical points may be rewritten                                                                             | FitVibe Engineering / Product Owner |
+| v1.4    | 2026-09-23 | Prioritized workout-record correctness: reopened completed sessions may correct scoring-relevant data; defined hybrid recalculation, convergence and audit-retention policy                                                                  | FitVibe Engineering / Product Owner |
+| v1.5    | 2026-09-23 | Implemented Phase 13: explicit reopen lifecycle, rebuildable gamification projection, audit revisions, deterministic replay, on-demand stale reconciliation and gap-free points pagination; PR #238 merged after full CI/CodeQL verification | FitVibe Engineering / Product Owner |
+| v1.6    | 2026-12-28 | Correcting a completed session in one step (ADR-073)                                                                                                                                                                                         |                                     |

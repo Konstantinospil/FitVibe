@@ -32,6 +32,7 @@ import {
   loadBadges,
   loadCalendar,
   loadCookie,
+  loadCorrectWorkout,
   loadDashboard,
   loadHome,
   loadInsights,
@@ -66,6 +67,7 @@ const Home = lazy(loadHome);
 const Calendar = lazy(loadCalendar);
 const Journal = lazy(withPageStrings(loadJournal, "trackingConsent"));
 const SessionDetail = lazy(withPageStrings(loadSessionDetail, "social"));
+const CorrectWorkout = lazy(withPageStrings(loadCorrectWorkout, "correctWorkout"));
 const Log = lazy(loadLog);
 const StartWorkout = lazy(withPageStrings(loadStartWorkout, "liveWorkout"));
 const LiveWorkout = lazy(withPageStrings(loadLiveWorkout, "liveWorkout"));
@@ -193,6 +195,7 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
             <Route path="calendar" element={page(<Calendar />)} />
             <Route path="journal" element={page(<Journal />)} />
             <Route path="sessions/:id" element={page(<SessionDetail />)} />
+            <Route path="sessions/:id/correct" element={page(<CorrectWorkout />)} />
             <Route path="log" element={page(<Log />)} />
             <Route path="start" element={page(<StartWorkout />)} />
             <Route path="start/:id" element={page(<LiveWorkout />)} />

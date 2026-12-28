@@ -385,7 +385,7 @@
   "block": {
     "action": "Block {{name}}",
     "title": "Block {{name}}?",
-    "message": "You will no longer see each other's shared workouts, share links and follower lists, and can't follow, nod or comment. {{name}} isn't told. You can take it back on the Social page.",
+    "message": "You will no longer see each other's shared workouts, comments, share links and follower lists, and can't follow, nod or comment. If you follow each other, that ends for good. {{name}} isn't told. You can take the block back on the Social page.",
     "confirm": "Block",
     "error": "That didn't work. Try again."
   },
@@ -662,7 +662,8 @@
     "copiedFrom": "Copied from {{name}}.",
     "added": "Added",
     "workTime": "Time on the set: {{value}}",
-    "continue": "Continue workout"
+    "continue": "Continue workout",
+    "correct": "Correct workout"
   },
   "sessionBlocks": {
     "kind": {

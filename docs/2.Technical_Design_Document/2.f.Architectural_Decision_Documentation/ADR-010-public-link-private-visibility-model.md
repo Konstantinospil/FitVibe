@@ -122,3 +122,4 @@ Disable `public_feed_enabled`; public discovery can be removed without changing 
 - **1.1 (2026-09-22):** Accepted first-class `followers` visibility and explicit key-door access model: owner/bookmark/public/follower/link grants with block/deletion overrides.
 - **1.2 (2026-09-22):** Reconciled the target link-grant rule with the live schema decision that `share_links` must not be recreated; Phase 12 does not implement an implicit or substitute link-token store.
 - **1.3 (2026-12-27):** Link tokens implemented as `session_share_links` (ADR-071, #808 A5).
+- **1.4 (2026-12-28):** A block also hides comments between the two athletes and ends their follows (ADR-074).

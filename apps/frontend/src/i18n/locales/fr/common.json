@@ -385,7 +385,7 @@
   "block": {
     "action": "Bloquer {{name}}",
     "title": "Bloquer {{name}} ?",
-    "message": "Vous ne verrez plus les entraînements partagés, les liens et les listes d'abonnés l'un de l'autre, et ne pourrez plus vous suivre, vous saluer ni commenter. {{name}} n'en est pas informé. Vous pouvez l'annuler sur la page Social.",
+    "message": "Vous ne verrez plus les entraînements partagés, les commentaires, les liens et les listes d'abonnés l'un de l'autre, et ne pourrez plus vous suivre, vous saluer ni commenter. Si vous vous suivez, cela prend fin définitivement. {{name}} n'en est pas informé. Vous pouvez lever le blocage sur la page Social.",
     "confirm": "Bloquer",
     "error": "Cela n'a pas fonctionné. Réessayez."
   },
@@ -662,7 +662,8 @@
     "copiedFrom": "Copié depuis {{name}}.",
     "added": "Ajout",
     "workTime": "Temps de la série : {{value}}",
-    "continue": "Reprendre la séance"
+    "continue": "Reprendre la séance",
+    "correct": "Corriger la séance"
   },
   "sessionBlocks": {
     "kind": {

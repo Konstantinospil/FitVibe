@@ -18,6 +18,7 @@ import {
   RecordSetSchema,
   AddSetSchema,
   AddExerciseSchema,
+  CorrectSessionSchema,
 } from "../../../apps/backend/src/modules/sessions/sessions.controller.js";
 import {
   FEED_BLOCK_PAGE_DEFAULT_LIMIT,
@@ -101,6 +102,7 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "RecordSetRequest", schema: RecordSetSchema },
   { name: "AddSetRequest", schema: AddSetSchema },
   { name: "AddExerciseRequest", schema: AddExerciseSchema },
+  { name: "CorrectSessionRequest", schema: CorrectSessionSchema },
   { name: "ReportFeedItemRequest", schema: ReportFeedItemSchema },
   { name: "UpdateProfileRequest", schema: UpdateProfileSchema },
   { name: "UpdatePreferencesRequest", schema: UpdatePreferencesSchema },

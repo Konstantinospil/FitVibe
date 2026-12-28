@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button, TextareaControl } from "@fitvibe/ui";
+import { BlockButton } from "./BlockButton";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
 import { ReportForm } from "./ReportForm";
 import { RetryErrorPanel, StatusPanel } from "./StatusPanel";
@@ -14,16 +15,12 @@ export interface FeedCommentsProps {
   feedItemId: string;
   /** The signed-in athlete; they may remove their own comments. */
   viewerId?: string;
-  /** The workout's owner may remove any comment on it (US-3.4). */
-  viewerOwnsWorkout: boolean;
+  /** Whose workout it is: they may remove any comment on it (US-3.4). */
+  ownerId: string;
 }
 
 /** Comments on one shared workout: the list, a box to add one, removal, and reports. */
-export const FeedComments: React.FC<FeedCommentsProps> = ({
-  feedItemId,
-  viewerId,
-  viewerOwnsWorkout,
-}) => {
+export const FeedComments: React.FC<FeedCommentsProps> = ({ feedItemId, viewerId, ownerId }) => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const fieldId = useId();
@@ -84,7 +81,7 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
                 })}
               </p>
               <p>{comment.body}</p>
-              {viewerOwnsWorkout || comment.author.id === viewerId ? (
+              {ownerId === viewerId || comment.author.id === viewerId ? (
                 <Button
                   size="sm"
                   variant="ghost"
@@ -104,6 +101,15 @@ export const FeedComments: React.FC<FeedCommentsProps> = ({
                 >
                   {t("feedWorkout.comments.report")}
                 </Button>
+              ) : null}
+              {/* Blocking the workout's owner is offered above, and closes the workout. */}
+              {comment.author.id !== viewerId && comment.author.id !== ownerId ? (
+                <BlockButton
+                  size="sm"
+                  username={comment.author.username}
+                  name={comment.author.displayName || comment.author.username}
+                  onBlocked={() => void refresh()}
+                />
               ) : null}
               {reportedId === comment.id ? (
                 <ReportForm

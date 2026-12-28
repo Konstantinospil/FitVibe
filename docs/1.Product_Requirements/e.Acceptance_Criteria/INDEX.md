@@ -172,9 +172,9 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID        | Story                                                     | Status   | Test Method     | File                                 |
 | ------------ | --------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
-| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
+| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Approved | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
 | US-3.10-AC02 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC02.md](./US-3.10-AC02.md) |
-| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
+| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Approved | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
 
 #### US-3.11: Share Links
 
@@ -283,6 +283,14 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | ----------- | ---------------------------------------------------- | -------- | ------------------ | ---------------------------------- |
 | US-5.6-AC01 | [US-5.6](../d.User_stories/US-5.6-import-testing.md) | Proposed | Fuzz + fixtures    | [US-5.6-AC01.md](./US-5.6-AC01.md) |
 | US-5.6-AC02 | [US-5.6](../d.User_stories/US-5.6-import-testing.md) | Proposed | Unit + Integration | [US-5.6-AC02.md](./US-5.6-AC02.md) |
+
+#### US-5.7: Correct a Finished Workout
+
+| AC ID       | Story                                                            | Status   | Test Method     | File                               |
+| ----------- | ---------------------------------------------------------------- | -------- | --------------- | ---------------------------------- |
+| US-5.7-AC01 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Proposed | Integration     | [US-5.7-AC01.md](./US-5.7-AC01.md) |
+| US-5.7-AC02 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Proposed | Integration     | [US-5.7-AC02.md](./US-5.7-AC02.md) |
+| US-5.7-AC03 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Proposed | Component + E2E | [US-5.7-AC03.md](./US-5.7-AC03.md) |
 
 ### Epic 6: Privacy & GDPR
 

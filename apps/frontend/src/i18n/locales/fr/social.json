@@ -13,7 +13,7 @@
   },
   "blocked": {
     "title": "Athlètes bloqués",
-    "description": "Ils ne voient pas ce que vous partagez et vous ne voyez pas ce qu'ils partagent. Personne n'est informé d'un blocage.",
+    "description": "Ils ne voient pas ce que vous partagez ou commentez et vous ne voyez rien d'eux. Personne n'est informé d'un blocage.",
     "since": "Bloqué le {{date}}",
     "unblock": "Débloquer",
     "unblockFor": "Débloquer {{name}}",

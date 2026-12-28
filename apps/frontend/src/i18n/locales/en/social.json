@@ -13,7 +13,7 @@
   },
   "blocked": {
     "title": "Blocked athletes",
-    "description": "They can't see what you share, and you don't see what they share. Nobody is told that they are blocked.",
+    "description": "They can't see what you share or comment, and you don't see what they do. Nobody is told that they are blocked.",
     "since": "Blocked on {{date}}",
     "unblock": "Unblock",
     "unblockFor": "Unblock {{name}}",

@@ -294,6 +294,24 @@ describe("FeedWorkoutDialog", () => {
   });
 
   describe("comments", () => {
+    it("blocks the author of a comment, and then asks for the comments again", async () => {
+      vi.mocked(api.blockUser).mockResolvedValue(undefined as never);
+      mocked.comments.mockResolvedValueOnce({
+        comments: [
+          comment(),
+          comment({ id: "c-2", author: { id: "owner-1", username: "ana", displayName: "Ana" } }),
+        ],
+      });
+      renderDialog();
+      fireEvent.click(await screen.findByRole("button", { name: "block.action(Bo)" }));
+      // The workout's owner is blocked from the workout itself, not a second time here.
+      expect(screen.getAllByRole("button", { name: "block.action(Ana)" })).toHaveLength(1);
+      fireEvent.click(screen.getByRole("button", { name: "block.confirm" }));
+      expect(await screen.findByText("feedWorkout.comments.empty")).toBeInTheDocument();
+      expect(api.blockUser).toHaveBeenCalledWith("bo");
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
     it("lists comments and posts a new one", async () => {
       mocked.comments.mockResolvedValue({ comments: [comment()] });
       mocked.addComment.mockResolvedValue(comment({ id: "c-2", body: "Nice" }));

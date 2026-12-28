@@ -45,7 +45,7 @@ export async function toFeedListItems<Id extends string | null>(
   const sessionIds = rows.map((row) => row.session_id).filter(isPresent);
   const nobody = Promise.resolve(new Set<string>());
   const [stats, nodded, bookmarked, followed] = await Promise.all([
-    getFeedItemStats(feedItemIds),
+    getFeedItemStats(feedItemIds, viewerId ?? undefined),
     viewerId ? findUserNoddedFeedItems(viewerId, feedItemIds) : nobody,
     viewerId ? findUserBookmarkedSessions(viewerId, sessionIds) : nobody,
     viewerId

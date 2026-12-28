@@ -13,7 +13,7 @@
   },
   "blocked": {
     "title": "Atletas bloqueados",
-    "description": "No ven lo que compartes y tú no ves lo que comparten. A nadie se le avisa de que está bloqueado.",
+    "description": "No ven lo que compartes o comentas y tú no ves lo suyo. A nadie se le avisa de que está bloqueado.",
     "since": "Bloqueado el {{date}}",
     "unblock": "Desbloquear",
     "unblockFor": "Desbloquear a {{name}}",

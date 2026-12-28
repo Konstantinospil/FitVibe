@@ -1,3 +1,4 @@
+import { TRAINING_TIME_UNITS } from "../../config/trainingSurfaces";
 import type {
   SessionBlock,
   SessionExercise,
@@ -99,7 +100,7 @@ export function fieldsFor(set: SessionExerciseSet): readonly SetMetricField[] {
   return [...(targeted.length > 0 ? targeted : DEFAULT_FIELDS), ...resultOnly];
 }
 
-const MS_PER_SECOND = 1000;
+const MS_PER_SECOND = TRAINING_TIME_UNITS.millisecondsPerSecond;
 
 const secondsSince = (value: string, now: number) =>
   Math.max(0, Math.floor((now - new Date(value).getTime()) / MS_PER_SECOND));

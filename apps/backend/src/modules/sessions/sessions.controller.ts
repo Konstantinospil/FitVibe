@@ -13,6 +13,7 @@ import {
   cloneOne,
   applyRecurrence,
 } from "./sessions.service.js";
+import { correctOne } from "./sessions.correction.service.js";
 import { getSessionEstimate } from "./sessions.estimation.service.js";
 import { listSessionMarks } from "./sessions.marks.service.js";
 import {
@@ -43,6 +44,9 @@ import {
   readSessionPhoto,
   saveSessionPhoto,
 } from "./sessions.photo.service.js";
+
+/** Most exercises and sets one workout may hold in a request. */
+const SESSION_SIZE_LIMITS = { exercises: 50, setsPerExercise: 100, sets: 5000 } as const;
 
 /** One water (ml) or food-energy (kcal) entry, within its kind's limit (ADR-045). */
 const intakeEntrySchema = z
@@ -108,12 +112,16 @@ const heartRateSchema = z
   .nullable()
   .optional();
 
-const setMetricFields = {
+const performedMetricFields = {
   reps: z.number().int().min(0).nullable().optional(),
   weight_kg: z.number().min(0).nullable().optional(),
   distance_m: z.number().min(0).nullable().optional(),
   duration_sec: z.number().int().min(0).nullable().optional(),
   rpe: z.number().int().min(RPE_LIMITS.min).max(RPE_LIMITS.max).nullable().optional(),
+};
+
+const setMetricFields = {
+  ...performedMetricFields,
   rest_sec: z.number().int().min(0).nullable().optional(),
 };
 
@@ -151,7 +159,7 @@ const sessionExerciseSchema = z
     notes: noteSchema,
     planned: plannedAttributesSchema.nullable().optional(),
     actual: actualAttributesSchema.nullable().optional(),
-    sets: z.array(sessionSetSchema).max(100).optional(),
+    sets: z.array(sessionSetSchema).max(SESSION_SIZE_LIMITS.setsPerExercise).optional(),
     /** ADR-046: the `ref` of this exercise's block in the same request. */
     block_ref: z.number().int().min(1).nullable().optional(),
   })
@@ -205,7 +213,7 @@ const createSchema = z.object({
   /** ADR-044: only with status "completed". */
   result_note: noteSchema,
   recurrence_rule: z.string().max(255).nullable().optional(),
-  exercises: z.array(sessionExerciseSchema).max(50).optional(),
+  exercises: z.array(sessionExerciseSchema).max(SESSION_SIZE_LIMITS.exercises).optional(),
   blocks: blocksSchema,
   /** ADR-045: only with status "completed". */
   intake: z.array(intakeEntrySchema).max(INTAKE_LIMITS.maxEntriesPerLog).optional(),
@@ -233,12 +241,59 @@ const updateSchema = z
     started_at: z.string().datetime().optional(),
     completed_at: z.string().datetime().optional(),
     calories: z.number().int().min(0).nullable().optional(),
-    exercises: z.array(sessionExerciseSchema).max(50).optional(),
+    exercises: z.array(sessionExerciseSchema).max(SESSION_SIZE_LIMITS.exercises).optional(),
     blocks: blocksSchema,
   })
   .strict();
 
 export const UpdateSessionSchema = updateSchema;
+
+const correctedSetFields = { ...performedMetricFields, heart_rate_bpm: heartRateSchema };
+const correctedIds = z.array(z.string().uuid()).max(SESSION_SIZE_LIMITS.sets).optional();
+
+/** ADR-073: only what the athlete corrects in a completed workout. */
+export const CorrectSessionSchema = z
+  .object({
+    performed: z
+      .object({ started_at: z.string().datetime(), duration_min: plannedDurationSchema })
+      .strict()
+      .optional(),
+    sets: z
+      .array(
+        z
+          .object({
+            id: z.string().uuid(),
+            status: z.enum(["completed", "skipped"]),
+            ...correctedSetFields,
+          })
+          .strict(),
+      )
+      .max(SESSION_SIZE_LIMITS.sets)
+      .optional(),
+    added_sets: z
+      .array(z.object({ exercise_row_id: z.string().uuid(), ...correctedSetFields }).strict())
+      .max(SESSION_SIZE_LIMITS.setsPerExercise)
+      .optional(),
+    added_exercises: z
+      .array(
+        z
+          .object({
+            exercise_id: z.string().uuid(),
+            sets: z
+              .array(z.object(correctedSetFields).strict())
+              .max(SESSION_SIZE_LIMITS.setsPerExercise),
+          })
+          .strict(),
+      )
+      .max(SESSION_SIZE_LIMITS.exercises)
+      .optional(),
+    removed_set_ids: correctedIds,
+    removed_exercise_row_ids: correctedIds,
+  })
+  .strict()
+  .refine((value) => Object.values(value).some((part) => part !== undefined), {
+    message: "Nothing to correct",
+  });
 
 const cloneSchema = z
   .object({
@@ -455,6 +510,28 @@ export async function reopenSessionHandler(req: Request, res: Response): Promise
 
   const reopened = await reopenOne(userId, id);
   res.json(reopened);
+}
+
+/** POST /sessions/:id/correct (ADR-073) */
+export async function correctSessionHandler(req: Request, res: Response): Promise<void> {
+  const userId = requireUserId(req);
+  const id = readRouteParam(req.params.id, "id");
+  const parsed = CorrectSessionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.flatten() });
+    return;
+  }
+  const correct = () => correctOne(userId, id, parsed.data);
+  const handled = await handleIdempotentRequest(
+    req,
+    res,
+    userId,
+    { session_id: id, ...parsed.data },
+    async () => ({ status: 200, body: await correct() }),
+  );
+  if (!handled) {
+    res.json(await correct());
+  }
 }
 
 export async function getSessionEstimateHandler(req: Request, res: Response): Promise<void> {

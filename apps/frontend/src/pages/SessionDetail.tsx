@@ -34,6 +34,7 @@ import { ShareLinkPanel } from "../components/composites/ShareLinkPanel";
 import { SessionResultPanel } from "../components/composites/SessionResultPanel";
 import { SessionIntakePanel } from "../components/composites/SessionIntakePanel";
 import { isVibeKey } from "../constants/vibes";
+import { correctSessionPath, sessionPath, sessionQueryKey } from "../lib/sessions/sessionPaths";
 import { plannedStartFromInput } from "../lib/sessions/plannedStart";
 import { FEED_QUERY_KEY } from "../lib/feed/feedQuery";
 import { LIBRARY_WORKOUTS_PATH, LIBRARY_WORKOUTS_QUERY_KEY } from "../lib/workouts/workoutQuery";
@@ -97,8 +98,8 @@ const SessionExercises: React.FC<{ session: SessionWithExercises }> = ({ session
 /**
  * Read view of one of the athlete's sessions (`/sessions/:id`): schedule, status,
  * prescription and recorded sets, and awarded points once completed. The owner can
- * start a planned session and reuse any session as a new private one; completed
- * records are not edited here.
+ * start a planned session, correct a completed one (`CorrectWorkout`) and reuse any
+ * session as a new private one.
  */
 const SessionDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -109,7 +110,7 @@ const SessionDetail: React.FC = () => {
   const [copyDate, setCopyDate] = useState("");
   const [workoutName, setWorkoutName] = useState<string | null>(null);
   // The server decides who may read a session; ownership only decides which actions show.
-  const queryKey = useMemo(() => ["session-detail", id] as const, [id]);
+  const queryKey = useMemo(() => sessionQueryKey(id), [id]);
   const query = useQuery({
     queryKey,
     queryFn: () => getSession(id!),
@@ -163,7 +164,7 @@ const SessionDetail: React.FC = () => {
       }),
     onSuccess: async (copy) => {
       await queryClient.invalidateQueries({ queryKey: CALENDAR_QUERY_KEY });
-      void navigate(`/sessions/${copy.id}`);
+      void navigate(sessionPath(copy.id));
     },
   });
 
@@ -262,6 +263,13 @@ const SessionDetail: React.FC = () => {
                   }
                 >
                   {inFeed ? t("sessionDetail.stopSharing") : t("sessionDetail.shareToFeed")}
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => void navigate(correctSessionPath(session.id))}
+                >
+                  {t("sessionDetail.correct")}
                 </Button>
                 {share.isError ? (
                   <FormFeedback tone="danger">{t("sessionDetail.saveError")}</FormFeedback>

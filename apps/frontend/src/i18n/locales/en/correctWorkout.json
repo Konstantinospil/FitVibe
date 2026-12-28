@@ -1,0 +1,7 @@
+{
+  "intro": "Change what isn't right. Your points are recalculated after saving. The plan stays: untick a planned set you didn't do.",
+  "done": "Done",
+  "save": "Save correction",
+  "cancel": "Cancel",
+  "error": "The correction couldn't be saved. Check the values and try again."
+}

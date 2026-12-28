@@ -55,6 +55,11 @@ const conditionalRoutes = [
   { mode: "athlete", path: "/sessions/:id", fixture: "a session the athlete owns (dynamic id)" },
   {
     mode: "athlete",
+    path: "/sessions/:id/correct",
+    fixture: "a completed workout the athlete owns (dynamic id)",
+  },
+  {
+    mode: "athlete",
     path: "/start/:id",
     fixture: "a workout the athlete has started (dynamic id)",
   },

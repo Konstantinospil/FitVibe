@@ -14,6 +14,7 @@ export const NESTED_TRANSLATION_NAMESPACES = [
   "pointsHistory",
   "trackingConsent",
   "progressPhotos",
+  "correctWorkout",
 ] as const;
 
 /**

@@ -178,11 +178,7 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
         ) : null}
 
         {feedItemId ? (
-          <FeedComments
-            feedItemId={feedItemId}
-            viewerId={viewerId}
-            viewerOwnsWorkout={ownWorkout}
-          />
+          <FeedComments feedItemId={feedItemId} viewerId={viewerId} ownerId={item.user.id} />
         ) : (
           <p className="typography-supporting text-secondary">{t("feedWorkout.noLongerShared")}</p>
         )}

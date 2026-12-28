@@ -98,6 +98,7 @@ export const TRAINING_DATA_CONFIG = {
 } as const;
 
 export const TRAINING_TIME_UNITS = {
+  millisecondsPerSecond: 1_000,
   millisecondsPerMinute: 60_000,
   minutesPerHour: 60,
   minutesPerDay: 1_440,

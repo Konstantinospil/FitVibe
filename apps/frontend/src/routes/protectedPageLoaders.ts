@@ -38,6 +38,7 @@ export const loadHome = memoizeImport(() => import("../pages/Home"));
 export const loadCalendar = memoizeImport(() => import("../pages/Calendar"));
 export const loadJournal = memoizeImport(() => import("../pages/Journal"));
 export const loadSessionDetail = memoizeImport(() => import("../pages/SessionDetail"));
+export const loadCorrectWorkout = memoizeImport(() => import("../pages/CorrectWorkout"));
 export const loadLog = memoizeImport(() => import("../pages/Log"));
 export const loadStartWorkout = memoizeImport(() => import("../pages/StartWorkout"));
 export const loadLiveWorkout = memoizeImport(() => import("../pages/LiveWorkout"));
@@ -82,6 +83,7 @@ const DYNAMIC_PAGE_LOADERS: ReadonlyArray<{
   load: () => Promise<ModuleWithDefault>;
 }> = [
   { pattern: /^\/sessions\/[^/]+$/, load: loadSessionDetail },
+  { pattern: /^\/sessions\/[^/]+\/correct$/, load: loadCorrectWorkout },
   { pattern: /^\/start\/[^/]+$/, load: loadLiveWorkout },
 ];
 

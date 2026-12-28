@@ -202,6 +202,12 @@ const accessibilityPages = [
     ready: ["h1:has-text('Axe logged workout')"],
   },
   {
+    name: "Correct workout",
+    path: () => `/sessions/${stepTwoSessions.completedId}/correct`,
+    requiresAuth: true,
+    ready: [".log-set input"],
+  },
+  {
     name: "Live workout",
     path: () => `/start/${stepTwoSessions.liveId}`,
     requiresAuth: true,

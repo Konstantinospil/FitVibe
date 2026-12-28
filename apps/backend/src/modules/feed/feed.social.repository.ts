@@ -1,3 +1,4 @@
+import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
 import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
 
@@ -51,8 +52,38 @@ export async function deleteFollower(followerId: string, followingId: string): P
   return db(FOLLOWERS_TABLE).where({ follower_id: followerId, following_id: followingId }).del();
 }
 
-export async function upsertFollower(followerId: string, followingId: string): Promise<boolean> {
-  const insertQuery = db<FollowerLinkRow>(FOLLOWERS_TABLE)
+/**
+ * Follows and blocks between the same two athletes run one after the other, so a
+ * follow sent at the same moment can't outlive the block.
+ */
+async function lockAthletePair(trx: Knex.Transaction, userA: string, userB: string) {
+  const [first, second] = [userA, userB].sort();
+  await trx.raw("SELECT pg_advisory_xact_lock(hashtext(?))", [
+    `fitvibe:athlete-pair:${first}:${second}`,
+  ]);
+}
+
+/** Follows the athlete, or returns false when a block stands between the two. */
+export async function followUnlessBlocked(
+  followerId: string,
+  followingId: string,
+): Promise<boolean> {
+  return db.transaction(async (trx) => {
+    await lockAthletePair(trx, followerId, followingId);
+    if (await hasBlockRelation(followerId, followingId, trx)) {
+      return false;
+    }
+    await upsertFollower(followerId, followingId, trx);
+    return true;
+  });
+}
+
+export async function upsertFollower(
+  followerId: string,
+  followingId: string,
+  executor: Knex = db,
+): Promise<boolean> {
+  const insertQuery = executor<FollowerLinkRow>(FOLLOWERS_TABLE)
     .insert({
       follower_id: followerId,
       following_id: followingId,
@@ -104,8 +135,12 @@ export async function countFollows(options: FollowListOptions): Promise<number> 
   return Number(row[0]?.count ?? 0);
 }
 
-export async function hasBlockRelation(userA: string, userB: string): Promise<boolean> {
-  const row = await db<{ blocker_id: string; blocked_id: string }>(USER_BLOCKS_TABLE)
+export async function hasBlockRelation(
+  userA: string,
+  userB: string,
+  executor: Knex = db,
+): Promise<boolean> {
+  const row = await executor<{ blocker_id: string; blocked_id: string }>(USER_BLOCKS_TABLE)
     .select("blocker_id")
     .whereIn("blocker_id", [userA, userB])
     .whereIn("blocked_id", [userA, userB])
@@ -113,22 +148,19 @@ export async function hasBlockRelation(userA: string, userB: string): Promise<bo
   return Boolean(row);
 }
 
-export async function insertBlock(blockerId: string, blockedId: string): Promise<boolean> {
-  const insertQuery = db(USER_BLOCKS_TABLE)
-    .insert({
-      blocker_id: blockerId,
-      blocked_id: blockedId,
-    })
-    .onConflict(["blocker_id", "blocked_id"])
-    .ignore();
-  const result = await insertQuery;
-  if (Array.isArray(result)) {
-    return result.length > 0;
-  }
-  if (typeof result === "number") {
-    return result > 0;
-  }
-  return true;
+/** Blocks the athlete and ends the follows between the two, in both directions (ADR-074). */
+export async function insertBlock(blockerId: string, blockedId: string): Promise<void> {
+  await db.transaction(async (trx) => {
+    await lockAthletePair(trx, blockerId, blockedId);
+    await trx(USER_BLOCKS_TABLE)
+      .insert({ blocker_id: blockerId, blocked_id: blockedId })
+      .onConflict(["blocker_id", "blocked_id"])
+      .ignore();
+    await trx(FOLLOWERS_TABLE)
+      .where({ follower_id: blockerId, following_id: blockedId })
+      .orWhere({ follower_id: blockedId, following_id: blockerId })
+      .del();
+  });
 }
 
 export async function deleteBlock(blockerId: string, blockedId: string): Promise<number> {

@@ -385,7 +385,7 @@
   "block": {
     "action": "{{name}} blockieren",
     "title": "{{name}} blockieren?",
-    "message": "Ihr seht geteilte Trainings, Links und Follower-Listen des anderen nicht mehr und könnt einander nicht folgen, zunicken oder kommentieren. {{name}} erfährt davon nichts. Auf der Seite „Social“ kannst du es zurücknehmen.",
+    "message": "Ihr seht geteilte Trainings, Kommentare, Links und Follower-Listen des anderen nicht mehr und könnt einander nicht folgen, zunicken oder kommentieren. Folgt ihr einander, endet das dauerhaft. {{name}} erfährt davon nichts. Die Blockierung kannst du auf der Seite „Social“ aufheben.",
     "confirm": "Blockieren",
     "error": "Das hat nicht geklappt. Versuche es noch einmal."
   },
@@ -662,7 +662,8 @@
     "copiedFrom": "Kopiert von {{name}}.",
     "added": "Hinzugefügt",
     "workTime": "Zeit für den Satz: {{value}}",
-    "continue": "Training fortsetzen"
+    "continue": "Training fortsetzen",
+    "correct": "Training korrigieren"
   },
   "sessionBlocks": {
     "kind": {

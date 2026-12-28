@@ -124,6 +124,7 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   sessions_list: { points: 60, duration: 60 },
   sessions_recurrence: { points: 10, duration: 60 },
   sessions_reopen: { points: 10, duration: 60 },
+  sessions_correct: { points: 10, duration: 60 },
   sessions_update: { points: 30, duration: 60 },
   // Live workout commands (ADR-043): one call per recorded set, pause or change.
   sessions_execution: { points: 120, duration: 60 },

@@ -19,6 +19,7 @@ const NAMESPACES = [
   "pointsHistory",
   "trackingConsent",
   "progressPhotos",
+  "correctWorkout",
 ];
 
 module.exports = { NAMESPACES };

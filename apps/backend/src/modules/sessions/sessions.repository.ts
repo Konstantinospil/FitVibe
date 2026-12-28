@@ -250,7 +250,8 @@ function toSessionInterval(value: DatabaseInterval): string | null {
   return `P${date}${time ? `T${time}` : date ? "" : "T0S"}`;
 }
 
-const PLANNED_SET_COLUMNS = [
+/** Columns of a set's prescription; all empty for a set without a target (ADR-042). */
+export const PLANNED_SET_COLUMNS = [
   "planned_reps",
   "planned_weight_kg",
   "planned_distance_m",

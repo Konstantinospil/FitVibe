@@ -230,17 +230,26 @@ describe("Feed Service", () => {
       };
 
       mockUsersRepo.findUserByUsername.mockResolvedValue(targetUser);
-      mockFeedRepo.upsertFollower.mockResolvedValue(undefined);
+      mockFeedRepo.followUnlessBlocked.mockResolvedValue(true);
 
       await feedService.followUserByAlias(userId, "targetuser");
 
-      expect(mockFeedRepo.upsertFollower).toHaveBeenCalledWith(userId, targetUser.id);
+      expect(mockFeedRepo.followUnlessBlocked).toHaveBeenCalledWith(userId, targetUser.id);
+    });
+
+    it("refuses a follow when a block arrives at the same moment", async () => {
+      mockUsersRepo.findUserByUsername.mockResolvedValue({ id: "target-user" } as never);
+      mockFeedRepo.followUnlessBlocked.mockResolvedValue(false);
+      await expect(feedService.followUserByAlias(userId, "targetuser")).rejects.toMatchObject({
+        code: "E.FEED.BLOCKED",
+      });
+      expect(mockBadgesService.evaluateBadgesForFollow).not.toHaveBeenCalled();
     });
 
     it("should keep the follow and schedule existing reconciliation when badge evaluation fails", async () => {
       const targetUser = { id: "target-user", username: "targetuser" };
       mockUsersRepo.findUserByUsername.mockResolvedValue(targetUser);
-      mockFeedRepo.upsertFollower.mockResolvedValue(undefined);
+      mockFeedRepo.followUnlessBlocked.mockResolvedValue(true);
       mockBadgesService.evaluateBadgesForFollow.mockRejectedValueOnce(new Error("badge failure"));
 
       await expect(feedService.followUserByAlias(userId, "targetuser")).resolves.toEqual({
@@ -451,7 +460,7 @@ describe("Feed Service", () => {
 
       const result = await feedService.listBookmarks(userId, { limit: 50, offset: 0 });
 
-      expect(mockFeedRepo.getFeedItemStats).toHaveBeenCalledWith([feedItemId]);
+      expect(mockFeedRepo.getFeedItemStats).toHaveBeenCalledWith([feedItemId], userId);
       expect(result).toMatchObject({
         total: 2,
         bookmarks: [
