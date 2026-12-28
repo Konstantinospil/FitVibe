@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { withShortFormRoutes } from "./openapi-routes.mjs";
 
 /** Mirrors VIBEFORM_TEMPLATE_VERSIONS; the OpenAPI contract test compares them. */
 const VIBEFORM_TEMPLATE_CODES = ["flow", "standard", "broad", "slender"];
@@ -9,7 +10,7 @@ const info = {
   title: "FitVibe API",
   version: API_VERSION,
   description:
-    "OpenAPI specification for the FitVibe REST API. Generated from documentation anchors until automated zod-to-openapi wiring is complete.",
+    "OpenAPI specification for the FitVibe REST API. A test compares it with the routes and the request validation of the server.",
   contact: {
     name: "FitVibe Engineering",
     url: "https://fitvibe.app",
@@ -200,6 +201,7 @@ function measurementPaths(collection, kind) {
       post: {
         ...shared,
         summary: `Create a ${kind} measurement definition (admin)`,
+        "x-required-role": "admin",
         description:
           "A derived definition names two different recorded definitions of the same category (US-21.4).",
         requestBody: {
@@ -1082,8 +1084,7 @@ const paths = {
     post: {
       summary: "Refresh access token",
       tags: ["Auth"],
-      security: [bearerAuth],
-      requestBody: jsonContent("#/components/schemas/RefreshRequest"),
+      description: "Reads the refresh token from its cookie, so it needs no access token.",
       responses: {
         200: jsonContent("#/components/schemas/AuthSuccessResponse"),
         401: jsonContent("#/components/schemas/ErrorResponse"),
@@ -1093,11 +1094,10 @@ const paths = {
   "/auth/logout": {
     post: {
       summary: "Logout current session",
+      description: "Reads the refresh token from its cookie, so it needs no access token.",
       tags: ["Auth"],
-      security: [bearerAuth],
       responses: {
         204: { description: "Logged out" },
-        401: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
   },
@@ -1212,24 +1212,6 @@ const paths = {
         200: jsonContent("#/components/schemas/PrivacySettings"),
         400: jsonContent("#/components/schemas/ErrorResponse"),
         401: jsonContent("#/components/schemas/ErrorResponse"),
-      },
-    },
-  },
-  "/users/{alias}": {
-    get: {
-      summary: "Get public profile by alias",
-      tags: ["Users"],
-      parameters: [
-        {
-          name: "alias",
-          in: "path",
-          required: true,
-          schema: { type: "string" },
-        },
-      ],
-      responses: {
-        200: jsonContent("#/components/schemas/PublicProfile"),
-        404: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
   },
@@ -1644,26 +1626,6 @@ const paths = {
             "`E.SESSION.PLANNED_WORK`: planned work cannot be removed. `E.SESSION.BLOCK_ROUNDS`: no set can be added to an exercise of a block. `E.SESSION.INVALID_SET`: a skipped set has values. `E.SESSION.LOG_IN_FUTURE`: the workout would start in the future.",
           ...jsonContent("#/components/schemas/ErrorResponse"),
         },
-      },
-    },
-  },
-  "/sessions/{id}/complete": {
-    patch: {
-      summary: "Mark session complete",
-      tags: ["Sessions"],
-      security: [bearerAuth],
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      requestBody: jsonContent("#/components/schemas/SessionCompleteRequest"),
-      responses: {
-        200: jsonContent("#/components/schemas/Session"),
-        404: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
   },
@@ -2492,13 +2454,6 @@ const schemas = {
     },
     required: ["code", "name"],
   },
-  RefreshRequest: {
-    type: "object",
-    properties: {
-      refreshToken: { type: "string" },
-    },
-    required: ["refreshToken"],
-  },
   UserProfile: {
     type: "object",
     properties: {
@@ -2546,22 +2501,6 @@ const schemas = {
     },
     required: ["date_of_birth"],
     additionalProperties: false,
-  },
-  PublicProfile: {
-    type: "object",
-    properties: {
-      alias: { type: "string" },
-      bio: { type: "string" },
-      avatarUrl: { type: "string", format: "uri" },
-      stats: {
-        type: "object",
-        properties: {
-          completedSessions: { type: "integer" },
-          badges: { type: "integer" },
-        },
-      },
-    },
-    required: ["alias"],
   },
   UserPreferences: {
     type: "object",
@@ -3450,13 +3389,6 @@ const schemas = {
     ],
     additionalProperties: false,
   },
-  SessionCompleteRequest: {
-    type: "object",
-    properties: {
-      perceivedEffort: { type: "integer", minimum: 1, maximum: 10 },
-      notes: { type: "string" },
-    },
-  },
 };
 
 const spec = {
@@ -3476,9 +3408,19 @@ const spec = {
     { name: "Daily tracking", description: "Journal, fasting and calendar data (FR-018)" },
     { name: "Measurements", description: "Body and performance measurements (E21)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },
+    { name: "Plans", description: "Training plans" },
+    { name: "Progress", description: "Training totals, records and exports" },
+    { name: "Points", description: "Points, Vibe levels and badges" },
+    { name: "Feed", description: "Shared workouts, nods, comments, follows and blocks" },
+    { name: "Share links", description: "Links to a single workout (ADR-071)" },
+    { name: "Contact", description: "Messages to the operators" },
+    { name: "Consent", description: "Cookie choice" },
+    { name: "Translations", description: "Texts of the apps" },
+    { name: "Legal", description: "Terms, privacy policy and cookie policy" },
+    { name: "Administration", description: "Backoffice: users, reports and audit log" },
     { name: "System", description: "Operational endpoints" },
   ],
-  paths,
+  paths: withShortFormRoutes(paths),
   components: {
     securitySchemes: {
       bearerAuth: {
@@ -3492,7 +3434,8 @@ const spec = {
 };
 
 function writeSpec() {
-  const outputDir = resolve(process.cwd(), "openapi");
+  // The contract test writes to a temporary folder to compare it with the committed file.
+  const outputDir = process.env.OPENAPI_OUTPUT_DIR ?? resolve(process.cwd(), "openapi");
   mkdirSync(outputDir, { recursive: true });
   const outputPath = resolve(outputDir, "openapi.json");
   writeFileSync(outputPath, JSON.stringify(spec, null, 2));

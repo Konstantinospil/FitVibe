@@ -1,36 +1,42 @@
-# API Reference Automation
+# API Reference Generation
 
-The FitVibe backend publishes an OpenAPI 3.1 specification that mirrors the
-current REST surface. The specification is generated from the source tree so
-that release automation and downstream clients can consume an up-to-date
-contract.
+`apps/backend/openapi/openapi.json` is an OpenAPI 3.1 description of the REST API. It is generated and committed. Contract tests compare it with the server.
 
-## Generation workflow
+## Where the description comes from
 
-1. Ensure dependencies are installed (`pnpm install` at repo root).
-2. Run the monorepo script:
-   ```
-   pnpm openapi:build
-   ```
-   This delegates to `apps/backend/scripts/generate-openapi.mjs` which exports
-   `openapi/openapi.json`.
-3. The file can be served directly to Stoplight, Redocly, or bundled into the
-   documentation site. CI artifacts already upload the JSON for release tags.
+`pnpm openapi:build` runs `apps/backend/scripts/generate-openapi.mjs` and writes the file. The content is written by hand in two places:
 
-## Adding new endpoints
+| File                           | Describes                                                                             | How                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `scripts/generate-openapi.mjs` | Routes whose request and response bodies are described in full, and all named schemas | One entry per route                                                             |
+| `scripts/openapi-routes.mjs`   | The other routes                                                                      | Short form: purpose, who may call it, parameters, request body and status codes |
 
-- Document the handler in-place (JSDoc or module docstring) and update the
-  schema definitions inside `generate-openapi.mjs`.
-- When zod-to-openapi wiring lands, the generator will pull the contract from
-  the runtime validators automatically. Until then, keep the manual schema in
-  sync with controller DTOs.
-- Remember to include auth headers, error envelopes, and pagination metadata.
+The generator doesn't read the route files or the zod schemas. The tests below find the differences.
 
-## Quality gates
+**Known limit:** the short form doesn't describe response bodies. Move a route to `generate-openapi.mjs` when a client needs its response.
 
-- CI runs `pnpm openapi:build` and diffs the resulting JSON. Commits that omit
-  regenerated artifacts will fail.
-- Reviewers expect the PR description to link to the generated specification if
-  the API shape changed (`openapi/openapi.json` diff).
-- The QA plan references this artifact for contract testing
-  (see `4c.Testing_and_Quality_Assurance_Plan_ApCD.md`).
+## Adding or changing a route
+
+1. Add or change its entry. For most routes, one line in `openapi-routes.mjs` is enough.
+2. Run `pnpm openapi:build`.
+3. Commit the changed `openapi.json` with the code.
+
+`x-required-role` names the role that a route demands. A superadmin may also call the routes for admins.
+
+## What CI checks
+
+Both tests are part of `Backend Tests`, which reads the committed file.
+
+`tests/backend/contract/openapi-routes.contract.test.ts` builds the Express app and fails when:
+
+- a registered route is missing from the description;
+- the description names a route that doesn't exist;
+- a route demands a sign-in or a role and the description says otherwise, or the reverse;
+- a route's `validate` middleware checks other body fields than the description lists;
+- the committed file differs from a fresh one.
+
+Two exceptions are listed there with their reasons: `GET /.well-known/jwks.json` lies outside `/api/v1`, and `GET /metrics` is registered only when metrics are enabled.
+
+`tests/backend/contract/openapi.contract.test.ts` compares the named request schemas and their limits with the zod schemas.
+
+Two more jobs generate the file again: `API Contract Tests` runs the second test against the fresh file, and `Build OpenAPI spec` checks that it is valid JSON and uploads it as an artifact. Neither compares it with the committed file.
