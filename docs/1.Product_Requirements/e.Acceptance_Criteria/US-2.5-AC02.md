@@ -4,7 +4,7 @@
 
 **AC ID**: US-2.5-AC02  
 **Story ID**: [US-2.5](../d.User_stories/US-2.5-exercise-selector.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -31,13 +31,12 @@ E2E tests verify selector search and selection.
 
 ## Evidence Required
 
-- `tests/frontend/e2e/smoke.spec.cjs`, E2E-SMOKE-005: an athlete searches for an exercise, adds it, and the server stores the workout with its id
+- `tests/frontend/e2e/smoke.spec.cjs`: "[E2E-SMOKE-005]"
+- `tests/frontend/components/WorkoutEditor.test.tsx`: "searches the exercise catalog within the API limit and adds a matching exercise"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +48,4 @@ E2E tests verify selector search and selection.
 
 ---
 
-**Last Updated**: 2026-12-28  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

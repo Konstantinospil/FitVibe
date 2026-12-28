@@ -4,7 +4,7 @@
 
 **AC ID**: US-1.1-AC01  
 **Story ID**: [US-1.1](../d.User_stories/US-1.1-profile-editing.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
@@ -31,15 +31,12 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Evidence Required
 
-- API response times from performance tests
-- DB snapshot showing updated profile
-- UI screenshots showing updated profile
+- `tests/backend/integration/profile-editing.integration.test.ts`: "should respond within 500ms"; "should update multiple profile fields at once"
+- `tests/frontend/e2e/smoke.spec.cjs`: "[E2E-SMOKE-013] athlete saves complete editable profile across navigation"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -51,6 +48,4 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

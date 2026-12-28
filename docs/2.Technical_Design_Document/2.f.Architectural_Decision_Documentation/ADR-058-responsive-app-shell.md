@@ -46,3 +46,10 @@ A hygiene pass on `feature` (2026-12-14) found the app shell broke at many windo
 | Ellipsize navigation labels   | Let labels shrink with `text-overflow: ellipsis`      | "Tableau de b…" style labels are harder to read than icons with names                        |
 | Let every `Button` label wrap | Drop `white-space: nowrap` from the UI package        | Rows would squeeze labels onto two lines before wrapping buttons to new rows                 |
 | Keep the raw error message    | Show `error.message` in the boundary                  | Internals such as "reading 'map'" mean nothing to users and can expose implementation detail |
+
+## Status Log
+
+| Date       | Change                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | Proposed                                                                                                                      |
+| 2026-12-28 | Compared with the code (#808 C7): header, single main landmark, error boundary per page and responsive guard are as described |

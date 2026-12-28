@@ -97,7 +97,8 @@ When a copy would inherit a visibility other than private and the account is res
 
 ## Status Log
 
-| Version | Date       | Change                                                           | Author                             |
-| ------- | ---------- | ---------------------------------------------------------------- | ---------------------------------- |
-| v1.0    | 2026-12-06 | Initial draft                                                    | FitVibe team (drafted with Claude) |
-| v1.1    | 2026-12-07 | §6: set-once date of birth, owner-only in responses (#733, #734) | FitVibe team (drafted with Claude) |
+| Version | Date       | Change                                                                                                                                                                                                       | Author                             |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| v1.0    | 2026-12-06 | Initial draft                                                                                                                                                                                                | FitVibe team (drafted with Claude) |
+| v1.1    | 2026-12-07 | §6: set-once date of birth, owner-only in responses (#733, #734)                                                                                                                                             | FitVibe team (drafted with Claude) |
+| v1.2    | 2026-12-28 | Compared with the code (#808 C7): every gate, code, limit and audit entry is as described. The same module now also holds the age for daily tracking (13, ADR-068) and the adult check for fasting (ADR-065) | FitVibe team (drafted with Claude) |

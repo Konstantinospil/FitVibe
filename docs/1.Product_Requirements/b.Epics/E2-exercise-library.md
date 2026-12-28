@@ -5,13 +5,14 @@
 **Epic ID**: E2  
 **Requirement ID**: [FR-010](../a.Requirements/FR-010-exercise-library.md)  
 **Title**: Exercise Library  
-**Status**: Done  
+**Status**: Progressing  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 10-15 story points  
 **Created**: 2025-01-20  
-**Updated**: 2025-12-14  
-**Completed**: 2025-12-14
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Done → Progressing.** US-2.1, US-2.2, US-2.5 and US-2.6 stay open until #382 is finished.
 
 ---
 
@@ -74,5 +75,5 @@ Enables users to create, manage, and discover exercises, providing a foundation 
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-28  
 **Next Review**: N/A (Epic completed)

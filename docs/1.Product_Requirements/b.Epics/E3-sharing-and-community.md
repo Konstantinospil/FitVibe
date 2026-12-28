@@ -5,14 +5,16 @@
 **Epic ID**: E3  
 **Requirement ID**: [FR-011](../a.Requirements/FR-011-sharing-and-community.md)  
 **Title**: Sharing & Community  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 15-20 story points  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-01
+**Updated**: 2026-12-28
 
 > **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), and the feed lives on Home (News feed and Billboard in the Figma Home; `/feed` is a retired route that redirects to Home). Home's feed cards open a dialog to copy, bookmark, comment and report (PR #714). US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
+
+> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-3.1 to US-3.11 is Verified; each one names its tests and CI run.
 
 ---
 
@@ -85,5 +87,5 @@ Fosters community engagement and knowledge sharing, increasing user retention an
 
 ---
 
-**Last Updated**: 2026-11-29  
+**Last Updated**: 2026-12-28  
 **Next Review**: when the feed UI (#366) lands

@@ -1002,6 +1002,18 @@
       "expected_artifacts": ["CI step log"],
       "severity": "blocking",
       "status": "active"
+    },
+    {
+      "name": "requirement-status-regressions",
+      "patterns": ["^tests/qa/requirement-status\\.test\\.mjs$"],
+      "owner": "QA / repository quality",
+      "ci_job_ids": ["quality"],
+      "contract_sources": [".github/workflows/ci.yml", "tests/qa/requirement-status-core.mjs"],
+      "fixture_dependencies": ["inline Markdown"],
+      "isolation_model": "node:test in process",
+      "expected_artifacts": ["CI step log"],
+      "severity": "blocking",
+      "status": "active"
     }
   ]
 }

@@ -5,12 +5,14 @@
 **Epic ID**: E21  
 **Requirement ID**: [FR-014](../a.Requirements/FR-014-profile-measurements.md)  
 **Title**: Profile Measurements  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: High  
 **Gate**: SILVER  
 **Estimated Total Effort**: To be re-estimated after implementation comparison  
 **Created**: 2026-09-25  
-**Updated**: 2026-09-25
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-21.1 to US-21.4 is Verified; each one names its tests and CI run.
 
 ---
 
@@ -44,5 +46,5 @@ The epic separates measurement catalogue semantics, user-specific measurement va
 
 ---
 
-**Last Updated**: 2026-09-25  
+**Last Updated**: 2026-12-28  
 **Next Review**: after implementation comparison

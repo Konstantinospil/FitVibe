@@ -10,7 +10,7 @@ title: "Idempotency Policy for Writes"
 status: "Proposed"
 date: "2025-10-13"
 owners: ["Dr. Konstantinos Pilpilidis"]
-version: "1.0"
+version: "1.1"
 links:
 
 - TDD §5.7: "Command handling & retries"
@@ -24,32 +24,32 @@ The SPA and future mobile clients perform retries on network failures. Without i
 
 ## Decision
 
-Adopt the **`Idempotency-Key`** header for all **unsafe** endpoints (POST/PUT/PATCH/DELETE) that create or mutate resources. Keys are **opaque**, **client‑generated**, and **unique per logical operation**. The server stores request **fingerprints** for **24h**, enforces **payload match**, and **replays deterministic responses**.
+Writes that create something or that a client may repeat accept an optional **`Idempotency-Key`** header. The key is opaque, chosen by the client, and stands for one operation. Without the header a request runs as usual.
 
 ### Rules
 
-- Clients send `Idempotency-Key: <uuid>` per operation; keys are **single‑use** for that route and principal.
-- Server stores `{ key, route, method, principal, body_hash, response_code, response_body, created_at, ttl }`.
-- On duplicate with **same** `body_hash`: **return stored response** (status + body); do **not** re‑execute side‑effects.
-- On duplicate with **different** `body_hash`: return **409 Conflict** with machine‑readable error.
-- TTL: **24 hours** by default; configurable. After expiry, key is forgotten; new request executes.
-- **Scoping**: Key is scoped to `{principal, method, route_template}`; different routes require different keys.
+- The key has 1 to 200 characters, otherwise `400 E.IDEMPOTENCY.INVALID`. It is scoped to the user, the method and the route pattern (`/api/v1/feed/item/:feedItemId/nod`).
+- The server stores a SHA-256 hash of the request's payload and, once the request has succeeded, its status and body.
+- Same key, same payload, finished: the stored answer is returned and nothing runs again.
+- Same key, different payload: `409 E.IDEMPOTENCY.MISMATCH`.
+- Same key while the first request is still running: `409 E.IDEMPOTENCY.IN_PROGRESS`.
+- **A request that failed releases its key,** so the same key can try again. Failures are not stored or replayed.
 
-### Storage & Concurrency
+### Storage & concurrency
 
-- Storage backend: **Redis** (primary) with TTL; fallback to Postgres table `system.idempotency_keys` when Redis unavailable (best‑effort).
-- Atomic write: `SETNX` or Lua script for **first‑write wins**; store provisional record before executing the command.
-- On success/failure: fill stored **final response** to enable deterministic replay.
+- PostgreSQL, table `idempotency_keys`, with a unique index on user, method, route and key. The insert decides which of two simultaneous requests runs. There is no Redis copy, so a key can't be lost when Redis restarts.
+- Keys older than 24 hours are deleted by the retention sweep. Nothing starts that sweep on a schedule yet (#96, ADR-050); until then keys stay longer, which only means that an old key is still recognised.
+- If the server stops in the middle of a request, its key stays "in progress" until the sweep deletes it. A client then uses a new key.
 
 ### Responses
 
-- Include header: `Idempotency-Key: <key>` in responses (original and replayed).
-- Include `Idempotent-Replayed: true` on replayed responses.
+- `Idempotency-Key` is returned with the first and with replayed answers.
+- `Idempotent-Replayed: true` marks a replayed answer.
 
 ## Consequences
 
 - Prevents duplicate resource creation and repeated charges/side‑effects.
-- Requires additional infra (Redis) and careful atomicity.
+- One more write and one update per request with a key; no additional infrastructure.
 
 ## Alternatives Considered
 
@@ -58,14 +58,15 @@ Adopt the **`Idempotency-Key`** header for all **unsafe** endpoints (POST/PUT/PA
 
 ## QA & Acceptance
 
-- Unit tests for same‑payload replay and mismatched 409 behavior.
-- Race tests ensure first writer wins and others replay.
-- TTL expiry tests: after 24h, request executes again.
+- `tests/backend/modules/common/idempotency.service.test.ts` and `idempotency.helpers.test.ts`: replay, mismatch, in progress, failure.
+- `tests/backend/integration/idempotency-retry.integration.test.ts`: a failed request runs again with its key, a successful one only once.
+- `tests/backend/integration/avatar-upload.integration.test.ts`: replay of an upload, and refusal of another file with the same key.
 
 ## Backout Plan
 
-Disable enforcement per route via feature flag; clients may continue to send keys but server ignores them.
+Clients leave the header out; the server then runs every request.
 
 ## Change Log
 
 - **1.0 (2025-10-13):** Initial proposal.
+- **1.1 (2026-12-28):** Describes what is built (#808 C7): PostgreSQL instead of Redis, the header is optional, and only successes are stored. Fixed at the same time: a failed request kept its key "in progress", so every retry got `409`.

@@ -5,12 +5,13 @@
 **Story ID**: US-2.1  
 **Epic ID**: [E2](../b.Epics/E2-exercise-library.md)  
 **Title**: Exercise CRUD  
-**Status**: Done  
+**Status**: Progressing  
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
-**Completed**: 2025-12-14
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Done → Progressing.** #382 is still open: US-2.1-AC02 names another method than the API, and US-2.1-AC01 waits for a CI run.
 
 ---
 
@@ -62,5 +63,5 @@ Users need the ability to perform CRUD operations on exercises with proper valid
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-28
 **Next Review**: N/A (Story completed)

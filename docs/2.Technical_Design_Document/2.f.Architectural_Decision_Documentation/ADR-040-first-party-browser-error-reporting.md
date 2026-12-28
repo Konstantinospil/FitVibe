@@ -48,3 +48,10 @@ Browsers report errors to FitVibe's own backend, and the backend writes them to 
 ## Backout plan
 
 Remove the `installErrorReporting()` call in `main.tsx`. The endpoint can stay, because an unused, rate-limited route costs nothing.
+
+## Status Log
+
+| Date       | Change                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| 2026-11-25 | Proposed                                                                                              |
+| 2026-12-28 | Compared with the code (#808 C7): endpoint, limits, sanitizing, metric and client behave as described |

@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.1-AC01  
 **Story ID**: [US-4.1](../d.User_stories/US-4.1-plan-crud.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
@@ -30,14 +30,12 @@ Integration tests verify API endpoint functionality and response times.
 
 ## Evidence Required
 
-- DB snapshot showing created plan
-- API response times from performance tests
+- `tests/backend/integration/plan-crud.integration.test.ts`: "AC01: creates a plan with name, start and end date within 500 ms"
+- `tests/frontend/e2e/planner-workflow.spec.cjs`: "create, guard a stale edit, activate, follow in the calendar and archive a plan"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ Integration tests verify API endpoint functionality and response times.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

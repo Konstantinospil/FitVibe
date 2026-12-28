@@ -5,16 +5,18 @@
 **Requirement ID**: FR-011  
 **Type**: Functional Requirement  
 **Title**: Sharing & Community  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-27
+**Updated**: 2026-12-28
 
 > **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), and the feed lives on Home (News feed and Billboard in the Figma Home; `/feed` is a retired route that redirects to Home). Home's feed cards open a dialog to copy, bookmark, comment and report (PR #714). US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
 
 > **MVP scope 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-048-mvp-scope-share-and-clone.md)):** all of Share and clone stays in the MVP, so none of it is deferred: workout templates (#383), nods and the monthly Billboard (#361, #273), the follow UI, leaderboards (opt-in, below), the creator's name on copies, and E2E evidence.
+
+> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-3.1 to US-3.11 is Verified; each one names its tests and CI run.
 
 ---
 
@@ -206,5 +208,5 @@ Added 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_
 
 ---
 
-**Last Updated**: 2026-12-27  
+**Last Updated**: 2026-12-28  
 **Next Review**: when the feed UI (#366) lands

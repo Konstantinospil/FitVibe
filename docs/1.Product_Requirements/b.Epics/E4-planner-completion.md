@@ -5,12 +5,14 @@
 **Epic ID**: E4  
 **Requirement ID**: [FR-004](../a.Requirements/FR-004-planner.md)  
 **Title**: Planner Completion  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 12-18 story points  
 **Created**: 2025-01-20  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-4.1 to US-4.6 is Verified; each one names its tests and CI run.
 
 ---
 
@@ -72,5 +74,5 @@ Allows users to plan their training effectively, improving adherence and goal ac
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-28  
 **Next Review**: 2025-02-21

@@ -5,12 +5,13 @@
 **Story ID**: US-2.5  
 **Epic ID**: [E2](../b.Epics/E2-exercise-library.md)  
 **Title**: Exercise Selector  
-**Status**: Done  
+**Status**: Progressing  
 **Story Points**: 3  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-27  
-**Completed**: 2025-12-14
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Done → Progressing.** #382 is still open: its criteria are Verified; the rest of the work on the exercise surfaces is open.
 
 ---
 
@@ -59,5 +60,5 @@ Users need an exercise selector component that displays personal exercises, glob
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-28
 **Next Review**: N/A (Story completed)

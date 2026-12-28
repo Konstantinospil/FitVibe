@@ -4,7 +4,7 @@
 
 **AC ID**: US-2.6-AC01  
 **Story ID**: [US-2.6](../d.User_stories/US-2.6-exercise-testing.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Unit  
 **Created**: 2025-01-21  
@@ -31,13 +31,11 @@ Unit tests verify business logic coverage.
 
 ## Evidence Required
 
-- Test coverage reports showing ≥90% coverage
+- `tests/backend/modules/exercises/exercise.service.test.ts`: "should archive exercise successfully"; "should throw error when name is duplicate"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above. The exercises module had 90.03 % line coverage when it was measured on 27 December 2026.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ Unit tests verify business logic coverage.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

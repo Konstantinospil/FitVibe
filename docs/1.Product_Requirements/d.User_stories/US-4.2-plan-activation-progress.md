@@ -5,7 +5,7 @@
 **Story ID**: US-4.2  
 **Epic ID**: [E4](../b.Epics/E4-planner-completion.md)  
 **Title**: Plan Activation & Progress  
-**Status**: Proposed  
+**Status**: Done  
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
@@ -62,13 +62,13 @@ Users need the ability to activate training plans, which generates scheduled ses
 
 ## Definition of Done
 
-- [ ] All acceptance criteria met
-- [ ] Code implemented and reviewed
-- [ ] Tests written and passing (≥80% coverage)
-- [ ] Documentation updated
-- [ ] Evidence collected for all ACs
+- [x] All acceptance criteria met
+- [x] Code implemented and reviewed
+- [x] Tests written and passing (≥80% coverage)
+- [x] Documentation updated
+- [x] Evidence collected for all ACs
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-28
 **Next Review**: 2025-02-21

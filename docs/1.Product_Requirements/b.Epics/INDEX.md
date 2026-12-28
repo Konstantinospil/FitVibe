@@ -5,9 +5,9 @@
 | Epic ID                                         | Title                          | Requirement            | Status      | Priority | Gate   | Effort                            |
 | ----------------------------------------------- | ------------------------------ | ---------------------- | ----------- | -------- | ------ | --------------------------------- |
 | [E1](./E1-profile-and-settings.md)              | Profile & Settings             | FR-009                 | Done        | Medium   | SILVER | 8-12 story points                 |
-| [E2](./E2-exercise-library.md)                  | Exercise Library               | FR-010                 | Done        | Medium   | SILVER | 10-15 story points                |
-| [E3](./E3-sharing-and-community.md)             | Sharing & Community            | FR-011                 | Progressing | Medium   | SILVER | 15-20 story points                |
-| [E4](./E4-planner-completion.md)                | Planner Completion             | FR-004                 | Progressing | Medium   | SILVER | 12-18 story points                |
+| [E2](./E2-exercise-library.md)                  | Exercise Library               | FR-010                 | Progressing | Medium   | SILVER | 10-15 story points                |
+| [E3](./E3-sharing-and-community.md)             | Sharing & Community            | FR-011                 | Done        | Medium   | SILVER | 15-20 story points                |
+| [E4](./E4-planner-completion.md)                | Planner Completion             | FR-004                 | Done        | Medium   | SILVER | 12-18 story points                |
 | [E5](./E5-logging-and-import.md)                | Logging & Import               | FR-005                 | Progressing | Medium   | SILVER | 10-15 story points                |
 | [E6](./E6-privacy-and-gdpr.md)                  | Privacy & GDPR                 | NFR-002                | Progressing | High     | GOLD   | 8-12 story points                 |
 | [E7](./E7-performance-optimization.md)          | Performance Optimization       | NFR-003                | Progressing | High     | GOLD   | 10-15 story points                |
@@ -24,7 +24,7 @@
 | [E18](./E18-internationalization.md)            | Internationalization           | NFR-006                | Done        | Medium   | SILVER | 8-12 story points                 |
 | [E19](./E19-terms-and-conditions.md)            | Terms and Conditions           | REQ-2025-01-20-001     | Done        | High     | GOLD   | 3-5 story points                  |
 | [E20](./E20-database-encryption.md)             | Database Encryption            | NFR-008                | Progressing | High     | GOLD   | 8-12 story points                 |
-| [E21](./E21-profile-measurements.md)            | Profile Measurements           | FR-014                 | Progressing | High     | SILVER | Re-estimate after code comparison |
+| [E21](./E21-profile-measurements.md)            | Profile Measurements           | FR-014                 | Done        | High     | SILVER | Re-estimate after code comparison |
 | [E22](./E22-vibe-balance.md)                    | Vibe Balance                   | FR-015                 | Done        | High     | GOLD   | 8-10 story points                 |
 | [E23](./E23-challenges.md)                      | Challenges                     | FR-016                 | Open        | Medium   | SILVER | 23 story points (phase 1)         |
 | [E24](./E24-age-based-access.md)                | Age-based Access               | FR-017                 | Progressing | High     | SILVER | 14 story points                   |

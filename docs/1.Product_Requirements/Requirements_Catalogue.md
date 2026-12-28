@@ -19,17 +19,17 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-001 | User Registration                     | Done        | High     | GOLD   | [FR-001-user-registration.md](a.Requirements/FR-001-user-registration.md)                           |
 | FR-002 | Login & Session                       | Done        | High     | GOLD   | [FR-002-login-and-session.md](a.Requirements/FR-002-login-and-session.md)                           |
 | FR-003 | Auth-Wall                             | Done        | High     | GOLD   | [FR-003-authwall.md](a.Requirements/FR-003-authwall.md)                                             |
-| FR-004 | Planner                               | Progressing | Medium   | SILVER | [FR-004-planner.md](a.Requirements/FR-004-planner.md)                                               |
+| FR-004 | Planner                               | Done        | Medium   | SILVER | [FR-004-planner.md](a.Requirements/FR-004-planner.md)                                               |
 | FR-005 | Logging & Import                      | Progressing | Medium   | SILVER | [FR-005-logging-and-import.md](a.Requirements/FR-005-logging-and-import.md)                         |
 | FR-006 | Gamification                          | Done        | Medium   | SILVER | [FR-006-gamification.md](a.Requirements/FR-006-gamification.md)                                     |
 | FR-007 | Analytics & Export                    | Done        | High     | GOLD   | [FR-007-analytics-and-export.md](a.Requirements/FR-007-analytics-and-export.md)                     |
 | FR-008 | Admin & RBAC                          | Done        | High     | GOLD   | [FR-008-admin-and-rbac.md](a.Requirements/FR-008-admin-and-rbac.md)                                 |
 | FR-009 | Profile & Settings                    | Done        | Medium   | SILVER | [FR-009-profile-and-settings.md](a.Requirements/FR-009-profile-and-settings.md)                     |
-| FR-010 | Exercise Library                      | Done        | Medium   | SILVER | [FR-010-exercise-library.md](a.Requirements/FR-010-exercise-library.md)                             |
-| FR-011 | Sharing & Community                   | Progressing | Medium   | SILVER | [FR-011-sharing-and-community.md](a.Requirements/FR-011-sharing-and-community.md)                   |
+| FR-010 | Exercise Library                      | Progressing | Medium   | SILVER | [FR-010-exercise-library.md](a.Requirements/FR-010-exercise-library.md)                             |
+| FR-011 | Sharing & Community                   | Done        | Medium   | SILVER | [FR-011-sharing-and-community.md](a.Requirements/FR-011-sharing-and-community.md)                   |
 | FR-012 | Coach Training Unit Assignment        | Open        | High     | SILVER | [FR-012-coach-training-unit-assignment.md](a.Requirements/FR-012-coach-training-unit-assignment.md) |
 | FR-013 | Lockout UI Feedback & Countdown Timer | Superseded  | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](a.Requirements/FR-013-lockout-ui-feedback.md)                       |
-| FR-014 | Profile Measurements                  | Progressing | High     | SILVER | [FR-014-profile-measurements.md](a.Requirements/FR-014-profile-measurements.md)                     |
+| FR-014 | Profile Measurements                  | Done        | High     | SILVER | [FR-014-profile-measurements.md](a.Requirements/FR-014-profile-measurements.md)                     |
 | FR-015 | Vibe Balance                          | Done        | High     | GOLD   | [FR-015-vibe-balance.md](a.Requirements/FR-015-vibe-balance.md)                                     |
 | FR-016 | Challenges                            | Open        | Medium   | SILVER | [FR-016-challenges.md](a.Requirements/FR-016-challenges.md)                                         |
 | FR-017 | Age-based Access                      | Progressing | High     | SILVER | [FR-017-age-based-access.md](a.Requirements/FR-017-age-based-access.md)                             |

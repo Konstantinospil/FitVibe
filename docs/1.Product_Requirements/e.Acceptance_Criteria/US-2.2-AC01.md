@@ -4,7 +4,7 @@
 
 **AC ID**: US-2.2-AC01  
 **Story ID**: [US-2.2](../d.User_stories/US-2.2-exercise-search.md)  
-**Status**: Done  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -31,14 +31,11 @@ E2E tests verify search functionality.
 
 ## Evidence Required
 
-- Search results showing public exercises
-- API response times
+- `tests/backend/integration/exercise-search.integration.test.ts`: "finds public exercises page by page, 20 at a time and at most 100 (US-2.2-AC01)"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+The test is new; it needs its first CI run.
 
 ## Related Artifacts
 
@@ -50,6 +47,4 @@ E2E tests verify search functionality.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

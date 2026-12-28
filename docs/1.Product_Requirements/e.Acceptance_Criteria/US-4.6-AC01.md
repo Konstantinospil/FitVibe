@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.6-AC01  
 **Story ID**: [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + component  
 **Created**: 2026-12-04  
@@ -30,8 +30,12 @@ Integration + component.
 
 ## Evidence Required
 
-- `tests/backend/integration/workouts.integration.test.ts`
-- `tests/frontend/pages/SessionDetail.test.tsx`
+- `tests/backend/integration/workouts.integration.test.ts`: "saves a session once, private, named after its title"; "refuses another athlete's session, a canceled one and one without exercises"
+- `tests/frontend/e2e/community.spec.cjs`: "save a workout to the Library and plan it again"
+
+## Verification
+
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -42,6 +46,4 @@ Integration + component.
 
 ---
 
-**Last Updated**: 2026-12-04  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28
