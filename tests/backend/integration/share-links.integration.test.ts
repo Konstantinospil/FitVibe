@@ -80,7 +80,7 @@ describeWithTestDatabase("Integration: share links", () => {
                 status: "completed",
                 planned: { reps: 5, weight_kg: 100 },
                 reps: 3,
-                weight_kg: 111,
+                weight_kg: 111.25,
               },
             ],
           },
@@ -123,7 +123,7 @@ describeWithTestDatabase("Integration: share links", () => {
     expect(opened.body.exercises).toHaveLength(1);
     expect(opened.body.exercises[0].sets[0].planned).toMatchObject({ reps: 5, weight_kg: 100 });
     const text = JSON.stringify(opened.body);
-    expect(text).not.toContain("111");
+    expect(text).not.toContain("111.25");
     expect(text).not.toContain("Private note");
     expect(text).not.toContain(sessionId);
   });
