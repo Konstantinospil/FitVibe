@@ -395,7 +395,7 @@ jobs:
     name: Backend Tests
     runs-on: ubuntu-latest
     if: ((github.event_name == 'push' && (github.ref == 'refs/heads/feature' || startsWith(github.ref, 'refs/heads/fix/') || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature' || startsWith(github.ref, 'refs/heads/fix/')))) || (github.event_name == 'pull_request' && (github.base_ref == 'feature' || github.base_ref == 'dev' || github.base_ref == 'main'))
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read
@@ -503,14 +503,17 @@ jobs:
       - name: Backend unit tests & coverage
         id: backend_unit_tests
         timeout-minutes: 15
-        # Looking for open handles makes Jest run the suites in one process.
+        run: |
+          pnpm --filter @fitvibe/backend exec jest --coverage --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json
+
+      - name: Backend unit tests, looking for open handles
+        timeout-minutes: 10
+        # This makes Jest run the suites in one process. Together with coverage it
+        # takes longer than the job may, so it is a run of its own.
         run: |
           set -o pipefail
-          pnpm --filter @fitvibe/backend exec jest --coverage --detectOpenHandles --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json 2>&1 | tee /tmp/jest-unit.log
-
-      - name: Fail on open handles
-        run: |
           node --test tests/qa/assert-no-open-handles.test.cjs
+          pnpm --filter @fitvibe/backend exec jest --detectOpenHandles --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" 2>&1 | tee /tmp/jest-unit.log
           node tests/qa/assert-no-open-handles.cjs /tmp/jest-unit.log
 
       - name: Fail on unexpected skipped tests
