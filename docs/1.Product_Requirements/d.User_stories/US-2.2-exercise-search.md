@@ -11,7 +11,7 @@
 **Created**: 2025-01-21  
 **Updated**: 2026-12-28
 
-> **Status corrected 2026-12-28: Done → Progressing.** #382 is still open: sorting by relevance or date is missing, and two new tests wait for a CI run.
+> **Status corrected 2026-12-28: Done → Progressing.** #382 is still open: sorting by relevance or date is missing.
 
 ---
 

@@ -5,12 +5,12 @@
 **Requirement ID**: FR-018  
 **Type**: Functional Requirement  
 **Title**: Daily Tracking  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2026-12-24  
-**Updated**: 2026-12-25
+**Updated**: 2026-12-28
 
 ---
 
@@ -110,4 +110,4 @@ Added 2026-12-27 (ADR-071).
 
 ---
 
-**Last Updated**: 2026-12-25
+**Last Updated**: 2026-12-28

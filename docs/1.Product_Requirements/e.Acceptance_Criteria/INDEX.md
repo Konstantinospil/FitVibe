@@ -49,7 +49,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                               | Status   | Test Method         | File                               |
 | ----------- | --------------------------------------------------- | -------- | ------------------- | ---------------------------------- |
-| US-2.1-AC01 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Approved | Integration + E2E   | [US-2.1-AC01.md](./US-2.1-AC01.md) |
+| US-2.1-AC01 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Verified | Integration + E2E   | [US-2.1-AC01.md](./US-2.1-AC01.md) |
 | US-2.1-AC02 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Approved | Integration + E2E   | [US-2.1-AC02.md](./US-2.1-AC02.md) |
 | US-2.1-AC03 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Verified | Integration + E2E   | [US-2.1-AC03.md](./US-2.1-AC03.md) |
 | US-2.1-AC04 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Verified | Integration + E2E   | [US-2.1-AC04.md](./US-2.1-AC04.md) |
@@ -59,8 +59,8 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                 | Status   | Test Method | File                               |
 | ----------- | ----------------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-2.2-AC01 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Approved | E2E         | [US-2.2-AC01.md](./US-2.2-AC01.md) |
-| US-2.2-AC02 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Approved | E2E         | [US-2.2-AC02.md](./US-2.2-AC02.md) |
+| US-2.2-AC01 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Verified | E2E         | [US-2.2-AC01.md](./US-2.2-AC01.md) |
+| US-2.2-AC02 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Verified | E2E         | [US-2.2-AC02.md](./US-2.2-AC02.md) |
 | US-2.2-AC03 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Approved | E2E         | [US-2.2-AC03.md](./US-2.2-AC03.md) |
 
 #### US-2.3: Exercise Snapshots
@@ -752,7 +752,7 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 | AC ID        | Story ID                                                          | Status   | Test Method             | File                                 |
 | ------------ | ----------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
 | US-25.2-AC01 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Verified | Integration + Component | [US-25.2-AC01.md](./US-25.2-AC01.md) |
-| US-25.2-AC02 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Approved | Integration + E2E       | [US-25.2-AC02.md](./US-25.2-AC02.md) |
+| US-25.2-AC02 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Verified | Integration + E2E       | [US-25.2-AC02.md](./US-25.2-AC02.md) |
 
 #### US-25.3: Track a Fast
 

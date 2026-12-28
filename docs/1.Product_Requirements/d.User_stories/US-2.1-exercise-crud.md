@@ -11,7 +11,7 @@
 **Created**: 2025-01-21  
 **Updated**: 2026-12-28
 
-> **Status corrected 2026-12-28: Done → Progressing.** #382 is still open: US-2.1-AC02 names another method than the API, and US-2.1-AC01 waits for a CI run.
+> **Status corrected 2026-12-28: Done → Progressing.** #382 is still open: US-2.1-AC02 names another method than the API.
 
 ---
 

@@ -4,11 +4,11 @@
 
 **AC ID**: US-2.2-AC02  
 **Story ID**: [US-2.2](../d.User_stories/US-2.2-exercise-search.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-28  
 **Completed**: 2025-12-14
 
 ---
@@ -35,7 +35,7 @@ E2E tests verify filtering functionality.
 
 ## Verification
 
-The test is new; it needs its first CI run.
+Verified on 2026-12-28 against [CI run 52375236235](https://github.com/Konstantinospil/FitVibe/actions/runs/52375236235) (pull request #809 at `e010cd43`, every blocking job green), with the tests named above.
 
 ## Related Artifacts
 
