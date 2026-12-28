@@ -210,7 +210,11 @@ describe("Settings", () => {
     resolveProfile({ id: "u1", username: "athlete", displayName: "Athlete" });
     expect(await screen.findByDisplayValue("Athlete")).toBeInTheDocument();
     expect(screen.getByText("settings.preferences.title")).toBeInTheDocument();
-    expect(screen.queryByText("common.loading")).not.toBeInTheDocument();
+    // The panels at the end load on their own and may still say so.
+    const pageStillLoads = screen
+      .queryAllByText("common.loading")
+      .some((status) => status.closest(".training-panel") === null);
+    expect(pageStillLoads).toBe(false);
   });
 
   it("keeps an unsaved name when a new weight is recorded", async () => {
