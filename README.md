@@ -9,7 +9,7 @@
 
 ## Status
 
-FitVibe is under active development. The `main` branch is the production/release baseline and currently reports version **2.4.0**.
+FitVibe is under active development. The `main` branch is the production/release baseline and currently reports version **2.6.0**.
 
 This README describes the repository as it exists today. The product requirements under
 [`docs/1.Product_Requirements/`](docs/1.Product_Requirements/) define the intended product scope; open GitHub issues and roadmap items may therefore describe capabilities that are still being completed or verified.
@@ -231,7 +231,7 @@ See [Production Docker contract](infra/docker/prod/README.md) before changing de
 
 FitVibe treats security, privacy and accessibility as release-quality concerns rather than documentation claims.
 
-The repository includes controls and automated checks for authentication/session security, CSRF, rate limiting, dependency vulnerabilities, file scanning, security headers, secrets handling, accessibility and privacy/consent behaviour. Compliance and accessibility acceptance criteria must still be verified against the canonical requirements; the presence of controls alone is not a blanket claim of legal compliance or complete WCAG conformance.
+The repository includes controls and automated checks for authentication/session security, CSRF, rate limiting, dependency vulnerabilities, file scanning, security headers, secrets handling, accessibility and privacy/consent behaviour. Compliance and accessibility acceptance criteria must still be verified against the canonical requirements; the presence of controls alone is not a blanket claim of legal compliance or complete WCAG conformance. The legal texts are drafts until a lawyer in the relevant jurisdiction has verified them; see the [Legal Review Notice](docs/5.Policies/Legal_Review_Notice.md).
 
 - [Security policy](docs/SECURITY.md)
 - [Policies](docs/5.Policies/)

@@ -317,6 +317,40 @@ export async function createSession(payload: CreateSessionRequest): Promise<Sess
   return res.data;
 }
 
+/** The performed values of a set in a correction; blank ones are null. */
+export interface CorrectedSetValues {
+  reps?: number | null;
+  weight_kg?: number | null;
+  distance_m?: number | null;
+  duration_sec?: number | null;
+  rpe?: number | null;
+  heart_rate_bpm?: number | null;
+}
+
+/** ADR-073: only what changes in a completed workout. */
+export interface CorrectSessionRequest {
+  performed?: { started_at: string; duration_min: number };
+  sets?: Array<CorrectedSetValues & { id: string; status: "completed" | "skipped" }>;
+  added_sets?: Array<CorrectedSetValues & { exercise_row_id: string }>;
+  added_exercises?: Array<{ exercise_id: string; sets: CorrectedSetValues[] }>;
+  removed_set_ids?: string[];
+  removed_exercise_row_ids?: string[];
+}
+
+/** Saves the correction as a whole or not at all; the same key adds nothing twice. */
+export async function correctSession(
+  sessionId: string,
+  payload: CorrectSessionRequest,
+  idempotencyKey: string,
+): Promise<SessionWithExercises> {
+  const res = await apiClient.post<SessionWithExercises>(
+    `/api/v1/sessions/${sessionId}/correct`,
+    payload,
+    { headers: { "Idempotency-Key": idempotencyKey } },
+  );
+  return res.data;
+}
+
 export async function updateSession(
   sessionId: string,
   payload: UpdateSessionRequest,
@@ -394,20 +428,6 @@ export async function cloneSession(
   return res.data;
 }
 
-// Share Links API
-export async function createShareLink(
-  sessionId: string,
-): Promise<{ shareLink: string; url: string; token: string }> {
-  const res = await apiClient.post<{ shareLink: string; url: string; token: string }>(
-    `/api/v1/sessions/${sessionId}/share`,
-  );
-  return res.data;
-}
-
-export async function revokeShareLink(sessionId: string): Promise<void> {
-  await apiClient.delete(`/api/v1/sessions/${sessionId}/share`);
-}
-
 export interface SessionEstimate {
   activeDurationSec: number | null;
   restDurationSec: number;
@@ -436,6 +456,8 @@ export interface RecordSetRequest {
   rest_sec?: number | null;
   heart_rate_bpm?: number | null;
   notes?: string | null;
+  /** The timed round ran out: the server records it as of the end of its work time (ADR-069). */
+  at_work_end?: boolean;
 }
 
 export async function recordSet(

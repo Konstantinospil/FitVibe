@@ -331,8 +331,9 @@ server {
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://api.fitvibe.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" always;
 
     # Logging
-    access_log /var/log/nginx/fitvibe-api-access.log combined;
-    error_log /var/log/nginx/fitvibe-api-error.log warn;
+    # infra/nginx/log-privacy.conf (included in the http block) defines the format (ADR-077)
+    access_log /var/log/nginx/fitvibe-api-access.log privacy_json;
+    error_log /var/log/nginx/fitvibe-api-error.log crit;
 
     # Connection limits
     limit_conn conn_limit 10;

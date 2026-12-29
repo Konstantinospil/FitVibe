@@ -70,6 +70,7 @@
     }
   },
   "errors": {
+    "accountPaused": "FitVibe's minimum age is now {{age}}. Your account is paused until you reach it. You can read, export and delete your data, but not add or change anything.",
     "TERMS_ACCEPTANCE_REQUIRED": "You must accept the Terms and Conditions and Privacy Policy to create an account",
     "TERMS_VERSION_OUTDATED": "Terms and Conditions have been updated. Please accept the new terms to continue.",
     "WEAK_PASSWORD": "Password must meet the minimum length (12 characters, or 16 for administrators). Passphrases are allowed.",
@@ -92,7 +93,7 @@
     "UNAUTHENTICATED": "Missing authentication context",
     "USER_USERNAME_TAKEN": "Username already in use",
     "AUTH_EMAIL_ALREADY_REGISTERED": "An account already exists for this address. Sign in or reset your password.",
-    "USER_USERNAME_INVALID": "Username must be 3–50 characters and may include letters, numbers, dots, underscores, and dashes",
+    "USER_USERNAME_INVALID": "Username must be 3–32 characters and may include letters, numbers, dots, underscores, and dashes",
     "USER_STATUS_INVALID": "Cannot transition status",
     "USER_DISPLAY_NAME_REQUIRED": "Display name is required",
     "USER_EMAIL_INVALID": "Email is required",
@@ -198,7 +199,9 @@
     "lastTrained": "Last trained on {{date}}",
     "neverTrained": "Not trained yet",
     "levelNote": "Levels start at 0 and have no upper limit. Training raises a level and rest lowers it, so a high one takes steady work to keep. Points only ever add up.",
-    "vibesError": "Your Vibe levels could not be loaded."
+    "vibesError": "Your Vibe levels could not be loaded.",
+    "pointsHistoryLink": "Points history",
+    "socialLink": "Share links and blocked athletes"
   },
   "verifyEmail": {
     "eyebrow": "Email verification",
@@ -374,9 +377,18 @@
       "removeError": "The comment could not be removed.",
       "add": "Add a comment",
       "submit": "Post comment",
-      "addError": "The comment could not be posted."
+      "addError": "The comment could not be posted.",
+      "report": "Report",
+      "reportTitle": "Report this comment"
     },
     "noLongerShared": "The athlete no longer shares this workout. You can still copy it."
+  },
+  "block": {
+    "action": "Block {{name}}",
+    "title": "Block {{name}}?",
+    "message": "You will no longer see each other's shared workouts, comments, share links and follower lists, and can't follow, nod or comment. If you follow each other, that ends for good. {{name}} isn't told. You can take the block back on the Social page.",
+    "confirm": "Block",
+    "error": "That didn't work. Try again."
   },
   "calendarSurface": {
     "title": "Calendar",
@@ -651,7 +663,8 @@
     "copiedFrom": "Copied from {{name}}.",
     "added": "Added",
     "workTime": "Time on the set: {{value}}",
-    "continue": "Continue workout"
+    "continue": "Continue workout",
+    "correct": "Correct workout"
   },
   "sessionBlocks": {
     "kind": {
@@ -1064,27 +1077,8 @@
     "history": "Earlier values",
     "historyError": "Earlier values couldn't be loaded."
   },
-  "trackingConsent": {
-    "title": "Your consent to daily tracking",
-    "intro": "The Journal, the fasting tracker and the weight import record information about your health. FitVibe needs your explicit consent before it keeps any of it.",
-    "data": "What is kept: your mood, stress and sleep quality, the start and end of your fasts, and the weights you import from a file.",
-    "purpose": "What it is used for: showing it to you in the Journal, the calendar and your measurements, and one reminder by email when a fast has been running for 24 hours. Your weight also shapes your Vibeform if you turned that on.",
-    "voluntary": "This is voluntary. If you don't agree, everything else in FitVibe keeps working.",
-    "withdrawal": "You can withdraw your consent at any time in Settings under Privacy. Your Journal entries, your fasts and the imported weights are then deleted.",
-    "agree": "I agree",
-    "ageNeeded": "You can agree from age {{age}}, and your account needs a date of birth for that. You can add it in Settings.",
-    "openSettings": "Open Settings",
-    "manage": "Tracking consent",
-    "givenOn": "You gave this consent on {{date}}.",
-    "withdrawWarning": "If you withdraw, all your Journal entries, fasts and imported weights are deleted. This can't be undone. Weights you typed in yourself stay.",
-    "export": "Download my data",
-    "withdraw": "Withdraw and delete",
-    "withdrawn": "Your consent is withdrawn and the data is deleted.",
-    "saveError": "That didn't work. Try again.",
-    "exportError": "Your data couldn't be downloaded. Try again.",
-    "loadError": "Your consent couldn't be loaded."
-  },
   "journal": {
+    "delete": "Delete entry",
     "title": "Journal",
     "day": "Day",
     "entryTitle": "How was your day?",

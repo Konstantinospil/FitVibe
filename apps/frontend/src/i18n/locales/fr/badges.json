@@ -1,0 +1,157 @@
+{
+  "title": "Badges",
+  "intro": "Tous les badges que vous pouvez gagner et ceux que vous avez déjà.",
+  "count": "{{earned}} sur {{total}} obtenus",
+  "earnedOn": "Obtenu le {{date}}",
+  "notEarned": "Pas encore obtenu",
+  "loading": "Chargement des badges…",
+  "error": "Les badges n'ont pas pu être chargés.",
+  "back": "Retour au tableau de bord",
+  "all": "Tous les badges",
+  "items": {
+    "first_session": {
+      "name": "Le premier récit",
+      "description": "Votre tout premier entraînement est terminé : l'histoire commence."
+    },
+    "earth_initiate": {
+      "name": "Première racine",
+      "description": "Un entraînement de force (Terre) : les pieds bien ancrés."
+    },
+    "air_initiate": {
+      "name": "Premier envol",
+      "description": "Un entraînement d'agilité (Air) : céder, jouer, voler."
+    },
+    "water_initiate": {
+      "name": "Première marée",
+      "description": "Un entraînement d'endurance (Eau) : vous avez suivi le courant."
+    },
+    "fire_initiate": {
+      "name": "Première étincelle",
+      "description": "Un entraînement d'explosivité (Feu) : l'étincelle est devenue un bond."
+    },
+    "shadow_initiate": {
+      "name": "Première énigme",
+      "description": "Un entraînement d'intelligence (Ombre), au bord de la carte."
+    },
+    "aether_initiate": {
+      "name": "Première guérison",
+      "description": "Un entraînement de régénération (Éther) : le sommeil qui guérit les héros."
+    },
+    "streak_starter": {
+      "name": "Début de série",
+      "description": "Vous vous êtes entraîné 3 jours de suite."
+    },
+    "streak_7_day": {
+      "name": "Série de 7 jours",
+      "description": "Au moins un entraînement par jour pendant 7 jours de suite."
+    },
+    "streak_30_day": {
+      "name": "Un mois de présence",
+      "description": "Au moins un entraînement par jour pendant 30 jours de suite."
+    },
+    "session_5": {
+      "name": "Cinq récits",
+      "description": "5 entraînements terminés."
+    },
+    "session_10": {
+      "name": "Dix entraînements",
+      "description": "10 entraînements terminés."
+    },
+    "session_25": {
+      "name": "Un quart de centaine",
+      "description": "25 entraînements terminés."
+    },
+    "session_50": {
+      "name": "Cinquante entraînements",
+      "description": "50 entraînements terminés."
+    },
+    "session_100": {
+      "name": "Cent entraînements",
+      "description": "100 entraînements terminés."
+    },
+    "run_5k": {
+      "name": "Premiers 5 km",
+      "description": "Au moins 5 kilomètres de course en un entraînement."
+    },
+    "run_10k": {
+      "name": "Course de 10 km",
+      "description": "Au moins 10 kilomètres de course en un entraînement."
+    },
+    "run_half": {
+      "name": "Semi-marathon",
+      "description": "Au moins 21,1 kilomètres de course en un entraînement."
+    },
+    "ride_100k": {
+      "name": "Sortie de 100 km",
+      "description": "Au moins 100 kilomètres à vélo en un entraînement."
+    },
+    "row_5k": {
+      "name": "5 km d'aviron",
+      "description": "Au moins 5 kilomètres d'aviron en un entraînement."
+    },
+    "cross_trainer": {
+      "name": "Polyvalent",
+      "description": "4 Vibes différentes entraînées en 7 jours : la sagesse de plusieurs lieux."
+    },
+    "all_the_tales": {
+      "name": "Tous les récits",
+      "description": "Les six Vibes entraînées en 28 jours. L'histoire entière."
+    },
+    "dual_duty": {
+      "name": "Deux quêtes",
+      "description": "Deux entraînements terminés le même jour (UTC)."
+    },
+    "earth_ten": {
+      "name": "Dix racines",
+      "description": "10 entraînements de force (Terre) terminés."
+    },
+    "air_ten": {
+      "name": "Dix envols",
+      "description": "10 entraînements d'agilité (Air) terminés."
+    },
+    "water_ten": {
+      "name": "Dix marées",
+      "description": "10 entraînements d'endurance (Eau) terminés."
+    },
+    "fire_ten": {
+      "name": "Dix étincelles",
+      "description": "10 entraînements d'explosivité (Feu) terminés."
+    },
+    "shadow_ten": {
+      "name": "Dix énigmes",
+      "description": "10 entraînements d'intelligence (Ombre) terminés."
+    },
+    "aether_ten": {
+      "name": "Dix guérisons",
+      "description": "10 entraînements de régénération (Éther) terminés."
+    },
+    "mindful_finisher": {
+      "name": "Fin en douceur",
+      "description": "Un entraînement de régénération : terminez le récit avec bienveillance."
+    },
+    "aether_streak": {
+      "name": "Série d'Éther",
+      "description": "5 entraînements de régénération (Éther) terminés."
+    },
+    "early_bird": {
+      "name": "Lève-tôt",
+      "description": "Un entraînement commencé à 06 h 00 UTC ou avant."
+    },
+    "night_owl": {
+      "name": "Oiseau de nuit",
+      "description": "Un entraînement commencé à 21 h 00 UTC ou après."
+    },
+    "pr_whisperer": {
+      "name": "Dompteur de records",
+      "description": "Votre premier record personnel."
+    },
+    "thanks_for_sharing": {
+      "name": "Raconté sur la place",
+      "description": "Un entraînement partagé avec vos abonnés ou en public."
+    },
+    "first_follow": {
+      "name": "Premier abonnement",
+      "description": "Vous suivez quelqu'un pour la première fois."
+    }
+  }
+}

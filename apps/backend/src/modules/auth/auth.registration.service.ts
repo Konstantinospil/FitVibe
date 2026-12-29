@@ -5,6 +5,7 @@ import { env } from "../../config/env.js";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { db } from "../../db/connection.js";
 import { acceptLegalDocumentVersion, getCurrentLegalPublication } from "../legal/legal.service.js";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { mailerService } from "../../services/mailer.service.js";
 import {
@@ -123,17 +124,10 @@ function isExpired(record: RegistrationIntentRecord, now = Date.now()): boolean 
 }
 
 function uniqueConflict(error: unknown): "email" | "alias" | null {
-  if (!error || typeof error !== "object") {
-    return null;
-  }
-  const { code, constraint } = error as { code?: unknown; constraint?: unknown };
-  if (code !== "23505") {
-    return null;
-  }
-  if (constraint === EMAIL_UNIQUE_CONSTRAINT) {
+  if (isUniqueViolation(error, EMAIL_UNIQUE_CONSTRAINT)) {
     return "email";
   }
-  if (constraint === ALIAS_UNIQUE_CONSTRAINT) {
+  if (isUniqueViolation(error, ALIAS_UNIQUE_CONSTRAINT)) {
     return "alias";
   }
   return null;

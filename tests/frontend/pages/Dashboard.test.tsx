@@ -1,6 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Dashboard from "../../src/pages/Dashboard";
 import * as vibeApi from "../../src/lib/vibeform/api";
@@ -10,7 +11,10 @@ import { cleanupQueryClient, createTestQueryClient } from "../helpers/testQueryC
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, options?: { value?: string; count?: number }) => {
+    t: (key: string, options?: { value?: string; count?: number; defaultValue?: string }) => {
+      if (options?.defaultValue) {
+        return options.defaultValue;
+      }
       const detail = options?.value ?? options?.count;
       return detail === undefined ? key : `${key}:${detail}`;
     },
@@ -82,7 +86,18 @@ describe("Dashboard", () => {
     });
     vi.mocked(api.listFollows).mockResolvedValue({ users: [], total: 0 });
     vi.mocked(api.getUserBadges).mockResolvedValue({
-      badges: [{ id: "b1", code: "first", name: "First badge", description: "Earned" }],
+      badges: [
+        {
+          id: "b1",
+          code: "first",
+          name: "First badge",
+          description: "Earned",
+          category: "milestone",
+          priority: 1,
+          criteria: {},
+          earnedAt: "2026-10-04T00:00:00.000Z",
+        },
+      ],
       total: 1,
     });
   });
@@ -94,15 +109,24 @@ describe("Dashboard", () => {
 
   const renderDashboard = () =>
     render(
-      <QueryClientProvider client={queryClient}>
-        <Dashboard />
-      </QueryClientProvider>,
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <Dashboard />
+        </QueryClientProvider>
+      </MemoryRouter>,
     );
 
   it("renders the persisted Vibeform profile and earned badges", async () => {
     renderDashboard();
     expect(await screen.findByText("vibeform:flow")).toBeInTheDocument();
     expect(screen.getByText("First badge")).toBeInTheDocument();
+    for (const [name, path] of [
+      ["dashboard.pointsHistoryLink", "/points"],
+      ["dashboard.socialLink", "/social"],
+      ["badges.all", "/badges"],
+    ]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", path);
+    }
   });
 
   it("keeps loading text and the Vibeform in the same reserved frame (#634 CLS)", async () => {

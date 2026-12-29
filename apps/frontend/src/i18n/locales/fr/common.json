@@ -70,6 +70,7 @@
     }
   },
   "errors": {
+    "accountPaused": "L’âge minimum pour FitVibe est désormais de {{age}} ans. Votre compte est en pause jusqu’à ce que vous l’atteigniez. Vous pouvez lire, exporter et supprimer vos données, mais vous ne pouvez rien ajouter ni modifier.",
     "TERMS_ACCEPTANCE_REQUIRED": "Vous devez accepter les Conditions générales et la Politique de confidentialité pour créer un compte",
     "TERMS_VERSION_OUTDATED": "Les Conditions générales ont été mises à jour. Veuillez accepter les nouveaux termes pour continuer.",
     "WEAK_PASSWORD": "Le mot de passe doit contenir au moins 12 caractères (16 pour les administrateurs). Les phrases de passe sont acceptées.",
@@ -92,7 +93,7 @@
     "UNAUTHENTICATED": "Contexte d'authentification manquant",
     "USER_USERNAME_TAKEN": "Le nom d'utilisateur est déjà utilisé",
     "AUTH_EMAIL_ALREADY_REGISTERED": "Un compte existe déjà pour cette adresse. Connectez-vous ou réinitialisez votre mot de passe.",
-    "USER_USERNAME_INVALID": "Le nom d'utilisateur doit contenir entre 3 et 50 caractères et peut inclure des lettres, chiffres, points, underscores et tirets",
+    "USER_USERNAME_INVALID": "Le nom d'utilisateur doit contenir entre 3 et 32 caractères et peut inclure des lettres, chiffres, points, underscores et tirets",
     "USER_STATUS_INVALID": "Impossible de changer le statut",
     "USER_DISPLAY_NAME_REQUIRED": "Le nom d'affichage est requis",
     "USER_EMAIL_INVALID": "L'e-mail est requis",
@@ -198,7 +199,9 @@
     "lastTrained": "Dernier entraînement : {{date}}",
     "neverTrained": "Pas encore entraîné",
     "levelNote": "Les niveaux partent de 0 et n'ont pas de plafond. L'entraînement fait monter un niveau et le repos le fait baisser : en garder un élevé demande de la régularité. Les points ne font que s'ajouter.",
-    "vibesError": "Vos niveaux de Vibe n'ont pas pu être chargés."
+    "vibesError": "Vos niveaux de Vibe n'ont pas pu être chargés.",
+    "pointsHistoryLink": "Historique des points",
+    "socialLink": "Liens et athlètes bloqués"
   },
   "verifyEmail": {
     "eyebrow": "Vérification de l'e-mail",
@@ -374,9 +377,18 @@
       "removeError": "Le commentaire n’a pas pu être supprimé.",
       "add": "Ajouter un commentaire",
       "submit": "Publier le commentaire",
-      "addError": "Le commentaire n’a pas pu être publié."
+      "addError": "Le commentaire n’a pas pu être publié.",
+      "report": "Signaler",
+      "reportTitle": "Signaler ce commentaire"
     },
     "noLongerShared": "L’athlète ne partage plus cet entraînement. Tu peux encore le copier."
+  },
+  "block": {
+    "action": "Bloquer {{name}}",
+    "title": "Bloquer {{name}} ?",
+    "message": "Vous ne verrez plus les entraînements partagés, les commentaires, les liens et les listes d'abonnés l'un de l'autre, et ne pourrez plus vous suivre, vous saluer ni commenter. Si vous vous suivez, cela prend fin définitivement. {{name}} n'en est pas informé. Vous pouvez lever le blocage sur la page Social.",
+    "confirm": "Bloquer",
+    "error": "Cela n'a pas fonctionné. Réessayez."
   },
   "calendarSurface": {
     "title": "Calendrier",
@@ -651,7 +663,8 @@
     "copiedFrom": "Copié depuis {{name}}.",
     "added": "Ajout",
     "workTime": "Temps de la série : {{value}}",
-    "continue": "Reprendre la séance"
+    "continue": "Reprendre la séance",
+    "correct": "Corriger la séance"
   },
   "sessionBlocks": {
     "kind": {
@@ -1064,27 +1077,8 @@
     "history": "Valeurs précédentes",
     "historyError": "Les valeurs précédentes n'ont pas pu être chargées."
   },
-  "trackingConsent": {
-    "title": "Votre consentement au suivi quotidien",
-    "intro": "Le Journal, le suivi du jeûne et l'import du poids enregistrent des informations sur votre santé. FitVibe a besoin de votre consentement explicite avant d'en conserver.",
-    "data": "Ce qui est conservé : votre humeur, votre stress et la qualité de votre sommeil, le début et la fin de vos jeûnes, et les poids que vous importez depuis un fichier.",
-    "purpose": "À quoi cela sert : vous les montrer dans le Journal, le calendrier et vos mesures, et vous envoyer un rappel par e-mail lorsqu'un jeûne dure depuis 24 heures. Votre poids influence aussi votre Vibeform si vous avez activé cette option.",
-    "voluntary": "C'est facultatif. Si vous n'acceptez pas, tout le reste de FitVibe continue de fonctionner.",
-    "withdrawal": "Vous pouvez retirer votre consentement à tout moment dans les paramètres, sous Confidentialité. Vos entrées du Journal, vos jeûnes et les poids importés sont alors supprimés.",
-    "agree": "J'accepte",
-    "ageNeeded": "Vous pouvez accepter à partir de {{age}} ans, et votre compte doit indiquer une date de naissance. Vous pouvez l'ajouter dans les paramètres.",
-    "openSettings": "Ouvrir les paramètres",
-    "manage": "Consentement au suivi",
-    "givenOn": "Vous avez donné ce consentement le {{date}}.",
-    "withdrawWarning": "Si vous retirez votre consentement, toutes vos entrées du Journal, tous vos jeûnes et tous les poids importés sont supprimés. Cette action est irréversible. Les poids que vous avez saisis vous-même sont conservés.",
-    "export": "Télécharger mes données",
-    "withdraw": "Retirer et supprimer",
-    "withdrawn": "Votre consentement est retiré et les données sont supprimées.",
-    "saveError": "L'opération a échoué. Réessayez.",
-    "exportError": "Vos données n'ont pas pu être téléchargées. Réessayez.",
-    "loadError": "Votre consentement n'a pas pu être chargé."
-  },
   "journal": {
+    "delete": "Supprimer l’entrée",
     "title": "Journal",
     "day": "Jour",
     "entryTitle": "Comment s'est passée votre journée ?",

@@ -11,6 +11,7 @@ import { incrementAuthMfaEvent } from "../../observability/metrics.js";
 import { decryptTotpSecret, encryptTotpSecret } from "./totp-secret.crypto.js";
 import { env } from "../../config/env.js";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
+import { isPrivilegedRole } from "./privileged-session.policy.js";
 
 const TOTP_CODE_PATTERN = new RegExp(`^\\d{${AUTH_SECURITY_POLICY.totp.digits}}$`);
 
@@ -113,7 +114,7 @@ export async function disableTwoFactor(
 ): Promise<void> {
   await db.transaction(async (trx) => {
     const user = await trx("users").where({ id: userId }).first<{ role_code: string }>("role_code");
-    if (user?.role_code === "superadmin" || user?.role_code === "admin") {
+    if (isPrivilegedRole(user?.role_code)) {
       throw new HttpError(
         409,
         "SUPERADMIN_2FA_REQUIRED",
@@ -520,7 +521,7 @@ export async function getRemainingBackupCodesCount(
 
 export async function dismissTwoFactorInvitation(userId: string): Promise<void> {
   const user = await db("users").where({ id: userId }).first<{ role_code: string }>("role_code");
-  if (user?.role_code === "admin" || user?.role_code === "superadmin") {
+  if (isPrivilegedRole(user?.role_code)) {
     throw new HttpError(409, "ADMIN_2FA_REQUIRED", "Administrator MFA is mandatory");
   }
   await db("user_2fa_invitations").insert({ user_id: userId }).onConflict("user_id").ignore();

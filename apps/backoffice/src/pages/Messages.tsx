@@ -2,7 +2,7 @@ import type React from "react";
 import { useState } from "react";
 import { useUiText } from "../i18n/ui";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Button, InputControl, TextareaControl } from "@fitvibe/ui";
+import { Button, Checkbox, TextareaControl } from "@fitvibe/ui";
 import { messagesApi, type ContactMessage } from "../services/api";
 import { useAuthStore } from "../store/auth.store";
 import { useThemeColors } from "../hooks/useThemeColors";
@@ -149,69 +149,52 @@ const MessagesPage: React.FC = () => {
 
   return (
     <div>
-      <h1
+      <h1 className="admin-page-title">{t("messages.title")}</h1>
+
+      <div
         style={{
-          color: colors.text,
-          marginBottom: "2rem",
-          fontSize: "var(--type-page-title-size)",
+          marginBottom: "var(--space-xl)",
+          display: "flex",
+          gap: "var(--space-xl)",
+          flexWrap: "wrap",
         }}
       >
-        {t("messages.title")}
-      </h1>
-
-      <div style={{ marginBottom: "2rem", display: "flex", gap: "2rem", flexWrap: "wrap" }}>
-        <label style={{ color: colors.text, display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <InputControl
-            type="checkbox"
-            checked={unreadOnly}
-            onChange={(e) => {
-              setUnreadOnly(e.target.checked);
-              setPage(0);
-            }}
-            style={{ cursor: "pointer" }}
-          />
-          {t("messages.unreadOnly")}
-        </label>
-        <label style={{ color: colors.text, display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <InputControl
-            type="checkbox"
-            checked={openOnly}
-            onChange={(e) => {
-              setOpenOnly(e.target.checked);
-              setPage(0);
-            }}
-            style={{ cursor: "pointer" }}
-          />
-          {t("messages.openOnly")}
-        </label>
+        <Checkbox
+          label={t("messages.unreadOnly")}
+          checked={unreadOnly}
+          onChange={(e) => {
+            setUnreadOnly(e.target.checked);
+            setPage(0);
+          }}
+        />
+        <Checkbox
+          label={t("messages.openOnly")}
+          checked={openOnly}
+          onChange={(e) => {
+            setOpenOnly(e.target.checked);
+            setPage(0);
+          }}
+        />
       </div>
 
       {isLoading ? (
         <div style={{ color: colors.text }}>{t("common.loading")}</div>
       ) : error ? (
-        <div style={{ color: "var(--vibe-explosivity)", padding: "2rem" }}>
+        <div style={{ color: "var(--vibe-explosivity)", padding: "var(--space-xl)" }}>
           {t("messages.loadError")} {error instanceof Error ? error.message : String(error)}
         </div>
       ) : !data || !data.messages || data.messages.length === 0 ? (
-        <div style={{ color: colors.text, textAlign: "center", padding: "2rem" }}>
+        <div className="admin-empty">
           {t("messages.empty")}
           {unreadOnly ? t("messages.unreadSuffix") : ""}
           {openOnly ? t("messages.openSuffix") : ""}
         </div>
       ) : (
         <>
-          <div
-            style={{
-              background: colors.surface,
-              borderRadius: "var(--radius-sm)",
-              overflowX: "auto",
-              overflowY: "visible",
-              border: `1px solid ${colors.border}`,
-            }}
-          >
+          <div className="admin-table-frame">
             <table
               className="data-table data-table--padded data-table--lined data-table--headed"
-              style={{ minWidth: "1200px" }}
+              style={{ minWidth: "var(--admin-table-width-md)" }}
             >
               <thead>
                 <tr>
@@ -236,7 +219,7 @@ const MessagesPage: React.FC = () => {
                   >
                     <td>{message.email}</td>
                     <td>{message.topic}</td>
-                    <td style={{ maxWidth: "400px" }}>
+                    <td style={{ maxWidth: "var(--admin-field-width-lg)" }}>
                       <Button
                         onClick={() => handleViewMessage(message)}
                         style={{
@@ -279,23 +262,15 @@ const MessagesPage: React.FC = () => {
                       <div
                         style={{
                           display: "flex",
-                          gap: "0.5rem",
+                          gap: "var(--space-xs)",
                           alignItems: "center",
                           flexWrap: "wrap",
                         }}
                       >
                         <Button
                           onClick={() => handleViewMessage(message)}
-                          style={{
-                            padding: "0.5rem 1rem",
-                            background: colors.border,
-                            color: colors.text,
-                            border: "none",
-                            borderRadius: "var(--radius-sm)",
-                            cursor: "pointer",
-                            fontSize: "var(--type-supporting-size)",
-                            whiteSpace: "nowrap",
-                          }}
+                          variant="secondary"
+                          size="sm"
                         >
                           {t("messages.view")}
                         </Button>
@@ -310,16 +285,8 @@ const MessagesPage: React.FC = () => {
                                   message.response,
                                 )
                               }
-                              style={{
-                                padding: "0.5rem 1rem",
-                                background: colors.border,
-                                color: colors.text,
-                                border: "none",
-                                borderRadius: "var(--radius-sm)",
-                                cursor: "pointer",
-                                fontSize: "var(--type-supporting-size)",
-                                whiteSpace: "nowrap",
-                              }}
+                              variant="secondary"
+                              size="sm"
                             >
                               {t("messages.reply")}
                             </Button>
@@ -327,7 +294,7 @@ const MessagesPage: React.FC = () => {
                               onClick={() => handleMarkResponded(message.id)}
                               disabled={markRespondedMutation.isPending}
                               style={{
-                                padding: "0.5rem 1rem",
+                                padding: "var(--space-xs) var(--space-md)",
                                 background: "var(--vibe-regeneration)",
                                 color: colors.text,
                                 border: "none",
@@ -347,7 +314,7 @@ const MessagesPage: React.FC = () => {
                             onClick={() => handleMarkRead(message.id)}
                             disabled={markReadMutation.isPending}
                             style={{
-                              padding: "0.5rem 1rem",
+                              padding: "var(--space-xs) var(--space-md)",
                               background: "var(--vibe-strength)",
                               color: colors.text,
                               border: "none",
@@ -369,12 +336,12 @@ const MessagesPage: React.FC = () => {
           </div>
 
           {data.messages.length >= limit && (
-            <div style={{ marginTop: "2rem", display: "flex", gap: "1rem", alignItems: "center" }}>
+            <div className="admin-pagination">
               <Button
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={page === 0}
                 style={{
-                  padding: "0.75rem 1.5rem",
+                  padding: "var(--space-sm) var(--space-lg)",
                   background: page === 0 ? colors.border : colors.accent,
                   color: colors.text,
                   border: "none",
@@ -389,7 +356,7 @@ const MessagesPage: React.FC = () => {
                 onClick={() => setPage((p) => p + 1)}
                 disabled={data.messages.length < limit}
                 style={{
-                  padding: "0.75rem 1.5rem",
+                  padding: "var(--space-sm) var(--space-lg)",
                   background: data.messages.length < limit ? colors.border : colors.accent,
                   color: colors.text,
                   border: "none",
@@ -406,52 +373,10 @@ const MessagesPage: React.FC = () => {
 
       {/* Message Detail Modal */}
       {selectedMessage && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "var(--modal-backdrop)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: "2rem",
-          }}
-          onClick={handleCloseModal}
-        >
-          <div
-            style={{
-              background: colors.surface,
-              borderRadius: "var(--radius-sm)",
-              border: `1px solid ${colors.border}`,
-              maxWidth: "800px",
-              width: "100%",
-              maxHeight: "90vh",
-              overflow: "auto",
-              padding: "2rem",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: "1.5rem",
-              }}
-            >
-              <h2
-                style={{
-                  color: colors.text,
-                  fontSize: "var(--type-section-title-size)",
-                  margin: 0,
-                }}
-              >
-                {t("messages.details")}
-              </h2>
+        <div className="admin-dialog-backdrop" onClick={handleCloseModal}>
+          <div className="admin-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-dialog-header">
+              <h2 className="text-xl">{t("messages.details")}</h2>
               <Button
                 onClick={handleCloseModal}
                 style={{
@@ -460,87 +385,33 @@ const MessagesPage: React.FC = () => {
                   color: colors.text,
                   fontSize: "var(--type-section-title-size)",
                   cursor: "pointer",
-                  padding: "0.25rem 0.5rem",
+                  padding: "calc(var(--space-xs) / 2) var(--space-xs)",
                 }}
               >
                 ×
               </Button>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
-              <div
-                style={{
-                  color: "var(--color-text-muted)",
-                  fontSize: "var(--type-supporting-size)",
-                  marginBottom: "0.25rem",
-                }}
-              >
-                {t("messages.from")}
-              </div>
-              <div
-                style={{
-                  color: colors.text,
-                  fontSize: "var(--type-body-size)",
-                  marginBottom: "1rem",
-                }}
-              >
-                {selectedMessage.email}
-              </div>
+            <div style={{ marginBottom: "var(--space-md)" }}>
+              <div className="admin-entry-label">{t("messages.from")}</div>
+              <div className="admin-entry-value">{selectedMessage.email}</div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
-              <div
-                style={{
-                  color: "var(--color-text-muted)",
-                  fontSize: "var(--type-supporting-size)",
-                  marginBottom: "0.25rem",
-                }}
-              >
-                {t("messages.topicLabel")}
-              </div>
-              <div
-                style={{
-                  color: colors.text,
-                  fontSize: "var(--type-body-size)",
-                  marginBottom: "1rem",
-                }}
-              >
-                {selectedMessage.topic}
-              </div>
+            <div style={{ marginBottom: "var(--space-md)" }}>
+              <div className="admin-entry-label">{t("messages.topicLabel")}</div>
+              <div className="admin-entry-value">{selectedMessage.topic}</div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
-              <div
-                style={{
-                  color: "var(--color-text-muted)",
-                  fontSize: "var(--type-supporting-size)",
-                  marginBottom: "0.25rem",
-                }}
-              >
-                {t("messages.date")}
-              </div>
-              <div
-                style={{
-                  color: colors.text,
-                  fontSize: "var(--type-body-size)",
-                  marginBottom: "1rem",
-                }}
-              >
+            <div style={{ marginBottom: "var(--space-md)" }}>
+              <div className="admin-entry-label">{t("messages.date")}</div>
+              <div className="admin-entry-value">
                 {new Date(selectedMessage.createdAt).toLocaleString()}
               </div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
-              <div
-                style={{
-                  color: "var(--color-text-muted)",
-                  fontSize: "var(--type-supporting-size)",
-                  marginBottom: "0.25rem",
-                }}
-              >
-                {t("messages.statusLabel")}
-              </div>
-              <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
+              <div className="admin-entry-label">{t("messages.statusLabel")}</div>
+              <div style={{ marginBottom: "var(--space-md)" }}>
                 {selectedMessage.readAt ? (
                   <span style={{ color: "var(--color-text-muted)" }}>{t("messages.read")}</span>
                 ) : (
@@ -549,16 +420,8 @@ const MessagesPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1.5rem" }}>
-              <div
-                style={{
-                  color: "var(--color-text-muted)",
-                  fontSize: "var(--type-supporting-size)",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                {t("messages.messageLabel")}
-              </div>
+            <div style={{ marginBottom: "var(--space-lg)" }}>
+              <div className="admin-detail-label">{t("messages.messageLabel")}</div>
               <div
                 style={{
                   color: colors.text,
@@ -567,11 +430,11 @@ const MessagesPage: React.FC = () => {
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
                   background: "var(--color-input-bg)",
-                  padding: "1rem",
+                  padding: "var(--space-md)",
                   borderRadius: "var(--radius-sm)",
-                  border: `1px solid ${colors.border}`,
-                  minHeight: "200px",
-                  maxHeight: "400px",
+                  border: `var(--control-border-width) solid ${colors.border}`,
+                  minHeight: "var(--textarea-min-height)",
+                  maxHeight: "var(--admin-scroll-height-lg)",
                   overflow: "auto",
                 }}
               >
@@ -580,16 +443,8 @@ const MessagesPage: React.FC = () => {
             </div>
 
             {selectedMessage.response && (
-              <div style={{ marginBottom: "1.5rem" }}>
-                <div
-                  style={{
-                    color: "var(--color-text-muted)",
-                    fontSize: "var(--type-supporting-size)",
-                    marginBottom: "0.5rem",
-                  }}
-                >
-                  {t("messages.recordedResponse")}
-                </div>
+              <div style={{ marginBottom: "var(--space-lg)" }}>
+                <div className="admin-detail-label">{t("messages.recordedResponse")}</div>
                 <div
                   style={{
                     color: colors.text,
@@ -598,11 +453,11 @@ const MessagesPage: React.FC = () => {
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
                     background: "var(--color-surface-muted)",
-                    padding: "1rem",
+                    padding: "var(--space-md)",
                     borderRadius: "var(--radius-sm)",
-                    border: `1px solid ${colors.border}`,
-                    minHeight: "100px",
-                    maxHeight: "300px",
+                    border: `var(--control-border-width) solid ${colors.border}`,
+                    minHeight: "var(--admin-scroll-height-xs)",
+                    maxHeight: "var(--admin-scroll-height-md)",
                     overflow: "auto",
                   }}
                 >
@@ -612,16 +467,8 @@ const MessagesPage: React.FC = () => {
             )}
 
             {showResponseInput && (
-              <div style={{ marginBottom: "1.5rem" }}>
-                <div
-                  style={{
-                    color: "var(--color-text-muted)",
-                    fontSize: "var(--type-supporting-size)",
-                    marginBottom: "0.5rem",
-                  }}
-                >
-                  {t("messages.addResponse")}
-                </div>
+              <div style={{ marginBottom: "var(--space-lg)" }}>
+                <div className="admin-detail-label">{t("messages.addResponse")}</div>
                 <TextareaControl
                   value={responseText}
                   onChange={(e) => setResponseText(e.target.value)}
@@ -629,9 +476,9 @@ const MessagesPage: React.FC = () => {
                   rows={8}
                   style={{
                     width: "100%",
-                    padding: "1rem",
+                    padding: "var(--space-md)",
                     background: "var(--color-surface-muted)",
-                    border: `1px solid ${colors.border}`,
+                    border: `var(--control-border-width) solid ${colors.border}`,
                     borderRadius: "var(--radius-sm)",
                     color: colors.text,
                     fontSize: "var(--type-body-size)",
@@ -639,12 +486,19 @@ const MessagesPage: React.FC = () => {
                     resize: "vertical",
                   }}
                 />
-                <div style={{ display: "flex", gap: "1rem", marginTop: "1rem", flexWrap: "wrap" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "var(--space-md)",
+                    marginTop: "var(--space-md)",
+                    flexWrap: "wrap",
+                  }}
+                >
                   <Button
                     onClick={() => handleSaveResponse(selectedMessage.id, true)}
                     disabled={!responseText.trim() || saveResponseMutation.isPending}
                     style={{
-                      padding: "0.75rem 1.5rem",
+                      padding: "var(--space-sm) var(--space-lg)",
                       background:
                         responseText.trim() && !saveResponseMutation.isPending
                           ? colors.accent
@@ -665,7 +519,7 @@ const MessagesPage: React.FC = () => {
                     onClick={() => handleSaveResponse(selectedMessage.id, false)}
                     disabled={!responseText.trim() || saveResponseMutation.isPending}
                     style={{
-                      padding: "0.75rem 1.5rem",
+                      padding: "var(--space-sm) var(--space-lg)",
                       background:
                         responseText.trim() && !saveResponseMutation.isPending
                           ? colors.border
@@ -687,15 +541,7 @@ const MessagesPage: React.FC = () => {
                       setShowResponseInput(false);
                       setResponseText("");
                     }}
-                    style={{
-                      padding: "0.75rem 1.5rem",
-                      background: "transparent",
-                      color: colors.text,
-                      border: `1px solid ${colors.border}`,
-                      borderRadius: "var(--radius-sm)",
-                      cursor: "pointer",
-                      fontSize: "var(--type-body-size)",
-                    }}
+                    variant="ghost"
                   >
                     {t("messages.cancel")}
                   </Button>
@@ -704,7 +550,12 @@ const MessagesPage: React.FC = () => {
             )}
 
             <div
-              style={{ display: "flex", gap: "1rem", justifyContent: "flex-end", flexWrap: "wrap" }}
+              style={{
+                display: "flex",
+                gap: "var(--space-md)",
+                justifyContent: "flex-end",
+                flexWrap: "wrap",
+              }}
             >
               {!selectedMessage.respondedAt && (
                 <>
@@ -717,33 +568,14 @@ const MessagesPage: React.FC = () => {
                         selectedMessage.response,
                       )
                     }
-                    style={{
-                      padding: "0.75rem 1.5rem",
-                      background: colors.border,
-                      color: colors.text,
-                      border: "none",
-                      borderRadius: "var(--radius-sm)",
-                      cursor: "pointer",
-                      fontSize: "var(--type-body-size)",
-                    }}
+                    variant="secondary"
                   >
                     {t("messages.replyEmail")}
                   </Button>
                 </>
               )}
               {!selectedMessage.response && !showResponseInput && (
-                <Button
-                  onClick={handleShowResponseInput}
-                  style={{
-                    padding: "0.75rem 1.5rem",
-                    background: colors.border,
-                    color: colors.text,
-                    border: "none",
-                    borderRadius: "var(--radius-sm)",
-                    cursor: "pointer",
-                    fontSize: "var(--type-body-size)",
-                  }}
-                >
+                <Button onClick={handleShowResponseInput} variant="secondary">
                   {t("messages.recordResponse")}
                 </Button>
               )}
@@ -758,7 +590,7 @@ const MessagesPage: React.FC = () => {
                     )
                   }
                   style={{
-                    padding: "0.75rem 1.5rem",
+                    padding: "var(--space-sm) var(--space-lg)",
                     background: "var(--vibe-regeneration)",
                     color: colors.text,
                     border: "none",
@@ -778,7 +610,7 @@ const MessagesPage: React.FC = () => {
                   }}
                   disabled={markReadMutation.isPending}
                   style={{
-                    padding: "0.75rem 1.5rem",
+                    padding: "var(--space-sm) var(--space-lg)",
                     background: "var(--vibe-strength)",
                     color: colors.text,
                     border: "none",
@@ -790,18 +622,7 @@ const MessagesPage: React.FC = () => {
                   {t("messages.markAsRead")}
                 </Button>
               )}
-              <Button
-                onClick={handleCloseModal}
-                style={{
-                  padding: "0.75rem 1.5rem",
-                  background: "transparent",
-                  color: colors.text,
-                  border: `1px solid ${colors.border}`,
-                  borderRadius: "var(--radius-sm)",
-                  cursor: "pointer",
-                  fontSize: "var(--type-body-size)",
-                }}
-              >
+              <Button onClick={handleCloseModal} variant="ghost">
                 {t("messages.close")}
               </Button>
             </div>

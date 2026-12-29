@@ -39,7 +39,11 @@ export interface FeedItemStats {
   comments: number;
 }
 
-export async function getFeedItemStats(feedItemIds: string[]): Promise<Map<string, FeedItemStats>> {
+/** Nods and comments per item; comments as the viewer sees them, so without blocked athletes'. */
+export async function getFeedItemStats(
+  feedItemIds: string[],
+  viewerId?: string,
+): Promise<Map<string, FeedItemStats>> {
   const map = new Map<string, FeedItemStats>();
   if (feedItemIds.length === 0) {
     return map;
@@ -60,9 +64,13 @@ export async function getFeedItemStats(feedItemIds: string[]): Promise<Map<strin
       stats.nods = Number(row.count ?? 0);
     }
   }
-  const commentRows = await db(FEED_COMMENTS_TABLE)
+  const visibleComments = db(FEED_COMMENTS_TABLE)
     .whereIn("feed_item_id", feedItemIds)
-    .whereNull("deleted_at")
+    .whereNull("deleted_at");
+  if (viewerId) {
+    whereNoBlockBetween(visibleComments, viewerId, `${FEED_COMMENTS_TABLE}.user_id`);
+  }
+  const commentRows = await visibleComments
     .groupBy("feed_item_id")
     .select<{ feed_item_id: string; count: string | number }[]>([
       "feed_item_id",
@@ -203,12 +211,12 @@ export interface CommentRow {
   edited_at: string | null;
 }
 
+/** Oldest first; without comments of athletes the viewer has a block with (ADR-074). */
 export async function listCommentsForFeedItem(
   feedItemId: string,
-  limit = 50,
-  offset = 0,
+  { limit = 50, offset = 0, viewerId }: { limit?: number; offset?: number; viewerId?: string } = {},
 ): Promise<CommentRow[]> {
-  return db(FEED_COMMENTS_TABLE)
+  const query = db(FEED_COMMENTS_TABLE)
     .join(USERS_TABLE, `${USERS_TABLE}.id`, `${FEED_COMMENTS_TABLE}.user_id`)
     .join(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${FEED_COMMENTS_TABLE}.user_id`)
     .select<CommentRow[]>([
@@ -226,6 +234,7 @@ export async function listCommentsForFeedItem(
     .orderBy(`${FEED_COMMENTS_TABLE}.created_at`, "asc")
     .limit(limit)
     .offset(offset);
+  return viewerId ? whereNoBlockBetween(query, viewerId, `${FEED_COMMENTS_TABLE}.user_id`) : query;
 }
 
 export interface InsertCommentInput {

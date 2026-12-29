@@ -26,12 +26,18 @@ export const TRAINING_DATA_CONFIG = {
   // Bookmarked workouts per page; the server returns at most 100
   // (FEED_BOOKMARK_PAGE_MAX_LIMIT).
   libraryBookmarkPageSize: 20,
+  // Share links or blocked athletes per page; the server returns at most 100
+  // (SHARE_LINK_PAGE_MAX_LIMIT, FEED_BLOCK_PAGE_MAX_LIMIT).
+  socialPageSize: 10,
+  // Points entries loaded at a time; the server returns at most 100.
+  pointsHistoryPageSize: 25,
   // Past fasts per page; the server returns at most 50 (FAST_LIST_LIMITS).
   fastPageSize: 10,
-  // Consent to daily tracking (ADR-068): the youngest age and the version of the text
-  // `trackingConsent`. The server keeps the same two; a contract test compares them.
-  trackingConsentAgeYears: 13,
-  trackingConsentVersion: "2026-12-25",
+  // Progress photos per page; the server returns at most 100 (PROGRESS_PHOTO_PAGE_LIMITS).
+  progressPhotoPageSize: 6,
+  // Consent to daily tracking (ADR-068): the version of the text `trackingConsent`. The
+  // server keeps the same; a contract test compares them.
+  trackingConsentVersion: "2026-12-27",
   // Largest weight file, in bytes; the server counts characters and enforces the
   // same number (WEIGHT_IMPORT_LIMITS).
   weightImportMaxBytes: 500_000,
@@ -91,6 +97,7 @@ export const TRAINING_DATA_CONFIG = {
 } as const;
 
 export const TRAINING_TIME_UNITS = {
+  millisecondsPerSecond: 1_000,
   millisecondsPerMinute: 60_000,
   minutesPerHour: 60,
   minutesPerDay: 1_440,

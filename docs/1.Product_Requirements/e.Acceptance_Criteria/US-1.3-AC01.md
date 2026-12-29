@@ -4,7 +4,7 @@
 
 **AC ID**: US-1.3-AC01
 **Story ID**: [US-1.3](../d.User_stories/US-1.3-profile-testing.md)
-**Status**: Done
+**Status**: Verified
 **Priority**: Medium
 **Test Method**: Unit
 **Created**: 2025-01-21
@@ -31,16 +31,12 @@ Unit tests verify business logic coverage.
 
 ## Evidence Required
 
-- Test coverage reports showing ≥90% coverage
-
-{Note: Evidence files will be created and linked here}
+- `tests/backend/modules/users/users.service.test.ts`: "should convert weight from lb to kg"
+- `tests/backend/modules/users/users.controller.test.ts`: "should reject immutable profile fields with 403"; "should return 422 for an invalid profile body"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
-- [x] Related tests are identified
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above. The users module had 93.8 % line coverage when it was measured on 27 December 2026.
 
 ## Related Artifacts
 
@@ -52,6 +48,4 @@ Unit tests verify business logic coverage.
 
 ---
 
-**Last Updated**: 2025-12-14
-**Verified By**: Development Team
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

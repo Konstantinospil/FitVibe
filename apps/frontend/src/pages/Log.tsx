@@ -17,6 +17,9 @@ import {
   type ExerciseOption,
 } from "../components/composites/ExercisePicker";
 import { FormFeedback } from "../components/composites/FormStack";
+import { SetMetricInputFields } from "../components/composites/SetMetricInputFields";
+import { WorkoutTimeFields } from "../components/composites/WorkoutTimeFields";
+import { readWorkoutTime, type WorkoutTimeInputs } from "../lib/sessions/workoutTime";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { TRAINING_DATA_CONFIG, TRAINING_TIME_UNITS } from "../config/trainingSurfaces";
 import {
@@ -37,7 +40,6 @@ import type { LoadUnit } from "../lib/units/load";
 import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
 import {
   localDateKey,
-  localDateTimeToIso,
   localTimeKey,
   SESSION_DURATION_LIMITS,
 } from "../lib/scheduling/sessionSchedule";
@@ -94,9 +96,11 @@ const Log: React.FC = () => {
 
   const [initialStart] = useState(defaultStart);
   const [name, setName] = useState("");
-  const [day, setDay] = useState(() => localDateKey(initialStart));
-  const [time, setTime] = useState(() => localTimeKey(initialStart));
-  const [length, setLength] = useState(String(TRAINING_DATA_CONFIG.sessionDurationDefaultMinutes));
+  const [when, setWhen] = useState<WorkoutTimeInputs>(() => ({
+    day: localDateKey(initialStart),
+    time: localTimeKey(initialStart),
+    length: String(TRAINING_DATA_CONFIG.sessionDurationDefaultMinutes),
+  }));
   const [resultNote, setResultNote] = useState("");
   // ADR-045: optional totals for the workout, saved as intake entries.
   const [intakeText, setIntakeText] = useState<Record<IntakeKind, string>>({
@@ -172,27 +176,9 @@ const Log: React.FC = () => {
     if (save.isPending) {
       return;
     }
-    const start = localDateTimeToIso(day, time);
-    if (!start) {
-      setMessage(t("calendarSurface.schedule.errors.invalid"));
-      return;
-    }
-    if (new Date(start).getTime() > Date.now()) {
-      setMessage(t("logSurface.errors.future"));
-      return;
-    }
-    const minutes = Number(length);
-    if (
-      !Number.isInteger(minutes) ||
-      minutes < SESSION_DURATION_LIMITS.min ||
-      minutes > SESSION_DURATION_LIMITS.max
-    ) {
-      setMessage(
-        t("calendarSurface.schedule.errors.invalidDuration", {
-          min: SESSION_DURATION_LIMITS.min,
-          max: SESSION_DURATION_LIMITS.max,
-        }),
-      );
+    const time = readWorkoutTime(when, t);
+    if ("error" in time) {
+      setMessage(time.error);
       return;
     }
     const intake: { kind: IntakeKind; amount: number }[] = [];
@@ -231,8 +217,8 @@ const Log: React.FC = () => {
     save.mutate({
       status: "completed",
       title: name.trim() || null,
-      planned_at: start,
-      planned_duration_min: minutes,
+      planned_at: time.start,
+      planned_duration_min: time.minutes,
       // A logged workout is already done, so its note is a post-workout note (ADR-044).
       result_note: resultNote.trim() || null,
       ...(intake.length > 0 ? { intake } : {}),
@@ -258,54 +244,14 @@ const Log: React.FC = () => {
               onChange={(event) => setName(event.target.value)}
             />
           </label>
-          <div className="log-surface__when">
-            <label className="form-label">
-              <span className="form-label-text">{t("calendarSurface.schedule.fields.day")}</span>
-              <InputControl
-                type="date"
-                value={day}
-                max={localDateKey(new Date())}
-                required
-                disabled={busy}
-                onChange={(event) => {
-                  setDay(event.target.value);
-                  setMessage(null);
-                }}
-              />
-            </label>
-            <label className="form-label">
-              <span className="form-label-text">{t("logSurface.fields.startTime")}</span>
-              <InputControl
-                type="time"
-                value={time}
-                required
-                disabled={busy}
-                onChange={(event) => {
-                  setTime(event.target.value);
-                  setMessage(null);
-                }}
-              />
-            </label>
-            <label className="form-label">
-              <span className="form-label-text">
-                {t("calendarSurface.schedule.fields.duration")}
-              </span>
-              <InputControl
-                type="number"
-                inputMode="numeric"
-                min={SESSION_DURATION_LIMITS.min}
-                max={SESSION_DURATION_LIMITS.max}
-                step={1}
-                value={length}
-                required
-                disabled={busy}
-                onChange={(event) => {
-                  setLength(event.target.value);
-                  setMessage(null);
-                }}
-              />
-            </label>
-          </div>
+          <WorkoutTimeFields
+            value={when}
+            disabled={busy}
+            onChange={(value) => {
+              setWhen(value);
+              setMessage(null);
+            }}
+          />
           <ResultNoteField value={resultNote} onChange={setResultNote} disabled={busy} />
           <div className="set-fields">
             {INTAKE_KINDS.map((kind) => (
@@ -365,28 +311,14 @@ const Log: React.FC = () => {
                     <fieldset key={set.key} className="log-set" disabled={busy}>
                       <legend>{t("sessionDetail.set", { number: index + 1 })}</legend>
                       <div className="set-fields">
-                        {SET_METRIC_FIELDS.map((field) => (
-                          <label key={field.metric} className="form-label">
-                            <span className="form-label-text">
-                              {t(labelKeyFor(field, loadUnit))}
-                            </span>
-                            <InputControl
-                              type="number"
-                              inputMode={field.integer ? "numeric" : "decimal"}
-                              min={field.min}
-                              max={field.max}
-                              step={field.integer ? 1 : "any"}
-                              value={set[field.metric]}
-                              // Load waits for the unit, so it is never read in the other one.
-                              disabled={field.metric === "weight_kg" && !loadUnitReady}
-                              onChange={(event) =>
-                                updateSet(exercise.key, set.key, {
-                                  [field.metric]: event.target.value,
-                                })
-                              }
-                            />
-                          </label>
-                        ))}
+                        <SetMetricInputFields
+                          inputs={set}
+                          loadUnit={loadUnit}
+                          loadUnitReady={loadUnitReady}
+                          onChange={(metric, value) =>
+                            updateSet(exercise.key, set.key, { [metric]: value })
+                          }
+                        />
                       </div>
                       <IconButton
                         type="button"

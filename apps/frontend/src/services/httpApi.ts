@@ -181,6 +181,18 @@ const requestTokenRefresh = async (): Promise<void> => {
   await rawHttpClient.post("/api/v1/auth/refresh");
 };
 
+const SERVER_ERROR_STATUS = 500;
+/** Timeout and rate limit: "not now" rather than "no". */
+const TEMPORARY_STATUSES = [408, 429];
+
+/** Whether the server refused to renew the session, rather than failing to answer. */
+const isRefusedByServer = (error: unknown): boolean => {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  return (
+    status !== undefined && status < SERVER_ERROR_STATUS && !TEMPORARY_STATUSES.includes(status)
+  );
+};
+
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
@@ -236,8 +248,15 @@ apiClient.interceptors.response.use(
         }
       }
 
-      // Refresh failed - sign out and clear cookies
       processQueue(refreshError);
+      const error = refreshError instanceof Error ? refreshError : new Error(String(refreshError));
+      if (!isRefusedByServer(refreshError)) {
+        // No connection, such as right after a phone wakes up, or a server problem: the
+        // session may still be valid, so stay signed in and let the next request try again.
+        return Promise.reject(error);
+      }
+
+      // The server ended the session - sign out and clear cookies
       useAuthStore
         .getState()
         .signOut()
@@ -252,7 +271,6 @@ apiClient.interceptors.response.use(
         // Ignore logout errors during error handling
       }
 
-      const error = refreshError instanceof Error ? refreshError : new Error(String(refreshError));
       return Promise.reject(error);
     } finally {
       isRefreshing = false;

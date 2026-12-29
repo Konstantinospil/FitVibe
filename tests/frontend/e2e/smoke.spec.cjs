@@ -216,9 +216,18 @@ test("[E2E-SMOKE-005] calendar loads real sessions, allows exercise selection an
   await expect(editor).toBeVisible();
   const exerciseSelect = editor.getByRole("combobox", { name: "Exercise", exact: true });
   await expect.poll(async () => exerciseSelect.locator("option").count()).toBeGreaterThan(1);
-  const option = exerciseSelect.locator("option").nth(1);
+  const option = exerciseSelect.locator("option").last();
   const selectedExerciseId = await option.getAttribute("value");
+  const selectedExerciseName = await option.textContent();
   expect(selectedExerciseId).toBeTruthy();
+  // Searching by name shortens the list and keeps that exercise (US-2.5-AC02). Others may
+  // stay too, because the search also covers descriptions.
+  const allExercises = await exerciseSelect.locator("option").count();
+  await editor.getByRole("textbox", { name: "Exercise Search" }).fill(selectedExerciseName);
+  await expect
+    .poll(async () => exerciseSelect.locator("option").count())
+    .toBeLessThan(allExercises);
+  await expect(exerciseSelect.locator(`option[value="${selectedExerciseId}"]`)).toHaveCount(1);
   await exerciseSelect.selectOption(selectedExerciseId);
   await editor
     .locator('button[data-component="button"]')
@@ -227,7 +236,14 @@ test("[E2E-SMOKE-005] calendar loads real sessions, allows exercise selection an
   const title = `E2E smoke plan ${testInfo.workerIndex}-${Date.now()}`;
   await editor.getByRole("textbox").first().fill(title);
   const mutation = observeMutation(page, "POST", "/api/v1/sessions");
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === "/api/v1/sessions",
+  );
   await editor.getByRole("button", { name: /plan/i }).last().click();
+  const { exercises } = await (await saved).json();
+  expect(exercises.map(({ exercise_id: id }) => id)).toEqual([selectedExerciseId]);
   await expect(editor).not.toBeVisible();
   mutation.assertExactlyOnce(201);
   mutation.stop();

@@ -114,7 +114,7 @@ export async function cloneOne(
     updated_at: timestamp,
   };
 
-  await db.transaction(async (trx) => {
+  const cloned = await db.transaction(async (trx) => {
     if (planChanged && targetPlanId) {
       await ensurePlanExists(trx, targetPlanId, userId);
     }
@@ -123,12 +123,16 @@ export async function cloneOne(
     if (structure.exercises.length > 0) {
       await replaceSessionExercises(trx, sessionId, structure);
     }
-  });
+    if (targetPlanId) {
+      await recomputeProgress(userId, targetPlanId, trx);
+    }
 
-  const cloned = await getSessionWithDetails(sessionId, userId);
-  if (!cloned) {
-    throw new HttpError(500, "E.SESSION.CLONE_FAILED", "SESSION_CLONE_FAILED");
-  }
+    const session = await getSessionWithDetails(sessionId, userId, {}, trx);
+    if (!session) {
+      throw new HttpError(500, "E.SESSION.CLONE_FAILED", "SESSION_CLONE_FAILED");
+    }
+    return session;
+  });
 
   await insertAudit({
     actorUserId: userId,
@@ -143,10 +147,6 @@ export async function cloneOne(
       template_id: options.templateId ?? null,
     },
   });
-
-  if (cloned.plan_id) {
-    await recomputeProgress(userId, cloned.plan_id);
-  }
 
   if (structure.exercises.length > 0) {
     await refreshSessionSummary();
@@ -258,10 +258,10 @@ export async function applyRecurrence(
   const visibility =
     dto.visibility ?? (await visibilityForAccount(userId, source.visibility ?? "private"));
 
-  const createdSessionIds: string[] = [];
   const timestamp = new Date().toISOString();
 
-  await db.transaction(async (trx) => {
+  const clones = await db.transaction(async (trx) => {
+    const createdSessionIds: string[] = [];
     if (targetPlanId) {
       await ensurePlanExists(trx, targetPlanId, userId);
     }
@@ -300,20 +300,24 @@ export async function applyRecurrence(
 
       createdSessionIds.push(sessionId);
     }
-  });
-
-  const clones: SessionWithExercises[] = [];
-  for (const id of createdSessionIds) {
-    const clone = await getSessionWithDetails(id, userId);
-    if (!clone) {
-      throw new HttpError(
-        500,
-        "E.SESSION.RECURRENCE_LOAD_FAILED",
-        "Unable to load created recurrence session",
-      );
+    if (targetPlanId) {
+      await recomputeProgress(userId, targetPlanId, trx);
     }
-    clones.push(clone);
-  }
+
+    const sessions: SessionWithExercises[] = [];
+    for (const id of createdSessionIds) {
+      const session = await getSessionWithDetails(id, userId, {}, trx);
+      if (!session) {
+        throw new HttpError(
+          500,
+          "E.SESSION.RECURRENCE_LOAD_FAILED",
+          "Unable to load created recurrence session",
+        );
+      }
+      sessions.push(session);
+    }
+    return sessions;
+  });
 
   await insertAudit({
     actorUserId: userId,
@@ -328,10 +332,6 @@ export async function applyRecurrence(
       plan_id: targetPlanId,
     },
   });
-
-  if (targetPlanId) {
-    await recomputeProgress(userId, targetPlanId);
-  }
 
   await refreshSessionSummary();
 

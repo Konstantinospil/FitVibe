@@ -96,6 +96,22 @@ export function saveUserProgressPhotoFile(userId: string, buffer: Buffer, mimeTy
   return saveMediaFile(MEDIA_FOLDERS.progress, userId, buffer, mimeType);
 }
 
+/** Deletes the files; one that is already gone is no error, any other failure is. */
+export async function removeStorageObjects(storageKeys: string[]): Promise<void> {
+  await Promise.all(storageKeys.map((key) => fs.rm(resolveStoragePath(key), { force: true })));
+}
+
+/** The file's absolute path, or null if there is no such file. */
+export async function findStorageObjectPath(storageKey: string): Promise<string | null> {
+  const fullPath = resolveStoragePath(storageKey);
+  try {
+    await fs.access(fullPath);
+    return fullPath;
+  } catch {
+    return null;
+  }
+}
+
 export async function readStorageObject(storageKey: string): Promise<Buffer> {
   const fullPath = resolveStoragePath(storageKey);
   return fs.readFile(fullPath);

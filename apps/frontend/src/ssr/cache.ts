@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync } from "no
 import { env } from "node:process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeServerLog } from "./serverLog.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -103,7 +104,7 @@ export function setCachedHtml(url: string, html: string): void {
       writeFileSync(cachePath, html, "utf-8");
     } catch (error) {
       // Log but don't fail - caching is optional
-      console.warn("Failed to write cache to disk:", error);
+      writeServerLog("warn", "Failed to write cache to disk", { error });
     }
   }
 }

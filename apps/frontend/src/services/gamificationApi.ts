@@ -14,23 +14,21 @@ export interface PointsBalance {
   }>;
 }
 
+/** One entry of GET /points/history (backend PointsEventRecord). */
 export interface PointsHistoryEntry {
   id: string;
-  type?: string;
+  source_type: string;
+  /** The workout the points were given for. */
+  source_id: string | null;
   points: number;
-  description?: string;
-  reason?: string;
-  createdAt: string;
-  awardedAt?: string;
-  sessionId?: string | null;
-  exerciseId?: string;
+  metadata: { session_title?: string | null; streak_days?: number; event_name?: string };
+  awarded_at: string;
 }
 
-export interface PointsHistoryResponse {
-  entries: PointsHistoryEntry[];
-  total: number;
-  limit: number;
-  offset: number;
+export interface PointsHistoryPage {
+  items: PointsHistoryEntry[];
+  /** Asks for the next page; null on the last one. */
+  nextCursor: string | null;
 }
 
 export async function getPointsBalance(): Promise<PointsBalance> {
@@ -38,35 +36,36 @@ export async function getPointsBalance(): Promise<PointsBalance> {
   return res.data;
 }
 
-export async function getPointsHistory(params?: {
-  limit?: number;
-  offset?: number;
-}): Promise<PointsHistoryResponse> {
-  const res = await apiClient.get<PointsHistoryResponse>("/api/v1/points/history", { params });
+export async function getPointsHistory(params: {
+  limit: number;
+  cursor?: string;
+}): Promise<PointsHistoryPage> {
+  const res = await apiClient.get<PointsHistoryPage>("/api/v1/points/history", { params });
   return res.data;
 }
 
 // Badges API
-export interface Badge {
-  id: string;
+export interface BadgeDefinition {
   code: string;
   name: string;
   description: string;
-  iconUrl?: string;
-  category?: string;
-  rarity?: "common" | "rare" | "epic" | "legendary";
-  earnedAt?: string;
-  progress?: number;
-  maxProgress?: number;
+  category: string;
+  priority: number;
+  /** `requires` names a feature FitVibe doesn't have yet: nobody can earn the badge. */
+  criteria: { requires?: string };
+}
+
+export interface EarnedBadge extends BadgeDefinition {
+  id: string;
+  earnedAt: string;
 }
 
 export interface BadgeCatalogResponse {
-  badges: Badge[];
-  total: number;
+  badges: BadgeDefinition[];
 }
 
 export interface UserBadgesResponse {
-  badges: Badge[];
+  badges: EarnedBadge[];
   total: number;
 }
 

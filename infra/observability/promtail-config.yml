@@ -27,7 +27,7 @@ scrape_configs:
             msg: msg
             time: time
             requestId: requestId
-            userId: userId
+            userHash: userHash
             method: method
             route: route
             status: status
@@ -37,7 +37,8 @@ scrape_configs:
           source: time
           format: RFC3339
 
-      # Set log level label
+      # Set log level label. userHash is not a label: one value per athlete would be
+      # too many (ADR-006). Search it with `| json | userHash="…"` (ADR-077).
       - labels:
           level:
           requestId:
@@ -61,17 +62,22 @@ scrape_configs:
         labels:
           job: nginx-access
           environment: ${ENVIRONMENT:-development}
-          __path__: /var/log/nginx/*-access.log
+          __path__: /var/log/nginx/*access.log
 
     pipeline_stages:
-      # Parse NGINX combined log format
-      - regex:
-          expression: '^(?P<remote_addr>\S+) - (?P<remote_user>\S+) \[(?P<time_local>[^\]]+)\] "(?P<method>\S+) (?P<request>\S+) (?P<protocol>\S+)" (?P<status>\d+) (?P<body_bytes_sent>\d+) "(?P<http_referer>[^"]*)" "(?P<http_user_agent>[^"]*)"'
+      # Parse JSON logs (infra/nginx/log-privacy.conf)
+      - json:
+          expressions:
+            time: time
+            requestId: requestId
+            method: method
+            route: route
+            status: status
 
       # Extract timestamp
       - timestamp:
-          source: time_local
-          format: "02/Jan/2006:15:04:05 -0700"
+          source: time
+          format: RFC3339
 
       # Set labels
       - labels:
@@ -81,7 +87,7 @@ scrape_configs:
 
       # Drop health checks
       - drop:
-          source: request
+          source: route
           expression: "^/health$"
 
   # NGINX error logs
@@ -93,7 +99,7 @@ scrape_configs:
           job: nginx-error
           environment: ${ENVIRONMENT:-development}
           log_level: error
-          __path__: /var/log/nginx/*-error.log
+          __path__: /var/log/nginx/*error.log
 
     pipeline_stages:
       # Parse NGINX error log format

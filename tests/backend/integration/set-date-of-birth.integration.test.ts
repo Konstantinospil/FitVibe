@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, beforeEach } from "@jest/globals";
 import request from "supertest";
 import app from "../../../apps/backend/src/app.js";
 import db from "../../../apps/backend/src/db/index.js";
+import { PARAMETER_REGISTRY } from "../../../apps/backend/src/modules/parameters/parameters.registry.js";
 import { AUTH_SECURITY_POLICY } from "../../../apps/backend/src/config/security-policy.js";
 import { getMe } from "../../../apps/backend/src/modules/users/users.service.js";
 import {
@@ -18,7 +19,8 @@ import { signInNewAthlete, type SignedInAthlete } from "../test-helpers/athlete-
 import { ADULT_TEST_DATE_OF_BIRTH } from "../test-helpers/age.js";
 
 const ROUTE = "/api/v1/users/me/date-of-birth";
-const { minAgeYears, maxAgeYears } = AUTH_SECURITY_POLICY.account;
+const { maxAgeYears } = AUTH_SECURITY_POLICY.account;
+const minAgeYears = PARAMETER_REGISTRY.min_account_age_years.defaultValue;
 
 /** The ISO date `years` years and `days` days before today (UTC). */
 function isoDateAgo(years: number, days = 0): string {

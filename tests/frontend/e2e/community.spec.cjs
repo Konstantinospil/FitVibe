@@ -1,8 +1,8 @@
-// Test ownership: #366 (US-3.3, US-3.5, US-3.6, US-4.6).
+// Test ownership: #366 (US-3.3, US-3.4, US-3.5, US-3.6, US-3.8, US-4.6).
 // Two registered athletes against the real backend. The first shares a workout from
 // its session page; the second finds it on Home, nods it onto the Billboard, bookmarks
-// it, follows the athlete and copies it into their own plan. A second scenario saves a
-// workout to the Library and plans it again.
+// it, follows the athlete, comments on it, copies it into their own plan and does it now. A second
+// scenario saves a workout to the Library and plans it again.
 const { test, expect } = require("./fixtures.cjs");
 const {
   createFirstLoginAccount,
@@ -18,6 +18,7 @@ const {
   fetchSession,
   scheduleDays,
 } = require("./schedule-helpers.cjs");
+const liveWorkout = require("../../../apps/frontend/src/i18n/locales/en/liveWorkout.json");
 const {
   feedWorkout,
   follow,
@@ -31,6 +32,8 @@ test.use({ timezoneId: "UTC", athleteGroup: "community" });
 const HOUR_MS = 3_600_000;
 const COPY_DAY_OFFSET = 2;
 const REPLAN_DAY_OFFSET = 3;
+const KEPT_COMMENT = "Strong pace on the last set";
+const REMOVED_COMMENT = "Posted by mistake";
 
 const startIn = (days) => {
   const { today } = scheduleDays();
@@ -50,7 +53,10 @@ test.describe("Community", () => {
     await preparePage(page, { authenticated: true, account: athleteAccount });
   });
 
-  test("share, nod, bookmark, follow and copy a workout", async ({ page, browser }, testInfo) => {
+  test("share, nod, bookmark, follow, comment, copy and start a workout", async ({
+    page,
+    browser,
+  }, testInfo) => {
     const title = uniqueName("Shared");
     const ownerPage = await browser.newPage();
     let sharedId;
@@ -94,6 +100,27 @@ test.describe("Community", () => {
     ).toBeVisible();
     await dialog.getByRole("button", { name: startsWith(follow.follow) }).click();
     await expect(dialog.getByRole("button", { name: startsWith(follow.unfollow) })).toBeVisible();
+
+    // Comment twice, then take one back; the other is still there after a reload.
+    const { comments } = feedWorkout;
+    const discussion = dialog.getByRole("region", { name: comments.title, exact: true });
+    await expect(discussion.getByText(comments.empty)).toBeVisible();
+    for (const body of [KEPT_COMMENT, REMOVED_COMMENT]) {
+      await discussion.getByLabel(comments.add, { exact: true }).fill(body);
+      await discussion.getByRole("button", { name: comments.submit, exact: true }).click();
+      await expect(discussion.getByRole("listitem").filter({ hasText: body })).toBeVisible();
+    }
+    await discussion
+      .getByRole("listitem")
+      .filter({ hasText: REMOVED_COMMENT })
+      .getByRole("button", { name: comments.remove, exact: true })
+      .click();
+    await expect(discussion.getByText(REMOVED_COMMENT)).toBeHidden();
+    await page.reload();
+    await waitForApp(page);
+    await details.first().click();
+    await expect(discussion.getByText(KEPT_COMMENT)).toBeVisible();
+    await expect(discussion.getByRole("listitem")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(details).toHaveCount(2);
@@ -113,6 +140,29 @@ test.describe("Community", () => {
       source_session_id: sharedId,
     });
     expect(new Date(copy.planned_at).toISOString()).toBe(start.toISOString());
+
+    // Do it now: another copy, already running (#290).
+    await page.goto("/");
+    await waitForApp(page);
+    await details.first().click();
+    await dialog
+      .getByRole("button", { name: librarySurface.workouts.actions.start, exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/start\/[0-9a-f-]+$/);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    const running = sessionIdOf(page);
+    expect(running).not.toBe(copy.id);
+    expect(await fetchSession(page, running)).toMatchObject({
+      status: "in_progress",
+      visibility: "private",
+      source_session_id: sharedId,
+    });
+    await page.getByRole("button", { name: liveWorkout.actions.finish, exact: true }).click();
+    await page
+      .getByRole("dialog", { name: liveWorkout.finish.title })
+      .getByRole("button", { name: liveWorkout.actions.saveCompleted, exact: true })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${running}$`));
 
     // The bookmark is in the Library and can be removed from there.
     await page.goto("/library?tab=bookmarks");

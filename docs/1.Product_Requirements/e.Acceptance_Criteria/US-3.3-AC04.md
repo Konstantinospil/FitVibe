@@ -4,17 +4,19 @@
 
 **AC ID**: US-3.3-AC04  
 **Story ID**: [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-23
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
 The Library's Bookmarks tab lists the athlete's bookmarked workouts, most recently bookmarked first, from `GET /api/v1/feed/bookmarks` (50 by default, at most 100, with the total). Each opens the workout dialog. A workout that is no longer shared can still be copied and unbookmarked, but not nodded, commented on or reported.
+
+> The route differs from the first version of this criterion. ADR-079 records the decision.
 
 **SMART Criteria Checklist**:
 
@@ -36,9 +38,12 @@ E2E tests verify bookmark collection view.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+
+- `tests/backend/integration/follow-bookmark-lists.integration.test.ts`: order and total
+- `tests/backend/modules/feed/feed.controller.test.ts`: 50 by default and at most 100
+- `tests/frontend/components/FeedWorkoutDialog.test.tsx`: what a workout that is no longer shared still offers
+- `tests/frontend/e2e/community.spec.cjs`: the tab in the Library
 
 ## Related Artifacts
 
@@ -50,6 +55,4 @@ E2E tests verify bookmark collection view.
 
 ---
 
-**Last Updated**: 2026-12-23  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

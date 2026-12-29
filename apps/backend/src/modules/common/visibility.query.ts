@@ -1,5 +1,6 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import { latestAdultBirthDate } from "../users/users.age-policy.js";
 
 /**
  * Query filters for "may this viewer see another athlete's content" (ADR-055).
@@ -46,5 +47,14 @@ export function whereNoBlockBetween<T extends Knex.QueryBuilder>(
  */
 export function whereActiveAccount<T extends Knex.QueryBuilder>(query: T, usersTable: string): T {
   query.where(`${usersTable}.status`, "active").whereNull(`${usersTable}.deleted_at`);
+  return query;
+}
+
+/**
+ * The owning account, whose profile is joined as `profilesTable`, is an adult
+ * today (FR-017): what a restricted account shared earlier is hidden at read time.
+ */
+export function whereAdultAccount<T extends Knex.QueryBuilder>(query: T, profilesTable: string): T {
+  query.where(`${profilesTable}.date_of_birth`, "<=", latestAdultBirthDate());
   return query;
 }

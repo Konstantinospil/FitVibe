@@ -4,6 +4,7 @@ import { useNavigate, useLocation, NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Button, InputField, PasswordField, TextLink } from "@fitvibe/ui";
 import { FormFeedback, FormStack } from "../components/composites/FormStack";
+import { returnPath } from "../lib/auth/returnPath";
 import { useAuth } from "../contexts/AuthContext";
 import { login } from "../services/api";
 import { logger } from "../utils/logger.js";
@@ -20,14 +21,7 @@ const LoginFormContent: React.FC = () => {
     passwordUpdated?: boolean;
     passwordWarning?: "PASSWORD_BREACHED" | "BREACH_CHECK_UNAVAILABLE" | null;
   } | null;
-  const requestedPath = (location.state as { from?: { pathname?: string } })?.from?.pathname;
-  const from =
-    typeof requestedPath === "string" &&
-    requestedPath.startsWith("/") &&
-    !requestedPath.startsWith("//") &&
-    !requestedPath.includes("://")
-      ? requestedPath
-      : "/";
+  const from = returnPath(location.state);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

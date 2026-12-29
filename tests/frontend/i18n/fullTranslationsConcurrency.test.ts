@@ -17,7 +17,7 @@ describe("loadFullTranslations concurrency", () => {
     await Promise.all([first, viaEnsure]);
 
     // The app's strings are registered; the legal documents are not, since only
-    // the Terms and Privacy pages need them (ensureLegalTranslationsLoaded).
+    // the server's drafts start from them (ADR-080).
     expect(config.default.getResource("en", "translation", "homeSurface")).toBeDefined();
     expect(config.default.getResource("en", "translation", "settings")).toBeUndefined();
     const terms = config.default.getResource("en", "translation", "terms") as
@@ -25,60 +25,22 @@ describe("loadFullTranslations concurrency", () => {
     expect(terms && "section1" in terms).toBe(false);
   });
 
-  it("loads the legal documents only when a legal page asks for them", async () => {
+  it("loads the consent labels of the legal pages, but never the documents", async () => {
     const config = await import("../../src/i18n/config");
     await Promise.all([config.ensurePrivateTranslationsLoaded(), config.minimalTranslationsReady]);
-    await Promise.all([
-      config.ensureLegalTranslationsLoaded("terms"),
-      config.ensureLegalTranslationsLoaded("privacy"),
-    ]);
+    const get = (language: string, key: string) =>
+      config.default.getResource(language, "translation", key) as unknown;
+    expect(get("en", "legalConsent")).toBeUndefined();
 
-    const terms = config.default.getResource("en", "translation", "terms") as Record<
-      string,
-      unknown
-    >;
-    const privacy = config.default.getResource("en", "translation", "privacy") as Record<
-      string,
-      unknown
-    >;
-    expect("section1" in terms).toBe(true);
-    expect("consent" in privacy).toBe(true);
-    // The app's own short entries for the legal pages are kept, not replaced.
-    expect(terms.title).toBeTruthy();
-  });
+    await config.ensurePageStringsLoaded("legalConsent");
+    expect(get("en", "legalConsent.privacy.revoke")).toBe("Revoke acknowledgement");
+    expect(get("en", "terms")).toEqual({ title: "Terms and Conditions" });
+    expect(get("en", "privacy")).toEqual({ title: "Privacy Policy" });
 
-  it("loads only the asked document's strings, and none for the cookie policy", async () => {
-    const config = await import("../../src/i18n/config");
-    await Promise.all([config.ensurePrivateTranslationsLoaded(), config.minimalTranslationsReady]);
-    const hasDocumentBody = (documentType: string) => {
-      const strings = config.default.getResource("en", "translation", documentType) as
-        Record<string, unknown> | undefined;
-      return Boolean(strings && "section1" in strings);
-    };
-
-    // The cookie policy renders from the app strings, which are already there.
-    expect(hasDocumentBody("cookie")).toBe(true);
-    await config.ensureLegalTranslationsLoaded("cookie");
-    expect(hasDocumentBody("terms")).toBe(false);
-    expect(hasDocumentBody("privacy")).toBe(false);
-
-    await config.ensureLegalTranslationsLoaded("terms");
-    expect(hasDocumentBody("terms")).toBe(true);
-    expect(hasDocumentBody("privacy")).toBe(false);
-  });
-
-  it("brings only the documents in use along on a language switch", async () => {
-    const config = await import("../../src/i18n/config");
-    await Promise.all([config.ensurePrivateTranslationsLoaded(), config.minimalTranslationsReady]);
-    await config.ensureLegalTranslationsLoaded("privacy");
+    // A language switch brings the labels in use along.
     await config.loadLanguageTranslations("de");
-
-    const germanPrivacy = config.default.getResource("de", "translation", "privacy") as
-      Record<string, unknown> | undefined;
-    const germanTerms = config.default.getResource("de", "translation", "terms") as
-      Record<string, unknown> | undefined;
-    expect(germanPrivacy && "consent" in germanPrivacy).toBe(true);
-    expect(germanTerms && "section1" in germanTerms).toBeFalsy();
+    expect(get("de", "legalConsent.terms.accept")).toBeTruthy();
+    expect(get("de", "privacy.section1")).toBeUndefined();
   });
 
   it("loads a page's strings with it, also in a language that was already there", async () => {

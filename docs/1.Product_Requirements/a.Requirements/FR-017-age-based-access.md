@@ -35,7 +35,7 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 
 ### Adult and restricted accounts
 
-- An account is an **adult** when its date of birth gives an age of at least `account.adultAgeYears` (18) from shared config, computed on the server for each gated request.
+- An account is an **adult** when its date of birth gives an age of at least `adult_age_years` (18 at the start, changed on the Legal page of the Backoffice, ADR-080), computed on the server for each gated request.
 - Every other account is **restricted**: a minor, or an account with no date of birth.
 
 ### Closed to restricted accounts
@@ -43,9 +43,13 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 - Any session visibility other than private, publishing to the feed, share links, sharing a reusable workout publicly, and comments.
 - The fasting tracker, fasting challenges and bodyweight challenges (FR-016 phase 2).
 
-### From age 13, with a date of birth
+### From the age of consent, with a date of birth
 
-- The Journal and the weight import need explicit consent, which an account can give from age 13 (`account.trackingConsentAgeYears`). An account without a date of birth has to add it first (FR-018, ADR-068).
+- The Journal and the weight import need explicit consent, which an account can give from `tracking_consent_age_years` (13 at the start). An account without a date of birth has to add it first (FR-018, ADR-068).
+
+### When an age is raised
+
+- Existing accounts below a raised age are paused, not deleted: they can read, export and delete, but add nothing new until they are old enough (US-19.4-AC03).
 
 ### Open to restricted accounts
 
@@ -57,7 +61,7 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 
 ### Date of birth
 
-- An account without a date of birth can add it once, with the registration rules (age 13–120, not in the future). After that only an admin can change it.
+- An account without a date of birth can add it once, with the registration rules (from the minimum age, 13 at the start, to 120, not in the future). After that only an admin can change it.
 - Admins correct a date of birth in the backoffice with a reason that is required. The audit entry records the actor, the account, the time and the reason, not the dates.
 
 ### Telling users

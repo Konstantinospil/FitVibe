@@ -1,6 +1,10 @@
 import { env } from "../../config/env.js";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
-import { getDefaultSettings, type AppSettingKey } from "./app-settings.registry.js";
+import {
+  getDefaultSettings,
+  MOVED_SETTING_KEYS,
+  type AppSettingKey,
+} from "./app-settings.registry.js";
 
 export interface RuntimeGovernanceState {
   authorityReady: boolean;
@@ -60,11 +64,22 @@ export async function initializeApplicationSettingsRuntime(): Promise<void> {
       throw new Error(`Committed application settings revision ${activeRevision} not found`);
     }
 
-    const items = await db("app_setting_revision_items")
-      .where({ revision_id: revision.id })
-      .select<{ setting_key: string; new_value: unknown }[]>(["setting_key", "new_value"]);
+    // A revision holds only what it changed, so the values are those of all revisions up
+    // to the active one; the latest wins.
+    const items = await db("app_setting_revision_items as item")
+      .join("app_setting_revisions as revision", "revision.id", "item.revision_id")
+      .where("revision.status", "committed")
+      .andWhere("revision.revision", "<=", activeRevision)
+      .orderBy("revision.revision")
+      .select<{ setting_key: string; new_value: unknown }[]>([
+        "item.setting_key",
+        "item.new_value",
+      ]);
 
     for (const item of items) {
+      if (MOVED_SETTING_KEYS.has(item.setting_key)) {
+        continue;
+      }
       // Historical committed revisions are immutable; cap legacy reset TTL at runtime.
       settings[item.setting_key] =
         item.setting_key === "auth.password_reset_ttl_minutes"

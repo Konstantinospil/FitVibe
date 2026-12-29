@@ -4,7 +4,9 @@ import { Switch } from "../../../packages/ui/src/Switch";
 
 describe("Switch", () => {
   it("renders inactive and active positions", () => {
-    const { rerender } = render(<Switch label="Notifications" checked={false} onChange={vi.fn()} />);
+    const { rerender } = render(
+      <Switch label="Notifications" checked={false} onChange={vi.fn()} />,
+    );
     const toggle = screen.getByRole("switch", { name: "Notifications" });
     const root = toggle.closest("[data-component='switch']");
 
@@ -14,18 +16,15 @@ describe("Switch", () => {
     expect(root).toHaveAttribute("data-state", "active");
   });
 
-  it("uses hover state without toggling the switch", () => {
+  it("leaves the hover effect to CSS and keeps its state", () => {
     render(<Switch label="Notifications" checked={false} onChange={vi.fn()} />);
     const toggle = screen.getByRole("switch", { name: "Notifications" });
     const root = toggle.closest("[data-component='switch']");
     const label = screen.getByText("Notifications").closest("label");
 
     fireEvent.mouseEnter(label!);
-    expect(root).toHaveAttribute("data-state", "hover");
-    expect(toggle).not.toBeChecked();
-
-    fireEvent.mouseLeave(label!);
     expect(root).toHaveAttribute("data-state", "inactive");
+    expect(toggle).not.toBeChecked();
   });
 
   it("uses disabled opacity and semantics", () => {

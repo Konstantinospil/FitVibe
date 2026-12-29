@@ -67,11 +67,11 @@ describe("TermsReacceptance page", () => {
       isAuthenticated: false,
       updateUser: vi.fn(),
     });
-    const reloadSpy = vi.fn();
+    const assignSpy = vi.fn();
     Object.defineProperty(window, "location", {
       value: {
         ...window.location,
-        reload: reloadSpy,
+        assign: assignSpy,
       },
       writable: true,
       configurable: true,
@@ -140,12 +140,12 @@ describe("TermsReacceptance page", () => {
     );
   });
 
-  it("should reload page after successful submission", async () => {
-    const reloadSpy = vi.fn();
+  it("goes to Home, or to the sign-in, once the terms are accepted", async () => {
+    const assignSpy = vi.fn();
     Object.defineProperty(window, "location", {
       value: {
         ...window.location,
-        reload: reloadSpy,
+        assign: assignSpy,
       },
       writable: true,
       configurable: true,
@@ -169,7 +169,7 @@ describe("TermsReacceptance page", () => {
 
     await waitFor(
       () => {
-        expect(reloadSpy).toHaveBeenCalled();
+        expect(assignSpy).toHaveBeenCalledWith("/");
       },
       { timeout: 1000 },
     );
@@ -298,12 +298,12 @@ describe("TermsReacceptance page", () => {
 
     await waitFor(
       () => {
-        const termsLinks = screen.getAllByRole("link").filter(
-          (link) => link.getAttribute("href") === "/terms",
-        );
-        const privacyLinks = screen.getAllByRole("link").filter(
-          (link) => link.getAttribute("href") === "/privacy",
-        );
+        const termsLinks = screen
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("href") === "/terms");
+        const privacyLinks = screen
+          .getAllByRole("link")
+          .filter((link) => link.getAttribute("href") === "/privacy");
         expect(termsLinks.length).toBeGreaterThan(0);
         expect(privacyLinks.length).toBeGreaterThan(0);
       },

@@ -5,7 +5,7 @@
 **Story ID**: US-3.9  
 **Epic ID**: [E3](../b.Epics/E3-sharing-and-community.md)  
 **Title**: Leaderboards  
-**Status**: Progressing  
+**Status**: Done  
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2026-12-22  
@@ -31,10 +31,10 @@
 
 ## Definition of Done
 
-- [ ] All acceptance criteria verified with CI evidence
+- [x] All acceptance criteria verified with CI evidence
 - [x] Code implemented
 - [x] Integration and component tests written
 
 ---
 
-**Last Updated**: 2026-12-22
+**Last Updated**: 2026-12-28

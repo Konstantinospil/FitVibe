@@ -151,7 +151,7 @@ describe("Read-Only Guard", () => {
       expect(mockLogger.warn).toHaveBeenCalledWith(
         expect.objectContaining({
           method: "POST",
-          path: "/api/v1/sessions",
+          route: "/api/v1/sessions",
           ip: "127.0.0.1",
         }),
         "[read-only] Mutation request blocked",

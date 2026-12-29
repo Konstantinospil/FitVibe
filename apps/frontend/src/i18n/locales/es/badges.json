@@ -1,0 +1,157 @@
+{
+  "title": "Insignias",
+  "intro": "Todas las insignias que puedes conseguir y las que ya tienes.",
+  "count": "{{earned}} de {{total}} conseguidas",
+  "earnedOn": "Conseguida el {{date}}",
+  "notEarned": "Aún no conseguida",
+  "loading": "Cargando insignias…",
+  "error": "No se pudieron cargar las insignias.",
+  "back": "Volver al panel",
+  "all": "Todas las insignias",
+  "items": {
+    "first_session": {
+      "name": "El primer relato",
+      "description": "Completaste tu primer entrenamiento: la historia comienza."
+    },
+    "earth_initiate": {
+      "name": "Primera raíz",
+      "description": "Un entrenamiento de fuerza (Tierra): pies bien plantados."
+    },
+    "air_initiate": {
+      "name": "Primer vuelo",
+      "description": "Un entrenamiento de agilidad (Aire): ceder, jugar, volar."
+    },
+    "water_initiate": {
+      "name": "Primera marea",
+      "description": "Un entrenamiento de resistencia (Agua): seguiste la corriente."
+    },
+    "fire_initiate": {
+      "name": "Primera chispa",
+      "description": "Un entrenamiento de explosividad (Fuego): la chispa se hizo salto."
+    },
+    "shadow_initiate": {
+      "name": "Primer enigma",
+      "description": "Un entrenamiento de inteligencia (Sombra), al borde del mapa."
+    },
+    "aether_initiate": {
+      "name": "Primera cura",
+      "description": "Un entrenamiento de regeneración (Éter): el sueño que cura al héroe."
+    },
+    "streak_starter": {
+      "name": "Inicio de racha",
+      "description": "Entrenaste 3 días seguidos."
+    },
+    "streak_7_day": {
+      "name": "Racha de 7 días",
+      "description": "Al menos un entrenamiento al día durante 7 días seguidos."
+    },
+    "streak_30_day": {
+      "name": "Un mes sin faltar",
+      "description": "Al menos un entrenamiento al día durante 30 días seguidos."
+    },
+    "session_5": {
+      "name": "Cinco relatos",
+      "description": "Completaste 5 entrenamientos."
+    },
+    "session_10": {
+      "name": "Diez entrenamientos",
+      "description": "Completaste 10 entrenamientos."
+    },
+    "session_25": {
+      "name": "Un cuarto de centena",
+      "description": "Completaste 25 entrenamientos."
+    },
+    "session_50": {
+      "name": "Cincuenta entrenamientos",
+      "description": "Completaste 50 entrenamientos."
+    },
+    "session_100": {
+      "name": "Cien entrenamientos",
+      "description": "Completaste 100 entrenamientos."
+    },
+    "run_5k": {
+      "name": "Primeros 5 km",
+      "description": "Corriste al menos 5 kilómetros en un entrenamiento."
+    },
+    "run_10k": {
+      "name": "Carrera de 10 km",
+      "description": "Corriste al menos 10 kilómetros en un entrenamiento."
+    },
+    "run_half": {
+      "name": "Media maratón",
+      "description": "Corriste al menos 21,1 kilómetros en un entrenamiento."
+    },
+    "ride_100k": {
+      "name": "Ruta de 100 km",
+      "description": "Recorriste al menos 100 kilómetros en bicicleta en un entrenamiento."
+    },
+    "row_5k": {
+      "name": "5 km de remo",
+      "description": "Remaste al menos 5 kilómetros en un entrenamiento."
+    },
+    "cross_trainer": {
+      "name": "Polivalente",
+      "description": "Entrenaste 4 Vibes distintas en 7 días: sabiduría de muchos lugares."
+    },
+    "all_the_tales": {
+      "name": "Todos los relatos",
+      "description": "Entrenaste las seis Vibes en 28 días. La historia completa."
+    },
+    "dual_duty": {
+      "name": "Dos misiones",
+      "description": "Completaste dos entrenamientos en un mismo día (UTC)."
+    },
+    "earth_ten": {
+      "name": "Diez raíces",
+      "description": "Completaste 10 entrenamientos de fuerza (Tierra)."
+    },
+    "air_ten": {
+      "name": "Diez vuelos",
+      "description": "Completaste 10 entrenamientos de agilidad (Aire)."
+    },
+    "water_ten": {
+      "name": "Diez mareas",
+      "description": "Completaste 10 entrenamientos de resistencia (Agua)."
+    },
+    "fire_ten": {
+      "name": "Diez chispas",
+      "description": "Completaste 10 entrenamientos de explosividad (Fuego)."
+    },
+    "shadow_ten": {
+      "name": "Diez enigmas",
+      "description": "Completaste 10 entrenamientos de inteligencia (Sombra)."
+    },
+    "aether_ten": {
+      "name": "Diez curas",
+      "description": "Completaste 10 entrenamientos de regeneración (Éter)."
+    },
+    "mindful_finisher": {
+      "name": "Final consciente",
+      "description": "Un entrenamiento de regeneración: cierra el relato con calma."
+    },
+    "aether_streak": {
+      "name": "Racha de Éter",
+      "description": "Completaste 5 entrenamientos de regeneración (Éter)."
+    },
+    "early_bird": {
+      "name": "Madrugador",
+      "description": "Empezaste un entrenamiento a las 06:00 UTC o antes."
+    },
+    "night_owl": {
+      "name": "Ave nocturna",
+      "description": "Empezaste un entrenamiento a las 21:00 UTC o después."
+    },
+    "pr_whisperer": {
+      "name": "Susurrador de récords",
+      "description": "Lograste tu primer récord personal."
+    },
+    "thanks_for_sharing": {
+      "name": "Contado en la plaza",
+      "description": "Compartiste un entrenamiento con seguidores o en público."
+    },
+    "first_follow": {
+      "name": "Primer seguimiento",
+      "description": "Seguiste a alguien por primera vez."
+    }
+  }
+}

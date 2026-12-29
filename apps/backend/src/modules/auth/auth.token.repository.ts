@@ -36,6 +36,21 @@ export async function consumeAuthToken(id: string) {
   return db("auth_tokens").where({ id }).update({ consumed_at: new Date().toISOString() });
 }
 
+/** Uses a valid token once: of two concurrent requests, only one gets the record. */
+export async function claimAuthToken(
+  tokenType: string,
+  tokenHash: string,
+): Promise<AuthTokenRecord | undefined> {
+  const now = new Date().toISOString();
+  const [claimed] = await db<AuthTokenRecord>("auth_tokens")
+    .where({ token_type: tokenType, token_hash: tokenHash })
+    .whereNull("consumed_at")
+    .where("expires_at", ">", now)
+    .update({ consumed_at: now })
+    .returning("*");
+  return claimed;
+}
+
 export async function markAuthTokensConsumed(userId: string, tokenType: string) {
   return db("auth_tokens")
     .where({ user_id: userId, token_type: tokenType })

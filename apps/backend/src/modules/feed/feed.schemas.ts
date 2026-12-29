@@ -8,6 +8,9 @@ export const FEED_COMMENT_PAGE_MAX_LIMIT = 200;
 /** Followers or followed athletes on one page (US-3.5). */
 export const FEED_FOLLOW_PAGE_DEFAULT_LIMIT = 20;
 export const FEED_FOLLOW_PAGE_MAX_LIMIT = 100;
+/** Blocked athletes on one page (US-3.10). */
+export const FEED_BLOCK_PAGE_DEFAULT_LIMIT = 20;
+export const FEED_BLOCK_PAGE_MAX_LIMIT = 100;
 /** Bookmarked workouts on one page (US-3.3). */
 export const FEED_BOOKMARK_PAGE_DEFAULT_LIMIT = 50;
 export const FEED_BOOKMARK_PAGE_MAX_LIMIT = 100;

@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.5-AC02
 **Story ID**: [US-4.5](../d.User_stories/US-4.5-planner-testing.md)
-**Status**: Proposed
+**Status**: Verified
 **Priority**: Medium
 **Test Method**: Integration
 **Created**: 2025-01-21
@@ -30,13 +30,12 @@ Integration tests verify end-to-end plan functionality.
 
 ## Evidence Required
 
-- Integration test results
+- `tests/backend/integration/plan-crud.integration.test.ts`: "AC02: updates persist and are returned after a reload"
+- `tests/backend/integration/plan-activation.integration.test.ts`: "refuses activation when a generated session would overlap an existing one"; "updates completion progress from persisted session status"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -48,6 +47,4 @@ Integration tests verify end-to-end plan functionality.
 
 ---
 
-**Last Updated**: 2025-01-21
-**Verified By**: {Name/Team}
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

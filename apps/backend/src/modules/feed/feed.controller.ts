@@ -1,9 +1,10 @@
 import type { Request, Response } from "express";
 
-import { HttpError, readRouteParam } from "../../utils/http.js";
+import { HttpError, readRouteParam, requireUserId } from "../../utils/http.js";
 import type { FeedScope, FeedSort } from "./feed.repository.js";
 import {
   blockUserByAlias,
+  listBlockedUsers,
   bookmarkSession,
   cloneSessionFromFeed,
   createComment,
@@ -34,6 +35,8 @@ import {
   FEED_COMMENT_PAGE_MAX_LIMIT,
   FEED_BOOKMARK_PAGE_DEFAULT_LIMIT,
   FEED_BOOKMARK_PAGE_MAX_LIMIT,
+  FEED_BLOCK_PAGE_DEFAULT_LIMIT,
+  FEED_BLOCK_PAGE_MAX_LIMIT,
   FEED_FOLLOW_PAGE_DEFAULT_LIMIT,
   FEED_FOLLOW_PAGE_MAX_LIMIT,
 } from "./feed.schemas.js";
@@ -317,6 +320,16 @@ export async function deleteCommentHandler(req: Request, res: Response): Promise
     const body = await deleteComment(userId, readRouteParam(req.params.commentId, "commentId"));
     res.status(200).json(body);
   }
+}
+
+export async function listBlocksHandler(req: Request, res: Response): Promise<void> {
+  const userId = requireUserId(req);
+  const limit = parseLimit(
+    req.query.limit,
+    FEED_BLOCK_PAGE_DEFAULT_LIMIT,
+    FEED_BLOCK_PAGE_MAX_LIMIT,
+  );
+  res.json(await listBlockedUsers(userId, { limit, offset: parseOffset(req.query.offset, 0) }));
 }
 
 export async function blockUserHandler(req: Request, res: Response): Promise<void> {

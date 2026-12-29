@@ -1,9 +1,10 @@
 import type React from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate, useOutletContext } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Footer from "../components/Footer";
 import AppHeader from "../components/AppHeader";
 import { useTranslation } from "react-i18next";
+import { StatusPanel } from "../components/composites/StatusPanel";
 import { PageShell } from "./PageShell";
 
 const ACTIVE_APP_PATHS = [
@@ -19,6 +20,8 @@ const MainLayout: React.FC = () => {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const pausedUntilAge = useOutletContext<{ pausedUntilAgeYears: number | null } | undefined>()
+    ?.pausedUntilAgeYears;
 
   const handleSignOut = async () => {
     try {
@@ -42,6 +45,11 @@ const MainLayout: React.FC = () => {
         }
         footer={<Footer />}
       >
+        {pausedUntilAge ? (
+          <StatusPanel kind="warning">
+            {t("errors.accountPaused", { age: pausedUntilAge })}
+          </StatusPanel>
+        ) : null}
         <Outlet />
       </PageShell>
       <div id="transient-workflow-root" data-transient-workflow-root />

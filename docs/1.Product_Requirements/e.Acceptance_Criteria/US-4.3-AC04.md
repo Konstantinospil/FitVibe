@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.3-AC04  
 **Story ID**: [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -30,14 +30,12 @@ E2E tests verify calendar display and view switching.
 
 ## Evidence Required
 
-- Calendar UI screenshots
-- View switching tests
+- `tests/frontend/e2e/calendar-scheduling.spec.cjs`: "week and day views place workouts in time slots and accept slot moves"
+- `tests/frontend/pages/Calendar.test.tsx`: "switches between month, week and day views"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ E2E tests verify calendar display and view switching.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

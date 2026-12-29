@@ -11,7 +11,8 @@ import {
   type FeedItem,
   type SessionListItem,
 } from "../services/api";
-import { FeedWorkoutDialog } from "../components/composites/FeedWorkoutDialog";
+import { DueWorkouts } from "../components/composites/DueWorkouts";
+import { LazyFeedWorkoutDialog } from "../components/composites/LazyFeedWorkoutDialog";
 import HomeFeedCard from "../components/composites/HomeFeedCard";
 import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
 import { RetryErrorPanel } from "../components/composites/StatusPanel";
@@ -151,6 +152,7 @@ const Home: React.FC = () => {
                 })
               : t("homeSurface.activity.startHint")}
           </p>
+          <DueWorkouts />
           <Button variant="secondary" fullWidth onClick={() => void navigate("/log")}>
             {t("homeSurface.actions.log")}
           </Button>
@@ -294,7 +296,7 @@ const Home: React.FC = () => {
         </TrainingPanel>
       </div>
       {openWorkout ? (
-        <FeedWorkoutDialog
+        <LazyFeedWorkoutDialog
           item={openWorkout}
           viewerId={viewerId}
           onClose={() => setOpenWorkout(null)}

@@ -18,6 +18,7 @@ import { contentSecurityPolicyForHtml } from "./src/ssr/contentSecurityPolicy.js
 import { isCacheableRoute, getCachedHtml, setCachedHtml } from "./src/ssr/cache.js";
 import { loadProductionRenderPage } from "./src/ssr/loadRenderPage.js";
 import { recordSSRMetric } from "./src/ssr/metrics.js";
+import { writeServerLog } from "./src/ssr/serverLog.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -45,7 +46,10 @@ const canonicalThemeBootstrap = readFileSync(
 );
 
 const setHtmlContentSecurityPolicy = (res: Response, html: string) => {
-  res.setHeader("Content-Security-Policy", contentSecurityPolicyForHtml(html, canonicalThemeBootstrap));
+  res.setHeader(
+    "Content-Security-Policy",
+    contentSecurityPolicyForHtml(html, canonicalThemeBootstrap),
+  );
 };
 
 app.use((_req: Request, res: Response, next: NextFunction) => {
@@ -90,7 +94,7 @@ const getRenderPage = async (): Promise<(url: string) => Promise<string>> => {
       renderPageCache = await loadProductionRenderPage(root);
       return renderPageCache;
     } catch (error) {
-      console.error("Failed to load production render bundle:", error);
+      writeServerLog("error", "Failed to load production render bundle", { error });
       // Fallback to source if built file not found
       const module = await import("./src/ssr/render.js");
       if (typeof module.renderPage === "function") {
@@ -284,11 +288,6 @@ const ssrHandler: RequestHandler = async (req: Request, res: Response, next: Nex
       error: sanitizedError,
     });
 
-    console.error("SSR Error for URL:", sanitizedUrl);
-    console.error("Error details:", sanitizedError);
-    if (err instanceof Error && err.stack) {
-      console.error("Stack trace:", err.stack);
-    }
     next(err);
   }
 };
@@ -297,11 +296,11 @@ app.get("/{*splat}", ssrHandler);
 
 // Error handler
 app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
-  console.error("Server Error:", err);
+  writeServerLog("error", "Page could not be rendered", { route: req.url, error: err });
   res.status(500).send("Internal Server Error");
 });
 
 // Start server
 app.listen(PORT, () => {
-  console.warn(`SSR server running on http://localhost:${PORT}`);
+  writeServerLog("info", `SSR server running on http://localhost:${PORT}`);
 });

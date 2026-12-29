@@ -1,0 +1,15 @@
+{
+  "title": "Historique des points",
+  "intro": "Chaque fois que vous avez gagné des points, du plus récent au plus ancien.",
+  "session": "Entraînement : {{title}}",
+  "untitledSession": "Entraînement",
+  "streak": "Série de {{days}} jours",
+  "seasonal": "Bonus : {{name}}",
+  "other": "Autres points",
+  "open": "Ouvrir l'entraînement",
+  "more": "Afficher plus",
+  "empty": "Pas encore de points. Terminez un entraînement pour en gagner.",
+  "loading": "Chargement des points…",
+  "error": "Vos points n'ont pas pu être chargés.",
+  "back": "Retour au tableau de bord"
+}

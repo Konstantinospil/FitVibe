@@ -1,7 +1,7 @@
 # ADR-058: The app shell adapts to its content, owns the main landmark and contains page failures
 
 **Date:** 2026-12-14
-**Status:** Proposed
+**Status:** Accepted (2026-12-28, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-020 (accessibility, WCAG 2.2 AA), ADR-023 (SSR), QA Plan VIZ-RESP-05 (Appendix D.13), `apps/frontend/src/components/AppHeader.tsx`, `apps/frontend/src/hooks/useCompactOnOverflow.ts`, `apps/frontend/src/layouts/PageShell.tsx`, `apps/frontend/src/routes/ProtectedRoutes.tsx`, `tests/frontend/visual/pages/layout-guards.spec.ts`
 
@@ -46,3 +46,11 @@ A hygiene pass on `feature` (2026-12-14) found the app shell broke at many windo
 | Ellipsize navigation labels   | Let labels shrink with `text-overflow: ellipsis`      | "Tableau de b…" style labels are harder to read than icons with names                        |
 | Let every `Button` label wrap | Drop `white-space: nowrap` from the UI package        | Rows would squeeze labels onto two lines before wrapping buttons to new rows                 |
 | Keep the raw error message    | Show `error.message` in the boundary                  | Internals such as "reading 'map'" mean nothing to users and can expose implementation detail |
+
+## Status Log
+
+| Date       | Change                                                                                                                        |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | Proposed                                                                                                                      |
+| 2026-12-28 | Compared with the code (#808 C7): header, single main landmark, error boundary per page and responsive guard are as described |
+| 2026-12-28 | Accepted by the product owner                                                                                                 |

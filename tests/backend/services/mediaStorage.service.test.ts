@@ -6,6 +6,9 @@ import {
   saveUserAvatarFile,
   readStorageObject,
   deleteStorageObject,
+  findStorageObjectPath,
+  removeStorageObjects,
+  saveUserProgressPhotoFile,
 } from "../../../apps/backend/src/services/mediaStorage.service.js";
 import { env } from "../../../apps/backend/src/config/env.js";
 
@@ -256,6 +259,40 @@ describe("mediaStorage.service", () => {
       await deleteStorageObject(storageKey);
 
       expect(mockRm).toHaveBeenCalledWith(expect.any(String), { force: true });
+    });
+  });
+
+  describe("files of progress photos and the data export", () => {
+    it("writes a progress photo into its own folder", async () => {
+      mockMkdir.mockResolvedValue(undefined);
+      mockWriteFile.mockResolvedValue(undefined);
+      mockRandomUUID.mockReturnValue("00000000-0000-4000-8000-000000000001");
+      await expect(
+        saveUserProgressPhotoFile("u1", Buffer.from("image"), "image/jpeg"),
+      ).resolves.toEqual({
+        storageKey: "progress/u1/00000000-0000-4000-8000-000000000001.jpg",
+        bytes: 5,
+      });
+    });
+
+    it("removes files that may already be gone, and passes on any other failure", async () => {
+      mockRm.mockResolvedValue(undefined);
+      await removeStorageObjects(["progress/u1/a.jpg", "../b.jpg"]);
+      expect(mockRm.mock.calls).toEqual([
+        [path.join("/tmp/test-storage", "progress/u1/a.jpg"), { force: true }],
+        [path.join("/tmp/test-storage", "b.jpg"), { force: true }],
+      ]);
+      mockRm.mockRejectedValueOnce(new Error("disk error"));
+      await expect(removeStorageObjects(["progress/u1/a.jpg"])).rejects.toThrow("disk error");
+    });
+
+    it("finds a file, and null when there is none", async () => {
+      mockAccess.mockResolvedValueOnce(undefined);
+      await expect(findStorageObjectPath("progress/u1/a.jpg")).resolves.toBe(
+        path.join("/tmp/test-storage", "progress/u1/a.jpg"),
+      );
+      mockAccess.mockRejectedValueOnce(new Error("ENOENT"));
+      await expect(findStorageObjectPath("progress/u1/a.jpg")).resolves.toBeNull();
     });
   });
 });

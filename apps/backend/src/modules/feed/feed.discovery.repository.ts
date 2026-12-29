@@ -1,3 +1,4 @@
+import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
 import { whereNoBlockBetween } from "../common/visibility.query.js";
 
@@ -34,6 +35,66 @@ export interface FeedItemWithSessionRow {
   session_points: number | null;
 }
 
+/** The search text as it is compared, or null when there is nothing to search for. */
+const searchText = (searchQuery?: string | null): string | null =>
+  searchQuery?.trim().toLowerCase() || null;
+
+/**
+ * Keeps shared workouts whose title, exercises or athlete match the text (US-3.1-AC02).
+ * Exercises are checked with EXISTS: a join would repeat a workout for each of its exercises.
+ */
+function whereMatchesSearch(query: Knex.QueryBuilder, searchQuery?: string | null): void {
+  const text = searchText(searchQuery);
+  if (!text) {
+    return;
+  }
+  const searchTerm = `%${text}%`;
+  query.where((builder) => {
+    builder
+      .whereRaw(`LOWER(${SESSIONS_TABLE}.title) LIKE ?`, [searchTerm])
+      .orWhereRaw(`LOWER(${PROFILES_TABLE}.alias) LIKE ?`, [searchTerm])
+      .orWhereRaw(`LOWER(${USERS_TABLE}.display_name) LIKE ?`, [searchTerm])
+      .orWhereExists((exercises) => {
+        exercises
+          .select(`${SESSION_EXERCISES_TABLE}.id`)
+          .from(SESSION_EXERCISES_TABLE)
+          .whereRaw(`${SESSION_EXERCISES_TABLE}.session_id = ${SESSIONS_TABLE}.id`)
+          .whereRaw(`LOWER(${SESSION_EXERCISES_TABLE}.exercise_name) LIKE ?`, [searchTerm]);
+      });
+  });
+}
+
+/** How closely a column matches, best first. NULL when it doesn't. */
+const MATCH_CONDITIONS = ["= :text", "LIKE :start", "LIKE :anywhere"];
+const matchRank = (column: string): string =>
+  `CASE ${MATCH_CONDITIONS.map(
+    (condition, rank) => `WHEN LOWER(${column}) ${condition} THEN ${rank}`,
+  ).join(" ")} END`;
+
+/**
+ * Best match first (ADR-070): in the title, then in an exercise, then in the athlete's name,
+ * and within each by how closely it matches. LEAST skips the places without a match.
+ */
+function orderByRelevance(query: Knex.QueryBuilder, text: string): void {
+  const places = [
+    [matchRank(`${SESSIONS_TABLE}.title`)],
+    [
+      `(SELECT MIN(${matchRank(`${SESSION_EXERCISES_TABLE}.exercise_name`)})
+        FROM ${SESSION_EXERCISES_TABLE}
+        WHERE ${SESSION_EXERCISES_TABLE}.session_id = ${SESSIONS_TABLE}.id)`,
+    ],
+    [matchRank(`${PROFILES_TABLE}.alias`), matchRank(`${USERS_TABLE}.display_name`)],
+  ];
+  const ranks = places.flatMap((columns, place) =>
+    columns.map((rank) => `${place * MATCH_CONDITIONS.length} + ${rank}`),
+  );
+  query.orderByRaw(`LEAST(${ranks.join(", ")})`, {
+    text,
+    start: `${text}%`,
+    anywhere: `%${text}%`,
+  });
+}
+
 export async function listFeedSessions({
   viewerId,
   scope,
@@ -50,15 +111,6 @@ export async function listFeedSessions({
   // Popularity sorting counts each item's nods (ADR-053).
   if (sort === "popularity") {
     query.leftJoin(FEED_NODS_TABLE, `${FEED_NODS_TABLE}.feed_item_id`, `${FEED_ITEMS_TABLE}.id`);
-  }
-
-  // For search, we need to join with session_exercises to search exercise names
-  if (searchQuery) {
-    query.leftJoin(
-      SESSION_EXERCISES_TABLE,
-      `${SESSION_EXERCISES_TABLE}.session_id`,
-      `${SESSIONS_TABLE}.id`,
-    );
   }
 
   query
@@ -78,17 +130,7 @@ export async function listFeedSessions({
     .whereNull(`${SESSIONS_TABLE}.deleted_at`)
     .where(`${SESSIONS_TABLE}.status`, "completed");
 
-  // Apply search query if provided
-  if (searchQuery && searchQuery.trim().length > 0) {
-    const searchTerm = `%${searchQuery.trim().toLowerCase()}%`;
-    query.where((builder) => {
-      builder
-        .whereRaw(`LOWER(${SESSIONS_TABLE}.title) LIKE ?`, [searchTerm])
-        .orWhereRaw(`LOWER(${SESSION_EXERCISES_TABLE}.exercise_name) LIKE ?`, [searchTerm])
-        .orWhereRaw(`LOWER(${PROFILES_TABLE}.alias) LIKE ?`, [searchTerm])
-        .orWhereRaw(`LOWER(${USERS_TABLE}.display_name) LIKE ?`, [searchTerm]);
-    });
-  }
+  whereMatchesSearch(query, searchQuery);
 
   // Apply sorting
   if (sort === "popularity") {
@@ -107,12 +149,12 @@ export async function listFeedSessions({
       ])
       .orderByRaw(`COUNT(${FEED_NODS_TABLE}.feed_item_id) DESC`)
       .orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc");
-  } else if (sort === "relevance") {
-    // Relevance sorting: prioritize matches in title, then exercise names, then user aliases
-    // For now, we'll use date as a fallback since true relevance requires full-text search
-    query.orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc");
   } else {
-    // Default: sort by date
+    const text = sort === "relevance" ? searchText(searchQuery) : null;
+    if (text) {
+      orderByRelevance(query, text);
+    }
+    // By date, which also orders equal matches and a relevance request without a search text.
     query
       .orderBy(`${FEED_ITEMS_TABLE}.published_at`, "desc")
       .orderBy(`${FEED_ITEMS_TABLE}.created_at`, "desc");
@@ -158,31 +200,12 @@ export async function countFeedSessions({
     .leftJoin(USERS_TABLE, `${USERS_TABLE}.id`, `${FEED_ITEMS_TABLE}.owner_id`)
     .leftJoin(PROFILES_TABLE, `${PROFILES_TABLE}.user_id`, `${FEED_ITEMS_TABLE}.owner_id`);
 
-  // For search, we need to join with session_exercises to search exercise names
-  if (searchQuery) {
-    query.leftJoin(
-      SESSION_EXERCISES_TABLE,
-      `${SESSION_EXERCISES_TABLE}.session_id`,
-      `${SESSIONS_TABLE}.id`,
-    );
-  }
-
   query
     .whereNull(`${FEED_ITEMS_TABLE}.deleted_at`)
     .whereNull(`${SESSIONS_TABLE}.deleted_at`)
     .where(`${SESSIONS_TABLE}.status`, "completed");
 
-  // Apply search query if provided
-  if (searchQuery && searchQuery.trim().length > 0) {
-    const searchTerm = `%${searchQuery.trim().toLowerCase()}%`;
-    query.where((builder) => {
-      builder
-        .whereRaw(`LOWER(${SESSIONS_TABLE}.title) LIKE ?`, [searchTerm])
-        .orWhereRaw(`LOWER(${SESSION_EXERCISES_TABLE}.exercise_name) LIKE ?`, [searchTerm])
-        .orWhereRaw(`LOWER(${PROFILES_TABLE}.alias) LIKE ?`, [searchTerm])
-        .orWhereRaw(`LOWER(${USERS_TABLE}.display_name) LIKE ?`, [searchTerm]);
-    });
-  }
+  whereMatchesSearch(query, searchQuery);
 
   if (viewerId) {
     whereNoBlockBetween(query, viewerId, `${FEED_ITEMS_TABLE}.owner_id`);
@@ -205,7 +228,6 @@ export async function countFeedSessions({
     query.whereIn(`${SESSIONS_TABLE}.visibility`, ["public", "followers"]);
   }
 
-  // For count, we need to use distinct on feed_item_id to avoid duplicates from joins
   const result = await query
     .countDistinct(`${FEED_ITEMS_TABLE}.id as count`)
     .first<{ count: string | number }>();

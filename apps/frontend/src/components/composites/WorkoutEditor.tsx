@@ -870,7 +870,9 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
               </div>
 
               <div className="workout-editor__overview-actions">
+                {/* On phones only, where it replaces the picker's labelled button (surfaces.css). */}
                 <IconButton
+                  className="workout-editor__add"
                   icon={<Plus />}
                   label={t("workoutEditor.actions.addExercise")}
                   onClick={() => addExercise(catalog.selected)}

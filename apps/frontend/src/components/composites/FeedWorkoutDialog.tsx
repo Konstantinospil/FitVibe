@@ -1,15 +1,18 @@
 import type React from "react";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Button, TextareaControl } from "@fitvibe/ui";
+import { Button } from "@fitvibe/ui";
+import { Play } from "lucide-react";
+import { BlockButton } from "./BlockButton";
 import { FeedComments } from "./FeedComments";
 import { FollowButton } from "./FollowButton";
 import { FormActions, FormFeedback, FormStack } from "./FormStack";
 import { Modal } from "./Modal";
 import { NodButton } from "./NodButton";
 import { PlannedStartField } from "./PlannedStartField";
-import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
+import { ReportForm } from "./ReportForm";
+import { useStartSession } from "../../lib/execution/useStartSession";
 import { FEED_QUERY_KEY } from "../../lib/feed/feedQuery";
 import { plannedStartFromInput } from "../../lib/sessions/plannedStart";
 import {
@@ -31,8 +34,8 @@ export interface FeedWorkoutDialogProps {
 
 /**
  * A workout from Home's feed (MVP step 5, US-3.3–3.7): nod the athlete's
- * performance (ADR-053), copy it into one's own plan at a chosen start, bookmark
- * it, read and write comments, or report it.
+ * performance (ADR-053), do it now, copy it into one's own plan at a chosen start,
+ * bookmark it, read and write comments, report it, or block the athlete.
  */
 export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
   item,
@@ -42,7 +45,6 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const reasonId = useId();
   const ownWorkout = item.user.id === viewerId;
   const sessionId = item.session.id;
   const { feedItemId } = item;
@@ -51,13 +53,15 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
   const plannedAt = plannedStartFromInput(start);
   const [saved, setSaved] = useState(Boolean(item.isBookmarked));
   const [reporting, setReporting] = useState(false);
-  const [reason, setReason] = useState("");
-  const trimmedReason = reason.trim();
 
   const copy = useMutation({
     mutationFn: (at: string) => cloneSessionFromFeed(sessionId, at),
     onSuccess: (created) => onCopied(created.id),
   });
+
+  // Doing it now is a copy planned for this moment, then started (ADR-069).
+  const startNow = useStartSession(async () => (await cloneSessionFromFeed(sessionId)).id);
+  const copying = copy.isPending || startNow.isPending;
 
   const bookmark = useMutation({
     mutationFn: (next: boolean) =>
@@ -65,14 +69,6 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
     onSuccess: async (_result, next) => {
       setSaved(next);
       await queryClient.invalidateQueries({ queryKey: FEED_QUERY_KEY });
-    },
-  });
-
-  const report = useMutation({
-    mutationFn: async (text: string) => {
-      if (feedItemId) {
-        await reportFeedItem(feedItemId, { reason: text });
-      }
     },
   });
 
@@ -115,8 +111,18 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
             />
             <FormActions>
               <Button
+                type="button"
+                leadingIcon={<Play />}
+                disabled={copying}
+                isLoading={startNow.isPending}
+                onClick={() => startNow.mutate()}
+              >
+                {t("librarySurface.workouts.actions.start")}
+              </Button>
+              <Button
                 type="submit"
-                disabled={plannedAt === null || copy.isPending}
+                variant="secondary"
+                disabled={plannedAt === null || copying}
                 isLoading={copy.isPending}
               >
                 {t("feedWorkout.copy.confirm")}
@@ -144,7 +150,7 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
                 </Button>
               ) : null}
             </FormActions>
-            {copy.isError ? (
+            {copy.isError || startNow.isError ? (
               <FormFeedback tone="danger">{t("feedWorkout.copy.error")}</FormFeedback>
             ) : null}
             {bookmark.isError ? (
@@ -154,62 +160,25 @@ export const FeedWorkoutDialog: React.FC<FeedWorkoutDialogProps> = ({
         ) : null}
 
         {!ownWorkout ? (
-          <FollowButton
-            username={item.user.username}
-            name={name}
-            following={Boolean(item.isFollowing)}
-          />
+          <FormActions>
+            <FollowButton
+              username={item.user.username}
+              name={name}
+              following={Boolean(item.isFollowing)}
+            />
+            <BlockButton username={item.user.username} name={name} onBlocked={onClose} />
+          </FormActions>
         ) : null}
 
-        {reporting ? (
-          <section aria-label={t("feedWorkout.report.title")}>
-            {report.isSuccess ? (
-              <FormFeedback tone="success">{t("feedWorkout.report.sent")}</FormFeedback>
-            ) : (
-              <FormStack
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (trimmedReason !== "") {
-                    report.mutate(trimmedReason);
-                  }
-                }}
-              >
-                <p className="typography-supporting text-secondary">
-                  {t("feedWorkout.report.description")}
-                </p>
-                <label className="form-label" htmlFor={reasonId}>
-                  <span className="form-label-text">{t("feedWorkout.report.reason")}</span>
-                </label>
-                <TextareaControl
-                  id={reasonId}
-                  value={reason}
-                  maxLength={TRAINING_DATA_CONFIG.feedReportReasonMaxLength}
-                  onChange={(event) => setReason(event.target.value)}
-                />
-                <FormActions>
-                  <Button
-                    type="submit"
-                    variant="danger"
-                    disabled={trimmedReason === "" || report.isPending}
-                    isLoading={report.isPending}
-                  >
-                    {t("feedWorkout.report.confirm")}
-                  </Button>
-                </FormActions>
-                {report.isError ? (
-                  <FormFeedback tone="danger">{t("feedWorkout.report.error")}</FormFeedback>
-                ) : null}
-              </FormStack>
-            )}
-          </section>
+        {reporting && feedItemId ? (
+          <ReportForm
+            title={t("feedWorkout.report.title")}
+            onReport={(reason) => reportFeedItem(feedItemId, { reason })}
+          />
         ) : null}
 
         {feedItemId ? (
-          <FeedComments
-            feedItemId={feedItemId}
-            viewerId={viewerId}
-            viewerOwnsWorkout={ownWorkout}
-          />
+          <FeedComments feedItemId={feedItemId} viewerId={viewerId} ownerId={item.user.id} />
         ) : (
           <p className="typography-supporting text-secondary">{t("feedWorkout.noLongerShared")}</p>
         )}

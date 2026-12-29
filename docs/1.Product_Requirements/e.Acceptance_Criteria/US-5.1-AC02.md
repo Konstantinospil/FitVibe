@@ -4,11 +4,11 @@
 
 **AC ID**: US-5.1-AC02  
 **Story ID**: [US-5.1](../d.User_stories/US-5.1-manual-logging.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Unit + Integration  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-28
 
 ---
 
@@ -30,14 +30,11 @@ Unit tests verify audit log creation and integration tests verify complete flow.
 
 ## Evidence Required
 
-- Audit log excerpts
-- Edit history verification
+- `tests/backend/integration/session-logging.integration.test.ts`: records who edited a session, when, and which fields changed
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52266292576](https://github.com/Konstantinospil/FitVibe/actions/runs/52266292576) (pull request #809 at `6b338cc2`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +46,6 @@ Unit tests verify audit log creation and integration tests verify complete flow.
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-28  
 **Verified By**: {Name/Team}  
 **Verified Date**: {YYYY-MM-DD}

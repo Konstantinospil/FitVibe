@@ -3,6 +3,7 @@ import morgan from "morgan";
 
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
+import { requestRoute } from "../utils/request-route.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -34,8 +35,8 @@ const skip: (req: Request, res: Response) => boolean = (req, _res) => {
 };
 
 morgan.token("id", (req: Request & { requestId?: string }) => req.requestId ?? "-");
-morgan.token("route", (req: Request) => req.originalUrl.split("?")[0]);
-morgan.token("user", (req: Request & { user?: { sub?: string } }) => req.user?.sub ?? "-");
+morgan.token("route", (req: Request) => requestRoute(req));
+morgan.token("user", (req: Request & { user?: { sub?: string } }) => req.user?.sub);
 
 const formatter: morgan.FormatFn = (tokens, req, res) => {
   const responseTime = tokens["response-time"](req, res);

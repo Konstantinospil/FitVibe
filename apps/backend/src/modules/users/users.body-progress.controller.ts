@@ -1,140 +1,56 @@
 import type { Request, Response } from "express";
-import { readRouteParam } from "../../utils/http.js";
-import { z } from "zod";
-import { PHOTO_RENDITION, prepareImage } from "../../services/imageUpload.service.js";
+import type { ZodType } from "zod";
+import { HttpError, requireUserId } from "../../utils/http.js";
 import {
-  deleteStorageObject,
-  readStorageObject,
-  saveUserProgressPhotoFile,
-} from "../../services/mediaStorage.service.js";
-import { insertAudit } from "../common/audit.util.js";
-import {
-  addBodyProgressPhoto,
-  addBodyWeight,
-  deleteBodyProgressPhoto,
-  getBodyProgressPhoto,
-  listBodyProgressPhotos,
-  listBodyWeights,
-} from "./users.body-progress.repository.js";
+  listProgressPhotosSchema,
+  progressPhotoIdSchema,
+  uploadProgressPhotoSchema,
+} from "./users.body-progress.schemas.js";
+import * as service from "./users.body-progress.service.js";
 
-const weightSchema = z.object({
-  weightKg: z.number().min(20).max(500),
-  measuredAt: z.string().datetime().optional(),
-});
+/** Body photos never stay in a browser's cache, where the next person could find them. */
+const PROGRESS_PHOTO_CACHE_CONTROL = "private, no-store";
 
-export async function getBodyProgressHandler(req: Request, res: Response): Promise<void> {
-  const userId = req.user?.sub;
-  if (!userId) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  const [weights, photos] = await Promise.all([
-    listBodyWeights(userId),
-    listBodyProgressPhotos(userId),
-  ]);
-  res.json({ weights, photos });
-}
-
-export async function addBodyWeightHandler(req: Request, res: Response): Promise<void> {
-  const userId = req.user?.sub;
-  if (!userId) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-
-  const parsed = weightSchema.safeParse(req.body);
+function parse<T>(schema: ZodType<T>, value: unknown): T {
+  const parsed = schema.safeParse(value);
   if (!parsed.success) {
-    res.status(400).json({ error: parsed.error.flatten() });
-    return;
+    throw new HttpError(
+      400,
+      "E.PROGRESS_PHOTO.INVALID",
+      "PROGRESS_PHOTO_INVALID",
+      parsed.error.flatten(),
+    );
   }
+  return parsed.data;
+}
 
-  const entry = await addBodyWeight(
-    userId,
-    parsed.data.weightKg,
-    parsed.data.measuredAt ?? new Date().toISOString(),
+/** GET /users/me/body-progress/photos */
+export async function listProgressPhotosHandler(req: Request, res: Response): Promise<void> {
+  res.json(
+    await service.listPhotos(requireUserId(req), parse(listProgressPhotosSchema, req.query)),
   );
-
-  await insertAudit({
-    actorUserId: userId,
-    entityType: "body_progress",
-    action: "weight_recorded",
-    entityId: entry.id,
-    metadata: { measuredAt: entry.measuredAt },
-  });
-
-  res.status(201).json(entry);
 }
 
-export async function uploadBodyProgressPhotoHandler(req: Request, res: Response): Promise<void> {
-  const userId = req.user?.sub;
-  if (!userId) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-  const image = await prepareImage(req.file, PHOTO_RENDITION);
-  const file = await saveUserProgressPhotoFile(userId, image.buffer, image.mimeType);
-  const record = await addBodyProgressPhoto(userId, file.storageKey, image.mimeType, file.bytes);
-
-  await insertAudit({
-    actorUserId: userId,
-    entityType: "body_progress",
-    action: "photo_uploaded",
-    entityId: record.id,
-    metadata: { bytes: file.bytes, mime: image.mimeType },
-  });
-
-  res.status(201).json({
-    id: record.id,
-    fileUrl: `/api/v1/users/me/body-progress/photo/${record.id}`,
-    mimeType: image.mimeType,
-    bytes: file.bytes,
-    createdAt: record.createdAt,
-  });
+/** POST /users/me/body-progress/photos: multipart with `takenOn` and the image as `photo`. */
+export async function uploadProgressPhotoHandler(req: Request, res: Response): Promise<void> {
+  const userId = requireUserId(req);
+  const { takenOn } = parse(uploadProgressPhotoSchema, req.body ?? {});
+  res.status(201).json(await service.addPhoto(userId, takenOn, req.file));
 }
 
-export async function getBodyProgressPhotoHandler(req: Request, res: Response): Promise<void> {
-  const userId = req.user?.sub;
-  if (!userId) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-
-  const photo = await getBodyProgressPhoto(userId, readRouteParam(req.params.id, "id"));
-  if (!photo) {
-    res.status(404).send("UPLOAD_NOT_FOUND");
-    return;
-  }
-
-  try {
-    const buffer = await readStorageObject(photo.storageKey);
-    res.set("Content-Type", photo.mimeType ?? PHOTO_RENDITION.mimeType);
-    res.set("Cache-Control", "private, max-age=300");
-    res.send(buffer);
-  } catch {
-    res.status(404).send("UPLOAD_NOT_FOUND");
-  }
+/** GET /users/me/body-progress/photos/:id */
+export async function getProgressPhotoHandler(req: Request, res: Response): Promise<void> {
+  const photo = await service.readPhoto(
+    requireUserId(req),
+    parse(progressPhotoIdSchema, req.params.id),
+  );
+  res.set("Content-Type", photo.mimeType);
+  res.set("Cache-Control", PROGRESS_PHOTO_CACHE_CONTROL);
+  res.send(photo.buffer);
 }
 
-export async function deleteBodyProgressPhotoHandler(req: Request, res: Response): Promise<void> {
-  const userId = req.user?.sub;
-  if (!userId) {
-    res.status(401).json({ error: "Unauthorized" });
-    return;
-  }
-
-  const photo = await deleteBodyProgressPhoto(userId, readRouteParam(req.params.id, "id"));
-  if (!photo) {
-    res.status(404).json({ error: "UPLOAD_NOT_FOUND" });
-    return;
-  }
-
-  await deleteStorageObject(photo.storageKey).catch(() => undefined);
-  await insertAudit({
-    actorUserId: userId,
-    entityType: "body_progress",
-    action: "photo_deleted",
-    entityId: readRouteParam(req.params.id, "id"),
-  });
-
+/** DELETE /users/me/body-progress/photos/:id */
+export async function deleteProgressPhotoHandler(req: Request, res: Response): Promise<void> {
+  await service.removePhoto(requireUserId(req), parse(progressPhotoIdSchema, req.params.id));
   res.status(204).send();
 }

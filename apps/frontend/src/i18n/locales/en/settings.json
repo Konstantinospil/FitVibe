@@ -77,21 +77,13 @@
     "profileFieldsHelp": "Other athletes can't see your email address, weight or fitness level anywhere yet. These three choices will apply once profiles can be viewed."
   },
   "dataExport": {
-    "export": "Export My Data",
-    "title": "Export Your Data",
-    "description": "Download a copy of your personal data stored in FitVibe, including profile, sessions, exercises, and progress.",
-    "whatIncluded": "What's included:",
-    "profile": "Profile information",
-    "sessions": "All training sessions",
-    "exercises": "Exercise library",
-    "progress": "Progress and analytics data",
-    "settings": "Account settings",
-    "processingTime": "The export downloads immediately as a ZIP file.",
-    "download": "Download Export",
-    "success": "Export Started",
-    "successMessage": "Your data export has been downloaded",
-    "failed": "Export Failed",
-    "failedMessage": "Failed to export data. Please try again."
+    "title": "Your data",
+    "description": "Download everything FitVibe stores about you: your profile, workouts, measurements, Journal, points, photos and account activity. You get a ZIP file with your data in JSON format and your images.",
+    "rights": "Why FitVibe uses your data, who receives it, how long it is kept and which rights you have is explained in the",
+    "privacyLink": "Privacy Policy",
+    "download": "Download my data",
+    "error": "Your data couldn't be downloaded. Try again.",
+    "tooMany": "You can download your data twice an hour. Try again later."
   },
   "introDescription": "Manage your profile, privacy, security, and account settings.",
   "security": {

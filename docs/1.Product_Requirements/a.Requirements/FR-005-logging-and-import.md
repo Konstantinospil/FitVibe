@@ -41,6 +41,7 @@ The system shall provide manual workout logging with the following capabilities:
 - **Status Management**: Mark sessions as completed via API
 - **Audit Logging**: All edits are audit-logged with who/when/what
 - **Frontend Interface**: Manual entry with validation and unit conversion
+- **Correction**: The owner corrects a finished workout in one step; it stays finished and its points are recalculated (US-5.7, ADR-073)
 
 ### File Import
 

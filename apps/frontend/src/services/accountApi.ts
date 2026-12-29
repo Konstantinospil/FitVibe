@@ -224,56 +224,6 @@ export async function deleteAvatar(): Promise<void> {
   await apiClient.delete("/api/v1/users/me/avatar");
 }
 
-export interface BodyWeightEntry {
-  id: string;
-  weightKg: number;
-  measuredAt: string;
-}
-
-export interface BodyProgressPhoto {
-  id: string;
-  fileUrl: string;
-  mimeType: string | null;
-  bytes: number | null;
-  createdAt: string;
-}
-
-export interface BodyProgressResponse {
-  weights: BodyWeightEntry[];
-  photos: BodyProgressPhoto[];
-}
-
-export async function getBodyProgress(): Promise<BodyProgressResponse> {
-  const res = await apiClient.get<BodyProgressResponse>("/api/v1/users/me/body-progress");
-  return res.data;
-}
-
-export async function addBodyWeight(payload: {
-  weightKg: number;
-  measuredAt?: string;
-}): Promise<BodyWeightEntry> {
-  const res = await apiClient.post<BodyWeightEntry>(
-    "/api/v1/users/me/body-progress/weight",
-    payload,
-  );
-  return res.data;
-}
-
-export async function uploadBodyProgressPhoto(file: File): Promise<BodyProgressPhoto> {
-  const formData = new FormData();
-  formData.append("photo", file);
-  const res = await apiClient.post<BodyProgressPhoto>(
-    "/api/v1/users/me/body-progress/photo",
-    formData,
-    { headers: { "Content-Type": "multipart/form-data" } },
-  );
-  return res.data;
-}
-
-export async function deleteBodyProgressPhoto(id: string): Promise<void> {
-  await apiClient.delete(`/api/v1/users/me/body-progress/photo/${id}`);
-}
-
 export type LoginResponse =
   | {
       requires2FA: false;
@@ -302,6 +252,8 @@ export interface RegistrationOptions {
     minKg: number;
     maxKg: number;
   };
+  /** Set by a legal officer in the Backoffice (ADR-080). */
+  ages: { minimumYears: number; adultYears: number };
 }
 
 export async function getRegistrationOptions(): Promise<RegistrationOptions> {
@@ -442,6 +394,8 @@ export interface LegalDocumentsStatus {
     requiredAction: "none" | "acknowledge" | "accept" | "renew_consent";
     needsAcceptance: boolean;
   };
+  /** The minimum age, if it was raised above this account's age (ADR-080); then the account is paused. */
+  pausedUntilAgeYears: number | null;
 }
 
 export async function getLegalDocumentsStatus(): Promise<LegalDocumentsStatus> {
@@ -742,9 +696,12 @@ export async function deleteAccount(payload: DeleteAccountRequest): Promise<Dele
   return res.data;
 }
 
+/** Everything FitVibe stores about the athlete, as a ZIP file (US-6.1). */
 export async function exportUserData(): Promise<Blob> {
   const res = await apiClient.get<Blob>("/api/v1/users/me/export", {
     responseType: "blob",
+    // With many photos the download takes longer than other requests may.
+    timeout: 0,
   });
   return res.data;
 }

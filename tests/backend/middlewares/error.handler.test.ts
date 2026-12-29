@@ -88,7 +88,7 @@ describe("errorHandler middleware", () => {
           status: 500,
           code: "INTERNAL_ERROR",
           requestId: mockRequestId,
-          path: "/api/v1/test",
+          route: "/api/v1/test",
           method: "GET",
           userId: undefined,
           ip: "127.0.0.1",
@@ -421,7 +421,7 @@ describe("errorHandler middleware", () => {
   });
 
   describe("Logging", () => {
-    it("should log with path and method", () => {
+    it("should log with route and method", () => {
       const error = new HttpError(500, "ERROR", "Failed");
       mockRequest.method = "POST";
       mockRequest.originalUrl = "/api/v1/users";
@@ -430,7 +430,7 @@ describe("errorHandler middleware", () => {
 
       expect(logger.error).toHaveBeenCalledWith(
         expect.objectContaining({
-          path: "/api/v1/users",
+          route: "/api/v1/users",
           method: "POST",
         }),
         "Request failed",

@@ -4,7 +4,7 @@
 
 **AC ID**: US-2.4-AC01  
 **Story ID**: [US-2.4](../d.User_stories/US-2.4-global-exercises.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
@@ -31,14 +31,12 @@ Integration tests verify admin operations and E2E tests verify access.
 
 ## Evidence Required
 
-- `tests/backend/integration/global-exercises.integration.test.ts`
+- `tests/backend/integration/global-exercises.integration.test.ts`: "creates an exercise every athlete can use, with the values as entered"; "rejects a second global exercise with the same name"; "gives a superadmin the same rights as an admin"
 - `tests/backoffice/e2e/global-exercises.spec.cjs`
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -50,6 +48,4 @@ Integration tests verify admin operations and E2E tests verify access.
 
 ---
 
-**Last Updated**: 2026-12-24  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

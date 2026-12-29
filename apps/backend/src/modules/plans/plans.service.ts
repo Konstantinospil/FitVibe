@@ -7,6 +7,7 @@ import {
   updatePlan as updatePlanRepo,
   archivePlan as archivePlanRepo,
   deletePlan as deletePlanRepo,
+  lockPlan,
   updatePlanProgress,
   countUserPlans,
   type PlanRow,
@@ -180,17 +181,15 @@ export async function deleteUserPlan(userId: string, planId: string): Promise<vo
 export async function recomputeProgress(
   userId: string,
   planId: string,
-  trx?: Knex.Transaction,
+  trx: Knex.Transaction,
 ): Promise<void> {
   logger.debug({ userId, planId }, "[plans] Recomputing plan progress");
 
-  // Verify the plan exists and user has access (only if not in transaction)
-  if (!trx) {
-    await getPlanById(userId, planId);
-  }
+  // Without the lock, two workouts saved at once would each miss the other in the count.
+  await lockPlan(planId, trx);
 
   // Count total sessions and completed sessions for this plan
-  const sessionStats = await (trx ?? db)("sessions")
+  const sessionStats = await trx("sessions")
     .where({ plan_id: planId })
     .whereNull("deleted_at")
     .select(

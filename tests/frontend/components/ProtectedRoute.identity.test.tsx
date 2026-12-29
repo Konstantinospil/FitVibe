@@ -30,8 +30,16 @@ const doc = (needsAcceptance: boolean) => ({
   requiredAction: "accept" as const,
   needsAcceptance,
 });
-const cleared: LegalDocumentsStatus = { terms: doc(false), privacy: doc(false) };
-const termsPending: LegalDocumentsStatus = { terms: doc(true), privacy: doc(false) };
+const cleared: LegalDocumentsStatus = {
+  terms: doc(false),
+  privacy: doc(false),
+  pausedUntilAgeYears: null,
+};
+const termsPending: LegalDocumentsStatus = {
+  terms: doc(true),
+  privacy: doc(false),
+  pausedUntilAgeYears: null,
+};
 
 const athleteA: User = { id: "user-a", username: "a", email: "a@example.com", role: "athlete" };
 const athleteB: User = { id: "user-b", username: "b", email: "b@example.com", role: "athlete" };

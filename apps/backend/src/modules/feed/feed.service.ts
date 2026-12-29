@@ -4,6 +4,7 @@ export {
   followUserByAlias,
   unfollowUserByAlias,
   listUserFollows,
+  listBlockedUsers,
   blockUserByAlias,
   unblockUserByAlias,
 } from "./feed.social.service.js";

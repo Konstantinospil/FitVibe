@@ -450,4 +450,127 @@ describeWithTestDatabase("Integration: live workout execution (ADR-043)", () => 
       expect((recorded.body as SessionBody).exercises[0].sets[0].work_sec).toBe(0);
     });
   });
+
+  /** Blocks take turns, round by round (ADR-069, #290). */
+  describe("rounds of a block", () => {
+    const REST_SEC = 15;
+    const ROUND_REST_SEC = 60;
+    const rounds = Array.from({ length: 2 }, (_, index) => ({
+      order: index + 1,
+      planned: { reps: 10, rest_sec: REST_SEC },
+    }));
+
+    const startCircuit = async (block: object) => {
+      const created = await api("post", "", {
+        planned_at: new Date(Date.now() - 600_000).toISOString(),
+        exercises: [
+          { order: 1, exercise_id: exerciseId, block_ref: 1, sets: rounds },
+          { order: 2, exercise_id: exerciseId, block_ref: 1, sets: rounds },
+          { order: 3, exercise_id: exerciseId, sets: [{ order: 1, planned: { reps: 5 } }] },
+        ],
+        blocks: [{ ref: 1, kind: "circuit", rounds: rounds.length, ...block }],
+      });
+      expect(created.status).toBe(201);
+      const started = await api("patch", `/${created.body.id}`, { status: "in_progress" });
+      const { id, exercises } = started.body as SessionBody;
+      const [first, second, after] = exercises.map(({ sets }) => sets.map((set) => set.id));
+      return { id, first, second, after };
+    };
+    /** Seconds from now until the set to do next starts, after `setId` was done. */
+    const restAfter = async (id: string, setId: string) => {
+      const { status, body } = await api("patch", `/${id}/sets/${setId}`, {
+        status: "completed",
+        reps: 10,
+      });
+      expect(status).toBe(200);
+      const start = new Date((body as SessionBody).set_started_at!).getTime();
+      return Math.round((start - Date.now()) / 1000);
+    };
+
+    it("alternates its exercises, and rests longer between rounds", async () => {
+      const { id, first, second } = await startCircuit({ round_rest_sec: ROUND_REST_SEC });
+      expect(await restAfter(id, first[0])).toBe(REST_SEC);
+      expect(await restAfter(id, second[0])).toBe(ROUND_REST_SEC);
+      expect(await restAfter(id, first[1])).toBe(REST_SEC);
+      // The last round is followed by another exercise, not by another round.
+      expect(await restAfter(id, second[1])).toBe(REST_SEC);
+    });
+
+    it("takes the set's own rest between rounds when the block names none", async () => {
+      const { id, first, second } = await startCircuit({});
+      await restAfter(id, first[0]);
+      expect(await restAfter(id, second[0])).toBe(REST_SEC);
+    });
+
+    /** A page that was in the background saves its rounds late (ADR-069). */
+    describe("recorded late", () => {
+      const WORK_SEC = 20;
+      const secondsAgo = (seconds: number) => new Date(Date.now() - seconds * 1000);
+      const atWorkEnd = async (id: string, setId: string) => {
+        const { status, body } = await api("patch", `/${id}/sets/${setId}`, {
+          status: "completed",
+          reps: 10,
+          at_work_end: true,
+        });
+        expect(status).toBe(200);
+        return body as SessionBody;
+      };
+      const stored = (setId: string) =>
+        db("exercise_sets").where({ id: setId }).first("work_sec", "recorded_at") as Promise<{
+          work_sec: number;
+          recorded_at: Date;
+        }>;
+
+      it("counts the rounds and their rests from when each one ended", async () => {
+        const { id, first, second } = await startCircuit({
+          work_sec: WORK_SEC,
+          round_rest_sec: ROUND_REST_SEC,
+        });
+        const start = secondsAgo(300);
+        await db("sessions").where({ id }).update({ set_started_at: start.toISOString() });
+        const after = (seconds: number) => start.getTime() + seconds * 1000;
+
+        await atWorkEnd(id, first[0]);
+        const later = await atWorkEnd(id, second[0]);
+
+        const secondEnd = WORK_SEC + REST_SEC + WORK_SEC;
+        expect(await stored(first[0])).toMatchObject({
+          work_sec: WORK_SEC,
+          recorded_at: new Date(after(WORK_SEC)),
+        });
+        expect(await stored(second[0])).toMatchObject({
+          work_sec: WORK_SEC,
+          recorded_at: new Date(after(secondEnd)),
+        });
+        expect(new Date(later.set_started_at!).getTime()).toBe(after(secondEnd + ROUND_REST_SEC));
+      });
+
+      it("never records a round in the future", async () => {
+        const { id, first } = await startCircuit({ work_sec: WORK_SEC });
+        await db("sessions")
+          .where({ id })
+          .update({ set_started_at: secondsAgo(5).toISOString() });
+        await atWorkEnd(id, first[0]);
+        const { work_sec, recorded_at } = await stored(first[0]);
+        expect(work_sec).toBeLessThan(WORK_SEC);
+        expect(recorded_at.getTime()).toBeLessThanOrEqual(Date.now());
+      });
+
+      it("uses the time of the request for a block without a work time", async () => {
+        const { id, first } = await startCircuit({});
+        await db("sessions")
+          .where({ id })
+          .update({ set_started_at: secondsAgo(90).toISOString() });
+        await atWorkEnd(id, first[0]);
+        expect((await stored(first[0])).work_sec).toBeGreaterThanOrEqual(90);
+      });
+    });
+
+    it("leaves the timer alone for a set that isn't due, such as the first exercise's next round", async () => {
+      const { id, first } = await startCircuit({ round_rest_sec: ROUND_REST_SEC });
+      expect(await restAfter(id, first[0])).toBe(REST_SEC);
+      await db("sessions").where({ id }).update({ set_started_at: new Date().toISOString() });
+      expect(await restAfter(id, first[1])).toBeCloseTo(0);
+    });
+  });
 });

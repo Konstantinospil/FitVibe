@@ -7,6 +7,7 @@ import {
   isEffectiveReadOnly,
 } from "../modules/system/app-settings.runtime.js";
 import { logger } from "../config/logger.js";
+import { requestRoute } from "../utils/request-route.js";
 
 /** Methods that can mutate state */
 const MUTATION_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -66,7 +67,7 @@ export function readOnlyGuard(req: Request, res: Response, next: NextFunction): 
   logger.warn(
     {
       method: req.method,
-      path: urlPath,
+      route: requestRoute(req),
       ip: req.ip,
       userId: getUserId(req),
       requestId: res.locals.requestId,

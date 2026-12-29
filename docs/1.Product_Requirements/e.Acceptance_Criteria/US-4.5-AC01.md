@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.5-AC01  
 **Story ID**: [US-4.5](../d.User_stories/US-4.5-planner-testing.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Unit  
 **Created**: 2025-01-21  
@@ -30,13 +30,12 @@ Unit tests verify coverage for plan functionality.
 
 ## Evidence Required
 
-- Test coverage reports
+- `tests/backend/modules/plans/plans.service.test.ts`: "should recompute progress for a plan"
+- `tests/backend/modules/plans/plans.activation.service.test.ts`: "generates the later weeks from the templates, keeping their length and sets"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above. The plans module had 95.3 % line coverage when it was measured on 27 December 2026.
 
 ## Related Artifacts
 
@@ -48,6 +47,4 @@ Unit tests verify coverage for plan functionality.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

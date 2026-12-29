@@ -5,12 +5,12 @@
 **Epic ID**: E25  
 **Requirement ID**: [FR-018](../a.Requirements/FR-018-daily-tracking.md)  
 **Title**: Daily Tracking  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 23 story points  
 **Created**: 2026-12-24  
-**Updated**: 2026-12-25
+**Updated**: 2026-12-28
 
 ---
 
@@ -25,6 +25,7 @@ FR-018: a Journal with one entry per day, a weight import, a fasting tracker for
 - [US-25.3: Track a Fast](../d.User_stories/US-25.3-track-a-fast.md)
 - [US-25.4: See My Days in the Calendar](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md)
 - [US-25.5: Consent to Daily Tracking](../d.User_stories/US-25.5-consent-to-daily-tracking.md)
+- [US-25.6: Progress Photos](../d.User_stories/US-25.6-progress-photos.md)
 
 ## Dependencies
 
@@ -32,4 +33,4 @@ FR-018: a Journal with one entry per day, a weight import, a fasting tracker for
 
 ---
 
-**Last Updated**: 2026-12-25
+**Last Updated**: 2026-12-28

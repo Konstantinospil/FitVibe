@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.3-AC03  
 **Story ID**: [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-23
+**Updated**: 2026-12-26
 
 ---
 
@@ -36,9 +36,10 @@ E2E tests verify bookmark functionality.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+
+- `tests/backend/integration/community-criteria.integration.test.ts`: repeating either request changes nothing, and deletion ends the bookmark
+- `tests/backend/integration/follow-bookmark-lists.integration.test.ts`: it outlasts sharing, and a block ends it
 
 ## Related Artifacts
 
@@ -50,6 +51,4 @@ E2E tests verify bookmark functionality.
 
 ---
 
-**Last Updated**: 2026-12-23  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

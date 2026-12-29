@@ -19,7 +19,7 @@ import {
 } from "../../services/sessionApi";
 import { generateIdempotencyKey } from "../../utils/idempotency";
 import { CALENDAR_QUERY_KEY } from "../scheduling/calendarQuery";
-import { liveSessionQueryKey } from "./liveWorkout";
+import { liveSessionQueryKey } from "./livePaths";
 import { markPhotoUploadFailed } from "../sessions/workoutPhoto";
 
 export type LiveCommand =

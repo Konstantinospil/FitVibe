@@ -5,7 +5,7 @@
 **Story ID**: US-3.3  
 **Epic ID**: [E3](../b.Epics/E3-sharing-and-community.md)  
 **Title**: Nods & Bookmarks  
-**Status**: Progressing  
+**Status**: Done  
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
@@ -41,7 +41,7 @@ Athletes can give a nod to another athlete's shared, completed session and take 
 
 ## Technical Notes
 
-- Nod count updates within ≤500ms
+- Nod count updates at once; the feed and Billboard reload straight after the server's answer
 - All actions are idempotent
 - Nods are stored in `feed_nods`, one row per athlete per shared performance (ADR-053)
 - Bookmarks paginated
@@ -53,13 +53,13 @@ Athletes can give a nod to another athlete's shared, completed session and take 
 
 ## Definition of Done
 
-- [ ] All acceptance criteria met
-- [ ] Code implemented and reviewed
-- [ ] Tests written and passing (≥80% coverage)
+- [x] All acceptance criteria met
+- [x] Code implemented and reviewed
+- [x] Tests written and passing (≥80% coverage)
 - [x] Documentation updated
-- [ ] Evidence collected for all ACs
+- [x] Evidence collected for all ACs
 
 ---
 
-**Last Updated**: 2026-12-03  
+**Last Updated**: 2026-12-28
 **Next Review**: when the nods and Billboard evidence has passed in CI on `feature`

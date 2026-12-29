@@ -9,6 +9,7 @@ import {
   truncateAll,
 } from "../../setup/test-helpers.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
+import { signInNewAdministrator } from "../test-helpers/admin-session.js";
 import { signInNewAthlete, type SignedInAthlete } from "../test-helpers/athlete-session.js";
 
 type Attribute = {
@@ -135,6 +136,45 @@ describeWithTestDatabase("Integration: profile measurements", () => {
     expect(await history(waist)).toEqual([90, 80]);
   });
 
+  it("has no ratio when the second value is zero, and dates it by the later source", async () => {
+    const [waist, hip] = [idOf("waist_circumference_cm"), idOf("hip_circumference_cm")];
+    // Catalogue ranges leave zero out, so allow it for this definition.
+    await db("bio_attributes").where({ id: hip }).update({ min_value_metric: 0 });
+    const ratio = await addRatio(waist, hip);
+    const latest = async () => (await list()).find(({ id }) => id === ratio)?.latestValue;
+    const later = "2026-02-05T12:00:00.000Z";
+
+    await record(waist, { valueNumber: 80, measuredAt: later });
+    expect(
+      (await record(hip, { valueNumber: 0, measuredAt: "2026-01-01T12:00:00.000Z" })).status,
+    ).toBe(201);
+    expect(await latest()).toBeNull();
+
+    await record(hip, { valueNumber: 100, measuredAt: "2026-01-02T12:00:00.000Z" });
+    const value = (await latest()) as { valueNumber: number; measuredAt: string };
+    expect(value.valueNumber).toBeCloseTo(0.8, 9);
+    expect(new Date(value.measuredAt).toISOString()).toBe(later);
+  });
+
+  it("keeps a definition and its values when its label changes, and offers no deletion", async () => {
+    const waist = idOf("waist_circumference_cm");
+    await record(waist, { valueNumber: 82 });
+    await db("translations")
+      .where({ language: "en", key_path: "user_attributes.waist_circumference_cm" })
+      .update({ value: "Midriff" });
+
+    expect((await list("?lang=en")).find(({ id }) => id === waist)).toMatchObject({
+      label: "Midriff",
+      latestValue: { valueNumber: 82 },
+    });
+    expect(await history(waist)).toEqual([82]);
+    const removal = await request(app)
+      .delete(`${BIO}/${waist}`)
+      .set("Authorization", athlete.bearer);
+    expect(removal.status).toBe(404);
+    expect(await history(waist)).toEqual([82]);
+  });
+
   it("shares one weight history with the profile, and shows nobody else's values", async () => {
     await record(idOf("weight_kg"), { valueNumber: 81.5 });
     const profile = await request(app).get("/api/v1/users/me").set("Authorization", athlete.bearer);
@@ -145,6 +185,25 @@ describeWithTestDatabase("Integration: profile measurements", () => {
       .get(`${BIO}/${idOf("weight_kg")}/values`)
       .set("Authorization", other.bearer);
     expect((response.body as { values: unknown[] }).values).toEqual([]);
+  });
+
+  it("refuses a derived definition that would take the weight's key (US-21.4-AC03)", async () => {
+    const admin = await signInNewAdministrator(app, "catalogue");
+    const response = await request(app)
+      .post(BIO)
+      .set("Authorization", admin.bearer)
+      .send({
+        label: "Weight (kg)",
+        unitType: "ratio",
+        granularity: "ratio",
+        measurementSystem: "metric",
+        derivedOperator: "ratio",
+        derivedFromAId: idOf("waist_circumference_cm"),
+        derivedFromBId: idOf("hip_circumference_cm"),
+      });
+
+    expect(response.status).toBe(409);
+    expect(await db("bio_attributes").where({ key: "weight_kg" })).toHaveLength(1);
   });
 
   it("lets only admins add definitions", async () => {

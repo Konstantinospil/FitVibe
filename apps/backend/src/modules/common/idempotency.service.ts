@@ -121,3 +121,11 @@ export async function persistIdempotencyResult(
       updated_at: new Date().toISOString(),
     });
 }
+
+/**
+ * Forget a request that failed, so its key can be used to try again (ADR-007).
+ * A request that already has a stored answer keeps it.
+ */
+export async function releaseIdempotencyKey(recordId: string): Promise<void> {
+  await db(TABLE).where({ id: recordId }).whereNull("response_status").del();
+}

@@ -6,7 +6,7 @@ const json = (body, status = 200) => ({
 });
 
 /** Answers the calls every signed-in backoffice page makes. */
-async function mockAdminSession(page) {
+async function mockAdminSession(page, role = "admin") {
   await page.addInitScript(() => window.localStorage.setItem("fitvibe:language", "en"));
   await page.route("**/api/v1/csrf-token", (route) =>
     route.fulfill(json({ csrfToken: "backoffice-test-csrf" })),
@@ -18,7 +18,7 @@ async function mockAdminSession(page) {
         username: "admin",
         displayName: "Admin",
         primaryEmail: "admin@fitvibe.test",
-        role: "admin",
+        role,
       }),
     ),
   );

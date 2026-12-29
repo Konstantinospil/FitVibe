@@ -15,6 +15,9 @@ const PUBLIC_ROUTES = new Set<string>([
   "/cookie",
   "/contact",
   "/terms-reacceptance",
+  // Asks for sign-in itself, because it has to come back with the token after the "#",
+  // which a redirect from here would lose (US-3.11).
+  "/shared",
 ]);
 const AUTH_STORAGE_KEY = "fitvibe:auth";
 

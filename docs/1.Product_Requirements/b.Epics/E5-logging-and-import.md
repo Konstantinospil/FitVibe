@@ -39,6 +39,7 @@ Allows users to capture their training data efficiently, either through manual e
 - [US-5.4: Metric Calculation](../d.User_stories/US-5.4-metric-calculation.md)
 - [US-5.5: Offline Support](../d.User_stories/US-5.5-offline-support.md)
 - [US-5.6: Import Testing](../d.User_stories/US-5.6-import-testing.md)
+- [US-5.7: Correct a Finished Workout](../d.User_stories/US-5.7-correct-a-finished-workout.md)
 
 ## Dependencies
 

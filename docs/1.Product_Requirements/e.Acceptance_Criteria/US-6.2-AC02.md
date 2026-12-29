@@ -16,7 +16,7 @@
 
 > **Amended 2026-12-03 ([ADR-050](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)):** the MVP schedules no backups (#122–#124 are deferred). Until scheduled backups exist, the criterion is met by showing that none are configured and that the operator docs say so, including the 14-day limit for manual dumps. The original wording applies in full once backups are scheduled.
 
-Account deletion propagates to backups within ≤14 days (configurable, `privacy.dsr_backup_purge_days`) once scheduled backups exist; while none exist, no backup is configured and the operator documentation states this and limits manual dumps to the same period; a deletion receipt is issued in the audit log.
+Account deletion propagates to backups within ≤14 days (configurable, `backup_erasure_days` on the Legal page, ADR-080) once scheduled backups exist; while none exist, no backup is configured and the operator documentation states this and limits manual dumps to the same period; a deletion receipt is issued in the audit log.
 
 **SMART Criteria Checklist**:
 

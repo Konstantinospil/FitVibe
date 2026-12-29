@@ -31,17 +31,19 @@ export function shouldInlineAsset(filePath: string, content: Buffer): boolean | 
 // no request; outside it, Settings downloaded the whole "workout-editing" chunk
 // for its body-weight field. The query keys and the planned start hold a constant or
 // one function and import nothing; alone, each was a request of 60 to 130 bytes. The same
-// goes for downloadBlob, which Insights and the consent dialog share.
+// goes for downloadBlob, which Insights and the consent dialog share, for returnPath,
+// which the sign-in page and the signed-in routes share, and for the paths and names of
+// share links, badges and workouts.
 const SHARED_SMALL_MODULES =
-  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/](utils[\\/]downloadBlob|lib[\\/](measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/]plannedStart))\.)/;
+  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/](utils[\\/]downloadBlob|lib[\\/](auth[\\/]returnPath|badges[\\/]badgeText|social[\\/]shareLinks|measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/](plannedStart|sessionPaths)))\.)/;
 // Small modules that import training or media libraries (set metrics,
-// photo helpers, the exercise catalogue, the tracking API) stay out of it, so their imports are not
+// photo helpers, the exercise catalogue, the tracking and share link APIs) stay out of it, so their imports are not
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
 // over the LCP budget; Rolldown now places them with the pages that use them.
 const WORKOUT_EDITING_MODULES =
-  /[\\/]src[\\/](components[\\/]composites[\\/]ExercisePicker\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/])/;
+  /[\\/]src[\\/](components[\\/]composites[\\/](ExercisePicker|SetMetricInputFields)\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/])/;
 const SHARED_MODULES_WITH_IMPORTS =
-  /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor)\.|profile[\\/]|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.)/;
+  /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.)/;
 
 // The account form pieces Settings and Complete registration load together (image
 // picker, date of birth, account limits), as one request instead of three.
@@ -184,12 +186,6 @@ export default defineConfig(async () => {
       testTimeout: 30000, // 30 second timeout per test (increased to catch slow tests)
       hookTimeout: 15000, // 15 second timeout for hooks (increased for i18n loading)
       teardownTimeout: 15000, // 15 second timeout for teardown (increased for cleanup)
-      // Prevent tests from hanging by detecting open handles
-      detectOpenHandles: true,
-      // Force-exit skips Istanbul reporters and leaves only coverage/.tmp,
-      // which GitHub's upload-artifact ignores (hidden files). Keep it off
-      // whenever coverage is collected; CI job timeouts still bound hangs.
-      forceExit: !coverageEnabled,
       forceRerunTriggers: ["**/src/**", "**/tests/**"],
       // Ensure dependencies are resolved correctly for setup files
       // Inline all test dependencies to ensure they're resolved from the correct node_modules

@@ -14,10 +14,12 @@ describe("translation namespaces", () => {
     expect(TRANSLATION_NAMESPACES).toEqual(NAMESPACES);
   });
 
-  it("each have a text file", () => {
-    for (const namespace of TRANSLATION_NAMESPACES) {
-      expect(fs.existsSync(path.join(ENGLISH_TEXTS, `${namespace}.json`))).toBe(true);
-    }
+  it("are exactly the text files, so none goes without the language checks", () => {
+    const files = fs.readdirSync(ENGLISH_TEXTS).map((file) => path.basename(file, ".json"));
+    // A copy of the sign-in page's texts from the other files.
+    expect(files.filter((file) => file !== "minimal-login-common").sort()).toEqual(
+      [...TRANSLATION_NAMESPACES].sort(),
+    );
   });
 
   it("are nested under their own name, except common and auth", () => {

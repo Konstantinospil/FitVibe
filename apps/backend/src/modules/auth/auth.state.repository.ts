@@ -2,7 +2,11 @@ import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
 import { v4 as uuidv4 } from "uuid";
 import { HttpError } from "../../utils/http.js";
-import { ADMIN_SESSION_IDLE_MS, ADMIN_SESSION_MAX_AGE_MS } from "./privileged-session.policy.js";
+import {
+  isPrivilegedRole,
+  ADMIN_SESSION_IDLE_MS,
+  ADMIN_SESSION_MAX_AGE_MS,
+} from "./privileged-session.policy.js";
 import { assertPasswordPolicy } from "./passwordPolicy.js";
 import {
   verifyPasswordHash,
@@ -98,6 +102,23 @@ export async function revokeSessionFamilyAtomic(sessionJti: string): Promise<voi
     await trx("auth_sessions").where({ jti: sessionJti }).whereNull("revoked_at").update({
       revoked_at: now,
     });
+  });
+}
+
+/** Ends every session of the athlete except the one they are using. */
+export async function revokeOtherSessionsAtomic(userId: string, keepJti: string): Promise<void> {
+  await db.transaction(async (trx) => {
+    const now = new Date().toISOString();
+    await trx("refresh_tokens")
+      .where({ user_id: userId })
+      .whereNot({ session_jti: keepJti })
+      .whereNull("revoked_at")
+      .update({ revoked_at: now });
+    await trx("auth_sessions")
+      .where({ user_id: userId })
+      .whereNot({ jti: keepJti })
+      .whereNull("revoked_at")
+      .update({ revoked_at: now });
   });
 }
 
@@ -207,10 +228,9 @@ export async function changePasswordAndRevokeAuthAtomic(
       .where({ id: userId })
       .update({
         password_hash: passwordHash,
-        admin_password_policy_verified_at:
-          user.role_code === "admin" || user.role_code === "superadmin"
-            ? new Date().toISOString()
-            : null,
+        admin_password_policy_verified_at: isPrivilegedRole(user.role_code)
+          ? new Date().toISOString()
+          : null,
         updated_at: new Date().toISOString(),
       });
     await revokeUserAuthStateAtomic(userId, trx);
@@ -251,8 +271,7 @@ export async function resetPasswordAtomic(
       .where({ id: userId, status: "active" })
       .update({
         password_hash: passwordHash,
-        admin_password_policy_verified_at:
-          user.role_code === "admin" || user.role_code === "superadmin" ? now : null,
+        admin_password_policy_verified_at: isPrivilegedRole(user.role_code) ? now : null,
         updated_at: now,
       });
     if (updatedUser !== 1) {

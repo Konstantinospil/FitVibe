@@ -1,51 +1,47 @@
-import pino, { type LoggerOptions } from "pino";
+import pino, { type DestinationStream, type LoggerOptions } from "pino";
 
-const REDACT_PATHS = [
-  "req.headers.authorization",
-  "req.headers.cookie",
-  'req.headers["set-cookie"]',
-  'res.headers["set-cookie"]',
-  "req.body.password",
-  "req.body.currentPassword",
-  "req.body.newPassword",
-  "req.body.confirmPassword",
-  "req.body.passwordConfirmation",
-  "req.body.token",
-  "req.body.accessToken",
-  "req.body.refreshToken",
-  "req.query.token",
-  "req.query.accessToken",
-  "req.query.refreshToken",
-  "*.password",
-  "*.passwordHash",
-  "*.accessToken",
-  "*.refreshToken",
-  "*.token",
-  "*.secret",
-  "*.email",
-];
+import { cleanLogFields, cleanLogText } from "./log-privacy.js";
 
-const baseConfig: LoggerOptions = {
+const loggerOptions: LoggerOptions = {
   level: process.env.NODE_ENV === "production" ? "info" : "debug",
-  redact: {
-    paths: REDACT_PATHS,
-    censor: "[REDACTED]",
+  timestamp: pino.stdTimeFunctions.isoTime,
+  formatters: {
+    level: (label) => ({ level: label }),
+  },
+  // Errors are already turned into plain fields by cleanLogFields.
+  serializers: { err: (error: unknown) => error },
+  hooks: {
+    // The only way into the log: nothing is written that has not been cleaned (ADR-077).
+    logMethod(args, method) {
+      const cleaned = (args as unknown[]).map((argument) => {
+        if (argument instanceof Error) {
+          return cleanLogFields({ err: argument });
+        }
+        if (typeof argument === "object" && argument !== null) {
+          return cleanLogFields(argument);
+        }
+        return typeof argument === "string" ? cleanLogText(argument) : argument;
+      });
+      method.apply(this, cleaned as Parameters<typeof method>);
+    },
   },
 };
 
-if (
-  process.env.CI !== "true" &&
-  process.env.NODE_ENV !== "development" &&
-  process.env.NODE_ENV !== "test"
-) {
-  baseConfig.transport = {
-    target: "pino-pretty",
-    options: {
-      colorize: true,
-      translateTime: "SYS:standard",
-      singleLine: true,
-    },
-  };
+/** Logs as one JSON object per line, for people only while developing. */
+export function createLogger(destination?: DestinationStream): pino.Logger {
+  if (destination) {
+    return pino(loggerOptions, destination);
+  }
+  if (process.env.NODE_ENV === "development" && process.env.CI !== "true") {
+    return pino({
+      ...loggerOptions,
+      transport: {
+        target: "pino-pretty",
+        options: { colorize: true, translateTime: "SYS:standard", singleLine: true },
+      },
+    });
+  }
+  return pino(loggerOptions);
 }
 
-export const logger = pino(baseConfig);
+export const logger = createLogger();

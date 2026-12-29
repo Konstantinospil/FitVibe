@@ -1,0 +1,157 @@
+{
+  "title": "Abzeichen",
+  "intro": "Alle Abzeichen, die du verdienen kannst, und die, die du schon hast.",
+  "count": "{{earned}} von {{total}} verdient",
+  "earnedOn": "Verdient am {{date}}",
+  "notEarned": "Noch nicht verdient",
+  "loading": "Abzeichen werden geladen …",
+  "error": "Die Abzeichen konnten nicht geladen werden.",
+  "back": "Zurück zum Dashboard",
+  "all": "Alle Abzeichen",
+  "items": {
+    "first_session": {
+      "name": "Die erste Geschichte",
+      "description": "Dein allererstes Training ist geschafft – die Geschichte beginnt."
+    },
+    "earth_initiate": {
+      "name": "Erste Wurzel",
+      "description": "Ein Training für Kraft (Erde): Du stehst fest auf dem Boden."
+    },
+    "air_initiate": {
+      "name": "Erster Flug",
+      "description": "Ein Training für Beweglichkeit (Luft): nachgeben, spielen, fliegen."
+    },
+    "water_initiate": {
+      "name": "Erste Flut",
+      "description": "Ein Training für Ausdauer (Wasser): Du bist im Strom geblieben."
+    },
+    "fire_initiate": {
+      "name": "Erster Funke",
+      "description": "Ein Training für Explosivität (Feuer): Aus dem Funken wurde ein Sprung."
+    },
+    "shadow_initiate": {
+      "name": "Erstes Rätsel",
+      "description": "Ein Training für Intelligenz (Schatten), am Rand der Karte."
+    },
+    "aether_initiate": {
+      "name": "Erste Heilung",
+      "description": "Ein Training für Regeneration (Äther): der Schlaf, der Helden heilt."
+    },
+    "streak_starter": {
+      "name": "Serienstart",
+      "description": "An 3 Tagen in Folge trainiert."
+    },
+    "streak_7_day": {
+      "name": "7-Tage-Serie",
+      "description": "7 Tage lang jeden Tag mindestens ein Training."
+    },
+    "streak_30_day": {
+      "name": "Ein Monat dabei",
+      "description": "30 Tage lang jeden Tag mindestens ein Training."
+    },
+    "session_5": {
+      "name": "Fünf Geschichten",
+      "description": "5 Trainings abgeschlossen."
+    },
+    "session_10": {
+      "name": "Zehn Trainings",
+      "description": "10 Trainings abgeschlossen."
+    },
+    "session_25": {
+      "name": "Vierteljahrhundert",
+      "description": "25 Trainings abgeschlossen."
+    },
+    "session_50": {
+      "name": "Fünfzig Trainings",
+      "description": "50 Trainings abgeschlossen."
+    },
+    "session_100": {
+      "name": "Hundert Trainings",
+      "description": "100 Trainings abgeschlossen."
+    },
+    "run_5k": {
+      "name": "Erste 5 km",
+      "description": "In einem Training mindestens 5 Kilometer gelaufen."
+    },
+    "run_10k": {
+      "name": "10-km-Lauf",
+      "description": "In einem Training mindestens 10 Kilometer gelaufen."
+    },
+    "run_half": {
+      "name": "Halbmarathon",
+      "description": "In einem Training mindestens 21,1 Kilometer gelaufen."
+    },
+    "ride_100k": {
+      "name": "100-km-Fahrt",
+      "description": "In einem Training mindestens 100 Kilometer Rad gefahren."
+    },
+    "row_5k": {
+      "name": "5 km rudern",
+      "description": "In einem Training mindestens 5 Kilometer gerudert."
+    },
+    "cross_trainer": {
+      "name": "Vielseitig",
+      "description": "4 verschiedene Vibes in 7 Tagen trainiert – Weisheit von vielen Orten."
+    },
+    "all_the_tales": {
+      "name": "Alle Geschichten",
+      "description": "Alle sechs Vibes innerhalb von 28 Tagen trainiert. Die ganze Geschichte."
+    },
+    "dual_duty": {
+      "name": "Zwei Aufgaben",
+      "description": "Zwei Trainings an einem Tag (UTC) abgeschlossen."
+    },
+    "earth_ten": {
+      "name": "Zehn Wurzeln",
+      "description": "10 Trainings für Kraft (Erde) abgeschlossen."
+    },
+    "air_ten": {
+      "name": "Zehn Flüge",
+      "description": "10 Trainings für Beweglichkeit (Luft) abgeschlossen."
+    },
+    "water_ten": {
+      "name": "Zehn Fluten",
+      "description": "10 Trainings für Ausdauer (Wasser) abgeschlossen."
+    },
+    "fire_ten": {
+      "name": "Zehn Funken",
+      "description": "10 Trainings für Explosivität (Feuer) abgeschlossen."
+    },
+    "shadow_ten": {
+      "name": "Zehn Rätsel",
+      "description": "10 Trainings für Intelligenz (Schatten) abgeschlossen."
+    },
+    "aether_ten": {
+      "name": "Zehn Heilungen",
+      "description": "10 Trainings für Regeneration (Äther) abgeschlossen."
+    },
+    "mindful_finisher": {
+      "name": "Achtsamer Abschluss",
+      "description": "Ein Training für Regeneration: Schließe die Geschichte freundlich ab."
+    },
+    "aether_streak": {
+      "name": "Äther-Serie",
+      "description": "5 Trainings für Regeneration (Äther) abgeschlossen."
+    },
+    "early_bird": {
+      "name": "Frühaufsteher",
+      "description": "Ein Training um oder vor 06:00 Uhr UTC begonnen."
+    },
+    "night_owl": {
+      "name": "Nachteule",
+      "description": "Ein Training um oder nach 21:00 Uhr UTC begonnen."
+    },
+    "pr_whisperer": {
+      "name": "Rekordflüsterer",
+      "description": "Deine erste persönliche Bestleistung."
+    },
+    "thanks_for_sharing": {
+      "name": "Auf dem Marktplatz erzählt",
+      "description": "Ein Training mit Followern oder öffentlich geteilt."
+    },
+    "first_follow": {
+      "name": "Erstes Folgen",
+      "description": "Du folgst zum ersten Mal jemandem."
+    }
+  }
+}

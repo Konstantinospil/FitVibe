@@ -221,6 +221,27 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
     }
   });
 
+  it("keeps nothing of a save that fails halfway (#289)", async () => {
+    const good = { order: 1, exercise_id: exerciseId, sets: [{ order: 1, reps: 5 }] };
+    // Passes every check of the request, but the database refuses the unknown exercise.
+    const exercises = [good, { order: 2, exercise_id: uuidv4() }];
+
+    const log = await post({ status: "completed", planned_at: hoursFromNow(-2), exercises });
+    expect(log.status).toBeGreaterThanOrEqual(400);
+    expect(await db("sessions").where({ owner_id: athlete.userId })).toEqual([]);
+
+    const planned = await post({ planned_at: hoursFromNow(-2), exercises: [good] });
+    const stored = () => db("sessions").where({ id: planned.body.id }).first();
+    const before = await stored();
+    const finish = await patch(planned.body.id, { status: "completed", exercises });
+    expect(finish.status).toBeGreaterThanOrEqual(400);
+    expect(await stored()).toEqual(before);
+    expect(before).toMatchObject({ status: "planned", started_at: null, completed_at: null });
+    expect(
+      await db("session_exercises").where({ session_id: planned.body.id }).pluck("exercise_id"),
+    ).toEqual([exerciseId]);
+  });
+
   it("reuses a logged workout as a prescription", async () => {
     const logged = await post({
       status: "completed",
@@ -251,5 +272,87 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
         reps: null,
       }),
     ]);
+  });
+
+  it("saves a completed session within 500 ms (US-5.1-AC01)", async () => {
+    const SAVE_BUDGET_MS = 500;
+    const sets = Array.from({ length: 5 }, (_, index) => ({ order: index + 1, reps: 5 }));
+    const durations: number[] = [];
+    // The first save warms up the connection and isn't counted.
+    for (let run = 0; run < 6; run += 1) {
+      const planned = await post({
+        planned_at: hoursFromNow(-48 - run * 2),
+        exercises: [{ order: 1, exercise_id: exerciseId, sets }],
+      });
+      const [exercise] = planned.body.exercises;
+      const started = performance.now();
+      const saved = await patch(planned.body.id, {
+        status: "completed",
+        exercises: [
+          {
+            order: 1,
+            exercise_id: exerciseId,
+            sets: exercise.sets.map((set: { planned: object }, index: number) => ({
+              order: index + 1,
+              status: "completed",
+              planned: set.planned,
+              reps: 5,
+              weight_kg: 100,
+              duration_sec: 40,
+              distance_m: 10,
+              heart_rate_bpm: 140,
+            })),
+          },
+        ],
+      });
+      durations.push(performance.now() - started);
+      expect(saved.status).toBe(200);
+    }
+    const [, ...measured] = durations;
+    expect(Math.max(...measured)).toBeLessThanOrEqual(SAVE_BUDGET_MS);
+  });
+
+  it("records who edited a session, when, and which fields changed (US-5.1-AC02)", async () => {
+    const before = Date.now();
+    const planned = await post({
+      planned_at: hoursFromNow(-2),
+      exercises: [{ order: 1, exercise_id: exerciseId, sets: [{ order: 1, reps: 5 }] }],
+    });
+    const { id } = planned.body;
+    const setId = planned.body.exercises[0].sets[0].id;
+    const lastEntry = async (action: string) => {
+      const entry = await db("audit_log")
+        .where({ entity_type: "sessions", entity_id: id, action })
+        .orderBy("created_at", "desc")
+        .first();
+      expect(entry.actor_user_id).toBe(athlete.userId);
+      expect(new Date(entry.created_at).getTime()).toBeGreaterThanOrEqual(before - 1000);
+      expect(new Date(entry.created_at).getTime()).toBeLessThanOrEqual(Date.now() + 1000);
+      return entry.metadata;
+    };
+
+    await patch(id, { title: "Evening legs", notes: "Slow" });
+    expect(await lastEntry("update")).toMatchObject({
+      changes: { title: "Evening legs", notes: "Slow" },
+    });
+    await patch(id, { status: "in_progress" });
+    expect(await lastEntry("update")).toMatchObject({ changes: { status: "in_progress" } });
+
+    // The live workout's commands.
+    const command = (method: "post" | "patch", path: string, body: object = {}) => {
+      const url = `/api/v1/sessions/${id}${path}`;
+      const sent = method === "post" ? request(app).post(url) : request(app).patch(url);
+      return sent.set("Authorization", athlete.bearer).send(body);
+    };
+    expect(
+      (await command("patch", `/sets/${setId}`, { status: "completed", reps: 4 })).status,
+    ).toBe(200);
+    expect(await lastEntry("record_set")).toMatchObject({
+      set_id: setId,
+      status: "completed",
+      changes: { status: "completed", reps: 4 },
+    });
+    await command("post", "/pause");
+    await lastEntry("pause");
   });
 });

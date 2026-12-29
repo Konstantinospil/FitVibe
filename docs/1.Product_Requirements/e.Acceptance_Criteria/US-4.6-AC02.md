@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.6-AC02  
 **Story ID**: [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md)  
-**Status**: Approved  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + component  
 **Created**: 2026-12-04  
@@ -30,9 +30,12 @@ Integration + component.
 
 ## Evidence Required
 
-- `tests/backend/integration/workouts.integration.test.ts` (scopes, order, paging, every exclusion, no performed values in details)
-- `tests/frontend/components/LibraryWorkouts.test.tsx`
-- `node tests/qa/check-i18n.cjs`
+- `tests/backend/integration/workouts.integration.test.ts`: "lists private workouts to their owner only, and public ones to everyone"; "hides public workouts across a block, in either direction"; "shows the planned structure only, never what was done or the notes"
+- `tests/frontend/components/LibraryWorkouts.test.tsx`: "lists the athlete's own workouts with length, exercises and the Vibes they train"
+
+## Verification
+
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -43,6 +46,4 @@ Integration + component.
 
 ---
 
-**Last Updated**: 2026-12-04  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

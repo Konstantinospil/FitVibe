@@ -1,9 +1,11 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useParams } from "react-router-dom";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FeedWorkoutDialog } from "../../src/components/composites/FeedWorkoutDialog";
 import * as api from "../../src/services/api";
+import * as sessionApi from "../../src/services/sessionApi";
 import { createTestQueryClient, cleanupQueryClient } from "../helpers/testQueryClient";
 
 // Keys come back with their values, so the assertions see what was interpolated.
@@ -26,8 +28,17 @@ vi.mock("../../src/services/api", async () => {
     getFeedItemComments: vi.fn(),
     addComment: vi.fn(),
     deleteComment: vi.fn(),
+    reportComment: vi.fn(),
+    blockUser: vi.fn(),
   };
 });
+
+vi.mock("../../src/services/sessionApi", async () => ({
+  ...(await vi.importActual("../../src/services/sessionApi")),
+  updateSession: vi.fn(),
+}));
+
+const LivePage = () => <p>live {useParams<{ id: string }>().id}</p>;
 
 const mocked = {
   bookmark: vi.mocked(api.bookmarkSession),
@@ -83,7 +94,22 @@ describe("FeedWorkoutDialog", () => {
   const renderDialog = (item: api.SharedWorkout = feedItem()) =>
     render(
       <QueryClientProvider client={queryClient}>
-        <FeedWorkoutDialog item={item} viewerId={VIEWER} onClose={onClose} onCopied={onCopied} />
+        <MemoryRouter>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <FeedWorkoutDialog
+                  item={item}
+                  viewerId={VIEWER}
+                  onClose={onClose}
+                  onCopied={onCopied}
+                />
+              }
+            />
+            <Route path="/start/:id" element={<LivePage />} />
+          </Routes>
+        </MemoryRouter>
       </QueryClientProvider>,
     );
 
@@ -95,6 +121,34 @@ describe("FeedWorkoutDialog", () => {
   afterEach(async () => {
     await cleanupQueryClient(queryClient);
     vi.clearAllMocks();
+  });
+
+  it("starts a copy of the workout now and opens it live (#290)", async () => {
+    mocked.clone.mockResolvedValue({ id: "copy-1" } as api.SessionWithExercises);
+    vi.mocked(sessionApi.updateSession).mockResolvedValue({
+      id: "copy-1",
+      status: "in_progress",
+    } as api.SessionWithExercises);
+    renderDialog();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "librarySurface.workouts.actions.start" }),
+    );
+
+    expect(await screen.findByText("live copy-1")).toBeInTheDocument();
+    // Without a time, the server plans the copy for now.
+    expect(mocked.clone).toHaveBeenCalledExactlyOnceWith("session-1");
+    expect(sessionApi.updateSession).toHaveBeenCalledWith("copy-1", { status: "in_progress" });
+    expect(onCopied).not.toHaveBeenCalled();
+  });
+
+  it("says so when the workout can't be copied to start it", async () => {
+    mocked.clone.mockRejectedValue(new Error("offline"));
+    renderDialog();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "librarySurface.workouts.actions.start" }),
+    );
+    expect(await screen.findByText("feedWorkout.copy.error")).toBeInTheDocument();
+    expect(sessionApi.updateSession).not.toHaveBeenCalled();
   });
 
   it("still copies and unbookmarks a workout that is no longer shared (ADR-010)", async () => {
@@ -212,6 +266,21 @@ describe("FeedWorkoutDialog", () => {
     expect(await screen.findByText("feedWorkout.report.sent")).toBeInTheDocument();
   });
 
+  it("blocks the athlete only after a confirmation, and closes (US-3.10)", async () => {
+    vi.mocked(api.blockUser).mockRejectedValueOnce(new Error("offline")).mockResolvedValue();
+    renderDialog();
+    fireEvent.click(await screen.findByRole("button", { name: "block.action(Ana)" }));
+    expect(screen.getByText("block.message(Ana)")).toBeInTheDocument();
+    expect(api.blockUser).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "block.confirm" }));
+    expect(await screen.findByText("block.error")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "block.confirm" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.blockUser).toHaveBeenLastCalledWith("ana");
+  });
+
   it("offers copying but no bookmark or report on the athlete's own workout", async () => {
     renderDialog(ownItem());
 
@@ -225,6 +294,24 @@ describe("FeedWorkoutDialog", () => {
   });
 
   describe("comments", () => {
+    it("blocks the author of a comment, and then asks for the comments again", async () => {
+      vi.mocked(api.blockUser).mockResolvedValue(undefined as never);
+      mocked.comments.mockResolvedValueOnce({
+        comments: [
+          comment(),
+          comment({ id: "c-2", author: { id: "owner-1", username: "ana", displayName: "Ana" } }),
+        ],
+      });
+      renderDialog();
+      fireEvent.click(await screen.findByRole("button", { name: "block.action(Bo)" }));
+      // The workout's owner is blocked from the workout itself, not a second time here.
+      expect(screen.getAllByRole("button", { name: "block.action(Ana)" })).toHaveLength(1);
+      fireEvent.click(screen.getByRole("button", { name: "block.confirm" }));
+      expect(await screen.findByText("feedWorkout.comments.empty")).toBeInTheDocument();
+      expect(api.blockUser).toHaveBeenCalledWith("bo");
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
     it("lists comments and posts a new one", async () => {
       mocked.comments.mockResolvedValue({ comments: [comment()] });
       mocked.addComment.mockResolvedValue(comment({ id: "c-2", body: "Nice" }));
@@ -249,6 +336,30 @@ describe("FeedWorkoutDialog", () => {
         expect(screen.getByLabelText("feedWorkout.comments.add")).toHaveValue(""),
       );
       expect(mocked.clone).not.toHaveBeenCalled();
+    });
+
+    it("reports someone else's comment with a reason, but not one's own (US-3.7-AC01)", async () => {
+      mocked.comments.mockResolvedValue({
+        comments: [
+          comment(),
+          comment({ id: "c-2", author: { id: VIEWER, username: "me", displayName: "Me" } }),
+        ],
+      });
+      vi.mocked(api.reportComment).mockResolvedValue();
+      renderDialog();
+      const open = await screen.findAllByRole("button", {
+        name: "feedWorkout.comments.reportTitle",
+      });
+      expect(open).toHaveLength(1);
+      fireEvent.click(open[0]);
+
+      const form = screen.getByRole("region", { name: "feedWorkout.comments.reportTitle" });
+      fireEvent.change(within(form).getByLabelText("feedWorkout.report.reason"), {
+        target: { value: "  Insult " },
+      });
+      fireEvent.click(within(form).getByRole("button", { name: "feedWorkout.report.confirm" }));
+      expect(await within(form).findByText("feedWorkout.report.sent")).toBeInTheDocument();
+      expect(api.reportComment).toHaveBeenCalledWith("c-1", { reason: "Insult" });
     });
 
     it("lets the athlete remove their own comment", async () => {

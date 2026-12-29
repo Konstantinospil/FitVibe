@@ -1596,26 +1596,19 @@ logger.info({ requestId: req.requestId, userId }, "Processing request");
 
 ### PII Redaction
 
-- **Redact sensitive fields** automatically (passwords, tokens, emails)
-- **Configure redaction paths** in logger config
-- **Never log** full request bodies with sensitive data
+- **`config/log-privacy.ts` cleans every log line** (ADR-077): user IDs become `userHash`, secrets, contact details and file names are withheld, IP addresses are shortened
+- **Pass `userId` as usual;** the logger hashes it
+- **A new field that holds personal text** (a name, a note) must be added to `WITHHELD_FIELDS`
+- **A new identifier is hashed** unless it is listed in `HARMLESS_ID_FIELDS`
+- **Log the route, never the address:** `requestRoute(req)`
+- **Never log** request bodies
 
 ```typescript
-// ✅ Good: PII redaction configuration
-const REDACT_PATHS = [
-  "req.headers.authorization",
-  "req.body.password",
-  "req.body.token",
-  "*.email",
-  "*.passwordHash",
-];
+// ✅ Good: written as { "userHash": "e2f71c731b76d5d7", "route": "/api/v1/users/:alias" }
+logger.warn({ userId, route: requestRoute(req) }, "Request refused");
 
-const logger = pino({
-  redact: {
-    paths: REDACT_PATHS,
-    censor: "[REDACTED]",
-  },
-});
+// ❌ Bad: free text can hold anything
+logger.warn({ note: session.notes }, "Request refused");
 ```
 
 ### Log Context
@@ -2027,7 +2020,6 @@ The guide is **production-ready** and provides excellent guidance for maintainin
 **Last Updated:** 2025-01-20  
 **Maintained By:** FitVibe Development Team  
 **Review Status:** ✅ State-of-the-Art (Above Industry Average)
-
 
 ## Architecture & Hardcoding Zero-Tolerance Gate
 

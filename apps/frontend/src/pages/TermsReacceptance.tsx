@@ -33,8 +33,8 @@ const TermsReacceptance: React.FC = () => {
 
     try {
       await acceptTerms({ terms_accepted: true });
-      // Refresh the page to get new tokens
-      window.location.reload();
+      // A new page load shows Home, or the sign-in after a refused one.
+      window.location.assign("/");
     } catch (err: unknown) {
       if (err && typeof err === "object" && "response" in err) {
         const axiosError = err as {

@@ -325,6 +325,11 @@
   gap: var(--space-sm);
 }
 
+/* Adding an exercise: the picker's labelled button, or the plus on phones (issue 289). */
+.workout-editor__overview-actions .workout-editor__add {
+  display: none;
+}
+
 .workout-editor__bottom-actions {
   grid-template-columns: minmax(0, 1fr) auto;
 }
@@ -583,6 +588,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .workout-editor__overview-actions .workout-editor__add {
+    display: inline-flex;
+  }
+
+  .workout-editor__shell .exercise-picker > [data-component="button"] {
+    display: none;
+  }
+
   /* The times stay side by side, so the current set is near the top of a phone. */
   .live-clock {
     display: flex;
@@ -687,6 +700,33 @@
   max-height: calc(var(--space-3xl) * 6);
   border-radius: var(--radius-md);
   object-fit: contain;
+}
+
+.progress-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-3xl) * 1.5), 1fr));
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-photos button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: pointer;
+}
+
+.progress-photos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
 }
 
 .workout-photo--compact {

@@ -26,7 +26,7 @@ import type {
 import { recomputeProgress } from "../plans/plans.service.js";
 import { insertAudit } from "../common/audit.util.js";
 import { HttpError } from "../../utils/http.js";
-import { reconcileSessionPublication } from "../feed/feed.publication.service.js";
+import { auditPublication, reconcileSessionPublication } from "../feed/feed.publication.service.js";
 import {
   markGamificationStale,
   scheduleGamificationReconciliation,
@@ -37,7 +37,11 @@ import {
   ensurePlanExists,
   trimToNull,
 } from "./sessions.normalization.js";
-import { DEFAULT_SESSION_DURATION_MIN, type ScheduleWindow } from "./sessions.schedule.js";
+import {
+  DEFAULT_SESSION_DURATION_MIN,
+  performedTimes,
+  type ScheduleWindow,
+} from "./sessions.schedule.js";
 import { closedPause } from "./sessions.execution.service.js";
 import { assertVisibilityAllowed } from "../users/users.age-policy.js";
 import { archiveWorkoutsForSession } from "../workouts/workouts.repository.js";
@@ -137,29 +141,12 @@ export async function getSessionVibeChanges(
   };
 }
 
-/**
- * A logged workout (manual Log, ADR-042) started at its planned time and lasted
- * its planned length, but it cannot end in the future.
- */
 function resultNoteWithoutResult(): HttpError {
   return new HttpError(
     400,
     "E.SESSION.RESULT_NOTE_WITHOUT_RESULT",
     "result_note is only accepted for a completed session",
   );
-}
-
-function loggedWorkoutTimes(plannedAt: string, durationMin: number, now: Date) {
-  const start = new Date(plannedAt);
-  if (start.getTime() > now.getTime()) {
-    throw new HttpError(
-      422,
-      "E.SESSION.LOG_IN_FUTURE",
-      "A logged workout must have started in the past",
-    );
-  }
-  const end = Math.min(start.getTime() + durationMin * 60_000, now.getTime());
-  return { started_at: start.toISOString(), completed_at: new Date(end).toISOString() };
 }
 
 export async function createOne(
@@ -207,7 +194,7 @@ export async function createOne(
     recurrence_rule: trimToNull(dto.recurrence_rule),
     ...(logging
       ? {
-          ...loggedWorkoutTimes(plannedAt, plannedDurationMin, now),
+          ...performedTimes(plannedAt, plannedDurationMin, now),
           completion_outcome: dto.completion_outcome ?? "completed",
         }
       : {}),
@@ -215,7 +202,9 @@ export async function createOne(
     updated_at: timestamp,
   };
 
-  await db.transaction(async (trx) => {
+  // Everything that can fail is in the transaction: an error after it would invite a
+  // second try, and with it a second workout (ADR-007).
+  const { created, publishedAs } = await db.transaction(async (trx) => {
     if (row.plan_id) {
       await ensurePlanExists(trx, row.plan_id, userId);
     }
@@ -230,6 +219,21 @@ export async function createOne(
     if (logging) {
       await markGamificationStale(userId, false, trx);
     }
+    if (row.plan_id) {
+      await recomputeProgress(userId, row.plan_id, trx);
+    }
+    const feedItemId = logging
+      ? await reconcileSessionPublication(userId, sessionId, row.status, row.visibility, trx)
+      : null;
+
+    const session = await getSessionWithDetails(sessionId, userId, {}, trx);
+    if (!session) {
+      throw new HttpError(500, "E.SESSION.CREATE_FAILED", "SESSION_CREATE_FAILED", {
+        sessionId,
+        userId,
+      });
+    }
+    return { created: session, publishedAs: feedItemId };
   });
 
   await insertAudit({
@@ -250,16 +254,8 @@ export async function createOne(
     },
   });
 
-  if (row.plan_id) {
-    await recomputeProgress(userId, row.plan_id);
-  }
-
-  const created = await getSessionWithDetails(sessionId, userId);
-  if (!created) {
-    throw new HttpError(500, "E.SESSION.CREATE_FAILED", "SESSION_CREATE_FAILED", {
-      sessionId,
-      userId,
-    });
+  if (publishedAs) {
+    await auditPublication(userId, sessionId, publishedAs);
   }
 
   if (structure.exercises.length > 0 || created.status === "completed") {
@@ -267,7 +263,6 @@ export async function createOne(
   }
 
   if (logging) {
-    await reconcileSessionPublication(userId, sessionId, created.status, created.visibility);
     scheduleGamificationReconciliation(userId, sessionId, false);
   }
 
@@ -426,7 +421,7 @@ export async function updateOne(
         }
       : undefined;
 
-  await db.transaction(async (trx) => {
+  const { updated, publishedAs } = await db.transaction(async (trx) => {
     if (dto.plan_id) {
       await ensurePlanExists(trx, dto.plan_id, userId);
     }
@@ -452,21 +447,34 @@ export async function updateOne(
     if (completing) {
       await markGamificationStale(userId, fullGamificationRebuild, trx);
     }
-  });
 
-  const includeDeleted = targetStatus === "canceled";
-  const updated = await getSessionWithDetails(id, userId, { includeDeleted });
-  if (!updated) {
-    throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
-  }
+    const includeDeleted = targetStatus === "canceled";
+    const session = await getSessionWithDetails(id, userId, { includeDeleted }, trx);
+    if (!session) {
+      throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
+    }
+    // Always in the same order, so that two requests can't block each other.
+    const planIds = new Set(
+      [current.plan_id, session.plan_id].filter((planId) => typeof planId === "string"),
+    );
+    for (const planId of [...planIds].sort()) {
+      await recomputeProgress(userId, planId, trx);
+    }
+
+    const publicationChanged =
+      current.status !== session.status ||
+      (dto.visibility !== undefined && current.visibility !== session.visibility);
+    const feedItemId = publicationChanged
+      ? await reconcileSessionPublication(userId, id, session.status, session.visibility, trx)
+      : null;
+    return { updated: session, publishedAs: feedItemId };
+  });
 
   const statusChanged = current.status !== updated.status;
   const exercisesTouched = structure !== null;
-  const visibilityChanged =
-    dto.visibility !== undefined && current.visibility !== updated.visibility;
 
-  if (statusChanged || visibilityChanged) {
-    await reconcileSessionPublication(userId, id, updated.status, updated.visibility);
+  if (publishedAs) {
+    await auditPublication(userId, id, publishedAs);
   }
 
   if (completing) {
@@ -487,17 +495,6 @@ export async function updateOne(
       exercise_count: dto.exercises ? dto.exercises.length : undefined,
     },
   });
-
-  const planIdsToRecompute = new Set<string>();
-  if (current.plan_id && current.plan_id !== updated.plan_id) {
-    planIdsToRecompute.add(current.plan_id);
-  }
-  if (updated.plan_id) {
-    planIdsToRecompute.add(updated.plan_id);
-  }
-  for (const planId of planIdsToRecompute) {
-    await recomputeProgress(userId, planId);
-  }
 
   return updated;
 }
@@ -523,6 +520,10 @@ export async function cancelOne(userId: string, id: string): Promise<void> {
     const cancelled = await cancelSession(id, userId, trx);
     if (cancelled > 0) {
       await archiveWorkoutsForSession(id, trx);
+      await reconcileSessionPublication(userId, id, "canceled", current.visibility, trx);
+      if (current.plan_id) {
+        await recomputeProgress(userId, current.plan_id, trx);
+      }
     }
     return cancelled;
   });
@@ -537,12 +538,7 @@ export async function cancelOne(userId: string, id: string): Promise<void> {
     entityId: id,
   });
 
-  await reconcileSessionPublication(userId, id, "canceled", current.visibility);
   await refreshSessionSummary();
-
-  if (current.plan_id) {
-    await recomputeProgress(userId, current.plan_id);
-  }
 }
 
 export async function reopenOne(userId: string, id: string): Promise<SessionWithExercises> {
@@ -558,7 +554,7 @@ export async function reopenOne(userId: string, id: string): Promise<SessionWith
     );
   }
 
-  await db.transaction(async (trx) => {
+  const reopened = await db.transaction(async (trx) => {
     const affected = await updateSession(
       id,
       userId,
@@ -575,14 +571,18 @@ export async function reopenOne(userId: string, id: string): Promise<SessionWith
       throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
     }
     await markGamificationStale(userId, true, trx);
+    if (current.plan_id) {
+      await recomputeProgress(userId, current.plan_id, trx);
+    }
+
+    const session = await getSessionWithDetails(id, userId, {}, trx);
+    if (!session) {
+      throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
+    }
+    await reconcileSessionPublication(userId, id, session.status, session.visibility, trx);
+    return session;
   });
 
-  const reopened = await getSessionWithDetails(id, userId);
-  if (!reopened) {
-    throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
-  }
-
-  await reconcileSessionPublication(userId, id, reopened.status, reopened.visibility);
   await refreshSessionSummary();
   scheduleGamificationReconciliation(userId, undefined, true);
 
@@ -597,10 +597,6 @@ export async function reopenOne(userId: string, id: string): Promise<SessionWith
       reason: "workout_record_correction",
     },
   });
-
-  if (current.plan_id) {
-    await recomputeProgress(userId, current.plan_id);
-  }
 
   return reopened;
 }

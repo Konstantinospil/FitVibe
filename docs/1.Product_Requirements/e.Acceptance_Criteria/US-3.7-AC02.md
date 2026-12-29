@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.7-AC02  
 **Story ID**: [US-3.7](../d.User_stories/US-3.7-content-reporting.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-24
+**Updated**: 2026-12-26
 
 ---
 
@@ -35,9 +35,11 @@ Integration tests verify admin queue functionality and E2E tests verify complete
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/content-moderation.integration.test.ts`: the queue with filter, total, pages and refusals; dismissing and hiding
+- `tests/backend/modules/admin/admin.service.test.ts`: hiding, banning, and refusing a report that is already resolved
+- `tests/backoffice/e2e/content-reports.spec.cjs`: the queue in the backoffice
 
 ## Related Artifacts
 
@@ -49,6 +51,4 @@ Integration tests verify admin queue functionality and E2E tests verify complete
 
 ---
 
-**Last Updated**: 2026-12-24  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

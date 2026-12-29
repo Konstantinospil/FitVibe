@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { withShortFormRoutes } from "./openapi-routes.mjs";
 
 /** Mirrors VIBEFORM_TEMPLATE_VERSIONS; the OpenAPI contract test compares them. */
 const VIBEFORM_TEMPLATE_CODES = ["flow", "standard", "broad", "slender"];
@@ -9,7 +10,7 @@ const info = {
   title: "FitVibe API",
   version: API_VERSION,
   description:
-    "OpenAPI specification for the FitVibe REST API. Generated from documentation anchors until automated zod-to-openapi wiring is complete.",
+    "OpenAPI specification for the FitVibe REST API. A test compares it with the routes and the request validation of the server.",
   contact: {
     name: "FitVibe Engineering",
     url: "https://fitvibe.app",
@@ -87,6 +88,14 @@ const exerciseStatusSchema = {
   enum: ["planned", "skipped"],
   description:
     "An exercise is done when its sets are; skipped is an explicit athlete action (ADR-043).",
+};
+// Mirrors SESSION_SIZE_LIMITS and SESSION_DURATION_LIMITS of the sessions module.
+const sessionSizeLimits = { exercises: 50, setsPerExercise: 100, sets: 5000 };
+const sessionDurationLimits = { minimum: 5, maximum: 720 };
+const correctedIds = {
+  type: "array",
+  maxItems: sessionSizeLimits.sets,
+  items: { type: "string", format: "uuid" },
 };
 const executionErrors = {
   400: {
@@ -192,6 +201,7 @@ function measurementPaths(collection, kind) {
       post: {
         ...shared,
         summary: `Create a ${kind} measurement definition (admin)`,
+        "x-required-role": "admin",
         description:
           "A derived definition names two different recorded definitions of the same category (US-21.4).",
         requestBody: {
@@ -205,7 +215,7 @@ function measurementPaths(collection, kind) {
           ),
           403: described("The user is not an admin, or the CSRF check failed.", "ErrorResponse"),
           409: described(
-            "`MEASUREMENT_DUPLICATE`: a definition has this name already.",
+            "`MEASUREMENT_DUPLICATE`: a definition has this name or key already.",
             "ErrorResponse",
           ),
           ...measurementErrors,
@@ -286,6 +296,15 @@ const workSec = nullable({
 });
 
 const heartRateBpm = nullable({ type: "integer", minimum: 20, maximum: 250 });
+/** Performed values of a set in a correction (ADR-073). */
+const correctedSetValues = {
+  reps: nullable({ type: "integer", minimum: 0 }),
+  weight_kg: nullable({ type: "number", minimum: 0 }),
+  distance_m: nullable({ type: "number", minimum: 0 }),
+  duration_sec: nullable({ type: "integer", minimum: 0 }),
+  rpe: nullable({ type: "integer", minimum: 1, maximum: 10 }),
+  heart_rate_bpm: heartRateBpm,
+};
 // Free text of a session or exercise, and of a set. Pinned to SESSION_TEXT_LIMITS
 // in sessions.normalization.ts by the contract test.
 const sessionNote = nullable({ type: "string", maxLength: 1000 });
@@ -418,6 +437,36 @@ const workoutValidationError = {
   },
 };
 
+// Share links, blocked athletes and progress photos; mirrors SHARE_LINK_PAGE_*,
+// FEED_BLOCK_PAGE_* and PROGRESS_PHOTO_PAGE_LIMITS in the backend.
+const ownListPageLimits = { defaultLimit: 20, maxLimit: 100 };
+const ownListPageParameters = [
+  {
+    name: "limit",
+    in: "query",
+    schema: {
+      type: "integer",
+      minimum: 1,
+      maximum: ownListPageLimits.maxLimit,
+      default: ownListPageLimits.defaultLimit,
+    },
+  },
+  { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+];
+const ownListPageProperties = {
+  total: { type: "integer", minimum: 0 },
+  limit: { type: "integer", minimum: 1, maximum: ownListPageLimits.maxLimit },
+  offset: { type: "integer", minimum: 0 },
+};
+const socialErrors = { 401: workoutErrors[401], 429: workoutErrors[429] };
+const shareLinkNotFound = {
+  404: {
+    description:
+      "`E.SHARE_LINK.NOT_FOUND`: wrong or revoked, or the workout can't be opened now (private, reopened or deleted, a block between the two athletes, or an owner without an active adult account). The answer never says which.",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+
 const vibeCodes = [
   "strength",
   "agility",
@@ -429,7 +478,7 @@ const vibeCodes = [
 const leaderboardScopes = ["global", "friends"];
 const leaderboardPeriods = ["week", "month"];
 const privacySettingProperties = {
-  defaultVisibility: { type: "string", enum: ["private", "public", "link", "followers"] },
+  defaultVisibility: { type: "string", enum: ["private", "public", "followers"] },
   allowFollowers: { type: "boolean" },
   showEmail: { type: "boolean" },
   showWeight: { type: "boolean" },
@@ -552,7 +601,7 @@ const dailyTrackingPaths = {
     },
     post: {
       ...journalOperation,
-      summary: "Agree to the Journal, fasts and imported weights being kept",
+      summary: "Agree to the Journal, fasts, imported weights and progress photos being kept",
       description: "Agreeing again keeps the first consent (ADR-068).",
       requestBody: body("GiveTrackingConsentRequest"),
       responses: {
@@ -569,11 +618,89 @@ const dailyTrackingPaths = {
       ...journalOperation,
       summary: "Withdraw the consent and delete the data",
       description:
-        "Deletes all Journal entries, all fasts and all weights imported from a file. " +
+        "Deletes all Journal entries, all fasts, all weights imported from a file and all progress photos. " +
         "Weights typed by hand stay.",
       responses: {
         204: { description: "Withdrawn and deleted, or there was nothing." },
         ...measurementErrors,
+      },
+    },
+  },
+  "/users/me/body-progress/photos": {
+    get: {
+      ...journalOperation,
+      summary: "List the current user's progress photos, newest day first",
+      description: "Works without the consent to daily tracking (ADR-071).",
+      parameters: [
+        queryParameter("day", { type: "string", format: "date" }),
+        queryParameter("limit", {
+          type: "integer",
+          minimum: 1,
+          maximum: ownListPageLimits.maxLimit,
+          default: ownListPageLimits.defaultLimit,
+        }),
+        queryParameter("offset", { type: "integer", minimum: 0, default: 0 }),
+      ],
+      responses: {
+        200: inline("One page.", { photos: listOf("ProgressPhoto"), ...ownListPageProperties }),
+        ...trackingErrors,
+      },
+    },
+    post: {
+      ...journalOperation,
+      summary: "Add a progress photo for a day",
+      description:
+        "The image is scanned for malware, checked to be what it claims, and re-encoded as JPEG without metadata.",
+      requestBody: {
+        required: true,
+        content: {
+          "multipart/form-data": {
+            schema: {
+              type: "object",
+              properties: {
+                takenOn: {
+                  type: "string",
+                  format: "date",
+                  description: "The day the photo belongs to; not in the future.",
+                },
+                photo: { type: "string", format: "binary", description: imageUploadDescription },
+              },
+              required: ["takenOn", "photo"],
+            },
+          },
+        },
+      },
+      responses: {
+        201: described("The photo.", "ProgressPhoto"),
+        ...trackingErrors,
+        403: described(`${consentRequired}; or the CSRF check failed.`, "ErrorResponse"),
+        422: described("The file is not an accepted image.", "ErrorResponse"),
+      },
+    },
+  },
+  "/users/me/body-progress/photos/{id}": {
+    get: {
+      ...journalOperation,
+      summary: "The image of a progress photo",
+      description: "Owner only: anyone else gets the same 404 as for a photo that doesn't exist.",
+      parameters: [pathUuid("id")],
+      responses: {
+        200: {
+          description: "The image; never kept in a cache.",
+          content: { "image/jpeg": { schema: { type: "string", format: "binary" } } },
+        },
+        ...trackingErrors,
+        404: described("`E.PROGRESS_PHOTO.NOT_FOUND`", "ErrorResponse"),
+      },
+    },
+    delete: {
+      ...journalOperation,
+      summary: "Delete a progress photo and its image",
+      parameters: [pathUuid("id")],
+      responses: {
+        204: { description: "Deleted." },
+        ...trackingErrors,
+        404: described("`E.PROGRESS_PHOTO.NOT_FOUND`", "ErrorResponse"),
       },
     },
   },
@@ -746,8 +873,9 @@ const dailyTrackingSchemas = {
         type: "boolean",
         description: "Whether the date of birth allows consent; false without one.",
       },
+      minimumAgeYears: { type: "integer", description: "The youngest age for this consent." },
     },
-    required: ["given", "givenAt", "eligible"],
+    required: ["given", "givenAt", "eligible", "minimumAgeYears"],
   },
   SaveJournalEntryRequest: {
     type: "object",
@@ -957,8 +1085,7 @@ const paths = {
     post: {
       summary: "Refresh access token",
       tags: ["Auth"],
-      security: [bearerAuth],
-      requestBody: jsonContent("#/components/schemas/RefreshRequest"),
+      description: "Reads the refresh token from its cookie, so it needs no access token.",
       responses: {
         200: jsonContent("#/components/schemas/AuthSuccessResponse"),
         401: jsonContent("#/components/schemas/ErrorResponse"),
@@ -968,11 +1095,10 @@ const paths = {
   "/auth/logout": {
     post: {
       summary: "Logout current session",
+      description: "Reads the refresh token from its cookie, so it needs no access token.",
       tags: ["Auth"],
-      security: [bearerAuth],
       responses: {
         204: { description: "Logged out" },
-        401: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
   },
@@ -996,6 +1122,29 @@ const paths = {
         401: jsonContent("#/components/schemas/ErrorResponse"),
         403: jsonContent("#/components/schemas/ErrorResponse"),
         422: jsonContent("#/components/schemas/ErrorResponse"),
+      },
+    },
+  },
+  "/users/me/export": {
+    get: {
+      summary: "Download all personal data",
+      description:
+        "A ZIP file, created for this answer and not stored: `user_data.json` with everything FitVibe stores about the user, and the user's images under `media/`. It holds no passwords, codes or tokens. `meta.privacyPolicyUrl` explains purposes, recipients, storage periods and rights. At most twice an hour per user (ADR-076).",
+      tags: ["Users"],
+      security: [{ bearerAuth: [] }],
+      responses: {
+        200: {
+          description: "The ZIP file.",
+          content: { "application/zip": { schema: { type: "string", format: "binary" } } },
+        },
+        401: {
+          description: "Not signed in.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        429: {
+          description: "Downloaded twice within the last hour.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
       },
     },
   },
@@ -1064,24 +1213,6 @@ const paths = {
         200: jsonContent("#/components/schemas/PrivacySettings"),
         400: jsonContent("#/components/schemas/ErrorResponse"),
         401: jsonContent("#/components/schemas/ErrorResponse"),
-      },
-    },
-  },
-  "/users/{alias}": {
-    get: {
-      summary: "Get public profile by alias",
-      tags: ["Users"],
-      parameters: [
-        {
-          name: "alias",
-          in: "path",
-          required: true,
-          schema: { type: "string" },
-        },
-      ],
-      responses: {
-        200: jsonContent("#/components/schemas/PublicProfile"),
-        404: jsonContent("#/components/schemas/ErrorResponse"),
       },
     },
   },
@@ -1201,7 +1332,7 @@ const paths = {
         "",
         "Scheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.",
         "",
-        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises requires reopening it first (409 `E.SESSION.REOPEN_REQUIRED`).",
+        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.",
         "",
         "Sending `exercises` replaces the session's exercises and sets.",
       ].join("\n"),
@@ -1468,23 +1599,34 @@ const paths = {
       },
     },
   },
-  "/sessions/{id}/complete": {
-    patch: {
-      summary: "Mark session complete",
-      tags: ["Sessions"],
-      security: [bearerAuth],
-      parameters: [
-        {
-          name: "id",
-          in: "path",
-          required: true,
-          schema: { type: "string", format: "uuid" },
-        },
-      ],
-      requestBody: jsonContent("#/components/schemas/SessionCompleteRequest"),
+  "/sessions/{id}/correct": {
+    post: {
+      ...executionOperation(
+        "Correct a completed workout",
+        [
+          "Send only what changes; it is saved as a whole or not at all. The workout stays completed, so its share, nods, comments and link stay, and its points are recalculated in the background (`points` is null until then) (ADR-073).",
+          "",
+          "`performed` moves the workout: it lasted `duration_min` plus its pauses, and cannot end in the future. A logged workout, which has no plan of its own, moves in the calendar too.",
+          "",
+          "Planned sets and exercises cannot be removed: mark their sets as skipped. An exercise of a block keeps one set per round. Added sets and exercises count as done. Supports Idempotency-Key.",
+        ].join("\n"),
+        { requestBody: "#/components/schemas/CorrectSessionRequest" },
+      ),
       responses: {
-        200: jsonContent("#/components/schemas/Session"),
-        404: jsonContent("#/components/schemas/ErrorResponse"),
+        200: {
+          description: "The whole workout after the correction.",
+          ...jsonContent("#/components/schemas/SessionWithExercises"),
+        },
+        ...executionErrors,
+        409: {
+          description: "`E.SESSION.NOT_COMPLETED`: the workout is not completed.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        422: {
+          description:
+            "`E.SESSION.PLANNED_WORK`: planned work cannot be removed. `E.SESSION.BLOCK_ROUNDS`: no set can be added to an exercise of a block. `E.SESSION.INVALID_SET`: a skipped set has values. `E.SESSION.LOG_IN_FUTURE`: the workout would start in the future.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
       },
     },
   },
@@ -1613,6 +1755,98 @@ const paths = {
       },
     },
   },
+  "/share-links": {
+    get: {
+      summary: "List the athlete's own share links",
+      description: "Open links only, newest first (ADR-071).",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      parameters: ownListPageParameters,
+      responses: {
+        200: jsonContent("#/components/schemas/ShareLinkList"),
+        ...workoutValidationError,
+        ...socialErrors,
+      },
+    },
+    post: {
+      summary: "Create the share link of a completed workout",
+      description:
+        "Returns the open link with 200 when the workout already has one. A private workout becomes a `link` workout. The link works for signed-in athletes until it is revoked or the workout is made private.",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/CreateShareLinkRequest"),
+      responses: {
+        200: {
+          description: "The link the workout already has.",
+          ...jsonContent("#/components/schemas/ShareLink"),
+        },
+        201: { description: "The new link.", ...jsonContent("#/components/schemas/ShareLink") },
+        ...workoutValidationError,
+        ...ageRestrictedError,
+        ...socialErrors,
+        404: {
+          description: "`E.SESSION.NOT_FOUND`: not one of the athlete's sessions.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+        422: {
+          description: "`E.SHARE_LINK.SESSION_NOT_COMPLETED`: only finished workouts have links.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
+        },
+      },
+    },
+  },
+  "/share-links/{id}": {
+    delete: {
+      summary: "Revoke a share link (owner only)",
+      description:
+        "Ends the link for good. A workout that was only shared by link is private again.",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      responses: {
+        204: { description: "Revoked." },
+        ...workoutValidationError,
+        ...socialErrors,
+        ...shareLinkNotFound,
+      },
+    },
+  },
+  "/share-links/open": {
+    get: {
+      summary: "Open a share link",
+      description:
+        "The workout with its planned structure. What the owner actually did and their notes are never included. Opening another athlete's link is recorded in the audit log.",
+      tags: ["Share links"],
+      security: [bearerAuth],
+      parameters: [
+        {
+          name: "X-Share-Token",
+          in: "header",
+          required: true,
+          schema: { type: "string" },
+          description: "The token of the link. Not part of the path, so that no log keeps it.",
+        },
+      ],
+      responses: {
+        200: jsonContent("#/components/schemas/SharedWorkout"),
+        ...socialErrors,
+        ...shareLinkNotFound,
+      },
+    },
+  },
+  "/feed/blocks": {
+    get: {
+      summary: "List the athletes the signed-in athlete has blocked",
+      description: "Newest first. Nobody can read another athlete's list or see who blocked them.",
+      tags: ["Feed"],
+      security: [bearerAuth],
+      parameters: ownListPageParameters,
+      responses: {
+        200: jsonContent("#/components/schemas/BlockedAthleteList"),
+        ...socialErrors,
+      },
+    },
+  },
   "/points/vibes": {
     get: {
       summary: "Get the current user's level and lifetime points per Vibe",
@@ -1727,6 +1961,36 @@ const paths = {
       },
     },
   },
+};
+
+/** What a workout planned, as shown to other athletes (Library and share links). */
+const plannedStructureProperties = {
+  exercises: {
+    type: "array",
+    items: {
+      type: "object",
+      properties: {
+        order: { type: "integer", minimum: 1 },
+        exerciseId: nullable({ type: "string", format: "uuid" }),
+        name: nullable({ type: "string" }),
+        typeCode: nullable({ type: "string" }),
+        blockId: nullable({ type: "string", format: "uuid" }),
+        sets: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              order: { type: "integer", minimum: 1 },
+              planned: plannedSetValuesObject,
+            },
+            required: ["order", "planned"],
+          },
+        },
+      },
+      required: ["order", "exerciseId", "name", "typeCode", "blockId", "sets"],
+    },
+  },
+  blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
 };
 
 const schemas = {
@@ -1988,6 +2252,15 @@ const schemas = {
         type: "array",
         items: { $ref: "#/components/schemas/RegistrationReferenceOption" },
       },
+      ages: {
+        type: "object",
+        description: "Ages with a legal effect, set in the Backoffice (ADR-080)",
+        properties: {
+          minimumYears: { type: "integer" },
+          adultYears: { type: "integer" },
+        },
+        required: ["minimumYears", "adultYears"],
+      },
       weight: {
         type: "object",
         properties: {
@@ -2065,13 +2338,13 @@ const schemas = {
       alias: {
         type: "string",
         minLength: 3,
-        maxLength: 50,
+        maxLength: 32,
         pattern: "^[a-zA-Z0-9_\\-.]+$",
       },
       username: {
         type: "string",
         minLength: 3,
-        maxLength: 50,
+        maxLength: 32,
         pattern: "^[a-zA-Z0-9_\\-.]+$",
       },
       password: {
@@ -2152,9 +2425,7 @@ const schemas = {
       pendingSessionId: { type: "string", format: "uuid" },
       code: {
         type: "string",
-        minLength: 6,
-        maxLength: 9,
-        pattern: "^(?:\\\\d{6}|[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})$",
+        pattern: "^(?:\\d{6}|[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4})$",
       },
     },
     required: ["pendingSessionId", "code"],
@@ -2170,7 +2441,7 @@ const schemas = {
   CreateUserRequest: {
     type: "object",
     properties: {
-      username: { type: "string", minLength: 3, maxLength: 50 },
+      username: { type: "string", minLength: 3, maxLength: 32 },
       displayName: { type: "string", minLength: 1, maxLength: 120 },
       email: { type: "string", format: "email", maxLength: 254 },
       password: { type: "string", minLength: 12, maxLength: 128 },
@@ -2190,13 +2461,6 @@ const schemas = {
       description: { type: "string", maxLength: 255 },
     },
     required: ["code", "name"],
-  },
-  RefreshRequest: {
-    type: "object",
-    properties: {
-      refreshToken: { type: "string" },
-    },
-    required: ["refreshToken"],
   },
   UserProfile: {
     type: "object",
@@ -2246,22 +2510,6 @@ const schemas = {
     required: ["date_of_birth"],
     additionalProperties: false,
   },
-  PublicProfile: {
-    type: "object",
-    properties: {
-      alias: { type: "string" },
-      bio: { type: "string" },
-      avatarUrl: { type: "string", format: "uri" },
-      stats: {
-        type: "object",
-        properties: {
-          completedSessions: { type: "integer" },
-          badges: { type: "integer" },
-        },
-      },
-    },
-    required: ["alias"],
-  },
   UserPreferences: {
     type: "object",
     properties: {
@@ -2274,7 +2522,7 @@ const schemas = {
   UpdateProfileRequest: {
     type: "object",
     properties: {
-      username: { type: "string", minLength: 3, maxLength: 50 },
+      username: { type: "string", minLength: 3, maxLength: 32 },
       displayName: { type: "string", minLength: 1, maxLength: 120 },
       bio: { type: "string", maxLength: 500 },
       alias: { type: "string", minLength: 3, maxLength: 32 },
@@ -2501,8 +2749,79 @@ const schemas = {
       rest_sec: nullable({ type: "integer", minimum: 0 }),
       heart_rate_bpm: heartRateBpm,
       notes: setNote,
+      at_work_end: {
+        type: "boolean",
+        description:
+          "The due set's timed round ran out: record it as of the end of its work time (`set_started_at` plus the block's `work_sec`), so the next round is on time after the page was in the background (ADR-069). Without effect on any other set, or while paused.",
+      },
     },
     required: ["status"],
+    additionalProperties: false,
+  },
+  CorrectSessionRequest: {
+    type: "object",
+    minProperties: 1,
+    properties: {
+      performed: {
+        type: "object",
+        properties: {
+          started_at: { type: "string", format: "date-time" },
+          duration_min: { type: "integer", ...sessionDurationLimits },
+        },
+        required: ["started_at", "duration_min"],
+        additionalProperties: false,
+      },
+      sets: {
+        type: "array",
+        maxItems: sessionSizeLimits.sets,
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", format: "uuid" },
+            status: { type: "string", enum: ["completed", "skipped"] },
+            ...correctedSetValues,
+          },
+          required: ["id", "status"],
+          additionalProperties: false,
+        },
+      },
+      added_sets: {
+        type: "array",
+        maxItems: sessionSizeLimits.setsPerExercise,
+        items: {
+          type: "object",
+          properties: {
+            exercise_row_id: { type: "string", format: "uuid" },
+            ...correctedSetValues,
+          },
+          required: ["exercise_row_id"],
+          additionalProperties: false,
+        },
+      },
+      added_exercises: {
+        type: "array",
+        maxItems: sessionSizeLimits.exercises,
+        items: {
+          type: "object",
+          properties: {
+            exercise_id: { type: "string", format: "uuid" },
+            sets: {
+              type: "array",
+              maxItems: sessionSizeLimits.setsPerExercise,
+              items: {
+                type: "object",
+                properties: correctedSetValues,
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["exercise_id", "sets"],
+          additionalProperties: false,
+        },
+      },
+      removed_set_ids: correctedIds,
+      removed_exercise_row_ids: correctedIds,
+    },
     additionalProperties: false,
   },
   AddSetRequest: {
@@ -2772,36 +3091,78 @@ const schemas = {
       {
         type: "object",
         properties: {
-          exercises: {
-            type: "array",
-            items: {
-              type: "object",
-              properties: {
-                order: { type: "integer", minimum: 1 },
-                exerciseId: nullable({ type: "string", format: "uuid" }),
-                name: nullable({ type: "string" }),
-                typeCode: nullable({ type: "string" }),
-                blockId: nullable({ type: "string", format: "uuid" }),
-                sets: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      order: { type: "integer", minimum: 1 },
-                      planned: plannedSetValuesObject,
-                    },
-                    required: ["order", "planned"],
-                  },
-                },
-              },
-              required: ["order", "exerciseId", "name", "typeCode", "blockId", "sets"],
-            },
-          },
-          blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
+          ...plannedStructureProperties,
         },
         required: ["exercises", "blocks"],
       },
     ],
+  },
+  CreateShareLinkRequest: {
+    type: "object",
+    properties: { session_id: { type: "string", format: "uuid" } },
+    required: ["session_id"],
+    additionalProperties: false,
+  },
+  ShareLink: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      token: { type: "string", description: "The secret part of the link." },
+      createdAt: { type: "string", format: "date-time" },
+      session: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          title: nullable({ type: "string" }),
+          completedAt: nullable({ type: "string", format: "date-time" }),
+        },
+        required: ["id", "title", "completedAt"],
+      },
+    },
+    required: ["id", "token", "createdAt", "session"],
+  },
+  ShareLinkList: {
+    type: "object",
+    properties: {
+      data: { type: "array", items: { $ref: "#/components/schemas/ShareLink" } },
+      ...ownListPageProperties,
+    },
+    required: ["data", "total", "limit", "offset"],
+  },
+  SharedWorkout: {
+    type: "object",
+    properties: {
+      title: nullable({ type: "string" }),
+      completedAt: nullable({ type: "string", format: "date-time" }),
+      owner: {
+        type: "object",
+        properties: { username: { type: "string" }, displayName: { type: "string" } },
+        required: ["username", "displayName"],
+      },
+      isOwner: { type: "boolean" },
+      ...plannedStructureProperties,
+    },
+    required: ["title", "completedAt", "owner", "isOwner", "exercises", "blocks"],
+  },
+  BlockedAthleteList: {
+    type: "object",
+    properties: {
+      blocked: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            id: { type: "string", format: "uuid" },
+            username: { type: "string" },
+            displayName: { type: "string" },
+            blockedAt: { type: "string", format: "date-time" },
+          },
+          required: ["id", "username", "displayName", "blockedAt"],
+        },
+      },
+      ...ownListPageProperties,
+    },
+    required: ["blocked", "total", "limit", "offset"],
   },
   WorkoutListResponse: {
     type: "object",
@@ -2905,6 +3266,17 @@ const schemas = {
     required: ["entries", "totals"],
   },
   SessionIntakeEntryInput: intakeEntryInput,
+  ProgressPhoto: {
+    type: "object",
+    description: "A progress photo (ADR-071); only its owner can see it.",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      fileUrl: { type: "string" },
+      takenOn: { type: "string", format: "date" },
+      createdAt: { type: "string", format: "date-time" },
+    },
+    required: ["id", "fileUrl", "takenOn", "createdAt"],
+  },
   SessionPhoto: {
     type: "object",
     description: "A workout photo (ADR-044). A replaced photo has a new id and url.",
@@ -3025,13 +3397,6 @@ const schemas = {
     ],
     additionalProperties: false,
   },
-  SessionCompleteRequest: {
-    type: "object",
-    properties: {
-      perceivedEffort: { type: "integer", minimum: 1, maximum: 10 },
-      notes: { type: "string" },
-    },
-  },
 };
 
 const spec = {
@@ -3051,9 +3416,19 @@ const spec = {
     { name: "Daily tracking", description: "Journal, fasting and calendar data (FR-018)" },
     { name: "Measurements", description: "Body and performance measurements (E21)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },
+    { name: "Plans", description: "Training plans" },
+    { name: "Progress", description: "Training totals, records and exports" },
+    { name: "Points", description: "Points, Vibe levels and badges" },
+    { name: "Feed", description: "Shared workouts, nods, comments, follows and blocks" },
+    { name: "Share links", description: "Links to a single workout (ADR-071)" },
+    { name: "Contact", description: "Messages to the operators" },
+    { name: "Consent", description: "Cookie choice" },
+    { name: "Translations", description: "Texts of the apps" },
+    { name: "Legal", description: "Terms, privacy policy and cookie policy" },
+    { name: "Administration", description: "Backoffice: users, reports and audit log" },
     { name: "System", description: "Operational endpoints" },
   ],
-  paths,
+  paths: withShortFormRoutes(paths),
   components: {
     securitySchemes: {
       bearerAuth: {
@@ -3067,7 +3442,8 @@ const spec = {
 };
 
 function writeSpec() {
-  const outputDir = resolve(process.cwd(), "openapi");
+  // The contract test writes to a temporary folder to compare it with the committed file.
+  const outputDir = process.env.OPENAPI_OUTPUT_DIR ?? resolve(process.cwd(), "openapi");
   mkdirSync(outputDir, { recursive: true });
   const outputPath = resolve(outputDir, "openapi.json");
   writeFileSync(outputPath, JSON.stringify(spec, null, 2));

@@ -13,9 +13,7 @@ export const AUTH_SECURITY_POLICY = {
     hashCost: 12,
   },
   account: {
-    usernameMinLength: 3,
-    usernameMaxLength: 50,
-    /** The alias edited in Settings (US-1.1-AC01). */
+    /** The name athletes see, at registration and in Settings (US-1.1-AC02, ADR-079). */
     aliasMinLength: 3,
     aliasMaxLength: 32,
     aliasChangeIntervalDays: 30,
@@ -23,14 +21,8 @@ export const AUTH_SECURITY_POLICY = {
     bioMaxLength: 500,
     // RFC 5321 limit for a forward path, the longest address a mail server accepts.
     emailMaxLength: 254,
-    minAgeYears: 13,
+    // Only against typing errors. Ages with a legal effect are parameters (ADR-080).
     maxAgeYears: 120,
-    // Adult-only features (FR-017, ADR-054 §8): sharing beyond private, share
-    // links, public workouts and comments. Computed per request, never stored.
-    adultAgeYears: 18,
-    // Youngest age for consent to daily tracking (ADR-068), set by the owner. Under
-    // Article 8 GDPR a parent may have to consent below 16; see the ADR's legal risk.
-    trackingConsentAgeYears: 13,
   },
   // One-time links (verification, reset, registration, contact): random bytes
   // encoded as base64url, and the length range a submitted token may have.
@@ -38,6 +30,11 @@ export const AUTH_SECURITY_POLICY = {
     randomBytes: 32,
     minLength: 20,
     maxLength: 128,
+  },
+  // ADR-078: lets a person whose sign-in was refused accept the new terms.
+  termsAcceptance: {
+    cookieName: "fitvibe_terms",
+    ttlMinutes: 15,
   },
   timing: {
     minOperationMs: 300,

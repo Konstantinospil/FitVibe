@@ -224,6 +224,20 @@ describeWithTestDatabase("Integration: nods and the monthly Billboard (ADR-053)"
       expect(board.athleteOfMonth).toMatchObject({ user: { id: sam }, periodNods: 3 });
     });
 
+    it("puts the lower id first when performances and athletes tie completely", async () => {
+      const runs = [await sharePerformance(sam, "Sam"), await sharePerformance(eric, "Eric")];
+      for (const { feedItemId } of runs) {
+        await nodAt(feedItemId, viewer, inMonth(2));
+      }
+
+      const board = await getBillboard(viewer, { now });
+
+      expect(board.performances.map((item) => item.feedItemId)).toEqual(
+        runs.map((run) => run.feedItemId).sort(),
+      );
+      expect(board.athleteOfMonth?.user.id).toBe([sam, eric].sort()[0]);
+    });
+
     it("counts only public performances by active owners, without self-nods or blocks", async () => {
       const blocked = await createAthlete("blocked");
       const suspended = await createAthlete("suspended");

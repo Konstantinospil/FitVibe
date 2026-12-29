@@ -47,7 +47,7 @@ const STEP_TWO_EXERCISE = {
 };
 const STEP_TWO_HOUR = 9;
 const STEP_TWO_DURATION_MIN = 30;
-const stepTwoSessions = { completedId: null, liveId: null };
+const stepTwoSessions = { completedId: null, liveId: null, shareToken: null };
 
 // Insights panels show a loading or retry state while their progress requests are
 // in flight or fail. A scan of the settled page only meets those states when the
@@ -123,6 +123,15 @@ async function seedStepTwoSessions(page) {
       },
     });
   expect(saved.ok(), "axe journal entry saved").toBe(true);
+  const link = await page.context().request.post(`${APPLICATION_ORIGIN}/api/v1/share-links`, {
+    data: { session_id: completed.id },
+    headers: {
+      Origin: APPLICATION_ORIGIN,
+      "X-CSRF-Token": await getCsrfToken(page.context().request, "axe share link"),
+    },
+  });
+  expect(link.status(), "axe share link created").toBe(201);
+  stepTwoSessions.shareToken = (await link.json()).token;
   stepTwoSessions.completedId = completed.id;
   stepTwoSessions.liveId = live.id;
 }
@@ -173,6 +182,16 @@ const accessibilityPages = [
   },
   { name: "Library", path: "/library", requiresAuth: true },
   { name: "Dashboard", path: "/dashboard", requiresAuth: true },
+  { name: "Badges", path: "/badges", requiresAuth: true, ready: ["h3"] },
+  // An entry and a link, not the empty state: from the logged workout below.
+  { name: "Points history", path: "/points", requiresAuth: true, ready: [".stack-list li"] },
+  { name: "Social", path: "/social", requiresAuth: true, ready: [".stack-list input"] },
+  {
+    name: "Shared workout",
+    path: () => `/shared#${stepTwoSessions.shareToken}`,
+    requiresAuth: true,
+    ready: ["h1:has-text('Axe logged workout')"],
+  },
   { name: "Settings", path: "/settings", requiresAuth: true },
   // MVP step 2 (#114): manual log, a logged workout, and a workout in progress.
   { name: "Log", path: "/log", requiresAuth: true },
@@ -181,6 +200,12 @@ const accessibilityPages = [
     path: () => `/sessions/${stepTwoSessions.completedId}`,
     requiresAuth: true,
     ready: ["h1:has-text('Axe logged workout')"],
+  },
+  {
+    name: "Correct workout",
+    path: () => `/sessions/${stepTwoSessions.completedId}/correct`,
+    requiresAuth: true,
+    ready: [".log-set input"],
   },
   {
     name: "Live workout",
@@ -381,7 +406,6 @@ test.describe("Accessibility and localized UI acceptance", () => {
           name: messages.workoutEditor.actions.addExercise,
           exact: true,
         })
-        .first()
         .click();
 
       for (const [key, value] of [

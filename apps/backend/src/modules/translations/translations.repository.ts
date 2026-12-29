@@ -71,6 +71,11 @@ export async function getTranslationsNested(
 
   for (const [keyPath, value] of Object.entries(flat)) {
     const keys = keyPath.split(".");
+    // Positions in a list of a legal text (ADR-080) are read when it is published. Here
+    // they would turn the app's own list into an object.
+    if (keys.some((key) => /^\d+$/.test(key))) {
+      continue;
+    }
     let current: Record<string, unknown> = nested;
 
     for (let i = 0; i < keys.length - 1; i++) {

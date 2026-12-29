@@ -8,37 +8,8 @@ export interface SystemReadOnlyStatus {
   timestamp: string;
 }
 
-export interface EnableReadOnlyRequest {
-  reason?: string;
-  estimatedDuration?: string;
-}
-
-export interface DisableReadOnlyRequest {
-  notes?: string;
-}
-
 export async function getSystemReadOnlyStatus(): Promise<SystemReadOnlyStatus> {
   const res = await apiClient.get<SystemReadOnlyStatus>("/api/v1/system/read-only/status");
-  return res.data;
-}
-
-export async function enableReadOnlyMode(
-  payload: EnableReadOnlyRequest,
-): Promise<{ success: boolean; message: string }> {
-  const res = await apiClient.post<{ success: boolean; message: string }>(
-    "/api/v1/system/read-only/enable",
-    payload,
-  );
-  return res.data;
-}
-
-export async function disableReadOnlyMode(
-  payload: DisableReadOnlyRequest,
-): Promise<{ success: boolean; message: string }> {
-  const res = await apiClient.post<{ success: boolean; message: string }>(
-    "/api/v1/system/read-only/disable",
-    payload,
-  );
   return res.data;
 }
 
@@ -132,17 +103,6 @@ export async function suspendUser(
 ): Promise<{ success: boolean; message: string }> {
   const res = await apiClient.post<{ success: boolean; message: string }>(
     `/api/v1/admin/users/${userId}/suspend`,
-    payload ?? {},
-  );
-  return res.data;
-}
-
-export async function unsuspendUser(
-  userId: string,
-  payload?: UserActionRequest,
-): Promise<{ success: boolean; message: string }> {
-  const res = await apiClient.post<{ success: boolean; message: string }>(
-    `/api/v1/admin/users/${userId}/unsuspend`,
     payload ?? {},
   );
   return res.data;

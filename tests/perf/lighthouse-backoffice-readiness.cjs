@@ -29,10 +29,10 @@ const routeContracts = Object.freeze({
     heading: "main.backoffice-main h1",
     api: "/api/v1/exercises",
   },
-  "/legal-publications": {
-    mode: "backoffice-admin",
+  "/legal": {
+    mode: "backoffice-superadmin",
     heading: "main.backoffice-main h1",
-    api: "/api/v1/legal/publications",
+    api: "/api/v1/legal/parameters",
   },
   "/messages": {
     mode: "backoffice-admin",

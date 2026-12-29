@@ -6,16 +6,11 @@
 export const ACCOUNT_LIMITS = {
   passwordMinLength: 12,
   passwordMaxLength: 128,
-  usernameMinLength: 3,
-  usernameMaxLength: 50,
-  /** The alias edited in Settings (US-1.1); longer names from registration stay as they are. */
+  /** At registration and in Settings. Longer names from before ADR-079 stay as they are. */
   aliasMinLength: 3,
   aliasMaxLength: 32,
   aliasChangeIntervalDays: 30,
   displayNameMaxLength: 120,
   bioMaxLength: 500,
-  minAgeYears: 13,
   maxAgeYears: 120,
-  /** Age from which adult-only features open (FR-017, ADR-054 §8). */
-  adultAgeYears: 18,
 } as const;

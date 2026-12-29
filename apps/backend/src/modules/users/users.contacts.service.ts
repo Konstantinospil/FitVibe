@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import {
@@ -41,14 +42,6 @@ function generateContactToken() {
   const raw = crypto.randomBytes(AUTH_SECURITY_POLICY.linkToken.randomBytes).toString("base64url");
   const hash = crypto.createHash("sha256").update(raw).digest("hex");
   return { raw, hash };
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  if (!error || typeof error !== "object") {
-    return false;
-  }
-  const maybeCode = (error as { code?: unknown }).code;
-  return typeof maybeCode === "string" && maybeCode === "23505";
 }
 
 export async function listContacts(userId: string): Promise<UserContact[]> {
