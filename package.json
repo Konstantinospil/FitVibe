@@ -93,6 +93,6 @@
     "lighthouse": "13.9.1"
   },
   "dependencies": {
-    "snyk": "^1.1309.1"
+    "snyk": "^1.1310.0"
   }
 }
