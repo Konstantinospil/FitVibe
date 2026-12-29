@@ -1,0 +1,157 @@
+{
+  "title": "Badges",
+  "intro": "Every badge you can earn, and the ones you already have.",
+  "count": "{{earned}} of {{total}} earned",
+  "earnedOn": "Earned on {{date}}",
+  "notEarned": "Not earned yet",
+  "loading": "Loading badges…",
+  "error": "The badges couldn't be loaded.",
+  "back": "Back to the Dashboard",
+  "all": "All badges",
+  "items": {
+    "first_session": {
+      "name": "The First Tale",
+      "description": "Completed your very first training session — the story begins."
+    },
+    "earth_initiate": {
+      "name": "First Root",
+      "description": "Logged a Strength/Earth session and planted your feet."
+    },
+    "air_initiate": {
+      "name": "First Flight",
+      "description": "Logged an Agility/Air session — yield, play, fly."
+    },
+    "water_initiate": {
+      "name": "First Tide",
+      "description": "Logged an Endurance/Water session and stayed with the current."
+    },
+    "fire_initiate": {
+      "name": "First Spark",
+      "description": "Logged an Explosivity/Fire session — a spark that became a leap."
+    },
+    "shadow_initiate": {
+      "name": "First Riddle",
+      "description": "Logged an Intelligence/Shadow session at the edge of the map."
+    },
+    "aether_initiate": {
+      "name": "First Mending",
+      "description": "Logged a Regeneration/Aether session — the sleep that mends the hero."
+    },
+    "streak_starter": {
+      "name": "Streak Starter",
+      "description": "Completed sessions on 3 consecutive days."
+    },
+    "streak_7_day": {
+      "name": "7-Day Streak",
+      "description": "Logged at least one session every day for 7 consecutive days."
+    },
+    "streak_30_day": {
+      "name": "Month of Showing Up",
+      "description": "Logged at least one session every day for 30 consecutive days."
+    },
+    "session_5": {
+      "name": "Five Tales",
+      "description": "Completed 5 training sessions."
+    },
+    "session_10": {
+      "name": "Ten Sessions",
+      "description": "Completed 10 training sessions."
+    },
+    "session_25": {
+      "name": "Quarter Century",
+      "description": "Completed 25 training sessions."
+    },
+    "session_50": {
+      "name": "Fifty Sessions",
+      "description": "Completed 50 training sessions."
+    },
+    "session_100": {
+      "name": "Century of Sessions",
+      "description": "Completed 100 training sessions."
+    },
+    "run_5k": {
+      "name": "First 5K",
+      "description": "Covered at least 5 kilometers of running in a session."
+    },
+    "run_10k": {
+      "name": "10K Run",
+      "description": "Covered at least 10 kilometers of running in a session."
+    },
+    "run_half": {
+      "name": "Half Marathon",
+      "description": "Covered at least 21.1 kilometers of running in a session."
+    },
+    "ride_100k": {
+      "name": "100K Ride",
+      "description": "Covered at least 100 kilometers of cycling in a session."
+    },
+    "row_5k": {
+      "name": "5K Row",
+      "description": "Covered at least 5 kilometers of rowing in a session."
+    },
+    "cross_trainer": {
+      "name": "Cross-Trainer",
+      "description": "Logged 4 distinct vibes in 7 days — wisdom from many places."
+    },
+    "all_the_tales": {
+      "name": "All the Tales",
+      "description": "Trained all six vibes within 28 days. The whole story."
+    },
+    "dual_duty": {
+      "name": "Two Quests",
+      "description": "Completed two sessions in a single UTC day."
+    },
+    "earth_ten": {
+      "name": "Ten Roots",
+      "description": "Completed 10 Strength/Earth sessions."
+    },
+    "air_ten": {
+      "name": "Ten Flights",
+      "description": "Completed 10 Agility/Air sessions."
+    },
+    "water_ten": {
+      "name": "Ten Tides",
+      "description": "Completed 10 Endurance/Water sessions."
+    },
+    "fire_ten": {
+      "name": "Ten Sparks",
+      "description": "Completed 10 Explosivity/Fire sessions."
+    },
+    "shadow_ten": {
+      "name": "Ten Riddles",
+      "description": "Completed 10 Intelligence/Shadow sessions."
+    },
+    "aether_ten": {
+      "name": "Ten Mendings",
+      "description": "Completed 10 Regeneration/Aether sessions."
+    },
+    "mindful_finisher": {
+      "name": "Mindful Finisher",
+      "description": "Logged a Regeneration session — close the tale kindly."
+    },
+    "aether_streak": {
+      "name": "Aether Streak",
+      "description": "Completed 5 Regeneration/Aether sessions."
+    },
+    "early_bird": {
+      "name": "Early Bird",
+      "description": "Started a session at or before 06:00 UTC."
+    },
+    "night_owl": {
+      "name": "Night Owl",
+      "description": "Started a session at or after 21:00 UTC."
+    },
+    "pr_whisperer": {
+      "name": "PR Whisperer",
+      "description": "Set your first personal record."
+    },
+    "thanks_for_sharing": {
+      "name": "Told in the Square",
+      "description": "Shared a session with followers or the public — a tale told on purpose."
+    },
+    "first_follow": {
+      "name": "First Follow",
+      "description": "Followed your first athlete or coach."
+    }
+  }
+}

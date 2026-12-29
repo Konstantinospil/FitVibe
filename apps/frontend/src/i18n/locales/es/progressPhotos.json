@@ -1,0 +1,20 @@
+{
+  "title": "Fotos de progreso",
+  "add": "Añadir foto de progreso",
+  "day": "Tomada el",
+  "invalidDay": "Elige un día que no esté en el futuro.",
+  "choose": "Elegir foto",
+  "chooseOther": "Elegir otra foto",
+  "save": "Guardar foto",
+  "previewAlt": "La foto que elegiste",
+  "unreadable": "No se pudo leer esta foto. Elige otra.",
+  "open": "Abrir la foto de progreso del {{date}}",
+  "alt": "Foto de progreso del {{date}}",
+  "empty": "Todavía no hay fotos de progreso.",
+  "emptyDay": "No hay ninguna foto de progreso de este día.",
+  "loadError": "No se pudieron cargar tus fotos de progreso.",
+  "delete": "Eliminar foto",
+  "deleteTitle": "¿Eliminar esta foto?",
+  "deleteMessage": "La foto se elimina definitivamente. No se puede deshacer.",
+  "deleteError": "No se pudo eliminar la foto. Inténtalo de nuevo."
+}

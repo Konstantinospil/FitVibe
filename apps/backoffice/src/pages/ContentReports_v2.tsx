@@ -121,7 +121,7 @@ const ContentReportsV2: React.FC = () => {
         <CardHeader>
           <div className="flex flex--wrap flex--gap-md flex--align-center flex--justify-between">
             <div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <div className="flex flex--align-center flex--gap-sm">
                 <AlertTriangle size={20} />
                 <CardTitle>{t("reports.title")}</CardTitle>
               </div>
@@ -138,9 +138,9 @@ const ContentReportsV2: React.FC = () => {
                     setFilterStatus(status);
                   }}
                   style={{
-                    padding: "0.5rem 1rem",
+                    padding: "var(--space-xs) var(--space-md)",
                     borderRadius: "var(--radius-sm)",
-                    border: `1px solid ${filterStatus === status ? "var(--color-accent)" : "var(--color-border)"}`,
+                    border: `var(--control-border-width) solid ${filterStatus === status ? "var(--color-accent)" : "var(--color-border)"}`,
                     background:
                       filterStatus === status ? "var(--surface-success-subtle)" : "transparent",
                     color:
@@ -161,7 +161,7 @@ const ContentReportsV2: React.FC = () => {
         </CardHeader>
         <CardContent>
           {error && (
-            <div className="alert alert--error" style={{ marginBottom: "1rem" }}>
+            <div className="alert alert--error" style={{ marginBottom: "var(--space-md)" }}>
               {error}
             </div>
           )}
@@ -172,9 +172,9 @@ const ContentReportsV2: React.FC = () => {
               <AlertTriangle
                 size={48}
                 className="icon icon--muted"
-                style={{ margin: "0 auto 1rem" }}
+                style={{ margin: "0 auto var(--space-md)" }}
               />
-              <h3 className="text-125" style={{ marginBottom: "0.5rem" }}>
+              <h3 className="text-125" style={{ marginBottom: "var(--space-xs)" }}>
                 {t("reports.emptyTitle")}
               </h3>
               <p className="text-secondary">
@@ -189,9 +189,9 @@ const ContentReportsV2: React.FC = () => {
                 <div
                   key={report.id}
                   style={{
-                    padding: "1.25rem",
+                    padding: "var(--space-lg)",
                     borderRadius: "var(--radius-md)",
-                    border: "1px solid var(--color-border)",
+                    border: "var(--control-border-width) solid var(--color-border)",
                     background: "var(--surface-muted-subtle)",
                   }}
                 >
@@ -200,7 +200,7 @@ const ContentReportsV2: React.FC = () => {
                       display: "flex",
                       alignItems: "flex-start",
                       justifyContent: "space-between",
-                      marginBottom: "1rem",
+                      marginBottom: "var(--space-md)",
                     }}
                   >
                     <div style={{ flex: 1 }}>
@@ -208,13 +208,13 @@ const ContentReportsV2: React.FC = () => {
                         style={{
                           display: "flex",
                           alignItems: "center",
-                          gap: "0.75rem",
-                          marginBottom: "0.5rem",
+                          gap: "var(--space-sm)",
+                          marginBottom: "var(--space-xs)",
                         }}
                       >
                         <span
                           style={{
-                            padding: "0.25rem 0.75rem",
+                            padding: "calc(var(--space-xs) / 2) var(--space-sm)",
                             borderRadius: "var(--radius-sm)",
                             fontSize: "var(--type-supporting-size)",
                             fontWeight: "var(--font-weight-semibold)",
@@ -231,11 +231,17 @@ const ContentReportsV2: React.FC = () => {
                       <h4 style={{ margin: 0, fontSize: "var(--type-card-title-size)" }}>
                         {report.contentPreview || t("reports.reportedContent")}
                       </h4>
-                      <p className="text-secondary" style={{ margin: "0.25rem 0 0" }}>
+                      <p
+                        className="text-secondary"
+                        style={{ margin: "calc(var(--space-xs) / 2) 0 0" }}
+                      >
                         {report.reason}
                       </p>
                       {report.details ? (
-                        <p className="text-secondary text-09" style={{ margin: "0.5rem 0 0" }}>
+                        <p
+                          className="text-secondary text-09"
+                          style={{ margin: "var(--space-xs) 0 0" }}
+                        >
                           {report.details}
                         </p>
                       ) : null}
@@ -245,15 +251,7 @@ const ContentReportsV2: React.FC = () => {
                     </div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "1rem",
-                      flexWrap: "wrap",
-                    }}
-                  >
+                  <div className="flex flex--wrap flex--align-center flex--justify-between flex--gap-md">
                     <div className="text-secondary text-09">
                       {report.contentAuthor
                         ? t("reports.author", { username: report.contentAuthor })
@@ -261,7 +259,7 @@ const ContentReportsV2: React.FC = () => {
                     </div>
                     {/* The server only acts on a report that is still pending. */}
                     {report.status === "pending" ? (
-                      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                      <div className="flex flex--wrap flex--gap-xs">
                         <Button
                           variant="secondary"
                           size="sm"

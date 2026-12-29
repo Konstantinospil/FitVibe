@@ -24,11 +24,11 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 
 ## Decision
 
-1. **Treat Journal entries, fasts and imported weights as health data.** The legal basis is explicit consent: GDPR Article 6(1)(a) with Article 9(2)(a).
+1. **Treat Journal entries, fasts, imported weights and, since 2026-12-27, progress photos (ADR-071) as health data.** The legal basis is explicit consent: GDPR Article 6(1)(a) with Article 9(2)(a).
 2. **Ask once, before the first use.** One consent covers daily tracking. It names the data, the purpose and how to withdraw. It is separate from the terms and the privacy policy, and nothing is ticked in advance.
 3. **Refusing changes nothing else.** Planning, logging and all other features keep working.
 4. **The server enforces it.** Without consent, creating or changing this data answers `403` with its own code. Reading, exporting and deleting always stay possible.
-5. **Withdrawing is as easy as consenting**, in Settings under Privacy. The dialog offers the data export first; confirming deletes the Journal entries, the fasts and the imported weights.
+5. **Withdrawing is as easy as consenting**, in Settings under Privacy. The dialog offers the data export first; confirming deletes the Journal entries, the fasts, the imported weights and all progress photos with their image files. If a file can't be deleted, nothing is withdrawn and the app says that it didn't work.
 6. **Consent needs a date of birth showing 13 or older.** Without one, the Journal and the weight import aren't offered. Fasting stays 18 and over (FR-017). The owner set 13 on 2026-12-25, the app's minimum age; the proposal was 16. See the risk under Consequences.
 7. **Consent is recorded as history.** A new table holds the athlete, the purpose, the version of the text, and when it was given and withdrawn. It is part of the data export and is erased with the account. Each change is audit-logged without any health values.
 8. **Admins get no access** to Journal entries or fasts. This is already the case.
@@ -62,6 +62,12 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 
 ---
 
+## Extension to Progress Photos (2026-12-27)
+
+ADR-071 brings progress photos back under this consent. The text has a new version (`2026-12-27`), so athletes who already agreed are asked once more before they save something new. What they saved before stays visible and can be deleted without agreeing again. The data export contains the images. The legal review of the age (13) now also covers body photos.
+
+---
+
 ## Alternatives Considered
 
 | Option                             | Description                     | Reason Rejected                                                               |
@@ -91,3 +97,4 @@ Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sl
 | v0.1    | 2026-12-25 | Provisional suggestion                                              | Claude |
 | v1.0    | 2026-12-25 | Accepted by the owner                                               | Claude |
 | v1.1    | 2026-12-25 | Consent age 13 instead of 16, set by the owner; legal risk recorded | Claude |
+| v1.2    | 2026-12-27 | Progress photos covered (ADR-071), new text version                 | Claude |

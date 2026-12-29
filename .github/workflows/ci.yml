@@ -312,6 +312,11 @@ jobs:
         timeout-minutes: 5
         run: node tests/qa/assert-test-discovery.cjs
 
+      - name: Requirement statuses agree
+        run: |
+          node --test tests/qa/requirement-status.test.mjs
+          node tests/qa/check-requirement-status.mjs
+
       - name: Upload E2E traceability matrix
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -390,7 +395,7 @@ jobs:
     name: Backend Tests
     runs-on: ubuntu-latest
     if: ((github.event_name == 'push' && (github.ref == 'refs/heads/feature' || startsWith(github.ref, 'refs/heads/fix/') || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature' || startsWith(github.ref, 'refs/heads/fix/')))) || (github.event_name == 'pull_request' && (github.base_ref == 'feature' || github.base_ref == 'dev' || github.base_ref == 'main'))
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read
@@ -498,7 +503,18 @@ jobs:
       - name: Backend unit tests & coverage
         id: backend_unit_tests
         timeout-minutes: 15
-        run: pnpm --filter @fitvibe/backend exec jest --coverage --maxWorkers=2 --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json
+        run: |
+          pnpm --filter @fitvibe/backend exec jest --coverage --maxWorkers=2 --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" --json --outputFile=coverage/jest-unit.json
+
+      - name: Backend unit tests, looking for open handles
+        timeout-minutes: 10
+        # This makes Jest run the suites in one process. Together with coverage it
+        # takes longer than the job may, so it is a run of its own.
+        run: |
+          set -o pipefail
+          node --test tests/qa/assert-no-open-handles.test.cjs
+          pnpm --filter @fitvibe/backend exec jest --detectOpenHandles --testPathIgnorePatterns="migrations/migrations\\.test\\.ts|seeds/seeds\\.test\\.ts|.*\\.integration\\.test\\.ts$" 2>&1 | tee /tmp/jest-unit.log
+          node tests/qa/assert-no-open-handles.cjs /tmp/jest-unit.log
 
       - name: Fail on unexpected skipped tests
         if: always()
@@ -1171,7 +1187,13 @@ jobs:
           REDIS_PORT: "6379"
         # maxWorkers=1: these suites truncate a shared Postgres DB and IP-keyed
         # brute-force counters collide when two workers run in parallel.
-        run: mkdir -p apps/backend/coverage && pnpm --filter @fitvibe/backend exec jest --maxWorkers=1 --testMatch="**/integration/**/*.integration.test.ts" --testPathIgnorePatterns="/node_modules/" --json --outputFile=coverage/jest-integration.json
+        run: |
+          set -o pipefail
+          mkdir -p apps/backend/coverage
+          pnpm --filter @fitvibe/backend exec jest --maxWorkers=1 --detectOpenHandles --testMatch="**/integration/**/*.integration.test.ts" --testPathIgnorePatterns="/node_modules/" --json --outputFile=coverage/jest-integration.json 2>&1 | tee /tmp/jest-integration.log
+
+      - name: Fail on open handles
+        run: node tests/qa/assert-no-open-handles.cjs /tmp/jest-integration.log
 
       - name: Fail on unexpected skipped tests
         if: always()
@@ -2685,6 +2707,7 @@ jobs:
           source = source.replace("events {}", "pid /tmp/fitvibe-e2e-nginx.pid;\nerror_log /tmp/fitvibe-e2e-nginx-error.log;\n\nevents {}")
           source = source.replace("server backend:4000;", "server 127.0.0.1:4000;")
           source = source.replace("server frontend:4173;", "server 127.0.0.1:4173;")
+          source = source.replace("/etc/nginx/log-privacy.conf", str(Path("infra/nginx/log-privacy.conf").resolve()))
           source = source.replace("listen 80;", "listen 4180;")
           Path("/tmp/fitvibe-e2e-nginx.conf").write_text(source)
           PY
@@ -2793,6 +2816,7 @@ jobs:
           source = source.replace("events {}", "pid /tmp/fitvibe-backoffice-nginx.pid;\nerror_log /tmp/fitvibe-backoffice-nginx-error.log;\n\nevents {}")
           source = source.replace("server backend:4000;", "server 127.0.0.1:4000;")
           source = source.replace("server frontend:4173;", "server 127.0.0.1:4174;")
+          source = source.replace("/etc/nginx/log-privacy.conf", str(Path("infra/nginx/log-privacy.conf").resolve()))
           source = source.replace("listen 80;", "listen 4182;")
           Path("/tmp/fitvibe-backoffice-nginx.conf").write_text(source)
           PY
@@ -2817,6 +2841,15 @@ jobs:
           path: tests/perf/lhci-output/backoffice
           retention-days: 30
           if-no-files-found: error
+
+      # Last, because every athlete in the database must accept the new terms afterwards.
+      - name: Publish terms in the Backoffice and accept them in the athlete app
+        if: matrix.shard == 1
+        timeout-minutes: 5
+        env:
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:4180
+          PLAYWRIGHT_BACKOFFICE_URL: http://127.0.0.1:4182
+        run: pnpm exec playwright test --config tests/backoffice/real/playwright.config.cjs
 
       - name: Stop E2E runtime
         if: always()

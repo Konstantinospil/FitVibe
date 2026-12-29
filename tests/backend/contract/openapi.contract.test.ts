@@ -18,8 +18,20 @@ import {
   RecordSetSchema,
   AddSetSchema,
   AddExerciseSchema,
+  CorrectSessionSchema,
 } from "../../../apps/backend/src/modules/sessions/sessions.controller.js";
-import { ReportFeedItemSchema } from "../../../apps/backend/src/modules/feed/feed.schemas.js";
+import {
+  FEED_BLOCK_PAGE_DEFAULT_LIMIT,
+  FEED_BLOCK_PAGE_MAX_LIMIT,
+  ReportFeedItemSchema,
+} from "../../../apps/backend/src/modules/feed/feed.schemas.js";
+import { PROGRESS_PHOTO_PAGE_LIMITS } from "../../../apps/backend/src/modules/users/users.body-progress.schemas.js";
+import { shareLinksRouter } from "../../../apps/backend/src/modules/share-links/share-links.routes.js";
+import {
+  SHARE_LINK_PAGE_DEFAULT_LIMIT,
+  SHARE_LINK_PAGE_MAX_LIMIT,
+  createShareLinkSchema,
+} from "../../../apps/backend/src/modules/share-links/share-links.schemas.js";
 import {
   UpdateProfileSchema,
   UpdatePreferencesSchema,
@@ -90,6 +102,7 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "RecordSetRequest", schema: RecordSetSchema },
   { name: "AddSetRequest", schema: AddSetSchema },
   { name: "AddExerciseRequest", schema: AddExerciseSchema },
+  { name: "CorrectSessionRequest", schema: CorrectSessionSchema },
   { name: "ReportFeedItemRequest", schema: ReportFeedItemSchema },
   { name: "UpdateProfileRequest", schema: UpdateProfileSchema },
   { name: "UpdatePreferencesRequest", schema: UpdatePreferencesSchema },
@@ -104,6 +117,7 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "CreateExerciseTypeRequest", schema: CreateExerciseTypeSchema },
   { name: "UpdateVibeformPreferencesRequest", schema: UpdateVibeformPreferencesSchema },
   { name: "ClientErrorReportRequest", schema: ClientErrorReportSchema },
+  { name: "CreateShareLinkRequest", schema: createShareLinkSchema },
   { name: "SaveWorkoutRequest", schema: saveWorkoutSchema },
   { name: "UpdateWorkoutRequest", schema: updateWorkoutSchema },
   { name: "PlanWorkoutRequest", schema: planWorkoutSchema },
@@ -330,6 +344,7 @@ describe("OpenAPI contract alignment", () => {
     ["measurements", measurementsRouter],
     ["journal", journalRouter],
     ["fasts", fastsRouter],
+    ["share-links", shareLinksRouter],
   ])("documents every route under /%s, and only those", (mount, router) => {
     const served = router.stack
       .flatMap(({ route }) =>
@@ -347,6 +362,21 @@ describe("OpenAPI contract alignment", () => {
       );
 
     expect(documented.sort()).toEqual([...new Set(served)].sort());
+  });
+
+  it.each([
+    ["/share-links", SHARE_LINK_PAGE_DEFAULT_LIMIT, SHARE_LINK_PAGE_MAX_LIMIT],
+    ["/feed/blocks", FEED_BLOCK_PAGE_DEFAULT_LIMIT, FEED_BLOCK_PAGE_MAX_LIMIT],
+    [
+      "/users/me/body-progress/photos",
+      PROGRESS_PHOTO_PAGE_LIMITS.defaultLimit,
+      PROGRESS_PHOTO_PAGE_LIMITS.maxLimit,
+    ],
+  ])("documents the page size of %s within the server's limits", (path, fallback, maximum) => {
+    const limit = (openApiSpec as any).paths[path].get.parameters.find(
+      (parameter: { name: string }) => parameter.name === "limit",
+    );
+    expect(limit.schema).toMatchObject({ default: fallback, maximum });
   });
 
   it("documents measurement lengths and history within the server's limits", () => {

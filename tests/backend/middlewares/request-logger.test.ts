@@ -1,138 +1,72 @@
-import type { Request, Response } from "express";
-import { httpLogger } from "../../../apps/backend/src/middlewares/request-logger.js";
+import express, { type NextFunction, type Request, type Response } from "express";
+import request from "supertest";
+
+import { env } from "../../../apps/backend/src/config/env.js";
 import { logger } from "../../../apps/backend/src/config/logger.js";
+import { httpLogger } from "../../../apps/backend/src/middlewares/request-logger.js";
 
-// Mock logger
-jest.mock("../../../apps/backend/src/config/logger.js", () => ({
-  logger: {
-    info: jest.fn(),
-    warn: jest.fn(),
-    error: jest.fn(),
-    debug: jest.fn(),
-  },
-}));
+const REQUEST_ID = "0d9e8f7a-2222-4333-9444-555566667777";
+const USER_ID = "6b1f0c1e-1111-4222-8333-444455556666";
 
-describe("Request Logger Middleware", () => {
-  const mockLogger = logger as jest.Mocked<typeof logger>;
+function createApp(user?: { sub: string }) {
+  const users = express.Router();
+  users.get("/:alias", (_req, res) => {
+    res.status(200).json({ ok: true });
+  });
+  const app = express();
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    req.requestId = REQUEST_ID;
+    req.user = user as Request["user"];
+    next();
+  });
+  app.use(httpLogger);
+  app.get("/health", (_req, res) => {
+    res.sendStatus(200);
+  });
+  app.use("/api/v1/users", users);
+  return app;
+}
+
+describe("request log", () => {
+  let info: jest.SpyInstance;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    jest.replaceProperty(env, "NODE_ENV", "production");
+    info = jest.spyOn(logger, "info").mockImplementation(() => undefined);
   });
 
-  describe("httpLogger", () => {
-    it("should be defined", () => {
-      expect(httpLogger).toBeDefined();
-      expect(typeof httpLogger).toBe("function");
-    });
-
-    it("should skip logging in test environment", () => {
-      const mockReq = {
-        originalUrl: "/health",
-        requestId: "test-id",
-      } as unknown as Request;
-      const mockRes = {} as Response;
-
-      // The skip function should return true in test environment
-      // We can't directly test morgan's skip, but we can verify the middleware exists
-      expect(httpLogger).toBeDefined();
-    });
-
-    it("should skip health and metrics routes", () => {
-      const originalEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = "development";
-
-      try {
-        const mockReq1 = {
-          originalUrl: "/health",
-        } as unknown as Request;
-        const mockReq2 = {
-          originalUrl: "/metrics",
-        } as unknown as Request;
-        const mockRes = {} as Response;
-
-        // The skip function should return true for these routes
-        // We verify the middleware is configured correctly
-        expect(httpLogger).toBeDefined();
-      } finally {
-        process.env.NODE_ENV = originalEnv;
-      }
-    });
-
-    it("should handle query parameters in route parsing", () => {
-      const originalEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = "development";
-
-      try {
-        const mockReq = {
-          originalUrl: "/api/v1/users?page=1&limit=10",
-        } as unknown as Request;
-        const mockRes = {} as Response;
-
-        // Verify middleware handles query params
-        expect(httpLogger).toBeDefined();
-      } finally {
-        process.env.NODE_ENV = originalEnv;
-      }
-    });
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  describe("Stream write function", () => {
-    it("should handle empty messages", () => {
-      // The stream.write function should handle empty/whitespace messages
-      // We can't directly test morgan's stream, but we verify it's configured
-      expect(httpLogger).toBeDefined();
-    });
+  it("logs the route pattern, status and duration, not the address", async () => {
+    await request(createApp({ sub: USER_ID }))
+      .get("/api/v1/users/anna?token=abc")
+      .expect(200);
 
-    it("should parse JSON messages", () => {
-      // The stream should parse valid JSON
-      expect(httpLogger).toBeDefined();
-    });
-
-    it("should handle non-JSON messages", () => {
-      // The stream should handle non-JSON messages gracefully
-      expect(httpLogger).toBeDefined();
-    });
-  });
-
-  describe("Formatter function", () => {
-    it("should format request data correctly", () => {
-      const mockReq = {
-        requestId: "test-request-id",
-        originalUrl: "/api/v1/users",
+    expect(info).toHaveBeenCalledTimes(1);
+    expect(info).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: REQUEST_ID,
+        userId: USER_ID,
         method: "GET",
-        user: { sub: "user-123" },
-        headers: {
-          "user-agent": "test-agent",
-        },
-        ip: "127.0.0.1",
-      } as unknown as Request;
+        route: "/api/v1/users/:alias",
+        status: 200,
+        responseTimeMs: expect.any(Number) as unknown,
+      }),
+      "http_request",
+    );
+  });
 
-      const mockRes = {
-        statusCode: 200,
-        getHeader: jest.fn((name: string) => {
-          if (name === "content-length") return "1024";
-          return undefined;
-        }),
-      } as unknown as Response;
+  it("names no user when nobody is signed in", async () => {
+    await request(createApp()).get("/api/v1/users/anna").expect(200);
 
-      // The formatter should create a JSON string with request data
-      // We verify the middleware is configured
-      expect(httpLogger).toBeDefined();
-    });
+    expect(info.mock.calls[0][0]).not.toHaveProperty("userId");
+  });
 
-    it("should handle missing optional fields", () => {
-      const mockReq = {
-        originalUrl: "/api/v1/users",
-        method: "GET",
-      } as unknown as Request;
+  it("skips health checks", async () => {
+    await request(createApp()).get("/health").expect(200);
 
-      const mockRes = {
-        statusCode: 200,
-        getHeader: jest.fn(() => undefined),
-      } as unknown as Response;
-
-      // The formatter should handle missing fields gracefully
-      expect(httpLogger).toBeDefined();
-    });
+    expect(info).not.toHaveBeenCalled();
   });
 });

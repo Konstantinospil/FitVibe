@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import type { Knex } from "knex";
 
 import { db } from "../../db/connection.js";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { verifyTotpOnly } from "../auth/two-factor.service.js";
@@ -173,8 +174,7 @@ export async function assertFreshPrivilegedTotp(userId: string, totpCode: string
         used_at: trx.fn.now(),
       });
     } catch (error) {
-      const candidate = error as { code?: string };
-      if (candidate.code === "23505") {
+      if (isUniqueViolation(error)) {
         throw new HttpError(
           409,
           "PRIVILEGED_TOTP_ALREADY_USED",

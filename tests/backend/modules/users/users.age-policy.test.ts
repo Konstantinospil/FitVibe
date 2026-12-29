@@ -125,7 +125,7 @@ describe("users.age-policy (FR-017, US-24.2-AC01)", () => {
       mockGetDateOfBirth.mockResolvedValueOnce("2000-01-01");
       await expect(isAdultAccount("user-1", now)).resolves.toBe(true);
       expect(mockGetDateOfBirth).toHaveBeenCalledTimes(1);
-      expect(mockGetDateOfBirth).toHaveBeenCalledWith("user-1");
+      expect(mockGetDateOfBirth).toHaveBeenCalledWith("user-1", undefined);
     });
 
     it("refuses a minor with 403 E.USER.AGE_RESTRICTED", async () => {

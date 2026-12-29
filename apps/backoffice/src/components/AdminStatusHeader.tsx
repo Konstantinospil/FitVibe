@@ -37,7 +37,7 @@ const AdminStatusHeader: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div style={{ padding: "1rem 0", color: "var(--color-text-secondary)" }}>
+      <div style={{ padding: "var(--space-md) 0", color: "var(--color-text-secondary)" }}>
         {t("status.loading")}
       </div>
     );
@@ -45,7 +45,7 @@ const AdminStatusHeader: React.FC = () => {
 
   if (!data || error) {
     return (
-      <div className="alert alert--warning" style={{ marginBottom: "1rem" }}>
+      <div className="alert alert--warning" style={{ marginBottom: "var(--space-md)" }}>
         {t("status.error")}
       </div>
     );
@@ -55,31 +55,31 @@ const AdminStatusHeader: React.FC = () => {
     <div
       style={{
         display: "grid",
-        gap: "1rem",
-        marginBottom: "1.5rem",
-        padding: "1rem 0",
-        borderBottom: "1px solid var(--color-border)",
+        gap: "var(--space-md)",
+        marginBottom: "var(--space-lg)",
+        padding: "var(--space-md) 0",
+        borderBottom: "var(--control-border-width) solid var(--color-border)",
       }}
     >
       <div
         style={{
           display: "flex",
           flexWrap: "wrap",
-          gap: "1.5rem",
+          gap: "var(--space-lg)",
           alignItems: "flex-start",
           justifyContent: "space-between",
         }}
       >
-        <div style={{ display: "grid", gap: "0.75rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+        <div style={{ display: "grid", gap: "var(--space-sm)" }}>
+          <div className="flex flex--align-center flex--gap-xs">
             <span style={dotStyle(data.backend.status)} />
             <span className="font-weight-600">{t("common.backend")}</span>
           </div>
           <div className="text-08 text-secondary">{backendDetails}</div>
         </div>
 
-        <div style={{ display: "grid", gap: "0.75rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+        <div style={{ display: "grid", gap: "var(--space-sm)" }}>
+          <div className="flex flex--align-center flex--gap-xs">
             <span style={dotStyle(data.frontend.status)} />
             <span className="font-weight-600">{t("common.frontend")}</span>
           </div>
@@ -88,7 +88,7 @@ const AdminStatusHeader: React.FC = () => {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "var(--space-md)", flexWrap: "wrap" }}>
           {[
             { label: t("status.messages"), value: data.counts.unresolvedMessages },
             { label: t("status.violations"), value: data.counts.violationReports },
@@ -98,10 +98,10 @@ const AdminStatusHeader: React.FC = () => {
             <div
               key={item.label}
               style={{
-                minWidth: "140px",
-                padding: "0.75rem 1rem",
+                minWidth: "var(--admin-column-lg)",
+                padding: "var(--space-sm) var(--space-md)",
                 borderRadius: "var(--radius-md)",
-                border: "1px solid var(--color-border)",
+                border: "var(--control-border-width) solid var(--color-border)",
                 background: "var(--color-surface-glass)",
               }}
             >

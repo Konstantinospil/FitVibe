@@ -343,20 +343,10 @@ const AuditLogsPage: React.FC = () => {
 
   return (
     <div>
-      <h1
-        style={{
-          color: colors.text,
-          marginBottom: "2rem",
-          fontSize: "var(--type-page-title-size)",
-        }}
-      >
-        {t("nav.audit")}
-      </h1>
+      <h1 className="admin-page-title">{t("nav.audit")}</h1>
 
-      <div style={{ marginBottom: "1.5rem", maxWidth: "360px" }}>
-        <label
-          style={{ color: colors.text, display: "flex", flexDirection: "column", gap: "0.35rem" }}
-        >
+      <div style={{ marginBottom: "var(--space-lg)", maxWidth: "var(--admin-field-width-lg)" }}>
+        <label className="admin-field">
           {t("audit.search")}
           <InputControl
             type="search"
@@ -369,10 +359,15 @@ const AuditLogsPage: React.FC = () => {
         </label>
       </div>
 
-      <div style={{ marginBottom: "2rem", display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
-        <label
-          style={{ color: colors.text, display: "flex", flexDirection: "column", gap: "0.35rem" }}
-        >
+      <div
+        style={{
+          marginBottom: "var(--space-xl)",
+          display: "flex",
+          gap: "var(--space-lg)",
+          flexWrap: "wrap",
+        }}
+      >
+        <label className="admin-field">
           {t("audit.severity")}
           <SelectControl
             value={severityFilter}
@@ -390,9 +385,7 @@ const AuditLogsPage: React.FC = () => {
           </SelectControl>
         </label>
 
-        <label
-          style={{ color: colors.text, display: "flex", flexDirection: "column", gap: "0.35rem" }}
-        >
+        <label className="admin-field">
           {t("audit.resolved")}
           <SelectControl
             value={resolvedFilter}
@@ -412,8 +405,8 @@ const AuditLogsPage: React.FC = () => {
             color: colors.text,
             display: "flex",
             flexDirection: "column",
-            gap: "0.35rem",
-            minWidth: "220px",
+            gap: "calc(var(--space-xs) / 2)",
+            minWidth: "var(--admin-field-width-sm)",
           }}
         >
           <span>{t("audit.action")}</span>
@@ -421,15 +414,15 @@ const AuditLogsPage: React.FC = () => {
             <summary
               style={{
                 cursor: "pointer",
-                padding: "0.5rem",
+                padding: "var(--space-xs)",
                 borderRadius: "var(--radius-sm)",
-                border: `1px solid ${colors.border}`,
+                border: `var(--control-border-width) solid ${colors.border}`,
                 background: colors.surface,
                 color: colors.text,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: "0.5rem",
+                gap: "var(--space-xs)",
               }}
             >
               {actionFilter.length > 0
@@ -439,14 +432,14 @@ const AuditLogsPage: React.FC = () => {
             <div
               style={{
                 position: "absolute",
-                top: "calc(100% + 0.35rem)",
+                top: "calc(100% + var(--space-xs) / 2)",
                 left: 0,
                 zIndex: 10,
-                minWidth: "260px",
+                minWidth: "var(--admin-field-width-md)",
                 background: colors.surface,
-                border: `1px solid ${colors.border}`,
+                border: `var(--control-border-width) solid ${colors.border}`,
                 borderRadius: "var(--radius-sm)",
-                padding: "0.75rem",
+                padding: "var(--space-sm)",
                 boxShadow: "var(--shadow-popover)",
               }}
             >
@@ -455,7 +448,7 @@ const AuditLogsPage: React.FC = () => {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
-                  marginBottom: "0.5rem",
+                  marginBottom: "var(--space-xs)",
                 }}
               >
                 <span style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
@@ -485,20 +478,15 @@ const AuditLogsPage: React.FC = () => {
                   style={{
                     display: "flex",
                     flexDirection: "column",
-                    gap: "0.4rem",
-                    maxHeight: "240px",
+                    gap: "var(--space-xs)",
+                    maxHeight: "var(--admin-scroll-height-md)",
                     overflowY: "auto",
                   }}
                 >
                   {actionOptions.map((option) => (
                     <label
                       key={option.value}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.5rem",
-                        color: colors.text,
-                      }}
+                      className="flex flex--align-center flex--gap-xs text-primary"
                     >
                       <input
                         type="checkbox"
@@ -516,9 +504,7 @@ const AuditLogsPage: React.FC = () => {
           </details>
         </div>
 
-        <label
-          style={{ color: colors.text, display: "flex", flexDirection: "column", gap: "0.35rem" }}
-        >
+        <label className="admin-field">
           {t("audit.from")}
           <InputControl
             type="datetime-local"
@@ -530,9 +516,7 @@ const AuditLogsPage: React.FC = () => {
           />
         </label>
 
-        <label
-          style={{ color: colors.text, display: "flex", flexDirection: "column", gap: "0.35rem" }}
-        >
+        <label className="admin-field">
           {t("audit.to")}
           <InputControl
             type="datetime-local"
@@ -548,19 +532,17 @@ const AuditLogsPage: React.FC = () => {
       {isLoading ? (
         <div style={{ color: colors.text }}>{t("common.loading")}</div>
       ) : error ? (
-        <div style={{ color: colors.text, padding: "2rem" }}>{t("audit.error")}</div>
+        <div style={{ color: colors.text, padding: "var(--space-xl)" }}>{t("audit.error")}</div>
       ) : !data || !data.logs || data.logs.length === 0 ? (
-        <div style={{ color: colors.text, textAlign: "center", padding: "2rem" }}>
-          {t("audit.noLogs")}
-        </div>
+        <div className="admin-empty">{t("audit.noLogs")}</div>
       ) : (
         <>
           <div
             style={{
               display: "flex",
               justifyContent: "space-between",
-              marginBottom: "0.75rem",
-              gap: "1rem",
+              marginBottom: "var(--space-sm)",
+              gap: "var(--space-md)",
               flexWrap: "wrap",
             }}
           >
@@ -569,7 +551,7 @@ const AuditLogsPage: React.FC = () => {
                 ? t("audit.selected", { count: selectedLogIds.size })
                 : t("audit.selectBulk")}
             </span>
-            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "var(--space-sm)", flexWrap: "wrap" }}>
               <Button
                 type="button"
                 variant="secondary"
@@ -591,22 +573,14 @@ const AuditLogsPage: React.FC = () => {
               </Button>
             </div>
           </div>
-          <div
-            style={{
-              background: colors.surface,
-              borderRadius: "var(--radius-sm)",
-              overflowX: "auto",
-              overflowY: "visible",
-              border: `1px solid ${colors.border}`,
-            }}
-          >
+          <div className="admin-table-frame">
             <table
               className="data-table data-table--padded data-table--lined data-table--headed"
-              style={{ minWidth: "1200px" }}
+              style={{ minWidth: "var(--admin-table-width-md)" }}
             >
               <thead>
                 <tr>
-                  <th style={{ textAlign: "center", width: "48px" }}>
+                  <th style={{ textAlign: "center", width: "var(--control-height-lg)" }}>
                     <input
                       type="checkbox"
                       checked={allSelected}
@@ -676,7 +650,7 @@ const AuditLogsPage: React.FC = () => {
                       )}
                     </td>
                     <td>
-                      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                      <div className="flex flex--wrap flex--gap-xs">
                         <Button
                           type="button"
                           variant="ghost"
@@ -711,7 +685,7 @@ const AuditLogsPage: React.FC = () => {
           </div>
 
           {data.logs.length >= limit && (
-            <div style={{ marginTop: "2rem", display: "flex", gap: "1rem", alignItems: "center" }}>
+            <div className="admin-pagination">
               <Button
                 type="button"
                 variant="secondary"
@@ -735,52 +709,10 @@ const AuditLogsPage: React.FC = () => {
       )}
 
       {selectedLog && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "var(--modal-backdrop)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-            padding: "2rem",
-          }}
-          onClick={handleCloseModal}
-        >
-          <div
-            style={{
-              background: colors.surface,
-              borderRadius: "var(--radius-sm)",
-              border: `1px solid ${colors.border}`,
-              maxWidth: "800px",
-              width: "100%",
-              maxHeight: "90vh",
-              overflow: "auto",
-              padding: "2rem",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: "1.5rem",
-              }}
-            >
-              <h2
-                style={{
-                  color: colors.text,
-                  fontSize: "var(--type-section-title-size)",
-                  margin: 0,
-                }}
-              >
-                {t("audit.details")}
-              </h2>
+        <div className="admin-dialog-backdrop" onClick={handleCloseModal}>
+          <div className="admin-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-dialog-header">
+              <h2 className="text-xl">{t("audit.details")}</h2>
               <Button
                 type="button"
                 variant="ghost"
@@ -790,14 +722,14 @@ const AuditLogsPage: React.FC = () => {
                 style={{
                   color: colors.text,
                   fontSize: "var(--type-section-title-size)",
-                  padding: "0.25rem 0.5rem",
+                  padding: "calc(var(--space-xs) / 2) var(--space-xs)",
                 }}
               >
                 ×
               </Button>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
               <div style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
                 {t("audit.created")}
               </div>
@@ -806,7 +738,7 @@ const AuditLogsPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
               <div style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
                 {t("audit.action")}
               </div>
@@ -815,7 +747,7 @@ const AuditLogsPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
               <div style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
                 {t("audit.entity")}
               </div>
@@ -824,7 +756,7 @@ const AuditLogsPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
               <div style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
                 {t("audit.actor")}
               </div>
@@ -833,7 +765,7 @@ const AuditLogsPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
               <div style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
                 {t("audit.severity")}
               </div>
@@ -848,7 +780,7 @@ const AuditLogsPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
               <div style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
                 {t("audit.outcome")}
               </div>
@@ -857,7 +789,7 @@ const AuditLogsPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1rem" }}>
+            <div style={{ marginBottom: "var(--space-md)" }}>
               <div style={{ color: colors.textMuted, fontSize: "var(--type-supporting-size)" }}>
                 {t("audit.resolved")}
               </div>
@@ -868,45 +800,29 @@ const AuditLogsPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: "1.5rem" }}>
-              <div
-                style={{
-                  color: colors.textMuted,
-                  fontSize: "var(--type-supporting-size)",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                {t("audit.summary")}
-              </div>
+            <div style={{ marginBottom: "var(--space-lg)" }}>
+              <div className="admin-detail-label">{t("audit.summary")}</div>
               <div style={{ color: colors.text, fontSize: "var(--type-body-size)" }}>
                 {buildSummary(selectedLog, getActionLabel)}
               </div>
             </div>
 
-            <div style={{ marginBottom: "1.5rem" }}>
-              <div
-                style={{
-                  color: colors.textMuted,
-                  fontSize: "var(--type-supporting-size)",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                {t("audit.metadata")}
-              </div>
+            <div style={{ marginBottom: "var(--space-lg)" }}>
+              <div className="admin-detail-label">{t("audit.metadata")}</div>
               {selectedLog.metadata && Object.keys(selectedLog.metadata).length > 0 ? (
                 <div
                   style={{
                     background: colors.surfaceMuted,
-                    padding: "1rem",
+                    padding: "var(--space-md)",
                     borderRadius: "var(--radius-sm)",
-                    border: `1px solid ${colors.border}`,
-                    maxHeight: "300px",
+                    border: `var(--control-border-width) solid ${colors.border}`,
+                    maxHeight: "var(--admin-scroll-height-md)",
                     overflow: "auto",
                   }}
                 >
                   {getChangeList(selectedLog.metadata).length > 0 && (
-                    <div style={{ marginBottom: "1rem" }}>
-                      <div style={{ color: colors.textMuted, marginBottom: "0.5rem" }}>
+                    <div style={{ marginBottom: "var(--space-md)" }}>
+                      <div style={{ color: colors.textMuted, marginBottom: "var(--space-xs)" }}>
                         {t("audit.changes")}
                       </div>
                       <table className="data-table data-table--padded data-table--dense data-table--lined">
@@ -934,7 +850,7 @@ const AuditLogsPage: React.FC = () => {
                   {Object.entries(selectedLog.metadata).filter(([key]) => key !== "changes")
                     .length > 0 && (
                     <div>
-                      <div style={{ color: colors.textMuted, marginBottom: "0.5rem" }}>
+                      <div style={{ color: colors.textMuted, marginBottom: "var(--space-xs)" }}>
                         {t("audit.context")}
                       </div>
                       <table className="data-table data-table--padded data-table--dense data-table--lined">
@@ -964,7 +880,10 @@ const AuditLogsPage: React.FC = () => {
                 type="button"
                 variant="ghost"
                 onClick={handleCloseModal}
-                style={{ color: colors.text, border: `1px solid ${colors.border}` }}
+                style={{
+                  color: colors.text,
+                  border: `var(--control-border-width) solid ${colors.border}`,
+                }}
               >
                 {t("common.close")}
               </Button>

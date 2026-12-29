@@ -5,12 +5,14 @@
 **Requirement ID**: FR-014  
 **Type**: Functional Requirement  
 **Title**: Profile Measurements  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: High  
 **Gate**: SILVER  
 **Owner**: ENG/UX  
 **Created**: 2026-09-25  
-**Updated**: 2026-09-25
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-21.1 to US-21.4 is Verified; each one names its tests and CI run.
 
 ---
 
@@ -79,5 +81,5 @@ The subsystem covers measurement definitions, user measurement values, unit meta
 
 ---
 
-**Last Updated**: 2026-09-25  
+**Last Updated**: 2026-12-28  
 **Next Review**: after implementation comparison

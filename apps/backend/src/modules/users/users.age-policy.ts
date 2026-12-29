@@ -72,8 +72,12 @@ export function isAdult(dateOfBirth: string | null | undefined, now: Date = new 
 }
 
 /** Whether the account is an adult today; reads its date of birth once. */
-export async function isAdultAccount(userId: string, now: Date = new Date()): Promise<boolean> {
-  return isAdult(await getDateOfBirth(userId), now);
+export async function isAdultAccount(
+  userId: string,
+  now: Date = new Date(),
+  trx?: Knex.Transaction,
+): Promise<boolean> {
+  return isAdult(await getDateOfBirth(userId, trx), now);
 }
 
 export function ageRestrictedError(): HttpError {

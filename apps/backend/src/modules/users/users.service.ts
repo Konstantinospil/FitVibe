@@ -25,6 +25,7 @@ import {
 } from "../auth/auth.repository.js";
 import { assertPasswordPolicy } from "../auth/passwordPolicy.js";
 import { breachedPasswordChecker } from "../auth/breached-password.service.js";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { ADMIN_CREATABLE_ROLES } from "./users.types.js";
 import { assertAdminTargetManageable } from "../admin/admin-user-guard.js";
@@ -60,14 +61,6 @@ function assertStatusTransition(current: string, next: UserStatus) {
       `Cannot transition status from ${current} to ${next}`,
     );
   }
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  if (!error || typeof error !== "object") {
-    return false;
-  }
-  const maybeCode = (error as { code?: unknown }).code;
-  return typeof maybeCode === "string" && maybeCode === "23505";
 }
 
 export async function createUser(
@@ -314,6 +307,6 @@ export {
   verifyContact,
   removeContact,
 } from "./users.contacts.service.js";
-export { collectUserData } from "./users.export.service.js";
+export { collectUserData, collectUserMediaFiles } from "./users.export.service.js";
 export { getPrivacySettings, updatePrivacySettings } from "./users.privacy.service.js";
 export { getUserPreferences, updateUserPreferences } from "./users.preferences.service.js";

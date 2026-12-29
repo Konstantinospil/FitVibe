@@ -6,6 +6,8 @@ import type { QueueJob } from "./queue.service.js";
 
 export interface IQueueService {
   enqueue(job: QueueJob): void | Promise<void>;
+  /** Run the job every `everyMs`. Scheduling the same job again replaces its interval. */
+  scheduleRecurring(job: QueueJob, everyMs: number): void | Promise<void>;
   getQueueLength?(): number | Promise<number>;
   isProcessing?(): boolean;
 }
@@ -57,6 +59,9 @@ export async function shutdownQueue(): Promise<void> {
 export const queueService: IQueueService = {
   enqueue(job: QueueJob): void | Promise<void> {
     return getQueueService().enqueue(job);
+  },
+  scheduleRecurring(job: QueueJob, everyMs: number): void | Promise<void> {
+    return getQueueService().scheduleRecurring(job, everyMs);
   },
   getQueueLength(): number | Promise<number> {
     const service = getQueueService();

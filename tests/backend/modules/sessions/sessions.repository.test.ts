@@ -641,6 +641,14 @@ describe("Sessions Repository", () => {
       expect(dbFn.raw).toHaveBeenCalledWith("SELECT public.refresh_session_summary(?)", [true]);
     });
 
+    it("logs a failure instead of failing the workout that was just saved", async () => {
+      const dbModule = await import("../../../../apps/backend/src/db/connection.js");
+      const dbFn = dbModule.db as jest.Mock & { raw: jest.Mock };
+      dbFn.raw.mockRejectedValue(new Error("lock timeout"));
+
+      await expect(sessionsRepository.refreshSessionSummary()).resolves.toBeUndefined();
+    });
+
     it("should refresh session summary with concurrent false", async () => {
       const dbModule = await import("../../../../apps/backend/src/db/connection.js");
       const dbFn = dbModule.db as jest.Mock & { raw: jest.Mock };

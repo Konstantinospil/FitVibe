@@ -1,6 +1,7 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 
 import { env } from "../../config/env.js";
+import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { HttpError } from "../../utils/http.js";
 import { isSessionActiveForUser } from "./auth.state.repository.js";
 import { verifyAccess } from "./auth.session-tokens.js";
@@ -50,4 +51,16 @@ export async function authenticateAccessToken(
 
 export const requireAccessToken: RequestHandler = (req, res, next): void => {
   void authenticateAccessToken(req, res, next);
+};
+
+/**
+ * For accepting the terms only: someone whose sign-in was refused has no access token,
+ * but holds a pass, which the handler checks (ADR-078). A valid access token wins.
+ */
+export const accessTokenOrTermsPass: RequestHandler = (req, res, next): void => {
+  const cookies = req.cookies as Record<string, unknown> | undefined;
+  const pass = cookies?.[AUTH_SECURITY_POLICY.termsAcceptance.cookieName];
+  requireAccessToken(req, res, (error?: unknown) => {
+    next(error && !pass ? error : undefined);
+  });
 };

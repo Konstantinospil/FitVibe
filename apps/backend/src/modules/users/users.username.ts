@@ -1,7 +1,6 @@
 import { HttpError } from "../../utils/http.js";
+import { usernameSchema } from "../auth/auth.schemas.js";
 import { checkAliasAvailable } from "./users.repository.js";
-
-const USERNAME_REGEX = /^[a-zA-Z0-9_.-]{3,50}$/;
 
 export async function ensureUsernameAvailable(userId: string, username: string): Promise<void> {
   const available = await checkAliasAvailable(username, userId);
@@ -11,7 +10,7 @@ export async function ensureUsernameAvailable(userId: string, username: string):
 }
 
 export function ensureUsernameFormat(username: string): void {
-  if (!USERNAME_REGEX.test(username)) {
+  if (!usernameSchema.safeParse(username).success) {
     throw new HttpError(422, "USER_USERNAME_INVALID", "USER_USERNAME_INVALID");
   }
 }

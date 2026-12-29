@@ -1,15 +1,21 @@
+import type { Knex } from "knex";
 import * as publication from "../../../../apps/backend/src/modules/feed/feed.publication.service.js";
 import * as repo from "../../../../apps/backend/src/modules/feed/feed.publication.repository.js";
+import * as shareLinks from "../../../../apps/backend/src/modules/share-links/share-links.repository.js";
 import * as audit from "../../../../apps/backend/src/modules/common/audit.util.js";
 import * as profileRepository from "../../../../apps/backend/src/modules/users/users.profile.repository.js";
 import { ADULT_TEST_DATE_OF_BIRTH } from "../../test-helpers/age.js";
 
 jest.mock("../../../../apps/backend/src/modules/feed/feed.publication.repository.js");
+jest.mock("../../../../apps/backend/src/modules/share-links/share-links.repository.js");
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js");
 
 const mockRepo = jest.mocked(repo);
+const mockShareLinks = jest.mocked(shareLinks);
 const mockAudit = jest.mocked(audit);
 const mockDateOfBirth = jest.spyOn(profileRepository, "getDateOfBirth");
+
+const trx = {} as Knex.Transaction;
 
 describe("feed.publication.service", () => {
   beforeEach(() => {
@@ -78,29 +84,70 @@ describe("feed.publication.service", () => {
       mockDateOfBirth.mockResolvedValueOnce(ADULT_TEST_DATE_OF_BIRTH);
       mockRepo.insertSessionFeedItemAtomic.mockResolvedValue(feedRow);
 
-      await publication.reconcileSessionPublication("user-1", "session-1", "completed", "public");
+      const published = await publication.reconcileSessionPublication(
+        "user-1",
+        "session-1",
+        "completed",
+        "public",
+        trx,
+      );
 
-      expect(mockRepo.insertSessionFeedItemAtomic).toHaveBeenCalledWith({
-        ownerId: "user-1",
-        sessionId: "session-1",
-        visibility: "public",
-      });
+      expect(published).toBe("feed-1");
+      expect(mockDateOfBirth).toHaveBeenCalledWith("user-1", trx);
+      expect(mockRepo.insertSessionFeedItemAtomic).toHaveBeenCalledWith(
+        { ownerId: "user-1", sessionId: "session-1", visibility: "public" },
+        trx,
+      );
+      // The transaction can still fail, so the caller audits it after the commit.
+      expect(mockAudit.insertAudit).not.toHaveBeenCalled();
     });
 
     it("neither publishes nor retires a restricted account's shared session", async () => {
       mockDateOfBirth.mockResolvedValueOnce(null);
 
-      await publication.reconcileSessionPublication("user-1", "session-1", "completed", "public");
+      await publication.reconcileSessionPublication(
+        "user-1",
+        "session-1",
+        "completed",
+        "public",
+        trx,
+      );
 
       expect(mockRepo.insertSessionFeedItemAtomic).not.toHaveBeenCalled();
       expect(mockRepo.retireSessionFeedItem).not.toHaveBeenCalled();
     });
 
     it("retires a session that is no longer shared without reading the date of birth", async () => {
-      await publication.reconcileSessionPublication("user-1", "session-1", "completed", "private");
+      await publication.reconcileSessionPublication(
+        "user-1",
+        "session-1",
+        "completed",
+        "private",
+        trx,
+      );
 
-      expect(mockRepo.retireSessionFeedItem).toHaveBeenCalledWith("session-1");
+      expect(mockRepo.retireSessionFeedItem).toHaveBeenCalledWith("session-1", trx);
       expect(mockDateOfBirth).not.toHaveBeenCalled();
     });
+
+    it.each([
+      ["completed", "private", true],
+      ["canceled", "public", true],
+      ["completed", "link", false],
+      ["in_progress", "link", false],
+    ])(
+      "for a %s %s session, ends its share link: %s (ADR-071)",
+      async (status, visibility, ends) => {
+        await publication.reconcileSessionPublication(
+          "user-1",
+          "session-1",
+          status,
+          visibility,
+          trx,
+        );
+
+        expect(mockShareLinks.revokeSessionLink).toHaveBeenCalledTimes(ends ? 1 : 0);
+      },
+    );
   });
 });

@@ -164,6 +164,22 @@ export class BullMQQueueService {
     }
   }
 
+  /**
+   * Run a job on a fixed interval. The schedule lives in Redis under the job's
+   * name, so restarts and further replicas update it instead of adding another.
+   */
+  async scheduleRecurring(job: QueueJob, everyMs: number): Promise<void> {
+    const queue = this.queues.get(job.name);
+    if (!queue) {
+      throw new Error(`No queue registered for job type: ${job.name}`);
+    }
+    await queue.upsertJobScheduler(
+      job.name,
+      { every: everyMs },
+      { name: job.name, data: job.payload },
+    );
+  }
+
   async checkHealth(): Promise<boolean> {
     const firstQueue = this.queues.values().next().value as Queue | undefined;
     if (!firstQueue) {

@@ -1,5 +1,4 @@
 import { db } from "../../db/connection.js";
-import { withUserForeignKeyVisibilityRetry } from "./auth.fk-retry.js";
 
 interface AuthSessionInsert {
   jti: string;
@@ -15,12 +14,6 @@ interface AuthSessionInsert {
 export interface AuthSessionRecord extends AuthSessionInsert {
   revoked_at: string | null;
   last_active_at: string | null;
-}
-
-export async function createAuthSession(row: AuthSessionInsert): Promise<AuthSessionRecord[]> {
-  return withUserForeignKeyVisibilityRetry("auth_sessions", () =>
-    db<AuthSessionRecord>("auth_sessions").insert(row).returning("*"),
-  );
 }
 
 export async function findSessionById(jti: string): Promise<AuthSessionRecord | undefined> {
@@ -40,18 +33,6 @@ export async function updateSession(
   },
 ) {
   return db("auth_sessions").where({ jti }).update(patch);
-}
-
-export async function revokeSessionById(jti: string) {
-  return db("auth_sessions").where({ jti }).update({ revoked_at: new Date().toISOString() });
-}
-
-export async function revokeSessionsByUserId(user_id: string, excludeJti?: string) {
-  const query = db("auth_sessions").where({ user_id }).whereNull("revoked_at");
-  if (excludeJti) {
-    query.andWhereNot({ jti: excludeJti });
-  }
-  return query.update({ revoked_at: new Date().toISOString() });
 }
 
 export async function purgeExpiredSessions(olderThan: Date) {

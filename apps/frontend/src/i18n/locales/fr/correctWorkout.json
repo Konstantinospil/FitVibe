@@ -1,0 +1,7 @@
+{
+  "intro": "Modifiez ce qui n'est pas exact. Vos points sont recalculés après l'enregistrement. Le plan reste : décochez une série prévue que vous n'avez pas faite.",
+  "done": "Faite",
+  "save": "Enregistrer la correction",
+  "cancel": "Annuler",
+  "error": "La correction n'a pas pu être enregistrée. Vérifiez les valeurs et réessayez."
+}

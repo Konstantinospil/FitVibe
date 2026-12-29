@@ -60,11 +60,11 @@ export function FreshTotpDialog({ actionLabel, onConfirm, onCancel }: Props) {
       aria-labelledby="fresh-totp-title"
       aria-describedby="fresh-totp-description"
       style={{
-        border: "1px solid var(--color-border)",
+        border: "var(--control-border-width) solid var(--color-border)",
         borderRadius: "var(--radius-md)",
         background: "var(--color-surface)",
-        color: "var(--color-text)",
-        maxWidth: "min(90vw, 28rem)",
+        color: "var(--color-text-primary)",
+        maxWidth: "min(90vw, var(--modal-width-sm))",
       }}
     >
       <form onSubmit={(event) => void submit(event)} className="grid grid--gap-md">

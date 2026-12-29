@@ -114,8 +114,11 @@ describe("AC-1.9: Password Reset Security", () => {
       created_at: new Date(Date.now() - 16 * 60_000).toISOString(),
       expires_at: new Date(Date.now() + 60 * 60_000).toISOString(),
     });
-    await expect(authService.resetPassword("legacy-token", "NewValidPassword123!")).rejects.toMatchObject({
-      status: 400, code: "AUTH_INVALID_TOKEN",
+    await expect(
+      authService.resetPassword("legacy-token", "NewValidPassword123!"),
+    ).rejects.toMatchObject({
+      status: 400,
+      code: "AUTH_INVALID_TOKEN",
     });
     expect(mockAuthRepo.resetPasswordAtomic).not.toHaveBeenCalled();
   });
@@ -164,19 +167,17 @@ describe("AC-1.9: Password Reset Security", () => {
   it("propagates atomic transaction failure without falling back to partial writes", async () => {
     mockAuthRepo.resetPasswordAtomic.mockRejectedValue(new Error("transaction rolled back"));
 
-    await expect(
-      authService.resetPassword("valid-token", "NewValidPassword123!"),
-    ).rejects.toThrow("transaction rolled back");
+    await expect(authService.resetPassword("valid-token", "NewValidPassword123!")).rejects.toThrow(
+      "transaction rolled back",
+    );
 
     expect(mockAuthRepo.updateUserPassword).not.toHaveBeenCalled();
     expect(mockAuthRepo.markAuthTokensConsumed).not.toHaveBeenCalled();
-    expect(mockAuthRepo.revokeRefreshByUserId).not.toHaveBeenCalled();
+    expect(mockAuthRepo.revokeUserAuthStateAtomic).not.toHaveBeenCalled();
   });
 
   it("allows only the atomic claimant to succeed under concurrent reset attempts", async () => {
-    mockAuthRepo.resetPasswordAtomic
-      .mockResolvedValueOnce(true)
-      .mockResolvedValueOnce(false);
+    mockAuthRepo.resetPasswordAtomic.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
 
     const results = await Promise.allSettled([
       authService.resetPassword("valid-token", "PasswordOne123!"),

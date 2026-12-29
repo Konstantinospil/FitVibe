@@ -183,6 +183,15 @@ erDiagram
     uuid following_id PK_FK
   }
 
+  session_share_links {
+    uuid id PK
+    uuid session_id FK
+    uuid owner_id FK
+    text token UK
+    timestamptz created_at
+    timestamptz revoked_at
+  }
+
   feed_items {
     uuid id PK
     uuid owner_id FK
@@ -227,6 +236,8 @@ erDiagram
   session_exercises ||--o{ exercise_sets : logs
   session_exercises ||--o| planned_exercise_attributes : targets
   sessions ||--o| feed_items : published
+  sessions ||--o{ session_share_links : "opened by link"
+  users ||--o{ session_share_links : owns
   users ||--o{ followers : graph
   users ||--o{ user_points : awards
   users ||--o{ audit_log : "actor SET NULL"

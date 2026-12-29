@@ -22,6 +22,9 @@ const athleteRoutes = [
   "/insights",
   "/library",
   "/dashboard",
+  "/badges",
+  "/points",
+  "/social",
   "/settings",
   "/terms",
   "/privacy",
@@ -36,6 +39,12 @@ const conditionalRoutes = [
     fixture: "unconsumed registration link token (ADR-039)",
   },
   { mode: "public", path: "/reset-password", fixture: "unconsumed password-reset token" },
+  {
+    mode: "public",
+    path: "/shared",
+    fixture: "a share link (token after the #); asks for sign-in",
+  },
+  { mode: "athlete", path: "/shared", fixture: "a share link (token after the #)" },
   { mode: "public", path: "/terms-reacceptance", fixture: "authenticated legal reacceptance" },
   { mode: "athlete", path: "/terms-reacceptance", fixture: "outdated accepted legal version" },
   {
@@ -44,6 +53,11 @@ const conditionalRoutes = [
     fixture: "administrator password-policy gate",
   },
   { mode: "athlete", path: "/sessions/:id", fixture: "a session the athlete owns (dynamic id)" },
+  {
+    mode: "athlete",
+    path: "/sessions/:id/correct",
+    fixture: "a completed workout the athlete owns (dynamic id)",
+  },
   {
     mode: "athlete",
     path: "/start/:id",

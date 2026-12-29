@@ -8,13 +8,15 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-26
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
 The Library's Bookmarks tab lists the athlete's bookmarked workouts, most recently bookmarked first, from `GET /api/v1/feed/bookmarks` (50 by default, at most 100, with the total). Each opens the workout dialog. A workout that is no longer shared can still be copied and unbookmarked, but not nodded, commented on or reported.
+
+> The route differs from the first version of this criterion. ADR-079 records the decision.
 
 **SMART Criteria Checklist**:
 
@@ -53,4 +55,4 @@ Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-26
+**Last Updated**: 2026-12-28

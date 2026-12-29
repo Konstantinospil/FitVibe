@@ -13,9 +13,7 @@ export const AUTH_SECURITY_POLICY = {
     hashCost: 12,
   },
   account: {
-    usernameMinLength: 3,
-    usernameMaxLength: 50,
-    /** The alias edited in Settings (US-1.1-AC01). */
+    /** The name athletes see, at registration and in Settings (US-1.1-AC02, ADR-079). */
     aliasMinLength: 3,
     aliasMaxLength: 32,
     aliasChangeIntervalDays: 30,
@@ -38,6 +36,11 @@ export const AUTH_SECURITY_POLICY = {
     randomBytes: 32,
     minLength: 20,
     maxLength: 128,
+  },
+  // ADR-078: lets a person whose sign-in was refused accept the new terms.
+  termsAcceptance: {
+    cookieName: "fitvibe_terms",
+    ttlMinutes: 15,
   },
   timing: {
     minOperationMs: 300,

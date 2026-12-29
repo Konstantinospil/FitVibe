@@ -28,6 +28,8 @@ vi.mock("../../src/services/api", async () => {
     getFeedItemComments: vi.fn(),
     addComment: vi.fn(),
     deleteComment: vi.fn(),
+    reportComment: vi.fn(),
+    blockUser: vi.fn(),
   };
 });
 
@@ -264,6 +266,21 @@ describe("FeedWorkoutDialog", () => {
     expect(await screen.findByText("feedWorkout.report.sent")).toBeInTheDocument();
   });
 
+  it("blocks the athlete only after a confirmation, and closes (US-3.10)", async () => {
+    vi.mocked(api.blockUser).mockRejectedValueOnce(new Error("offline")).mockResolvedValue();
+    renderDialog();
+    fireEvent.click(await screen.findByRole("button", { name: "block.action(Ana)" }));
+    expect(screen.getByText("block.message(Ana)")).toBeInTheDocument();
+    expect(api.blockUser).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "block.confirm" }));
+    expect(await screen.findByText("block.error")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "block.confirm" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.blockUser).toHaveBeenLastCalledWith("ana");
+  });
+
   it("offers copying but no bookmark or report on the athlete's own workout", async () => {
     renderDialog(ownItem());
 
@@ -277,6 +294,24 @@ describe("FeedWorkoutDialog", () => {
   });
 
   describe("comments", () => {
+    it("blocks the author of a comment, and then asks for the comments again", async () => {
+      vi.mocked(api.blockUser).mockResolvedValue(undefined as never);
+      mocked.comments.mockResolvedValueOnce({
+        comments: [
+          comment(),
+          comment({ id: "c-2", author: { id: "owner-1", username: "ana", displayName: "Ana" } }),
+        ],
+      });
+      renderDialog();
+      fireEvent.click(await screen.findByRole("button", { name: "block.action(Bo)" }));
+      // The workout's owner is blocked from the workout itself, not a second time here.
+      expect(screen.getAllByRole("button", { name: "block.action(Ana)" })).toHaveLength(1);
+      fireEvent.click(screen.getByRole("button", { name: "block.confirm" }));
+      expect(await screen.findByText("feedWorkout.comments.empty")).toBeInTheDocument();
+      expect(api.blockUser).toHaveBeenCalledWith("bo");
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
     it("lists comments and posts a new one", async () => {
       mocked.comments.mockResolvedValue({ comments: [comment()] });
       mocked.addComment.mockResolvedValue(comment({ id: "c-2", body: "Nice" }));
@@ -301,6 +336,30 @@ describe("FeedWorkoutDialog", () => {
         expect(screen.getByLabelText("feedWorkout.comments.add")).toHaveValue(""),
       );
       expect(mocked.clone).not.toHaveBeenCalled();
+    });
+
+    it("reports someone else's comment with a reason, but not one's own (US-3.7-AC01)", async () => {
+      mocked.comments.mockResolvedValue({
+        comments: [
+          comment(),
+          comment({ id: "c-2", author: { id: VIEWER, username: "me", displayName: "Me" } }),
+        ],
+      });
+      vi.mocked(api.reportComment).mockResolvedValue();
+      renderDialog();
+      const open = await screen.findAllByRole("button", {
+        name: "feedWorkout.comments.reportTitle",
+      });
+      expect(open).toHaveLength(1);
+      fireEvent.click(open[0]);
+
+      const form = screen.getByRole("region", { name: "feedWorkout.comments.reportTitle" });
+      fireEvent.change(within(form).getByLabelText("feedWorkout.report.reason"), {
+        target: { value: "  Insult " },
+      });
+      fireEvent.click(within(form).getByRole("button", { name: "feedWorkout.report.confirm" }));
+      expect(await within(form).findByText("feedWorkout.report.sent")).toBeInTheDocument();
+      expect(api.reportComment).toHaveBeenCalledWith("c-1", { reason: "Insult" });
     });
 
     it("lets the athlete remove their own comment", async () => {

@@ -1,0 +1,20 @@
+{
+  "title": "Photos de progression",
+  "add": "Ajouter une photo de progression",
+  "day": "Prise le",
+  "invalidDay": "Choisissez un jour qui n'est pas dans le futur.",
+  "choose": "Choisir une photo",
+  "chooseOther": "Choisir une autre photo",
+  "save": "Enregistrer la photo",
+  "previewAlt": "La photo choisie",
+  "unreadable": "Cette photo n'a pas pu être lue. Choisissez-en une autre.",
+  "open": "Ouvrir la photo de progression du {{date}}",
+  "alt": "Photo de progression du {{date}}",
+  "empty": "Aucune photo de progression pour le moment.",
+  "emptyDay": "Aucune photo de progression ce jour-là.",
+  "loadError": "Vos photos de progression n'ont pas pu être chargées.",
+  "delete": "Supprimer la photo",
+  "deleteTitle": "Supprimer cette photo ?",
+  "deleteMessage": "La photo est supprimée définitivement. Cette action est irréversible.",
+  "deleteError": "La photo n'a pas pu être supprimée. Réessayez."
+}

@@ -36,6 +36,15 @@ Enables coaches to efficiently create, manage, and distribute standardized train
 - [US-12.3: Exercise Parameter Modification](../d.User_stories/US-12.3-exercise-parameter-modification.md)
 - [US-12.4: Coach-Athlete Relationship Management](../d.User_stories/US-12.4-coach-athlete-relationship-management.md)
 
+## Origin of the Criteria
+
+The first version of these stories (#133 to #136) had 18 criteria. On 28 December 2026 they were compared with this epic (#808, C6):
+
+- **16 are carried over** into 17 criteria of US-12.1 to US-12.4. Each one names its origin. The numbers differ, because the stories were renumbered: relationships are US-12.4 now, and training units US-12.1.
+- **2 are dropped.** #136 was a separate story for tests: at least 90 % coverage (US-12.4-AC01) and one browser test of the whole path (US-12.4-AC02). Every criterion now names its own tests, and the coverage gate in CI applies to all code.
+
+All of them are Proposed. The epic stays deferred past the MVP (#263).
+
 ## Dependencies
 
 ### Epic Dependencies

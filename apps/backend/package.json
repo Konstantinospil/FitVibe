@@ -1,6 +1,6 @@
 {
   "name": "@fitvibe/backend",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "type": "commonjs",
   "main": "dist/server.js",
@@ -14,6 +14,7 @@
     "test:coverage": "jest --coverage",
     "test:integration": "RUN_INTEGRATION_TESTS=1 jest --runInBand --testMatch=\"**/integration/**/*.test.ts\" --testPathIgnorePatterns=\"/node_modules/|verification-resend-limit\\.test\\.ts$|login-enumeration\\.test\\.ts$\"",
     "openapi:build": "node scripts/generate-openapi.mjs",
+    "logs:user-hash": "tsx src/db/scripts/log-user-hash.ts",
     "db:retention": "tsx src/db/scripts/run-retention.ts",
     "db:rotate-secrets": "tsx src/db/scripts/rotate-secrets.ts",
     "db:migrate": "tsx src/db/scripts/migrate.ts",

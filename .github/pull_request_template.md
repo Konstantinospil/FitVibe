@@ -140,7 +140,7 @@ Related to #
 
 ### Accessibility
 
-- [ ] WCAG 2.1 AA compliance maintained
+- [ ] WCAG 2.2 AA compliance maintained
 - [ ] Keyboard navigation works
 - [ ] Screen reader compatibility verified
 - [ ] ARIA labels added where needed

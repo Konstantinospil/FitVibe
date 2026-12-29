@@ -4,11 +4,11 @@
 
 **AC ID**: US-2.1-AC01  
 **Story ID**: [US-2.1](../d.User_stories/US-2.1-exercise-crud.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-28  
 **Completed**: 2025-12-14
 
 ---
@@ -31,15 +31,11 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Evidence Required
 
-- DB snapshot showing created exercise
-- UI screenshots showing exercise creation
-- API response times
+- `tests/backend/integration/exercise-search.integration.test.ts`: "saves an exercise with every field within 500 ms (US-2.1-AC01)"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52375236235](https://github.com/Konstantinospil/FitVibe/actions/runs/52375236235) (pull request #809 at `e010cd43`, every blocking job green), with the tests named above.
 
 ## Related Artifacts
 
@@ -51,6 +47,4 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

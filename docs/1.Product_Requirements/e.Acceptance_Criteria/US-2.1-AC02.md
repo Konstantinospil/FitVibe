@@ -4,7 +4,7 @@
 
 **AC ID**: US-2.1-AC02  
 **Story ID**: [US-2.1](../d.User_stories/US-2.1-exercise-crud.md)  
-**Status**: Done  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
@@ -31,14 +31,11 @@ Integration tests verify update functionality and access control.
 
 ## Evidence Required
 
-- Update tests showing successful modification
-- Access control verification showing 403 for unauthorized
+- `tests/backend/integration/global-exercises.integration.test.ts`: "edits and archives, and records every change"; "answers 403 when an athlete tries to create, edit or archive one"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Not verified: the criterion says `PATCH`, the API offers `PUT /api/v1/exercises/:id`. #382 decides which one stays.
 
 ## Related Artifacts
 
@@ -50,6 +47,4 @@ Integration tests verify update functionality and access control.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

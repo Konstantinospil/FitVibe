@@ -1,7 +1,7 @@
 # ADR-056: How the age gate is enforced on the server
 
 **Date:** 2026-12-06
-**Status:** Proposed
+**Status:** Accepted (2026-12-28, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-054 §8 (age-based access), ADR-055 (shared building blocks), ADR-052 (reusable workouts), ADR-053 (nods), FR-017, E24, US-24.2-AC01, US-24.2-AC02, US-24.2-AC03, Issues #730, #732, #735, #736
 
@@ -36,13 +36,13 @@ Every refusal is `403` with code `E.USER.AGE_RESTRICTED` and message `AGE_RESTRI
 
 The checks are in the services, not in route middleware, because whether a request is gated depends on its body (a visibility) and the same services back more than one route.
 
-| Route                                                           | Gate                                                                                                         |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `POST /sessions`, `PATCH /sessions/:id`                         | A requested `visibility` other than `private` is refused. Sending `private` (stop sharing) is always allowed |
-| `POST /sessions/:id/clone`, `POST /sessions/:id/recurrence`     | A requested visibility other than private is refused; see section 4 for an inherited one                     |
-| `POST /feed/session/:id/publish`, `POST /feed/session/:id/link` | Refused for a restricted owner (after the ownership check, so others still get `E.FEED.NOT_OWNER`)           |
-| `POST /feed/item/:id/comments`                                  | Refused for a restricted author (after the visibility check, so a hidden item stays hidden)                  |
-| `PATCH /workouts/:id`                                           | `visibility: "public"` is refused; renaming and making it private stay open                                  |
+| Route                                                       | Gate                                                                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `POST /sessions`, `PATCH /sessions/:id`                     | A requested `visibility` other than `private` is refused. Sending `private` (stop sharing) is always allowed |
+| `POST /sessions/:id/clone`, `POST /sessions/:id/recurrence` | A requested visibility other than private is refused; see section 4 for an inherited one                     |
+| `POST /feed/session/:id/publish`, `POST /share-links`       | Refused for a restricted owner (after the ownership check, so others still get that refusal)                 |
+| `POST /feed/item/:id/comments`                              | Refused for a restricted author (after the visibility check, so a hidden item stays hidden)                  |
+| `PATCH /workouts/:id`                                       | `visibility: "public"` is refused; renaming and making it private stay open                                  |
 
 Reading the feed and the Billboard, nods, bookmarks, copying, follows, deleting one's own comments and every private feature stay open, as ADR-054 §8 says.
 
@@ -97,7 +97,8 @@ When a copy would inherit a visibility other than private and the account is res
 
 ## Status Log
 
-| Version | Date       | Change                                                           | Author                             |
-| ------- | ---------- | ---------------------------------------------------------------- | ---------------------------------- |
-| v1.0    | 2026-12-06 | Initial draft                                                    | FitVibe team (drafted with Claude) |
-| v1.1    | 2026-12-07 | §6: set-once date of birth, owner-only in responses (#733, #734) | FitVibe team (drafted with Claude) |
+| Version | Date       | Change                                                                                                                                                                                                       | Author                             |
+| ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| v1.0    | 2026-12-06 | Initial draft                                                                                                                                                                                                | FitVibe team (drafted with Claude) |
+| v1.1    | 2026-12-07 | §6: set-once date of birth, owner-only in responses (#733, #734)                                                                                                                                             | FitVibe team (drafted with Claude) |
+| v1.2    | 2026-12-28 | Compared with the code (#808 C7): every gate, code, limit and audit entry is as described. The same module now also holds the age for daily tracking (13, ADR-068) and the adult check for fasting (ADR-065) | FitVibe team (drafted with Claude) |

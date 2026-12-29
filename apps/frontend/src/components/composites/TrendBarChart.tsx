@@ -117,6 +117,7 @@ function TrendBarChart({
         </Button>
       </figcaption>
 
+      {/* architecture-inline: javascript-hover -- Shows the value of one bar, which CSS can't do. */}
       <div ref={plotRef} className="trend-chart__plot" onPointerLeave={() => setHovered(null)}>
         <span className="trend-chart__max text-secondary" aria-hidden="true">
           {formatValue(max)}
@@ -155,6 +156,7 @@ function TrendBarChart({
                   y={0}
                   width={slot}
                   height={GEOMETRY.height}
+                  // architecture-inline: javascript-hover -- Shows the value of one bar, not an effect.
                   onPointerEnter={() => setHovered(index)}
                 />
               </g>

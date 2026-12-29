@@ -104,8 +104,11 @@ export function loadModerationBlocklist(): string[] {
   );
 }
 
-export async function fetchStatsForFeedItem(feedItemId: string): Promise<FeedItemStats> {
-  const map = await getFeedItemStats([feedItemId]);
+export async function fetchStatsForFeedItem(
+  feedItemId: string,
+  viewerId: string,
+): Promise<FeedItemStats> {
+  const map = await getFeedItemStats([feedItemId], viewerId);
   return map.get(feedItemId) ?? { nods: 0, comments: 0 };
 }
 

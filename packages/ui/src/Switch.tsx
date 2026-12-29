@@ -1,6 +1,6 @@
 import type React from "react";
 import { forwardRef, useId, useState } from "react";
-export type SwitchState = "inactive" | "active" | "hover" | "disabled";
+export type SwitchState = "inactive" | "active" | "disabled";
 export interface SwitchProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "type" | "style" | "className"
@@ -28,17 +28,10 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     const generatedId = useId(),
       switchId = id ?? generatedId,
       helperId = helperText ? `${switchId}-helper` : undefined;
-    const [hovered, setHovered] = useState(false),
-      [uncontrolledChecked, setUncontrolledChecked] = useState(Boolean(defaultChecked));
+    const [uncontrolledChecked, setUncontrolledChecked] = useState(Boolean(defaultChecked));
     const controlled = checked !== undefined,
       isChecked = controlled ? Boolean(checked) : uncontrolledChecked;
-    const state: SwitchState = disabled
-      ? "disabled"
-      : hovered
-        ? "hover"
-        : isChecked
-          ? "active"
-          : "inactive";
+    const state: SwitchState = disabled ? "disabled" : isChecked ? "active" : "inactive";
     return (
       <div
         className={className}
@@ -47,11 +40,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
         data-checked={isChecked || undefined}
         style={style}
       >
-        <label
-          htmlFor={switchId}
-          onMouseEnter={() => !disabled && setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
-        >
+        <label htmlFor={switchId}>
           <span aria-hidden="true" data-slot="switch-track">
             <span data-slot="switch-thumb" />
           </span>

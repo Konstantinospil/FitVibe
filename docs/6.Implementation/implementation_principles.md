@@ -625,13 +625,37 @@ The repository enforces the #302 authority decisions through the required **Arch
 
 The zero-tolerance scope is the set of backend/frontend authority surfaces explicitly classified and remediated by #302–#306. This is a governed-surface list, not a grandfather baseline: every listed surface must remain at zero violations, and newly remediated surfaces must be added to the checker when they become governed.
 
-The gate has three independent diagnostics and deliberately has **no grandfather/baseline file**:
+The CI job `Architecture & Hardcoding` runs two checks. The first, `check-architecture-hardcoding.mjs`, tolerates nothing. It has three independent diagnostics and deliberately has **no grandfather/baseline file**:
 
 1. **Backend policy authority** — business modules must not bypass validated configuration with direct `process.env`, direct rate-limiter construction is centralized, and security/gamification-sensitive services may not reintroduce policy literals that belong to governed, deployment, coded-invariant, or persisted authorities.
-2. **Frontend design-token compliance** — TSX code must use semantic tokens instead of raw hex/RGB/HSL color literals. A true data-value color may be retained only with a narrow inline `architecture-token: data-value -- <reason>` explanation.
+2. **Frontend design-token compliance** — TSX code must use semantic tokens instead of raw hex/RGB/HSL color literals. A true data-value color may be retained only with a narrow inline `architecture-token: data-value -- <reason>` explanation. Inline styles in TSX (athlete app, Backoffice and `packages/ui`) are checked for four more things (#414):
+   - fixed sizes, such as `13px`, `0.9rem`, a bare `77` or a length inside `calc()`. Relative sizes (`%`, `vh`, `fr`) are fine;
+   - fixed shadows;
+   - the same inline style, with three or more declarations, used more than once. It belongs in a shared component or class;
+   - hover effects in JavaScript. They belong in CSS (`:hover`).
+
+   An exception needs `architecture-inline: <rule> -- <reason>` on the same or the previous line. The rules and their tests are in `tests/qa/inline-style-core.mjs` and `tests/qa/design-authority-core.test.mjs`.
 3. **Frontend component reuse** — feature pages use canonical UI primitives for buttons and ordinary text/select/textarea inputs. Native checkbox/radio/range/file/hidden/color inputs remain allowed while no shared primitive exists. Any other exception must be explicitly enumerated by the checker and documented.
 
 Backend implementation constants in sensitive policy files are exceptional. If a literal is genuinely algorithmic rather than runtime/product/security policy, the preceding or same line must contain `architecture-policy: implementation-constant -- <concrete reason>`. This is a narrow code-local exception, not a blanket suppression.
+
+The second check, `audit-maintainability.mjs`, does have a baseline: `tests/qa/baseline/maintainability.json`. It records the findings that existed on 27 November 2026 per rule and file. A file may never get worse, and an improvement has to be recorded with `--update-baseline`, so the numbers only go down.
+
+What the baseline tolerates on 28 December 2026 (1,086 findings):
+
+| Rule | Findings |
+| --- | --- |
+| Numbers without a name in TypeScript | 776 |
+| Fixed sizes in stylesheets | 206 |
+| Repeated CSS blocks | 42 |
+| Copied functions | 24 |
+| CSS that repeats a shared component | 13 |
+| Copied lists | 11 |
+| Custom properties defined outside the token files | 9 |
+| Fixed column counts | 3 |
+| References to undefined tokens | 2 |
+
+An exception needs `maintainability: <rule> -- <reason>`. `node tests/qa/audit-maintainability.mjs --list <rule>` shows the findings of one rule.
 
 Local reproduction:
 
@@ -642,4 +666,4 @@ pnpm architecture:frontend-reuse
 pnpm architecture:check
 ```
 
-New violations must be fixed at their authority layer; do not weaken the checker, add a baseline, or create meaningless constants merely to make CI green.
+New violations must be fixed at their authority layer; do not weaken the checker, add a baseline to the first check, raise the baseline of the second, or create meaningless constants merely to make CI green.

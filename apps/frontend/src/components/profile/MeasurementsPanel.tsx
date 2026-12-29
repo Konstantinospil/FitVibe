@@ -8,6 +8,7 @@ import { RetryErrorPanel, StatusPanel } from "../composites/StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "../composites/TrainingSurface";
 import { MeasurementPickerDialog } from "./MeasurementPickerDialog";
 import { MeasurementValueDialog } from "./MeasurementValueDialog";
+import { ProgressPhotos } from "../tracking/ProgressPhotos";
 import { WeightImportDialog } from "../tracking/WeightImportDialog";
 import { formatMeasuredOn, formatMeasurement } from "../../lib/measurements/format";
 import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
@@ -109,6 +110,8 @@ export const MeasurementsPanel: React.FC<MeasurementsPanelProps> = ({ day }) => 
           ))}
         </ul>
       )}
+      {/* A new day starts on its own first page. */}
+      {category === "bio" ? <ProgressPhotos key={day} day={day} /> : null}
       {editing ? (
         <MeasurementValueDialog
           category={category}

@@ -1,6 +1,6 @@
 import type React from "react";
 import { Suspense, lazy } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import PublicPageLayout from "../components/PublicPageLayout";
 import Login from "../pages/Login";
 import { LoadingFallback } from "../components/LoadingFallback";
@@ -36,6 +36,11 @@ const Privacy = lazy(async () => {
 const Cookie = lazy(() => import("../pages/Cookie"));
 const Contact = lazy(() => import("../pages/Contact"));
 const TermsReacceptance = lazy(() => import("../pages/TermsReacceptance"));
+
+/** Asks for sign-in and comes back to the share link afterwards (US-3.11). */
+const SignInFirst: React.FC = () => (
+  <Navigate to="/login" replace state={{ from: useLocation() }} />
+);
 
 const PublicRoutes: React.FC = () => (
   <Suspense fallback={<LoadingFallback />}>
@@ -81,6 +86,7 @@ const PublicRoutes: React.FC = () => (
         }
       />
       <Route path="/terms-reacceptance" element={<TermsReacceptance />} />
+      <Route path="/shared" element={<SignInFirst />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   </Suspense>

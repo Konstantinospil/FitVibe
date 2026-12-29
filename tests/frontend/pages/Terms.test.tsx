@@ -168,9 +168,7 @@ describe("Terms page", () => {
 
     renderTerms();
 
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Accept Terms and Conditions" }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: "Accept Terms and Conditions" }));
 
     await waitFor(() => {
       expect(acceptTerms).toHaveBeenCalledWith({ terms_accepted: true });
@@ -204,9 +202,7 @@ describe("Terms page", () => {
     renderTerms();
 
     fireEvent.click(await screen.findByRole("button", { name: "Revoke consent" }));
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Revoke consent and log out" }),
-    );
+    fireEvent.click(await screen.findByRole("button", { name: "Revoke consent and log out" }));
 
     await waitFor(() => expect(revokeTerms).toHaveBeenCalled());
     expect(authState.signOut).toHaveBeenCalled();

@@ -55,7 +55,7 @@ Legal compliance requirement that builds user trust. GDPR compliance is mandator
 
 ## Success Criteria
 
-- Users can export their data within ≤24h
+- Users can download their data directly in Settings (ADR-076)
 - Users can delete their account with proper cleanup
 - Consent management works correctly
 - Privacy settings are effective

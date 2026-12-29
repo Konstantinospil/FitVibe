@@ -7,13 +7,14 @@ import {
   scheduleGamificationReconciliation,
 } from "../points/gamification-projection.service.js";
 import {
-  upsertFollower,
+  followUnlessBlocked,
   deleteFollower,
   listFollows,
   countFollows,
   findFollowedAmong,
   insertBlock,
   deleteBlock,
+  listBlocks,
   hasBlockRelation,
   isFollowing,
   type FollowDirection,
@@ -41,7 +42,9 @@ export async function followUserByAlias(
     throw new HttpError(403, "E.FEED.FOLLOW_NOT_ALLOWED", "FEED_FOLLOW_NOT_ALLOWED");
   }
 
-  await upsertFollower(followerId, targetUser.id);
+  if (!(await followUnlessBlocked(followerId, targetUser.id))) {
+    throw new HttpError(403, "E.FEED.BLOCKED", "FEED_BLOCKED");
+  }
   try {
     await evaluateBadgesForFollow(followerId);
   } catch (error) {
@@ -122,6 +125,31 @@ export async function listUserFollows(
       displayName: row.display_name,
       followedAt: row.followed_at,
       viewerFollows: followed.has(row.user_id),
+    })),
+    total,
+    ...page,
+  };
+}
+
+export interface BlockListResult {
+  blocked: Array<{ id: string; username: string; displayName: string; blockedAt: string }>;
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** The athletes this athlete has blocked. Only they can read it, and nobody learns who blocked them. */
+export async function listBlockedUsers(
+  userId: string,
+  page: { limit: number; offset: number },
+): Promise<BlockListResult> {
+  const { rows, total } = await listBlocks(userId, page);
+  return {
+    blocked: rows.map((row) => ({
+      id: row.user_id,
+      username: row.username,
+      displayName: row.display_name,
+      blockedAt: row.blocked_at,
     })),
     total,
     ...page,

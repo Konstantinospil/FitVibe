@@ -1,4 +1,5 @@
 import type { Knex } from "knex";
+import { logger } from "../../config/logger.js";
 import { db } from "../../db/connection.js";
 import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
 import type { ScheduleWindow } from "./sessions.schedule.js";
@@ -250,7 +251,8 @@ function toSessionInterval(value: DatabaseInterval): string | null {
   return `P${date}${time ? `T${time}` : date ? "" : "T0S"}`;
 }
 
-const PLANNED_SET_COLUMNS = [
+/** Columns of a set's prescription; all empty for a set without a target (ADR-042). */
+export const PLANNED_SET_COLUMNS = [
   "planned_reps",
   "planned_weight_kg",
   "planned_distance_m",
@@ -633,8 +635,16 @@ export async function cancelSession(
   });
 }
 
+/**
+ * Runs after a workout is saved. A failure is only logged: an error would tell the
+ * client to try again and save the workout twice.
+ */
 export async function refreshSessionSummary(concurrent = true): Promise<void> {
-  await db.raw("SELECT public.refresh_session_summary(?)", [concurrent]);
+  try {
+    await db.raw("SELECT public.refresh_session_summary(?)", [concurrent]);
+  } catch (err) {
+    logger.error({ err }, "[sessions] Could not refresh the session summary");
+  }
 }
 
 export interface ScheduledSessionWindow {

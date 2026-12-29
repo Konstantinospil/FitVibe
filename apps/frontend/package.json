@@ -1,12 +1,12 @@
 {
   "name": "@fitvibe/frontend",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.build.json && vite build",
     "build:visual": "node ./scripts/build-visual.mjs",
-    "build:client": "USE_REACT=true tsc -p tsconfig.build.json && USE_REACT=true vite build",
+    "build:client": "USE_REACT=true tsc -p tsconfig.build.json && USE_REACT=true vite build && node ./scripts/check-startup-chunk.mjs",
     "build:server": "SSR=true vite build --ssr src/ssr/render.tsx",
     "build:static": "tsx scripts/generate-static.ts",
     "build:ssr": "pnpm build:client && pnpm build:server && pnpm build:static",

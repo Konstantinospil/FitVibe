@@ -38,7 +38,7 @@ import {
   AcceptPrivacyPolicySchema,
   ResendVerificationSchema,
 } from "./auth.schemas.js";
-import { requireAccessToken } from "./auth.middleware.js";
+import { accessTokenOrTermsPass, requireAccessToken } from "./auth.middleware.js";
 import { asyncHandler } from "../../utils/async-handler.js";
 import twoFactorRoutes from "./two-factor.routes.js";
 import { administratorPasswordPolicyStatus } from "./admin-password-policy.controller.js";
@@ -158,7 +158,7 @@ authRouter.post(
 authRouter.post(
   "/terms/accept",
   rateLimit("auth_terms_accept"),
-  requireAccessToken,
+  accessTokenOrTermsPass,
   validate(AcceptTermsSchema),
   asyncHandler(acceptTerms),
 );

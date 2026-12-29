@@ -59,6 +59,7 @@ The Backoffice is the preferred surface for operational administration such as u
 
 ### Security
 
+- **Second Factor**: Both surfaces ask an account with two-factor sign-in for its code or a backup code (#813)
 - **Authorization Checks**: All admin endpoints enforce role=admin
 - **No IDOR**: No Insecure Direct Object Reference vulnerabilities
 - **Audit Trail**: Complete audit trail for all admin actions

@@ -7,10 +7,10 @@
 
 id: ADR-009
 title: "Global Exercise Library Ownership Model"
-status: "Proposed"
+status: "Accepted"
 date: "2025-10-13"
 owners: ["Dr. Konstantinos Pilpilidis"]
-version: "1.0"
+version: "1.2"
 links:
 
 - TDD §4.3: "Exercises module"
@@ -24,26 +24,31 @@ FitVibe ships a **global exercise library** (curated by admins) but must allow u
 
 ## Decision
 
-Use **admin‑owned global records** where `owner_id IS NULL`. **User‑owned** exercises have `owner_id = <user_id>`. Enforce **normalized uniqueness**: `UNIQUE (lower(name), COALESCE(owner_id, '00000000-0000-0000-0000-000000000000'))`.
+Use **admin‑owned global records** where `owner_id IS NULL`. **User‑owned** exercises have `owner_id = <user_id>`. Enforce **normalized uniqueness** among exercises that aren't archived: the unique index `exercises_owner_name_active_unique` on `(owner_id, lower(btrim(name)))`, `NULLS NOT DISTINCT`, `WHERE archived_at IS NULL`. All global exercises count as one owner.
 
 ### Rules
 
-- Global exercises: created/edited by admins; visible to all.
-- Users may **fork** a global exercise to customize fields (name, cues, defaults). Forks become **user‑owned** records linked by `source_exercise_id`.
-- Lookup order: prefer **user‑owned** overrides; fall back to global.
-- De-duplication: app suggests globals when a user creates a similar (case/locale-insensitive) name.
-- Localization: names and cues stored in `exercise_translations` per locale; uniqueness applies to a **canonical slug**.
+- Global exercises are created, edited and archived by administrators in the Backoffice. Every athlete sees them.
+- Athletes create their own exercises. These are private unless their owner makes them public (`is_public`); a public one can be found by everyone and changed only by its owner.
+- The list holds the athlete's own, the global and the public exercises together, sorted by name. None of them hides another: an own exercise may have the same name as a global one.
+- A name that the same owner already uses is refused with `409 EXERCISE_DUPLICATE`. The app doesn't suggest similar global exercises.
+- Exercises have one name and descriptions in English and German (`description_en`, `description_de`). Names aren't translated.
+- Archiving hides an exercise and keeps its record. Workouts keep the name as it was when they were logged (`session_exercises.exercise_name`).
 
-### Data Model (key fields)
+### Not built
 
-- `exercises(id, owner_id NULLABLE, source_exercise_id NULLABLE, slug, primary_muscle, equipment, created_at, updated_at)`
-- Constraint for normalized uniqueness as above.
+The first version of this decision also described copies of global exercises that stay linked to their source (`source_exercise_id`), own exercises that take the place of global ones, suggestions of similar names, a `slug`, and translated names (`exercise_translations`). None of it was built and no requirement asks for it. An athlete who wants a changed version creates an own exercise. Building any of it needs a new decision.
+
+### Data model (key fields)
+
+- `exercises(id, owner_id NULLABLE, name, type_code, muscle_group, equipment, tags, is_public, description, description_de, archived_at)`
+- The unique index above.
 
 ## Consequences
 
 - Clean separation of curated vs. personal content.
-- Admin updates do not override user customizations.
-- Slightly more complex lookups and uniqueness checks.
+- Changes by an administrator never touch an athlete's own exercises.
+- The list can hold two exercises with the same name, one own and one global.
 
 ## Alternatives Considered
 
@@ -52,14 +57,12 @@ Use **admin‑owned global records** where `owner_id IS NULL`. **User‑owned** 
 
 ## QA & Acceptance
 
-- Tests for uniqueness across global/user scopes.
-- Forking keeps links; renames maintain uniqueness constraints.
-- Search returns user fork first if present.
-
-## Backout Plan
-
-If forks add too much complexity, fallback to **global + per-user alias table** while keeping uniqueness on slugs.
+- `tests/backend/integration/exercise-name-uniqueness.integration.test.ts`: unique names per owner, also for simultaneous requests.
+- `tests/backend/integration/global-exercises.integration.test.ts`: management, access, and what athletes are offered.
+- `tests/backend/integration/exercise-snapshots.integration.test.ts`: names in recorded workouts.
 
 ## Change Log
 
 - **1.0 (2025-10-13):** Initial proposal.
+- **1.1 (2026-12-27):** The name of an archived exercise can be used again (ADR-072). The database now enforces the rule (migration `202612270001`, #808 A1).
+- **1.2 (2026-12-28):** Describes what is built (#808 C7). Linked copies, precedence of own exercises, suggestions, slugs and translated names are listed as not built.

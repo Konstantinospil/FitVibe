@@ -323,6 +323,7 @@ export async function truncateAll(): Promise<void> {
     "planned_exercise_attributes",
     "personal_records",
     "session_exercises",
+    "session_share_links",
     "sessions",
     "plans",
     "exercises",

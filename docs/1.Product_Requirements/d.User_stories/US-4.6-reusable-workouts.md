@@ -5,7 +5,7 @@
 **Story ID**: US-4.6  
 **Epic ID**: [E4](../b.Epics/E4-planner-completion.md)  
 **Title**: Reusable Workouts  
-**Status**: Progressing  
+**Status**: Done  
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2026-12-04  
@@ -50,13 +50,13 @@ A workout is a named pointer to the planned structure of one of the athlete's ow
 
 ## Definition of Done
 
-- [ ] All acceptance criteria met
-- [ ] Code implemented and reviewed
-- [ ] Tests written and passing (≥80% coverage)
+- [x] All acceptance criteria met
+- [x] Code implemented and reviewed
+- [x] Tests written and passing (≥80% coverage)
 - [x] Documentation updated
-- [ ] Evidence collected for all ACs
+- [x] Evidence collected for all ACs
 
 ---
 
-**Last Updated**: 2026-12-04  
+**Last Updated**: 2026-12-28
 **Next Review**: when the reusable-workouts evidence has passed in CI on `feature`

@@ -77,21 +77,13 @@
     "profileFieldsHelp": "Les autres ne voient encore nulle part votre adresse e-mail, votre poids ni votre niveau. Ces trois choix s'appliqueront dès que les profils seront visibles."
   },
   "dataExport": {
-    "export": "Exporter mes données",
-    "title": "Exporter vos données",
-    "description": "Téléchargez une copie de vos données personnelles stockées dans FitVibe, y compris le profil, les séances, les exercices et la progression.",
-    "whatIncluded": "Ce qui est inclus :",
-    "profile": "Informations de profil",
-    "sessions": "Toutes les séances d'entraînement",
-    "exercises": "Bibliothèque d’exercices",
-    "progress": "Données de progression et d'analyse",
-    "settings": "Paramètres du compte",
-    "processingTime": "L'export se télécharge immédiatement sous forme de fichier ZIP.",
-    "download": "Télécharger l'export",
-    "success": "Export lancé",
-    "successMessage": "Votre export de données a été téléchargé",
-    "failed": "Échec de l'export",
-    "failedMessage": "Impossible d'exporter les données. Veuillez réessayer."
+    "title": "Vos données",
+    "description": "Téléchargez tout ce que FitVibe conserve sur vous : profil, séances, mesures, Journal, points, photos et activité du compte. Vous recevez un fichier ZIP avec vos données au format JSON et vos images.",
+    "rights": "Pourquoi FitVibe utilise vos données, qui les reçoit, combien de temps elles sont conservées et quels sont vos droits est expliqué dans la",
+    "privacyLink": "Politique de confidentialité",
+    "download": "Télécharger mes données",
+    "error": "Vos données n'ont pas pu être téléchargées. Réessayez.",
+    "tooMany": "Vous pouvez télécharger vos données deux fois par heure. Réessayez plus tard."
   },
   "introDescription": "Gérez votre profil, votre confidentialité, votre sécurité et votre compte.",
   "security": {

@@ -1,10 +1,13 @@
 import type React from "react";
 import { lazy, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@fitvibe/ui";
+import { Button, TextLink } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { getUserBadges, getVibeStandings, type VibeStanding } from "../services/api";
 import { getMyVibeformProfile } from "../lib/vibeform/api";
+import { badgeText } from "../lib/badges/badgeText";
+import { SOCIAL_PATH } from "../lib/social/shareLinks";
 import { vibeLevelFormat } from "../lib/vibes/level";
 import {
   VibeformConstellation,
@@ -114,6 +117,9 @@ const Dashboard: React.FC = () => {
               </div>
             ) : null}
             <p className="typography-supporting text-secondary">{t("dashboard.levelNote")}</p>
+            <TextLink as={Link} to="/points">
+              {t("dashboard.pointsHistoryLink")}
+            </TextLink>
           </>
         )}
       </TrainingPanel>
@@ -125,6 +131,9 @@ const Dashboard: React.FC = () => {
       <LateTrainingPanel title={t("follow.title")}>
         <FollowsPanel />
       </LateTrainingPanel>
+      <TextLink as={Link} to={SOCIAL_PATH}>
+        {t("dashboard.socialLink")}
+      </TextLink>
 
       <TrainingPanel title={t("dashboard.badgesTitle")}>
         {badgesQuery.isError ? (
@@ -141,15 +150,17 @@ const Dashboard: React.FC = () => {
             {badgesQuery.data.badges.map((badge) => (
               <TrainingSummaryCard
                 key={badge.id}
-                title={badge.name}
-                meta={badge.category || badge.rarity}
-                supporting={badge.description}
+                title={badgeText(t, badge).name}
+                supporting={badgeText(t, badge).description}
               />
             ))}
           </div>
         ) : (
           <div className="training-empty">{t("dashboard.noBadges")}</div>
         )}
+        <TextLink as={Link} to="/badges">
+          {t("badges.all")}
+        </TextLink>
       </TrainingPanel>
 
       <TrainingPanel title={t("dashboard.fitnessTestTitle")}>

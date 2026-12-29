@@ -38,8 +38,13 @@ let installed = false;
 let reportsSent = 0;
 const reported = new Set<string>();
 
+/** Also used by the page server, which removes IDs as well (ssr/serverLog.ts). */
+export function withoutPersonalData(value: string): string {
+  return value.replace(URL_QUERY_OR_FRAGMENT, "").replace(EMAIL_PATTERN, "[email]");
+}
+
 function sanitize(value: string, limit: number): string {
-  return value.replace(URL_QUERY_OR_FRAGMENT, "").replace(EMAIL_PATTERN, "[email]").slice(0, limit);
+  return withoutPersonalData(value).slice(0, limit);
 }
 
 function describe(reason: unknown): { message: string; stack?: string } {

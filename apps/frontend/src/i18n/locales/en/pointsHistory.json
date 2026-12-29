@@ -1,0 +1,15 @@
+{
+  "title": "Points history",
+  "intro": "Every time you earned points, newest first.",
+  "session": "Workout: {{title}}",
+  "untitledSession": "Workout",
+  "streak": "Streak of {{days}} days",
+  "seasonal": "Bonus: {{name}}",
+  "other": "Other points",
+  "open": "Open workout",
+  "more": "Show more",
+  "empty": "No points yet. Complete a workout to earn some.",
+  "loading": "Loading points…",
+  "error": "Your points couldn't be loaded.",
+  "back": "Back to the Dashboard"
+}

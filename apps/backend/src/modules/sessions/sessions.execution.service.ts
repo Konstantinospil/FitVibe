@@ -245,11 +245,15 @@ async function run(
   action: string,
   command: (trx: Knex.Transaction, session: ActiveSession) => Promise<Record<string, unknown>>,
 ): Promise<SessionWithExercises> {
-  const metadata = await db.transaction(async (trx) => {
+  const { metadata, updated } = await db.transaction(async (trx) => {
     const session = await lockActiveSession(trx, userId, sessionId);
     const details = await command(trx, session);
     await trx("sessions").where({ id: sessionId }).update({ updated_at: new Date().toISOString() });
-    return details;
+    const saved = await getSessionWithDetails(sessionId, userId, {}, trx);
+    if (!saved) {
+      throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
+    }
+    return { metadata: details, updated: saved };
   });
   await insertAudit({
     actorUserId: userId,
@@ -258,10 +262,6 @@ async function run(
     entityId: sessionId,
     metadata,
   });
-  const updated = await getSessionWithDetails(sessionId, userId);
-  if (!updated) {
-    throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
-  }
   return updated;
 }
 
@@ -360,7 +360,7 @@ export function recordSet(
         set.planned_rest_sec ??
         0;
       return {
-        details: { set_id: setId, status: command.status },
+        details: { set_id: setId, status: command.status, changes: command },
         restSec: completed ? await rest() : undefined,
         at: now,
       };
@@ -407,23 +407,30 @@ export function addSet(
   );
 }
 
+/** An exercise the athlete may add to a workout: their own, a global or a public one. */
+export async function findAddableExercise(
+  trx: Knex.Transaction,
+  userId: string,
+  exerciseId: string,
+): Promise<{ id: string; name: string }> {
+  const exercise = (await trx("exercises")
+    .where({ id: exerciseId })
+    .whereNull("archived_at")
+    .andWhere((query) => {
+      void query.where({ owner_id: userId }).orWhereNull("owner_id").orWhere({ is_public: true });
+    })
+    .first("id", "name")) as { id: string; name: string } | undefined;
+  if (!exercise) {
+    throw new HttpError(404, "E.EXERCISE.NOT_FOUND", "Exercise not found");
+  }
+  return exercise;
+}
+
 /** Add an exercise now or at the end of the workout, with one empty set to record. */
 export function addExercise(userId: string, sessionId: string, command: AddExerciseCommand) {
   return run(userId, sessionId, "add_exercise", (trx, session) =>
     withSetTimer(trx, session, async () => {
-      const exercise = (await trx("exercises")
-        .where({ id: command.exercise_id })
-        .whereNull("archived_at")
-        .andWhere((query) => {
-          void query
-            .where({ owner_id: userId })
-            .orWhereNull("owner_id")
-            .orWhere({ is_public: true });
-        })
-        .first("id", "name")) as { id: string; name: string } | undefined;
-      if (!exercise) {
-        throw new HttpError(404, "E.EXERCISE.NOT_FOUND", "Exercise not found");
-      }
+      const exercise = await findAddableExercise(trx, userId, command.exercise_id);
       const place = command.position === "now" ? await makeRoomBeforeCurrent(trx, sessionId) : null;
       const last = (await trx("session_exercises")
         .where({ session_id: sessionId })

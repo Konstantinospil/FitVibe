@@ -859,11 +859,26 @@ export const usersApi = {
   },
 };
 
+export interface SignedInUser {
+  id: string;
+  username: string;
+  displayName: string;
+  email: string;
+  role: string;
+}
+
 export const authApi = {
   login: async (email: string, password: string) => {
-    const response = await apiClient.post<{
-      user: { id: string; username: string; displayName: string; email: string; role: string };
-    }>("/api/v1/auth/login", { email, password });
+    const response = await apiClient.post<
+      { requires2FA: false; user: SignedInUser } | { requires2FA: true; pendingSessionId: string }
+    >("/api/v1/auth/login", { email, password });
+    return response.data;
+  },
+  verifySecondFactor: async (pendingSessionId: string, code: string) => {
+    const response = await apiClient.post<{ user: SignedInUser }>("/api/v1/auth/login/verify-2fa", {
+      pendingSessionId,
+      code,
+    });
     return response.data;
   },
   logout: async () => {

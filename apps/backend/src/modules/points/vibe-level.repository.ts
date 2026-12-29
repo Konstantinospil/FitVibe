@@ -164,28 +164,23 @@ export async function getAllDomainVibeLevels(
 
 export async function getStaleDomainVibeLevels(
   cutoffIso: string,
+  userId: string,
   trx?: Knex.Transaction,
-  userId?: string,
 ): Promise<DomainVibeLevel[]> {
   const exec = executor(trx);
-  const query = exec<DomainVibeLevelRow>("user_domain_vibe_levels").where(
-    "last_updated_at",
-    "<",
-    cutoffIso,
-  );
-  if (userId) {
-    query.andWhere({ user_id: userId });
-  }
-  const rows = await query.select<DomainVibeLevelRow[]>([
-    "user_id",
-    "domain_code",
-    "vibe_level",
-    "rating_deviation",
-    "volatility",
-    "last_updated_at",
-    "created_at",
-    "updated_at",
-  ]);
+  const rows = await exec<DomainVibeLevelRow>("user_domain_vibe_levels")
+    .where("last_updated_at", "<", cutoffIso)
+    .andWhere({ user_id: userId })
+    .select<DomainVibeLevelRow[]>([
+      "user_id",
+      "domain_code",
+      "vibe_level",
+      "rating_deviation",
+      "volatility",
+      "last_updated_at",
+      "created_at",
+      "updated_at",
+    ]);
 
   return rows.map(toDomainVibeLevel);
 }
