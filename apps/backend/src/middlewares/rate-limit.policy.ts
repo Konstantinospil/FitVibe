@@ -120,6 +120,7 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   sessions_clone: { points: 20, duration: 60 },
   sessions_create: { points: 20, duration: 60 },
   sessions_delete: { points: 20, duration: 60 },
+  sessions_estimate: { points: 60, duration: 60 },
   sessions_get: { points: 60, duration: 60 },
   sessions_list: { points: 60, duration: 60 },
   sessions_recurrence: { points: 10, duration: 60 },
