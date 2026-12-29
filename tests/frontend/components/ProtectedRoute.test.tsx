@@ -26,6 +26,7 @@ describe("ProtectedRoute", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockGetLegalDocumentsStatus.mockResolvedValue({
+      pausedUntilAgeYears: null,
       terms: {
         accepted: true,
         acceptedAt: "2026-09-25T10:00:00.000Z",
@@ -173,6 +174,7 @@ describe("ProtectedRoute", () => {
       updateUser: vi.fn(),
     });
     mockGetLegalDocumentsStatus.mockResolvedValue({
+      pausedUntilAgeYears: null,
       terms: {
         accepted: false,
         acceptedAt: null,
@@ -217,6 +219,7 @@ describe("ProtectedRoute", () => {
       updateUser: vi.fn(),
     });
     mockGetLegalDocumentsStatus.mockResolvedValue({
+      pausedUntilAgeYears: null,
       terms: {
         accepted: true,
         acceptedAt: "2026-09-25T10:00:00.000Z",
@@ -260,6 +263,7 @@ describe("ProtectedRoute", () => {
       updateUser: vi.fn(),
     });
     mockGetLegalDocumentsStatus.mockResolvedValue({
+      pausedUntilAgeYears: null,
       terms: {
         accepted: true,
         acceptedAt: "2026-09-25T10:00:00.000Z",
@@ -329,6 +333,7 @@ describe("ProtectedRoute", () => {
       updateUser: vi.fn(),
     });
     mockGetLegalDocumentsStatus.mockResolvedValue({
+      pausedUntilAgeYears: null,
       terms: {
         accepted: false,
         acceptedAt: null,

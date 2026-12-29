@@ -10,7 +10,7 @@ import type { SupportedLegalLanguage } from "./legal.registry.js";
  * Legal texts quote values by name, for example `{{minAgeYears}}`, so a text can't say
  * something else than the software does. Publishing puts the values in (ADR-080).
  */
-const TOKEN_PATTERN = /\{\{\s*([^{}]*?)\s*\}\}/g;
+const TOKEN_PATTERN = /\{\{([^{}]*)\}\}/g;
 const DAY_MINUTES = 1440;
 const HOUR_MINUTES = 60;
 
@@ -42,7 +42,9 @@ const TOKENS: ReadonlySet<string> = new Set(
 
 /** Names between double braces that no parameter has. */
 export function unknownTokens(text: string): string[] {
-  return [...text.matchAll(TOKEN_PATTERN)].map(([, name]) => name).filter((n) => !TOKENS.has(n));
+  return [...text.matchAll(TOKEN_PATTERN)]
+    .map(([, name]) => name.trim())
+    .filter((name) => !TOKENS.has(name));
 }
 
 function mapStrings(value: unknown, change: (text: string) => string): unknown {
@@ -73,7 +75,7 @@ export function putInValues(
     }),
   );
   return mapStrings(content, (text) =>
-    text.replace(TOKEN_PATTERN, (found, name: string) => quoted.get(name) ?? found),
+    text.replace(TOKEN_PATTERN, (found, name: string) => quoted.get(name.trim()) ?? found),
   ) as Record<string, unknown>;
 }
 

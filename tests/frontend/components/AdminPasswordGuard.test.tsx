@@ -25,6 +25,7 @@ const user = {
   role: "admin",
 };
 const approvedLegal = {
+  pausedUntilAgeYears: null,
   terms: {
     accepted: true,
     acceptedAt: "2026-10-01T12:00:00.000Z",
@@ -190,7 +191,10 @@ describe("Administrator password transition route guard (#557)", () => {
   });
 
   it("does not redirect based on a stale status response after unmount", async () => {
-    let resolveStatus!: (value: { passwordChangeRequired: boolean; minimumPasswordLength: number }) => void;
+    let resolveStatus!: (value: {
+      passwordChangeRequired: boolean;
+      minimumPasswordLength: number;
+    }) => void;
     mockStatus.mockReturnValue(
       new Promise((resolve) => {
         resolveStatus = resolve;
@@ -200,6 +204,8 @@ describe("Administrator password transition route guard (#557)", () => {
     expect(screen.queryByText("Privileged dashboard")).not.toBeInTheDocument();
     view.unmount();
     resolveStatus({ passwordChangeRequired: true, minimumPasswordLength: 16 });
-    await waitFor(() => expect(screen.queryByText("Administrator credential update")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByText("Administrator credential update")).not.toBeInTheDocument(),
+    );
   });
 });

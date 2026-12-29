@@ -46,6 +46,12 @@ describe("legal texts (ADR-080)", () => {
     expect(putInValues({ text: "{{ nothing }}" }, values, "en")).toEqual({ text: "{{ nothing }}" });
   });
 
+  it("stays fast on a text made to slow it down", () => {
+    const started = performance.now();
+    expect(unknownTokens("{{".repeat(50_000) + " ".repeat(50_000))).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("lists passages with their position in a list", () => {
     expect(listPassages({ a: { items: ["x", { title: "y" }] } })).toEqual([
       { path: "a.items.0", value: "x" },
