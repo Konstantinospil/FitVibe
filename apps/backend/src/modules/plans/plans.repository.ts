@@ -264,6 +264,11 @@ export async function countUserPlans(
 /**
  * Update plan progress metrics
  */
+/** Makes changes to one plan's workouts count one after the other, until the transaction ends. */
+export async function lockPlan(planId: string, trx: Knex.Transaction): Promise<void> {
+  await trx<PlanRow>(PLANS_TABLE).where({ id: planId }).forNoKeyUpdate().first("id");
+}
+
 export async function updatePlanProgress(
   planId: string,
   sessionCount: number,

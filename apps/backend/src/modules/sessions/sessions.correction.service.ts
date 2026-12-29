@@ -316,7 +316,7 @@ export async function correctOne(
   sessionId: string,
   dto: CorrectSessionDTO,
 ): Promise<SessionWithExercises> {
-  const previous = await db.transaction(async (trx) => {
+  const { previous, corrected } = await db.transaction(async (trx) => {
     const session = await lockCompletedSession(trx, userId, sessionId);
     const times = dto.performed ? correctedTimes(session, dto.performed) : {};
     await applyCorrection(trx, userId, sessionId, dto);
@@ -329,7 +329,12 @@ export async function correctOne(
         updated_at: new Date().toISOString(),
       });
     await markGamificationStale(userId, true, trx);
-    return session;
+
+    const saved = await getSessionWithDetails(sessionId, userId, {}, trx);
+    if (!saved) {
+      throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
+    }
+    return { previous: session, corrected: saved };
   });
 
   await refreshSessionSummary();
@@ -347,9 +352,5 @@ export async function correctOne(
     },
   });
 
-  const corrected = await getSessionWithDetails(sessionId, userId);
-  if (!corrected) {
-    throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
-  }
   return corrected;
 }

@@ -245,11 +245,15 @@ async function run(
   action: string,
   command: (trx: Knex.Transaction, session: ActiveSession) => Promise<Record<string, unknown>>,
 ): Promise<SessionWithExercises> {
-  const metadata = await db.transaction(async (trx) => {
+  const { metadata, updated } = await db.transaction(async (trx) => {
     const session = await lockActiveSession(trx, userId, sessionId);
     const details = await command(trx, session);
     await trx("sessions").where({ id: sessionId }).update({ updated_at: new Date().toISOString() });
-    return details;
+    const saved = await getSessionWithDetails(sessionId, userId, {}, trx);
+    if (!saved) {
+      throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
+    }
+    return { metadata: details, updated: saved };
   });
   await insertAudit({
     actorUserId: userId,
@@ -258,10 +262,6 @@ async function run(
     entityId: sessionId,
     metadata,
   });
-  const updated = await getSessionWithDetails(sessionId, userId);
-  if (!updated) {
-    throw new HttpError(500, "E.SESSION.UPDATE_FAILED", "SESSION_UPDATE_FAILED");
-  }
   return updated;
 }
 

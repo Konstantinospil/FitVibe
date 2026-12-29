@@ -272,7 +272,11 @@ describe("Sessions Service", () => {
 
       await sessionsService.createOne(userId, dtoWithPlan);
 
-      expect(mockPlansService.recomputeProgress).toHaveBeenCalledWith(userId, "plan-123");
+      expect(mockPlansService.recomputeProgress).toHaveBeenCalledWith(
+        userId,
+        "plan-123",
+        expect.anything(),
+      );
     });
 
     it("should throw error when session creation fails", async () => {
@@ -852,7 +856,7 @@ describe("Sessions Service", () => {
       mockSessionsRepo.getSessionById.mockResolvedValue(inProgressSession);
       mockSessionsRepo.updateSession.mockResolvedValue(1);
       mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockUpdated);
-      mockPublicationService.reconcileSessionPublication.mockResolvedValue(undefined);
+      mockPublicationService.reconcileSessionPublication.mockResolvedValue(null);
 
       await sessionsService.updateOne(userId, sessionId, { status: "completed" });
 
@@ -861,6 +865,7 @@ describe("Sessions Service", () => {
         sessionId,
         "completed",
         "public",
+        expect.anything(),
       );
     });
 
@@ -882,7 +887,7 @@ describe("Sessions Service", () => {
       mockSessionsRepo.getSessionById.mockResolvedValue(completedPrivateSession);
       mockSessionsRepo.updateSession.mockResolvedValue(1);
       mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockUpdated);
-      mockPublicationService.reconcileSessionPublication.mockResolvedValue(undefined);
+      mockPublicationService.reconcileSessionPublication.mockResolvedValue(null);
 
       await sessionsService.updateOne(userId, sessionId, { visibility: "followers" });
 
@@ -891,6 +896,7 @@ describe("Sessions Service", () => {
         sessionId,
         "completed",
         "followers",
+        expect.anything(),
       );
     });
 
@@ -926,7 +932,7 @@ describe("Sessions Service", () => {
       mockSessionsRepo.getSessionById.mockResolvedValue(completedPublicSession);
       mockSessionsRepo.updateSession.mockResolvedValue(1);
       mockSessionsRepo.getSessionWithDetails.mockResolvedValue(mockUpdated);
-      mockPublicationService.reconcileSessionPublication.mockResolvedValue(undefined);
+      mockPublicationService.reconcileSessionPublication.mockResolvedValue(null);
 
       await sessionsService.updateOne(userId, sessionId, { visibility: "private" });
 
@@ -935,6 +941,7 @@ describe("Sessions Service", () => {
         sessionId,
         "completed",
         "private",
+        expect.anything(),
       );
     });
 
@@ -961,9 +968,12 @@ describe("Sessions Service", () => {
       const result = await sessionsService.updateOne(userId, sessionId, { status: "canceled" });
 
       expect(result.status).toBe("canceled");
-      expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith(sessionId, userId, {
-        includeDeleted: true,
-      });
+      expect(mockSessionsRepo.getSessionWithDetails).toHaveBeenCalledWith(
+        sessionId,
+        userId,
+        { includeDeleted: true },
+        expect.anything(),
+      );
       // Canceling deletes the session and archives its saved workout (ADR-052).
       expect(mockWorkoutsRepo.archiveWorkoutsForSession).toHaveBeenCalledWith(
         sessionId,
@@ -1063,8 +1073,16 @@ describe("Sessions Service", () => {
       await sessionsService.updateOne(userId, sessionId, { plan_id: "plan-2" });
 
       // Should recompute progress for both old and new plan
-      expect(mockPlansService.recomputeProgress).toHaveBeenCalledWith(userId, "plan-1");
-      expect(mockPlansService.recomputeProgress).toHaveBeenCalledWith(userId, "plan-2");
+      expect(mockPlansService.recomputeProgress).toHaveBeenCalledWith(
+        userId,
+        "plan-1",
+        expect.anything(),
+      );
+      expect(mockPlansService.recomputeProgress).toHaveBeenCalledWith(
+        userId,
+        "plan-2",
+        expect.anything(),
+      );
     });
 
     it("should refresh summary when exercises are touched", async () => {
