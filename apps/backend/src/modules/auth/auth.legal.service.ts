@@ -1,3 +1,4 @@
+import { belowMinimumAge } from "../users/users.age-policy.js";
 import { db } from "../../db/index.js";
 import { HttpError } from "../../utils/http.js";
 import { findUserById } from "./auth.repository.js";
@@ -23,6 +24,8 @@ export type LegalDocumentStatus = {
 export type LegalDocumentsStatus = {
   terms: LegalDocumentStatus;
   privacy: LegalDocumentStatus;
+  /** The minimum age, if the account is younger (ADR-080); then it is paused. */
+  pausedUntilAgeYears: number | null;
 };
 
 export async function acceptTerms(userId: string): Promise<void> {
@@ -121,14 +124,16 @@ export async function getLegalDocumentsStatus(userId: string): Promise<LegalDocu
     throw new HttpError(404, "AUTH_USER_NOT_FOUND", "AUTH_USER_NOT_FOUND");
   }
 
-  const [terms, privacy] = await Promise.all([
+  const [terms, privacy, minimumAgeYears] = await Promise.all([
     getLegalActionStatus(userId, "terms"),
     getLegalActionStatus(userId, "privacy"),
+    belowMinimumAge(userId),
   ]);
 
   return {
     terms: toDocumentStatus(terms),
     privacy: toDocumentStatus(privacy),
+    pausedUntilAgeYears: minimumAgeYears,
   };
 }
 

@@ -1,4 +1,5 @@
 import { db } from "../../db/connection.js";
+import { getParameters } from "../parameters/parameters.runtime.js";
 import { HttpError } from "../../utils/http.js";
 
 interface RegistrationReferenceRow {
@@ -24,6 +25,8 @@ export interface RegistrationOptions {
     minKg: number;
     maxKg: number;
   };
+  /** Ages with a legal effect (ADR-080); the date of birth is checked against the first. */
+  ages: { minimumYears: number; adultYears: number };
 }
 
 function parseConfiguredNumber(value: number | string | null, fieldName: string): number {
@@ -58,6 +61,7 @@ export async function getRegistrationOptions(): Promise<RegistrationOptions> {
     );
   }
 
+  const ages = getParameters();
   const minKg = parseConfiguredNumber(weightAttribute.min_value_metric, "weight minKg");
   const maxKg = parseConfiguredNumber(weightAttribute.max_value_metric, "weight maxKg");
 
@@ -79,6 +83,7 @@ export async function getRegistrationOptions(): Promise<RegistrationOptions> {
       description: row.description,
     })),
     weight: { minKg, maxKg },
+    ages: { minimumYears: ages.min_account_age_years, adultYears: ages.adult_age_years },
   };
 }
 

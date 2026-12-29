@@ -75,7 +75,7 @@
   },
   "section7": {
     "title": "Contacto",
-    "content": "Las preguntas sobre esta Política de cookies pueden enviarse a kpilpilidis@gmail.com."
+    "content": "Las preguntas sobre esta Política de cookies pueden enviarse a {{privacyEmail}}."
   },
   "revokeConsent": "Revocar consentimiento",
   "revokeError": "No se pudo revocar el consentimiento de cookies. Inténtalo de nuevo.",

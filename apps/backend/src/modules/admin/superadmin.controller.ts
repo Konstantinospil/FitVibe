@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { HttpError, readRouteParam } from "../../utils/http.js";
+import { PRIVILEGED_ROLES, type PrivilegedRole } from "../auth/privileged-session.policy.js";
 import { beginSudo, changePrivilegedRole, listPrivilegedAdmins } from "./superadmin.service.js";
 
 export async function listPrivilegedAdminsHandler(_req: Request, res: Response): Promise<void> {
@@ -26,13 +27,17 @@ export async function privilegedRoleChangeHandler(req: Request, res: Response): 
 
   const userId = readRouteParam(req.params.userId, "userId");
   const body = req.body as {
-    role?: "admin" | "superadmin";
+    role?: PrivilegedRole | "athlete";
     reason?: string;
     totpCode?: string;
   };
 
-  if (!body.role || !["admin", "superadmin"].includes(body.role)) {
-    throw new HttpError(400, "INVALID_ROLE", "Role must be admin or superadmin");
+  if (!body.role || ![...PRIVILEGED_ROLES, "athlete"].includes(body.role)) {
+    throw new HttpError(
+      400,
+      "INVALID_ROLE",
+      "Role must be admin, superadmin, legal_officer or athlete",
+    );
   }
   if (!body.totpCode) {
     throw new HttpError(400, "TOTP_REQUIRED", "Fresh authenticator TOTP is required");

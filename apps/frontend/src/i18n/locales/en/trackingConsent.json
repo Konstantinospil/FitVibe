@@ -7,6 +7,7 @@
   "withdrawal": "You can withdraw your consent at any time in Settings under Privacy. Your Journal entries, your fasts, the imported weights and all progress photos are then deleted.",
   "agree": "I agree",
   "ageNeeded": "You can agree from age {{age}}, and your account needs a date of birth for that. You can add it in Settings.",
+  "paused": "The minimum age for this is now {{age}}. Until you reach it, you can read, export and delete what you recorded, but not add anything.",
   "openSettings": "Open Settings",
   "manage": "Tracking consent",
   "givenOn": "You gave this consent on {{date}}.",

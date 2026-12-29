@@ -8,7 +8,7 @@ import { HttpError } from "../../utils/http.js";
 import { deleteStorageObject } from "../../services/mediaStorage.service.js";
 import { toError } from "../../utils/error.utils.js";
 import { logger } from "../../config/logger.js";
-import { getRuntimeAppSetting } from "../system/app-settings.runtime.js";
+import { getParameters } from "../parameters/parameters.runtime.js";
 import crypto from "node:crypto";
 import type { UserStatus } from "./users.types.js";
 
@@ -33,8 +33,10 @@ export interface DeleteSchedule {
 }
 
 function computeSchedule(now: Date, user: UserRow): DeleteSchedule {
-  const purgeDelayMinutes = getRuntimeAppSetting<number>("privacy.dsr_purge_delay_minutes");
-  const backupPurgeDays = getRuntimeAppSetting<number>("privacy.dsr_backup_purge_days");
+  const {
+    account_deletion_delay_minutes: purgeDelayMinutes,
+    backup_erasure_days: backupPurgeDays,
+  } = getParameters(now);
   const scheduledAt = user.deleted_at ?? now.toISOString();
   const purgeDueAt =
     user.purge_scheduled_at ??

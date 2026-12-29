@@ -50,16 +50,11 @@ describe("frontend limits mirror the server", () => {
       aliasChangeIntervalDays: account.aliasChangeIntervalDays,
       displayNameMaxLength: account.displayNameMaxLength,
       bioMaxLength: account.bioMaxLength,
-      minAgeYears: account.minAgeYears,
       maxAgeYears: account.maxAgeYears,
-      adultAgeYears: account.adultAgeYears,
     });
   });
 
-  it("the consent to daily tracking has the same age and text version as the server (ADR-068)", () => {
-    expect(TRAINING_DATA_CONFIG.trackingConsentAgeYears).toBe(
-      AUTH_SECURITY_POLICY.account.trackingConsentAgeYears,
-    );
+  it("the consent to daily tracking has the same text version as the server (ADR-068)", () => {
     expect(TRAINING_DATA_CONFIG.trackingConsentVersion).toBe(TRACKING_CONSENT_VERSION);
   });
 

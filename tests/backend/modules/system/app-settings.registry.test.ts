@@ -14,8 +14,6 @@ describe("governed application settings registry", () => {
       "security.global_rate_limit_duration_seconds": 60,
       "auth.email_verification_ttl_minutes": 15,
       "auth.password_reset_ttl_minutes": 15,
-      "privacy.dsr_purge_delay_minutes": 15,
-      "privacy.dsr_backup_purge_days": 14,
       "system.maintenance_message": "System is temporarily in read-only mode for maintenance",
       "moderation.feed_blocked_keywords": [],
     });

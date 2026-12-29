@@ -9,6 +9,8 @@ This is an engineering proposal, not legal advice. A data protection lawyer or o
 
 ---
 
+> **Changed by [ADR-080](ADR-080-legal-values-and-texts-in-the-backoffice.md) (2026-12-29):** the age of consent is `tracking_consent_age_years`, changed on the Legal page of the Backoffice. Raising it pauses athletes below it.
+
 ## Context
 
 Milestone 2 adds three kinds of personal data: Journal entries (mood, stress, sleep quality), fasts, and weight imported from a file. No document states a legal basis for them.

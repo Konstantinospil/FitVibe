@@ -72,6 +72,7 @@ export interface TrackingConsent {
   givenAt: string | null;
   /** Whether the date of birth allows consent; false without one. */
   eligible: boolean;
+  minimumAgeYears: number;
 }
 
 const CONSENT_PATH = "/api/v1/consent/daily-tracking";

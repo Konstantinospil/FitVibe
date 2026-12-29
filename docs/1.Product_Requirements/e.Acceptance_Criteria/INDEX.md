@@ -549,7 +549,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 241
+**Total ACs**: 245
 
 ### Epic 12: Coach Training Units
 
@@ -610,6 +610,10 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-19.1-AC01 | [US-19.1](../d.User_stories/US-19.1-legal-publication.md)             | Verified | Integration + E2E + audit | [US-19.1-AC01.md](./US-19.1-AC01.md) |
 | US-19.2-AC01 | [US-19.2](../d.User_stories/US-19.2-registration-terms-acceptance.md) | Verified | Integration + E2E + audit | [US-19.2-AC01.md](./US-19.2-AC01.md) |
 | US-19.3-AC01 | [US-19.3](../d.User_stories/US-19.3-terms-reacceptance.md)            | Verified | Integration + E2E + audit | [US-19.3-AC01.md](./US-19.3-AC01.md) |
+| US-19.4-AC01 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC01.md](./US-19.4-AC01.md) |
+| US-19.4-AC02 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC02.md](./US-19.4-AC02.md) |
+| US-19.4-AC03 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC03.md](./US-19.4-AC03.md) |
+| US-19.4-AC04 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC04.md](./US-19.4-AC04.md) |
 
 ### Epic 21: Profile Measurements
 

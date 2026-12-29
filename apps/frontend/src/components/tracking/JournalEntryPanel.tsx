@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button, SelectControl } from "@fitvibe/ui";
 import { FormActions, FormFeedback, FormStack } from "../composites/FormStack";
 import { RetryErrorPanel, StatusPanel } from "../composites/StatusPanel";
+import { TrackingPausedNotice } from "./TrackingConsentGate";
 import { TrainingPanel } from "../composites/TrainingSurface";
 import {
   EMPTY_JOURNAL,
@@ -23,10 +24,12 @@ import {
 const isEmpty = (values: JournalValues) => JOURNAL_FIELDS.every((field) => values[field] === null);
 
 /** The form of one day. Keyed by day in the parent, so it starts from that day's entry. */
-const JournalEntryForm: React.FC<{ day: string; recorded: JournalValues | null }> = ({
-  day,
-  recorded,
-}) => {
+const JournalEntryForm: React.FC<{
+  day: string;
+  recorded: JournalValues | null;
+  /** Set while recording is paused; the entry can then only be read and deleted. */
+  pausedUntilAge?: number;
+}> = ({ day, recorded, pausedUntilAge }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [values, setValues] = useState<JournalValues>(recorded ?? EMPTY_JOURNAL);
@@ -53,11 +56,13 @@ const JournalEntryForm: React.FC<{ day: string; recorded: JournalValues | null }
         save.mutate(values);
       }}
     >
+      {pausedUntilAge === undefined ? null : <TrackingPausedNotice minimumAge={pausedUntilAge} />}
       {JOURNAL_FIELDS.map((field) => (
         <label className="form-label" key={field}>
           <span className="form-label-text">{t(`journal.fields.${field}`)}</span>
           <SelectControl
             value={values[field] ?? ""}
+            disabled={pausedUntilAge !== undefined}
             onChange={(event) => {
               const { value } = event.target;
               save.reset();
@@ -77,16 +82,33 @@ const JournalEntryForm: React.FC<{ day: string; recorded: JournalValues | null }
       {save.isError ? <FormFeedback tone="danger">{t("journal.saveError")}</FormFeedback> : null}
       {save.isSuccess ? <FormFeedback tone="success">{t("journal.saved")}</FormFeedback> : null}
       <FormActions>
-        <Button type="submit" disabled={save.isPending || nothingToSave}>
-          {t("journal.save")}
-        </Button>
+        {pausedUntilAge === undefined ? (
+          <Button type="submit" disabled={save.isPending || nothingToSave}>
+            {t("journal.save")}
+          </Button>
+        ) : recorded ? (
+          <Button
+            type="button"
+            variant="danger"
+            isLoading={save.isPending}
+            onClick={() => {
+              setValues(EMPTY_JOURNAL);
+              save.mutate(EMPTY_JOURNAL);
+            }}
+          >
+            {t("journal.delete")}
+          </Button>
+        ) : null}
       </FormActions>
     </FormStack>
   );
 };
 
 /** Mood, stress and sleep of one day (US-25.1). */
-export const JournalEntryPanel: React.FC<{ day: string }> = ({ day }) => {
+export const JournalEntryPanel: React.FC<{ day: string; pausedUntilAge?: number }> = ({
+  day,
+  pausedUntilAge,
+}) => {
   const { t } = useTranslation();
   const entry = useQuery({
     queryKey: [...JOURNAL_QUERY_KEY, day],
@@ -105,7 +127,12 @@ export const JournalEntryPanel: React.FC<{ day: string }> = ({ day }) => {
       ) : entry.data === undefined ? (
         <StatusPanel kind="loading">{t("common.loading")}</StatusPanel>
       ) : (
-        <JournalEntryForm key={day} day={day} recorded={entry.data} />
+        <JournalEntryForm
+          key={day}
+          day={day}
+          recorded={entry.data}
+          pausedUntilAge={pausedUntilAge}
+        />
       )}
     </TrainingPanel>
   );

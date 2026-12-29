@@ -70,6 +70,7 @@
     }
   },
   "errors": {
+    "accountPaused": "L’âge minimum pour FitVibe est désormais de {{age}} ans. Votre compte est en pause jusqu’à ce que vous l’atteigniez. Vous pouvez lire, exporter et supprimer vos données, mais vous ne pouvez rien ajouter ni modifier.",
     "TERMS_ACCEPTANCE_REQUIRED": "Vous devez accepter les Conditions générales et la Politique de confidentialité pour créer un compte",
     "TERMS_VERSION_OUTDATED": "Les Conditions générales ont été mises à jour. Veuillez accepter les nouveaux termes pour continuer.",
     "WEAK_PASSWORD": "Le mot de passe doit contenir au moins 12 caractères (16 pour les administrateurs). Les phrases de passe sont acceptées.",
@@ -1077,6 +1078,7 @@
     "historyError": "Les valeurs précédentes n'ont pas pu être chargées."
   },
   "journal": {
+    "delete": "Supprimer l’entrée",
     "title": "Journal",
     "day": "Jour",
     "entryTitle": "Comment s'est passée votre journée ?",

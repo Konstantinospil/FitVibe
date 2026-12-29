@@ -252,6 +252,8 @@ export interface RegistrationOptions {
     minKg: number;
     maxKg: number;
   };
+  /** Set by a legal officer in the Backoffice (ADR-080). */
+  ages: { minimumYears: number; adultYears: number };
 }
 
 export async function getRegistrationOptions(): Promise<RegistrationOptions> {
@@ -392,6 +394,8 @@ export interface LegalDocumentsStatus {
     requiredAction: "none" | "acknowledge" | "accept" | "renew_consent";
     needsAcceptance: boolean;
   };
+  /** The minimum age, if it was raised above this account's age (ADR-080); then the account is paused. */
+  pausedUntilAgeYears: number | null;
 }
 
 export async function getLegalDocumentsStatus(): Promise<LegalDocumentsStatus> {

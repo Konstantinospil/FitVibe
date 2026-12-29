@@ -1,0 +1,21 @@
+{
+  "terms": {
+    "accept": "Accepter les conditions générales",
+    "accepting": "Acceptation…",
+    "acceptError": "Impossible d’accepter les conditions générales. Veuillez réessayer.",
+    "revoke": "Révoquer le consentement",
+    "revokeError": "Impossible de révoquer le consentement aux conditions générales. Veuillez réessayer.",
+    "revokeConfirm": {
+      "title": "Révoquer le consentement aux conditions ?",
+      "message": "Révoquer votre consentement signifie que vous ne pourrez plus utiliser FitVibe. Vous serez déconnecté et devrez accepter à nouveau les conditions générales pour continuer.",
+      "confirm": "Révoquer le consentement et se déconnecter",
+      "cancel": "Retour"
+    }
+  },
+  "privacy": {
+    "acknowledge": "Confirmer",
+    "revoke": "Révoquer l’accusé de réception",
+    "acceptError": "Impossible d’enregistrer la confirmation. Veuillez réessayer.",
+    "revokeError": "Impossible de révoquer la confirmation. Veuillez réessayer."
+  }
+}

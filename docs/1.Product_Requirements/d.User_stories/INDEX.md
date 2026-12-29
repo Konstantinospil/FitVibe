@@ -159,6 +159,7 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 | US-19.1 | Publish Legal Document Snapshots | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 5            | [US-19.1-legal-publication.md](./US-19.1-legal-publication.md)                         |
 | US-19.2 | Terms Acceptance at Registration | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 3            | [US-19.2-registration-terms-acceptance.md](./US-19.2-registration-terms-acceptance.md) |
 | US-19.3 | Terms Re-Acceptance              | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 3            | [US-19.3-terms-reacceptance.md](./US-19.3-terms-reacceptance.md)                       |
+| US-19.4 | Change Legal Values and Texts    | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 8            | [US-19.4-legal-values-and-texts.md](./US-19.4-legal-values-and-texts.md)               |
 
 ### Epic 20: Database Encryption
 
@@ -210,4 +211,4 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ---
 
-**Total stories**: 103
+**Total stories**: 104

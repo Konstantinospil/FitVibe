@@ -2,13 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LANGUAGE_STORAGE_KEY } from "../../src/i18n/language";
 
 const { requested } = vi.hoisted(() => ({ requested: [] as string[] }));
-vi.mock("../../src/i18n/locales/de/terms.json", () => {
-  requested.push("terms/de");
-  return { default: { title: "AGB" } };
-});
-vi.mock("../../src/i18n/locales/de/privacy.json", () => {
-  requested.push("privacy/de");
-  return { default: { title: "Datenschutz" } };
+vi.mock("../../src/i18n/locales/de/legalConsent.json", () => {
+  requested.push("legalConsent/de");
+  return { default: { terms: { accept: "Zustimmen" } } };
 });
 vi.mock("../../src/i18n/locales/de/settings.json", () => {
   requested.push("settings/de");
@@ -35,9 +31,9 @@ describe("prefetchPageStrings (#634)", () => {
   it("starts only the current page's strings, in the start-up language", async () => {
     window.localStorage.setItem(LANGUAGE_STORAGE_KEY, "de");
     prefetchPageStrings("/terms");
-    await vi.waitFor(() => expect(requested).toEqual(["terms/de"]));
+    await vi.waitFor(() => expect(requested).toEqual(["legalConsent/de"]));
+    // Both legal pages share one bundle.
     prefetchPageStrings("/Privacy/");
-    await vi.waitFor(() => expect(requested).toEqual(["terms/de", "privacy/de"]));
     prefetchPageStrings("/settings");
     // Settings also shows the consent to daily tracking.
     await vi.waitFor(() => expect(requested).toContain("trackingConsent/de"));
@@ -47,10 +43,9 @@ describe("prefetchPageStrings (#634)", () => {
     // The two bundles of Settings load side by side, so either can come first.
     await vi.waitFor(() =>
       expect([...requested].sort()).toEqual([
+        "legalConsent/de",
         "liveWorkout/de",
-        "privacy/de",
         "settings/de",
-        "terms/de",
         "trackingConsent/de",
       ]),
     );

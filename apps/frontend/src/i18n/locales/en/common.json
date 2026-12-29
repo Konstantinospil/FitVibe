@@ -70,6 +70,7 @@
     }
   },
   "errors": {
+    "accountPaused": "FitVibe's minimum age is now {{age}}. Your account is paused until you reach it. You can read, export and delete your data, but not add or change anything.",
     "TERMS_ACCEPTANCE_REQUIRED": "You must accept the Terms and Conditions and Privacy Policy to create an account",
     "TERMS_VERSION_OUTDATED": "Terms and Conditions have been updated. Please accept the new terms to continue.",
     "WEAK_PASSWORD": "Password must meet the minimum length (12 characters, or 16 for administrators). Passphrases are allowed.",
@@ -1077,6 +1078,7 @@
     "historyError": "Earlier values couldn't be loaded."
   },
   "journal": {
+    "delete": "Delete entry",
     "title": "Journal",
     "day": "Day",
     "entryTitle": "How was your day?",

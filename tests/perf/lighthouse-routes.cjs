@@ -71,12 +71,12 @@ const backofficeRoutes = [
   { mode: "backoffice-admin", path: "/translations" },
   { mode: "backoffice-admin", path: "/measurements" },
   { mode: "backoffice-admin", path: "/exercises" },
-  { mode: "backoffice-admin", path: "/legal-publications" },
   { mode: "backoffice-admin", path: "/messages" },
   { mode: "backoffice-admin", path: "/audit-logs" },
   { mode: "backoffice-admin", path: "/settings" },
   { mode: "backoffice-admin", path: "/users" },
   { mode: "backoffice-admin", path: "/admin/reports" },
+  { mode: "backoffice-superadmin", path: "/legal" },
   { mode: "backoffice-superadmin", path: "/superadmin/privileges" },
 ];
 const auditedRoutes = [

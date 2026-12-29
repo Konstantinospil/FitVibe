@@ -64,6 +64,8 @@ export async function startServer(): Promise<void> {
     ]);
 
   await initializeApplicationSettingsRuntime();
+  const { startParameterRefresh } = await import("./modules/parameters/parameters.runtime.js");
+  await startParameterRefresh();
 
   if (env.isProduction) {
     const { checkHealth } = await import("./services/antivirus.service.js");

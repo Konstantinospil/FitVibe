@@ -173,7 +173,7 @@ const CompleteRegistration: React.FC = () => {
       return;
     }
 
-    if (!isDateOfBirthInRange(dateOfBirth)) {
+    if (!isDateOfBirthInRange(dateOfBirth, registrationOptions.ages.minimumYears)) {
       setError(t("auth.register.dateOfBirthInvalid"));
       return;
     }
@@ -369,13 +369,17 @@ const CompleteRegistration: React.FC = () => {
 
         <InputField
           label={t("auth.register.dateOfBirthLabel")}
-          helperText={t("auth.register.dateOfBirthHelp", {
-            adultAge: ACCOUNT_LIMITS.adultAgeYears,
-          })}
+          helperText={
+            registrationOptions
+              ? t("auth.register.dateOfBirthHelp", {
+                  adultAge: registrationOptions.ages.adultYears,
+                })
+              : undefined
+          }
           name="dateOfBirth"
           type="date"
-          min={dateOfBirthBounds().min}
-          max={dateOfBirthBounds().max}
+          min={dateOfBirthBounds(registrationOptions?.ages.minimumYears).min}
+          max={dateOfBirthBounds(registrationOptions?.ages.minimumYears).max}
           required
           value={dateOfBirth}
           onChange={(event) => setDateOfBirth(event.target.value)}

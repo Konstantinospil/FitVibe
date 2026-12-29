@@ -12,8 +12,5 @@ export const ACCOUNT_LIMITS = {
   aliasChangeIntervalDays: 30,
   displayNameMaxLength: 120,
   bioMaxLength: 500,
-  minAgeYears: 13,
   maxAgeYears: 120,
-  /** Age from which adult-only features open (FR-017, ADR-054 §8). */
-  adultAgeYears: 18,
 } as const;

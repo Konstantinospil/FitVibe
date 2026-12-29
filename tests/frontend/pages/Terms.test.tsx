@@ -35,9 +35,7 @@ vi.mock("../../src/services/api", () => ({
   getPublishedLegalDocument,
 }));
 
-vi.mock("../../src/i18n/config", () => ({
-  ensureLegalTranslationsLoaded: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock("../../src/i18n/config", () => ({}));
 
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
@@ -55,13 +53,13 @@ vi.mock("react-i18next", () => ({
         "navigation.back": "Back",
         "terms.title": "Terms and Conditions",
         "terms.description": "Terms of service",
-        "terms.consent.accept": "Accept Terms and Conditions",
-        "terms.consent.accepting": "Accepting...",
-        "terms.consent.revoke": "Revoke consent",
-        "terms.consent.revokeConfirm.title": "Revoke Terms consent?",
-        "terms.consent.revokeConfirm.message": "You will be signed out.",
-        "terms.consent.revokeConfirm.confirm": "Revoke consent and log out",
-        "terms.consent.revokeConfirm.cancel": "Back",
+        "legalConsent.terms.accept": "Accept Terms and Conditions",
+        "legalConsent.terms.accepting": "Accepting...",
+        "legalConsent.terms.revoke": "Revoke consent",
+        "legalConsent.terms.revokeConfirm.title": "Revoke Terms consent?",
+        "legalConsent.terms.revokeConfirm.message": "You will be signed out.",
+        "legalConsent.terms.revokeConfirm.confirm": "Revoke consent and log out",
+        "legalConsent.terms.revokeConfirm.cancel": "Back",
       };
       return values[key] ?? options?.defaultValue ?? key;
     },

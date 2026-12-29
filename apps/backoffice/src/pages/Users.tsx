@@ -513,6 +513,7 @@ const UsersPage: React.FC = () => {
                       <td>
                         {user.role_code
                           ? availableRoles.includes(user.role_code) ||
+                            user.role_code === "legal_officer" ||
                             user.role_code === "superadmin"
                             ? t(`users.role.${user.role_code}`)
                             : user.role_code

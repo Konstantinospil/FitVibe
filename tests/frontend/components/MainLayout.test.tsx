@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import userEvent from "@testing-library/user-event";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Outlet, Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTestQueryClient } from "../helpers/testQueryClient";
 import { ToastProvider } from "../../src/contexts/ToastContext";
@@ -52,7 +52,6 @@ vi.mock("react-i18next", () => ({
     },
   }),
 }));
-
 
 const wrapper = ({ children }: { children: React.ReactNode }) => {
   const queryClient = createTestQueryClient();
@@ -196,5 +195,26 @@ describe("MainLayout", () => {
 
     expect(container.querySelector("#main-content")).toBeInTheDocument();
     expect(screen.getAllByRole("img", { name: "FitVibe" }).length).toBeGreaterThan(0);
+  });
+
+  it("tells an athlete below a raised minimum age that the account is paused (ADR-080)", () => {
+    const Guard = () => <Outlet context={{ pausedUntilAgeYears: 16 }} />;
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ToastProvider>
+          <MemoryRouter>
+            <Routes>
+              <Route element={<Guard />}>
+                <Route element={<MainLayout />}>
+                  <Route path="/" element={<p>Page</p>} />
+                </Route>
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText("errors.accountPaused")).toBeInTheDocument();
+    expect(screen.getByText("Page")).toBeInTheDocument();
   });
 });

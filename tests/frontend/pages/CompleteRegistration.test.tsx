@@ -6,6 +6,7 @@ import i18n from "i18next";
 import CompleteRegistration from "../../src/pages/CompleteRegistration";
 import * as api from "../../src/services/api";
 import { ACCOUNT_LIMITS } from "../../src/config/account";
+import { dateYearsAgo } from "../../src/lib/account/dateOfBirth";
 import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 vi.mock("../../src/services/api", async () => {
@@ -138,6 +139,7 @@ describe("CompleteRegistration (email-first step 2)", () => {
       genders: [{ code: "prefer_not_to_say", description: "Prefer not to say" }],
       fitnessLevels: [{ code: "intermediate", description: "Trains 3-4 times per week" }],
       weight: { minKg: 20, maxKg: 400 },
+      ages: { minimumYears: 16, adultYears: 21 },
     });
     vi.mocked(api.completeRegistration).mockResolvedValue({
       user: { id: "u1", username: "jamie.runner", email: "jamie.runner@example.com" },
@@ -200,9 +202,12 @@ describe("CompleteRegistration (email-first step 2)", () => {
     const dateOfBirth = await screen.findByLabelText(/date of birth/i);
 
     expect(dateOfBirth).toBeRequired();
-    expect(dateOfBirth).toHaveAccessibleDescription(
-      `Some features are for members aged ${ACCOUNT_LIMITS.adultAgeYears} or over.`,
+    await waitFor(() =>
+      expect(dateOfBirth).toHaveAccessibleDescription(
+        "Some features are for members aged 21 or over.",
+      ),
     );
+    expect(dateOfBirth).toHaveAttribute("max", dateYearsAgo(16));
   });
 
   it("treats a missing token as an unusable link without calling the API", async () => {

@@ -7,6 +7,8 @@
 
 ---
 
+> **Changed by [ADR-080](ADR-080-legal-values-and-texts-in-the-backoffice.md) (2026-12-29):** the adult age is `adult_age_years`, changed on the Legal page of the Backoffice, and no longer in the shared config.
+
 ## Context
 
 The product owner once designed "during12", a site where people commit to a concrete goal for 12 months, use a community to keep going, and collect rewards on completion. On 2026-12-05 the owner decided that a similar feature belongs in FitVibe, and answered the questions that shape it.

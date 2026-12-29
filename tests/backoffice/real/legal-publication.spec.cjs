@@ -1,5 +1,5 @@
 /**
- * An administrator publishes new terms in the Backoffice, and an athlete who is signed
+ * A legal officer publishes new terms in the Backoffice, and an athlete who is signed
  * out accepts them in the athlete app (US-19.1 to US-19.3, #808 B3, ADR-078).
  *
  * Every athlete in the database must accept the new terms afterwards. Run this only
@@ -47,7 +47,7 @@ async function post(request, route, data) {
   return response.json().catch(() => ({}));
 }
 
-/** Creates an administrator with two-factor sign-in and returns an unused backup code. */
+/** Creates a legal officer with two-factor sign-in and returns an unused backup code. */
 async function createPublisher(request) {
   execFileSync(
     "pnpm",
@@ -103,7 +103,7 @@ test("new terms are published in the Backoffice and accepted in the athlete app"
   const page = await admin.newPage();
   await page.addInitScript(() => window.localStorage.setItem("fitvibe:language", "en"));
   await signInAsPublisher(page, backupCode);
-  await page.goto(`${BACKOFFICE_ORIGIN}/legal-publications`);
+  await page.goto(`${BACKOFFICE_ORIGIN}/legal?section=publications`);
   const history = page.getByRole("table");
   await expect(history).toBeVisible();
   const before = await history.getByRole("row").count();

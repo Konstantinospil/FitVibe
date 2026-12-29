@@ -2,12 +2,6 @@
   "eyebrow": "Légal",
   "title": "Politique de confidentialité",
   "description": "Découvrez comment nous collectons, utilisons et protégeons vos données personnelles.",
-  "consent": {
-    "acknowledge": "Confirmer",
-    "revoke": "Révoquer l’accusé de réception",
-    "acceptError": "Impossible d’enregistrer la confirmation. Veuillez réessayer.",
-    "revokeError": "Impossible de révoquer la confirmation. Veuillez réessayer."
-  },
   "effectiveDate": "Date d'entrée en vigueur",
   "effectiveDateValue": "26 octobre 2025",
   "intro1": "FitVibe aide les athlètes et les personnes actives à planifier leurs séances, enregistrer leurs entraînements et comprendre leur progression. Cette Politique de confidentialité explique quelles données personnelles nous collectons lorsque vous utilisez les Services, pourquoi nous les collectons, comment nous les utilisons et les partageons, ainsi que les droits dont vous disposez en vertu du Règlement général sur la protection des données (« RGPD »), du UK GDPR et des autres lois applicables en matière de protection des données.",
@@ -24,11 +18,11 @@
   "section2": {
     "title": "2. Qui nous sommes et comment nous contacter",
     "controller": "Responsable du traitement :",
-    "controllerValue": "FitVibe",
+    "controllerValue": "{{operatorName}}",
     "privacyInquiries": "Demandes de protection des données et de confidentialité :",
-    "privacyInquiriesValue": "kpilpilidis@gmail.com",
+    "privacyInquiriesValue": "{{privacyEmail}}",
     "dpo": "Délégué à la protection des données (le cas échéant) :",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "euRepresentative": "Représentant dans l’UE/au Royaume-Uni (s’il est désigné) :",
     "euRepresentativeValue": "Les coordonnées seront publiées dans les compléments locaux à la présente notice.",
     "contactNote": "Vous pouvez nous contacter à ces adresses pour toute question concernant cette Politique ou notre traitement de vos données personnelles."
@@ -193,7 +187,7 @@
       "Clauses contractuelles types approuvées par la Commission européenne ou les autorités britanniques, et",
       "mesures techniques et organisationnelles supplémentaires basées sur des évaluations d'impact de transfert, le cas échéant."
     ],
-    "paragraph3": "Vous pouvez demander plus d'informations sur ces garanties en contactant privacy@fitvibe.example.com."
+    "paragraph3": "Vous pouvez demander plus d'informations sur ces garanties en contactant {{privacyEmail}}."
   },
   "section10": {
     "title": "10. Conservation des données",
@@ -202,11 +196,11 @@
     "items": [
       {
         "title": "Données de compte, d’entraînement et de relations sociales",
-        "content": "sont conservées tant que votre compte reste actif. Lorsque vous demandez la suppression de votre compte, nous appliquons une courte période de grâce (typiquement 7 jours) puis supprimons ou anonymisons de manière irréversible les données associées."
+        "content": "sont conservées tant que votre compte reste actif. Lorsque vous demandez la suppression de votre compte, nous appliquons une courte période de grâce (typiquement {{accountDeletionDelay}}) puis supprimons ou anonymisons de manière irréversible les données associées."
       },
       {
         "title": "Sauvegardes",
-        "content": "contenant des données personnelles sont renouvelées et supprimées dans un délai limité (généralement 14 jours après la suppression effective), au moyen d’un processus automatisé conçu pour permettre l’exercice des droits des personnes concernées."
+        "content": "contenant des données personnelles sont renouvelées et supprimées dans un délai limité (généralement {{backupErasurePeriod}} après la suppression effective), au moyen d’un processus automatisé conçu pour permettre l’exercice des droits des personnes concernées."
       },
       {
         "title": "Jetons d'authentification, enregistrements d'idempotence et files d'attente de modération",
@@ -268,17 +262,17 @@
       }
     ],
     "additionalRights": "Les résidents de certaines juridictions (par exemple certains États américains, le Brésil ou le Canada) peuvent bénéficier de droits supplémentaires, notamment le droit d’être informés, de demander la suppression ou de limiter l’utilisation ou la divulgation de certaines catégories d’informations. Ces droits seront respectés conformément aux lois applicables.",
-    "exerciseRights": "Vous pouvez exercer ces droits au moyen des outils en libre-service disponibles dans l’application ou les paramètres du compte (par exemple les fonctions de téléchargement des données ou de suppression du compte) et/ou en nous contactant à privacy@fitvibe.example.com.",
+    "exerciseRights": "Vous pouvez exercer ces droits au moyen des outils en libre-service disponibles dans l’application ou les paramètres du compte (par exemple les fonctions de téléchargement des données ou de suppression du compte) et/ou en nous contactant à {{privacyEmail}}.",
     "verification": "Nous devrons peut-être vérifier votre identité avant d'agir sur votre demande et pouvons refuser les demandes qui sont manifestement infondées, excessives ou autrement non requises ou permises par la loi."
   },
   "section13": {
     "title": "13. Données des enfants",
-    "subtitle": "Les Services ne sont pas destinés aux enfants de moins de 13 ans, ou tout âge plus élevé fixé par la loi applicable dans votre juridiction pour le consentement en ligne.",
+    "subtitle": "Les Services ne sont pas destinés aux enfants de moins de {{minAgeYears}} ans, ou tout âge plus élevé fixé par la loi applicable dans votre juridiction pour le consentement en ligne.",
     "items": [
       "Nous ne collectons pas sciemment de données personnelles d'enfants sous l'âge minimum applicable.",
       "Si nous apprenons que nous avons collecté des données personnelles d'un tel enfant sans consentement approprié, nous les supprimerons dès que raisonnablement possible."
     ],
-    "contact": "Si vous croyez qu'un enfant a fourni des données personnelles à FitVibe en violation de cette Politique, veuillez nous contacter à privacy@fitvibe.example.com."
+    "contact": "Si vous croyez qu'un enfant a fourni des données personnelles à FitVibe en violation de cette Politique, veuillez nous contacter à {{privacyEmail}}."
   },
   "section14": {
     "title": "14. Considérations de santé et de fitness",
@@ -299,9 +293,9 @@
     "title": "16. Comment nous contacter ou exercer vos droits",
     "subtitle": "Si vous avez des questions concernant cette Politique de confidentialité, notre utilisation de vos données personnelles, ou si vous souhaitez exercer vos droits, veuillez contacter :",
     "email": "E-mail :",
-    "emailValue": "kpilpilidis@gmail.com",
+    "emailValue": "{{privacyEmail}}",
     "dpo": "(Le cas échéant) Délégué à la protection des données :",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "responseTime": "Nous répondrons sans retard injustifié et dans les délais requis par la loi applicable sur la protection des données (par exemple, un mois sous le RGPD, sous réserve d'extensions permises pour les demandes complexes)."
   }
 }

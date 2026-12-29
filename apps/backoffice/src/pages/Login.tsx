@@ -11,7 +11,7 @@ import {
   isSecondFactorCode,
   toSecondFactorCode,
 } from "@fitvibe/ui";
-import { useAuthStore } from "../store/auth.store";
+import { isBackofficeRole, useAuthStore } from "../store/auth.store";
 import { useThemeStore } from "../store/theme.store";
 import { useThemeColors } from "../hooks/useThemeColors";
 import ThemeToggle from "../components/ThemeToggle";
@@ -46,7 +46,7 @@ const Login: React.FC = () => {
   }, [theme]);
 
   const admit = (user: SignedInUser) => {
-    if (!["admin", "superadmin"].includes(user.role)) {
+    if (!isBackofficeRole(user.role)) {
       setError(t("login.accessDenied"));
       return;
     }

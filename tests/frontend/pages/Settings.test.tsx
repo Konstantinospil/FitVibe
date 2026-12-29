@@ -106,6 +106,7 @@ describe("Settings", () => {
       given: true,
       givenAt: "2026-12-25T10:00:00.000Z",
       eligible: true,
+      minimumAgeYears: 13,
     });
     vi.mocked(api.uploadAvatar).mockResolvedValue({
       success: true,

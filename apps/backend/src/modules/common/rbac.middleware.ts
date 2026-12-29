@@ -1,8 +1,9 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 
 const ROLE_INHERITANCE: Record<string, readonly string[]> = {
-  superadmin: ["superadmin", "admin"],
+  superadmin: ["superadmin", "admin", "legal_officer"],
   admin: ["admin"],
+  legal_officer: ["legal_officer"],
   coach: ["coach"],
   athlete: ["athlete"],
   support: ["support"],
@@ -15,8 +16,8 @@ export function roleSatisfies(actualRole: string, requiredRole: string): boolean
 
 /**
  * Role-based access control middleware.
- * Superadmin inherits normal admin capability, but admin never inherits
- * superadmin capability.
+ * Superadmin inherits normal admin and legal officer capability, but admin never
+ * inherits superadmin or legal officer capability (ADR-080).
  */
 export function requireRole(roles: string[] | string): RequestHandler {
   const allowed = Array.isArray(roles) ? roles : [roles];

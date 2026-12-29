@@ -50,7 +50,7 @@ const Privacy: React.FC = () => {
       const next = await getLegalDocumentsStatus();
       setStatus(next.privacy);
     } catch {
-      toast.error(t("privacy.consent.acceptError"));
+      toast.error(t("legalConsent.privacy.acceptError"));
     } finally {
       setIsWorking(false);
     }
@@ -63,7 +63,7 @@ const Privacy: React.FC = () => {
       const next = await getLegalDocumentsStatus();
       setStatus(next.privacy);
     } catch {
-      toast.error(t("privacy.consent.revokeError"));
+      toast.error(t("legalConsent.privacy.revokeError"));
     } finally {
       setIsWorking(false);
     }
@@ -72,11 +72,11 @@ const Privacy: React.FC = () => {
   const footerAction =
     isAuthenticated && status?.needsAcceptance ? (
       <Button variant="primary" onClick={() => void handleAcknowledge()} isLoading={isWorking}>
-        {t("privacy.consent.acknowledge")}
+        {t("legalConsent.privacy.acknowledge")}
       </Button>
     ) : isAuthenticated && status && !status.needsAcceptance && status.acceptedVersion ? (
       <Button variant="danger" onClick={() => void handleRevoke()} isLoading={isWorking}>
-        {t("privacy.consent.revoke")}
+        {t("legalConsent.privacy.revoke")}
       </Button>
     ) : undefined;
 

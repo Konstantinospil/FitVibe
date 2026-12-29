@@ -34,6 +34,11 @@ jest.mock("../../../../apps/backend/src/services/retention.service.js", () => ({
   runRetentionSweep: runRetentionSweepMock,
 }));
 
+const loadParametersMock = jest.fn();
+jest.mock("../../../../apps/backend/src/modules/parameters/parameters.runtime.js", () => ({
+  loadParameters: loadParametersMock,
+}));
+
 const processExitMock = jest.spyOn(process, "exit").mockImplementation((() => undefined) as never);
 
 const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
@@ -158,6 +163,7 @@ describe("db scripts", () => {
     it("logs summary on success and destroys connection", async () => {
       await runScript("run-retention");
 
+      expect(loadParametersMock).toHaveBeenCalled();
       expect(runRetentionSweepMock).toHaveBeenCalled();
       expect(loggerInfoMock).toHaveBeenCalledWith(
         {

@@ -4,8 +4,20 @@ import { useUiText } from "../i18n/ui";
 import { InputControl, TextareaControl } from "@fitvibe/ui";
 import { Button } from "../components/ui/Button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/Card";
-import { superadminApi, type PrivilegedAdmin } from "../services/api";
+import { superadminApi, usersApi, type PrivilegedAdmin } from "../services/api";
 import { useAuthStore } from "../store/auth.store";
+
+type Role = PrivilegedAdmin["role"] | "athlete";
+type Account = Omit<PrivilegedAdmin, "role" | "totpVerified"> & { role: Role };
+
+/** What the button of an account changes its role to. */
+const NEXT_ROLE: Record<Role, Role> = {
+  admin: "superadmin",
+  superadmin: "admin",
+  legal_officer: "athlete",
+  athlete: "legal_officer",
+};
+const isPromotion = (role: Role) => role === "admin" || role === "athlete";
 
 const PrivilegeManagementPage: React.FC = () => {
   const currentUser = useAuthStore((state) => state.user);
@@ -15,7 +27,9 @@ const PrivilegeManagementPage: React.FC = () => {
   const [sudoUntil, setSudoUntil] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [totpCode, setTotpCode] = useState("");
-  const [selected, setSelected] = useState<PrivilegedAdmin | null>(null);
+  const [selected, setSelected] = useState<Account | null>(null);
+  const [search, setSearch] = useState("");
+  const [found, setFound] = useState<Account[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -50,12 +64,13 @@ const PrivilegeManagementPage: React.FC = () => {
     if (!selected) {
       return;
     }
-    const nextRole = selected.role === "admin" ? "superadmin" : "admin";
+    const nextRole = NEXT_ROLE[selected.role];
     setLoading(true);
     setMessage(null);
     try {
       await superadminApi.changeRole(selected.id, nextRole, reason, totpCode);
       setSelected(null);
+      setFound(null);
       setReason("");
       setTotpCode("");
       setMessage(t("privileges.changed"));
@@ -65,6 +80,21 @@ const PrivilegeManagementPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const findAccounts = async () => {
+    const { users: matches } = await usersApi.search(search.trim());
+    setFound(
+      matches
+        .filter(({ role_code }) => role_code === "athlete")
+        .map(({ id, username, email, status }) => ({
+          id,
+          username,
+          email,
+          status,
+          role: "athlete" as const,
+        })),
+    );
   };
 
   return (
@@ -123,10 +153,50 @@ const PrivilegeManagementPage: React.FC = () => {
                 onClick={() => setSelected(user)}
                 disabled={user.id === currentUser.id && user.role === "superadmin"}
               >
-                {user.role === "admin" ? t("privileges.promote") : t("privileges.demote")}
+                {t(isPromotion(user.role) ? "privileges.promote" : "privileges.demote")}
               </Button>
             </div>
           ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("privileges.addLegalOfficer")}</CardTitle>
+          <CardDescription>{t("privileges.addLegalOfficerDescription")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form
+            className="grid grid--gap-md"
+            onSubmit={(event) => {
+              event.preventDefault();
+              findAccounts().catch(() => setMessage(t("users.error.generic")));
+            }}
+          >
+            <label className="grid grid--gap-xs">
+              {t("privileges.findAccount")}
+              <InputControl
+                type="search"
+                required
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
+            <Button type="submit" variant="secondary" disabled={!search.trim()}>
+              {t("privileges.find")}
+            </Button>
+          </form>
+          {found?.length === 0 ? <p role="status">{t("privileges.noAccounts")}</p> : null}
+          <ul>
+            {found?.map((account) => (
+              <li key={account.id}>
+                {account.username ?? account.id} · {account.email}{" "}
+                <Button variant="secondary" size="sm" onClick={() => setSelected(account)}>
+                  {t("privileges.makeLegalOfficer")}
+                </Button>
+              </li>
+            ))}
+          </ul>
         </CardContent>
       </Card>
 
@@ -135,18 +205,16 @@ const PrivilegeManagementPage: React.FC = () => {
           <CardHeader>
             <CardTitle>
               {t("privileges.confirm", {
-                action:
-                  selected.role === "admin" ? t("privileges.promotion") : t("privileges.demotion"),
+                action: t(
+                  isPromotion(selected.role) ? "privileges.promotion" : "privileges.demotion",
+                ),
               })}
             </CardTitle>
             <CardDescription>
               {t("privileges.roleChange", {
                 user: selected.username ?? selected.email ?? selected.id,
                 from: t(`privileges.role.${selected.role}`),
-                to:
-                  selected.role === "admin"
-                    ? t("privileges.role.superadmin")
-                    : t("privileges.role.admin"),
+                to: t(`privileges.role.${NEXT_ROLE[selected.role]}`),
               })}
             </CardDescription>
           </CardHeader>

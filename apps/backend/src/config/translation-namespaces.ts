@@ -15,6 +15,7 @@ export const NESTED_TRANSLATION_NAMESPACES = [
   "trackingConsent",
   "progressPhotos",
   "correctWorkout",
+  "legalConsent",
 ] as const;
 
 /**

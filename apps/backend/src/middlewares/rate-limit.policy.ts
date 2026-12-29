@@ -93,6 +93,11 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   // Shared by items and comments: 10 reports per user and day (US-3.7-AC03).
   feed_report_user: { points: 10, duration: 86400 },
   feed_user: { points: 120, duration: 60 },
+  // The Legal page of the Backoffice (ADR-080); a legal officer may save many passages in a row.
+  legal_drafts: { points: 60, duration: 60 },
+  legal_drafts_update: { points: 60, duration: 60 },
+  legal_parameters: { points: 60, duration: 60 },
+  legal_parameters_change: { points: 10, duration: 60 },
   logs_list: { points: 60, duration: 60 },
   logs_recent_activity: { points: 60, duration: 60 },
   fasts_read: { points: 60, duration: 60 },
@@ -120,6 +125,7 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   sessions_clone: { points: 20, duration: 60 },
   sessions_create: { points: 20, duration: 60 },
   sessions_delete: { points: 20, duration: 60 },
+  sessions_estimate: { points: 60, duration: 60 },
   sessions_get: { points: 60, duration: 60 },
   sessions_list: { points: 60, duration: 60 },
   sessions_recurrence: { points: 10, duration: 60 },

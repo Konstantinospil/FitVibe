@@ -39,6 +39,7 @@ import {
   processDueAccountDeletions,
   type DeleteSchedule,
 } from "./dsr.service.js";
+import { isPrivilegedRole } from "../auth/privileged-session.policy.js";
 
 const STATUS_TRANSITIONS: Record<UserStatus, UserStatus[]> = {
   pending_verification: ["active", "suspended", "banned", "pending_deletion"],
@@ -116,8 +117,9 @@ export async function createUser(
           status: initialStatus,
           roleCode,
           passwordHash,
-          adminPasswordPolicyVerifiedAt:
-            roleCode === "admin" || roleCode === "superadmin" ? new Date().toISOString() : null,
+          adminPasswordPolicyVerifiedAt: isPrivilegedRole(roleCode)
+            ? new Date().toISOString()
+            : null,
         },
         trx,
       );
@@ -223,7 +225,7 @@ export async function changeStatus(
   }
   if (options.selfDeletion && actorUserId === userId && nextStatus === "pending_deletion") {
     // The password-verified deletion flow may target the caller, but not an admin.
-    if (user.role_code === "admin" || user.role_code === "superadmin") {
+    if (isPrivilegedRole(user.role_code)) {
       throw new HttpError(
         403,
         "CANNOT_MODIFY_ADMIN",

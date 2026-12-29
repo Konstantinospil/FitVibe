@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ensureLegalTranslationsLoaded } from "../i18n/config";
 import type { LegalDocumentType } from "../i18n/pageStrings";
 import { getPublishedLegalDocument, type PublishedLegalDocumentContent } from "../services/api";
 import LegalDocumentShell from "./LegalDocumentShell";
@@ -201,7 +200,6 @@ export const PublishedLegalDocument: React.FC<PublishedLegalDocumentProps> = ({
 }) => {
   const { i18n, t } = useTranslation();
   const [publication, setPublication] = useState<PublishedLegalDocumentContent | null>(null);
-  const [legacyContent, setLegacyContent] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -221,25 +219,9 @@ export const PublishedLegalDocument: React.FC<PublishedLegalDocumentProps> = ({
           return;
         }
         setPublication(current);
-
-        if (current.legacyWithoutSnapshot || !current.content) {
-          await ensureLegalTranslationsLoaded(documentType);
-          if (cancelled) {
-            return;
-          }
-          const translationBundle = i18n.getResourceBundle(language, "translation") as unknown;
-          const legacyDocument =
-            isRecord(translationBundle) && isRecord(translationBundle[documentType])
-              ? translationBundle[documentType]
-              : null;
-          setLegacyContent(legacyDocument);
-        } else {
-          setLegacyContent(null);
-        }
       } catch {
         if (!cancelled) {
           setPublication(null);
-          setLegacyContent(null);
           setLoadFailed(true);
         }
       } finally {
@@ -253,9 +235,9 @@ export const PublishedLegalDocument: React.FC<PublishedLegalDocumentProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [documentType, i18n, language]);
+  }, [documentType, language]);
 
-  const content = publication?.content ?? legacyContent;
+  const content = publication?.content ?? null;
   const effectiveDate = resolveEffectiveDate(publication, content, language);
 
   if (loading) {
