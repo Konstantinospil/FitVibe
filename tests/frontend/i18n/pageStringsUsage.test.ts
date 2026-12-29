@@ -10,6 +10,13 @@ const OWNERS: Record<string, string[]> = {
   settings: ["pages/Settings.tsx", "components/FirstLoginTwoFactorPrompt.tsx"],
   insightsSurface: ["pages/Insights.tsx"],
   liveWorkout: ["pages/LiveWorkout.tsx", "pages/StartWorkout.tsx"],
+  badges: ["pages/Badges.tsx", "pages/Dashboard.tsx"],
+  social: ["pages/Social.tsx", "pages/SharedWorkout.tsx", "pages/SessionDetail.tsx"],
+  pointsHistory: ["pages/PointsHistory.tsx"],
+  trackingConsent: ["pages/Journal.tsx", "pages/Settings.tsx"],
+  correctWorkout: ["pages/CorrectWorkout.tsx"],
+  progressPhotos: ["components/profile/loadMeasurementsPanel.ts"],
+  legalConsent: ["pages/Terms.tsx", "pages/Privacy.tsx"],
 };
 
 const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g;
@@ -57,4 +64,31 @@ describe("page strings are used only where they are loaded", () => {
       .map((file) => path.relative(SRC, file));
     expect(strays).toEqual([]);
   });
+
+  it("loads the strings of every page a signed-in athlete can open", () => {
+    const routes = fs.readFileSync(path.join(SRC, "routes/ProtectedRoutes.tsx"), "utf8");
+    const missing = Object.entries(OWNERS).flatMap(([section, owners]) =>
+      owners
+        .filter((owner) => owner.startsWith("pages/"))
+        .map((owner) => path.basename(owner, ".tsx"))
+        .filter((page) => {
+          const [, strings] =
+            new RegExp(`withPageStrings\\(load${page},([^)]*)\\)`).exec(routes) ?? [];
+          return !strings?.includes(`"${section}"`);
+        })
+        .map((page) => `${page}: ${section}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  // Registered under its own name (`i18n/config`), so a wrapped file shows raw keys.
+  it.each(Object.keys(OWNERS))(
+    "%s.json holds the section's content, not the section",
+    (section) => {
+      const file = path.join(SRC, "i18n/locales/en", `${section}.json`);
+      expect(Object.keys(JSON.parse(fs.readFileSync(file, "utf8")) as object)).not.toContain(
+        section,
+      );
+    },
+  );
 });

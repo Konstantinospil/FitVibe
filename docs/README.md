@@ -90,6 +90,7 @@ Located in [`2.Technical_Design_Document/2.f.Architectural_Decision_Documentatio
 - [`terms-and-conditions.md`](5.Policies/terms-and-conditions.md) - Terms of service
 - [`Cookie-policy.md`](5.Policies/Cookie-policy.md) - Cookie usage policy
 - [`Legal-order.md`](5.Policies/Legal-order.md) - Legal ordering information
+- [`Legal_Review_Notice.md`](5.Policies/Legal_Review_Notice.md) - Why a lawyer must verify the legal texts, and the record of reviews
 - [`Data_Map.md`](5.Policies/Data_Map.md) - Data mapping and classification
 - [`5.a.Ops/`](5.Policies/5.a.Ops/) - Operational policies
 - [`5.b.Security/`](5.Policies/5.b.Security/) - Security policies and procedures

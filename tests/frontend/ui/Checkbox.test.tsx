@@ -15,18 +15,15 @@ describe("Checkbox", () => {
     expect(root?.querySelector("[data-slot='checkbox-check']")).toBeInTheDocument();
   });
 
-  it("uses hover state without changing checked value", () => {
+  it("leaves the hover effect to CSS and keeps its state", () => {
     render(<Checkbox label="Accept" checked onChange={vi.fn()} />);
     const checkbox = screen.getByRole("checkbox", { name: "Accept" });
     const root = checkbox.closest("[data-component='checkbox']");
     const label = screen.getByText("Accept").closest("label");
 
     fireEvent.mouseEnter(label!);
-    expect(root).toHaveAttribute("data-state", "hover");
-    expect(checkbox).toBeChecked();
-
-    fireEvent.mouseLeave(label!);
     expect(root).toHaveAttribute("data-state", "active");
+    expect(checkbox).toBeChecked();
   });
 
   it("uses disabled opacity and prevents interaction", () => {

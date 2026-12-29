@@ -135,6 +135,18 @@ groups:
           summary: "Per-account lockout detection requires a threshold decision"
           description: "Set AUTH_ACCOUNT_LOCKOUT_ALERT_THRESHOLD to the approved policy value"
 
+      # The backend replays stored audit records every five minutes (ADR-037).
+      # Anything left after three runs keeps failing and needs an operator.
+      - alert: AuditRecordsNotWritten
+        expr: audit_outbox_backlog > 0
+        for: 15m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "Audit records can't be written"
+          description: "{{ $value }} audit records are still in audit_outbox after repeated attempts; see last_error in that table"
+
       - alert: PasswordResetTokenFailureRate
         expr: |
           (

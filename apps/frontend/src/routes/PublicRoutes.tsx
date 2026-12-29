@@ -1,10 +1,10 @@
 import type React from "react";
 import { Suspense, lazy } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import PublicPageLayout from "../components/PublicPageLayout";
 import Login from "../pages/Login";
 import { LoadingFallback } from "../components/LoadingFallback";
-import { ensureLegalTranslationsLoaded, loadFullTranslations } from "../i18n/config";
+import { ensurePageStringsLoaded, loadFullTranslations } from "../i18n/config";
 
 const TwoFactorVerificationLogin = lazy(() => import("../pages/TwoFactorVerificationLogin"));
 const Register = lazy(() => import("../pages/Register"));
@@ -17,25 +17,30 @@ const ResetPassword = lazy(async () => {
   const [module] = await Promise.all([import("../pages/ResetPassword"), loadFullTranslations()]);
   return module;
 });
-// Each legal page's consent strings live in its own bundle (terms.json,
-// privacy.json), which no other page loads. Fetch it with the page chunk.
+// The consent buttons of the legal pages have a bundle of their own, which no other
+// page loads. Fetch it with the page chunk.
 const Terms = lazy(async () => {
   const [module] = await Promise.all([
     import("../pages/Terms"),
-    ensureLegalTranslationsLoaded("terms"),
+    ensurePageStringsLoaded("legalConsent"),
   ]);
   return module;
 });
 const Privacy = lazy(async () => {
   const [module] = await Promise.all([
     import("../pages/Privacy"),
-    ensureLegalTranslationsLoaded("privacy"),
+    ensurePageStringsLoaded("legalConsent"),
   ]);
   return module;
 });
 const Cookie = lazy(() => import("../pages/Cookie"));
 const Contact = lazy(() => import("../pages/Contact"));
 const TermsReacceptance = lazy(() => import("../pages/TermsReacceptance"));
+
+/** Asks for sign-in and comes back to the share link afterwards (US-3.11). */
+const SignInFirst: React.FC = () => (
+  <Navigate to="/login" replace state={{ from: useLocation() }} />
+);
 
 const PublicRoutes: React.FC = () => (
   <Suspense fallback={<LoadingFallback />}>
@@ -81,6 +86,7 @@ const PublicRoutes: React.FC = () => (
         }
       />
       <Route path="/terms-reacceptance" element={<TermsReacceptance />} />
+      <Route path="/shared" element={<SignInFirst />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   </Suspense>

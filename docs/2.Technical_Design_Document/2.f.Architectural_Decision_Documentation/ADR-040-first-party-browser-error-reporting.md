@@ -1,7 +1,7 @@
 # ADR-040: First-party browser error reporting
 
 **Date:** 2026-11-25
-**Status:** Proposed
+**Status:** Accepted (2026-12-28, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** Issue #663 (production console suppression), PR #665 (suppression removed), ADR-006 (observability cardinality policy), ADR-003 (data retention), `docs/5.Policies/Data_Map.md` (Observability row)
 
@@ -48,3 +48,11 @@ Browsers report errors to FitVibe's own backend, and the backend writes them to 
 ## Backout plan
 
 Remove the `installErrorReporting()` call in `main.tsx`. The endpoint can stay, because an unused, rate-limited route costs nothing.
+
+## Status Log
+
+| Date       | Change                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| 2026-11-25 | Proposed                                                                                              |
+| 2026-12-28 | Compared with the code (#808 C7): endpoint, limits, sanitizing, metric and client behave as described |
+| 2026-12-28 | Accepted by the product owner                                                                         |

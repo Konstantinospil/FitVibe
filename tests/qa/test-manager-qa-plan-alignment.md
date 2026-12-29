@@ -178,7 +178,7 @@ Test types: unit_test|integration_test|e2e_test
 ```
 - Test coverage: ≥80% lines & branches
 - Security: 0 High/Critical SCA
-- Accessibility: WCAG 2.1 AA, axe/Lighthouse ≥90
+- Accessibility: WCAG 2.2 AA, axe/Lighthouse ≥90
 - Performance: API p95 targets by group
 - Flakiness: ≤2% repo-wide, ≤1% critical
 ```
@@ -205,7 +205,7 @@ Test types: unit_test|integration_test|e2e_test
 
 **Missing from Test Manager**:
 
-- ❌ Accessibility requirements (WCAG 2.1 AA, axe ≥90)
+- ❌ Accessibility requirements (WCAG 2.2 AA, axe ≥90)
 - ❌ Performance targets (API p95 by group)
 - ❌ Flakiness SLO (≤2% repo-wide)
 

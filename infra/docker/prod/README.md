@@ -45,7 +45,7 @@ Do not carry `COOKIE_SECURE=false` into an Internet-facing deployment. The publi
 
 ### Backups
 
-This stack schedules no backups ([ADR-050](../../../docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)): losing the server loses its data. If you back up the database or the `media_data` volume yourself, keep each copy no longer than the `privacy.dsr_backup_purge_days` setting (14 days by default), so deleted accounts don't outlive that period in a backup. See `infra/scripts/README.md` for the backup script.
+This stack schedules no backups ([ADR-050](../../../docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)): losing the server loses its data. If you back up the database or the `media_data` volume yourself, keep each copy no longer than `backup_erasure_days` on the Legal page of the Backoffice (14 days by default), so deleted accounts don't outlive that period in a backup. See `infra/scripts/README.md` for the backup script.
 
 ### Persistent user media
 

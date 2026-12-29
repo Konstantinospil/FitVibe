@@ -1,11 +1,11 @@
 import type React from "react";
 import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Login from "./pages/Login";
 import { useBackofficeLocale, useUiText } from "./i18n/ui";
 import TranslationsPage from "./pages/Translations";
-import LegalPublicationsPage from "./pages/LegalPublications";
+import LegalPage from "./pages/Legal";
 import MessagesPage from "./pages/Messages";
 import AuditLogsPage from "./pages/AuditLogs";
 import SettingsPage from "./pages/Settings";
@@ -15,7 +15,13 @@ import UsersPage from "./pages/Users";
 import ContentReportsV2 from "./pages/ContentReports_v2";
 import PrivilegeManagementPage from "./pages/PrivilegeManagement";
 import Layout from "./components/Layout";
-import { useAuthStore } from "./store/auth.store";
+import {
+  isAdministrator,
+  isBackofficeRole,
+  mayManageLegal,
+  startPage,
+  useAuthStore,
+} from "./store/auth.store";
 import { useThemeStore } from "./store/theme.store";
 import { apiClient, authApi } from "./services/api";
 
@@ -56,12 +62,22 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; isInitializing: bool
     return <Navigate to="/login" replace />;
   }
 
-  if (!["admin", "superadmin"].includes(user.role ?? "")) {
+  if (!isBackofficeRole(user.role)) {
     return <Navigate to="/login" replace />;
   }
 
   return <>{children}</>;
 };
+
+/** Shows a page only to roles that may use it, and the role's own start page otherwise. */
+const RoleRoute: React.FC<{ allows: (role: string | undefined) => boolean }> = ({ allows }) => {
+  const role = useAuthStore((state) => state.user?.role);
+  return allows(role) ? <Outlet /> : <Navigate to={startPage(role)} replace />;
+};
+
+const StartPage: React.FC = () => (
+  <Navigate to={startPage(useAuthStore((state) => state.user?.role))} replace />
+);
 
 const App: React.FC = () => {
   const locale = useBackofficeLocale();
@@ -101,7 +117,7 @@ const App: React.FC = () => {
           }
 
           const user = response.user;
-          if (user && ["admin", "superadmin"].includes(user.role)) {
+          if (user && isBackofficeRole(user.role)) {
             // Session is valid, restore auth state
             signIn({
               id: user.id,
@@ -156,17 +172,21 @@ const App: React.FC = () => {
                 </ProtectedRoute>
               }
             >
-              <Route index element={<Navigate to="/translations" replace />} />
-              <Route path="translations" element={<TranslationsPage />} />
-              <Route path="legal-publications" element={<LegalPublicationsPage />} />
-              <Route path="messages" element={<MessagesPage />} />
-              <Route path="audit-logs" element={<AuditLogsPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="measurements" element={<MeasurementsPage />} />
-              <Route path="exercises" element={<ExercisesPage />} />
-              <Route path="users" element={<UsersPage />} />
-              <Route path="admin/reports" element={<ContentReportsV2 />} />
-              <Route path="superadmin/privileges" element={<PrivilegeManagementPage />} />
+              <Route index element={<StartPage />} />
+              <Route element={<RoleRoute allows={mayManageLegal} />}>
+                <Route path="legal" element={<LegalPage />} />
+              </Route>
+              <Route element={<RoleRoute allows={isAdministrator} />}>
+                <Route path="translations" element={<TranslationsPage />} />
+                <Route path="messages" element={<MessagesPage />} />
+                <Route path="audit-logs" element={<AuditLogsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="measurements" element={<MeasurementsPage />} />
+                <Route path="exercises" element={<ExercisesPage />} />
+                <Route path="users" element={<UsersPage />} />
+                <Route path="admin/reports" element={<ContentReportsV2 />} />
+                <Route path="superadmin/privileges" element={<PrivilegeManagementPage />} />
+              </Route>
             </Route>
           </Routes>
         </BrowserRouter>

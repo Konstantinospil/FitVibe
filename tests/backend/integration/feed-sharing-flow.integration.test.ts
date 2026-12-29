@@ -520,7 +520,7 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
 
     // Share the session
     const shareResponse = await request(app)
-      .post(`/api/v1/feed/session/${sessionId}/link`)
+      .post(`/api/v1/feed/session/${sessionId}/publish`)
       .set("Authorization", `Bearer ${user1.accessToken}`)
       .send({});
 
@@ -593,7 +593,7 @@ describeWithTestDatabase("Integration: Feed Sharing → Reactions Flow", () => {
 
     // Share the session
     const shareResponse = await request(app)
-      .post(`/api/v1/feed/session/${sessionId}/link`)
+      .post(`/api/v1/feed/session/${sessionId}/publish`)
       .set("Authorization", `Bearer ${user1.accessToken}`)
       .send({});
 

@@ -11,19 +11,15 @@ import {
 } from "../../modules/points/vibe-level.repository.js";
 import { VIBE_LEVEL_LIMITS } from "../../modules/points/vibe-level.constants.js";
 
-const DECAY_LOCK_NAME = "fitvibe:vibe-level-decay";
-
 async function applyDecayForUser(
   outerTrx: Knex.Transaction,
   oneDayAgo: Date,
-  userId?: string,
+  userId: string,
 ): Promise<number> {
-  const staleRatings = userId
-    ? await getStaleDomainVibeLevels(oneDayAgo.toISOString(), outerTrx, userId)
-    : await getStaleDomainVibeLevels(oneDayAgo.toISOString(), outerTrx);
+  const staleRatings = await getStaleDomainVibeLevels(oneDayAgo.toISOString(), userId, outerTrx);
 
   logger.info(
-    { count: staleRatings.length, userId: userId ?? null },
+    { count: staleRatings.length, userId },
     "[vibe-level-decay] Found domains requiring decay",
   );
 
@@ -112,51 +108,30 @@ async function applyDecayForUser(
   }
 
   logger.info(
-    { processed: processedCount, decayed: decayedCount, userId: userId ?? null },
+    { processed: processedCount, decayed: decayedCount, userId },
     "[vibe-level-decay] Decay process completed",
   );
   return decayedCount;
 }
 
+/**
+ * Part of every gamification reconciliation, and nothing else: an athlete who
+ * takes a break loses no level until they come back (ADR-041).
+ */
 export async function applyVibeLevelDecayForUser(
   userId: string,
   trx?: Knex.Transaction,
-): Promise<{ skipped: boolean; decayed: number }> {
+): Promise<{ decayed: number }> {
   const oneDayAgo = new Date();
   oneDayAgo.setDate(oneDayAgo.getDate() - 1);
 
   if (trx) {
     return {
-      skipped: false,
       decayed: await applyDecayForUser(trx, oneDayAgo, userId),
     };
   }
 
   return db.transaction(async (activeTrx: Knex.Transaction) => ({
-    skipped: false,
     decayed: await applyDecayForUser(activeTrx, oneDayAgo, userId),
   }));
-}
-
-export async function applyVibeLevelDecay(): Promise<{ skipped: boolean; decayed: number }> {
-  const oneDayAgo = new Date();
-  oneDayAgo.setDate(oneDayAgo.getDate() - 1);
-
-  return db.transaction(async (outerTrx: Knex.Transaction) => {
-    const lockResult = await outerTrx.raw<{ rows: Array<{ acquired: boolean }> }>(
-      "SELECT pg_try_advisory_xact_lock(hashtext(?)) AS acquired",
-      [DECAY_LOCK_NAME],
-    );
-    const acquired = Boolean(lockResult.rows?.[0]?.acquired);
-    if (!acquired) {
-      logger.info("[vibe-level-decay] Another decay run is active; skipping duplicate execution");
-      return { skipped: true, decayed: 0 };
-    }
-
-    logger.info("[vibe-level-decay] Starting decay process");
-    return {
-      skipped: false,
-      decayed: await applyDecayForUser(outerTrx, oneDayAgo),
-    };
-  });
 }

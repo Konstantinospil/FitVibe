@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
+import { getParameter } from "../parameters/parameters.runtime.js";
 
 const { account, linkToken, password } = AUTH_SECURITY_POLICY;
 
@@ -10,18 +11,26 @@ export const passwordPolicy = z
   .min(password.minLengthFloor, "passwordMinLength")
   .max(password.maxLength);
 
-const aliasSchema = z
+/**
+ * A name as registration, Settings and the administration accept it (ADR-079).
+ * Longer names from before stay valid until their owner changes them.
+ */
+export const usernameSchema = z
   .string()
-  .min(account.usernameMinLength)
-  .max(account.usernameMaxLength)
-  .regex(/^[a-zA-Z0-9_\-.]+$/, "usernameFormat");
+  .min(account.aliasMinLength)
+  .max(account.aliasMaxLength)
+  .regex(/^[a-zA-Z0-9_.-]+$/, "usernameFormat");
 
-/** Whether a date of birth gives an age within `minAgeYears`–`maxAgeYears` today (UTC). */
+/** Whether a date of birth gives an age within the minimum age–`maxAgeYears` today (UTC). */
 function isDateOfBirthInRange(dateOfBirth: string): boolean {
   const birthDate = new Date(`${dateOfBirth}T00:00:00.000Z`);
   const today = new Date();
   const minimumBirthDate = new Date(
-    Date.UTC(today.getUTCFullYear() - account.minAgeYears, today.getUTCMonth(), today.getUTCDate()),
+    Date.UTC(
+      today.getUTCFullYear() - getParameter("min_account_age_years", today),
+      today.getUTCMonth(),
+      today.getUTCDate(),
+    ),
   );
   const maximumBirthDate = new Date(
     Date.UTC(today.getUTCFullYear() - account.maxAgeYears, today.getUTCMonth(), today.getUTCDate()),
@@ -47,7 +56,12 @@ const registerProfileSchema = z
     fitness_level: z.string().trim().min(1).max(100).optional(),
     date_of_birth: dateOfBirthSchema.optional(),
     /** @deprecated Send date_of_birth instead. */
-    age: z.number().int().min(account.minAgeYears).max(account.maxAgeYears).optional(),
+    age: z
+      .number()
+      .int()
+      .max(account.maxAgeYears)
+      .refine((age) => age >= getParameter("min_account_age_years"), "AGE_BELOW_MINIMUM")
+      .optional(),
   })
   .refine((profile) => !(profile.date_of_birth && profile.age !== undefined), {
     message: "DATE_OF_BIRTH_AGE_CONFLICT",
@@ -78,8 +92,8 @@ export const RegistrationIntentSchema = z.object({
 export const CompleteRegistrationSchema = z
   .object({
     token: registrationTokenSchema,
-    alias: aliasSchema.optional(),
-    username: aliasSchema.optional(),
+    alias: usernameSchema.optional(),
+    username: usernameSchema.optional(),
     password: passwordPolicy,
     profile: registerProfileSchema.optional(),
     terms_accepted: z.boolean(),

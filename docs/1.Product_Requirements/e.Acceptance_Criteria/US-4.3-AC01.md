@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.3-AC01  
 **Story ID**: [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -30,14 +30,12 @@ E2E tests measure drag-and-drop performance and verify no page reload.
 
 ## Evidence Required
 
-- Performance traces
-- Drag-and-drop functionality tests
+- `tests/frontend/e2e/calendar-scheduling.spec.cjs`: "month view: drag a workout to another day, keeping its time, within the re-render budget"
+- `tests/frontend/pages/Calendar.test.tsx`: "drags a session onto another day, keeping its time, without reloading the page"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ E2E tests measure drag-and-drop performance and verify no page reload.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

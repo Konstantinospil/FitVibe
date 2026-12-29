@@ -3,7 +3,7 @@ import type { Knex } from "knex";
 import * as path from "node:path";
 import { getSslConfig } from "./ssl-config.js";
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const baseDir = path.resolve(__dirname, "..");
 const migrationsDir = path.resolve(baseDir, "db", "migrations");
@@ -11,6 +11,8 @@ const seedsDir = path.resolve(baseDir, "db", "seeds");
 
 const shared: Partial<Knex.Config> = {
   client: "pg",
+  // Error messages would otherwise repeat what was saved: weights, emails, hashes (ADR-077).
+  compileSqlOnError: false,
   pool: { min: 2, max: 10 },
   migrations: {
     tableName: "knex_migrations",

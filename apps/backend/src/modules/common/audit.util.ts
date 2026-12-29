@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { db } from "../../db/connection.js";
 import { logger } from "../../config/logger.js";
+import { isMissingActorError } from "./audit-errors.js";
 import { flushAuditOutbox, persistAuditOutbox } from "./audit-outbox.service.js";
 
 export interface AuditLogPayload {
@@ -20,16 +21,6 @@ const RETRY_BASE_DELAY_MS = 25;
 
 function normalizeActorUserId(actorUserId: string | null): string | null {
   return actorUserId && UUID_PATTERN.test(actorUserId) ? actorUserId : null;
-}
-
-function isActorForeignKeyVisibilityError(error: unknown): boolean {
-  const candidate = error as { code?: string; detail?: string; message?: string };
-  return (
-    candidate.code === "23503" &&
-    candidate.detail?.includes('is not present in table "users"') === true &&
-    (candidate.message?.includes("audit_log") === true ||
-      candidate.detail?.includes("audit_log_actor_user_id_foreign") === true)
-  );
 }
 
 export async function insertAudit({
@@ -64,7 +55,7 @@ export async function insertAudit({
     } catch (error) {
       const canRetry =
         normalizedActorUserId !== null &&
-        isActorForeignKeyVisibilityError(error) &&
+        isMissingActorError(error) &&
         attempt < MAX_ACTOR_FK_ATTEMPTS - 1;
 
       if (!canRetry) {

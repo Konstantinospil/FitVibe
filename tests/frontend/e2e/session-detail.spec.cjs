@@ -22,10 +22,14 @@ const {
 } = require("./schedule-helpers.cjs");
 const {
   homeSurface,
+  logSurface,
   sessionBlocks,
   sessionDetail,
   workoutEditor,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
+const correctWorkout = require("../../../apps/frontend/src/i18n/locales/en/correctWorkout.json");
+
+const WIDTHS = [1280, 1024, 820, 390];
 
 // Dates below are computed in UTC, so the browser renders the same calendar days.
 // These workouts have fixed hours today, on a calendar no other spec writes to.
@@ -177,6 +181,63 @@ test.describe("Session details", () => {
     await page.getByRole("button", { name: workoutEditor.actions.start, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/start/${session.id}$`));
     await expect(page.getByText(tabataSummary, { exact: true })).toBeVisible();
+  });
+
+  test("correct a completed workout, which stays completed on its day (US-5.7-AC03)", async ({
+    page,
+  }, testInfo) => {
+    const { today } = scheduleDays();
+    const session = await createPlannedSession(page, {
+      title: `Correct ${testInfo.testId}`,
+      plannedAt: at(new Date(today.getTime() - DAY_MS), DETAIL_HOUR, 25),
+      durationMin: 10,
+      extra: {
+        status: "completed",
+        exercises: [
+          {
+            order: 1,
+            exercise_id: null,
+            sets: [
+              { order: 1, status: "completed", planned: { reps: 5 }, reps: 5 },
+              { order: 2, status: "completed", source: "added", reps: 8 },
+            ],
+          },
+        ],
+      },
+    });
+    await page.goto(`/sessions/${session.id}`);
+    await waitForApp(page);
+    await page.getByRole("button", { name: sessionDetail.correct, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${session.id}/correct$`));
+
+    const set = (number) =>
+      page.getByRole("group", { name: sessionDetail.set.replace("{{number}}", number) });
+    const reps = (number) =>
+      set(number).getByLabel(workoutEditor.fields.repetitions, { exact: true });
+    await set(1).getByText(correctWorkout.done, { exact: true }).click();
+    await expect(set(1).getByRole("checkbox")).not.toBeChecked();
+    await expect(reps(1)).toBeDisabled();
+    await reps(2).fill("9");
+    await page.getByRole("button", { name: logSurface.actions.addSet, exact: true }).click();
+    await expect(reps(3)).toHaveValue("9");
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+      ).toBeLessThanOrEqual(0);
+    }
+    await page.getByRole("button", { name: correctWorkout.save, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/sessions/${session.id}$`));
+    await expect(page.getByText(sessionDetail.completed, { exact: true })).toBeVisible();
+
+    const stored = await fetchSession(page, session.id);
+    expect(stored.status).toBe("completed");
+    expect(stored.completed_at).toBe(session.completed_at);
+    expect(stored.exercises[0].sets).toMatchObject([
+      { status: "skipped", reps: null, planned: { reps: 5 } },
+      { status: "completed", reps: 9 },
+      { status: "completed", reps: 9, source: "added" },
+    ]);
   });
 
   test("open a completed workout from Home's history, read-only", async ({ page }, testInfo) => {

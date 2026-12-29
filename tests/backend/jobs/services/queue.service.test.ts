@@ -64,6 +64,33 @@ describe("QueueService: delayed jobs", () => {
   });
 });
 
+describe("QueueService: recurring jobs", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("repeats a job on its interval, once per interval, until shutdown", async () => {
+    jest.useFakeTimers({ doNotFake: ["setImmediate"] });
+    const service = new QueueService();
+    const handler = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    service.registerHandler("tick", handler);
+
+    service.scheduleRecurring({ name: "tick", payload: {} }, 1000);
+    service.scheduleRecurring({ name: "tick", payload: {} }, 1000);
+    jest.advanceTimersByTime(1000);
+    await flushAttempts(2);
+    expect(handler).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(1000);
+    await flushAttempts(2);
+    expect(handler).toHaveBeenCalledTimes(2);
+
+    service.shutdown();
+    jest.advanceTimersByTime(5000);
+    await flushAttempts(2);
+    expect(handler).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("QueueService", () => {
   let service: QueueService;
   let timeoutSpy: jest.SpyInstance;

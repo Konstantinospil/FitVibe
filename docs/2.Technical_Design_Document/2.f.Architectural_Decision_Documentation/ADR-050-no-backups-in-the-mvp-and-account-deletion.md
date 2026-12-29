@@ -7,6 +7,8 @@
 
 ---
 
+> **Changed by [ADR-080](ADR-080-legal-values-and-texts-in-the-backoffice.md) (2026-12-29):** both periods named here are now `account_deletion_delay_minutes` and `backup_erasure_days`, changed on the Legal page of the Backoffice.
+
 ## Context
 
 NFR-002 (GOLD) says an account deletion reaches backups within 14 days (US-6.2-AC02). Full backup and disaster recovery (#122–#124) were deferred from vNext on 26 November, with the risk of losing test data accepted. The MVP can't verify a backup criterion when it has no backups (D3).

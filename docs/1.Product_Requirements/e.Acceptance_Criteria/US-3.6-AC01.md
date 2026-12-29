@@ -8,13 +8,15 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-27
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
 Users can copy another athlete's shared session via POST /api/v1/feed/session/:sessionId/clone; the copy is a planned session of the current user. POST /api/v1/sessions/:id/clone copies only the user's own sessions and answers 404 for others.
+
+> The route differs from the first version of this criterion. ADR-079 records the decision.
 
 **SMART Criteria Checklist**:
 
@@ -50,4 +52,4 @@ Verified on 2026-12-27 by these tests, which run in the CI of [pull request #805
 
 ---
 
-**Last Updated**: 2026-12-27
+**Last Updated**: 2026-12-28

@@ -202,8 +202,39 @@ export async function reportFeedItem(
   await apiClient.post(`/api/v1/feed/item/${feedItemId}/report`, payload);
 }
 
+export async function reportComment(commentId: string, payload: { reason: string }): Promise<void> {
+  await apiClient.post(`/api/v1/feed/comments/${commentId}/report`, payload);
+}
+
 // A workout's owner is addressed by alias (username) in the social routes.
 const feedUserPath = (alias: string) => `/api/v1/feed/users/${encodeURIComponent(alias)}`;
+
+/** Someone the athlete has blocked (US-3.10). */
+export interface BlockedAthlete {
+  id: string;
+  username: string;
+  displayName: string;
+  blockedAt: string;
+}
+
+export async function listBlockedAthletes(page: {
+  limit: number;
+  offset: number;
+}): Promise<{ blocked: BlockedAthlete[]; total: number }> {
+  const res = await apiClient.get<{ blocked: BlockedAthlete[]; total: number }>(
+    "/api/v1/feed/blocks",
+    { params: page },
+  );
+  return res.data;
+}
+
+export async function blockUser(alias: string): Promise<void> {
+  await apiClient.post(`${feedUserPath(alias)}/block`);
+}
+
+export async function unblockUser(alias: string): Promise<void> {
+  await apiClient.delete(`${feedUserPath(alias)}/block`);
+}
 
 export async function bookmarkSession(sessionId: string): Promise<void> {
   await apiClient.post(`/api/v1/feed/session/${sessionId}/bookmark`);

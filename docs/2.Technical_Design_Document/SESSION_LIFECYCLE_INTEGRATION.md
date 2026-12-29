@@ -8,7 +8,7 @@ Status: merged into `feat/261-calendar-rescheduling` (PR #670) as the first slic
 - Preserve the existing WorkoutEditor, ScheduleSessionCard/Chip, calendar scheduling hooks, reschedule dialog and canonical session API. Add details as a distinct protected page using the existing page-loader architecture (#634), not a parallel calendar or workout editor.
 - Home history and Calendar selected-day/week/history link to detail. Calendar and Library route successful starts to the persisted session ID. Move and resize remain separate actions.
 - Details display the canonical snapshot and completed points. Start uses the existing status PATCH and server-generated timestamps. Own-session reuse uses the existing clone endpoint with private visibility, no recurrence, no plan attachment and include_actual=false. A date/time is explicitly selected. Public/feed reuse is not exposed here (#366).
-- Completed history is not edited here. The server's explicit reopen and gamification reconciliation remain authoritative.
+- Completed history is not edited on the session page. It opens the correction page `/sessions/:id/correct`, which saves all changes in one request (ADR-073). The server recalculates the points.
 
 ## Acceptance and unresolved invariants
 

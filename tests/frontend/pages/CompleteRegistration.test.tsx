@@ -6,6 +6,7 @@ import i18n from "i18next";
 import CompleteRegistration from "../../src/pages/CompleteRegistration";
 import * as api from "../../src/services/api";
 import { ACCOUNT_LIMITS } from "../../src/config/account";
+import { dateYearsAgo } from "../../src/lib/account/dateOfBirth";
 import { expectAccessibleAuthField } from "../helpers/accessibleAuthentication";
 
 vi.mock("../../src/services/api", async () => {
@@ -55,7 +56,7 @@ void testI18n.use(initReactI18next).init({
         "auth.register.photoChange": "Change photo",
         "auth.register.avatarFallback": "Athlete",
         "auth.register.usernameLabel": "Username (optional)",
-        "auth.register.usernameHelp": "3-50 characters",
+        "auth.register.usernameHelp": "3-32 characters",
         "auth.register.passwordLabel": "Password",
         "auth.register.confirmPasswordLabel": "Confirm Password",
         "auth.register.passwordMismatch": "Passwords do not match",
@@ -138,6 +139,7 @@ describe("CompleteRegistration (email-first step 2)", () => {
       genders: [{ code: "prefer_not_to_say", description: "Prefer not to say" }],
       fitnessLevels: [{ code: "intermediate", description: "Trains 3-4 times per week" }],
       weight: { minKg: 20, maxKg: 400 },
+      ages: { minimumYears: 16, adultYears: 21 },
     });
     vi.mocked(api.completeRegistration).mockResolvedValue({
       user: { id: "u1", username: "jamie.runner", email: "jamie.runner@example.com" },
@@ -153,6 +155,17 @@ describe("CompleteRegistration (email-first step 2)", () => {
     expect(email).toHaveValue("jamie.runner@example.com");
     expect(email).toHaveAttribute("readonly");
     expect(screen.getByRole("textbox", { name: /username/i })).toHaveValue("jamie.runner");
+  });
+
+  it("shortens a suggested username to the length the server accepts", async () => {
+    vi.mocked(api.getRegistrationIntent).mockResolvedValue({
+      email: `${"long.".repeat(10)}name@example.com`,
+      expiresAt: "2026-11-25T12:00:00.000Z",
+    });
+    renderPage();
+    const username = await screen.findByPlaceholderText<HTMLInputElement>("username");
+    await waitFor(() => expect(username.value).toHaveLength(ACCOUNT_LIMITS.aliasMaxLength));
+    expect(username.maxLength).toBe(ACCOUNT_LIMITS.aliasMaxLength);
   });
 
   it("lets password managers and pasting fill the new password (WCAG 3.3.8)", async () => {
@@ -189,9 +202,12 @@ describe("CompleteRegistration (email-first step 2)", () => {
     const dateOfBirth = await screen.findByLabelText(/date of birth/i);
 
     expect(dateOfBirth).toBeRequired();
-    expect(dateOfBirth).toHaveAccessibleDescription(
-      `Some features are for members aged ${ACCOUNT_LIMITS.adultAgeYears} or over.`,
+    await waitFor(() =>
+      expect(dateOfBirth).toHaveAccessibleDescription(
+        "Some features are for members aged 21 or over.",
+      ),
     );
+    expect(dateOfBirth).toHaveAttribute("max", dateYearsAgo(16));
   });
 
   it("treats a missing token as an unusable link without calling the API", async () => {

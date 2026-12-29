@@ -14,23 +14,23 @@
 
 The CI `Release Governance` job fails a `main` push that is not associated with a merged pull request. The CD workflow only accepts successful `main` CI runs, so a failed governance/quality run cannot produce a production deployment.
 
-`dev` is intentionally a working integration branch. It is not treated as a release branch and does not require merged-PR provenance. Pull requests into `dev` still run the complete CI quality gates.
+`dev` is the integration branch. It is not a release branch, so CI does not check merged-PR provenance there; the ruleset below asks for a pull request. Pull requests into `dev` still run the complete CI quality gates.
 
 ## GitHub repository settings
 
-At the time of Phase 22 implementation, the repository exposes no GitHub rulesets through the API. The connected GitHub App does not have repository-administration permission to create or inspect branch-protection rules.
+A GitHub ruleset protects `main` and `dev`: changes reach both branches only through a pull request. The ruleset is kept in the repository settings on GitHub, not in this repository.
 
-The workflow-level release gate is therefore the enforceable repository control available in code:
+The workflow-level release gate stays the control that is kept in code. The ruleset adds to it and doesn't replace it:
 
 - direct pushes to `main` cannot obtain a successful release CI result without merged-PR provenance;
 - image build/publication depends on Release Governance and all mandatory QA/deployment gates;
 - production CD accepts only successful `main` CI artifacts.
 
-If repository-administration access is later available, add a GitHub ruleset for `main` that requires pull requests and the mandatory CI checks. That server-side rule is defense in depth; it must not replace the workflow-level release gate.
-
 ## Mandatory CI contract
 
-The release path retains lint/typecheck, backend/frontend/database tests, coverage, backend integration, API/OpenAPI contract validation, security, accessibility, Lighthouse, visual regression, performance, metrics/i18n checks, the production deployment contract, and release-governance provenance.
+The release path retains lint/typecheck, backend/frontend/database tests, coverage, backend integration, API/OpenAPI contract validation, security, accessibility, Lighthouse, performance, metrics/i18n checks, the production deployment contract, and release-governance provenance.
+
+Visual regression runs in every CI run but is **advisory** since 24 October 2026 (`17fe8cb8`): a difference gives a warning in the QA Summary and blocks nothing. Issue #558 holds the work to make it blocking again.
 
 The QA Summary depends on all mandatory gates. Production image builds depend on the same gates and therefore cannot run when one of them fails.
 

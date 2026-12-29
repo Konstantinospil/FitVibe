@@ -2,12 +2,6 @@
   "eyebrow": "Legal",
   "title": "Privacy Policy",
   "description": "Learn how we collect, use, and protect your personal data.",
-  "consent": {
-    "acknowledge": "Acknowledge",
-    "revoke": "Revoke acknowledgement",
-    "acceptError": "Could not record the acknowledgement. Please try again.",
-    "revokeError": "Could not revoke the acknowledgement. Please try again."
-  },
   "effectiveDate": "Effective date",
   "effectiveDateValue": "26 October 2025",
   "intro1": "FitVibe helps athletes and active individuals plan training sessions, log workouts, and understand their progress. This Privacy Policy explains what personal data we collect when you use the Services, why we collect it, how we use and share it, and the rights available to you under the General Data Protection Regulation (\"GDPR\"), the UK GDPR, and other applicable data protection laws.",
@@ -24,11 +18,11 @@
   "section2": {
     "title": "2. Who we are and how to contact us",
     "controller": "Controller:",
-    "controllerValue": "FitVibe",
+    "controllerValue": "{{operatorName}}",
     "privacyInquiries": "Data protection and privacy inquiries:",
-    "privacyInquiriesValue": "kpilpilidis@gmail.com",
+    "privacyInquiriesValue": "{{privacyEmail}}",
     "dpo": "Data Protection Officer (where required):",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "euRepresentative": "EU/UK representative (if appointed):",
     "euRepresentativeValue": "details will be published in localized supplements to this notice.",
     "contactNote": "You may contact us at these addresses for any questions about this Policy or our handling of your personal data."
@@ -193,7 +187,7 @@
       "Standard Contractual Clauses approved by the European Commission or UK authorities, and",
       "additional technical and organizational measures based on transfer impact assessments, where required."
     ],
-    "paragraph3": "You may request more information about these safeguards by contacting privacy@fitvibe.example.com."
+    "paragraph3": "You may request more information about these safeguards by contacting {{privacyEmail}}."
   },
   "section10": {
     "title": "10. Data retention",
@@ -202,11 +196,11 @@
     "items": [
       {
         "title": "Account, training, and social graph data",
-        "content": "are kept while your account remains active. When you request deletion of your account, we apply a short grace period (typically 7 days) and then delete or irreversibly anonymize associated data."
+        "content": "are kept while your account remains active. When you request deletion of your account, we apply a short grace period (typically {{accountDeletionDelay}}) and then delete or irreversibly anonymize associated data."
       },
       {
         "title": "Backups",
-        "content": "containing personal data are rotated and purged within a limited window (typically 14 days after the effective deletion), using an automated process designed to support data subject rights."
+        "content": "containing personal data are rotated and purged within a limited window (typically {{backupErasurePeriod}} after the effective deletion), using an automated process designed to support data subject rights."
       },
       {
         "title": "Authentication tokens, idempotency records, and moderation queues",
@@ -268,17 +262,17 @@
       }
     ],
     "additionalRights": "Residents of certain jurisdictions (for example, some U.S. states, Brazil, Canada) may have additional rights, such as rights to know, delete, or limit the use or disclosure of certain categories of information. These will be honored in accordance with the relevant statute.",
-    "exerciseRights": "You can exercise these rights by using any self‑service tools provided in the app or account settings (for example, download or delete account functions), and/or contacting us at privacy@fitvibe.example.com.",
+    "exerciseRights": "You can exercise these rights by using any self‑service tools provided in the app or account settings (for example, download or delete account functions), and/or contacting us at {{privacyEmail}}.",
     "verification": "We may need to verify your identity before acting on your request and may decline requests that are manifestly unfounded, excessive, or otherwise not required or permitted by law."
   },
   "section13": {
     "title": "13. Children's data",
-    "subtitle": "The Services are not directed to children under 13, or any higher age set by applicable law in your jurisdiction for online consent.",
+    "subtitle": "The Services are not directed to children under {{minAgeYears}}, or any higher age set by applicable law in your jurisdiction for online consent.",
     "items": [
       "We do not knowingly collect personal data from children under the applicable minimum age.",
       "If we learn that we have collected personal data from such a child without appropriate consent, we will delete it as soon as reasonably possible."
     ],
-    "contact": "If you believe that a child has provided personal data to FitVibe in breach of this Policy, please contact us at privacy@fitvibe.example.com."
+    "contact": "If you believe that a child has provided personal data to FitVibe in breach of this Policy, please contact us at {{privacyEmail}}."
   },
   "section14": {
     "title": "14. Health and fitness considerations",
@@ -299,9 +293,9 @@
     "title": "16. How to contact us or exercise your rights",
     "subtitle": "If you have questions about this Privacy Policy, our use of your personal data, or if you wish to exercise your rights, please contact:",
     "email": "Email:",
-    "emailValue": "kpilpilidis@gmail.com",
+    "emailValue": "{{privacyEmail}}",
     "dpo": "(Where applicable) Data Protection Officer:",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "responseTime": "We will respond without undue delay and within the time limits required by applicable data protection law (for example, one month under the GDPR, subject to permitted extensions for complex requests)."
   }
 }

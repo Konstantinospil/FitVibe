@@ -16,6 +16,7 @@ jest.mock("../../../../apps/backend/src/modules/plans/plans.repository.js", () =
   updatePlan: jest.fn(),
   archivePlan: jest.fn(),
   deletePlan: jest.fn(),
+  lockPlan: jest.fn(),
   updatePlanProgress: jest.fn(),
   countUserPlans: jest.fn(),
 }));
@@ -542,188 +543,41 @@ describe("Plans Service", () => {
   });
 
   describe("recomputeProgress", () => {
-    let mockQueryBuilder: {
-      where: jest.Mock;
-      whereNull: jest.Mock;
-      select: jest.Mock;
-      first: jest.Mock;
+    const transactionWith = (stats: unknown) => {
+      const query = {
+        where: jest.fn().mockReturnThis(),
+        whereNull: jest.fn().mockReturnThis(),
+        select: jest.fn().mockReturnThis(),
+        first: jest.fn().mockResolvedValue(stats),
+      };
+      return { query, trx: jest.fn(() => query) as never };
     };
 
-    beforeEach(() => {
-      mockQueryBuilder = {
-        where: jest.fn().mockReturnThis(),
-        whereNull: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        first: jest.fn(),
-      };
-      mockedDb.mockReturnValue(mockQueryBuilder as never);
-      mockedDb.raw = jest.fn((sql: string) => sql);
-    });
-
-    it("should recompute progress for a plan", async () => {
-      const existingPlan = createMockPlan();
-
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-      mockQueryBuilder.first.mockResolvedValue({
-        total: "10",
-        completed: "7",
+    it("counts the plan's workouts in the transaction, once it holds the plan", async () => {
+      const { query, trx } = transactionWith({ total: "10", completed: "7" });
+      jest.mocked(plansRepository.lockPlan).mockImplementationOnce(async () => {
+        expect(query.first).not.toHaveBeenCalled();
       });
-      mockedUpdatePlanProgress.mockResolvedValue(1);
 
-      await plansService.recomputeProgress("user-123", "plan-1");
+      await plansService.recomputeProgress("user-123", "plan-1", trx);
 
-      expect(mockedDb).toHaveBeenCalledWith("sessions");
-      expect(mockQueryBuilder.where).toHaveBeenCalledWith({ plan_id: "plan-1" });
-      expect(mockQueryBuilder.whereNull).toHaveBeenCalledWith("deleted_at");
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 10, 7, undefined);
-      expect(mockedDb.raw).toHaveBeenCalled();
+      expect(plansRepository.lockPlan).toHaveBeenCalledWith("plan-1", trx);
+      expect(trx).toHaveBeenCalledWith("sessions");
+      expect(query.where).toHaveBeenCalledWith({ plan_id: "plan-1" });
+      expect(query.whereNull).toHaveBeenCalledWith("deleted_at");
+      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 10, 7, trx);
     });
 
-    it("should work with transaction", async () => {
-      const mockTrxQueryBuilder = {
-        where: jest.fn().mockReturnThis(),
-        whereNull: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        first: jest.fn().mockResolvedValue({
-          total: "5",
-          completed: "3",
-        }),
-      };
-      const mockTrx = jest.fn(() => mockTrxQueryBuilder) as never;
-      (mockTrx as { raw: jest.Mock }).raw = jest.fn((sql: string) => sql);
-      mockedUpdatePlanProgress.mockResolvedValue(1);
-
-      await plansService.recomputeProgress("user-123", "plan-1", mockTrx);
-
-      expect(mockedFindPlanById).not.toHaveBeenCalled();
-      expect(mockTrx).toHaveBeenCalledWith("sessions");
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 5, 3, mockTrx);
-    });
-
-    it("should handle zero sessions", async () => {
-      const existingPlan = createMockPlan();
-
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-      mockQueryBuilder.first.mockResolvedValue({
-        total: "0",
-        completed: "0",
-      });
-      mockedUpdatePlanProgress.mockResolvedValue(1);
-
-      await plansService.recomputeProgress("user-123", "plan-1");
-
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 0, 0, undefined);
-    });
-
-    it("should handle null session stats", async () => {
-      const existingPlan = createMockPlan();
-
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-      mockQueryBuilder.first.mockResolvedValue(null);
-      mockedUpdatePlanProgress.mockResolvedValue(1);
-
-      await plansService.recomputeProgress("user-123", "plan-1");
-
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 0, 0, undefined);
-    });
-
-    it("should handle missing total in session stats", async () => {
-      const existingPlan = createMockPlan();
-      const customQueryBuilder = {
-        where: jest.fn().mockReturnThis(),
-        whereNull: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        first: jest.fn().mockResolvedValue({
-          completed: "3",
-        }),
-      };
-
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-      mockedDb.mockReturnValue(customQueryBuilder as never);
-      mockedUpdatePlanProgress.mockResolvedValue(1);
-
-      await plansService.recomputeProgress("user-123", "plan-1");
-
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 0, 3, undefined);
-    });
-
-    it("should handle missing completed in session stats", async () => {
-      const existingPlan = createMockPlan();
-      const customQueryBuilder = {
-        where: jest.fn().mockReturnThis(),
-        whereNull: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        first: jest.fn().mockResolvedValue({
-          total: "5",
-        }),
-      };
-
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-      mockedDb.mockReturnValue(customQueryBuilder as never);
-      mockedUpdatePlanProgress.mockResolvedValue(1);
-
-      await plansService.recomputeProgress("user-123", "plan-1");
-
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 5, 0, undefined);
-    });
-
-    it("should handle empty string values in session stats", async () => {
-      const existingPlan = createMockPlan();
-      const customQueryBuilder = {
-        where: jest.fn().mockReturnThis(),
-        whereNull: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        first: jest.fn().mockResolvedValue({
-          total: undefined, // Use undefined to trigger fallback to "0"
-          completed: undefined,
-        }),
-      };
-
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-      mockedDb.mockReturnValue(customQueryBuilder as never);
-      mockedUpdatePlanProgress.mockResolvedValue(1);
-
-      await plansService.recomputeProgress("user-123", "plan-1");
-
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 0, 0, undefined);
-    });
-
-    it("should handle large session counts", async () => {
-      const existingPlan = createMockPlan();
-      const customQueryBuilder = {
-        where: jest.fn().mockReturnThis(),
-        whereNull: jest.fn().mockReturnThis(),
-        select: jest.fn().mockReturnThis(),
-        first: jest.fn().mockResolvedValue({
-          total: "1000",
-          completed: "750",
-        }),
-      };
-
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-      mockedDb.mockReturnValue(customQueryBuilder as never);
-      mockedUpdatePlanProgress.mockResolvedValue(1);
-
-      await plansService.recomputeProgress("user-123", "plan-1");
-
-      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", 1000, 750, undefined);
-    });
-
-    it("should throw 403 when user does not own plan", async () => {
-      const existingPlan = createMockPlan({ user_id: "user-456" });
-      mockedFindPlanById.mockResolvedValue(existingPlan);
-
-      await expect(plansService.recomputeProgress("user-123", "plan-1")).rejects.toThrow(HttpError);
-      const error = await plansService.recomputeProgress("user-123", "plan-1").catch((e) => e);
-      expect((error as HttpError).code).toBe("E.PLAN.FORBIDDEN");
-    });
-
-    it("should throw 404 when plan does not exist", async () => {
-      mockedFindPlanById.mockResolvedValue(undefined);
-
-      await expect(plansService.recomputeProgress("user-123", "plan-1")).rejects.toThrow(HttpError);
-      const error = await plansService.recomputeProgress("user-123", "plan-1").catch((e) => e);
-      expect((error as HttpError).code).toBe("E.PLAN.NOT_FOUND");
+    it.each([
+      ["no workouts", { total: "0", completed: "0" }, 0, 0],
+      ["no result", null, 0, 0],
+      ["no total", { completed: "3" }, 0, 3],
+      ["no completed count", { total: "5" }, 5, 0],
+      ["many workouts", { total: "1000", completed: "750" }, 1000, 750],
+    ])("handles %s", async (_case, stats, total, completed) => {
+      const { trx } = transactionWith(stats);
+      await plansService.recomputeProgress("user-123", "plan-1", trx);
+      expect(mockedUpdatePlanProgress).toHaveBeenCalledWith("plan-1", total, completed, trx);
     });
   });
 

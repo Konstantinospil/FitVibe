@@ -12,6 +12,9 @@ const surfaceSelectors = Object.freeze({
   "/insights": '[data-app-surface="insights"]',
   "/library": '[data-app-surface="library"]',
   "/dashboard": '[data-app-surface="dashboard"]',
+  "/badges": '[data-app-surface="badges"]',
+  "/points": '[data-app-surface="points"]',
+  "/social": '[data-app-surface="social"]',
   "/settings": '[data-app-surface="settings"]',
 });
 function getPageReadySelector(pathname) {

@@ -30,7 +30,7 @@ test("Every declared frontend route has an audited or explicitly conditional sce
     const source = fs.readFileSync(path.join(root, file), "utf8");
     const paths = [...source.matchAll(/<Route\b[^>]*\bpath="([^"]+)"/g)]
       .map((match) => match[1])
-      .filter((value) => value !== "*" && !(mode === "athlete" && value === "/login"));
+      .filter((value) => value !== "*" && !(mode === "athlete" && value.startsWith("/login")));
     paths.push("/");
     for (const segment of paths) {
       const pathname = segment === "/" ? segment : "/" + segment.replace(/^\//, "");

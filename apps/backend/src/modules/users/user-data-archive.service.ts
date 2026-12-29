@@ -8,7 +8,19 @@ const loadArchiver = new Function("return import('archiver')") as () => Promise<
   typeof ArchiverModule
 >;
 
-export async function writeUserDataArchive(response: Response, data: unknown): Promise<void> {
+export interface ArchiveFile {
+  /** Its path inside the archive. */
+  name: string;
+  /** Where the file is on the server. */
+  path: string;
+}
+
+/** Streams the archive: `user_data.json` and the athlete's images. */
+export async function writeUserDataArchive(
+  response: Response,
+  data: unknown,
+  files: ArchiveFile[],
+): Promise<void> {
   // Archiver 8 is ESM-only. This preserves native import() when TypeScript emits
   // the surrounding backend as CommonJS.
   const { ZipArchive } = await loadArchiver();
@@ -16,5 +28,11 @@ export async function writeUserDataArchive(response: Response, data: unknown): P
 
   archive.pipe(response);
   archive.append(JSON.stringify(data, null, 2), { name: "user_data.json" });
+  for (const { name, path } of files) {
+    archive.file(path, { name });
+  }
+  // The answer has begun, so a failure can only cut it short: the download then
+  // fails instead of looking complete.
+  archive.on("error", (error: Error) => response.destroy(error));
   await archive.finalize();
 }

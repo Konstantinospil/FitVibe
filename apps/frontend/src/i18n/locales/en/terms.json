@@ -8,7 +8,7 @@
   "section1": {
     "title": "1. Eligibility and account registration",
     "items": [
-      "You must be at least 13 years old or the age required by your jurisdiction. If you are agreeing on behalf of an organization, you represent that you have authority to bind it.",
+      "You must be at least {{minAgeYears}} years old or the age required by your jurisdiction. If you are agreeing on behalf of an organization, you represent that you have authority to bind it.",
       "You are responsible for maintaining accurate account information and for safeguarding login credentials. Notify FitVibe immediately of unauthorized use."
     ]
   },
@@ -89,25 +89,12 @@
   "section15": {
     "title": "15. Notices",
     "items": [
-      "Notices to FitVibe: legal@fitvibe.example.com.",
+      "Notices to FitVibe: {{legalEmail}}.",
       "Notices to you: via email, in-product messages, or other reasonable means. You are responsible for keeping contact details current."
     ]
   },
   "section16": {
     "title": "16. Contact",
-    "content": "Questions about these Terms can be sent to legal@fitvibe.example.com."
-  },
-  "consent": {
-    "accept": "Accept Terms and Conditions",
-    "accepting": "Accepting…",
-    "acceptError": "Failed to accept the Terms and Conditions. Please try again.",
-    "revoke": "Revoke consent",
-    "revokeError": "Failed to revoke Terms and Conditions consent. Please try again.",
-    "revokeConfirm": {
-      "title": "Revoke Terms consent?",
-      "message": "Revoking your consent means you will no longer be able to use FitVibe. You will be logged out and must accept the Terms and Conditions again to continue.",
-      "confirm": "Revoke consent and log out",
-      "cancel": "Back"
-    }
+    "content": "Questions about these Terms can be sent to {{legalEmail}}."
   }
 }

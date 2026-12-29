@@ -35,33 +35,31 @@ function configureCatalog({
     max_value_metric: 400,
   },
 }: CatalogConfig = {}): void {
-  mockDb.mockImplementation(
-    ((tableName: string) => {
-      if (tableName === "genders") {
-        return {
-          select: jest.fn().mockReturnThis(),
-          orderBy: jest.fn().mockResolvedValue(genders),
-        };
-      }
+  mockDb.mockImplementation(((tableName: string) => {
+    if (tableName === "genders") {
+      return {
+        select: jest.fn().mockReturnThis(),
+        orderBy: jest.fn().mockResolvedValue(genders),
+      };
+    }
 
-      if (tableName === "fitness_levels") {
-        return {
-          select: jest.fn().mockReturnThis(),
-          orderBy: jest.fn().mockResolvedValue(fitnessLevels),
-        };
-      }
+    if (tableName === "fitness_levels") {
+      return {
+        select: jest.fn().mockReturnThis(),
+        orderBy: jest.fn().mockResolvedValue(fitnessLevels),
+      };
+    }
 
-      if (tableName === "bio_attributes") {
-        return {
-          select: jest.fn().mockReturnThis(),
-          where: jest.fn().mockReturnThis(),
-          first: jest.fn().mockResolvedValue(weight),
-        };
-      }
+    if (tableName === "bio_attributes") {
+      return {
+        select: jest.fn().mockReturnThis(),
+        where: jest.fn().mockReturnThis(),
+        first: jest.fn().mockResolvedValue(weight),
+      };
+    }
 
-      throw new Error(`Unexpected table: ${tableName}`);
-    }) as never,
-  );
+    throw new Error(`Unexpected table: ${tableName}`);
+  }) as never);
 }
 
 describe("registration options service", () => {
@@ -82,6 +80,7 @@ describe("registration options service", () => {
           { code: "level-b", description: "Level B" },
         ],
         weight: { minKg: 20, maxKg: 400 },
+        ages: { minimumYears: 13, adultYears: 18 },
       });
 
       expect(mockDb).toHaveBeenCalledWith("genders");

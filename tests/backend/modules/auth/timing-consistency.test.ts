@@ -169,8 +169,6 @@ describe("AC-1.12: Timing Consistency for User Enumeration Protection", () => {
       mockBruteforceRepo.getFailedAttempt.mockResolvedValue(null);
       mockBruteforceRepo.resetFailedAttempts.mockResolvedValue(undefined);
       mockTwofaService.is2FAEnabled.mockResolvedValue(false);
-      mockAuthRepo.createAuthSession.mockResolvedValue([]);
-      mockAuthRepo.insertRefreshToken.mockResolvedValue([]);
 
       const validUserTime = await getAverageTiming(
         () => authService.login(loginDto).catch(() => {}),

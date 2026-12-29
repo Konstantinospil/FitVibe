@@ -1,0 +1,20 @@
+{
+  "title": "Fortschrittsfotos",
+  "add": "Fortschrittsfoto hinzufügen",
+  "day": "Aufgenommen am",
+  "invalidDay": "Wähle einen Tag, der nicht in der Zukunft liegt.",
+  "choose": "Foto auswählen",
+  "chooseOther": "Anderes Foto auswählen",
+  "save": "Foto speichern",
+  "previewAlt": "Das ausgewählte Foto",
+  "unreadable": "Dieses Foto konnte nicht gelesen werden. Wähle ein anderes.",
+  "open": "Fortschrittsfoto vom {{date}} öffnen",
+  "alt": "Fortschrittsfoto vom {{date}}",
+  "empty": "Noch keine Fortschrittsfotos.",
+  "emptyDay": "Kein Fortschrittsfoto an diesem Tag.",
+  "loadError": "Deine Fortschrittsfotos konnten nicht geladen werden.",
+  "delete": "Foto löschen",
+  "deleteTitle": "Dieses Foto löschen?",
+  "deleteMessage": "Das Foto wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+  "deleteError": "Das Foto konnte nicht gelöscht werden. Versuche es noch einmal."
+}

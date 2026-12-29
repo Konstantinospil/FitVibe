@@ -31,6 +31,7 @@ Ensures legal compliance and protects the platform by requiring explicit user co
 - [US-19.1: Publish Legal Document Snapshots](../d.User_stories/US-19.1-legal-publication.md)
 - [US-19.2: Terms Acceptance at Registration](../d.User_stories/US-19.2-registration-terms-acceptance.md)
 - [US-19.3: Terms Re-Acceptance](../d.User_stories/US-19.3-terms-reacceptance.md)
+- [US-19.4: Change Legal Values and Texts](../d.User_stories/US-19.4-legal-values-and-texts.md)
 
 ## Dependencies
 

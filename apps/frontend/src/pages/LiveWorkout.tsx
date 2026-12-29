@@ -2,8 +2,9 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { SetMetricInputFields } from "../components/composites/SetMetricInputFields";
 import { Pause, Play, Plus, RotateCcw } from "lucide-react";
-import { Button, InputControl, MetricCard } from "@fitvibe/ui";
+import { Button, MetricCard } from "@fitvibe/ui";
 import type { TFunction } from "i18next";
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
@@ -278,23 +279,15 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
       </p>
       <fieldset className="set-fields" disabled={disabled}>
         <legend className="sr-only">{t("liveWorkout.current.values")}</legend>
-        {fields.map((field) => (
-          <label key={field.metric} className="form-label">
-            <span className="form-label-text">{t(labelKeyFor(field, loadUnit))}</span>
-            <InputControl
-              type="number"
-              inputMode={field.integer ? "numeric" : "decimal"}
-              min={field.min}
-              max={field.max}
-              step={field.integer ? 1 : "any"}
-              value={inputs[field.metric]}
-              onChange={(event) => {
-                setInputs((current) => ({ ...current, [field.metric]: event.target.value }));
-                setMessage(null);
-              }}
-            />
-          </label>
-        ))}
+        <SetMetricInputFields
+          inputs={inputs}
+          fields={fields}
+          loadUnit={loadUnit}
+          onChange={(metric, value) => {
+            setInputs((current) => ({ ...current, [metric]: value }));
+            setMessage(null);
+          }}
+        />
       </fieldset>
       {message ? <FormFeedback tone="warning">{message}</FormFeedback> : null}
       <FormActions>

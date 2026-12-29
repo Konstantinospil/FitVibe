@@ -128,6 +128,46 @@
   --control-checkbox-size: 24px;
   --control-strong-border-width: 2px;
   --control-transition-duration: 150ms;
+  /* The shared components need these too; the values mirror apps/frontend/src/styles/tokens.css. */
+  --control-border-width: 1px;
+  --control-height-sm: 34px;
+  --control-height-md: 40px;
+  --control-height-lg: 48px;
+  --control-icon-sm: 14px;
+  --control-icon-md: 16px;
+  --control-icon-lg: 20px;
+  --control-switch-width: 48px;
+  --control-switch-height: 24px;
+  --control-switch-thumb: 18px;
+  --control-switch-inset: 3px;
+  --field-control-height: 38px;
+  --field-label-height: 20px;
+  --field-label-prominent-height: 32px;
+  --field-helper-height: 24px;
+  --avatar-size-sm: 48px;
+  --avatar-size-lg: 96px;
+  --avatar-status-dot-sm: 10px;
+  --avatar-status-dot-lg: 18px;
+  --avatar-status-ring-width: 3px;
+  --modal-width-sm: 28rem;
+  --modal-width-md: 40rem;
+  --modal-width-lg: 56rem;
+
+  /* Backoffice layout: tables, their columns, form fields and scrolling areas */
+  --admin-column-xs: 60px;
+  --admin-column-sm: 80px;
+  --admin-column-md: 120px;
+  --admin-column-lg: 150px;
+  --admin-table-width-sm: 720px;
+  --admin-table-width-md: 1200px;
+  --admin-table-width-lg: 1400px;
+  --admin-field-width-sm: 200px;
+  --admin-field-width-md: 260px;
+  --admin-field-width-lg: 400px;
+  --admin-scroll-height-xs: 120px;
+  --admin-scroll-height-md: 300px;
+  --admin-scroll-height-lg: 400px;
+  --admin-nav-offset: 260px;
   /* Mirrors --brand-mark-sm in apps/frontend/src/styles/tokens.css. */
   --brand-mark-sm: 32px;
 
@@ -1665,6 +1705,8 @@ body {
   flex: 1 1 auto;
   overflow-y: auto;
   overflow-x: hidden;
+  overflow-wrap: anywhere;
+  hyphens: auto;
   padding-right: var(--space-xs);
 }
 
@@ -1815,4 +1857,161 @@ body {
   .empty-state--padded {
     padding: var(--space-lg) var(--space-md);
   }
+}
+
+/* === SHARED ADMIN LAYOUTS === */
+
+.admin-page-title {
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-xl);
+  font-size: var(--type-page-title-size);
+}
+
+.admin-field {
+  color: var(--color-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-xs) / 2);
+}
+
+.admin-empty {
+  color: var(--color-text-primary);
+  text-align: center;
+  padding: var(--space-xl);
+}
+
+.admin-table-frame {
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  overflow-y: visible;
+  border: var(--control-border-width) solid var(--color-border);
+}
+
+.admin-pagination {
+  margin-top: var(--space-xl);
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+.admin-dialog-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--modal-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-xl);
+}
+
+.admin-dialog {
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  border: var(--control-border-width) solid var(--color-border);
+  max-width: var(--modal-width-lg);
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  padding: var(--space-xl);
+}
+
+.admin-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-lg);
+}
+
+.admin-detail-label {
+  color: var(--color-text-muted);
+  font-size: var(--type-supporting-size);
+  margin-bottom: var(--space-xs);
+}
+
+.admin-form-label {
+  display: block;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-xs);
+}
+
+.admin-entry-label {
+  color: var(--color-text-muted);
+  font-size: var(--type-supporting-size);
+  margin-bottom: calc(var(--space-xs) / 2);
+}
+
+.admin-entry-value {
+  color: var(--color-text-primary);
+  font-size: var(--type-body-size);
+  margin-bottom: var(--space-md);
+}
+
+.admin-section-title {
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-md);
+  font-size: var(--type-section-title-size);
+}
+
+.admin-form-label--compact {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-size: var(--type-supporting-size);
+  color: var(--color-text-primary);
+}
+
+.admin-avatar {
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-border);
+  color: var(--color-text-primary);
+  font-size: var(--type-supporting-size);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The description opens on hover, and on keyboard focus. */
+.admin-nav-link {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  border: var(--control-border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-glass);
+  color: inherit;
+  transition: padding var(--control-transition-duration) ease;
+}
+
+.admin-nav-link[aria-current="page"] {
+  border-color: var(--color-accent);
+  background: var(--surface-success-subtle);
+}
+
+.admin-nav-link__description {
+  max-height: 0;
+  opacity: var(--opacity-disabled);
+  overflow: hidden;
+  transition:
+    max-height var(--control-transition-duration) ease,
+    opacity var(--control-transition-duration) ease;
+}
+
+.admin-nav-link:is(:hover, :focus-visible) {
+  padding: var(--space-md);
+}
+
+.admin-nav-link:is(:hover, :focus-visible) .admin-nav-link__description {
+  max-height: var(--admin-scroll-height-xs);
+  opacity: var(--opacity-full);
 }

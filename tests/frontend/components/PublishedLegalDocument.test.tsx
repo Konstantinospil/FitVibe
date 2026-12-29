@@ -3,21 +3,15 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PublishedLegalDocument from "../../src/components/PublishedLegalDocument";
 
-const { getPublishedLegalDocument, ensureLegalTranslationsLoaded, i18nState } = vi.hoisted(() => ({
+const { getPublishedLegalDocument, i18nState } = vi.hoisted(() => ({
   getPublishedLegalDocument: vi.fn(),
-  ensureLegalTranslationsLoaded: vi.fn().mockResolvedValue(undefined),
   i18nState: {
     language: "en-US",
-    bundle: {} as unknown,
   },
 }));
 
 vi.mock("../../src/services/api", () => ({
   getPublishedLegalDocument,
-}));
-
-vi.mock("../../src/i18n/config", () => ({
-  ensureLegalTranslationsLoaded,
 }));
 
 vi.mock("react-i18next", () => ({
@@ -26,9 +20,6 @@ vi.mock("react-i18next", () => ({
       get language() {
         return i18nState.language;
       },
-      getResourceBundle: vi.fn((_language: string, namespace: string) =>
-        namespace === "translation" ? i18nState.bundle : undefined,
-      ),
     },
     t: (key: string, options?: { defaultValue?: string }) => {
       const messages: Record<string, string> = {
@@ -84,9 +75,7 @@ const published = (content: Record<string, unknown>, overrides: Record<string, u
 describe("PublishedLegalDocument", () => {
   beforeEach(() => {
     getPublishedLegalDocument.mockReset();
-    ensureLegalTranslationsLoaded.mockClear();
     i18nState.language = "en-US";
-    i18nState.bundle = {};
   });
 
   afterEach(() => cleanup());
@@ -186,34 +175,26 @@ describe("PublishedLegalDocument", () => {
     },
   );
 
-  it("falls back to retained localized legacy content and metadata", async () => {
+  it("shows a version without a snapshot with the date from its text and no version", async () => {
     i18nState.language = "de-DE";
-    i18nState.bundle = {
-      terms: {
-        title: "Historische Bedingungen",
-        effectiveDateValue: 20261001,
-        section1: { content: "Legacy content" },
-      },
-    };
     getPublishedLegalDocument.mockResolvedValue(
-      published(null as never, {
-        version: undefined,
-        effectiveAt: null,
-        legacyWithoutSnapshot: true,
-        content: null,
-      }),
+      published(
+        {
+          title: "Historische Bedingungen",
+          effectiveDateValue: 20261001,
+          section1: { content: "Legacy content" },
+        },
+        { effectiveAt: "2026-01-01T00:00:00.000Z", legacyWithoutSnapshot: true },
+      ),
     );
 
     render(<PublishedLegalDocument documentType="terms" title="Fallback title" />);
 
     expect(await screen.findByText("Legacy content")).toBeInTheDocument();
-    // Only the document's own strings bundle.
-    expect(ensureLegalTranslationsLoaded).toHaveBeenCalledWith("terms");
     expect(getPublishedLegalDocument).toHaveBeenCalledWith("terms", "de");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Historische Bedingungen");
     expect(screen.queryByTestId("version")).not.toBeInTheDocument();
     expect(screen.getByTestId("effective-date")).toHaveTextContent("20261001");
-    expect(screen.queryByTestId("legacy-notice")).not.toBeInTheDocument();
   });
 
   it("preserves the authored order within a privacy policy section", async () => {
@@ -269,8 +250,7 @@ describe("PublishedLegalDocument", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Document unavailable.");
   });
 
-  it("shows unavailable state when legacy bundle is not an object", async () => {
-    i18nState.bundle = [];
+  it("shows unavailable state when the server sends no text", async () => {
     getPublishedLegalDocument.mockResolvedValue(
       published(null as never, {
         legacyWithoutSnapshot: true,
@@ -343,17 +323,14 @@ describe("PublishedLegalDocument", () => {
     expect(screen.getByTestId("version")).toHaveTextContent("v2");
   });
 
-  it("excludes non-document keys from legacy cookie translations while preserving sections", async () => {
-    i18nState.bundle = {
-      cookie: {
+  it("excludes non-document keys of a cookie policy while preserving sections", async () => {
+    getPublishedLegalDocument.mockResolvedValue(
+      published({
         title: "Cookie Policy",
         actions: { saveError: "Save failed" },
         categories: { analytics: { label: "Analytics" } },
         section1: { title: "Usage", content: "Cookie details" },
-      },
-    };
-    getPublishedLegalDocument.mockResolvedValue(
-      published(null as never, { legacyWithoutSnapshot: true, content: null, effectiveAt: null }),
+      }),
     );
     render(<PublishedLegalDocument documentType="cookie" title="Fallback" />);
     expect(await screen.findByText("Cookie details")).toBeInTheDocument();
@@ -375,27 +352,6 @@ describe("PublishedLegalDocument", () => {
     resolvePublication(published({ intro: "late" }));
 
     await Promise.resolve();
-    expect(ensureLegalTranslationsLoaded).not.toHaveBeenCalled();
-  });
-
-  it("does not consume a legacy bundle after unmounting during translation loading", async () => {
-    let resolveTranslations: () => void = () => undefined;
-    ensureLegalTranslationsLoaded.mockImplementation(
-      () =>
-        new Promise<void>((resolve) => {
-          resolveTranslations = resolve;
-        }),
-    );
-    getPublishedLegalDocument.mockResolvedValue(
-      published(null as never, { legacyWithoutSnapshot: true, content: null }),
-    );
-
-    const view = render(<PublishedLegalDocument documentType="terms" title="Terms" />);
-    await waitFor(() => expect(ensureLegalTranslationsLoaded).toHaveBeenCalled());
-    view.unmount();
-    resolveTranslations();
-
-    await Promise.resolve();
-    expect(screen.queryByText("Legacy content")).not.toBeInTheDocument();
+    expect(screen.queryByText("late")).not.toBeInTheDocument();
   });
 });

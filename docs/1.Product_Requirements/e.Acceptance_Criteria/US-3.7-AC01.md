@@ -8,13 +8,15 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-26
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
-Users report sessions through `POST /api/v1/feed/item/:feedItemId/report` and comments through `POST /api/v1/feed/comments/:commentId/report`, with a reason and optional details. A repeated request with the same `Idempotency-Key` creates one report.
+Users report sessions through `POST /api/v1/feed/item/:feedItemId/report` and comments through `POST /api/v1/feed/comments/:commentId/report`, with a reason and optional details. A repeated request with the same `Idempotency-Key` creates one report. In the app, a shared workout and each comment of someone else offer "Report".
+
+> The route differs from the first version of this criterion. ADR-079 records the decision.
 
 **SMART Criteria Checklist**:
 
@@ -30,12 +32,14 @@ Integration tests verify API functionality and E2E tests verify complete workflo
 
 ## Evidence Required
 
-- Report UI screenshots
-- Report creation tests
+- `tests/backend/integration/community-criteria.integration.test.ts`
+- `tests/frontend/e2e/social.spec.cjs`: an athlete reports a comment
 
 ## Verification
 
-Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
+Verified on 2026-12-28 against [CI run 52193602314](https://github.com/Konstantinospil/FitVibe/actions/runs/52193602314) (pull request #809 at `d6936785`, all jobs green), with the tests named above.
+
+Earlier: verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstantinospil/FitVibe/actions/runs/52020801127) (pull request #803 at `75aa1e8`, all jobs green).
 
 - `tests/backend/integration/community-criteria.integration.test.ts`: a repeated report of a workout or a comment is stored once
 
@@ -49,4 +53,4 @@ Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-26
+**Last Updated**: 2026-12-28

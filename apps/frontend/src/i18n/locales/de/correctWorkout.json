@@ -1,0 +1,7 @@
+{
+  "intro": "Ändere, was nicht stimmt. Deine Punkte werden nach dem Speichern neu berechnet. Der Plan bleibt: Entferne das Häkchen bei einem geplanten Satz, den du nicht gemacht hast.",
+  "done": "Gemacht",
+  "save": "Korrektur speichern",
+  "cancel": "Abbrechen",
+  "error": "Die Korrektur konnte nicht gespeichert werden. Prüfe die Werte und versuche es erneut."
+}

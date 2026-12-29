@@ -4,47 +4,39 @@ import { asyncHandler } from "../../utils/async-handler.js";
 import { rateLimit } from "../common/rateLimiter.js";
 import { requireAccessToken } from "../auth/auth.middleware.js";
 import {
-  addBodyWeightHandler,
-  deleteBodyProgressPhotoHandler,
-  getBodyProgressHandler,
-  getBodyProgressPhotoHandler,
-  uploadBodyProgressPhotoHandler,
+  deleteProgressPhotoHandler,
+  listProgressPhotosHandler,
+  getProgressPhotoHandler,
+  uploadProgressPhotoHandler,
 } from "./users.body-progress.controller.js";
 
 export const usersBodyProgressRouter = Router();
 
 usersBodyProgressRouter.get(
-  "/me/body-progress",
+  "/me/body-progress/photos",
   rateLimit("user_body_progress_get"),
   requireAccessToken,
-  asyncHandler(getBodyProgressHandler),
+  asyncHandler(listProgressPhotosHandler),
 );
 
 usersBodyProgressRouter.post(
-  "/me/body-progress/weight",
-  rateLimit("user_body_progress_weight"),
-  requireAccessToken,
-  asyncHandler(addBodyWeightHandler),
-);
-
-usersBodyProgressRouter.post(
-  "/me/body-progress/photo",
+  "/me/body-progress/photos",
   rateLimit("user_body_progress_photo_upload"),
   requireAccessToken,
   singleImageUpload("photo"),
-  asyncHandler(uploadBodyProgressPhotoHandler),
+  asyncHandler(uploadProgressPhotoHandler),
 );
 
 usersBodyProgressRouter.get(
-  "/me/body-progress/photo/:id",
+  "/me/body-progress/photos/:id",
   rateLimit("user_body_progress_photo_get"),
   requireAccessToken,
-  asyncHandler(getBodyProgressPhotoHandler),
+  asyncHandler(getProgressPhotoHandler),
 );
 
 usersBodyProgressRouter.delete(
-  "/me/body-progress/photo/:id",
+  "/me/body-progress/photos/:id",
   rateLimit("user_body_progress_photo_delete"),
   requireAccessToken,
-  asyncHandler(deleteBodyProgressPhotoHandler),
+  asyncHandler(deleteProgressPhotoHandler),
 );

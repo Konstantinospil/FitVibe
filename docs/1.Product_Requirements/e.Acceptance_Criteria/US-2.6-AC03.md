@@ -4,7 +4,7 @@
 
 **AC ID**: US-2.6-AC03  
 **Story ID**: [US-2.6](../d.User_stories/US-2.6-exercise-testing.md)  
-**Status**: Done  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -31,14 +31,11 @@ E2E tests verify complete user workflows.
 
 ## Evidence Required
 
-- E2E test results
-- UI screenshots
+- `tests/frontend/e2e/smoke.spec.cjs`: "[E2E-SMOKE-005]"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Not verified: the browser test that creates an exercise and ends in archiving it is #382.
 
 ## Related Artifacts
 
@@ -50,6 +47,4 @@ E2E tests verify complete user workflows.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

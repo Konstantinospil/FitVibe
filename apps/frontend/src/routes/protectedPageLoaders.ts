@@ -38,12 +38,17 @@ export const loadHome = memoizeImport(() => import("../pages/Home"));
 export const loadCalendar = memoizeImport(() => import("../pages/Calendar"));
 export const loadJournal = memoizeImport(() => import("../pages/Journal"));
 export const loadSessionDetail = memoizeImport(() => import("../pages/SessionDetail"));
+export const loadCorrectWorkout = memoizeImport(() => import("../pages/CorrectWorkout"));
 export const loadLog = memoizeImport(() => import("../pages/Log"));
 export const loadStartWorkout = memoizeImport(() => import("../pages/StartWorkout"));
 export const loadLiveWorkout = memoizeImport(() => import("../pages/LiveWorkout"));
 export const loadInsights = memoizeImport(() => import("../pages/Insights"));
 export const loadLibrary = memoizeImport(() => import("../pages/Library"));
 export const loadDashboard = memoizeImport(() => import("../pages/Dashboard"));
+export const loadBadges = memoizeImport(() => import("../pages/Badges"));
+export const loadPointsHistory = memoizeImport(() => import("../pages/PointsHistory"));
+export const loadSocial = memoizeImport(() => import("../pages/Social"));
+export const loadSharedWorkout = memoizeImport(() => import("../pages/SharedWorkout"));
 export const loadSettings = memoizeImport(() => import("../pages/Settings"));
 export const loadTerms = memoizeImport(() => import("../pages/Terms"));
 export const loadPrivacy = memoizeImport(() => import("../pages/Privacy"));
@@ -60,6 +65,10 @@ const PAGE_LOADERS_BY_PATH: Readonly<Record<string, () => Promise<ModuleWithDefa
   "/insights": loadInsights,
   "/library": loadLibrary,
   "/dashboard": loadDashboard,
+  "/badges": loadBadges,
+  "/points": loadPointsHistory,
+  "/social": loadSocial,
+  "/shared": loadSharedWorkout,
   "/settings": loadSettings,
   "/terms": loadTerms,
   "/privacy": loadPrivacy,
@@ -74,6 +83,7 @@ const DYNAMIC_PAGE_LOADERS: ReadonlyArray<{
   load: () => Promise<ModuleWithDefault>;
 }> = [
   { pattern: /^\/sessions\/[^/]+$/, load: loadSessionDetail },
+  { pattern: /^\/sessions\/[^/]+\/correct$/, load: loadCorrectWorkout },
   { pattern: /^\/start\/[^/]+$/, load: loadLiveWorkout },
 ];
 

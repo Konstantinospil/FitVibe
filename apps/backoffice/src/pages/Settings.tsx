@@ -117,50 +117,26 @@ const SettingsPage: React.FC = () => {
 
   return (
     <div>
-      <h1
-        style={{
-          color: colors.text,
-          marginBottom: "2rem",
-          fontSize: "var(--type-page-title-size)",
-        }}
-      >
-        {t("settings.title")}
-      </h1>
+      <h1 className="admin-page-title">{t("settings.title")}</h1>
 
-      <div style={{ marginBottom: "2rem" }}>
-        <h2
-          style={{
-            color: colors.text,
-            marginBottom: "1rem",
-            fontSize: "var(--type-section-title-size)",
-          }}
-        >
-          {t("settings.systemControls")}
-        </h2>
+      <div style={{ marginBottom: "var(--space-xl)" }}>
+        <h2 className="admin-section-title">{t("settings.systemControls")}</h2>
         <div
           style={{
             display: "grid",
-            gap: "1rem",
-            padding: "1.5rem",
+            gap: "var(--space-md)",
+            padding: "var(--space-lg)",
             background: colors.surface,
             borderRadius: "var(--radius-md)",
-            border: `1px solid ${colors.border}`,
+            border: `var(--control-border-width) solid ${colors.border}`,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "1rem",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
+          <div className="flex flex--wrap flex--align-center flex--justify-between flex--gap-md">
             <div>
               <div style={{ color: colors.text, fontWeight: "var(--font-weight-semibold)" }}>
                 {t("settings.readOnly")}
               </div>
-              <div style={{ color: colors.textSecondary, marginTop: "0.25rem" }}>
+              <div style={{ color: colors.textSecondary, marginTop: "calc(var(--space-xs) / 2)" }}>
                 {t("settings.status", {
                   value: isSystemConfigLoading
                     ? t("common.loading")
@@ -170,25 +146,17 @@ const SettingsPage: React.FC = () => {
                 })}
               </div>
             </div>
-            <div style={{ color: colors.textSecondary, maxWidth: "28rem" }}>
+            <div style={{ color: colors.textSecondary, maxWidth: "var(--modal-width-sm)" }}>
               {t("settings.readOnlyHint")}
             </div>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "1rem",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
+          <div className="flex flex--wrap flex--align-center flex--justify-between flex--gap-md">
             <div>
               <div style={{ color: colors.text, fontWeight: "var(--font-weight-semibold)" }}>
                 {t("settings.maintenance")}
               </div>
-              <div style={{ color: colors.textSecondary, marginTop: "0.25rem" }}>
+              <div style={{ color: colors.textSecondary, marginTop: "calc(var(--space-xs) / 2)" }}>
                 {t("settings.status", {
                   value: isSystemConfigLoading
                     ? t("common.loading")
@@ -200,7 +168,11 @@ const SettingsPage: React.FC = () => {
             </div>
             {isSuperadmin ? (
               <form
-                style={{ display: "grid", gap: "0.5rem", minWidth: "16rem" }}
+                style={{
+                  display: "grid",
+                  gap: "var(--space-xs)",
+                  minWidth: "var(--admin-field-width-md)",
+                }}
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (canSubmitMaintenance) {
@@ -244,26 +216,18 @@ const SettingsPage: React.FC = () => {
                 ) : null}
               </form>
             ) : (
-              <div style={{ color: colors.textSecondary, maxWidth: "28rem" }}>
+              <div style={{ color: colors.textSecondary, maxWidth: "var(--modal-width-sm)" }}>
                 {t("settings.maintenanceSuperadminOnly")}
               </div>
             )}
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "1rem",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
+          <div className="flex flex--wrap flex--align-center flex--justify-between flex--gap-md">
             <div>
               <div style={{ color: colors.text, fontWeight: "var(--font-weight-semibold)" }}>
                 {t("settings.clamav")}
               </div>
-              <div style={{ color: colors.textSecondary, marginTop: "0.25rem" }}>
+              <div style={{ color: colors.textSecondary, marginTop: "calc(var(--space-xs) / 2)" }}>
                 {t("settings.status", {
                   value: isOpsStatusLoading
                     ? t("common.loading")
@@ -275,36 +239,28 @@ const SettingsPage: React.FC = () => {
                 })}
               </div>
             </div>
-            <div style={{ color: colors.textSecondary, maxWidth: "28rem" }}>
+            <div style={{ color: colors.textSecondary, maxWidth: "var(--modal-width-sm)" }}>
               {t("settings.clamavHint")}
             </div>
           </div>
         </div>
       </div>
 
-      <div style={{ marginBottom: "2rem" }}>
-        <h2
-          style={{
-            color: colors.text,
-            marginBottom: "1rem",
-            fontSize: "var(--type-section-title-size)",
-          }}
-        >
-          {t("settings.actionLabels")}
-        </h2>
+      <div style={{ marginBottom: "var(--space-xl)" }}>
+        <h2 className="admin-section-title">{t("settings.actionLabels")}</h2>
         <InputControl
           type="text"
           placeholder={t("settings.searchActions")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{
-            padding: "0.75rem",
+            padding: "var(--space-sm)",
             background: colors.surface,
-            border: `1px solid ${colors.border}`,
+            border: `var(--control-border-width) solid ${colors.border}`,
             borderRadius: "var(--radius-sm)",
             color: colors.text,
             width: "100%",
-            maxWidth: "420px",
+            maxWidth: "var(--admin-field-width-lg)",
           }}
         />
       </div>
@@ -312,25 +268,23 @@ const SettingsPage: React.FC = () => {
       {isLoading ? (
         <div style={{ color: colors.text }}>{t("common.loading")}</div>
       ) : error ? (
-        <div style={{ color: colors.error, padding: "2rem" }}>
+        <div style={{ color: colors.error, padding: "var(--space-xl)" }}>
           {t("settings.mappingLoadError")} {error instanceof Error ? error.message : String(error)}
         </div>
       ) : filteredMappings.length === 0 ? (
-        <div style={{ color: colors.text, textAlign: "center", padding: "2rem" }}>
-          {t("settings.noMappings")}
-        </div>
+        <div className="admin-empty">{t("settings.noMappings")}</div>
       ) : (
         <div
           style={{
             background: colors.surface,
             borderRadius: "var(--radius-sm)",
             overflowX: "auto",
-            border: `1px solid ${colors.border}`,
+            border: `var(--control-border-width) solid ${colors.border}`,
           }}
         >
           <table
             className="data-table data-table--padded data-table--lined data-table--headed"
-            style={{ minWidth: "720px" }}
+            style={{ minWidth: "var(--admin-table-width-sm)" }}
           >
             <thead>
               <tr>
@@ -346,25 +300,25 @@ const SettingsPage: React.FC = () => {
                     <td>{mapping.action}</td>
                     <td>
                       {isEditing ? (
-                        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                        <div className="flex flex--wrap flex--gap-xs">
                           <InputControl
                             type="text"
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
                             style={{
-                              padding: "0.5rem 0.75rem",
+                              padding: "var(--space-xs) var(--space-sm)",
                               background: colors.surface,
-                              border: `1px solid ${colors.border}`,
+                              border: `var(--control-border-width) solid ${colors.border}`,
                               borderRadius: "var(--radius-sm)",
                               color: colors.text,
-                              minWidth: "240px",
+                              minWidth: "var(--admin-field-width-md)",
                             }}
                           />
                           <Button
                             onClick={() => handleSave(mapping.action)}
                             disabled={updateMutation.isPending}
                             style={{
-                              padding: "0.5rem 1rem",
+                              padding: "var(--space-xs) var(--space-md)",
                               background: "var(--color-secondary)",
                               color: colors.text,
                               border: "none",
@@ -377,10 +331,10 @@ const SettingsPage: React.FC = () => {
                           <Button
                             onClick={handleCancel}
                             style={{
-                              padding: "0.5rem 1rem",
+                              padding: "var(--space-xs) var(--space-md)",
                               background: "transparent",
                               color: colors.text,
-                              border: `1px solid ${colors.border}`,
+                              border: `var(--control-border-width) solid ${colors.border}`,
                               borderRadius: "var(--radius-sm)",
                               cursor: "pointer",
                             }}
@@ -389,14 +343,14 @@ const SettingsPage: React.FC = () => {
                           </Button>
                         </div>
                       ) : (
-                        <div style={{ display: "flex", gap: "0.75rem", alignItems: "center" }}>
+                        <div className="flex flex--align-center flex--gap-sm">
                           <span style={{ color: colors.textSecondary }}>
                             {mapping.uiName || "—"}
                           </span>
                           <Button
                             onClick={() => handleEdit(mapping)}
                             style={{
-                              padding: "0.35rem 0.75rem",
+                              padding: "calc(var(--space-xs) / 2) var(--space-sm)",
                               background: colors.border,
                               color: colors.text,
                               border: "none",

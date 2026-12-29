@@ -75,7 +75,7 @@
   },
   "section7": {
     "title": "Contact",
-    "content": "Les questions concernant cette Politique relative aux cookies peuvent être envoyées à kpilpilidis@gmail.com."
+    "content": "Les questions concernant cette Politique relative aux cookies peuvent être envoyées à {{privacyEmail}}."
   },
   "revokeConsent": "Révoquer le consentement",
   "revokeError": "Échec de la révocation du consentement aux cookies. Veuillez réessayer.",

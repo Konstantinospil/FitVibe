@@ -4,18 +4,18 @@
 
 **AC ID**: US-2.1-AC05  
 **Story ID**: [US-2.1](../d.User_stories/US-2.1-exercise-crud.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Unit + API negative  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-27  
 **Completed**: 2025-12-14
 
 ---
 
 ## Criterion
 
-Exercise name uniqueness enforced per owner: (owner_id, normalized_name) unique constraint; duplicate names rejected with 409 CONFLICT.
+Exercise name uniqueness enforced per owner: a unique index on the owner and the normalized name (no outer spaces, capital letters ignored) covers all exercises that aren't archived, and global exercises count as one owner; duplicate names are rejected with `409 EXERCISE_DUPLICATE`, also when two requests arrive at the same time. The name of an archived exercise can be used again (ADR-072).
 
 **SMART Criteria Checklist**:
 
@@ -31,14 +31,11 @@ Unit tests for validation logic and API negative tests for error responses.
 
 ## Evidence Required
 
-- Uniqueness test results
-- Error responses showing 409 CONFLICT
+- `tests/backend/integration/exercise-name-uniqueness.integration.test.ts`: "lets one of several simultaneous creates win for an athlete and for the global exercises"; "frees the name of an archived exercise"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -50,6 +47,4 @@ Unit tests for validation logic and API negative tests for error responses.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

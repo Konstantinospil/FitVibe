@@ -5,6 +5,7 @@ RUN rm /etc/nginx/conf.d/default.conf
 
 # Copy custom NGINX configuration
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY log-privacy.conf /etc/nginx/log-privacy.conf
 
 # Create certbot directory for Let's Encrypt challenges
 RUN mkdir -p /var/www/certbot && \

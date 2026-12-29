@@ -1,6 +1,6 @@
 import type React from "react";
 import { Suspense, lazy, useEffect, useState } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import {
   HydrationBoundary,
   QueryClientProvider,
@@ -15,6 +15,7 @@ import i18n, {
 } from "../i18n/config";
 import type { PageStrings } from "../i18n/pageStrings";
 import { getUserPreferences } from "../services/api";
+import { returnPath } from "../lib/auth/returnPath";
 import { takePrefetched } from "../utils/authenticatedPrefetch";
 import { readDehydratedStateFromDocument } from "../ssr/dehydratedState";
 import { useAfterLargestPaint } from "../hooks/useAfterLargestPaint";
@@ -28,16 +29,21 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { LoadingFallback } from "../components/LoadingFallback";
 import {
   loadAdminPasswordUpdate,
+  loadBadges,
   loadCalendar,
   loadCookie,
+  loadCorrectWorkout,
   loadDashboard,
   loadHome,
   loadInsights,
   loadJournal,
   loadLibrary,
+  loadPointsHistory,
   loadPrivacy,
   loadSettings,
   loadSessionDetail,
+  loadSharedWorkout,
+  loadSocial,
   loadLog,
   loadLiveWorkout,
   loadStartWorkout,
@@ -51,25 +57,30 @@ import {
  * in that language.
  */
 const withPageStrings =
-  <T,>(load: () => Promise<T>, page: PageStrings) =>
+  <T,>(load: () => Promise<T>, ...pages: PageStrings[]) =>
   async (): Promise<T> => {
-    const [module] = await Promise.all([load(), ensurePageStringsLoaded(page)]);
+    const [module] = await Promise.all([load(), ...pages.map(ensurePageStringsLoaded)]);
     return module;
   };
 
 const Home = lazy(loadHome);
 const Calendar = lazy(loadCalendar);
-const Journal = lazy(loadJournal);
-const SessionDetail = lazy(loadSessionDetail);
+const Journal = lazy(withPageStrings(loadJournal, "trackingConsent"));
+const SessionDetail = lazy(withPageStrings(loadSessionDetail, "social"));
+const CorrectWorkout = lazy(withPageStrings(loadCorrectWorkout, "correctWorkout"));
 const Log = lazy(loadLog);
 const StartWorkout = lazy(withPageStrings(loadStartWorkout, "liveWorkout"));
 const LiveWorkout = lazy(withPageStrings(loadLiveWorkout, "liveWorkout"));
 const Insights = lazy(withPageStrings(loadInsights, "insightsSurface"));
 const Library = lazy(loadLibrary);
-const Dashboard = lazy(loadDashboard);
-const Settings = lazy(withPageStrings(loadSettings, "settings"));
-const Terms = lazy(loadTerms);
-const Privacy = lazy(loadPrivacy);
+const Dashboard = lazy(withPageStrings(loadDashboard, "badges"));
+const Badges = lazy(withPageStrings(loadBadges, "badges"));
+const PointsHistory = lazy(withPageStrings(loadPointsHistory, "pointsHistory"));
+const Social = lazy(withPageStrings(loadSocial, "social"));
+const SharedWorkout = lazy(withPageStrings(loadSharedWorkout, "social"));
+const Settings = lazy(withPageStrings(loadSettings, "settings", "trackingConsent"));
+const Terms = lazy(withPageStrings(loadTerms, "legalConsent"));
+const Privacy = lazy(withPageStrings(loadPrivacy, "legalConsent"));
 const Cookie = lazy(loadCookie);
 const TermsReacceptance = lazy(loadTermsReacceptance);
 const AdminPasswordUpdate = lazy(loadAdminPasswordUpdate);
@@ -89,6 +100,12 @@ const page = (element: React.ReactElement) => (
     <Suspense fallback={pageFallback}>{element}</Suspense>
   </ErrorBoundary>
 );
+
+/**
+ * Signing in swaps the public routes for these while the address is still
+ * `/login`, so going on to the requested page is decided here.
+ */
+const AfterSignIn: React.FC = () => <Navigate to={returnPath(useLocation().state)} replace />;
 
 type ProtectedRoutesProps = {
   queryClient?: QueryClient;
@@ -178,12 +195,17 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
             <Route path="calendar" element={page(<Calendar />)} />
             <Route path="journal" element={page(<Journal />)} />
             <Route path="sessions/:id" element={page(<SessionDetail />)} />
+            <Route path="sessions/:id/correct" element={page(<CorrectWorkout />)} />
             <Route path="log" element={page(<Log />)} />
             <Route path="start" element={page(<StartWorkout />)} />
             <Route path="start/:id" element={page(<LiveWorkout />)} />
             <Route path="insights" element={page(<Insights />)} />
             <Route path="library" element={page(<Library />)} />
             <Route path="dashboard" element={page(<Dashboard />)} />
+            <Route path="badges" element={page(<Badges />)} />
+            <Route path="points" element={page(<PointsHistory />)} />
+            <Route path="social" element={page(<Social />)} />
+            <Route path="shared" element={page(<SharedWorkout />)} />
             <Route path="settings" element={page(<Settings />)} />
             <Route path="terms" element={page(<Terms />)} />
             <Route path="privacy" element={page(<Privacy />)} />
@@ -192,7 +214,7 @@ const ProtectedRoutes: React.FC<ProtectedRoutesProps> = ({
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Route>
-        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="/login/*" element={<AfterSignIn />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>

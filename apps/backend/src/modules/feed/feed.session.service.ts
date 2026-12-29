@@ -53,7 +53,7 @@ export async function publishSession(
     throw new HttpError(403, "E.FEED.NOT_OWNER", "FEED_NOT_OWNER");
   }
 
-  // FR-017: publishing and share links are for adults only.
+  // FR-017: publishing is for adults only.
   await assertAdultAccount(userId);
 
   if (session.status !== "completed") {

@@ -4,7 +4,7 @@
 
 **AC ID**: US-2.3-AC02  
 **Story ID**: [US-2.3](../d.User_stories/US-2.3-exercise-snapshots.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
@@ -31,14 +31,11 @@ Integration tests verify snapshot display and E2E tests verify UI behavior.
 
 ## Evidence Required
 
-- Historical session display tests
-- Exercise modification verification showing no impact on past records
+- `tests/backend/integration/exercise-snapshots.integration.test.ts`: "should display snapshot name in session details"; "keeps the recorded name when a workout is edited after a rename (#289)"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -50,6 +47,4 @@ Integration tests verify snapshot display and E2E tests verify UI behavior.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

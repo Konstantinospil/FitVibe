@@ -143,6 +143,8 @@ export interface UserDataExportBundle {
     schemaVersion: string;
     exportedAt: string;
     recordCounts: Record<string, number>;
+    /** Explains purposes, recipients, storage periods and rights (GDPR Article 15). */
+    privacyPolicyUrl: string;
   };
   user: Record<string, unknown>;
   profile: Record<string, unknown> | null;
@@ -151,6 +153,8 @@ export interface UserDataExportBundle {
     bio: Record<string, unknown>[];
     perf: Record<string, unknown>[];
     consents: Record<string, unknown>[];
+    /** Measurements the athlete chose to track. */
+    selections: { bio: Record<string, unknown>[]; perf: Record<string, unknown>[] };
   };
   /** FR-018: Journal entries and fasts. */
   dailyTracking: {
@@ -162,6 +166,7 @@ export interface UserDataExportBundle {
     followers: Record<string, unknown>[];
     following: Record<string, unknown>[];
     blocks: Record<string, unknown>[];
+    shareLinks: Record<string, unknown>[];
   };
   exercises: {
     personal: Record<string, unknown>[];
@@ -171,6 +176,7 @@ export interface UserDataExportBundle {
   sessions: {
     items: Record<string, unknown>[];
     exercises: Record<string, unknown>[];
+    plannedExercises: Record<string, unknown>[];
     sets: Record<string, unknown>[];
     /** ADR-046: interval and circuit blocks. */
     blocks: Record<string, unknown>[];
@@ -182,6 +188,8 @@ export interface UserDataExportBundle {
   points: {
     total: number;
     history: Record<string, unknown>[];
+    /** Earlier values of points that were recalculated. */
+    revisions: Record<string, unknown>[];
   };
   badges: Record<string, unknown>[];
   vibe: {
@@ -198,6 +206,18 @@ export interface UserDataExportBundle {
   twoFactor: {
     isEnabled: boolean;
     isVerified: boolean;
+    recoveryEmail: string | null;
+    recoveryPhone: string | null;
+    enabledAt: string | null;
+    lastUsedAt: string | null;
+  };
+  /** The account itself: accepted legal texts, sign-ins, own actions, messages to FitVibe. */
+  account: {
+    legalAcceptances: Record<string, unknown>[];
+    signIns: Record<string, unknown>[];
+    activity: Record<string, unknown>[];
+    contactMessages: Record<string, unknown>[];
+    vibeformPreferences: Record<string, unknown> | null;
   };
   media: Record<string, unknown>[];
   stateHistory: Record<string, unknown>[];

@@ -75,7 +75,7 @@
   },
   "section7": {
     "title": "Kontakt",
-    "content": "Fragen zu dieser Cookie-Richtlinie können an kpilpilidis@gmail.com gesendet werden."
+    "content": "Fragen zu dieser Cookie-Richtlinie können an {{privacyEmail}} gesendet werden."
   },
   "revokeConsent": "Zustimmung widerrufen",
   "revokeError": "Zustimmung zu den Cookie-Einstellungen konnte nicht widerrufen werden. Bitte versuchen Sie es erneut.",

@@ -117,7 +117,7 @@ usersRouter.get(
 usersRouter.get(
   "/me/export",
   requireAccessToken,
-  rateLimit("user_export"),
+  rateLimitByUser("user_export"),
   asyncHandler(exportData),
 );
 usersRouter.get(

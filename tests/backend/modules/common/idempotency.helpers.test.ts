@@ -234,6 +234,33 @@ describe("idempotency.helpers", () => {
       );
     });
 
+    it.each([
+      ["is released", () => Promise.resolve()],
+      ["can't be released", () => Promise.reject(new Error("database gone"))],
+    ])("passes the error on when the request fails and its key %s", async (_case, release) => {
+      (mockRequest.get as jest.Mock).mockReturnValue("idempotency-key-123");
+      mockIdempotencyService.resolveIdempotency.mockResolvedValue({
+        type: "new",
+        recordId: "record-123",
+      });
+      mockIdempotencyService.releaseIdempotencyKey.mockImplementation(release);
+      const failure = new Error("storage is full");
+
+      await expect(
+        idempotencyHelpers.handleIdempotentRequest(
+          mockRequest as Request,
+          mockResponse as Response,
+          userId,
+          {},
+          () => Promise.reject(failure),
+        ),
+      ).rejects.toBe(failure);
+
+      expect(mockIdempotencyService.releaseIdempotencyKey).toHaveBeenCalledWith("record-123");
+      expect(mockIdempotencyService.persistIdempotencyResult).not.toHaveBeenCalled();
+      expect(mockResponse.status).not.toHaveBeenCalled();
+    });
+
     it("should preserve 204 semantics for new and replayed requests", async () => {
       (mockRequest.get as jest.Mock).mockReturnValue("idempotency-key-204");
       mockIdempotencyService.resolveIdempotency.mockResolvedValueOnce({
@@ -334,5 +361,4 @@ describe("idempotency.helpers", () => {
       expect(mockResponse.json).toHaveBeenCalledWith({ id: "123" });
     });
   });
-
 });

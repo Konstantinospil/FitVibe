@@ -20,7 +20,7 @@ import {
   getPointsHistory,
 } from "../../../apps/backend/src/modules/points/points.service.js";
 import { reconcileGamificationProjection } from "../../../apps/backend/src/modules/points/gamification-projection.service.js";
-import { applyVibeLevelDecay } from "../../../apps/backend/src/jobs/services/vibe-level-decay.service.js";
+import { applyVibeLevelDecayForUser } from "../../../apps/backend/src/jobs/services/vibe-level-decay.service.js";
 import {
   getDomainVibeLevel,
   getAllDomainVibeLevels,
@@ -492,7 +492,7 @@ describeWithTestDatabase("Integration: Vibe Level System (v2_vibe_lvl)", () => {
     const initialRd = initialLevel?.rating_deviation ?? 350;
 
     // Apply decay
-    await applyVibeLevelDecay();
+    await applyVibeLevelDecayForUser(testUser.id);
 
     // Check that decay was applied
     const decayedLevel = await getDomainVibeLevel(testUser.id, "strength");
@@ -548,7 +548,7 @@ describeWithTestDatabase("Integration: Vibe Level System (v2_vibe_lvl)", () => {
     const initialVibeLevel = initialLevel?.vibe_level ?? 1000;
 
     // Apply decay (should not affect recently updated domain)
-    await applyVibeLevelDecay();
+    await applyVibeLevelDecayForUser(testUser.id);
 
     const afterDecay = await getDomainVibeLevel(testUser.id, "strength");
     expect(afterDecay?.vibe_level).toBe(initialVibeLevel); // Should not change

@@ -1,7 +1,7 @@
 import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
 import { apiClient } from "./httpApi";
 
-/** Journal, fasting, weight import and the calendar's day data (FR-018). */
+/** Journal, fasting, weight import, progress photos and the calendar's day data (FR-018). */
 
 export interface JournalValues {
   mood: number | null;
@@ -51,6 +51,15 @@ export interface WeightImportReport {
   errors: Array<{ line: number; reason: WeightRowProblem }>;
 }
 
+/** A photo of the athlete for one day; only they can see it (ADR-071). */
+export interface ProgressPhoto {
+  id: string;
+  fileUrl: string;
+  /** The athlete's calendar day, `YYYY-MM-DD`. */
+  takenOn: string;
+  createdAt: string;
+}
+
 /** Two bounds, both included. */
 export interface Range {
   from: string;
@@ -63,6 +72,7 @@ export interface TrackingConsent {
   givenAt: string | null;
   /** Whether the date of birth allows consent; false without one. */
   eligible: boolean;
+  minimumAgeYears: number;
 }
 
 const CONSENT_PATH = "/api/v1/consent/daily-tracking";
@@ -79,7 +89,7 @@ export async function giveTrackingConsent(): Promise<TrackingConsent> {
   return res.data.consent;
 }
 
-/** Withdraws and deletes Journal entries, fasts and imported weights. */
+/** Withdraws and deletes Journal entries, fasts, imported weights and progress photos. */
 export async function withdrawTrackingConsent(): Promise<void> {
   await apiClient.delete(CONSENT_PATH);
 }
@@ -162,4 +172,32 @@ export async function importWeights(
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
   const path = `/api/v1/measurements/weight-import${save ? "" : "/preview"}`;
   return (await apiClient.post<WeightImportReport>(path, { ...file, timeZone })).data;
+}
+
+const PHOTOS_PATH = "/api/v1/users/me/body-progress/photos";
+
+/** One page of progress photos, newest day first; with `day`, only that day's. */
+export async function listProgressPhotos(page: {
+  day?: string;
+  limit: number;
+  offset: number;
+}): Promise<{ photos: ProgressPhoto[]; total: number }> {
+  const res = await apiClient.get<{ photos: ProgressPhoto[]; total: number }>(PHOTOS_PATH, {
+    params: page,
+  });
+  return res.data;
+}
+
+export async function addProgressPhoto(takenOn: string, photo: File): Promise<ProgressPhoto> {
+  const formData = new FormData();
+  formData.append("takenOn", takenOn);
+  formData.append("photo", photo);
+  const res = await apiClient.post<ProgressPhoto>(PHOTOS_PATH, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return res.data;
+}
+
+export async function deleteProgressPhoto(id: string): Promise<void> {
+  await apiClient.delete(`${PHOTOS_PATH}/${id}`);
 }

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, InputControl, SelectControl, Switch, TextareaControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { loadLanguageTranslations } from "../i18n/config";
 import {
   get2FAStatus,
@@ -14,6 +15,7 @@ import {
   updateUserPreferences,
 } from "../services/api";
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
+import { loadMeasurementsPanel } from "../components/profile/loadMeasurementsPanel";
 import type { VibeformTemplateCode } from "@fitvibe/types";
 import { getMyVibeformProfile, updateMyVibeformPreferences } from "../lib/vibeform/api";
 import {
@@ -25,7 +27,7 @@ import { FormFeedback } from "../components/composites/FormStack";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { AvatarEditor } from "../components/profile/AvatarEditor";
 import { CookiePreferences } from "../components/CookieConsent";
-import { TwoFactorManagement } from "../components/profile/TwoFactorManagement";
+import { DataExportButton } from "../components/profile/DataExportButton";
 import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
 import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
@@ -46,8 +48,9 @@ const VibeformRenderer = lazy(async () => ({
 // Opened from the Privacy section; nothing of it loads before that.
 const TrackingConsentDialog = lazy(() => import("../components/tracking/TrackingConsentDialog"));
 // Last on the page and not part of its main content.
-const MeasurementsPanel = lazy(async () => ({
-  default: (await import("../components/profile/MeasurementsPanel")).MeasurementsPanel,
+const MeasurementsPanel = lazy(loadMeasurementsPanel);
+const TwoFactorManagement = lazy(async () => ({
+  default: (await import("../components/profile/TwoFactorManagement")).TwoFactorManagement,
 }));
 
 /** Holds the preview's place while it loads. */
@@ -261,7 +264,7 @@ const Settings: React.FC = () => {
       () => ({ messageKey: "settings.privacy.saveError" }),
       async () => {
         await updatePrivacySettings({
-          defaultVisibility: defaultVisibility as "private" | "followers" | "link" | "public",
+          defaultVisibility: defaultVisibility as "private" | "followers" | "public",
           allowFollowers,
           showEmail,
           showWeight,
@@ -520,7 +523,6 @@ const Settings: React.FC = () => {
                 >
                   <option value="private">{t("visibility.labels.private")}</option>
                   <option value="followers">{t("visibility.labels.followers")}</option>
-                  <option value="link">{t("visibility.labels.link")}</option>
                   <option value="public">{t("visibility.labels.public")}</option>
                 </SelectControl>
               </label>
@@ -559,18 +561,31 @@ const Settings: React.FC = () => {
             </div>
           </TrainingPanel>
 
+          <TrainingPanel title={t("settings.dataExport.title")}>
+            <div className="form">
+              <p>{t("settings.dataExport.description")}</p>
+              <p>
+                {t("settings.dataExport.rights")}{" "}
+                <Link to="/privacy">{t("settings.dataExport.privacyLink")}</Link>
+              </p>
+              <DataExportButton />
+            </div>
+          </TrainingPanel>
+
           <TrainingPanel title={t("cookie.title")}>
             <CookiePreferences />
           </TrainingPanel>
 
-          <TrainingPanel title={t("settings.security.title")}>
-            <TwoFactorManagement
-              enabled={twoFactorQuery.data?.enabled ?? false}
-              onStatusChanged={() => twoFactorQuery.refetch()}
-            />
-          </TrainingPanel>
+          {/* Last: these load on their own, so they must not push another panel down. */}
+          <LateTrainingPanel title={t("settings.security.title")}>
+            <TrainingPanel title={t("settings.security.title")}>
+              <TwoFactorManagement
+                enabled={twoFactorQuery.data?.enabled ?? false}
+                onStatusChanged={() => twoFactorQuery.refetch()}
+              />
+            </TrainingPanel>
+          </LateTrainingPanel>
 
-          {/* Last: it loads on its own, so it must not push another panel down. */}
           <LateTrainingPanel title={t("measurements.title")}>
             <MeasurementsPanel />
           </LateTrainingPanel>

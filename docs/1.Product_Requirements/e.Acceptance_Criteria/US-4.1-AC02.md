@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.1-AC02  
 **Story ID**: [US-4.1](../d.User_stories/US-4.1-plan-crud.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
@@ -30,14 +30,11 @@ Integration tests verify update functionality and persistence.
 
 ## Evidence Required
 
-- Update tests showing successful modification
-- Persistence verification showing data after reload
+- `tests/backend/integration/plan-crud.integration.test.ts`: "AC02: updates persist and are returned after a reload"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +46,4 @@ Integration tests verify update functionality and persistence.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

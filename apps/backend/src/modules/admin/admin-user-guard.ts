@@ -1,5 +1,6 @@
 import { HttpError } from "../../utils/http.js";
 import { ADMIN_ASSIGNABLE_ROLES, type AdminAssignableRole } from "./admin.types.js";
+import { isPrivilegedRole } from "../auth/privileged-session.policy.js";
 
 /**
  * Generic administrator actions must not change privileged accounts.
@@ -18,7 +19,7 @@ export function assertAdminTargetManageable(
     );
   }
 
-  if (targetRoleCode === "admin" || targetRoleCode === "superadmin") {
+  if (isPrivilegedRole(targetRoleCode)) {
     throw new HttpError(403, "CANNOT_MODIFY_ADMIN", "Cannot modify another administrator account");
   }
 }

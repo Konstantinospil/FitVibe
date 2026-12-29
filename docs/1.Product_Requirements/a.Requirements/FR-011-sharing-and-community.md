@@ -5,16 +5,18 @@
 **Requirement ID**: FR-011  
 **Type**: Functional Requirement  
 **Title**: Sharing & Community  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-05
+**Updated**: 2026-12-28
 
 > **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), and the feed lives on Home (News feed and Billboard in the Figma Home; `/feed` is a retired route that redirects to Home). Home's feed cards open a dialog to copy, bookmark, comment and report (PR #714). US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
 
 > **MVP scope 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-048-mvp-scope-share-and-clone.md)):** all of Share and clone stays in the MVP, so none of it is deferred: workout templates (#383), nods and the monthly Billboard (#361, #273), the follow UI, leaderboards (opt-in, below), the creator's name on copies, and E2E evidence.
+
+> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-3.1 to US-3.11 is Verified; each one names its tests and CI run.
 
 ---
 
@@ -52,6 +54,15 @@ Enable users to share their training sessions, discover content from others, and
 - **Privacy Policy**: Default privacy is private; community guidelines apply
 - **No Data Leakage**: Switching session visibility never leaks past private data
 - **Adults Only**: Only adult accounts can share beyond private, publish, create share links or comment; restricted accounts (minors and accounts without a date of birth) keep the read and appreciation features, and what they shared earlier is hidden until they are adults ([FR-017](./FR-017-age-based-access.md), ADR-054)
+
+#### Share Links
+
+Added 2026-12-27 ([ADR-071](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-071-progress-photos-and-social-pages.md)).
+
+- **One Link per Workout**: The owner can create, copy and revoke a link to a completed workout; it works until it is revoked or the workout is made private
+- **Signed-in Only**: Someone who isn't signed in sees nothing of the workout and lands on it after signing in
+- **Planned Structure Only**: The link shows the workout as planned, never the owner's results or notes
+- **Same Answer**: A link that can't be opened always gives the same "not found", whatever the reason
 
 ### Social Engagement
 
@@ -94,9 +105,17 @@ Changed from likes 2026-12-03 ([ADR-053](../../2.Technical_Design_Document/2.f.A
 
 - **Follow Users**: Users can follow other users
 - **Unfollow**: Users can unfollow users they previously followed
-- **Follower Counts**: Display follower and following counts on user profiles
+- **Follower Counts**: The athlete sees their own follower and following counts on the Dashboard; other athletes' counts are not shown (ADR-072)
 - **Self-Follow Prevention**: Users cannot follow themselves (422 error)
 - **Rate Limiting**: 50 follows per day per user
+
+### Blocking
+
+Added 2026-12-27 (ADR-071).
+
+- **Block and Unblock**: Users can block another user and take it back; a block ends the follows between the two for good (ADR-074)
+- **Stronger than Sharing**: While a block exists, neither can see the other's shared workouts, share links or comments (also not under a third athlete's workout), or comment on them
+- **Own List**: Users see the athletes they have blocked, visible only to themselves; nobody learns that they were blocked
 
 ### Leaderboards
 
@@ -189,5 +208,5 @@ Added 2026-12-03 ([ADR-048](../../2.Technical_Design_Document/2.f.Architectural_
 
 ---
 
-**Last Updated**: 2026-11-29  
+**Last Updated**: 2026-12-28  
 **Next Review**: when the feed UI (#366) lands

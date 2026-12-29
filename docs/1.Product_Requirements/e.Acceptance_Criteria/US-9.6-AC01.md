@@ -8,13 +8,13 @@
 **Priority**: Medium
 **Test Method**: Ops review
 **Created**: 2025-01-21
-**Updated**: 2026-09-25
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
-Log aggregation pipeline is configured (Loki or compatible); logs are ingested from all services and searchable by correlation ID, timestamp, service/route, and, where operationally necessary, a one-way hashed actor identifier. Raw user IDs are not indexed as a log search field.
+Log aggregation pipeline is configured (Loki or compatible); logs are ingested from all services and searchable by correlation ID, timestamp, service/route, and, where operationally necessary, a one-way hashed actor identifier. Raw user IDs are not in the logs at all (ADR-077).
 
 **SMART Criteria Checklist**:
 

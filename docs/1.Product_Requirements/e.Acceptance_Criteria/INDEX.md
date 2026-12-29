@@ -8,31 +8,31 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 #### US-1.1: Profile Editing
 
-| AC ID       | Story                                                 | Status | Test Method         | File                               |
-| ----------- | ----------------------------------------------------- | ------ | ------------------- | ---------------------------------- |
-| US-1.1-AC01 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Done   | Integration + E2E   | [US-1.1-AC01.md](./US-1.1-AC01.md) |
-| US-1.1-AC02 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Done   | Unit + API negative | [US-1.1-AC02.md](./US-1.1-AC02.md) |
-| US-1.1-AC03 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Done   | API negative        | [US-1.1-AC03.md](./US-1.1-AC03.md) |
-| US-1.1-AC04 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Done   | Integration         | [US-1.1-AC04.md](./US-1.1-AC04.md) |
-| US-1.1-AC05 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Done   | Integration         | [US-1.1-AC05.md](./US-1.1-AC05.md) |
+| AC ID       | Story                                                 | Status   | Test Method         | File                               |
+| ----------- | ----------------------------------------------------- | -------- | ------------------- | ---------------------------------- |
+| US-1.1-AC01 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Verified | Integration + E2E   | [US-1.1-AC01.md](./US-1.1-AC01.md) |
+| US-1.1-AC02 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Verified | Unit + API negative | [US-1.1-AC02.md](./US-1.1-AC02.md) |
+| US-1.1-AC03 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Verified | API negative        | [US-1.1-AC03.md](./US-1.1-AC03.md) |
+| US-1.1-AC04 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Verified | Integration         | [US-1.1-AC04.md](./US-1.1-AC04.md) |
+| US-1.1-AC05 | [US-1.1](../d.User_stories/US-1.1-profile-editing.md) | Verified | Integration         | [US-1.1-AC05.md](./US-1.1-AC05.md) |
 
 #### US-1.2: Avatar Upload
 
-| AC ID       | Story                                               | Status | Test Method | File                               |
-| ----------- | --------------------------------------------------- | ------ | ----------- | ---------------------------------- |
-| US-1.2-AC01 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Done   | Integration | [US-1.2-AC01.md](./US-1.2-AC01.md) |
-| US-1.2-AC02 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Done   | Integration | [US-1.2-AC02.md](./US-1.2-AC02.md) |
-| US-1.2-AC03 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Done   | Integration | [US-1.2-AC03.md](./US-1.2-AC03.md) |
-| US-1.2-AC04 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Done   | E2E         | [US-1.2-AC04.md](./US-1.2-AC04.md) |
-| US-1.2-AC05 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Done   | Integration | [US-1.2-AC05.md](./US-1.2-AC05.md) |
+| AC ID       | Story                                               | Status   | Test Method | File                               |
+| ----------- | --------------------------------------------------- | -------- | ----------- | ---------------------------------- |
+| US-1.2-AC01 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Verified | Integration | [US-1.2-AC01.md](./US-1.2-AC01.md) |
+| US-1.2-AC02 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Verified | Integration | [US-1.2-AC02.md](./US-1.2-AC02.md) |
+| US-1.2-AC03 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Verified | Integration | [US-1.2-AC03.md](./US-1.2-AC03.md) |
+| US-1.2-AC04 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Verified | E2E         | [US-1.2-AC04.md](./US-1.2-AC04.md) |
+| US-1.2-AC05 | [US-1.2](../d.User_stories/US-1.2-avatar-upload.md) | Verified | Integration | [US-1.2-AC05.md](./US-1.2-AC05.md) |
 
 #### US-1.3: Profile Testing
 
-| AC ID       | Story                                                 | Status | Test Method | File                               |
-| ----------- | ----------------------------------------------------- | ------ | ----------- | ---------------------------------- |
-| US-1.3-AC01 | [US-1.3](../d.User_stories/US-1.3-profile-testing.md) | Done   | Unit        | [US-1.3-AC01.md](./US-1.3-AC01.md) |
-| US-1.3-AC02 | [US-1.3](../d.User_stories/US-1.3-profile-testing.md) | Done   | Integration | [US-1.3-AC02.md](./US-1.3-AC02.md) |
-| US-1.3-AC03 | [US-1.3](../d.User_stories/US-1.3-profile-testing.md) | Done   | E2E         | [US-1.3-AC03.md](./US-1.3-AC03.md) |
+| AC ID       | Story                                                 | Status   | Test Method | File                               |
+| ----------- | ----------------------------------------------------- | -------- | ----------- | ---------------------------------- |
+| US-1.3-AC01 | [US-1.3](../d.User_stories/US-1.3-profile-testing.md) | Verified | Unit        | [US-1.3-AC01.md](./US-1.3-AC01.md) |
+| US-1.3-AC02 | [US-1.3](../d.User_stories/US-1.3-profile-testing.md) | Verified | Integration | [US-1.3-AC02.md](./US-1.3-AC02.md) |
+| US-1.3-AC03 | [US-1.3](../d.User_stories/US-1.3-profile-testing.md) | Verified | E2E         | [US-1.3-AC03.md](./US-1.3-AC03.md) |
 
 #### US-1.4: Profile Measurements
 
@@ -47,50 +47,50 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 #### US-2.1: Exercise CRUD
 
-| AC ID       | Story                                               | Status | Test Method         | File                               |
-| ----------- | --------------------------------------------------- | ------ | ------------------- | ---------------------------------- |
-| US-2.1-AC01 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Done   | Integration + E2E   | [US-2.1-AC01.md](./US-2.1-AC01.md) |
-| US-2.1-AC02 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Done   | Integration + E2E   | [US-2.1-AC02.md](./US-2.1-AC02.md) |
-| US-2.1-AC03 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Done   | Integration + E2E   | [US-2.1-AC03.md](./US-2.1-AC03.md) |
-| US-2.1-AC04 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Done   | Integration + E2E   | [US-2.1-AC04.md](./US-2.1-AC04.md) |
-| US-2.1-AC05 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Done   | Unit + API negative | [US-2.1-AC05.md](./US-2.1-AC05.md) |
+| AC ID       | Story                                               | Status   | Test Method         | File                               |
+| ----------- | --------------------------------------------------- | -------- | ------------------- | ---------------------------------- |
+| US-2.1-AC01 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Verified | Integration + E2E   | [US-2.1-AC01.md](./US-2.1-AC01.md) |
+| US-2.1-AC02 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Approved | Integration + E2E   | [US-2.1-AC02.md](./US-2.1-AC02.md) |
+| US-2.1-AC03 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Verified | Integration + E2E   | [US-2.1-AC03.md](./US-2.1-AC03.md) |
+| US-2.1-AC04 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Verified | Integration + E2E   | [US-2.1-AC04.md](./US-2.1-AC04.md) |
+| US-2.1-AC05 | [US-2.1](../d.User_stories/US-2.1-exercise-crud.md) | Verified | Unit + API negative | [US-2.1-AC05.md](./US-2.1-AC05.md) |
 
 #### US-2.2: Exercise Search
 
-| AC ID       | Story                                                 | Status | Test Method | File                               |
-| ----------- | ----------------------------------------------------- | ------ | ----------- | ---------------------------------- |
-| US-2.2-AC01 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Done   | E2E         | [US-2.2-AC01.md](./US-2.2-AC01.md) |
-| US-2.2-AC02 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Done   | E2E         | [US-2.2-AC02.md](./US-2.2-AC02.md) |
-| US-2.2-AC03 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Done   | E2E         | [US-2.2-AC03.md](./US-2.2-AC03.md) |
+| AC ID       | Story                                                 | Status   | Test Method | File                               |
+| ----------- | ----------------------------------------------------- | -------- | ----------- | ---------------------------------- |
+| US-2.2-AC01 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Verified | E2E         | [US-2.2-AC01.md](./US-2.2-AC01.md) |
+| US-2.2-AC02 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Verified | E2E         | [US-2.2-AC02.md](./US-2.2-AC02.md) |
+| US-2.2-AC03 | [US-2.2](../d.User_stories/US-2.2-exercise-search.md) | Approved | E2E         | [US-2.2-AC03.md](./US-2.2-AC03.md) |
 
 #### US-2.3: Exercise Snapshots
 
-| AC ID       | Story                                                    | Status | Test Method       | File                               |
-| ----------- | -------------------------------------------------------- | ------ | ----------------- | ---------------------------------- |
-| US-2.3-AC01 | [US-2.3](../d.User_stories/US-2.3-exercise-snapshots.md) | Done   | Integration       | [US-2.3-AC01.md](./US-2.3-AC01.md) |
-| US-2.3-AC02 | [US-2.3](../d.User_stories/US-2.3-exercise-snapshots.md) | Done   | Integration + E2E | [US-2.3-AC02.md](./US-2.3-AC02.md) |
+| AC ID       | Story                                                    | Status   | Test Method       | File                               |
+| ----------- | -------------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
+| US-2.3-AC01 | [US-2.3](../d.User_stories/US-2.3-exercise-snapshots.md) | Verified | Integration       | [US-2.3-AC01.md](./US-2.3-AC01.md) |
+| US-2.3-AC02 | [US-2.3](../d.User_stories/US-2.3-exercise-snapshots.md) | Verified | Integration + E2E | [US-2.3-AC02.md](./US-2.3-AC02.md) |
 
 #### US-2.4: Global Exercises
 
-| AC ID       | Story                                                  | Status | Test Method       | File                               |
-| ----------- | ------------------------------------------------------ | ------ | ----------------- | ---------------------------------- |
-| US-2.4-AC01 | [US-2.4](../d.User_stories/US-2.4-global-exercises.md) | Done   | Integration + E2E | [US-2.4-AC01.md](./US-2.4-AC01.md) |
-| US-2.4-AC02 | [US-2.4](../d.User_stories/US-2.4-global-exercises.md) | Done   | Integration + E2E | [US-2.4-AC02.md](./US-2.4-AC02.md) |
+| AC ID       | Story                                                  | Status   | Test Method       | File                               |
+| ----------- | ------------------------------------------------------ | -------- | ----------------- | ---------------------------------- |
+| US-2.4-AC01 | [US-2.4](../d.User_stories/US-2.4-global-exercises.md) | Verified | Integration + E2E | [US-2.4-AC01.md](./US-2.4-AC01.md) |
+| US-2.4-AC02 | [US-2.4](../d.User_stories/US-2.4-global-exercises.md) | Verified | Integration + E2E | [US-2.4-AC02.md](./US-2.4-AC02.md) |
 
 #### US-2.5: Exercise Selector
 
-| AC ID       | Story                                                   | Status | Test Method | File                               |
-| ----------- | ------------------------------------------------------- | ------ | ----------- | ---------------------------------- |
-| US-2.5-AC01 | [US-2.5](../d.User_stories/US-2.5-exercise-selector.md) | Done   | E2E         | [US-2.5-AC01.md](./US-2.5-AC01.md) |
-| US-2.5-AC02 | [US-2.5](../d.User_stories/US-2.5-exercise-selector.md) | Done   | E2E         | [US-2.5-AC02.md](./US-2.5-AC02.md) |
+| AC ID       | Story                                                   | Status   | Test Method | File                               |
+| ----------- | ------------------------------------------------------- | -------- | ----------- | ---------------------------------- |
+| US-2.5-AC01 | [US-2.5](../d.User_stories/US-2.5-exercise-selector.md) | Verified | E2E         | [US-2.5-AC01.md](./US-2.5-AC01.md) |
+| US-2.5-AC02 | [US-2.5](../d.User_stories/US-2.5-exercise-selector.md) | Verified | E2E         | [US-2.5-AC02.md](./US-2.5-AC02.md) |
 
 #### US-2.6: Exercise Testing
 
-| AC ID       | Story                                                  | Status | Test Method | File                               |
-| ----------- | ------------------------------------------------------ | ------ | ----------- | ---------------------------------- |
-| US-2.6-AC01 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Done   | Unit        | [US-2.6-AC01.md](./US-2.6-AC01.md) |
-| US-2.6-AC02 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Done   | Integration | [US-2.6-AC02.md](./US-2.6-AC02.md) |
-| US-2.6-AC03 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Done   | E2E         | [US-2.6-AC03.md](./US-2.6-AC03.md) |
+| AC ID       | Story                                                  | Status   | Test Method | File                               |
+| ----------- | ------------------------------------------------------ | -------- | ----------- | ---------------------------------- |
+| US-2.6-AC01 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Verified | Unit        | [US-2.6-AC01.md](./US-2.6-AC01.md) |
+| US-2.6-AC02 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Verified | Integration | [US-2.6-AC02.md](./US-2.6-AC02.md) |
+| US-2.6-AC03 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Approved | E2E         | [US-2.6-AC03.md](./US-2.6-AC03.md) |
 
 ### Epic 3: Sharing & Community
 
@@ -98,75 +98,92 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                             | Status   | Test Method       | File                               |
 | ----------- | ------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
-| US-3.1-AC01 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Proposed | Integration + E2E | [US-3.1-AC01.md](./US-3.1-AC01.md) |
-| US-3.1-AC02 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Proposed | E2E               | [US-3.1-AC02.md](./US-3.1-AC02.md) |
-| US-3.1-AC03 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Proposed | E2E               | [US-3.1-AC03.md](./US-3.1-AC03.md) |
-| US-3.1-AC04 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Proposed | Performance       | [US-3.1-AC04.md](./US-3.1-AC04.md) |
+| US-3.1-AC01 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Verified | Integration + E2E | [US-3.1-AC01.md](./US-3.1-AC01.md) |
+| US-3.1-AC02 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Verified | E2E               | [US-3.1-AC02.md](./US-3.1-AC02.md) |
+| US-3.1-AC03 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Verified | E2E               | [US-3.1-AC03.md](./US-3.1-AC03.md) |
+| US-3.1-AC04 | [US-3.1](../d.User_stories/US-3.1-public-feed.md) | Verified | Performance       | [US-3.1-AC04.md](./US-3.1-AC04.md) |
 
 #### US-3.2: Session Visibility
 
 | AC ID       | Story                                                    | Status   | Test Method            | File                               |
 | ----------- | -------------------------------------------------------- | -------- | ---------------------- | ---------------------------------- |
-| US-3.2-AC01 | [US-3.2](../d.User_stories/US-3.2-session-visibility.md) | Proposed | Integration + E2E      | [US-3.2-AC01.md](./US-3.2-AC01.md) |
-| US-3.2-AC02 | [US-3.2](../d.User_stories/US-3.2-session-visibility.md) | Proposed | Integration + Security | [US-3.2-AC02.md](./US-3.2-AC02.md) |
+| US-3.2-AC01 | [US-3.2](../d.User_stories/US-3.2-session-visibility.md) | Verified | Integration + E2E      | [US-3.2-AC01.md](./US-3.2-AC01.md) |
+| US-3.2-AC02 | [US-3.2](../d.User_stories/US-3.2-session-visibility.md) | Verified | Integration + Security | [US-3.2-AC02.md](./US-3.2-AC02.md) |
 
 #### US-3.3: Nods & Bookmarks
 
 | AC ID       | Story                                                 | Status   | Test Method                      | File                               |
 | ----------- | ----------------------------------------------------- | -------- | -------------------------------- | ---------------------------------- |
-| US-3.3-AC01 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Approved | Unit + integration + component   | [US-3.3-AC01.md](./US-3.3-AC01.md) |
-| US-3.3-AC02 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Approved | Integration + component          | [US-3.3-AC02.md](./US-3.3-AC02.md) |
-| US-3.3-AC03 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | E2E                              | [US-3.3-AC03.md](./US-3.3-AC03.md) |
-| US-3.3-AC04 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Proposed | E2E                              | [US-3.3-AC04.md](./US-3.3-AC04.md) |
-| US-3.3-AC05 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Approved | Integration + component + visual | [US-3.3-AC05.md](./US-3.3-AC05.md) |
+| US-3.3-AC01 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Verified | Unit + integration + component   | [US-3.3-AC01.md](./US-3.3-AC01.md) |
+| US-3.3-AC02 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Verified | Integration + component          | [US-3.3-AC02.md](./US-3.3-AC02.md) |
+| US-3.3-AC03 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Verified | E2E                              | [US-3.3-AC03.md](./US-3.3-AC03.md) |
+| US-3.3-AC04 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Verified | E2E                              | [US-3.3-AC04.md](./US-3.3-AC04.md) |
+| US-3.3-AC05 | [US-3.3](../d.User_stories/US-3.3-likes-bookmarks.md) | Verified | Integration + component + visual | [US-3.3-AC05.md](./US-3.3-AC05.md) |
 
 #### US-3.4: Comments
 
 | AC ID       | Story                                          | Status   | Test Method | File                               |
 | ----------- | ---------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-3.4-AC01 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Proposed | E2E         | [US-3.4-AC01.md](./US-3.4-AC01.md) |
-| US-3.4-AC02 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Proposed | E2E         | [US-3.4-AC02.md](./US-3.4-AC02.md) |
-| US-3.4-AC03 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Proposed | E2E         | [US-3.4-AC03.md](./US-3.4-AC03.md) |
-| US-3.4-AC04 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Proposed | Integration | [US-3.4-AC04.md](./US-3.4-AC04.md) |
+| US-3.4-AC01 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Verified | E2E         | [US-3.4-AC01.md](./US-3.4-AC01.md) |
+| US-3.4-AC02 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Verified | E2E         | [US-3.4-AC02.md](./US-3.4-AC02.md) |
+| US-3.4-AC03 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Verified | E2E         | [US-3.4-AC03.md](./US-3.4-AC03.md) |
+| US-3.4-AC04 | [US-3.4](../d.User_stories/US-3.4-comments.md) | Verified | Integration | [US-3.4-AC04.md](./US-3.4-AC04.md) |
 
 #### US-3.5: User Following
 
 | AC ID       | Story                                                | Status   | Test Method       | File                               |
 | ----------- | ---------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
-| US-3.5-AC01 | [US-3.5](../d.User_stories/US-3.5-user-following.md) | Proposed | Integration + E2E | [US-3.5-AC01.md](./US-3.5-AC01.md) |
-| US-3.5-AC02 | [US-3.5](../d.User_stories/US-3.5-user-following.md) | Proposed | Integration + E2E | [US-3.5-AC02.md](./US-3.5-AC02.md) |
-| US-3.5-AC03 | [US-3.5](../d.User_stories/US-3.5-user-following.md) | Proposed | Integration       | [US-3.5-AC03.md](./US-3.5-AC03.md) |
+| US-3.5-AC01 | [US-3.5](../d.User_stories/US-3.5-user-following.md) | Verified | Integration + E2E | [US-3.5-AC01.md](./US-3.5-AC01.md) |
+| US-3.5-AC02 | [US-3.5](../d.User_stories/US-3.5-user-following.md) | Verified | Integration + E2E | [US-3.5-AC02.md](./US-3.5-AC02.md) |
+| US-3.5-AC03 | [US-3.5](../d.User_stories/US-3.5-user-following.md) | Verified | Integration       | [US-3.5-AC03.md](./US-3.5-AC03.md) |
 
 #### US-3.6: Session Cloning
 
 | AC ID       | Story                                                 | Status   | Test Method       | File                               |
 | ----------- | ----------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
-| US-3.6-AC01 | [US-3.6](../d.User_stories/US-3.6-session-cloning.md) | Proposed | Integration + E2E | [US-3.6-AC01.md](./US-3.6-AC01.md) |
-| US-3.6-AC02 | [US-3.6](../d.User_stories/US-3.6-session-cloning.md) | Proposed | Integration + E2E | [US-3.6-AC02.md](./US-3.6-AC02.md) |
-| US-3.6-AC03 | [US-3.6](../d.User_stories/US-3.6-session-cloning.md) | Proposed | E2E               | [US-3.6-AC03.md](./US-3.6-AC03.md) |
+| US-3.6-AC01 | [US-3.6](../d.User_stories/US-3.6-session-cloning.md) | Verified | Integration + E2E | [US-3.6-AC01.md](./US-3.6-AC01.md) |
+| US-3.6-AC02 | [US-3.6](../d.User_stories/US-3.6-session-cloning.md) | Verified | Integration + E2E | [US-3.6-AC02.md](./US-3.6-AC02.md) |
+| US-3.6-AC03 | [US-3.6](../d.User_stories/US-3.6-session-cloning.md) | Verified | E2E               | [US-3.6-AC03.md](./US-3.6-AC03.md) |
 
 #### US-3.7: Content Reporting
 
 | AC ID       | Story                                                   | Status   | Test Method       | File                               |
 | ----------- | ------------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
-| US-3.7-AC01 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Proposed | Integration + E2E | [US-3.7-AC01.md](./US-3.7-AC01.md) |
-| US-3.7-AC02 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Proposed | Integration + E2E | [US-3.7-AC02.md](./US-3.7-AC02.md) |
-| US-3.7-AC03 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Proposed | Integration       | [US-3.7-AC03.md](./US-3.7-AC03.md) |
+| US-3.7-AC01 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Verified | Integration + E2E | [US-3.7-AC01.md](./US-3.7-AC01.md) |
+| US-3.7-AC02 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Verified | Integration + E2E | [US-3.7-AC02.md](./US-3.7-AC02.md) |
+| US-3.7-AC03 | [US-3.7](../d.User_stories/US-3.7-content-reporting.md) | Verified | Integration       | [US-3.7-AC03.md](./US-3.7-AC03.md) |
 
 #### US-3.8: Social Testing
 
 | AC ID       | Story                                                | Status   | Test Method | File                               |
 | ----------- | ---------------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-3.8-AC01 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Proposed | Unit        | [US-3.8-AC01.md](./US-3.8-AC01.md) |
-| US-3.8-AC02 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Proposed | Integration | [US-3.8-AC02.md](./US-3.8-AC02.md) |
-| US-3.8-AC03 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Proposed | E2E         | [US-3.8-AC03.md](./US-3.8-AC03.md) |
+| US-3.8-AC01 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Verified | Unit        | [US-3.8-AC01.md](./US-3.8-AC01.md) |
+| US-3.8-AC02 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Verified | Integration | [US-3.8-AC02.md](./US-3.8-AC02.md) |
+| US-3.8-AC03 | [US-3.8](../d.User_stories/US-3.8-social-testing.md) | Verified | E2E         | [US-3.8-AC03.md](./US-3.8-AC03.md) |
 
 #### US-3.9: Leaderboards
 
 | AC ID       | Story                                              | Status   | Test Method | File                               |
 | ----------- | -------------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-3.9-AC01 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC01.md](./US-3.9-AC01.md) |
-| US-3.9-AC02 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Proposed | Integration | [US-3.9-AC02.md](./US-3.9-AC02.md) |
+| US-3.9-AC01 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Verified | Integration | [US-3.9-AC01.md](./US-3.9-AC01.md) |
+| US-3.9-AC02 | [US-3.9](../d.User_stories/US-3.9-leaderboards.md) | Verified | Integration | [US-3.9-AC02.md](./US-3.9-AC02.md) |
+
+#### US-3.10: Blocking Athletes
+
+| AC ID        | Story                                                     | Status   | Test Method     | File                                 |
+| ------------ | --------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
+| US-3.10-AC01 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC01.md](./US-3.10-AC01.md) |
+| US-3.10-AC02 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Integration     | [US-3.10-AC02.md](./US-3.10-AC02.md) |
+| US-3.10-AC03 | [US-3.10](../d.User_stories/US-3.10-blocking-athletes.md) | Verified | Component + E2E | [US-3.10-AC03.md](./US-3.10-AC03.md) |
+
+#### US-3.11: Share Links
+
+| AC ID        | Story                                               | Status   | Test Method     | File                                 |
+| ------------ | --------------------------------------------------- | -------- | --------------- | ------------------------------------ |
+| US-3.11-AC01 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Integration     | [US-3.11-AC01.md](./US-3.11-AC01.md) |
+| US-3.11-AC02 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Integration     | [US-3.11-AC02.md](./US-3.11-AC02.md) |
+| US-3.11-AC03 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Integration     | [US-3.11-AC03.md](./US-3.11-AC03.md) |
+| US-3.11-AC04 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Component + E2E | [US-3.11-AC04.md](./US-3.11-AC04.md) |
 
 ### Epic 4: Planner Completion
 
@@ -174,51 +191,51 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                           | Status   | Test Method | File                               |
 | ----------- | ----------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-4.1-AC01 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Proposed | Integration | [US-4.1-AC01.md](./US-4.1-AC01.md) |
-| US-4.1-AC02 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Proposed | Integration | [US-4.1-AC02.md](./US-4.1-AC02.md) |
-| US-4.1-AC03 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Proposed | Integration | [US-4.1-AC03.md](./US-4.1-AC03.md) |
-| US-4.1-AC04 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Proposed | Integration | [US-4.1-AC04.md](./US-4.1-AC04.md) |
+| US-4.1-AC01 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Verified | Integration | [US-4.1-AC01.md](./US-4.1-AC01.md) |
+| US-4.1-AC02 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Verified | Integration | [US-4.1-AC02.md](./US-4.1-AC02.md) |
+| US-4.1-AC03 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Verified | Integration | [US-4.1-AC03.md](./US-4.1-AC03.md) |
+| US-4.1-AC04 | [US-4.1](../d.User_stories/US-4.1-plan-crud.md) | Verified | Integration | [US-4.1-AC04.md](./US-4.1-AC04.md) |
 
 #### US-4.2: Plan Activation & Progress
 
 | AC ID       | Story                                                          | Status   | Test Method         | File                               |
 | ----------- | -------------------------------------------------------------- | -------- | ------------------- | ---------------------------------- |
-| US-4.2-AC01 | [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md) | Proposed | Integration         | [US-4.2-AC01.md](./US-4.2-AC01.md) |
-| US-4.2-AC02 | [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md) | Proposed | Integration         | [US-4.2-AC02.md](./US-4.2-AC02.md) |
-| US-4.2-AC03 | [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md) | Proposed | Unit + API negative | [US-4.2-AC03.md](./US-4.2-AC03.md) |
+| US-4.2-AC01 | [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md) | Verified | Integration         | [US-4.2-AC01.md](./US-4.2-AC01.md) |
+| US-4.2-AC02 | [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md) | Verified | Integration         | [US-4.2-AC02.md](./US-4.2-AC02.md) |
+| US-4.2-AC03 | [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md) | Verified | Unit + API negative | [US-4.2-AC03.md](./US-4.2-AC03.md) |
 
 #### US-4.3: Drag-and-Drop Scheduling
 
 | AC ID       | Story                                                          | Status   | Test Method  | File                               |
 | ----------- | -------------------------------------------------------------- | -------- | ------------ | ---------------------------------- |
-| US-4.3-AC01 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Proposed | E2E          | [US-4.3-AC01.md](./US-4.3-AC01.md) |
-| US-4.3-AC02 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Proposed | Unit + E2E   | [US-4.3-AC02.md](./US-4.3-AC02.md) |
-| US-4.3-AC03 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Proposed | API negative | [US-4.3-AC03.md](./US-4.3-AC03.md) |
-| US-4.3-AC04 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Proposed | E2E          | [US-4.3-AC04.md](./US-4.3-AC04.md) |
+| US-4.3-AC01 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Verified | E2E          | [US-4.3-AC01.md](./US-4.3-AC01.md) |
+| US-4.3-AC02 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Verified | Unit + E2E   | [US-4.3-AC02.md](./US-4.3-AC02.md) |
+| US-4.3-AC03 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Verified | API negative | [US-4.3-AC03.md](./US-4.3-AC03.md) |
+| US-4.3-AC04 | [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md) | Verified | E2E          | [US-4.3-AC04.md](./US-4.3-AC04.md) |
 
 #### US-4.4: Mobile Touch Gestures
 
 | AC ID       | Story                                                       | Status   | Test Method    | File                               |
 | ----------- | ----------------------------------------------------------- | -------- | -------------- | ---------------------------------- |
-| US-4.4-AC01 | [US-4.4](../d.User_stories/US-4.4-mobile-touch-gestures.md) | Proposed | E2E mobile emu | [US-4.4-AC01.md](./US-4.4-AC01.md) |
-| US-4.4-AC02 | [US-4.4](../d.User_stories/US-4.4-mobile-touch-gestures.md) | Proposed | E2E mobile emu | [US-4.4-AC02.md](./US-4.4-AC02.md) |
+| US-4.4-AC01 | [US-4.4](../d.User_stories/US-4.4-mobile-touch-gestures.md) | Verified | E2E mobile emu | [US-4.4-AC01.md](./US-4.4-AC01.md) |
+| US-4.4-AC02 | [US-4.4](../d.User_stories/US-4.4-mobile-touch-gestures.md) | Verified | E2E mobile emu | [US-4.4-AC02.md](./US-4.4-AC02.md) |
 
 #### US-4.5: Planner Testing
 
 | AC ID       | Story                                                 | Status   | Test Method | File                               |
 | ----------- | ----------------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-4.5-AC01 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Proposed | Unit        | [US-4.5-AC01.md](./US-4.5-AC01.md) |
-| US-4.5-AC02 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Proposed | Integration | [US-4.5-AC02.md](./US-4.5-AC02.md) |
-| US-4.5-AC03 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Proposed | E2E         | [US-4.5-AC03.md](./US-4.5-AC03.md) |
+| US-4.5-AC01 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Verified | Unit        | [US-4.5-AC01.md](./US-4.5-AC01.md) |
+| US-4.5-AC02 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Verified | Integration | [US-4.5-AC02.md](./US-4.5-AC02.md) |
+| US-4.5-AC03 | [US-4.5](../d.User_stories/US-4.5-planner-testing.md) | Verified | E2E         | [US-4.5-AC03.md](./US-4.5-AC03.md) |
 
 #### US-4.6: Reusable Workouts
 
 | AC ID       | Story                                                   | Status   | Test Method             | File                               |
 | ----------- | ------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
-| US-4.6-AC01 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC01.md](./US-4.6-AC01.md) |
-| US-4.6-AC02 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC02.md](./US-4.6-AC02.md) |
-| US-4.6-AC03 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC03.md](./US-4.6-AC03.md) |
-| US-4.6-AC04 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Integration + component | [US-4.6-AC04.md](./US-4.6-AC04.md) |
+| US-4.6-AC01 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC01.md](./US-4.6-AC01.md) |
+| US-4.6-AC02 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC02.md](./US-4.6-AC02.md) |
+| US-4.6-AC03 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC03.md](./US-4.6-AC03.md) |
+| US-4.6-AC04 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC04.md](./US-4.6-AC04.md) |
 
 ### Epic 5: Logging & Import
 
@@ -226,9 +243,9 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                | Status   | Test Method        | File                               |
 | ----------- | ---------------------------------------------------- | -------- | ------------------ | ---------------------------------- |
-| US-5.1-AC01 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Proposed | Integration + E2E  | [US-5.1-AC01.md](./US-5.1-AC01.md) |
-| US-5.1-AC02 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Proposed | Unit + Integration | [US-5.1-AC02.md](./US-5.1-AC02.md) |
-| US-5.1-AC03 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Proposed | E2E                | [US-5.1-AC03.md](./US-5.1-AC03.md) |
+| US-5.1-AC01 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Integration + E2E  | [US-5.1-AC01.md](./US-5.1-AC01.md) |
+| US-5.1-AC02 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Unit + Integration | [US-5.1-AC02.md](./US-5.1-AC02.md) |
+| US-5.1-AC03 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | E2E                | [US-5.1-AC03.md](./US-5.1-AC03.md) |
 
 #### US-5.2: GPX Import
 
@@ -267,14 +284,23 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-5.6-AC01 | [US-5.6](../d.User_stories/US-5.6-import-testing.md) | Proposed | Fuzz + fixtures    | [US-5.6-AC01.md](./US-5.6-AC01.md) |
 | US-5.6-AC02 | [US-5.6](../d.User_stories/US-5.6-import-testing.md) | Proposed | Unit + Integration | [US-5.6-AC02.md](./US-5.6-AC02.md) |
 
+#### US-5.7: Correct a Finished Workout
+
+| AC ID       | Story                                                            | Status   | Test Method     | File                               |
+| ----------- | ---------------------------------------------------------------- | -------- | --------------- | ---------------------------------- |
+| US-5.7-AC01 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Integration     | [US-5.7-AC01.md](./US-5.7-AC01.md) |
+| US-5.7-AC02 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Integration     | [US-5.7-AC02.md](./US-5.7-AC02.md) |
+| US-5.7-AC03 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Component + E2E | [US-5.7-AC03.md](./US-5.7-AC03.md) |
+
 ### Epic 6: Privacy & GDPR
 
 #### US-6.1: Data Export
 
-| AC ID       | Story                                             | Status   | Test Method | File                               |
-| ----------- | ------------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-6.1-AC01 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Proposed | E2E DSR     | [US-6.1-AC01.md](./US-6.1-AC01.md) |
-| US-6.1-AC02 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Proposed | E2E DSR     | [US-6.1-AC02.md](./US-6.1-AC02.md) |
+| AC ID       | Story                                             | Status   | Test Method       | File                               |
+| ----------- | ------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
+| US-6.1-AC01 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Verified | Integration + E2E | [US-6.1-AC01.md](./US-6.1-AC01.md) |
+| US-6.1-AC02 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Verified | Integration + E2E | [US-6.1-AC02.md](./US-6.1-AC02.md) |
+| US-6.1-AC03 | [US-6.1](../d.User_stories/US-6.1-data-export.md) | Verified | Component + E2E   | [US-6.1-AC03.md](./US-6.1-AC03.md) |
 
 #### US-6.2: Account Deletion
 
@@ -427,7 +453,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                    | Status   | Test Method | File                               |
 | ----------- | -------------------------------------------------------- | -------- | ----------- | ---------------------------------- |
-| US-9.1-AC01 | [US-9.1](../d.User_stories/US-9.1-structured-logging.md) | Proposed | Integration | [US-9.1-AC01.md](./US-9.1-AC01.md) |
+| US-9.1-AC01 | [US-9.1](../d.User_stories/US-9.1-structured-logging.md) | Verified | Integration | [US-9.1-AC01.md](./US-9.1-AC01.md) |
 | US-9.1-AC02 | [US-9.1](../d.User_stories/US-9.1-structured-logging.md) | Proposed | Integration | [US-9.1-AC02.md](./US-9.1-AC02.md) |
 
 #### US-9.2: Prometheus Metrics
@@ -523,7 +549,46 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 241
+**Total ACs**: 245
+
+### Epic 12: Coach Training Units
+
+#### US-12.1: Training Unit CRUD
+
+| AC ID        | Story                                                      | Status   | Test Method       | File                                 |
+| ------------ | ---------------------------------------------------------- | -------- | ----------------- | ------------------------------------ |
+| US-12.1-AC01 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | Integration       | [US-12.1-AC01.md](./US-12.1-AC01.md) |
+| US-12.1-AC02 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | Integration + E2E | [US-12.1-AC02.md](./US-12.1-AC02.md) |
+| US-12.1-AC03 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | Integration + E2E | [US-12.1-AC03.md](./US-12.1-AC03.md) |
+| US-12.1-AC04 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | E2E               | [US-12.1-AC04.md](./US-12.1-AC04.md) |
+| US-12.1-AC05 | [US-12.1](../d.User_stories/US-12.1-training-unit-crud.md) | Proposed | E2E               | [US-12.1-AC05.md](./US-12.1-AC05.md) |
+
+#### US-12.2: Training Unit Assignment
+
+| AC ID        | Story                                                            | Status   | Test Method       | File                                 |
+| ------------ | ---------------------------------------------------------------- | -------- | ----------------- | ------------------------------------ |
+| US-12.2-AC01 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | Integration       | [US-12.2-AC01.md](./US-12.2-AC01.md) |
+| US-12.2-AC02 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | Integration + E2E | [US-12.2-AC02.md](./US-12.2-AC02.md) |
+| US-12.2-AC03 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | Integration       | [US-12.2-AC03.md](./US-12.2-AC03.md) |
+| US-12.2-AC04 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | E2E               | [US-12.2-AC04.md](./US-12.2-AC04.md) |
+| US-12.2-AC05 | [US-12.2](../d.User_stories/US-12.2-training-unit-assignment.md) | Proposed | E2E               | [US-12.2-AC05.md](./US-12.2-AC05.md) |
+
+#### US-12.3: Exercise Parameter Modification
+
+| AC ID        | Story                                                                   | Status   | Test Method       | File                                 |
+| ------------ | ----------------------------------------------------------------------- | -------- | ----------------- | ------------------------------------ |
+| US-12.3-AC01 | [US-12.3](../d.User_stories/US-12.3-exercise-parameter-modification.md) | Proposed | Integration + E2E | [US-12.3-AC01.md](./US-12.3-AC01.md) |
+| US-12.3-AC02 | [US-12.3](../d.User_stories/US-12.3-exercise-parameter-modification.md) | Proposed | E2E               | [US-12.3-AC02.md](./US-12.3-AC02.md) |
+
+#### US-12.4: Coach-Athlete Relationship Management
+
+| AC ID        | Story                                                                         | Status   | Test Method            | File                                 |
+| ------------ | ----------------------------------------------------------------------------- | -------- | ---------------------- | ------------------------------------ |
+| US-12.4-AC01 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + E2E      | [US-12.4-AC01.md](./US-12.4-AC01.md) |
+| US-12.4-AC02 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + E2E      | [US-12.4-AC02.md](./US-12.4-AC02.md) |
+| US-12.4-AC03 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + E2E      | [US-12.4-AC03.md](./US-12.4-AC03.md) |
+| US-12.4-AC04 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | E2E                    | [US-12.4-AC04.md](./US-12.4-AC04.md) |
+| US-12.4-AC05 | [US-12.4](../d.User_stories/US-12.4-coach-athlete-relationship-management.md) | Proposed | Integration + Security | [US-12.4-AC05.md](./US-12.4-AC05.md) |
 
 ### Epic 13: WCAG 2.2 Compliance Update
 
@@ -545,6 +610,10 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-19.1-AC01 | [US-19.1](../d.User_stories/US-19.1-legal-publication.md)             | Verified | Integration + E2E + audit | [US-19.1-AC01.md](./US-19.1-AC01.md) |
 | US-19.2-AC01 | [US-19.2](../d.User_stories/US-19.2-registration-terms-acceptance.md) | Verified | Integration + E2E + audit | [US-19.2-AC01.md](./US-19.2-AC01.md) |
 | US-19.3-AC01 | [US-19.3](../d.User_stories/US-19.3-terms-reacceptance.md)            | Verified | Integration + E2E + audit | [US-19.3-AC01.md](./US-19.3-AC01.md) |
+| US-19.4-AC01 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC01.md](./US-19.4-AC01.md) |
+| US-19.4-AC02 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC02.md](./US-19.4-AC02.md) |
+| US-19.4-AC03 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC03.md](./US-19.4-AC03.md) |
+| US-19.4-AC04 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC04.md](./US-19.4-AC04.md) |
 
 ### Epic 21: Profile Measurements
 
@@ -552,33 +621,33 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID        | Story                                                                    | Status   | Test Method                        | File                                 |
 | ------------ | ------------------------------------------------------------------------ | -------- | ---------------------------------- | ------------------------------------ |
-| US-21.1-AC01 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Integration + DB constraint review | [US-21.1-AC01.md](./US-21.1-AC01.md) |
-| US-21.1-AC02 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Unit + integration                 | [US-21.1-AC02.md](./US-21.1-AC02.md) |
-| US-21.1-AC03 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Approved | Database + service review          | [US-21.1-AC03.md](./US-21.1-AC03.md) |
+| US-21.1-AC01 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Verified | Integration + DB constraint review | [US-21.1-AC01.md](./US-21.1-AC01.md) |
+| US-21.1-AC02 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Verified | Unit + integration                 | [US-21.1-AC02.md](./US-21.1-AC02.md) |
+| US-21.1-AC03 | [US-21.1](../d.User_stories/US-21.1-measurement-definition-catalogue.md) | Verified | Database + service review          | [US-21.1-AC03.md](./US-21.1-AC03.md) |
 
 #### US-21.2: User Measurement Values
 
 | AC ID        | Story                                                           | Status   | Test Method                       | File                                 |
 | ------------ | --------------------------------------------------------------- | -------- | --------------------------------- | ------------------------------------ |
-| US-21.2-AC01 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Unit + API integration + frontend | [US-21.2-AC01.md](./US-21.2-AC01.md) |
-| US-21.2-AC02 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Database + service review         | [US-21.2-AC02.md](./US-21.2-AC02.md) |
-| US-21.2-AC03 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Approved | Unit + frontend contract review   | [US-21.2-AC03.md](./US-21.2-AC03.md) |
+| US-21.2-AC01 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Verified | Unit + API integration + frontend | [US-21.2-AC01.md](./US-21.2-AC01.md) |
+| US-21.2-AC02 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Verified | Database + service review         | [US-21.2-AC02.md](./US-21.2-AC02.md) |
+| US-21.2-AC03 | [US-21.2](../d.User_stories/US-21.2-user-measurement-values.md) | Verified | Unit + frontend contract review   | [US-21.2-AC03.md](./US-21.2-AC03.md) |
 
 #### US-21.3: Measurement Discovery & Profile Presentation
 
 | AC ID        | Story                                                                              | Status   | Test Method              | File                                 |
 | ------------ | ---------------------------------------------------------------------------------- | -------- | ------------------------ | ------------------------------------ |
-| US-21.3-AC01 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC01.md](./US-21.3-AC01.md) |
-| US-21.3-AC02 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | API + frontend           | [US-21.3-AC02.md](./US-21.3-AC02.md) |
-| US-21.3-AC03 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Approved | Frontend + accessibility | [US-21.3-AC03.md](./US-21.3-AC03.md) |
+| US-21.3-AC01 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Verified | API + frontend           | [US-21.3-AC01.md](./US-21.3-AC01.md) |
+| US-21.3-AC02 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Verified | API + frontend           | [US-21.3-AC02.md](./US-21.3-AC02.md) |
+| US-21.3-AC03 | [US-21.3](../d.User_stories/US-21.3-measurement-discovery-profile-presentation.md) | Verified | Frontend + accessibility | [US-21.3-AC03.md](./US-21.3-AC03.md) |
 
 #### US-21.4: Derived Measurements
 
 | AC ID        | Story                                                        | Status   | Test Method | File                                 |
 | ------------ | ------------------------------------------------------------ | -------- | ----------- | ------------------------------------ |
-| US-21.4-AC01 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC01.md](./US-21.4-AC01.md) |
-| US-21.4-AC02 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC02.md](./US-21.4-AC02.md) |
-| US-21.4-AC03 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Proposed | Integration | [US-21.4-AC03.md](./US-21.4-AC03.md) |
+| US-21.4-AC01 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Verified | Integration | [US-21.4-AC01.md](./US-21.4-AC01.md) |
+| US-21.4-AC02 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Verified | Integration | [US-21.4-AC02.md](./US-21.4-AC02.md) |
+| US-21.4-AC03 | [US-21.4](../d.User_stories/US-21.4-derived-measurements.md) | Verified | Integration | [US-21.4-AC03.md](./US-21.4-AC03.md) |
 
 The remaining E21 story ACs stay deferred until their implementation comparisons are performed.
 
@@ -678,40 +747,47 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 
 | AC ID        | Story ID                                               | Status   | Test Method             | File                                 |
 | ------------ | ------------------------------------------------------ | -------- | ----------------------- | ------------------------------------ |
-| US-25.1-AC01 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Integration + E2E       | [US-25.1-AC01.md](./US-25.1-AC01.md) |
-| US-25.1-AC02 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Integration             | [US-25.1-AC02.md](./US-25.1-AC02.md) |
-| US-25.1-AC03 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Approved | Component + Integration | [US-25.1-AC03.md](./US-25.1-AC03.md) |
+| US-25.1-AC01 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Verified | Integration + E2E       | [US-25.1-AC01.md](./US-25.1-AC01.md) |
+| US-25.1-AC02 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Verified | Integration             | [US-25.1-AC02.md](./US-25.1-AC02.md) |
+| US-25.1-AC03 | [US-25.1](../d.User_stories/US-25.1-keep-a-journal.md) | Verified | Component + Integration | [US-25.1-AC03.md](./US-25.1-AC03.md) |
 
 #### US-25.2: Import Weight From a File
 
 | AC ID        | Story ID                                                          | Status   | Test Method             | File                                 |
 | ------------ | ----------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
-| US-25.2-AC01 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Approved | Integration + Component | [US-25.2-AC01.md](./US-25.2-AC01.md) |
-| US-25.2-AC02 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Approved | Integration + E2E       | [US-25.2-AC02.md](./US-25.2-AC02.md) |
+| US-25.2-AC01 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Verified | Integration + Component | [US-25.2-AC01.md](./US-25.2-AC01.md) |
+| US-25.2-AC02 | [US-25.2](../d.User_stories/US-25.2-import-weight-from-a-file.md) | Verified | Integration + E2E       | [US-25.2-AC02.md](./US-25.2-AC02.md) |
 
 #### US-25.3: Track a Fast
 
 | AC ID        | Story ID                                             | Status   | Test Method        | File                                 |
 | ------------ | ---------------------------------------------------- | -------- | ------------------ | ------------------------------------ |
-| US-25.3-AC01 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration + E2E  | [US-25.3-AC01.md](./US-25.3-AC01.md) |
-| US-25.3-AC02 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration + E2E  | [US-25.3-AC02.md](./US-25.3-AC02.md) |
-| US-25.3-AC03 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Unit + Integration | [US-25.3-AC03.md](./US-25.3-AC03.md) |
-| US-25.3-AC04 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Approved | Integration        | [US-25.3-AC04.md](./US-25.3-AC04.md) |
+| US-25.3-AC01 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Verified | Integration + E2E  | [US-25.3-AC01.md](./US-25.3-AC01.md) |
+| US-25.3-AC02 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Verified | Integration + E2E  | [US-25.3-AC02.md](./US-25.3-AC02.md) |
+| US-25.3-AC03 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Verified | Unit + Integration | [US-25.3-AC03.md](./US-25.3-AC03.md) |
+| US-25.3-AC04 | [US-25.3](../d.User_stories/US-25.3-track-a-fast.md) | Verified | Integration        | [US-25.3-AC04.md](./US-25.3-AC04.md) |
 
 #### US-25.4: See My Days in the Calendar
 
 | AC ID        | Story ID                                                            | Status   | Test Method           | File                                 |
 | ------------ | ------------------------------------------------------------------- | -------- | --------------------- | ------------------------------------ |
-| US-25.4-AC01 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Unit + Integration    | [US-25.4-AC01.md](./US-25.4-AC01.md) |
-| US-25.4-AC02 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E + axe | [US-25.4-AC02.md](./US-25.4-AC02.md) |
-| US-25.4-AC03 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Approved | Component + E2E       | [US-25.4-AC03.md](./US-25.4-AC03.md) |
+| US-25.4-AC01 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Verified | Unit + Integration    | [US-25.4-AC01.md](./US-25.4-AC01.md) |
+| US-25.4-AC02 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Verified | Component + E2E + axe | [US-25.4-AC02.md](./US-25.4-AC02.md) |
+| US-25.4-AC03 | [US-25.4](../d.User_stories/US-25.4-see-my-days-in-the-calendar.md) | Verified | Component + E2E       | [US-25.4-AC03.md](./US-25.4-AC03.md) |
 
 #### US-25.5: Consent to Daily Tracking
 
 | AC ID        | Story ID                                                          | Status   | Test Method                    | File                                 |
 | ------------ | ----------------------------------------------------------------- | -------- | ------------------------------ | ------------------------------------ |
-| US-25.5-AC01 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Component + E2E                | [US-25.5-AC01.md](./US-25.5-AC01.md) |
-| US-25.5-AC02 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Unit + Integration             | [US-25.5-AC02.md](./US-25.5-AC02.md) |
-| US-25.5-AC03 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Component + Integration + E2E  | [US-25.5-AC03.md](./US-25.5-AC03.md) |
-| US-25.5-AC04 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Unit + Integration + Component | [US-25.5-AC04.md](./US-25.5-AC04.md) |
-| US-25.5-AC05 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Approved | Integration                    | [US-25.5-AC05.md](./US-25.5-AC05.md) |
+| US-25.5-AC01 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Verified | Component + E2E                | [US-25.5-AC01.md](./US-25.5-AC01.md) |
+| US-25.5-AC02 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Verified | Unit + Integration             | [US-25.5-AC02.md](./US-25.5-AC02.md) |
+| US-25.5-AC03 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Verified | Component + Integration + E2E  | [US-25.5-AC03.md](./US-25.5-AC03.md) |
+| US-25.5-AC04 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Verified | Unit + Integration + Component | [US-25.5-AC04.md](./US-25.5-AC04.md) |
+| US-25.5-AC05 | [US-25.5](../d.User_stories/US-25.5-consent-to-daily-tracking.md) | Verified | Integration                    | [US-25.5-AC05.md](./US-25.5-AC05.md) |
+
+#### US-25.6: Progress Photos
+
+| AC ID        | Story                                                   | Status   | Test Method     | File                                 |
+| ------------ | ------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
+| US-25.6-AC01 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Verified | Integration     | [US-25.6-AC01.md](./US-25.6-AC01.md) |
+| US-25.6-AC02 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Verified | Component + E2E | [US-25.6-AC02.md](./US-25.6-AC02.md) |

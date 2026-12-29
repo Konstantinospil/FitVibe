@@ -46,7 +46,7 @@ export async function nodFeedItem(
   await ensurePerformanceVisible(userId, feedItem.owner_id, feedItem.session_id);
 
   const created = await upsertFeedNod(feedItemId, userId);
-  const stats = await fetchStatsForFeedItem(feedItemId);
+  const stats = await fetchStatsForFeedItem(feedItemId, userId);
 
   if (created) {
     await insertAudit({
@@ -71,7 +71,7 @@ export async function unnodFeedItem(
   const feedItem = await loadFeedItemOrThrow(feedItemId);
 
   const removed = await deleteFeedNod(feedItemId, userId);
-  const stats = await fetchStatsForFeedItem(feedItemId);
+  const stats = await fetchStatsForFeedItem(feedItemId, userId);
 
   if (removed > 0) {
     await insertAudit({
@@ -180,7 +180,7 @@ export async function listComments(
     throw new HttpError(403, "E.FEED.NOT_PUBLIC", "FEED_NOT_PUBLIC");
   }
 
-  const rows = await listCommentsForFeedItem(feedItemId, options.limit, options.offset);
+  const rows = await listCommentsForFeedItem(feedItemId, options);
 
   return rows.map((row) => ({
     id: row.id,

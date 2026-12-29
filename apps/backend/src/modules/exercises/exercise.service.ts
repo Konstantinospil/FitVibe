@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import { db } from "../../db/connection.js";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import {
@@ -23,8 +24,23 @@ const ERROR_FORBIDDEN = "EXERCISE_FORBIDDEN";
 const ERROR_DUPLICATE = "EXERCISE_DUPLICATE";
 const ERROR_INVALID_TYPE = "EXERCISE_INVALID_TYPE";
 
-function normalizeName(name: string): string {
-  return name.trim().toLowerCase();
+/** The index that keeps names unique per owner when two requests arrive together. */
+const NAME_UNIQUE_INDEX = "exercises_owner_name_active_unique";
+
+function duplicateName(): HttpError {
+  return new HttpError(409, ERROR_DUPLICATE, "EXERCISE_DUPLICATE");
+}
+
+/** Runs a write and answers a name the owner already uses with the usual 409. */
+async function withUniqueName<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    if (isUniqueViolation(error, NAME_UNIQUE_INDEX)) {
+      throw duplicateName();
+    }
+    throw error;
+  }
 }
 
 function sanitizeNullable(value?: string | null): string | null {
@@ -62,9 +78,8 @@ async function ensureTypeExists(typeCode: string) {
 }
 
 async function ensureNameUnique(ownerId: string | null, name: string, excludeId?: string) {
-  const normalized = normalizeName(name);
   const query = db<Exercise>("exercises")
-    .whereRaw("LOWER(name) = ?", [normalized])
+    .whereRaw("lower(btrim(name)) = lower(btrim(?))", [name])
     .andWhere((builder) => {
       if (ownerId === null) {
         builder.whereNull("owner_id");
@@ -80,7 +95,7 @@ async function ensureNameUnique(ownerId: string | null, name: string, excludeId?
 
   const existing = await query.first<Exercise>();
   if (existing) {
-    throw new HttpError(409, ERROR_DUPLICATE, "EXERCISE_DUPLICATE");
+    throw duplicateName();
   }
 }
 
@@ -156,7 +171,7 @@ export async function createOne(
     archived_at: null,
   };
 
-  await createExercise(exercise);
+  await withUniqueName(() => createExercise(exercise));
 
   let created: Exercise | undefined;
   if (isAdmin && resolvedOwnerId !== null && resolvedOwnerId !== userId) {
@@ -232,7 +247,7 @@ export async function updateOne(
     updates.seconds_per_rep = dto.seconds_per_rep;
   }
 
-  const affected = await updateExercise(id, updates);
+  const affected = await withUniqueName(() => updateExercise(id, updates));
   if (affected === 0) {
     throw new HttpError(404, ERROR_NOT_FOUND, "EXERCISE_NOT_FOUND");
   }

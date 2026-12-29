@@ -322,7 +322,12 @@ describeWithTestDatabase("Integration: daily tracking", () => {
       const [fast] = await db("fasts")
         .insert({ user_id: userId, started_at: hoursAgo(5) })
         .returning<Array<{ id: string }>>("id");
-      expect(await status(bearer)).toEqual({ given: false, givenAt: null, eligible: true });
+      expect(await status(bearer)).toEqual({
+        given: false,
+        givenAt: null,
+        eligible: true,
+        minimumAgeYears: 13,
+      });
       for (const change of changes(bearer, fast.id)) {
         expect(await answer(change)).toEqual([403, "E.CONSENT.REQUIRED"]);
       }
@@ -421,7 +426,12 @@ describeWithTestDatabase("Integration: daily tracking", () => {
       ]);
 
       const { bearer } = await signInNewAthlete(app, "undated", { dateOfBirth: null });
-      expect(await status(bearer)).toEqual({ given: false, givenAt: null, eligible: false });
+      expect(await status(bearer)).toEqual({
+        given: false,
+        givenAt: null,
+        eligible: false,
+        minimumAgeYears: 13,
+      });
       expect(
         await answer(call("post", CONSENT, { version: TRACKING_CONSENT_VERSION }, bearer)),
       ).toEqual([403, "E.USER.AGE_RESTRICTED"]);
@@ -511,6 +521,25 @@ describeWithTestDatabase("Integration: daily tracking", () => {
         ["2026-01-01 12:00", 80.5],
         ["2026-01-02 12:00", 81],
       ]);
+    });
+
+    it("saves nothing when one row fails halfway (US-25.2-AC02)", async () => {
+      await db.raw(`
+        CREATE FUNCTION fail_on_heavy() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          IF NEW.value_number = 99 THEN RAISE EXCEPTION 'forced failure'; END IF;
+          RETURN NEW;
+        END $$`);
+      await db.raw(`
+        CREATE TRIGGER fail_on_heavy BEFORE INSERT ON bio_attribute_values
+        FOR EACH ROW EXECUTE FUNCTION fail_on_heavy()`);
+      try {
+        const failed = await send(file(["2026-01-01,80", "2026-01-02,99", "2026-01-03,81"]));
+        expect(failed.status).toBe(500);
+        expect(await weights()).toEqual([]);
+      } finally {
+        await db.raw("DROP FUNCTION fail_on_heavy() CASCADE");
+      }
     });
 
     it("keeps a weight that is already recorded for the day", async () => {

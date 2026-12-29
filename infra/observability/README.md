@@ -120,6 +120,10 @@ Logs are labeled for efficient querying:
 - `level`: Log level (info, error, warn)
 - `environment`: Deployment environment
 
+Logs hold no personal data (ADR-077). A signed-in user appears as `userHash`, which is a
+field and not a label. For a support request, print the hash of a user with
+`pnpm --filter @fitvibe/backend logs:user-hash <user-id>`.
+
 ## Tempo
 
 ### Configuration
@@ -230,7 +234,10 @@ histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))
 
 ```logql
 # Error logs
-{job="fitvibe-backend"} |= "error"
+{job="fitvibe-backend", level="error"}
+
+# Everything one user did
+{job="fitvibe-backend"} | json | userHash="e2f71c731b76d5d7"
 
 # Logs with specific trace ID
 {job="fitvibe-backend"} | json | trace_id="abc123"

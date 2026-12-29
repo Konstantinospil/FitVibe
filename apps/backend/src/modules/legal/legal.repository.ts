@@ -1,5 +1,6 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import type { SupportedLegalLanguage } from "./legal.registry.js";
 import type {
   LegalDocumentAcceptanceRow,
   LegalDocumentSnapshotRow,
@@ -94,11 +95,46 @@ export async function listSnapshotLanguages(versionId: string): Promise<string[]
   return rows.map((row) => row.language);
 }
 
+/** The checksum of each language's published text. */
+export async function listSnapshotHashes(versionId: string): Promise<Map<string, string>> {
+  const rows = await db<LegalDocumentSnapshotRow>(SNAPSHOT_TABLE)
+    .where({ version_id: versionId })
+    .select("language", "content_hash");
+  return new Map(rows.map((row) => [row.language, row.content_hash]));
+}
+
+/** Saves a passage; an existing row may carry the document's name in front of its key. */
+export async function saveLegalTranslation(
+  documentType: LegalDocumentType,
+  language: SupportedLegalLanguage,
+  path: string,
+  value: string,
+  userId: string,
+  trx: Knex.Transaction,
+): Promise<void> {
+  const now = new Date().toISOString();
+  const updated = await trx("translations")
+    .where({ namespace: documentType, language })
+    .whereIn("key_path", [path, `${documentType}.${path}`])
+    .whereNull("deleted_at")
+    .update({ value, updated_by: userId, updated_at: now });
+  if (updated === 0) {
+    await trx("translations").insert({
+      namespace: documentType,
+      language,
+      key_path: path,
+      value,
+      created_by: userId,
+      updated_by: userId,
+    });
+  }
+}
+
 export async function getActiveLegalTranslationRows(
   documentType: LegalDocumentType,
-  trx: Knex.Transaction,
+  trx?: Knex.Transaction,
 ): Promise<Array<{ language: string; key_path: string; value: string }>> {
-  return trx("translations")
+  return (trx ?? db)("translations")
     .select("language", "key_path", "value")
     .where({ namespace: documentType })
     .whereNull("deleted_at")

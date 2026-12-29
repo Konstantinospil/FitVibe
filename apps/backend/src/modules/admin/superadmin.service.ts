@@ -2,18 +2,21 @@ import crypto from "node:crypto";
 import type { Knex } from "knex";
 
 import { db } from "../../db/connection.js";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { verifyTotpOnly } from "../auth/two-factor.service.js";
+import { PRIVILEGED_ROLES, type PrivilegedRole } from "../auth/privileged-session.policy.js";
 import { verifyPasswordHash } from "../auth/password-hashing.service.js";
 
 const SUDO_TTL_MS = 5 * 60 * 1000;
+const ORDINARY_ROLE = "athlete";
 
 export interface PrivilegedAdminView {
   id: string;
   username: string | null;
   email: string | null;
-  role: "admin" | "superadmin";
+  role: PrivilegedRole;
   status: string;
   totpVerified: boolean;
 }
@@ -66,7 +69,7 @@ export async function listPrivilegedAdmins(): Promise<PrivilegedAdminView[]> {
       "u.status",
       db.raw('COALESCE(t.is_enabled, false) AND COALESCE(t.is_verified, false) as "totpVerified"'),
     )
-    .whereIn("u.role_code", ["admin", "superadmin"])
+    .whereIn("u.role_code", PRIVILEGED_ROLES)
     .whereNull("u.deleted_at")
     .orderBy("u.role_code", "desc")
     .orderBy("p.alias", "asc");
@@ -173,8 +176,7 @@ export async function assertFreshPrivilegedTotp(userId: string, totpCode: string
         used_at: trx.fn.now(),
       });
     } catch (error) {
-      const candidate = error as { code?: string };
-      if (candidate.code === "23505") {
+      if (isUniqueViolation(error)) {
         throw new HttpError(
           409,
           "PRIVILEGED_TOTP_ALREADY_USED",
@@ -190,7 +192,7 @@ export async function changePrivilegedRole(input: {
   actorUserId: string;
   actorSessionJti: string;
   targetUserId: string;
-  newRole: "admin" | "superadmin";
+  newRole: PrivilegedRole | typeof ORDINARY_ROLE;
   reason: string;
   totpCode: string;
   requestId?: string | null;
@@ -228,11 +230,18 @@ export async function changePrivilegedRole(input: {
     }
 
     const target = await getPrivilegedUser(input.targetUserId, trx);
-    if (!target || !["admin", "superadmin"].includes(target.role)) {
+    // An ordinary account can become a legal officer, and only a legal officer goes back.
+    const targetAllowed =
+      input.newRole === "legal_officer"
+        ? target?.role === ORDINARY_ROLE
+        : input.newRole === ORDINARY_ROLE
+          ? target?.role === "legal_officer"
+          : target?.role === "admin" || target?.role === "superadmin";
+    if (!target || !(targetAllowed || target.role === input.newRole)) {
       throw new HttpError(
         400,
         "PRIVILEGED_ROLE_TARGET_INVALID",
-        "Target must be an admin or superadmin",
+        "This account can't get the requested role",
       );
     }
 
@@ -240,12 +249,12 @@ export async function changePrivilegedRole(input: {
       throw new HttpError(409, "ROLE_UNCHANGED", "Target already has the requested role");
     }
 
-    if (input.newRole === "superadmin") {
+    if (input.newRole === "superadmin" || input.newRole === "legal_officer") {
       if (target.status !== "active" || !target.totpVerified) {
         throw new HttpError(
           422,
           "SUPERADMIN_PREREQUISITES_NOT_MET",
-          "Promotion requires an active admin with verified authenticator TOTP",
+          "Promotion requires an active account with verified authenticator TOTP",
         );
       }
     } else if (target.role === "superadmin") {

@@ -21,7 +21,15 @@ vi.mock("react-router-dom", async () => {
 vi.mock("../../src/contexts/AuthContext", () => ({ useAuth: vi.fn() }));
 vi.mock("../../src/services/accountApi", () => ({ changePassword: vi.fn() }));
 vi.mock("../../src/components/AuthPageLayout", () => ({
-  default: ({ title, description, children }: { title: string; description: string; children: React.ReactNode }) => (
+  default: ({
+    title,
+    description,
+    children,
+  }: {
+    title: string;
+    description: string;
+    children: React.ReactNode;
+  }) => (
     <main>
       <h1>{title}</h1>
       <p>{description}</p>
@@ -31,7 +39,9 @@ vi.mock("../../src/components/AuthPageLayout", () => ({
 }));
 vi.mock("../../src/components/PasswordStrengthFeedback", () => ({
   PasswordStrengthFeedback: ({ password, minimum }: { password: string; minimum: number }) => (
-    <output data-testid="password-strength" data-minimum={minimum}>{password.length}</output>
+    <output data-testid="password-strength" data-minimum={minimum}>
+      {password.length}
+    </output>
   ),
 }));
 vi.mock("react-i18next", () => ({
@@ -87,14 +97,18 @@ describe("Legacy administrator password transition (#557)", () => {
 
   it("uses existing password UI and communicates the elevated requirement", () => {
     form();
-    expect(screen.getByRole("heading", { name: "auth.adminPasswordTransition.title" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "auth.adminPasswordTransition.title" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("auth.adminPasswordTransition.explanation")).toBeInTheDocument();
     expect(screen.getByTestId("password-strength")).toHaveAttribute("data-minimum", "16");
     expect(screen.getByLabelText("auth.adminPasswordTransition.current")).toHaveAttribute(
-      "autocomplete", "current-password",
+      "autocomplete",
+      "current-password",
     );
     expect(screen.getByLabelText("auth.adminPasswordTransition.new")).toHaveAttribute(
-      "autocomplete", "new-password",
+      "autocomplete",
+      "new-password",
     );
   });
 
@@ -130,7 +144,9 @@ describe("Legacy administrator password transition (#557)", () => {
     form();
     expect(screen.getByText("auth.adminPasswordTransition.statusUnavailable")).toBeInTheDocument();
     expect(screen.queryByTestId("password-strength")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "auth.adminPasswordTransition.submit" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "auth.adminPasswordTransition.submit" }),
+    ).toBeDisabled();
     expect(mockChangePassword).not.toHaveBeenCalled();
   });
 
@@ -187,9 +203,12 @@ describe("Legacy administrator password transition (#557)", () => {
     submit();
     await waitFor(() => {
       expect(mockSignOut).toHaveBeenCalledOnce();
-      expect(mockNavigate).toHaveBeenCalledWith("/login", expect.objectContaining({
-        replace: true,
-      }));
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/login",
+        expect.objectContaining({
+          replace: true,
+        }),
+      );
     });
   });
 
@@ -216,7 +235,9 @@ describe("Legacy administrator password transition (#557)", () => {
     form();
     fill(CURRENT, "NewlyCompliantAdministrator!");
     submit();
-    expect(await screen.findByRole("alert")).toHaveTextContent("auth.adminPasswordTransition.failure");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "auth.adminPasswordTransition.failure",
+    );
     expect(mockSignOut).not.toHaveBeenCalled();
   });
 
@@ -225,17 +246,25 @@ describe("Legacy administrator password transition (#557)", () => {
     form();
     fill(CURRENT, "NewlyCompliantAdministrator!");
     submit();
-    expect(await screen.findByRole("alert")).toHaveTextContent("auth.adminPasswordTransition.failure");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "auth.adminPasswordTransition.failure",
+    );
     expect(mockSignOut).not.toHaveBeenCalled();
   });
 
   it("disables the password update button during an in-flight server request", async () => {
     let complete!: (result: undefined) => void;
-    mockChangePassword.mockReturnValue(new Promise((resolve) => { complete = resolve; }));
+    mockChangePassword.mockReturnValue(
+      new Promise((resolve) => {
+        complete = resolve;
+      }),
+    );
     form();
     fill(CURRENT, "NewlyCompliantAdministrator!");
     submit();
-    expect(screen.getByRole("button", { name: "auth.adminPasswordTransition.submit" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "auth.adminPasswordTransition.submit" }),
+    ).toBeDisabled();
     expect(mockChangePassword).toHaveBeenCalledOnce();
     complete(undefined);
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledOnce());

@@ -1,0 +1,15 @@
+{
+  "title": "Punkteverlauf",
+  "intro": "Jedes Mal, wenn du Punkte bekommen hast, das Neueste zuerst.",
+  "session": "Training: {{title}}",
+  "untitledSession": "Training",
+  "streak": "Serie von {{days}} Tagen",
+  "seasonal": "Bonus: {{name}}",
+  "other": "Andere Punkte",
+  "open": "Training öffnen",
+  "more": "Mehr anzeigen",
+  "empty": "Noch keine Punkte. Schließe ein Training ab, um welche zu bekommen.",
+  "loading": "Punkte werden geladen …",
+  "error": "Deine Punkte konnten nicht geladen werden.",
+  "back": "Zurück zum Dashboard"
+}

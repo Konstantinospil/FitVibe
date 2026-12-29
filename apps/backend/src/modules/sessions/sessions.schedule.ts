@@ -1,3 +1,5 @@
+import { HttpError } from "../../utils/http.js";
+
 /**
  * Scheduling rules for planned sessions.
  *
@@ -13,7 +15,8 @@ export const SESSION_DURATION_LIMITS = { min: 5, max: 720 } as const;
 /** Length given to a session when none is planned; matches the column default. */
 export const DEFAULT_SESSION_DURATION_MIN = 60;
 
-const MINUTE_MS = 60_000;
+const SECOND_MS = 1000;
+const MINUTE_MS = 60 * SECOND_MS;
 
 export interface ScheduleWindow {
   /** ISO instant the session starts. */
@@ -45,3 +48,29 @@ export const overlappingPairs = (windows: readonly ScheduleWindow[]): Array<[num
   }
   return pairs;
 };
+
+/**
+ * Start and end of a workout that was done (manual Log, ADR-042; correction, ADR-073):
+ * it began in the past and lasted `durationMin` plus its pauses, but cannot end in
+ * the future.
+ */
+export function performedTimes(
+  startedAt: string,
+  durationMin: number,
+  now: Date,
+  pausedSeconds = 0,
+): { started_at: string; completed_at: string } {
+  const start = new Date(startedAt).getTime();
+  if (start > now.getTime()) {
+    throw new HttpError(
+      422,
+      "E.SESSION.LOG_IN_FUTURE",
+      "A logged workout must have started in the past",
+    );
+  }
+  const end = start + durationMin * MINUTE_MS + pausedSeconds * SECOND_MS;
+  return {
+    started_at: new Date(start).toISOString(),
+    completed_at: new Date(Math.min(end, now.getTime())).toISOString(),
+  };
+}
