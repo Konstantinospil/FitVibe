@@ -130,19 +130,20 @@ gzip_min_length 1000;
 
 ### Access Logs
 
-Access logs record all requests:
+Access logs record every request as one JSON line without personal data: a shortened IP
+address, and only the beginning of the address, because addresses can hold names, IDs
+and one-time tokens (ADR-077). `log-privacy.conf` defines the format for all FitVibe
+web servers:
 
 ```nginx
-access_log /var/log/nginx/access.log combined;
+include /etc/nginx/log-privacy.conf;
 ```
 
 ### Error Logs
 
-Error logs record errors and warnings:
-
-```nginx
-error_log /var/log/nginx/error.log warn;
-```
+Error messages quote full addresses and IP addresses, so only critical ones are written
+(`error_log … crit`, also in `log-privacy.conf`). Failed requests are in the access log
+with `status` and `upstreamStatus`.
 
 ### Log Rotation
 
@@ -178,6 +179,7 @@ docker build -t fitvibe-nginx -f infra/nginx/Dockerfile .
 docker run -d \
   -p 80:80 -p 443:443 \
   -v $(pwd)/infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro \
+  -v $(pwd)/infra/nginx/log-privacy.conf:/etc/nginx/log-privacy.conf:ro \
   -v $(pwd)/infra/nginx/sites-enabled:/etc/nginx/sites-enabled:ro \
   fitvibe-nginx
 ```
@@ -197,6 +199,7 @@ services:
       - "443:443"
     volumes:
       - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/nginx/log-privacy.conf:/etc/nginx/log-privacy.conf:ro
       - ./infra/nginx/sites-enabled:/etc/nginx/sites-enabled:ro
       - ./apps/frontend/dist:/usr/share/nginx/html:ro
     depends_on:

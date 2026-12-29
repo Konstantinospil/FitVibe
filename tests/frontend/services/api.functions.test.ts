@@ -32,8 +32,6 @@ import {
   deleteSession,
   cloneSession,
   getSystemReadOnlyStatus,
-  enableReadOnlyMode,
-  disableReadOnlyMode,
   getFeedReports,
   moderateContent,
   searchUsers,
@@ -63,7 +61,6 @@ import {
   followUser,
   unfollowUser,
   getVibePoints,
-  unsuspendUser,
   getPointsBalance,
   getPointsHistory,
   getUserBadges,
@@ -79,8 +76,6 @@ import {
   getFeedItemComments,
   addComment,
   deleteComment,
-  createShareLink,
-  revokeShareLink,
 } from "../../src/services/api";
 
 describe("API Service Functions", () => {
@@ -730,28 +725,6 @@ describe("API Service Functions", () => {
     });
   });
 
-  describe("enableReadOnlyMode", () => {
-    it("should enable read-only mode", async () => {
-      const mockResponse = { success: true, message: "Read-only mode enabled" };
-      apiMock.onPost("/api/v1/system/read-only/enable").reply(200, mockResponse);
-
-      const result = await enableReadOnlyMode({ reason: "Maintenance" });
-
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
-  describe("disableReadOnlyMode", () => {
-    it("should disable read-only mode", async () => {
-      const mockResponse = { success: true, message: "Read-only mode disabled" };
-      apiMock.onPost("/api/v1/system/read-only/disable").reply(200, mockResponse);
-
-      const result = await disableReadOnlyMode({ notes: "Maintenance complete" });
-
-      expect(result).toEqual(mockResponse);
-    });
-  });
-
   describe("getFeedReports", () => {
     it("should get feed reports", async () => {
       const mockResponse = {
@@ -1068,22 +1041,15 @@ describe("API Service Functions", () => {
       await expect(getVibePoints()).resolves.toMatchObject({ period_months: 12 });
       await expect(getVibePoints(6)).resolves.toMatchObject({ period_months: 12 });
 
-      apiMock
-        .onPost("/api/v1/admin/users/u1/unsuspend")
-        .reply(200, { success: true, message: "ok" });
-      await expect(unsuspendUser("u1")).resolves.toEqual({ success: true, message: "ok" });
-      await expect(unsuspendUser("u1", { reason: "appeal" })).resolves.toEqual({
-        success: true,
-        message: "ok",
-      });
-
       apiMock.onGet("/api/v1/points").reply(200, { balance: 10 });
       await expect(getPointsBalance()).resolves.toEqual({ balance: 10 });
       apiMock
-        .onGet("/api/v1/points/history")
-        .reply(200, { entries: [], total: 0, limit: 20, offset: 0 });
-      await expect(getPointsHistory({ limit: 10 })).resolves.toMatchObject({ entries: [] });
-      await expect(getPointsHistory()).resolves.toMatchObject({ entries: [] });
+        .onGet("/api/v1/points/history", { params: { limit: 10, cursor: "next" } })
+        .reply(200, { items: [], nextCursor: null });
+      await expect(getPointsHistory({ limit: 10, cursor: "next" })).resolves.toEqual({
+        items: [],
+        nextCursor: null,
+      });
 
       apiMock.onGet("/api/v1/points/badges/earned").reply(200, { badges: [], total: 0 });
       await expect(getUserBadges()).resolves.toEqual({ badges: [], total: 0 });
@@ -1145,12 +1111,6 @@ describe("API Service Functions", () => {
       expect(JSON.parse(apiMock.history.post.at(-1)?.data as string)).toEqual({ body: "nice" });
       apiMock.onDelete("/api/v1/feed/comments/c1").reply(204);
       await expect(deleteComment("c1")).resolves.toBeUndefined();
-      apiMock
-        .onPost("/api/v1/sessions/s1/share")
-        .reply(200, { url: "https://x", token: "t", shareLink: "l" });
-      await expect(createShareLink("s1")).resolves.toMatchObject({ token: "t" });
-      apiMock.onDelete("/api/v1/sessions/s1/share").reply(204);
-      await expect(revokeShareLink("s1")).resolves.toBeUndefined();
     });
   });
 });

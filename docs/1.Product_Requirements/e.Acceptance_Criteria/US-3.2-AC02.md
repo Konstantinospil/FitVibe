@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.2-AC02  
 **Story ID**: [US-3.2](../d.User_stories/US-3.2-session-visibility.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + Security  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
@@ -36,9 +36,9 @@ Integration tests verify timing and security tests verify data leakage preventio
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/community-criteria.integration.test.ts`: the next request shows a shared workout and no longer shows one that was taken back; copying and comments are refused
 
 ## Related Artifacts
 
@@ -50,6 +50,4 @@ Integration tests verify timing and security tests verify data leakage preventio
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

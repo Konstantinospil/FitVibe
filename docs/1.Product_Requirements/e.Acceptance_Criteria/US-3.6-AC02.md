@@ -4,11 +4,11 @@
 
 **AC ID**: US-3.6-AC02  
 **Story ID**: [US-3.6](../d.User_stories/US-3.6-session-cloning.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
@@ -35,9 +35,10 @@ Integration tests verify attribution storage and E2E tests verify UI display.
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/integration/feed-sharing-flow.integration.test.ts`: the copy stores its source
+- `tests/frontend/e2e/community.spec.cjs`: the copy names its source
 
 ## Related Artifacts
 
@@ -49,6 +50,4 @@ Integration tests verify attribution storage and E2E tests verify UI display.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

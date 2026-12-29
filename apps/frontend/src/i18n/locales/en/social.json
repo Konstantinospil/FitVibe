@@ -1,0 +1,50 @@
+{
+  "title": "Social",
+  "intro": "What you share by link, and whom you have blocked.",
+  "back": "Back to the Dashboard",
+  "links": {
+    "title": "My share links",
+    "description": "Each link works for signed-in athletes until you revoke it. It shows the workout as you planned it, never your results or notes.",
+    "untitled": "Workout",
+    "completed": "Completed on {{date}}",
+    "empty": "You have no share links. Open a completed workout to create one.",
+    "loading": "Loading share links…",
+    "error": "Your share links couldn't be loaded."
+  },
+  "blocked": {
+    "title": "Blocked athletes",
+    "description": "They can't see what you share or comment, and you don't see what they do. Nobody is told that they are blocked.",
+    "since": "Blocked on {{date}}",
+    "unblock": "Unblock",
+    "unblockFor": "Unblock {{name}}",
+    "empty": "You haven't blocked anyone.",
+    "loading": "Loading blocked athletes…",
+    "error": "The blocked athletes couldn't be loaded.",
+    "unblockError": "That didn't work. Try again."
+  },
+  "shared": {
+    "title": "Shared workout",
+    "by": "Shared by {{name}}",
+    "byAt": "Shared by {{name}} · completed on {{date}}",
+    "own": "This is your own link. This is what others see.",
+    "planned": "Planned workout",
+    "loading": "Loading the workout…",
+    "notFound": "This link doesn't work. It may have been revoked, or the workout isn't shared any more.",
+    "error": "The workout couldn't be loaded.",
+    "home": "Go to Home"
+  },
+  "link": {
+    "title": "Share link",
+    "description": "A link shows signed-in athletes this workout as planned, without your results or notes. It works until you revoke it.",
+    "create": "Create link",
+    "show": "Show link",
+    "address": "Address of the link",
+    "copy": "Copy link",
+    "revoke": "Revoke link",
+    "copied": "Copied.",
+    "copyError": "Copying didn't work here. The address is marked, so you can copy it yourself.",
+    "revokeError": "The link couldn't be revoked. Try again.",
+    "createError": "The link couldn't be created. Try again.",
+    "ageRestricted": "Sharing is for adults. Your date of birth in Settings decides that."
+  }
+}

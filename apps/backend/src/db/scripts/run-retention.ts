@@ -1,10 +1,12 @@
 import db from "../index.js";
 import { logger } from "../../config/logger.js";
 import { toErrorPayload } from "../../utils/error.utils.js";
+import { loadParameters } from "../../modules/parameters/parameters.runtime.js";
 import { runRetentionSweep } from "../../services/retention.service.js";
 
 async function main(): Promise<void> {
   logger.info("[retention] starting retention sweep...");
+  await loadParameters();
   const summary = await runRetentionSweep(new Date());
   logger.info(
     {

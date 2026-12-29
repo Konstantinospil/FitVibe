@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.3-AC03  
 **Story ID**: [US-4.3](../d.User_stories/US-4.3-drag-and-drop-scheduling.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: API negative  
 **Created**: 2025-01-21  
@@ -30,14 +30,11 @@ API negative tests verify server-side conflict validation and error responses.
 
 ## Evidence Required
 
-- HTTP traces
-- Error responses with conflict details
+- `tests/backend/integration/session-scheduling.integration.test.ts`: "refuses a move into another session's time and names the blocking session"; "refuses a move that would swallow a shorter session"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +46,4 @@ API negative tests verify server-side conflict validation and error responses.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

@@ -4,40 +4,39 @@
 
 **AC ID**: US-3.1-AC04  
 **Story ID**: [US-3.1](../d.User_stories/US-3.1-public-feed.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Performance  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-26
 
 ---
 
 ## Criterion
 
-Feed response time p95 ≤400ms per PRD performance targets; feed is cached for 30s via NGINX edge caching.
+Feed response time p95 ≤400ms per PRD performance targets. The feed is not kept in a shared cache, because each answer depends on the signed-in athlete (ADR-070).
 
 **SMART Criteria Checklist**:
 
-- **Specific**: Clear performance target and caching strategy
-- **Measurable**: Response time p95 ≤400ms, cache TTL 30s
-- **Achievable**: Realistic performance target with caching
+- **Specific**: Clear performance target, and no shared cache
+- **Measurable**: Response time p95 ≤400ms
+- **Achievable**: Realistic performance target without a cache
 - **Relevant**: Ensures good user experience
 - **Time-bound**: Response time ≤400ms
 
 ## Test Method
 
-Performance tests verify response times and caching.
+`tests/backend/performance/feed-performance.test.ts` measures 100 requests per case over HTTP, with 1,000 shared workouts in a real database.
 
 ## Evidence Required
 
 - Performance metrics showing p95 ≤400ms
-- Cache hit ratio metrics
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-26 against [CI run 52013575847](https://github.com/Konstantinospil/FitVibe/actions/runs/52013575847) (pull request #803 at `068e75f`, all jobs green).
+
+- `tests/backend/performance/feed-performance.test.ts`: p95 of 100 requests is at most 400 ms for the first page, a late page, popularity and a search by relevance, with 1,000 shared workouts
 
 ## Related Artifacts
 
@@ -49,6 +48,4 @@ Performance tests verify response times and caching.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-26

@@ -9,6 +9,9 @@ import {
 } from "../services/api";
 import { takePrefetched } from "../utils/authenticatedPrefetch";
 
+/** The server asks these for a second factor and a longer password. */
+const PRIVILEGED_ROLES = new Set(["admin", "superadmin", "legal_officer"]);
+
 const TERMS_GATE_ALLOWED_PATHS = new Set([
   "/terms-reacceptance",
   "/terms",
@@ -49,7 +52,7 @@ type Checked<T> = { key: string; value: T };
 const ProtectedRoute: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
   const location = useLocation();
-  const isAdministrator = user?.role === "admin" || user?.role === "superadmin";
+  const isAdministrator = PRIVILEGED_ROLES.has(user?.role ?? "");
   const roleMissing = !user;
   const guardKey = !isAuthenticated
     ? "signed-out"
@@ -180,7 +183,7 @@ const ProtectedRoute: React.FC = () => {
     return <Navigate to="/privacy" replace state={{ from: location }} />;
   }
 
-  return <Outlet />;
+  return <Outlet context={{ pausedUntilAgeYears: legalStatus.pausedUntilAgeYears }} />;
 };
 
 export default ProtectedRoute;

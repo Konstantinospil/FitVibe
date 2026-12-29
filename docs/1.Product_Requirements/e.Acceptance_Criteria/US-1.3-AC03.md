@@ -4,7 +4,7 @@
 
 **AC ID**: US-1.3-AC03  
 **Story ID**: [US-1.3](../d.User_stories/US-1.3-profile-testing.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -31,14 +31,11 @@ E2E tests verify complete user workflows.
 
 ## Evidence Required
 
-- E2E test results
-- UI screenshots
+- `tests/frontend/e2e/smoke.spec.cjs`: "[E2E-SMOKE-013] athlete saves complete editable profile across navigation"; "[E2E-SMOKE-014] Settings rejects invalid profile edits and preserves persisted data"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -50,6 +47,4 @@ E2E tests verify complete user workflows.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

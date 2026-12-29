@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { AUTH_SECURITY_POLICY } from "../../../apps/backend/src/config/security-policy.js";
 import {
   HEART_RATE_LIMITS,
@@ -23,28 +25,36 @@ import { TRAINING_DATA_CONFIG } from "../../../apps/frontend/src/config/training
 // The frontend checks these bounds before sending a request; the server enforces
 // them. Both copies must agree or the form accepts what the server refuses.
 describe("frontend limits mirror the server", () => {
+  it.each(["en", "de", "fr", "es", "el"])(
+    "the %s texts name the length of a username",
+    (locale) => {
+      const text = (file: string) =>
+        readFileSync(
+          path.resolve(__dirname, "../../../apps/frontend/src/i18n/locales", locale, file),
+          "utf8",
+        );
+      const { aliasMinLength, aliasMaxLength } = AUTH_SECURITY_POLICY.account;
+      const range = new RegExp(`${aliasMinLength}\\D{1,4}${aliasMaxLength}\\b`);
+      expect(/"usernameHelp": "(.*)"/.exec(text("auth.json"))?.[1]).toMatch(range);
+      expect(/"USER_USERNAME_INVALID": "(.*)"/.exec(text("common.json"))?.[1]).toMatch(range);
+    },
+  );
+
   it("account bounds match AUTH_SECURITY_POLICY", () => {
     const { account, password } = AUTH_SECURITY_POLICY;
     expect(ACCOUNT_LIMITS).toEqual({
       passwordMinLength: password.minLengthFloor,
       passwordMaxLength: password.maxLength,
-      usernameMinLength: account.usernameMinLength,
-      usernameMaxLength: account.usernameMaxLength,
       aliasMinLength: account.aliasMinLength,
       aliasMaxLength: account.aliasMaxLength,
       aliasChangeIntervalDays: account.aliasChangeIntervalDays,
       displayNameMaxLength: account.displayNameMaxLength,
       bioMaxLength: account.bioMaxLength,
-      minAgeYears: account.minAgeYears,
       maxAgeYears: account.maxAgeYears,
-      adultAgeYears: account.adultAgeYears,
     });
   });
 
-  it("the consent to daily tracking has the same age and text version as the server (ADR-068)", () => {
-    expect(TRAINING_DATA_CONFIG.trackingConsentAgeYears).toBe(
-      AUTH_SECURITY_POLICY.account.trackingConsentAgeYears,
-    );
+  it("the consent to daily tracking has the same text version as the server (ADR-068)", () => {
     expect(TRAINING_DATA_CONFIG.trackingConsentVersion).toBe(TRACKING_CONSENT_VERSION);
   });
 

@@ -3,7 +3,7 @@ import {
   ensurePrivateTranslationsLoaded,
   loadFullTranslations,
   loadLanguageTranslations,
-  ensureLegalTranslationsLoaded,
+  ensurePageStringsLoaded,
 } from "../../src/i18n/config";
 import i18n from "../../src/i18n/config";
 
@@ -605,15 +605,14 @@ describe("privacy consent localization contract", () => {
   it.each(["en", "de", "fr", "es", "el"] as const)(
     "loads every acknowledgement action and error message for %s",
     async (language) => {
-      // The consent strings come with the Privacy document, loaded by its page.
       await loadLanguageTranslations(language);
       await i18n.changeLanguage(language);
-      await ensureLegalTranslationsLoaded("privacy");
+      await ensurePageStringsLoaded("legalConsent");
       const bundle = i18n.getResourceBundle(language, "translation") as {
-        privacy?: { consent?: Record<string, string> };
+        legalConsent?: { privacy?: Record<string, string> };
       };
       for (const key of ["acknowledge", "revoke", "acceptError", "revokeError"]) {
-        expect(bundle.privacy?.consent?.[key]?.trim().length).toBeGreaterThan(0);
+        expect(bundle.legalConsent?.privacy?.[key]?.trim().length).toBeGreaterThan(0);
       }
     },
   );

@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.1-AC04  
 **Story ID**: [US-4.1](../d.User_stories/US-4.1-plan-crud.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
@@ -30,14 +30,12 @@ Integration tests verify ETag headers and concurrency conflict handling.
 
 ## Evidence Required
 
-- ETag headers in API responses
-- Concurrency test results showing 412 responses
+- `tests/backend/integration/plan-crud.integration.test.ts`: "AC04: a stale ETag is refused with 412; the current one and no ETag both save"
+- `tests/frontend/e2e/planner-workflow.spec.cjs`: "create, guard a stale edit, activate, follow in the calendar and archive a plan"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ Integration tests verify ETag headers and concurrency conflict handling.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

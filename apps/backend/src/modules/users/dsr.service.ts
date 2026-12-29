@@ -1,4 +1,5 @@
 import { USER_CONSENTS_TABLE } from "../consent/tracking-consent.repository.js";
+import { SHARE_LINKS_TABLE } from "../share-links/share-links.repository.js";
 import { FASTS_TABLE } from "../fasts/fasts.repository.js";
 import { JOURNAL_TABLE } from "../journal/journal.repository.js";
 import { db } from "../../db/connection.js";
@@ -7,7 +8,7 @@ import { HttpError } from "../../utils/http.js";
 import { deleteStorageObject } from "../../services/mediaStorage.service.js";
 import { toError } from "../../utils/error.utils.js";
 import { logger } from "../../config/logger.js";
-import { getRuntimeAppSetting } from "../system/app-settings.runtime.js";
+import { getParameters } from "../parameters/parameters.runtime.js";
 import crypto from "node:crypto";
 import type { UserStatus } from "./users.types.js";
 
@@ -32,8 +33,10 @@ export interface DeleteSchedule {
 }
 
 function computeSchedule(now: Date, user: UserRow): DeleteSchedule {
-  const purgeDelayMinutes = getRuntimeAppSetting<number>("privacy.dsr_purge_delay_minutes");
-  const backupPurgeDays = getRuntimeAppSetting<number>("privacy.dsr_backup_purge_days");
+  const {
+    account_deletion_delay_minutes: purgeDelayMinutes,
+    backup_erasure_days: backupPurgeDays,
+  } = getParameters(now);
   const scheduledAt = user.deleted_at ?? now.toISOString();
   const purgeDueAt =
     user.purge_scheduled_at ??
@@ -177,6 +180,7 @@ export async function executeAccountDeletion(userId: string): Promise<void> {
     // Saved workouts point at the user's sessions (ADR-052); others' planned copies keep
     // their sessions, with template_id cleared by the foreign key.
     await trx("workout_templates").where({ owner_id: userId }).del();
+    await trx(SHARE_LINKS_TABLE).where({ owner_id: userId }).del();
     await trx("sessions").where({ owner_id: userId }).del();
     await trx("exercises").where({ owner_id: userId }).del();
     await trx("plans").where({ user_id: userId }).del();

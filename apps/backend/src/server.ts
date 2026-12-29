@@ -7,7 +7,7 @@ function isEnabled(value: string | undefined): boolean {
 }
 
 async function bootstrapRuntimeSecrets(): Promise<void> {
-  loadEnv();
+  loadEnv({ quiet: true });
 
   const [{ logger }, secrets] = await Promise.all([
     import("./config/logger.js"),
@@ -64,6 +64,8 @@ export async function startServer(): Promise<void> {
     ]);
 
   await initializeApplicationSettingsRuntime();
+  const { startParameterRefresh } = await import("./modules/parameters/parameters.runtime.js");
+  await startParameterRefresh();
 
   if (env.isProduction) {
     const { checkHealth } = await import("./services/antivirus.service.js");
@@ -76,6 +78,9 @@ export async function startServer(): Promise<void> {
       throw new Error("Redis/BullMQ health check failed during production startup");
     }
   }
+
+  const { startRecurringJobs } = await import("./jobs/services/recurring-jobs.service.js");
+  await startRecurringJobs();
 
   app.listen(env.PORT, () => {
     logger.info({ port: env.PORT }, "FitVibe Backend running");

@@ -15,7 +15,8 @@ const translations: Record<BackofficeLocale, Record<string, string>> = {
   el: greek,
 };
 
-const supported = new Set<BackofficeLocale>(["en", "de", "fr", "es", "el"]);
+export const BACKOFFICE_LOCALES: readonly BackofficeLocale[] = ["en", "de", "fr", "es", "el"];
+const supported = new Set<BackofficeLocale>(BACKOFFICE_LOCALES);
 const languageEvent = "fitvibe-backoffice-language-changed";
 
 function isLocale(value: string): value is BackofficeLocale {

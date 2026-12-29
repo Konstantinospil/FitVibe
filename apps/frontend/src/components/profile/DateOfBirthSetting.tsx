@@ -1,13 +1,18 @@
 import type React from "react";
 import { useId, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, InputControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { FormFeedback, FormStack } from "../composites/FormStack";
 import { dateOfBirthBounds, isDateOfBirthInRange } from "../../lib/account/dateOfBirth";
 import { CURRENT_USER_QUERY_KEY } from "../../lib/auth/useCurrentUserId";
-import { apiErrorCode, setDateOfBirth, type UserProfile } from "../../services/api";
+import {
+  apiErrorCode,
+  getRegistrationOptions,
+  setDateOfBirth,
+  type UserProfile,
+} from "../../services/api";
 
 const ALREADY_SET_CODE = "E.USER.DATE_OF_BIRTH_ALREADY_SET";
 const VALIDATION_CODE = "E.VALIDATION_ERROR";
@@ -31,6 +36,12 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
   const [confirming, setConfirming] = useState(false);
   const helpId = useId();
   const errorId = useId();
+
+  const minimumAge = useQuery({
+    queryKey: ["registration-options"],
+    queryFn: getRegistrationOptions,
+    enabled: !dateOfBirth,
+  }).data?.ages.minimumYears;
 
   const save = useMutation({
     mutationFn: (date: string) => setDateOfBirth(date),
@@ -65,7 +76,7 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
         : save.isError
           ? t("settings.profile.dateOfBirth.saveError")
           : null;
-  const bounds = dateOfBirthBounds();
+  const bounds = dateOfBirthBounds(minimumAge);
 
   return (
     <FormStack as="div">
@@ -96,7 +107,7 @@ export const DateOfBirthSetting: React.FC<DateOfBirthSettingProps> = ({ dateOfBi
         type="button"
         fullWidth
         onClick={() => {
-          if (!isDateOfBirthInRange(value)) {
+          if (!isDateOfBirthInRange(value, minimumAge)) {
             setInvalid(true);
             return;
           }

@@ -349,22 +349,14 @@ const TranslationsPage: React.FC = () => {
 
   return (
     <div>
-      <h1
-        style={{
-          color: "var(--color-text-primary)",
-          marginBottom: "2rem",
-          fontSize: "var(--type-page-title-size)",
-        }}
-      >
-        {t("translations.title")}
-      </h1>
+      <h1 className="admin-page-title">{t("translations.title")}</h1>
 
       <div
         style={{
-          marginBottom: "1.5rem",
-          padding: "0.75rem 1rem",
-          border: "1px solid var(--color-border)",
-          borderRadius: "var(--radius-2xs)",
+          marginBottom: "var(--space-lg)",
+          padding: "var(--space-sm) var(--space-md)",
+          border: "var(--control-border-width) solid var(--color-border)",
+          borderRadius: "var(--radius-sm)",
           background: "var(--color-surface)",
         }}
       >
@@ -372,7 +364,7 @@ const TranslationsPage: React.FC = () => {
           style={{
             color: "var(--color-text-primary)",
             fontWeight: "var(--font-weight-semibold)",
-            marginBottom: "0.5rem",
+            marginBottom: "var(--space-xs)",
           }}
         >
           {t("translations.latest")}
@@ -381,7 +373,7 @@ const TranslationsPage: React.FC = () => {
           style={{
             display: "flex",
             flexDirection: "column",
-            gap: "0.5rem",
+            gap: "var(--space-xs)",
             color: "var(--color-text-primary)",
           }}
         >
@@ -402,7 +394,14 @@ const TranslationsPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ marginBottom: "2rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+      <div
+        style={{
+          marginBottom: "var(--space-xl)",
+          display: "flex",
+          gap: "var(--space-md)",
+          flexWrap: "wrap",
+        }}
+      >
         <InputControl
           type="search"
           aria-label={t("translations.search")}
@@ -412,7 +411,7 @@ const TranslationsPage: React.FC = () => {
             setSearch(e.target.value);
             setPage(0);
           }}
-          style={{ flex: "1", minWidth: "200px" }}
+          style={{ flex: "1", minWidth: "var(--admin-field-width-sm)" }}
         />
         <InputControl
           type="search"
@@ -423,7 +422,7 @@ const TranslationsPage: React.FC = () => {
             setKeyPath(e.target.value);
             setPage(0);
           }}
-          style={{ minWidth: "200px" }}
+          style={{ minWidth: "var(--admin-field-width-sm)" }}
         />
         <SelectControl
           aria-label={t("translations.filterLanguage")}
@@ -432,7 +431,7 @@ const TranslationsPage: React.FC = () => {
             setLanguage(e.target.value);
             setPage(0);
           }}
-          style={{ width: "150px" }}
+          style={{ width: "var(--admin-column-lg)" }}
         >
           <option value="">{t("translations.allLanguages")}</option>
           {languages.map((lang) => (
@@ -448,7 +447,7 @@ const TranslationsPage: React.FC = () => {
             setNamespace(e.target.value);
             setPage(0);
           }}
-          style={{ width: "150px" }}
+          style={{ width: "var(--admin-column-lg)" }}
         >
           <option value="">{t("translations.allNamespaces")}</option>
           {namespaces.map((ns) => (
@@ -461,7 +460,7 @@ const TranslationsPage: React.FC = () => {
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "0.5rem",
+            gap: "var(--space-xs)",
             color: "var(--color-text-primary)",
             cursor: "pointer",
           }}
@@ -486,33 +485,24 @@ const TranslationsPage: React.FC = () => {
         <div
           style={{
             background: "var(--color-surface)",
-            padding: "1.5rem",
+            padding: "var(--space-lg)",
             borderRadius: "var(--radius-sm)",
-            marginBottom: "2rem",
-            border: "1px solid var(--color-border)",
+            marginBottom: "var(--space-xl)",
+            border: "var(--control-border-width) solid var(--color-border)",
           }}
         >
-          <h3 style={{ color: "var(--color-text-primary)", marginBottom: "1rem" }}>
+          <h3 style={{ color: "var(--color-text-primary)", marginBottom: "var(--space-md)" }}>
             {t("translations.createTranslation")}
           </h3>
           <div
             style={{
               display: "grid",
-              gap: "1rem",
-              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: "var(--space-md)",
+              gridTemplateColumns: "repeat(auto-fit, minmax(var(--admin-field-width-sm), 1fr))",
             }}
           >
             <div>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  fontSize: "var(--type-supporting-size)",
-                  color: "var(--color-text-primary)",
-                }}
-              >
-                {t("translations.namespace")}
-              </label>
+              <label className="admin-form-label--compact">{t("translations.namespace")}</label>
               <SelectControl
                 value={newTranslation.namespace}
                 onChange={(e) =>
@@ -527,16 +517,7 @@ const TranslationsPage: React.FC = () => {
               </SelectControl>
             </div>
             <div>
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "0.5rem",
-                  fontSize: "var(--type-supporting-size)",
-                  color: "var(--color-text-primary)",
-                }}
-              >
-                {t("translations.language")}
-              </label>
+              <label className="admin-form-label--compact">{t("translations.language")}</label>
               <SelectControl
                 value={newTranslation.language}
                 onChange={(e) => setNewTranslation({ ...newTranslation, language: e.target.value })}
@@ -549,17 +530,8 @@ const TranslationsPage: React.FC = () => {
               </SelectControl>
             </div>
           </div>
-          <div style={{ marginTop: "1rem" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontSize: "var(--type-supporting-size)",
-                color: "var(--color-text-primary)",
-              }}
-            >
-              {t("translations.keyPath")}
-            </label>
+          <div style={{ marginTop: "var(--space-md)" }}>
+            <label className="admin-form-label--compact">{t("translations.keyPath")}</label>
             <InputControl
               type="text"
               placeholder={t("translations.keyExample")}
@@ -567,17 +539,8 @@ const TranslationsPage: React.FC = () => {
               onChange={(e) => setNewTranslation({ ...newTranslation, key_path: e.target.value })}
             />
           </div>
-          <div style={{ marginTop: "1rem" }}>
-            <label
-              style={{
-                display: "block",
-                marginBottom: "0.5rem",
-                fontSize: "var(--type-supporting-size)",
-                color: "var(--color-text-primary)",
-              }}
-            >
-              {t("translations.value")}
-            </label>
+          <div style={{ marginTop: "var(--space-md)" }}>
+            <label className="admin-form-label--compact">{t("translations.value")}</label>
             <TextareaControl
               placeholder={t("translations.valuePlaceholder")}
               value={newTranslation.value}
@@ -585,7 +548,7 @@ const TranslationsPage: React.FC = () => {
               rows={3}
             />
           </div>
-          <div style={{ display: "flex", gap: "1rem" }}>
+          <div style={{ display: "flex", gap: "var(--space-md)" }}>
             <Button
               type="button"
               variant="primary"
@@ -607,7 +570,7 @@ const TranslationsPage: React.FC = () => {
                   value: "",
                 });
               }}
-              style={{ border: "1px solid var(--color-border)" }}
+              style={{ border: "var(--control-border-width) solid var(--color-border)" }}
             >
               {t("common.cancel")}
             </Button>
@@ -619,24 +582,24 @@ const TranslationsPage: React.FC = () => {
         <div
           style={{
             background: "var(--color-surface)",
-            padding: "1.5rem",
+            padding: "var(--space-lg)",
             borderRadius: "var(--radius-sm)",
-            marginBottom: "2rem",
-            border: "2px solid var(--color-accent)",
+            marginBottom: "var(--space-xl)",
+            border: "var(--control-strong-border-width) solid var(--color-accent)",
           }}
         >
-          <h3 style={{ color: "var(--color-text-primary)", marginBottom: "1rem" }}>
+          <h3 style={{ color: "var(--color-text-primary)", marginBottom: "var(--space-md)" }}>
             {t("translations.editingKey", {
               key: `${editingKey.namespace}.${editingKey.key_path}`,
             })}
           </h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-md)" }}>
             {languages.map((lang) => (
               <div key={lang}>
                 <label
                   style={{
                     display: "block",
-                    marginBottom: "0.5rem",
+                    marginBottom: "var(--space-xs)",
                     fontSize: "var(--type-supporting-size)",
                     color: "var(--color-text-primary)",
                     fontWeight: "var(--font-weight-control-large)",
@@ -652,7 +615,7 @@ const TranslationsPage: React.FC = () => {
                 />
               </div>
             ))}
-            <div style={{ display: "flex", gap: "1rem", marginTop: "0.5rem" }}>
+            <div style={{ display: "flex", gap: "var(--space-md)", marginTop: "var(--space-xs)" }}>
               <Button
                 type="button"
                 variant="primary"
@@ -666,7 +629,7 @@ const TranslationsPage: React.FC = () => {
                 type="button"
                 variant="ghost"
                 onClick={handleCancelEdit}
-                style={{ border: "1px solid var(--color-border)" }}
+                style={{ border: "var(--control-border-width) solid var(--color-border)" }}
               >
                 {t("common.cancel")}
               </Button>
@@ -684,24 +647,28 @@ const TranslationsPage: React.FC = () => {
               background: "var(--color-surface)",
               borderRadius: "var(--radius-sm)",
               overflow: "hidden",
-              border: "1px solid var(--color-border)",
+              border: "var(--control-border-width) solid var(--color-border)",
               overflowX: "auto",
             }}
           >
             <table
               className="data-table data-table--padded data-table--lined data-table--headed data-table--compact"
-              style={{ minWidth: "1400px" }}
+              style={{ minWidth: "var(--admin-table-width-lg)" }}
             >
               <thead>
                 <tr>
-                  <th style={{ width: "80px" }}>{t("translations.status")}</th>
-                  <th style={{ width: "120px" }}>{t("translations.namespace")}</th>
-                  <th style={{ minWidth: "150px" }}>{t("translations.keyPath")}</th>
-                  <th style={{ minWidth: "200px" }}>{t("translations.term")}</th>
-                  <th style={{ whiteSpace: "nowrap", width: "160px" }}>
+                  <th style={{ width: "var(--admin-column-sm)" }}>{t("translations.status")}</th>
+                  <th style={{ width: "var(--admin-column-md)" }}>{t("translations.namespace")}</th>
+                  <th style={{ minWidth: "var(--admin-column-lg)" }}>
+                    {t("translations.keyPath")}
+                  </th>
+                  <th style={{ minWidth: "var(--admin-field-width-sm)" }}>
+                    {t("translations.term")}
+                  </th>
+                  <th style={{ whiteSpace: "nowrap", width: "var(--admin-column-lg)" }}>
                     {t("translations.createdAt")}
                   </th>
-                  <th style={{ whiteSpace: "nowrap", width: "160px" }}>
+                  <th style={{ whiteSpace: "nowrap", width: "var(--admin-column-lg)" }}>
                     {t("translations.updatedAt")}
                   </th>
                   <th
@@ -710,8 +677,8 @@ const TranslationsPage: React.FC = () => {
                       right: 0,
                       background: "var(--color-surface-muted)",
                       zIndex: 10,
-                      minWidth: "150px",
-                      width: "150px",
+                      minWidth: "var(--admin-column-lg)",
+                      width: "var(--admin-column-lg)",
                     }}
                   >
                     {t("translations.actions")}
@@ -757,8 +724,8 @@ const TranslationsPage: React.FC = () => {
                         <td>
                           <div
                             style={{
-                              width: "10px",
-                              height: "10px",
+                              width: "var(--avatar-status-dot-sm)",
+                              height: "var(--avatar-status-dot-sm)",
                               borderRadius: "var(--radius-full)",
                               background: group.isIncomplete
                                 ? "var(--color-danger)"
@@ -807,7 +774,7 @@ const TranslationsPage: React.FC = () => {
                               style={{
                                 fontSize: "var(--type-supporting-size)",
                                 color: "var(--color-text-muted)",
-                                marginTop: "0.25rem",
+                                marginTop: "calc(var(--space-xs) / 2)",
                               }}
                             >
                               {displayLanguage
@@ -858,8 +825,8 @@ const TranslationsPage: React.FC = () => {
                                 ? "var(--color-danger-bg)"
                                 : "var(--color-surface)",
                             zIndex: 5,
-                            minWidth: "150px",
-                            width: "150px",
+                            minWidth: "var(--admin-column-lg)",
+                            width: "var(--admin-column-lg)",
                             boxShadow: "var(--shadow-e1)",
                           }}
                         >
@@ -873,7 +840,7 @@ const TranslationsPage: React.FC = () => {
                               {t("translations.editing")}
                             </div>
                           ) : (
-                            <div style={{ display: "flex", gap: "0.5rem" }}>
+                            <div style={{ display: "flex", gap: "var(--space-xs)" }}>
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -886,7 +853,9 @@ const TranslationsPage: React.FC = () => {
                                   });
                                   setExpandedKeys({ [rowKey]: true });
                                 }}
-                                style={{ border: "1px solid var(--color-border)" }}
+                                style={{
+                                  border: "var(--control-border-width) solid var(--color-border)",
+                                }}
                               >
                                 {t("translations.edit")}
                               </Button>
@@ -896,13 +865,13 @@ const TranslationsPage: React.FC = () => {
                       </tr>
                       {isExpanded && (
                         <tr style={{ background: "var(--color-surface-muted)" }}>
-                          <td colSpan={7} style={{ padding: "0.75rem 1rem" }}>
+                          <td colSpan={7} style={{ padding: "var(--space-sm) var(--space-md)" }}>
                             <div
                               style={{
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "space-between",
-                                marginBottom: "0.75rem",
+                                marginBottom: "var(--space-sm)",
                               }}
                             >
                               <div style={{ color: "var(--color-text-secondary)" }}>
@@ -923,7 +892,7 @@ const TranslationsPage: React.FC = () => {
                                   background: showArchivedForKey
                                     ? "var(--color-accent)"
                                     : "transparent",
-                                  border: "1px solid var(--color-border)",
+                                  border: "var(--control-border-width) solid var(--color-border)",
                                 }}
                               >
                                 {showArchivedForKey
@@ -935,7 +904,7 @@ const TranslationsPage: React.FC = () => {
                               style={{
                                 display: "flex",
                                 flexDirection: "column",
-                                gap: "0.5rem",
+                                gap: "var(--space-xs)",
                               }}
                             >
                               {languages.map((lang) => {
@@ -959,13 +928,13 @@ const TranslationsPage: React.FC = () => {
                                     <div
                                       style={{
                                         display: "flex",
-                                        gap: "1rem",
+                                        gap: "var(--space-md)",
                                         alignItems: "flex-start",
                                       }}
                                     >
                                       <div
                                         style={{
-                                          minWidth: "140px",
+                                          minWidth: "var(--admin-column-lg)",
                                           fontWeight: "var(--font-weight-semibold)",
                                           color: "var(--color-text-primary)",
                                         }}
@@ -987,9 +956,11 @@ const TranslationsPage: React.FC = () => {
                                           style={{
                                             fontSize: "var(--type-supporting-size)",
                                             color: "var(--color-danger-text)",
-                                            border: "1px solid var(--color-danger)",
-                                            borderRadius: "var(--radius-2xs)",
-                                            padding: "0.1rem 0.35rem",
+                                            border:
+                                              "var(--control-border-width) solid var(--color-danger)",
+                                            borderRadius: "var(--radius-sm)",
+                                            padding:
+                                              "calc(var(--space-xs) / 2) calc(var(--space-xs) / 2)",
                                           }}
                                         >
                                           {t("translations.deleted")}
@@ -1011,7 +982,7 @@ const TranslationsPage: React.FC = () => {
           </div>
 
           {filteredTranslations.length > limit && (
-            <div style={{ marginTop: "2rem", display: "flex", gap: "1rem", alignItems: "center" }}>
+            <div className="admin-pagination">
               <Button
                 type="button"
                 variant="secondary"

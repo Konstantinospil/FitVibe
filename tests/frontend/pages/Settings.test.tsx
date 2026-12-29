@@ -1,4 +1,5 @@
 import React from "react";
+import { MemoryRouter } from "react-router-dom";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,6 +44,7 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("../../src/i18n/config", () => ({
   loadLanguageTranslations,
+  ensurePageStringsLoaded: () => Promise.resolve(),
 }));
 
 vi.mock("../../src/services/trackingApi");
@@ -99,10 +101,12 @@ describe("Settings", () => {
       showOnLeaderboard: false,
     });
     vi.mocked(api.get2FAStatus).mockResolvedValue({ enabled: true });
+    vi.mocked(trackingApi.listProgressPhotos).mockResolvedValue({ photos: [], total: 0 });
     vi.mocked(trackingApi.getTrackingConsent).mockResolvedValue({
       given: true,
       givenAt: "2026-12-25T10:00:00.000Z",
       eligible: true,
+      minimumAgeYears: 13,
     });
     vi.mocked(api.uploadAvatar).mockResolvedValue({
       success: true,
@@ -174,7 +178,9 @@ describe("Settings", () => {
   const renderSettings = () =>
     render(
       <QueryClientProvider client={queryClient}>
-        <Settings />
+        <MemoryRouter>
+          <Settings />
+        </MemoryRouter>
       </QueryClientProvider>,
     );
 
@@ -183,7 +189,8 @@ describe("Settings", () => {
     expect(await screen.findByDisplayValue("Athlete")).toBeInTheDocument();
     expect(screen.getByText("settings.preferences.title")).toBeInTheDocument();
     expect(screen.getByText("settings.privacy.title")).toBeInTheDocument();
-    expect(screen.getByText("settings.security.enabled")).toBeInTheDocument();
+    // Far down the page, so it loads on its own.
+    expect(await screen.findByText("settings.security.enabled")).toBeInTheDocument();
   });
 
   it("shows the panels together once every section has loaded, so none is pushed down", async () => {
@@ -204,7 +211,11 @@ describe("Settings", () => {
     resolveProfile({ id: "u1", username: "athlete", displayName: "Athlete" });
     expect(await screen.findByDisplayValue("Athlete")).toBeInTheDocument();
     expect(screen.getByText("settings.preferences.title")).toBeInTheDocument();
-    expect(screen.queryByText("common.loading")).not.toBeInTheDocument();
+    // The panels at the end load on their own and may still say so.
+    const pageStillLoads = screen
+      .queryAllByText("common.loading")
+      .some((status) => status.closest(".training-panel") === null);
+    expect(pageStillLoads).toBe(false);
   });
 
   it("keeps an unsaved name when a new weight is recorded", async () => {
@@ -302,6 +313,27 @@ describe("Settings", () => {
     await waitFor(() => {
       expect(api.getCurrentUser).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it("uploads an avatar over plain HTTP, where crypto.randomUUID does not exist", async () => {
+    vi.stubGlobal("crypto", {});
+    try {
+      renderSettings();
+      const file = new File([new Uint8Array([1, 2, 3])], "avatar.png", { type: "image/png" });
+      fireEvent.change(await screen.findByLabelText("settings.profile.avatarSelect"), {
+        target: { files: [file] },
+      });
+      fireEvent.click(await screen.findByRole("button", { name: "settings.profile.avatarUpload" }));
+
+      await waitFor(() => {
+        expect(api.uploadAvatar).toHaveBeenCalledWith(
+          file,
+          expect.stringMatching(/^[\da-f-]{36}$/),
+        );
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("does not upload a previously selected file after selecting an invalid replacement", async () => {

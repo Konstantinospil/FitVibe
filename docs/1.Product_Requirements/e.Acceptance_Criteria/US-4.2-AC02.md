@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.2-AC02  
 **Story ID**: [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
@@ -30,14 +30,11 @@ Integration tests verify progress calculation and update mechanism.
 
 ## Evidence Required
 
-- Progress calculation tests
-- Progress update verification showing updates on session completion
+- `tests/backend/integration/plan-activation.integration.test.ts`: "updates completion progress from persisted session status"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +46,4 @@ Integration tests verify progress calculation and update mechanism.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

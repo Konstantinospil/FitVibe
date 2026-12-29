@@ -4,6 +4,7 @@ import { HttpError } from "../../utils/http.js";
 import { is2FAEnabled } from "./two-factor.service.js";
 import { checkAndTouchPrivilegedSession } from "./auth.state.repository.js";
 import { administratorPasswordChangeRequired } from "./admin-password-policy.service.js";
+import { isPrivilegedRole } from "./privileged-session.policy.js";
 
 const PASSWORD_TRANSITION_ENDPOINTS = new Set([
   "GET /auth/admin-password/status",
@@ -51,7 +52,7 @@ export async function enforceAdministratorMfa(
       next(new HttpError(401, "UNAUTHENTICATED", "Account no longer exists"));
       return;
     }
-    if (role.role_code !== "admin" && role.role_code !== "superadmin") {
+    if (!isPrivilegedRole(role.role_code)) {
       next();
       return;
     }

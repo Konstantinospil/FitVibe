@@ -342,6 +342,7 @@ const DEFAULT_REGISTRATION_OPTIONS = {
     minKg: 20,
     maxKg: 400,
   },
+  ages: { minimumYears: 13, adultYears: 18 },
 };
 
 export async function mockRegistrationOptions(page: Page) {
@@ -569,6 +570,7 @@ export async function mockLegalDocumentsStatus(page: Page) {
       return route.fallback();
     }
     return fulfillJson(route, {
+      pausedUntilAgeYears: null,
       terms: {
         accepted: true,
         acceptedAt: "2025-10-01T12:00:00.000Z",
@@ -961,6 +963,10 @@ export async function mockEarnedBadges(page: Page) {
   );
   await page.route(/\/api\/v1\/feed\/leaderboard(\?|$)/, async (route) =>
     fulfillJson(route, { leaderboard: [], viewer: null, scope: "global", period: "week" }),
+  );
+  // Progress photos in the Measurements section (Settings and Journal).
+  await page.route(/\/api\/v1\/users\/me\/body-progress\/photos(\?|$)/, async (route) =>
+    fulfillJson(route, { photos: [], total: 0, limit: 6, offset: 0 }),
   );
   await page.route("**/api/v1/points/badges/earned", async (route) => {
     if (route.request().method() !== "GET") {

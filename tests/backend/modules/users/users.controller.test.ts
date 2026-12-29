@@ -543,7 +543,9 @@ describe("Users Controller", () => {
         exercises: [],
       };
 
+      const files = [{ name: "media/avatar/a.jpg", path: "/storage/a.jpg" }];
       mockUsersService.collectUserData.mockResolvedValue(mockData);
+      mockUsersService.collectUserMediaFiles.mockResolvedValue(files);
       mockUserDataArchive.writeUserDataArchive.mockResolvedValue(undefined);
 
       await usersController.exportData(mockRequest as Request, mockResponse as Response);
@@ -554,7 +556,12 @@ describe("Users Controller", () => {
         "Content-Disposition",
         'attachment; filename="fitvibe_user_export.zip"',
       );
-      expect(mockUserDataArchive.writeUserDataArchive).toHaveBeenCalledWith(mockResponse, mockData);
+      expect(mockResponse.setHeader).toHaveBeenCalledWith("Cache-Control", "private, no-store");
+      expect(mockUserDataArchive.writeUserDataArchive).toHaveBeenCalledWith(
+        mockResponse,
+        mockData,
+        files,
+      );
     });
 
     it("should return 401 when not authenticated", async () => {

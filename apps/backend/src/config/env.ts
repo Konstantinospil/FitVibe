@@ -5,7 +5,7 @@ import path from "node:path";
 import { createHash, generateKeyPairSync, createPublicKey } from "node:crypto";
 import { logger } from "./logger.js";
 
-loadEnv();
+loadEnv({ quiet: true });
 
 const TRUE_VALUES = new Set(["true", "1", "yes", "y", "on"]);
 

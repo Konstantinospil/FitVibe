@@ -4,7 +4,7 @@
 
 **AC ID**: US-5.1-AC03  
 **Story ID**: [US-5.1](../d.User_stories/US-5.1-manual-logging.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -30,14 +30,12 @@ E2E tests verify complete logging workflow including form validation and unit co
 
 ## Evidence Required
 
-- Logger UI screenshots
-- Form validation tests
+- `tests/frontend/e2e/manual-log.spec.cjs`: "log a past workout from Home and see its result"
+- `tests/frontend/pages/Log.test.tsx`: "takes load in pounds for an imperial athlete and stores kilograms"; "sends an optional heart rate with a set and checks its range"; "names the set and field that is out of range"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ E2E tests verify complete logging workflow including form validation and unit co
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

@@ -45,11 +45,18 @@ Do not carry `COOKIE_SECURE=false` into an Internet-facing deployment. The publi
 
 ### Backups
 
-This stack schedules no backups ([ADR-050](../../../docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)): losing the server loses its data. If you back up the database or the `media_data` volume yourself, keep each copy no longer than the `privacy.dsr_backup_purge_days` setting (14 days by default), so deleted accounts don't outlive that period in a backup. See `infra/scripts/README.md` for the backup script.
+This stack schedules no backups ([ADR-050](../../../docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)): losing the server loses its data. If you back up the database or the `media_data` volume yourself, keep each copy no longer than `backup_erasure_days` on the Legal page of the Backoffice (14 days by default), so deleted accounts don't outlive that period in a backup. See `infra/scripts/README.md` for the backup script.
 
 ### Persistent user media
 
 The backend saves uploaded avatars and progress photos under `MEDIA_STORAGE_ROOT=/app/storage`. The writable `media_data` Docker volume is mounted there in the production Compose file. This volume persists across backend container replacement and must be included in any server backups alongside the database. Never run `docker compose down --volumes` on the production stack.
+
+The backend runs as the unprivileged `nodeapp` user, so that user must own the volume. The image creates `/app/storage` with that owner, and Docker copies it to a volume that is still empty. If a volume was created by an older image or filled by root, correct it once; the command changes ownership only. It uses `docker exec`, because `docker compose` needs the image variables that only CD sets:
+
+```bash
+backend="$(docker ps -q --filter label=com.docker.compose.project=fitvibe --filter label=com.docker.compose.service=backend)"
+docker exec -u root "$backend" chown -R nodeapp:nodeapp /app/storage
+```
 
 **Migration of existing uploads:** Before switching an already-running installation to this volume, copy media from the old backend container's storage directory (usually `/app/storage`) into the new volume. Otherwise the database will retain media records pointing to images that are no longer accessible. Plan this as a stopped-backend maintenance operation: preserve an independent backup, create the new named volume, copy the complete old storage tree (including `avatars/` and `progress/`) with permissions intact, and verify representative files against `GET /api/v1/users/avatar/:id` after deployment. Do not remove the old container until migration and verification are complete. Files already lost to an earlier container recreation require recovery from backups or re-upload.
 

@@ -1,0 +1,7 @@
+{
+  "intro": "Cambia lo que no sea correcto. Tus puntos se vuelven a calcular al guardar. El plan se mantiene: desmarca una serie planificada que no hiciste.",
+  "done": "Hecha",
+  "save": "Guardar corrección",
+  "cancel": "Cancelar",
+  "error": "No se pudo guardar la corrección. Revisa los valores e inténtalo de nuevo."
+}

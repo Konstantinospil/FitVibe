@@ -7,12 +7,7 @@ import {
   LANGUAGE_STORAGE_KEY,
   type SupportedLanguage,
 } from "./language";
-import {
-  hasOwnLegalStrings,
-  loadPageStrings,
-  type LegalDocumentType,
-  type PageStrings,
-} from "./pageStrings";
+import { loadPageStrings, type PageStrings } from "./pageStrings";
 // Load minimal English translations for login page only
 // This reduces initial bundle size significantly
 export const loadMinimalLoginTranslations = async () => {
@@ -113,7 +108,7 @@ const i18nReady = i18n.use(initReactI18next).init({
     // String bundles are added after first render (addAppResourceBundle), e.g.
     // the full English strings on public legal pages. Re-render translated
     // components when that happens; by default react-i18next only re-renders
-    // on a language change, so headings like "terms.title" stayed as raw keys.
+    // on a language change, so headings of the terms stayed as raw keys.
     bindI18nStore: "added",
   },
 });
@@ -188,18 +183,6 @@ export const ensurePageStringsLoaded = async (page: PageStrings): Promise<void> 
   pageStringsInUse.add(page);
   const code = i18n.language?.slice(0, 2);
   await registerPageStrings(isSupportedLanguage(code) ? code : FALLBACK_LANGUAGE, [page]);
-};
-
-/**
- * The strings `documentType`'s page renders. Only that document's bundle: the
- * cookie policy needs none beyond the app strings.
- */
-export const ensureLegalTranslationsLoaded = async (
-  documentType: LegalDocumentType,
-): Promise<void> => {
-  if (hasOwnLegalStrings(documentType)) {
-    await ensurePageStringsLoaded(documentType);
-  }
 };
 
 // Export function to load languages on-demand

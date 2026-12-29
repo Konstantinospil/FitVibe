@@ -1,151 +1,109 @@
-import crypto from "node:crypto";
+import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import type { ProgressPhotoPage } from "./users.body-progress.schemas.js";
 
+const MEDIA_TABLE = "media";
+/** `media.target_type` of a progress photo. */
 const TARGET_TYPE = "body_progress";
 
-export interface BodyWeightEntry {
+export interface ProgressPhotoRow {
   id: string;
-  weightKg: number;
-  measuredAt: string;
+  storage_key: string;
+  mime_type: string;
+  bytes: number;
+  /** The day as text: a date column would be read in the server's time zone. */
+  taken_on: string;
+  created_at: Date;
 }
 
-export interface BodyProgressPhoto {
-  id: string;
-  fileUrl: string;
-  mimeType: string | null;
-  bytes: number | null;
-  createdAt: string;
-}
+const ownPhotos = (userId: string, trx?: Knex.Transaction) =>
+  (trx ?? db)(MEDIA_TABLE).where({ owner_id: userId, target_type: TARGET_TYPE });
 
-export async function listBodyWeights(userId: string, limit = 50): Promise<BodyWeightEntry[]> {
-  const rows = await db("bio_attribute_values as v")
-    .join("bio_attributes as a", "a.id", "v.attribute_id")
-    .where("v.user_id", userId)
-    .andWhere("a.key", "weight_kg")
-    .whereNull("v.deactivated_at")
-    .orderBy("v.measured_at", "desc")
-    .limit(limit)
-    .select<Array<{ id: string; value_number: string | number; measured_at: string }>>(
-      "v.id",
-      "v.value_number",
-      "v.measured_at",
-    );
+const columns = (query: Knex.QueryBuilder, trx?: Knex.Transaction) =>
+  query.select<ProgressPhotoRow[]>(
+    "id",
+    "storage_key",
+    "mime_type",
+    "bytes",
+    (trx ?? db).raw("to_char(taken_on, 'YYYY-MM-DD') AS taken_on"),
+    "created_at",
+  );
 
-  return rows.map((row) => ({
-    id: row.id,
-    weightKg: Number(row.value_number),
-    measuredAt: row.measured_at,
-  }));
-}
-
-export async function addBodyWeight(
+/** One page of the athlete's own photos, newest day first. */
+export async function listProgressPhotos(
   userId: string,
-  weightKg: number,
-  measuredAt: string,
-): Promise<BodyWeightEntry> {
-  const attribute = await db("bio_attributes").where({ key: "weight_kg" }).first<{ id: string }>();
-  if (!attribute) {
-    throw new Error("WEIGHT_ATTRIBUTE_NOT_FOUND");
-  }
+  { day, limit, offset }: ProgressPhotoPage,
+): Promise<{ rows: ProgressPhotoRow[]; total: number }> {
+  const matching = () =>
+    ownPhotos(userId).modify((query) => {
+      if (day) {
+        void query.where({ taken_on: day });
+      }
+    });
+  const [rows, count] = await Promise.all([
+    columns(matching())
+      .orderBy([
+        { column: "media.taken_on", order: "desc" },
+        { column: "created_at", order: "desc" },
+        { column: "id", order: "desc" },
+      ])
+      .limit(limit)
+      .offset(offset),
+    matching().count<{ count: string }[]>({ count: "*" }),
+  ]);
+  return { rows, total: Number(count[0].count) };
+}
 
-  const now = new Date().toISOString();
-  const [row] = (await db("bio_attribute_values")
-    .insert({
-      id: crypto.randomUUID(),
-      user_id: userId,
-      attribute_id: attribute.id,
-      value_number: weightKg,
-      measured_at: measuredAt,
-      created_at: now,
-    })
-    .returning(["id", "value_number", "measured_at"])) as Array<{
+export async function findProgressPhoto(
+  userId: string,
+  id: string,
+  trx?: Knex.Transaction,
+): Promise<ProgressPhotoRow | undefined> {
+  const [row] = await columns(ownPhotos(userId, trx).where({ id }), trx);
+  return row;
+}
+
+export async function insertProgressPhoto(
+  photo: {
     id: string;
-    value_number: string | number;
-    measured_at: string;
-  }>;
-
-  return {
-    id: row.id,
-    weightKg: Number(row.value_number),
-    measuredAt: row.measured_at,
-  };
-}
-
-export async function listBodyProgressPhotos(
-  userId: string,
-  limit = 50,
-): Promise<BodyProgressPhoto[]> {
-  const rows = await db("media")
-    .where({ owner_id: userId, target_type: TARGET_TYPE })
-    .orderBy("created_at", "desc")
-    .limit(limit)
-    .select<
-      Array<{
-        id: string;
-        file_url: string;
-        mime_type: string | null;
-        bytes: number | null;
-        created_at: string;
-      }>
-    >(["id", "file_url", "mime_type", "bytes", "created_at"]);
-
-  return rows.map((row) => ({
-    id: row.id,
-    fileUrl: row.file_url,
-    mimeType: row.mime_type,
-    bytes: row.bytes,
-    createdAt: row.created_at,
-  }));
-}
-
-export async function addBodyProgressPhoto(
-  userId: string,
-  storageKey: string,
-  mimeType: string,
-  bytes: number,
-): Promise<{ id: string; storageKey: string; createdAt: string }> {
-  const id = crypto.randomUUID();
-  const now = new Date().toISOString();
-  await db("media").insert({
-    id,
-    owner_id: userId,
+    userId: string;
+    storageKey: string;
+    fileUrl: string;
+    mimeType: string;
+    bytes: number;
+    takenOn: string;
+  },
+  trx: Knex.Transaction,
+): Promise<void> {
+  await trx(MEDIA_TABLE).insert({
+    id: photo.id,
+    owner_id: photo.userId,
     target_type: TARGET_TYPE,
-    target_id: id,
-    storage_key: storageKey,
-    file_url: `/api/v1/users/me/body-progress/photo/${id}`,
-    mime_type: mimeType,
+    target_id: photo.id,
+    storage_key: photo.storageKey,
+    file_url: photo.fileUrl,
+    mime_type: photo.mimeType,
     media_type: "image",
-    bytes,
-    created_at: now,
+    bytes: photo.bytes,
+    taken_on: photo.takenOn,
   });
-  return { id, storageKey, createdAt: now };
 }
 
-export async function getBodyProgressPhoto(
+export async function deleteProgressPhoto(
   userId: string,
   id: string,
-): Promise<{
-  id: string;
-  storageKey: string;
-  mimeType: string | null;
-} | null> {
-  const row = await db("media")
-    .where({ id, owner_id: userId, target_type: TARGET_TYPE })
-    .first<{ id: string; storage_key: string; mime_type: string | null }>();
-  if (!row) {
-    return null;
-  }
-  return { id: row.id, storageKey: row.storage_key, mimeType: row.mime_type };
+  trx: Knex.Transaction,
+): Promise<void> {
+  await ownPhotos(userId, trx).where({ id }).del();
 }
 
-export async function deleteBodyProgressPhoto(
+/** Deletes the records of all photos; returns where their files are. */
+export async function deleteAllProgressPhotos(
   userId: string,
-  id: string,
-): Promise<{ storageKey: string } | null> {
-  const row = await getBodyProgressPhoto(userId, id);
-  if (!row) {
-    return null;
-  }
-  await db("media").where({ id, owner_id: userId, target_type: TARGET_TYPE }).del();
-  return { storageKey: row.storageKey };
+  trx: Knex.Transaction,
+): Promise<string[]> {
+  const rows = await ownPhotos(userId, trx)
+    .del()
+    .returning<{ storage_key: string }[]>("storage_key");
+  return rows.map((row) => row.storage_key);
 }

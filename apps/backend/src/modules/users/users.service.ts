@@ -25,6 +25,7 @@ import {
 } from "../auth/auth.repository.js";
 import { assertPasswordPolicy } from "../auth/passwordPolicy.js";
 import { breachedPasswordChecker } from "../auth/breached-password.service.js";
+import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { ADMIN_CREATABLE_ROLES } from "./users.types.js";
 import { assertAdminTargetManageable } from "../admin/admin-user-guard.js";
@@ -38,6 +39,7 @@ import {
   processDueAccountDeletions,
   type DeleteSchedule,
 } from "./dsr.service.js";
+import { isPrivilegedRole } from "../auth/privileged-session.policy.js";
 
 const STATUS_TRANSITIONS: Record<UserStatus, UserStatus[]> = {
   pending_verification: ["active", "suspended", "banned", "pending_deletion"],
@@ -60,14 +62,6 @@ function assertStatusTransition(current: string, next: UserStatus) {
       `Cannot transition status from ${current} to ${next}`,
     );
   }
-}
-
-function isUniqueViolation(error: unknown): boolean {
-  if (!error || typeof error !== "object") {
-    return false;
-  }
-  const maybeCode = (error as { code?: unknown }).code;
-  return typeof maybeCode === "string" && maybeCode === "23505";
 }
 
 export async function createUser(
@@ -123,8 +117,9 @@ export async function createUser(
           status: initialStatus,
           roleCode,
           passwordHash,
-          adminPasswordPolicyVerifiedAt:
-            roleCode === "admin" || roleCode === "superadmin" ? new Date().toISOString() : null,
+          adminPasswordPolicyVerifiedAt: isPrivilegedRole(roleCode)
+            ? new Date().toISOString()
+            : null,
         },
         trx,
       );
@@ -230,7 +225,7 @@ export async function changeStatus(
   }
   if (options.selfDeletion && actorUserId === userId && nextStatus === "pending_deletion") {
     // The password-verified deletion flow may target the caller, but not an admin.
-    if (user.role_code === "admin" || user.role_code === "superadmin") {
+    if (isPrivilegedRole(user.role_code)) {
       throw new HttpError(
         403,
         "CANNOT_MODIFY_ADMIN",
@@ -314,6 +309,6 @@ export {
   verifyContact,
   removeContact,
 } from "./users.contacts.service.js";
-export { collectUserData } from "./users.export.service.js";
+export { collectUserData, collectUserMediaFiles } from "./users.export.service.js";
 export { getPrivacySettings, updatePrivacySettings } from "./users.privacy.service.js";
 export { getUserPreferences, updateUserPreferences } from "./users.preferences.service.js";

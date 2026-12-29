@@ -8,7 +8,6 @@ import {
   dateOfBirthBounds,
   dateYearsAgo,
 } from "../../../../apps/frontend/src/lib/account/dateOfBirth";
-import { ACCOUNT_LIMITS } from "../../../../apps/frontend/src/config/account";
 import * as api from "../../../../apps/frontend/src/services/api";
 import { cleanupQueryClient, createTestQueryClient } from "../../helpers/testQueryClient";
 
@@ -18,9 +17,15 @@ vi.mock("react-i18next", () => ({
 
 vi.mock("../../../../apps/frontend/src/services/api", async () => {
   const actual = await vi.importActual("../../../../apps/frontend/src/services/api");
-  return { ...actual, getCurrentUser: vi.fn(), setDateOfBirth: vi.fn() };
+  return {
+    ...actual,
+    getCurrentUser: vi.fn(),
+    getRegistrationOptions: vi.fn(),
+    setDateOfBirth: vi.fn(),
+  };
 });
 
+const MINIMUM_AGE = 16;
 const SAVED_DATE = "1990-01-01";
 const profile = (dateOfBirth: string | null): api.UserProfile => ({
   id: "u1",
@@ -65,6 +70,12 @@ describe("DateOfBirthSetting (US-24.1-AC01)", () => {
   beforeEach(() => {
     queryClient = createTestQueryClient();
     vi.mocked(api.getCurrentUser).mockResolvedValue(profile(null));
+    vi.mocked(api.getRegistrationOptions).mockResolvedValue({
+      genders: [],
+      fitnessLevels: [],
+      weight: { minKg: 20, maxKg: 400 },
+      ages: { minimumYears: MINIMUM_AGE, adultYears: 18 },
+    });
   });
 
   afterEach(async () => {
@@ -90,17 +101,18 @@ describe("DateOfBirthSetting (US-24.1-AC01)", () => {
 
     const field = await dateField();
     expect(field).not.toHaveAttribute("readonly");
-    expect(field).toHaveAttribute("min", dateOfBirthBounds().min);
-    expect(field).toHaveAttribute("max", dateOfBirthBounds().max);
+    await waitFor(() => expect(field).toHaveAttribute("max", dateOfBirthBounds(MINIMUM_AGE).max));
+    expect(field).toHaveAttribute("min", dateOfBirthBounds(MINIMUM_AGE).min);
     expect(field).toHaveAccessibleDescription("settings.profile.dateOfBirth.help");
   });
 
   it.each([
     ["an empty date", ""],
-    ["a date too recent for the minimum age", dateYearsAgo(ACCOUNT_LIMITS.minAgeYears - 1)],
+    ["a date too recent for the minimum age", dateYearsAgo(MINIMUM_AGE - 1)],
   ])("explains %s on the field and sends nothing", async (_label, value) => {
     renderHarness();
     const field = await dateField();
+    await waitFor(() => expect(field).toHaveAttribute("max", dateOfBirthBounds(MINIMUM_AGE).max));
 
     fireEvent.change(field, { target: { value } });
     fireEvent.click(screen.getByRole("button", { name: "settings.profile.dateOfBirth.save" }));

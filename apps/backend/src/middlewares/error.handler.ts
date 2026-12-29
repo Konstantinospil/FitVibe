@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import multer from "multer";
 import { logger } from "../config/logger.js";
 import { HttpError } from "../utils/http.js";
+import { requestRoute } from "../utils/request-route.js";
 
 type GenericError = Error & {
   status?: number;
@@ -97,7 +98,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       status: normalized.status,
       code: normalized.code,
       requestId,
-      path: req.originalUrl,
+      route: requestRoute(req),
       method: req.method,
       userId: typeof userId === "string" ? userId : undefined,
       ip: req.ip,

@@ -4,7 +4,7 @@
 
 **AC ID**: US-1.1-AC02  
 **Story ID**: [US-1.1](../d.User_stories/US-1.1-profile-editing.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Unit + API negative  
 **Created**: 2025-01-21  
@@ -31,14 +31,11 @@ Unit tests for validation logic and API negative tests for error responses.
 
 ## Evidence Required
 
-- Validation test results
-- Error message samples showing clear messages
+- `tests/backend/integration/profile-editing.integration.test.ts`: "should reject invalid alias format and aliases longer than 32 characters"; "should reject weight outside valid kg-equivalent range"; "should reject invalid fitness level"; "should reject invalid training frequency"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above. The limit also applies at registration since 28 December 2026 (ADR-079); `tests/backend/integration/email-first-registration.integration.test.ts` checks that.
 
 ## Related Artifacts
 
@@ -50,6 +47,4 @@ Unit tests for validation logic and API negative tests for error responses.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

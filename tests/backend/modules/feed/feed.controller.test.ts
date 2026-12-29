@@ -352,6 +352,28 @@ describe("Feed Controller", () => {
     });
   });
 
+  describe("page sizes", () => {
+    it.each([
+      ["listCommentsHandler", "listComments", 50, 200],
+      ["listBookmarksHandler", "listBookmarks", 50, 100],
+      ["listFollowersHandler", "listUserFollows", 20, 100],
+      ["listFollowingHandler", "listUserFollows", 20, 100],
+    ] as const)("%s has a default and a limit", async (handler, service, standard, most) => {
+      mockRequest.params = { feedItemId, alias: "testuser" };
+      mockFeedService[service].mockResolvedValue({ users: [] } as never);
+      for (const [limit, expected] of [
+        [undefined, standard],
+        [String(most + 1), most],
+      ] as const) {
+        mockRequest.query = limit ? { limit } : {};
+        await feedController[handler](mockRequest as Request, mockResponse as Response);
+        expect(mockFeedService[service].mock.calls.at(-1)?.at(-1)).toMatchObject({
+          limit: expected,
+        });
+      }
+    });
+  });
+
   describe("listBookmarksHandler", () => {
     it("should list bookmarks successfully", async () => {
       const page = { bookmarks: [], total: 0, limit: 50, offset: 0 };
@@ -370,6 +392,22 @@ describe("Feed Controller", () => {
       await expect(
         feedController.listBookmarksHandler(mockRequest as Request, mockResponse as Response),
       ).rejects.toThrow(HttpError);
+    });
+  });
+
+  describe("listBlocksHandler", () => {
+    it("lists the athlete's own blocks, at most one full page", async () => {
+      const page = { blocked: [], total: 0, limit: 100, offset: 5 };
+      mockRequest.query = { limit: "5000", offset: "5" };
+      mockFeedService.listBlockedUsers.mockResolvedValue(page);
+
+      await feedController.listBlocksHandler(mockRequest as Request, mockResponse as Response);
+
+      expect(mockFeedService.listBlockedUsers).toHaveBeenCalledWith(userId, {
+        limit: 100,
+        offset: 5,
+      });
+      expect(mockResponse.json).toHaveBeenCalledWith(page);
     });
   });
 

@@ -4,6 +4,7 @@ vi.mock("../../src/routes/ProtectedRoutes", () => ({ default: "ProtectedRoutes" 
 vi.mock("../../src/pages/Home", () => ({ default: "Home" }));
 vi.mock("../../src/pages/SessionDetail", () => ({ default: "SessionDetail" }));
 vi.mock("../../src/pages/Log", () => ({ default: "Log" }));
+vi.mock("../../src/pages/StartWorkout", () => ({ default: "StartWorkout" }));
 vi.mock("../../src/pages/LiveWorkout", () => ({ default: "LiveWorkout" }));
 vi.mock("../../src/pages/Calendar", () => ({ default: "Calendar" }));
 vi.mock("../../src/pages/Library", () => ({ default: "Library" }));
@@ -20,6 +21,7 @@ import {
   loadLiveWorkout,
   loadLog,
   loadSessionDetail,
+  loadStartWorkout,
   loadProtectedRoutes,
   loadTerms,
   memoizeImport,
@@ -49,6 +51,11 @@ describe("protectedPageLoaders (#634)", () => {
   it("prefetches the live workout for /start/:id", async () => {
     prefetchProtectedEntry("/start/example-session");
     await expect(loadLiveWorkout()).resolves.toMatchObject({ default: "LiveWorkout" });
+  });
+
+  it("prefetches the start page for /start", async () => {
+    prefetchProtectedEntry("/start");
+    await expect(loadStartWorkout()).resolves.toMatchObject({ default: "StartWorkout" });
   });
 
   it("does not cache a failed chunk request, so a later render can retry", async () => {

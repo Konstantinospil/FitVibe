@@ -4,7 +4,7 @@
 
 **AC ID**: US-1.1-AC04  
 **Story ID**: [US-1.1](../d.User_stories/US-1.1-profile-editing.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
@@ -31,14 +31,12 @@ Integration tests verify storage format and UI conversion.
 
 ## Evidence Required
 
-- DB records showing weight stored as kg
-- UI conversion tests showing correct display
+- `tests/backend/integration/profile-editing.integration.test.ts`: "should update weight with unit conversion"
+- `tests/frontend/pages/Settings.test.tsx`: "displays stored kg weight in pounds for imperial preferences and saves pounds"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -50,6 +48,4 @@ Integration tests verify storage format and UI conversion.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

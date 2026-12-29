@@ -126,6 +126,16 @@ export async function getAttributeByNormalizedKey(
   return row ?? null;
 }
 
+export async function getAttributeByKey(
+  category: "bio" | "perf",
+  key: string,
+  trx?: Knex.Transaction,
+) {
+  const table = attributesTable(category);
+  const row = await (trx ?? db)<MeasurementAttributeRow>(table).where({ key }).first();
+  return row ?? null;
+}
+
 export async function insertAttribute(
   category: "bio" | "perf",
   row: Omit<MeasurementAttributeRow, "id" | "created_at" | "updated_at">,

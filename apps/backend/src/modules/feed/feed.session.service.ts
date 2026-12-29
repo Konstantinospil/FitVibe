@@ -11,8 +11,8 @@ import { assertAdultAccount } from "../users/users.age-policy.js";
  *
  * The source may belong to someone else, so it is read only after the same
  * visibility check as every other feed interaction. The copy is planned,
- * private and outside any plan; it keeps only the planned exercises and
- * credits its source. Only the start time can be chosen.
+ * private and outside any plan; it keeps only the planned exercises, not the
+ * owner's notes, and credits its source. Only the start time can be chosen.
  */
 export async function cloneSessionFromFeed(
   userId: string,
@@ -36,6 +36,8 @@ export async function cloneSessionFromFeed(
       visibility: "private",
       recurrence_rule: null,
       include_actual: false,
+      // Another athlete's notes stay theirs, as when a public workout is planned (ADR-052).
+      ...(session.owner_id === userId ? {} : { notes: null }),
     },
     { sharedSourceOwnerId: session.owner_id },
   );
@@ -51,7 +53,7 @@ export async function publishSession(
     throw new HttpError(403, "E.FEED.NOT_OWNER", "FEED_NOT_OWNER");
   }
 
-  // FR-017: publishing and share links are for adults only.
+  // FR-017: publishing is for adults only.
   await assertAdultAccount(userId);
 
   if (session.status !== "completed") {

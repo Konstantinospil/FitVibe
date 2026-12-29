@@ -75,7 +75,7 @@
   },
   "section7": {
     "title": "Contact",
-    "content": "Questions about this Cookie Policy can be sent to kpilpilidis@gmail.com."
+    "content": "Questions about this Cookie Policy can be sent to {{privacyEmail}}."
   },
   "revokeConsent": "Revoke Consent",
   "revokeError": "Failed to revoke cookie consent. Please try again.",

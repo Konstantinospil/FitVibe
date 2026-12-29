@@ -16,6 +16,7 @@ const EMAIL_VERIFICATION_RESEND_LIMIT = 3;
 export const TOKEN_TYPES = {
   EMAIL_VERIFICATION: "email_verification",
   PASSWORD_RESET: "password_reset",
+  TERMS_ACCEPTANCE: "terms_acceptance",
 } as const;
 
 function generateToken(): { raw: string; hash: string } {

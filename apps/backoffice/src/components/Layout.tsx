@@ -2,7 +2,7 @@ import type React from "react";
 import { useMemo } from "react";
 import { useUiText } from "../i18n/ui";
 import { Outlet, useNavigate } from "react-router-dom";
-import { useAuthStore } from "../store/auth.store";
+import { isAdministrator, useAuthStore } from "../store/auth.store";
 import { useThemeStore } from "../store/theme.store";
 import ThemeToggle from "./ThemeToggle";
 import { authApi } from "../services/api";
@@ -66,7 +66,7 @@ const Layout: React.FC = () => {
       </aside>
 
       <main className="backoffice-main">
-        <AdminStatusHeader />
+        {isAdministrator(user?.role) ? <AdminStatusHeader /> : null}
         <Outlet />
       </main>
     </div>

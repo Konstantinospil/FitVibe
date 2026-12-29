@@ -4,7 +4,7 @@
 
 **AC ID**: US-1.2-AC04  
 **Story ID**: [US-1.2](../d.User_stories/US-1.2-avatar-upload.md)  
-**Status**: Done  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -31,14 +31,12 @@ E2E tests verify placeholder display and accessibility.
 
 ## Evidence Required
 
-- UI screenshots showing placeholder
-- Accessibility verification
+- `tests/frontend/pages/Settings.test.tsx`: "shows the user's initials when no avatar exists"
+- `tests/frontend/ui/Avatar.test.tsx`: "renders initials format as a labelled accessible image placeholder"
 
 ## Verification
 
-- [x] Criterion is specific and measurable
-- [x] Test method is appropriate
-- [x] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above. The placeholder is an image element with the athlete's initials.
 
 ## Related Artifacts
 
@@ -50,6 +48,4 @@ E2E tests verify placeholder display and accessibility.
 
 ---
 
-**Last Updated**: 2025-12-14  
-**Verified By**: Development Team  
-**Verified Date**: 2025-12-14
+**Last Updated**: 2026-12-28

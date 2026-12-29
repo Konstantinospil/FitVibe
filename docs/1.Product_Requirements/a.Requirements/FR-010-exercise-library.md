@@ -5,13 +5,14 @@
 **Requirement ID**: FR-010  
 **Type**: Functional Requirement  
 **Title**: Exercise Library  
-**Status**: Done  
+**Status**: Progressing  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2025-12-14  
-**Completed**: 2025-12-14
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Done → Progressing.** US-2.1, US-2.2, US-2.5 and US-2.6 stay open until #382 is finished.
 
 ---
 
@@ -141,5 +142,5 @@ Users and administrators can create exercises with the following attributes:
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-28  
 **Next Review**: 2025-02-21

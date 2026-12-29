@@ -7,6 +7,7 @@ import {
   fieldsFor,
   formatClock,
   nextPosition,
+  openPositions,
   restRemaining,
   setSeconds,
   summarize,
@@ -85,6 +86,31 @@ describe("live workout position", () => {
     expect(current).toMatchObject({ set: { id: "a2" }, setNumber: 2, setCount: 2 });
     // se-2 is skipped and c1 is skipped, so the next set is c2.
     expect(nextPosition(session())).toMatchObject({ set: { id: "c2" }, setNumber: 2 });
+  });
+
+  it("takes a block's exercises in turn, round by round, before what follows (ADR-069)", () => {
+    const [squat, , plank] = session().exercises;
+    const member = (id: string, order_index: number) => ({
+      ...squat,
+      id,
+      order_index,
+      block_id: "block-1",
+      sets: [1, 2].map((round) => set({ id: `${id}${round}`, order_index: round })),
+    });
+    const block = { id: "block-1", kind: "circuit" as const, name: null, rounds: 2 };
+    const circuit = session({
+      exercises: [member("a", 1), member("b", 2), { ...plank, order_index: 3 }],
+      blocks: [{ ...block, work_sec: null, rest_sec: null, round_rest_sec: 60 }],
+    });
+
+    expect(openPositions(circuit).map((position) => position.set.id)).toEqual([
+      "a1",
+      "b1",
+      "a2",
+      "b2",
+      "c2",
+    ]);
+    expect(currentPosition(circuit)?.block?.id).toBe("block-1");
   });
 
   it("is null when every set is recorded", () => {

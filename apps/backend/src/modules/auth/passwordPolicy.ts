@@ -1,6 +1,7 @@
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { getRuntimeAppSetting } from "../system/app-settings.runtime.js";
 import { HttpError } from "../../utils/http.js";
+import { isPrivilegedRole } from "./privileged-session.policy.js";
 
 export interface PasswordContext {
   email?: string;
@@ -10,7 +11,7 @@ export interface PasswordContext {
 }
 
 export function passwordMinimumForRole(role?: string): number {
-  return role === "admin" || role === "superadmin"
+  return isPrivilegedRole(role)
     ? AUTH_SECURITY_POLICY.password.privilegedMinLengthFloor
     : AUTH_SECURITY_POLICY.password.minLengthFloor;
 }

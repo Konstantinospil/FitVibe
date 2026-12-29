@@ -6,6 +6,7 @@
 import type { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import { logger } from "../config/logger.js";
+import { requestRoute } from "../utils/request-route.js";
 import { env } from "../config/env.js";
 
 /**
@@ -234,7 +235,7 @@ export function detectSuspiciousPatterns(req: Request, res: Response, next: Next
     logger.warn(
       {
         method: req.method,
-        path: req.path,
+        route: requestRoute(req),
         ip: req.ip,
         userAgent: req.headers["user-agent"],
       },
@@ -291,7 +292,7 @@ export function logSecurityHeaders(req: Request, res: Response, next: NextFuncti
       if (Object.keys(headers).length < securityHeaders.length) {
         logger.warn(
           {
-            path: req.path,
+            route: requestRoute(req),
             headers,
             missingCount: securityHeaders.length - Object.keys(headers).length,
           },

@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.2-AC01  
 **Story ID**: [US-4.2](../d.User_stories/US-4.2-plan-activation-progress.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2025-01-21  
@@ -30,14 +30,12 @@ Integration tests verify activation endpoint and session generation.
 
 ## Evidence Required
 
-- Activation tests showing successful activation
-- Generated sessions verification
+- `tests/backend/integration/plan-activation.integration.test.ts`: "creates a full recurring plan without losing prescribed sets"
+- `tests/frontend/e2e/planner-workflow.spec.cjs`: "create, guard a stale edit, activate, follow in the calendar and archive a plan"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ Integration tests verify activation endpoint and session generation.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

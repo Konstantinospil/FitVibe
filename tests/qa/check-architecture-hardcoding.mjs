@@ -3,13 +3,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { analyzeDesignSources } from "./design-authority-core.mjs";
+import { analyzeInlineStyles, INLINE_MESSAGES } from "./inline-style-core.mjs";
 
 const ROOT = process.cwd();
 const mode = process.argv[2] || "all";
 const validModes = new Set(["all", "backend", "frontend-tokens", "frontend-reuse"]);
 
 if (!validModes.has(mode)) {
-  console.error("Usage: node tests/qa/check-architecture-hardcoding.mjs [all|backend|frontend-tokens|frontend-reuse]");
+  console.error(
+    "Usage: node tests/qa/check-architecture-hardcoding.mjs [all|backend|frontend-tokens|frontend-reuse]",
+  );
   process.exit(2);
 }
 
@@ -105,7 +108,8 @@ async function checkBackend() {
     }
 
     if (rel !== canonicalRateLimiter) {
-      const rateLimiterImport = /from\s+["']express-rate-limit["']|require\(["']express-rate-limit["']\)/g;
+      const rateLimiterImport =
+        /from\s+["']express-rate-limit["']|require\(["']express-rate-limit["']\)/g;
       for (const match of source.matchAll(rateLimiterImport)) {
         report(
           file,
@@ -190,24 +194,55 @@ async function checkFrontendTokens() {
   const namedCssColorPattern =
     /\b(?:color|background(?:-color)?|border(?:-[a-z-]+)?-color|outline-color|fill|stroke)\s*:\s*(?:white|black|red|blue|green|gray|grey|yellow|orange|purple|pink)\b/gi;
   const figmaAuthorityDeclarations = new Map([
-    ["--radius-sm", "8px"], ["--radius-md", "12px"], ["--radius-lg", "16px"],
-    ["--radius-xl", "24px"], ["--radius-full", "999px"], ["--radius-none", "0"],
-    ["--opacity-full", "1"], ["--opacity-subtle", "0.7"], ["--opacity-disabled", "0.45"],
-    ["--transparency-full", "100%"], ["--transparency-subtle", "70%"], ["--transparency-disabled", "45%"],
-    ["--font-weight-regular", "400"], ["--font-weight-control-large", "582"], ["--font-weight-semibold", "600"],
-    ["--type-display-size", "3rem"], ["--type-display-line-height", "3.5rem"], ["--type-display-letter-spacing", "-0.01em"],
-    ["--type-page-title-size", "2rem"], ["--type-page-title-line-height", "2.5rem"], ["--type-page-title-letter-spacing", "-0.005em"],
-    ["--type-section-title-size", "1.5rem"], ["--type-section-title-line-height", "2rem"], ["--type-section-title-letter-spacing", "-0.005em"],
-    ["--type-card-title-size", "1.125rem"], ["--type-card-title-line-height", "1.5rem"], ["--type-card-title-letter-spacing", "0"],
-    ["--type-body-size", "1rem"], ["--type-body-line-height", "1.5rem"], ["--type-body-letter-spacing", "0"],
-    ["--type-supporting-size", "0.875rem"], ["--type-supporting-line-height", "1.25rem"], ["--type-supporting-letter-spacing", "0"],
-    ["--type-control-size", "0.875rem"], ["--type-control-line-height", "1.25rem"], ["--type-control-letter-spacing", "0"],
-    ["--type-control-large-size", "1rem"], ["--type-control-large-line-height", "1.5rem"], ["--type-control-large-letter-spacing", "0"],
-    ["--type-primary-metric-size", "2rem"], ["--type-primary-metric-line-height", "2.25rem"], ["--type-primary-metric-letter-spacing", "-0.005em"],
-    ["--type-secondary-metric-size", "1.5rem"], ["--type-secondary-metric-line-height", "1.75rem"], ["--type-secondary-metric-letter-spacing", "-0.005em"],
-    ["--type-metric-small-size", "0.875rem"], ["--type-metric-small-line-height", "0.75rem"], ["--type-metric-small-letter-spacing", "0.02em"],
+    ["--radius-sm", "8px"],
+    ["--radius-md", "12px"],
+    ["--radius-lg", "16px"],
+    ["--radius-xl", "24px"],
+    ["--radius-full", "999px"],
+    ["--radius-none", "0"],
+    ["--opacity-full", "1"],
+    ["--opacity-subtle", "0.7"],
+    ["--opacity-disabled", "0.45"],
+    ["--transparency-full", "100%"],
+    ["--transparency-subtle", "70%"],
+    ["--transparency-disabled", "45%"],
+    ["--font-weight-regular", "400"],
+    ["--font-weight-control-large", "582"],
+    ["--font-weight-semibold", "600"],
+    ["--type-display-size", "3rem"],
+    ["--type-display-line-height", "3.5rem"],
+    ["--type-display-letter-spacing", "-0.01em"],
+    ["--type-page-title-size", "2rem"],
+    ["--type-page-title-line-height", "2.5rem"],
+    ["--type-page-title-letter-spacing", "-0.005em"],
+    ["--type-section-title-size", "1.5rem"],
+    ["--type-section-title-line-height", "2rem"],
+    ["--type-section-title-letter-spacing", "-0.005em"],
+    ["--type-card-title-size", "1.125rem"],
+    ["--type-card-title-line-height", "1.5rem"],
+    ["--type-card-title-letter-spacing", "0"],
+    ["--type-body-size", "1rem"],
+    ["--type-body-line-height", "1.5rem"],
+    ["--type-body-letter-spacing", "0"],
+    ["--type-supporting-size", "0.875rem"],
+    ["--type-supporting-line-height", "1.25rem"],
+    ["--type-supporting-letter-spacing", "0"],
+    ["--type-control-size", "0.875rem"],
+    ["--type-control-line-height", "1.25rem"],
+    ["--type-control-letter-spacing", "0"],
+    ["--type-control-large-size", "1rem"],
+    ["--type-control-large-line-height", "1.5rem"],
+    ["--type-control-large-letter-spacing", "0"],
+    ["--type-primary-metric-size", "2rem"],
+    ["--type-primary-metric-line-height", "2.25rem"],
+    ["--type-primary-metric-letter-spacing", "-0.005em"],
+    ["--type-secondary-metric-size", "1.5rem"],
+    ["--type-secondary-metric-line-height", "1.75rem"],
+    ["--type-secondary-metric-letter-spacing", "-0.005em"],
+    ["--type-metric-small-size", "0.875rem"],
+    ["--type-metric-small-line-height", "0.75rem"],
+    ["--type-metric-small-letter-spacing", "0.02em"],
   ]);
-
 
   const figmaAuthorityFiles = new Set([
     "apps/frontend/src/styles/tokens.css",
@@ -228,38 +263,53 @@ async function checkFrontendTokens() {
   const sourceDesignPatterns = [
     {
       pattern: /\bborderRadius\s*:\s*([^,}\n]+)/g,
-      allowedValue: (value) => value.includes("var(--radius-") || value.includes("var(--card-radius"),
-      message: "Frontend radius must reference the canonical Figma radius token authority; manual values are forbidden.",
+      allowedValue: (value) =>
+        value.includes("var(--radius-") || value.includes("var(--card-radius"),
+      message:
+        "Frontend radius must reference the canonical Figma radius token authority; manual values are forbidden.",
     },
     {
       pattern: /\bopacity\s*:\s*([^,}\n]+)/g,
       allowedValue: (value) => value.includes("var(--opacity-"),
-      message: "Frontend opacity must reference a canonical Figma opacity token; manual values are forbidden.",
+      message:
+        "Frontend opacity must reference a canonical Figma opacity token; manual values are forbidden.",
     },
     {
       pattern: /\bfontSize\s*:\s*([^,}\n]+)/g,
-      allowedValue: (value) => value.includes("var(--type-") || value.includes("var(--typography-") || value.includes("var(--font-size-"),
-      message: "Frontend font size must reference a canonical Figma typography token; manual values are forbidden.",
+      allowedValue: (value) =>
+        value.includes("var(--type-") ||
+        value.includes("var(--typography-") ||
+        value.includes("var(--font-size-"),
+      message:
+        "Frontend font size must reference a canonical Figma typography token; manual values are forbidden.",
     },
     {
       pattern: /\blineHeight\s*:\s*([^,}\n]+)/g,
-      allowedValue: (value) => value.includes("var(--type-") || value.includes("var(--typography-") || value.includes("var(--line-height-"),
-      message: "Frontend line height must reference a canonical Figma typography token; manual values are forbidden.",
+      allowedValue: (value) =>
+        value.includes("var(--type-") ||
+        value.includes("var(--typography-") ||
+        value.includes("var(--line-height-"),
+      message:
+        "Frontend line height must reference a canonical Figma typography token; manual values are forbidden.",
     },
     {
       pattern: /\bletterSpacing\s*:\s*([^,}\n]+)/g,
-      allowedValue: (value) => value.includes("var(--type-") || value.includes("var(--letter-spacing-"),
-      message: "Frontend letter spacing must reference a canonical Figma typography token; manual values are forbidden.",
+      allowedValue: (value) =>
+        value.includes("var(--type-") || value.includes("var(--letter-spacing-"),
+      message:
+        "Frontend letter spacing must reference a canonical Figma typography token; manual values are forbidden.",
     },
     {
       pattern: /\bfontWeight\s*:\s*([^,}\n]+)/g,
       allowedValue: (value) => value.includes("var(--font-weight-"),
-      message: "Frontend font weight must reference a canonical Figma typography token; manual values are forbidden.",
+      message:
+        "Frontend font weight must reference a canonical Figma typography token; manual values are forbidden.",
     },
     {
       pattern: /\bfontFamily\s*:\s*([^,}\n]+)/g,
       allowedValue: (value) => value.includes("var(--font-family-"),
-      message: "Frontend font family must reference the canonical Figma font-family authority; manual values are forbidden.",
+      message:
+        "Frontend font family must reference the canonical Figma font-family authority; manual values are forbidden.",
     },
   ];
 
@@ -311,7 +361,9 @@ async function checkFrontendTokens() {
 
     for (const rule of sourceDesignPatterns) {
       for (const match of source.matchAll(rule.pattern)) {
-        const value = String(match[1] ?? "").trim().replace(/^["'`]|["'`]$/g, "");
+        const value = String(match[1] ?? "")
+          .trim()
+          .replace(/^["'`]|["'`]$/g, "");
         const commaIndex = source.indexOf(",", match.index);
         const braceIndex = source.indexOf("}", match.index);
         const expressionEnd =
@@ -342,11 +394,21 @@ async function checkFrontendTokens() {
       for (const [token, expected] of figmaAuthorityDeclarations) {
         if (token.startsWith("--type-") || token.startsWith("--font-weight-")) continue; // Verified by the shared typography schema gate.
         if (!source.includes(token + ": " + expected + ";")) {
-          report(file, source, 0, "Figma design authority drift: " + token + " must equal " + expected + ".");
+          report(
+            file,
+            source,
+            0,
+            "Figma design authority drift: " + token + " must equal " + expected + ".",
+          );
         }
       }
       if (!source.includes("--textarea-min-height: 10rem;")) {
-        report(file, source, 0, "Shared UI dimension authority drift: --textarea-min-height must equal 10rem.");
+        report(
+          file,
+          source,
+          0,
+          "Shared UI dimension authority drift: --textarea-min-height must equal 10rem.",
+        );
       }
       if (rel === "apps/frontend/src/styles/tokens.css") {
         for (const [token, expected] of [
@@ -355,7 +417,16 @@ async function checkFrontendTokens() {
           ["--modal-width-lg", "56rem"],
         ]) {
           if (!source.includes(token + ": " + expected + ";")) {
-            report(file, source, 0, "Frontend modal dimension authority drift: " + token + " must equal " + expected + ".");
+            report(
+              file,
+              source,
+              0,
+              "Frontend modal dimension authority drift: " +
+                token +
+                " must equal " +
+                expected +
+                ".",
+            );
           }
         }
       }
@@ -413,7 +484,8 @@ async function checkFrontendTokens() {
     const cssDesignPatterns = [
       {
         pattern: /\bborder-radius\s*:\s*([^;]+);/g,
-        allowedValue: (value) => value.startsWith("var(--radius-") || value.startsWith("var(--card-radius"),
+        allowedValue: (value) =>
+          value.startsWith("var(--radius-") || value.startsWith("var(--card-radius"),
         message: "CSS border-radius must reference the canonical Figma radius token authority.",
       },
       {
@@ -423,17 +495,24 @@ async function checkFrontendTokens() {
       },
       {
         pattern: /\bfont-size\s*:\s*([^;]+);/g,
-        allowedValue: (value) => value.includes("var(--type-") || value.includes("var(--typography-") || value.includes("var(--font-size-"),
+        allowedValue: (value) =>
+          value.includes("var(--type-") ||
+          value.includes("var(--typography-") ||
+          value.includes("var(--font-size-"),
         message: "CSS font-size must reference a canonical Figma typography token.",
       },
       {
         pattern: /\bline-height\s*:\s*([^;]+);/g,
-        allowedValue: (value) => value.startsWith("var(--type-") || value.startsWith("var(--typography-") || value.startsWith("var(--line-height-"),
+        allowedValue: (value) =>
+          value.startsWith("var(--type-") ||
+          value.startsWith("var(--typography-") ||
+          value.startsWith("var(--line-height-"),
         message: "CSS line-height must reference a canonical Figma typography token.",
       },
       {
         pattern: /\bletter-spacing\s*:\s*([^;]+);/g,
-        allowedValue: (value) => value.startsWith("var(--type-") || value.startsWith("var(--letter-spacing-"),
+        allowedValue: (value) =>
+          value.startsWith("var(--type-") || value.startsWith("var(--letter-spacing-"),
         message: "CSS letter-spacing must reference a canonical Figma typography token.",
       },
       {
@@ -451,7 +530,10 @@ async function checkFrontendTokens() {
     for (const match of source.matchAll(namedCssColorPattern)) {
       const line = lineTextAt(source, match.index);
       const isTokenDeclaration = /^\s*--[a-zA-Z0-9_-]+\s*:/.test(line);
-      if (!(isAuthorityFile && isTokenDeclaration) && !sourceException(source, match.index, "token")) {
+      if (
+        !(isAuthorityFile && isTokenDeclaration) &&
+        !sourceException(source, match.index, "token")
+      ) {
         report(
           file,
           source,
@@ -480,9 +562,10 @@ async function checkFrontendTokens() {
     for (const rule of cssDesignPatterns) {
       for (const match of source.matchAll(rule.pattern)) {
         const line = lineTextAt(source, match.index);
-        const value = String(match[1] ?? "").trim().replace(/^["']|["']$/g, "");
-        const isAuthorityDeclaration =
-          isAuthorityFile && /^\s*--[a-zA-Z0-9_-]+\s*:/.test(line);
+        const value = String(match[1] ?? "")
+          .trim()
+          .replace(/^["']|["']$/g, "");
+        const isAuthorityDeclaration = isAuthorityFile && /^\s*--[a-zA-Z0-9_-]+\s*:/.test(line);
         const isCanonicalTypographyStyle =
           rel === "packages/ui/src/typography.css" &&
           /^\s*letter-spacing\s*:\s*var\(--typography-[a-z-]+-letter-spacing\)/.test(line);
@@ -505,7 +588,8 @@ async function checkFrontendTokens() {
   const legalStyleFile = path.join(ROOT, "apps/frontend/src/components/LegalDocumentShell.css");
   const legalStyles = await fs.readFile(legalStyleFile, "utf8");
   const tokenSourceForAudit = await fs.readFile(
-    path.join(ROOT, "apps/frontend/src/styles/tokens.css"), "utf8",
+    path.join(ROOT, "apps/frontend/src/styles/tokens.css"),
+    "utf8",
   );
   const designAudit = analyzeDesignSources(
     {
@@ -519,21 +603,35 @@ async function checkFrontendTokens() {
       finding.type !== "magic-number" &&
       finding.type !== "unauthorized-definition" &&
       finding.type !== "cyclic-token"
-    ) continue;
+    )
+      continue;
     if (!finding.loc.startsWith("apps/frontend/src/components/LegalDocumentShell.css:")) continue;
     const line = Number(finding.loc.split(":").at(-1)) || 1;
-    const offset = legalStyles.split("\n").slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
-    report(legalStyleFile, legalStyles, offset, "Legal document design authority: " + finding.type + " (" + finding.detail + ").");
+    const offset =
+      legalStyles
+        .split("\n")
+        .slice(0, line - 1)
+        .join("\n").length + (line > 1 ? 1 : 0);
+    report(
+      legalStyleFile,
+      legalStyles,
+      offset,
+      "Legal document design authority: " + finding.type + " (" + finding.detail + ").",
+    );
   }
 
-  const tokenSource = await fs.readFile(path.join(ROOT, "apps/frontend/src/styles/tokens.css"), "utf8");
+  const tokenSource = await fs.readFile(
+    path.join(ROOT, "apps/frontend/src/styles/tokens.css"),
+    "utf8",
+  );
   const componentStylesSource = await fs.readFile(
     path.join(ROOT, "apps/frontend/src/styles/components.css"),
     "utf8",
   );
   const priorityPageTitleRule =
-    componentStylesSource.match(/\[data-priority-lcp="true"\]\s+\[data-slot="page-intro-title"\]\{([^}]*)\}/)?.[1] ??
-    "";
+    componentStylesSource.match(
+      /\[data-priority-lcp="true"\]\s+\[data-slot="page-intro-title"\]\{([^}]*)\}/,
+    )?.[1] ?? "";
   if (priorityPageTitleRule.includes("font-family:var(--font-family-body)")) {
     report(
       path.join(ROOT, "apps/frontend/src/styles/components.css"),
@@ -548,10 +646,22 @@ async function checkFrontendTokens() {
     "utf8",
   );
   const appSource = await fs.readFile(path.join(ROOT, "apps/frontend/src/App.tsx"), "utf8");
-  const pageShellSource = await fs.readFile(path.join(ROOT, "apps/frontend/src/layouts/PageShell.tsx"), "utf8");
-  const componentsCss = await fs.readFile(path.join(ROOT, "apps/frontend/src/styles/components.css"), "utf8");
-  const scrollbarCss = await fs.readFile(path.join(ROOT, "apps/frontend/src/components/CustomScrollbar.css"), "utf8");
-  const scrollbarSource = await fs.readFile(path.join(ROOT, "apps/frontend/src/components/CustomScrollbar.tsx"), "utf8");
+  const pageShellSource = await fs.readFile(
+    path.join(ROOT, "apps/frontend/src/layouts/PageShell.tsx"),
+    "utf8",
+  );
+  const componentsCss = await fs.readFile(
+    path.join(ROOT, "apps/frontend/src/styles/components.css"),
+    "utf8",
+  );
+  const scrollbarCss = await fs.readFile(
+    path.join(ROOT, "apps/frontend/src/components/CustomScrollbar.css"),
+    "utf8",
+  );
+  const scrollbarSource = await fs.readFile(
+    path.join(ROOT, "apps/frontend/src/components/CustomScrollbar.tsx"),
+    "utf8",
+  );
   const rootRule = foundationSource.match(/html\s*\{([^}]*)\}/)?.[1] ?? "";
   const bodyRule = foundationSource.match(/body\s*\{([^}]*)\}/)?.[1] ?? "";
   if (
@@ -586,7 +696,10 @@ async function checkFrontendTokens() {
     );
   }
 
-  const themeSource = await fs.readFile(path.join(ROOT, "apps/frontend/src/styles/themes.css"), "utf8");
+  const themeSource = await fs.readFile(
+    path.join(ROOT, "apps/frontend/src/styles/themes.css"),
+    "utf8",
+  );
   const bootstrapSource = await fs.readFile(path.join(ROOT, "apps/frontend/index.html"), "utf8");
   const tokenValue = (source, token) => {
     const start = source.indexOf(token + ":");
@@ -615,14 +728,40 @@ async function checkFrontendTokens() {
     const darkValue = tokenValue(tokenSource, darkToken);
     const lightValue = tokenValue(themeSource, lightToken);
     if (!darkValue || tokenValue(darkBootstrap, bootstrapToken) !== darkValue) {
-      report(path.join(ROOT, "apps/frontend/index.html"), bootstrapSource, Math.max(0, bootstrapSource.indexOf(bootstrapToken)), "Bootstrap theme mirror drift: " + bootstrapToken + " must match dark " + darkToken + ".");
+      report(
+        path.join(ROOT, "apps/frontend/index.html"),
+        bootstrapSource,
+        Math.max(0, bootstrapSource.indexOf(bootstrapToken)),
+        "Bootstrap theme mirror drift: " + bootstrapToken + " must match dark " + darkToken + ".",
+      );
     }
     if (!lightValue || tokenValue(lightBootstrap, bootstrapToken) !== lightValue) {
-      report(path.join(ROOT, "apps/frontend/index.html"), bootstrapSource, Math.max(0, bootstrapSource.indexOf(bootstrapToken)), "Bootstrap theme mirror drift: " + bootstrapToken + " must match light " + lightToken + ".");
+      report(
+        path.join(ROOT, "apps/frontend/index.html"),
+        bootstrapSource,
+        Math.max(0, bootstrapSource.indexOf(bootstrapToken)),
+        "Bootstrap theme mirror drift: " + bootstrapToken + " must match light " + lightToken + ".",
+      );
     }
   }
 }
 
+/** Sizes, shadows, repeated inline styles and hover handlers in TSX (#414). */
+async function checkInlineStyles() {
+  const sources = {};
+  for (const file of await frontendSourceFiles([".tsx"])) {
+    sources[normalize(path.relative(ROOT, file))] = await fs.readFile(file, "utf8");
+  }
+  for (const { rule, file, line, detail } of analyzeInlineStyles(sources)) {
+    const source = sources[file];
+    const index =
+      source
+        .split("\n")
+        .slice(0, line - 1)
+        .join("\n").length + (line > 1 ? 1 : 0);
+    report(path.join(ROOT, file), source, index, INLINE_MESSAGES[rule] + " (" + detail + ")");
+  }
+}
 
 async function checkFrontendArchiveBoundary() {
   const roots = [
@@ -641,10 +780,17 @@ async function checkFrontendArchiveBoundary() {
       }
       const source = await fs.readFile(file, "utf8");
       for (const match of source.matchAll(importPattern)) {
-        const specifier = String(match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").replaceAll("\\", "/");
+        const specifier = String(match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").replaceAll(
+          "\\",
+          "/",
+        );
         if (/(^|\/)archive(?:\/|$)/.test(specifier)) {
-          report(file, source, match.index,
-            "Active production code must not import from the frontend archive. Archive code is reference-only.");
+          report(
+            file,
+            source,
+            match.index,
+            "Active production code must not import from the frontend archive. Archive code is reference-only.",
+          );
         }
       }
     }
@@ -653,7 +799,9 @@ async function checkFrontendArchiveBoundary() {
 
 async function checkFrontendPyramid() {
   const frontendRoot = path.join(ROOT, "apps/frontend/src");
-  const sourceFiles = (await walk(frontendRoot)).filter((file) => /\.(?:ts|tsx|js|jsx)$/.test(file));
+  const sourceFiles = (await walk(frontendRoot)).filter((file) =>
+    /\.(?:ts|tsx|js|jsx)$/.test(file),
+  );
 
   const forbiddenAliasRoot = normalize(path.join("apps/frontend/src/components/ui"));
   const importPattern =
@@ -673,7 +821,10 @@ async function checkFrontendPyramid() {
     }
 
     for (const match of source.matchAll(importPattern)) {
-      const specifier = String(match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").replaceAll("\\", "/");
+      const specifier = String(match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").replaceAll(
+        "\\",
+        "/",
+      );
 
       if (specifier.includes("/components/ui") || specifier.endsWith("/components/ui")) {
         report(
@@ -693,7 +844,10 @@ async function checkFrontendPyramid() {
         );
       }
 
-      if (rel.includes("/components/domain/") && /(?:^|\/)(?:pages|layouts|composites)(?:\/|$)/.test(specifier)) {
+      if (
+        rel.includes("/components/domain/") &&
+        /(?:^|\/)(?:pages|layouts|composites)(?:\/|$)/.test(specifier)
+      ) {
         report(
           file,
           source,
@@ -718,7 +872,10 @@ async function checkFrontendPyramid() {
     if (!/\.(?:ts|tsx|js|jsx)$/.test(file)) continue;
     const source = await fs.readFile(file, "utf8");
     for (const match of source.matchAll(importPattern)) {
-      const specifier = String(match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").replaceAll("\\", "/");
+      const specifier = String(match[1] ?? match[2] ?? match[3] ?? match[4] ?? "").replaceAll(
+        "\\",
+        "/",
+      );
       if (specifier.includes("apps/frontend")) {
         report(
           file,
@@ -744,10 +901,7 @@ async function checkFrontendReuse() {
 
   const nativeInputTypes = new Set(["checkbox", "radio", "range", "file", "hidden", "color"]);
   const allowedNativeButtons = new Map([
-    [
-      "apps/backoffice/src/pages/Translations.tsx",
-      new Set(["table-cell-disclosure"]),
-    ],
+    ["apps/backoffice/src/pages/Translations.tsx", new Set(["table-cell-disclosure"])],
   ]);
 
   for (const file of pageFiles) {
@@ -784,7 +938,6 @@ async function checkFrontendReuse() {
   }
 }
 
-
 async function checkScrollbarArchitecture() {
   const tokensFile = path.join(ROOT, "apps/frontend/src/styles/tokens.css");
   const tokens = await fs.readFile(tokensFile, "utf8");
@@ -799,26 +952,54 @@ async function checkScrollbarArchitecture() {
     const entry = tokens.split("\n").find((line) => line.trim().startsWith(token + ":"));
     const actual = entry?.split(":").slice(1).join(":").trim().replace(/;$/, "");
     if (actual !== value) {
-      report(tokensFile, tokens, Math.max(0, tokens.indexOf(token)), "Scrollbar " + token + " must equal " + value);
+      report(
+        tokensFile,
+        tokens,
+        Math.max(0, tokens.indexOf(token)),
+        "Scrollbar " + token + " must equal " + value,
+      );
     }
   }
   const componentPath = path.join(ROOT, "apps/frontend/src/components/CustomScrollbar.tsx");
   const component = await fs.readFile(componentPath, "utf8");
-  if (!component.includes('className="custom-scrollbar__track"') || !component.includes('role="scrollbar"')) {
-    report(componentPath, component, 0, "The canonical custom scrollbar must provide an accessible track.");
+  if (
+    !component.includes('className="custom-scrollbar__track"') ||
+    !component.includes('role="scrollbar"')
+  ) {
+    report(
+      componentPath,
+      component,
+      0,
+      "The canonical custom scrollbar must provide an accessible track.",
+    );
   }
-  const allowedCss = new Set(["apps/frontend/src/components/CustomScrollbar.css", "apps/frontend/src/styles/tokens.css"]);
+  const allowedCss = new Set([
+    "apps/frontend/src/components/CustomScrollbar.css",
+    "apps/frontend/src/styles/tokens.css",
+  ]);
   for (const file of await frontendSourceFiles([".css", ".scss", ".tsx", ".ts", ".jsx", ".js"])) {
     const rel = normalize(path.relative(ROOT, file));
     const source = await fs.readFile(file, "utf8");
     if (/\.(css|scss)$/.test(rel) && !allowedCss.has(rel)) {
-      for (const match of source.matchAll(/::-(?:webkit|moz)-scrollbar(?:-[a-z-]+)?|scrollbar-(?:width|color)|--scrollbar-[a-z-]+\s*:/g)) {
-        report(file, source, match.index, "Scrollbar styling must be centralized in CustomScrollbar.css and global design tokens.");
+      for (const match of source.matchAll(
+        /::-(?:webkit|moz)-scrollbar(?:-[a-z-]+)?|scrollbar-(?:width|color)|--scrollbar-[a-z-]+\s*:/g,
+      )) {
+        report(
+          file,
+          source,
+          match.index,
+          "Scrollbar styling must be centralized in CustomScrollbar.css and global design tokens.",
+        );
       }
     }
     if (/\.(tsx?|jsx?)$/.test(rel) && rel !== "apps/frontend/src/components/CustomScrollbar.tsx") {
       for (const match of source.matchAll(/\brole\s*=\s*["']scrollbar["']/g)) {
-        report(file, source, match.index, "Scrollbar widgets must use the shared CustomScrollbar component.");
+        report(
+          file,
+          source,
+          match.index,
+          "Scrollbar widgets must use the shared CustomScrollbar component.",
+        );
       }
     }
   }
@@ -831,6 +1012,7 @@ if (mode === "all" || mode === "backend") {
 }
 if (mode === "all" || mode === "frontend-tokens") {
   await checkFrontendTokens();
+  await checkInlineStyles();
 }
 if (mode === "all" || mode === "frontend-reuse") {
   await checkFrontendArchiveBoundary();

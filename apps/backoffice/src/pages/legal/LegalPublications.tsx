@@ -1,6 +1,6 @@
 import type React from "react";
 import { useMemo, useState } from "react";
-import { useUiText } from "../i18n/ui";
+import { useUiText } from "../../i18n/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, InputControl, SelectControl } from "@fitvibe/ui";
 import {
@@ -8,7 +8,7 @@ import {
   type LegalChangeClass,
   type LegalDocumentType,
   type LegalUserAction,
-} from "../services/api";
+} from "../../services/api";
 
 const ACTIONS_BY_DOCUMENT: Record<LegalDocumentType, LegalUserAction[]> = {
   terms: ["accept"],
@@ -26,7 +26,7 @@ const LegalPublicationsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["legal-publications"],
+    queryKey: ["legal", "publications"],
     queryFn: () => legalPublicationsApi.list(),
   });
 
@@ -43,7 +43,7 @@ const LegalPublicationsPage: React.FC = () => {
       }),
     onSuccess: () => {
       setError(null);
-      void queryClient.invalidateQueries({ queryKey: ["legal-publications"] });
+      void queryClient.invalidateQueries({ queryKey: ["legal"] });
     },
     onError: (err: unknown) => {
       const message =
@@ -72,11 +72,7 @@ const LegalPublicationsPage: React.FC = () => {
 
   return (
     <div className="grid grid--gap-lg">
-      <div>
-        <h1>{t("legal.title")}</h1>
-        <p className="text-secondary">{t("legal.description")}</p>
-      </div>
-
+      <p className="text-secondary">{t("legal.publicationsHelp")}</p>
       <section className="card">
         <div className="card-content grid grid--gap-md">
           <h2>{t("legal.publishDraft")}</h2>

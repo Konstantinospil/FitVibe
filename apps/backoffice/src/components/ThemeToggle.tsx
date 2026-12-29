@@ -18,14 +18,14 @@ const ThemeToggle: React.FC = () => {
         alignItems: "center",
         justifyContent: "center",
         background: colors.surface,
-        border: `1px solid ${colors.border}`,
+        border: `var(--control-border-width) solid ${colors.border}`,
         borderRadius: "var(--radius-full)",
         color: colors.textSecondary,
         fontSize: "var(--type-supporting-size)",
-        padding: "0.5rem 0.85rem",
+        padding: "var(--space-xs) var(--space-sm)",
         cursor: "pointer",
         transition: "background 150ms ease, color 150ms ease",
-        gap: "0.5rem",
+        gap: "var(--space-xs)",
       }}
       aria-label={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
       title={theme === "dark" ? t("theme.toLight") : t("theme.toDark")}

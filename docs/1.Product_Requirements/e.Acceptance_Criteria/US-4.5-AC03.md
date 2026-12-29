@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.5-AC03  
 **Story ID**: [US-4.5](../d.User_stories/US-4.5-planner-testing.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
@@ -30,14 +30,12 @@ E2E tests verify complete planner user workflows.
 
 ## Evidence Required
 
-- E2E test results
-- UI screenshots
+- `tests/frontend/e2e/planner-workflow.spec.cjs`: "create, guard a stale edit, activate, follow in the calendar and archive a plan"
+- `tests/frontend/e2e/calendar-scheduling.spec.cjs`: "month view: drag a workout to another day, keeping its time, within the re-render budget"; "conflicts are refused before saving, and the server re-validates with 422"; "touch: drag the resize handle in the day view"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +47,4 @@ E2E tests verify complete planner user workflows.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

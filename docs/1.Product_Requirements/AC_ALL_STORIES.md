@@ -436,14 +436,14 @@
 
 ### US-3.1-AC03
 
-**Criterion**: Feed supports sorting by date (default), popularity (likes), and relevance; sort parameter ?sort=date|popularity|relevance.
+**Criterion**: Feed supports sorting by date (default), popularity (nods) and relevance through `?sort=date|popularity|relevance`. Relevance orders search results (`?q=`) by where the text matches: the title first, then an exercise, then the athlete's name. Within each, a whole match comes before one at the start, and that before one elsewhere. Equal matches, and a request without a search text, are sorted by date (ADR-070).
 
 - **Test Method**: E2E
 - **Evidence Required**: Sort functionality tests, sorted feed screenshots
 
 ### US-3.1-AC04
 
-**Criterion**: Feed response time p95 ≤400ms per PRD performance targets; feed is cached for 30s via NGINX edge caching.
+**Criterion**: Feed response time p95 ≤400ms per PRD performance targets. The feed is not kept in a shared cache, because each answer depends on the signed-in athlete (ADR-070).
 
 - **Test Method**: Performance
 - **Evidence Required**: Performance metrics, cache hit ratio
@@ -479,7 +479,7 @@
 
 ### US-3.3-AC02
 
-**Criterion**: Like counts update in real-time within ≤500ms; like count displayed on feed items and session details.
+**Criterion**: Nod counts on feed cards and in the workout dialog change as soon as the athlete nods or takes the nod back, and are restored if the request fails; the feed and Billboard reload straight after the server's answer.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Count update tests, UI screenshots, API response times
@@ -511,14 +511,14 @@
 
 ### US-3.4-AC02
 
-**Criterion**: Comments are displayed with author info, timestamp, and proper formatting; comments list paginated (default 20 per page).
+**Criterion**: Comments are displayed with author info, timestamp, and proper formatting; comments list paginated (default 50 per page, at most 200).
 
 - **Test Method**: E2E
 - **Evidence Required**: Comment display tests, comment list screenshots
 
 ### US-3.4-AC03
 
-**Criterion**: Comment owners and session owners can delete comments via DELETE /api/v1/comments/:commentId; deleted comments are soft-deleted (deleted_at set).
+**Criterion**: Comment owners and session owners can delete comments via DELETE /api/v1/feed/comments/:commentId; deleted comments are soft-deleted (deleted_at set).
 
 - **Test Method**: E2E
 - **Evidence Required**: Comment deletion tests, access control verification
@@ -561,7 +561,7 @@
 
 ### US-3.6-AC01
 
-**Criterion**: Users can clone public sessions via POST /api/v1/sessions/:id/clone or POST /api/v1/feed/session/:sessionId/clone; cloned session created as planned session for current user.
+**Criterion**: Users can copy another athlete's shared session via POST /api/v1/feed/session/:sessionId/clone; the copy is a planned session of the current user. POST /api/v1/sessions/:id/clone copies only the user's own sessions and answers 404 for others.
 
 - **Test Method**: Integration + E2E
 - **Evidence Required**: Clone functionality tests, cloned session verification

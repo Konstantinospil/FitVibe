@@ -1,9 +1,11 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 
 import { env } from "../../config/env.js";
+import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { HttpError } from "../../utils/http.js";
 import { isSessionActiveForUser } from "./auth.state.repository.js";
 import { verifyAccess } from "./auth.session-tokens.js";
+import { enforceMinimumAge } from "./minimum-age.guard.js";
 import { enforceAdministratorMfa } from "./administrator-mfa.guard.js";
 
 function bearerToken(header?: string | null): string | null {
@@ -45,9 +47,27 @@ export async function authenticateAccessToken(
   // Test ownership: #557. Every protected route using requireAccessToken
   // must enforce current administrator MFA state, not just /api/v1/admin.
   // This runs only after JWT and backing-session validation.
-  await enforceAdministratorMfa(req, _res, next);
+  await enforceAdministratorMfa(req, _res, (error?: unknown) => {
+    if (error) {
+      next(error);
+      return;
+    }
+    void enforceMinimumAge(req, _res, next);
+  });
 }
 
 export const requireAccessToken: RequestHandler = (req, res, next): void => {
   void authenticateAccessToken(req, res, next);
+};
+
+/**
+ * For accepting the terms only: someone whose sign-in was refused has no access token,
+ * but holds a pass, which the handler checks (ADR-078). A valid access token wins.
+ */
+export const accessTokenOrTermsPass: RequestHandler = (req, res, next): void => {
+  const cookies = req.cookies as Record<string, unknown> | undefined;
+  const pass = cookies?.[AUTH_SECURITY_POLICY.termsAcceptance.cookieName];
+  requireAccessToken(req, res, (error?: unknown) => {
+    next(error && !pass ? error : undefined);
+  });
 };

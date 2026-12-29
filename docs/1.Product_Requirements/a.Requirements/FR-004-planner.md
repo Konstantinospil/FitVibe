@@ -5,12 +5,14 @@
 **Requirement ID**: FR-004  
 **Type**: Functional Requirement  
 **Title**: Planner  
-**Status**: Progressing  
+**Status**: Done  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2025-11-21  
-**Updated**: 2026-12-04
+**Updated**: 2026-12-28
+
+> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-4.1 to US-4.6 is Verified; each one names its tests and CI run.
 
 ---
 
@@ -122,5 +124,5 @@ Added 2026-12-04 ([ADR-052](../../2.Technical_Design_Document/2.f.Architectural_
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-28  
 **Next Review**: 2025-02-21

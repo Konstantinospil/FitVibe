@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.4-AC02  
 **Story ID**: [US-4.4](../d.User_stories/US-4.4-mobile-touch-gestures.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: E2E mobile emu  
 **Created**: 2025-01-21  
@@ -30,14 +30,11 @@ E2E tests on mobile emulator verify responsiveness and usability.
 
 ## Evidence Required
 
-- Mobile UI screenshots
-- Usability tests
+- `tests/frontend/e2e/calendar-scheduling.spec.cjs`: "the calendar fits a 320 px screen in every view (US-4.4-AC02)"
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstantinospil/FitVibe/actions/runs/52328258659) (pull request #809 at `d22f8cbd`, all jobs green), with the tests named above.
 
 ## Related Artifacts
 
@@ -49,6 +46,4 @@ E2E tests on mobile emulator verify responsiveness and usability.
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

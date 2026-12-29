@@ -37,7 +37,9 @@ import {
 } from "./auth.schemas.js";
 import type { z } from "zod";
 import type { LoginContext } from "./auth.types.js";
+import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { HttpError } from "../../utils/http.js";
+import { redeemTermsPass, TERMS_PASS_TTL_SECONDS, TermsOutdatedError } from "./auth.legal-gate.js";
 import {
   accessTokenTtlForRole,
   refreshTokenTtlForRole,
@@ -48,6 +50,9 @@ import { extractClientIp } from "../../utils/ip-extractor.js";
 import { prepareRegistrationAvatar } from "./auth.registration-avatar.service.js";
 import { getRegistrationOptions } from "./auth.registration-options.service.js";
 import { hashRegistrationEmail } from "./auth.registration-email.js";
+
+/** Express takes a cookie's age in milliseconds; token lifetimes are in seconds. */
+const MS_PER_SECOND = 1000;
 
 function authCookieOptions(maxAge?: number) {
   return {
@@ -64,18 +69,43 @@ function setRefreshCookie(res: Response, token: string, role: string) {
   res.cookie(
     env.REFRESH_COOKIE_NAME,
     token,
-    authCookieOptions(refreshTokenTtlForRole(role) * 1000),
+    authCookieOptions(refreshTokenTtlForRole(role) * MS_PER_SECOND),
   );
 }
 
 function setAccessCookie(res: Response, token: string, ttlSeconds: number) {
-  res.cookie(env.ACCESS_COOKIE_NAME, token, authCookieOptions(ttlSeconds * 1000));
+  res.cookie(env.ACCESS_COOKIE_NAME, token, authCookieOptions(ttlSeconds * MS_PER_SECOND));
 }
 
 function clearAuthCookies(res: Response) {
   const options = authCookieOptions();
   res.clearCookie(env.REFRESH_COOKIE_NAME, options);
   res.clearCookie(env.ACCESS_COOKIE_NAME, options);
+}
+
+const TERMS_PASS_COOKIE = AUTH_SECURITY_POLICY.termsAcceptance.cookieName;
+
+/** Only the terms routes receive the pass. */
+function termsPassCookieOptions(maxAge?: number) {
+  return { ...authCookieOptions(maxAge), path: "/api/v1/auth/terms" };
+}
+
+/** Passes the error on. If only the terms are missing, the answer also lets the person accept them. */
+async function refuseSignIn(error: unknown, res: Response, next: NextFunction): Promise<void> {
+  if (error instanceof TermsOutdatedError) {
+    try {
+      const pass = await error.issuePass();
+      res.cookie(
+        TERMS_PASS_COOKIE,
+        pass,
+        termsPassCookieOptions(TERMS_PASS_TTL_SECONDS * MS_PER_SECOND),
+      );
+    } catch (passError) {
+      next(passError);
+      return;
+    }
+  }
+  next(error);
 }
 
 function bearerToken(header?: string): string | null {
@@ -320,7 +350,7 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
     res.json(response);
     return;
   } catch (error) {
-    next(error);
+    await refuseSignIn(error, res, next);
   }
 }
 
@@ -359,7 +389,7 @@ export async function verify2FALogin(
     res.json(response);
     return;
   } catch (error) {
-    next(error);
+    await refuseSignIn(error, res, next);
   }
 }
 
@@ -391,7 +421,7 @@ export async function refresh(req: Request, res: Response, next: NextFunction): 
     res.json({ user });
     return;
   } catch (error) {
-    next(error);
+    await refuseSignIn(error, res, next);
   }
 }
 
@@ -528,15 +558,26 @@ export async function revokeSessions(
   }
 }
 
+/**
+ * Accepts the current terms, for a signed-in person or with the pass of a refused
+ * sign-in. The pass doesn't sign anyone in: they sign in again afterwards (ADR-078).
+ */
 export async function acceptTerms(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    const authUser = getAuthenticatedUser(req);
-    const userId = authUser?.sub;
+    const pass = req.cookies?.[TERMS_PASS_COOKIE] as string | undefined;
+    const signedInUserId = getAuthenticatedUser(req)?.sub;
+    if (!signedInUserId && !pass) {
+      throw new HttpError(401, "UNAUTHENTICATED", "UNAUTHENTICATED");
+    }
+    AcceptTermsSchema.parse(req.body); // Validate the payload before a pass is used up
+    const userId = signedInUserId ?? (pass ? await redeemTermsPass(pass) : null);
     if (!userId) {
       throw new HttpError(401, "UNAUTHENTICATED", "UNAUTHENTICATED");
     }
-    AcceptTermsSchema.parse(req.body); // Validate payload
     await doAcceptTerms(userId);
+    if (pass) {
+      res.clearCookie(TERMS_PASS_COOKIE, termsPassCookieOptions());
+    }
     res.status(200).json({ message: "Terms accepted successfully" });
     return;
   } catch (error) {

@@ -9,7 +9,7 @@
 **Story Points**: 3  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2026-09-25
+**Updated**: 2026-12-28
 
 ---
 
@@ -21,7 +21,7 @@
 
 ## Description
 
-All logs are structured JSON with required operational fields such as timestamp, level, request/correlation ID, route, status, and latency. Raw user identifiers and other PII must not be logged. Where actor-level correlation is operationally necessary, only a one-way hashed actor identifier may be emitted. Correlation IDs are propagated across services and remain the primary key for request tracing.
+All logs are structured JSON with required operational fields such as timestamp, level, request/correlation ID, route, status, and latency. Raw user identifiers and other PII must not be logged. Where actor-level correlation is operationally necessary, only a one-way keyed hash is written (ADR-077). Correlation IDs are propagated across services and remain the primary key for request tracing.
 
 ## Related Acceptance Criteria
 

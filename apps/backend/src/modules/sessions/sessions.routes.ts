@@ -8,6 +8,7 @@ import {
   updateSessionHandler,
   deleteSessionHandler,
   reopenSessionHandler,
+  correctSessionHandler,
   cloneSessionHandler,
   applyRecurrenceHandler,
   getSessionEstimateHandler,
@@ -80,6 +81,12 @@ sessionsRouter.post(
   rateLimit("sessions_reopen"),
   requireAccessToken,
   asyncHandler(reopenSessionHandler),
+);
+sessionsRouter.post(
+  "/:id/correct",
+  rateLimit("sessions_correct"),
+  requireAccessToken,
+  asyncHandler(correctSessionHandler),
 );
 sessionsRouter.post(
   "/:id/clone",

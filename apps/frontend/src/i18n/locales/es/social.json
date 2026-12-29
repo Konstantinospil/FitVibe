@@ -1,0 +1,50 @@
+{
+  "title": "Social",
+  "intro": "Lo que compartes por enlace y a quién has bloqueado.",
+  "back": "Volver al panel",
+  "links": {
+    "title": "Mis enlaces",
+    "description": "Cada enlace funciona para atletas con sesión iniciada hasta que lo revoques. Muestra el entrenamiento tal como lo planeaste, nunca tus resultados ni tus notas.",
+    "untitled": "Entrenamiento",
+    "completed": "Completado el {{date}}",
+    "empty": "No tienes enlaces. Abre un entrenamiento completado para crear uno.",
+    "loading": "Cargando enlaces…",
+    "error": "No se pudieron cargar tus enlaces."
+  },
+  "blocked": {
+    "title": "Atletas bloqueados",
+    "description": "No ven lo que compartes o comentas y tú no ves lo suyo. A nadie se le avisa de que está bloqueado.",
+    "since": "Bloqueado el {{date}}",
+    "unblock": "Desbloquear",
+    "unblockFor": "Desbloquear a {{name}}",
+    "empty": "No has bloqueado a nadie.",
+    "loading": "Cargando atletas bloqueados…",
+    "error": "No se pudieron cargar los atletas bloqueados.",
+    "unblockError": "No ha funcionado. Inténtalo de nuevo."
+  },
+  "shared": {
+    "title": "Entrenamiento compartido",
+    "by": "Compartido por {{name}}",
+    "byAt": "Compartido por {{name}} · completado el {{date}}",
+    "own": "Este es tu propio enlace. Así lo ven los demás.",
+    "planned": "Entrenamiento planificado",
+    "loading": "Cargando el entrenamiento…",
+    "notFound": "Este enlace no funciona. Puede que se haya revocado o que el entrenamiento ya no se comparta.",
+    "error": "No se pudo cargar el entrenamiento.",
+    "home": "Ir a Inicio"
+  },
+  "link": {
+    "title": "Enlace para compartir",
+    "description": "El enlace muestra a atletas con sesión iniciada este entrenamiento tal como se planeó, sin tus resultados ni tus notas. Funciona hasta que lo revoques.",
+    "create": "Crear enlace",
+    "show": "Mostrar enlace",
+    "address": "Dirección del enlace",
+    "copy": "Copiar enlace",
+    "revoke": "Revocar enlace",
+    "copied": "Copiado.",
+    "copyError": "Aquí no se pudo copiar. La dirección está marcada para que la copies tú.",
+    "revokeError": "No se pudo revocar el enlace. Inténtalo de nuevo.",
+    "createError": "No se pudo crear el enlace. Inténtalo de nuevo.",
+    "ageRestricted": "Compartir es solo para adultos. Lo decide tu fecha de nacimiento en los ajustes."
+  }
+}

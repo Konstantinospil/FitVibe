@@ -4,21 +4,23 @@
 
 **AC ID**: US-3.6-AC01  
 **Story ID**: [US-3.6](../d.User_stories/US-3.6-session-cloning.md)  
-**Status**: Proposed  
+**Status**: Verified  
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-28
 
 ---
 
 ## Criterion
 
-Users can clone public sessions via POST /api/v1/sessions/:id/clone or POST /api/v1/feed/session/:sessionId/clone; cloned session created as planned session for current user.
+Users can copy another athlete's shared session via POST /api/v1/feed/session/:sessionId/clone; the copy is a planned session of the current user. POST /api/v1/sessions/:id/clone copies only the user's own sessions and answers 404 for others.
+
+> The route differs from the first version of this criterion. ADR-079 records the decision.
 
 **SMART Criteria Checklist**:
 
-- **Specific**: Clear API endpoints and clone behavior
+- **Specific**: Which route copies whose sessions
 - **Measurable**: Cloned session created as planned session
 - **Achievable**: Standard clone pattern
 - **Relevant**: Core functionality for content reuse
@@ -35,9 +37,10 @@ Integration tests verify clone functionality and E2E tests verify complete workf
 
 ## Verification
 
-- [ ] Criterion is specific and measurable
-- [ ] Test method is appropriate
-- [ ] Evidence requirements are clear
+Verified on 2026-12-27 by these tests, which run in the CI of [pull request #805](https://github.com/Konstantinospil/FitVibe/pull/805):
+
+- `tests/backend/integration/community-criteria.integration.test.ts`: a planned copy through the feed, and 404 on the other route
+- `tests/frontend/e2e/community.spec.cjs`: copying from Home
 
 ## Related Artifacts
 
@@ -49,6 +52,4 @@ Integration tests verify clone functionality and E2E tests verify complete workf
 
 ---
 
-**Last Updated**: 2025-01-21  
-**Verified By**: {Name/Team}  
-**Verified Date**: {YYYY-MM-DD}
+**Last Updated**: 2026-12-28

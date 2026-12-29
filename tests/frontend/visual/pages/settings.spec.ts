@@ -73,4 +73,32 @@ test.describe("Settings Page Visual Tests", () => {
       });
     });
   }
+
+  test("settings — every switch toggles without moving the page shell", async ({
+    page,
+  }, testInfo) => {
+    skipUnlessMatrix(testInfo, { themes: ["light"], viewports: ["xs", "lg"] });
+    await prepareVisualPage(page, testInfo, { authenticated: true });
+    await dismissTwoFactorInvitation(page);
+    await gotoAuthenticated(page, "/settings");
+    await expect(page.locator("main h1")).toBeVisible();
+
+    const shell = page.locator('[data-component="page-shell"]');
+    const shellTop = () => shell.evaluate((element) => element.getBoundingClientRect().top);
+    // Necessary cookies are always on, so that switch is disabled. It also shows
+    // that the cookie panel, the last one with switches, has loaded.
+    const switches = page.locator('main [data-component="switch"]');
+    await expect(switches.and(page.locator('[data-state="disabled"]'))).toHaveCount(1);
+
+    for (const control of await switches.and(page.locator(':not([data-state="disabled"])')).all()) {
+      const input = control.getByRole("switch");
+      const checked = await input.isChecked();
+      // Users press the label: the native input is visually hidden. Focusing it
+      // must scroll the content viewport, never the document around the shell.
+      await control.locator("label").click();
+      await expect(input).toBeChecked({ checked: !checked });
+      await expect(control.locator("label")).toBeInViewport();
+      expect(await shellTop()).toBe(0);
+    }
+  });
 });

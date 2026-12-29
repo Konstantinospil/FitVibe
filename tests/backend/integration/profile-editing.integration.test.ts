@@ -208,6 +208,19 @@ describeWithTestDatabase("Integration: Profile Editing", () => {
     expect(tooLong.body.error?.code).toBe("E.VALIDATION_ERROR");
   });
 
+  it("keeps a longer name from before the limit until it is changed (ADR-079)", async () => {
+    const earlier = "n".repeat(50);
+    await db("profiles").where({ user_id: userId }).update({ alias: earlier });
+    const change = (body: object) =>
+      request(app).patch("/api/v1/users/me").set("Authorization", `Bearer ${authToken}`).send(body);
+
+    const bio = await change({ bio: "Still here" });
+    expect(bio.status).toBe(200);
+    expect(bio.body).toMatchObject({ profile: { bio: "Still here", alias: earlier } });
+    expect((await change({ alias: "n".repeat(33) })).status).toBe(422);
+    expect((await change({ alias: "shorter-name" })).status).toBe(200);
+  });
+
   it("should reject weight outside valid kg-equivalent range", async () => {
     // Test weight too low
     const responseLow = await request(app)

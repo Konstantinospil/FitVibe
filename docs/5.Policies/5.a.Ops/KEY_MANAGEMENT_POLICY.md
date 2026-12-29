@@ -20,6 +20,7 @@ Applies to the following key types:
 
 - **JWT signing keys** (RSA 4096-bit or ECDSA P-256)
 - **Database encryption keys** (AES-256)
+- **2FA secret encryption key** (`TOTP_ENCRYPTION_KEY`, AES-256). The key for user hashes in the logs is derived from it (ADR-077), so a rotation also changes those hashes
 - **Transport Layer Security (TLS) certificates**
 - **Infrastructure secrets** (Docker, GitHub Actions, Prometheus, Grafana)
 

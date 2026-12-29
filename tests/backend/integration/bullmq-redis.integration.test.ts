@@ -70,6 +70,19 @@ describeRedis("BullMQ Redis integration", () => {
     );
   });
 
+  it("runs a recurring job again and again from one schedule", async () => {
+    const job = { name: "retention.sweep", payload: { recurring: true } };
+    await service.scheduleRecurring(job, 200);
+    // A restart registers the same job again; that must not double it.
+    await service.scheduleRecurring(job, 200);
+
+    await waitFor(async () => (await service.getQueueStats("retention.sweep")).completed >= 3);
+
+    const schedules = await redis.zcard("bull:retention.sweep:repeat");
+    expect(schedules).toBe(1);
+    expect(mockExecuteSharedJob).toHaveBeenCalledWith("retention.sweep", { recurring: true });
+  });
+
   it("retries a failing job and retains the terminal failure", async () => {
     await service.enqueue(
       {

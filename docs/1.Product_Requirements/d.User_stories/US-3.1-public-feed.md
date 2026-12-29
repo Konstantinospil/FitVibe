@@ -43,7 +43,7 @@ Users need access to a public feed displaying public sessions from all users. Th
 
 - Feed response time p95 ≤400ms
 - Pagination: default 20, max 100
-- Cached for 30s via NGINX edge caching
+- Not kept in a shared cache; sorted by date, popularity or relevance (ADR-070)
 
 ## Test Strategy
 

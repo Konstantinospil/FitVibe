@@ -11,22 +11,29 @@ export function dateYearsAgo(years: number, today: Date = new Date()): string {
 }
 
 /**
- * The dates of birth the server accepts today: an age within
- * `ACCOUNT_LIMITS.minAgeYears`–`maxAgeYears` (the same rule as registration and
- * the set-once route, `dateOfBirthSchema` on the server).
+ * The dates of birth the server accepts today, for registration and the set-once route
+ * (`dateOfBirthSchema` on the server). The minimum age comes from the server. While it
+ * is unknown, only dates in the future are left out, and the server decides.
  */
-export function dateOfBirthBounds(today: Date = new Date()): { min: string; max: string } {
+export function dateOfBirthBounds(
+  minimumAgeYears: number | undefined,
+  today: Date = new Date(),
+): { min: string; max: string } {
   return {
     min: dateYearsAgo(ACCOUNT_LIMITS.maxAgeYears, today),
-    max: dateYearsAgo(ACCOUNT_LIMITS.minAgeYears, today),
+    max: dateYearsAgo(minimumAgeYears ?? 0, today),
   };
 }
 
 /** Whether `value` is a `YYYY-MM-DD` date within {@link dateOfBirthBounds}. */
-export function isDateOfBirthInRange(value: string, today: Date = new Date()): boolean {
+export function isDateOfBirthInRange(
+  value: string,
+  minimumAgeYears: number | undefined,
+  today: Date = new Date(),
+): boolean {
   if (!ISO_DATE_PATTERN.test(value)) {
     return false;
   }
-  const { min, max } = dateOfBirthBounds(today);
+  const { min, max } = dateOfBirthBounds(minimumAgeYears, today);
   return value >= min && value <= max;
 }
