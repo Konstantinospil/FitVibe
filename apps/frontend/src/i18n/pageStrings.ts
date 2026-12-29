@@ -3,8 +3,8 @@
  * fetch them. The app strings (`common.json`) are downloaded by every page, so a
  * long section that belongs to one page costs all the others start-up time.
  *
- * - The Terms and Privacy documents: unpublished (legacy) legal documents render
- *   from them. The cookie policy ships with the app strings (`cookie.json`), which
+ * - The Terms and Privacy pages: the labels of their consent buttons. The document
+ *   itself always comes from the server (ADR-080). The cookie policy ships with the app strings (`cookie.json`), which
  *   every page already has.
  * - Settings, Insights, the live workout, badges (also on the Dashboard), points
  *   history, share links (Social, the shared workout, a workout's page) and the
