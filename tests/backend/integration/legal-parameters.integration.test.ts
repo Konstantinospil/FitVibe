@@ -2,6 +2,7 @@
  * Values with a legal effect and the texts that quote them, changed by a legal officer
  * while the server runs (ADR-080, US-19.4).
  */
+import type { Response } from "express";
 import { authenticator } from "@otplib/preset-default";
 import request from "supertest";
 import app from "../../../apps/backend/src/app.js";
@@ -19,6 +20,13 @@ import {
 } from "../../setup/test-helpers.js";
 import { getTestValidPassword } from "../test-helpers/test-passwords.js";
 import { signInNewAthlete, type SignedInAthlete } from "../test-helpers/athlete-session.js";
+
+// The ZIP library is ESM-only and can't be loaded inside Jest; the rest of the export runs.
+jest.mock("../../../apps/backend/src/modules/users/user-data-archive.service.js", () => ({
+  writeUserDataArchive: jest.fn(async (res: Response, data: unknown) => {
+    res.end(JSON.stringify(data));
+  }),
+}));
 
 const DAY_MS = 86_400_000;
 const REASON = "Advice of 29 December";
@@ -266,7 +274,14 @@ describeWithTestDatabase("Integration: legal parameters", () => {
     expect(refused.body.error.code).toBe("E.USER.BELOW_MINIMUM_AGE");
     expect((await plan(adult)).status).toBe(201);
     expect((await send("get", "/plans", young.bearer)).status).toBe(200);
-    expect((await send("get", "/users/me/export", young.bearer)).status).toBe(200);
+    const exported = await send("get", "/users/me/export", young.bearer)
+      .buffer(true)
+      .parse((res, done) => {
+        let text = "";
+        res.on("data", (chunk: Buffer) => (text += chunk.toString()));
+        res.on("end", () => done(null, text));
+      });
+    expect([exported.status, String(exported.body).includes(young.userId)]).toEqual([200, true]);
     const status = (bearer: string) => send("get", "/auth/legal-documents/status", bearer);
     expect((await status(young.bearer)).body.pausedUntilAgeYears).toBe(16);
     expect((await status(adult.bearer)).body.pausedUntilAgeYears).toBeNull();
