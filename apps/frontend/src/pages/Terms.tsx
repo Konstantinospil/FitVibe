@@ -56,7 +56,7 @@ const Terms: React.FC = () => {
       setStatus(next.terms);
       void navigate("/", { replace: true });
     } catch {
-      toast.error(t("terms.consent.acceptError"));
+      toast.error(t("legalConsent.terms.acceptError"));
     } finally {
       setIsWorking(false);
     }
@@ -69,7 +69,7 @@ const Terms: React.FC = () => {
       await signOut();
       void navigate("/login", { replace: true });
     } catch {
-      toast.error(t("terms.consent.revokeError"));
+      toast.error(t("legalConsent.terms.revokeError"));
       setShowRevokeConfirm(false);
     } finally {
       setIsWorking(false);
@@ -79,11 +79,11 @@ const Terms: React.FC = () => {
   const footerAction =
     isAuthenticated && status?.needsAcceptance ? (
       <Button variant="primary" onClick={() => void handleAccept()} isLoading={isWorking}>
-        {isWorking ? t("terms.consent.accepting") : t("terms.consent.accept")}
+        {isWorking ? t("legalConsent.terms.accepting") : t("legalConsent.terms.accept")}
       </Button>
     ) : isAuthenticated && status && !status.needsAcceptance ? (
       <Button variant="danger" onClick={() => setShowRevokeConfirm(true)} disabled={isWorking}>
-        {t("terms.consent.revoke")}
+        {t("legalConsent.terms.revoke")}
       </Button>
     ) : undefined;
 
@@ -97,10 +97,10 @@ const Terms: React.FC = () => {
 
       <ConfirmDialog
         isOpen={showRevokeConfirm}
-        title={t("terms.consent.revokeConfirm.title")}
-        message={t("terms.consent.revokeConfirm.message")}
-        confirmLabel={t("terms.consent.revokeConfirm.confirm")}
-        cancelLabel={t("terms.consent.revokeConfirm.cancel")}
+        title={t("legalConsent.terms.revokeConfirm.title")}
+        message={t("legalConsent.terms.revokeConfirm.message")}
+        confirmLabel={t("legalConsent.terms.revokeConfirm.confirm")}
+        cancelLabel={t("legalConsent.terms.revokeConfirm.cancel")}
         variant="warning"
         onConfirm={() => void handleRevoke()}
         onCancel={() => setShowRevokeConfirm(false)}

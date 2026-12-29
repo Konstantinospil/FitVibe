@@ -16,8 +16,7 @@ const OWNERS: Record<string, string[]> = {
   trackingConsent: ["pages/Journal.tsx", "pages/Settings.tsx"],
   correctWorkout: ["pages/CorrectWorkout.tsx"],
   progressPhotos: ["components/profile/loadMeasurementsPanel.ts"],
-  terms: ["pages/Terms.tsx"],
-  privacy: ["pages/Privacy.tsx"],
+  legalConsent: ["pages/Terms.tsx", "pages/Privacy.tsx"],
 };
 
 const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g;

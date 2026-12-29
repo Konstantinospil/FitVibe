@@ -4,7 +4,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import PublicPageLayout from "../components/PublicPageLayout";
 import Login from "../pages/Login";
 import { LoadingFallback } from "../components/LoadingFallback";
-import { ensureLegalTranslationsLoaded, loadFullTranslations } from "../i18n/config";
+import { ensurePageStringsLoaded, loadFullTranslations } from "../i18n/config";
 
 const TwoFactorVerificationLogin = lazy(() => import("../pages/TwoFactorVerificationLogin"));
 const Register = lazy(() => import("../pages/Register"));
@@ -17,19 +17,19 @@ const ResetPassword = lazy(async () => {
   const [module] = await Promise.all([import("../pages/ResetPassword"), loadFullTranslations()]);
   return module;
 });
-// Each legal page's consent strings live in its own bundle (terms.json,
-// privacy.json), which no other page loads. Fetch it with the page chunk.
+// The consent buttons of the legal pages have a bundle of their own, which no other
+// page loads. Fetch it with the page chunk.
 const Terms = lazy(async () => {
   const [module] = await Promise.all([
     import("../pages/Terms"),
-    ensureLegalTranslationsLoaded("terms"),
+    ensurePageStringsLoaded("legalConsent"),
   ]);
   return module;
 });
 const Privacy = lazy(async () => {
   const [module] = await Promise.all([
     import("../pages/Privacy"),
-    ensureLegalTranslationsLoaded("privacy"),
+    ensurePageStringsLoaded("legalConsent"),
   ]);
   return module;
 });

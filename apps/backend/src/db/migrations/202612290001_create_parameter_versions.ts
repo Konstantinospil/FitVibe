@@ -37,6 +37,38 @@ async function replaceInTexts(
   }
 }
 
+/**
+ * The labels of the consent buttons move out of the documents: a legal officer edits the
+ * documents, and the app must not download a whole document for its buttons. Their keys
+ * may start with the name of the document or not.
+ */
+async function moveConsentLabels(knex: Knex): Promise<void> {
+  await knex.raw(`
+    INSERT INTO translations (namespace, key_path, language, value, created_by, updated_by)
+    SELECT DISTINCT ON (label, language) 'legalConsent', label, language, value, created_by, updated_by
+    FROM (
+      SELECT *, namespace || '.' || regexp_replace(key_path, '^((terms|privacy)[.])\\?consent[.]', '') AS label
+      FROM translations
+      WHERE deleted_at IS NULL AND namespace IN ('terms', 'privacy')
+        AND key_path ~ '^((terms|privacy)[.])\\?consent[.]'
+    ) labels
+    ORDER BY label, language, updated_at DESC
+    ON CONFLICT DO NOTHING`);
+  await knex("translations")
+    .whereIn("namespace", ["terms", "privacy"])
+    .whereRaw("key_path ~ '^((terms|privacy)[.])\\?consent[.]'")
+    .del();
+}
+
+async function restoreConsentLabels(knex: Knex): Promise<void> {
+  await knex("translations")
+    .where({ namespace: "legalConsent" })
+    .update({
+      namespace: knex.raw("split_part(key_path, '.', 1)"),
+      key_path: knex.raw("regexp_replace(key_path, '^[a-z]+', 'consent')"),
+    });
+}
+
 export async function up(knex: Knex): Promise<void> {
   await knex("roles")
     .insert({
@@ -76,9 +108,11 @@ export async function up(knex: Knex): Promise<void> {
   }
 
   await replaceInTexts(knex, TEXT_CHANGES);
+  await moveConsentLabels(knex);
 }
 
 export async function down(knex: Knex): Promise<void> {
+  await restoreConsentLabels(knex);
   await replaceInTexts(
     knex,
     TEXT_CHANGES.map(([namespace, keyPath, from, to]) => [namespace, keyPath, to, from]),

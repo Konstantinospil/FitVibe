@@ -30,9 +30,7 @@ vi.mock("../../src/services/api", () => ({
   getPublishedLegalDocument,
 }));
 
-vi.mock("../../src/i18n/config", () => ({
-  ensureLegalTranslationsLoaded: vi.fn().mockResolvedValue(undefined),
-}));
+vi.mock("../../src/i18n/config", () => ({}));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -45,8 +43,8 @@ vi.mock("react-i18next", () => ({
         "navigation.back": "Back",
         "privacy.title": "Privacy Policy",
         "privacy.description": "How we handle your data",
-        "privacy.consent.acknowledge": "Acknowledge",
-        "privacy.consent.revoke": "Revoke acknowledgement",
+        "legalConsent.privacy.acknowledge": "Acknowledge",
+        "legalConsent.privacy.revoke": "Revoke acknowledgement",
       };
       return values[key] ?? options?.defaultValue ?? key;
     },

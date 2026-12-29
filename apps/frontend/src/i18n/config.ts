@@ -7,12 +7,7 @@ import {
   LANGUAGE_STORAGE_KEY,
   type SupportedLanguage,
 } from "./language";
-import {
-  hasOwnLegalStrings,
-  loadPageStrings,
-  type LegalDocumentType,
-  type PageStrings,
-} from "./pageStrings";
+import { loadPageStrings, type PageStrings } from "./pageStrings";
 // Load minimal English translations for login page only
 // This reduces initial bundle size significantly
 export const loadMinimalLoginTranslations = async () => {
@@ -188,18 +183,6 @@ export const ensurePageStringsLoaded = async (page: PageStrings): Promise<void> 
   pageStringsInUse.add(page);
   const code = i18n.language?.slice(0, 2);
   await registerPageStrings(isSupportedLanguage(code) ? code : FALLBACK_LANGUAGE, [page]);
-};
-
-/**
- * The strings `documentType`'s page renders. Only that document's bundle: the
- * cookie policy needs none beyond the app strings.
- */
-export const ensureLegalTranslationsLoaded = async (
-  documentType: LegalDocumentType,
-): Promise<void> => {
-  if (hasOwnLegalStrings(documentType)) {
-    await ensurePageStringsLoaded(documentType);
-  }
 };
 
 // Export function to load languages on-demand
