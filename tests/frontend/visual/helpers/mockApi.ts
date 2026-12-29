@@ -342,6 +342,7 @@ const DEFAULT_REGISTRATION_OPTIONS = {
     minKg: 20,
     maxKg: 400,
   },
+  ages: { minimumYears: 13, adultYears: 18 },
 };
 
 export async function mockRegistrationOptions(page: Page) {
@@ -569,6 +570,7 @@ export async function mockLegalDocumentsStatus(page: Page) {
       return route.fallback();
     }
     return fulfillJson(route, {
+      pausedUntilAgeYears: null,
       terms: {
         accepted: true,
         acceptedAt: "2025-10-01T12:00:00.000Z",
