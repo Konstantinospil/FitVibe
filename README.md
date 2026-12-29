@@ -231,7 +231,7 @@ See [Production Docker contract](infra/docker/prod/README.md) before changing de
 
 FitVibe treats security, privacy and accessibility as release-quality concerns rather than documentation claims.
 
-The repository includes controls and automated checks for authentication/session security, CSRF, rate limiting, dependency vulnerabilities, file scanning, security headers, secrets handling, accessibility and privacy/consent behaviour. Compliance and accessibility acceptance criteria must still be verified against the canonical requirements; the presence of controls alone is not a blanket claim of legal compliance or complete WCAG conformance.
+The repository includes controls and automated checks for authentication/session security, CSRF, rate limiting, dependency vulnerabilities, file scanning, security headers, secrets handling, accessibility and privacy/consent behaviour. Compliance and accessibility acceptance criteria must still be verified against the canonical requirements; the presence of controls alone is not a blanket claim of legal compliance or complete WCAG conformance. The legal texts are drafts until a lawyer in the relevant jurisdiction has verified them; see the [Legal Review Notice](docs/5.Policies/Legal_Review_Notice.md).
 
 - [Security policy](docs/SECURITY.md)
 - [Policies](docs/5.Policies/)
