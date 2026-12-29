@@ -32,7 +32,9 @@ const row = (value: number, effectiveAt: string, canceled = false): ParameterVer
 const list = jest.mocked(listParameterVersions);
 
 describe("parameters in memory", () => {
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
   it("uses the latest started version, and neither a planned nor a canceled one", () => {
     const rows = [
