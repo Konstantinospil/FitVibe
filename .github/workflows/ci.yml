@@ -855,7 +855,7 @@ jobs:
 
       - name: Upload coverage to Codecov
         if: success() && env.CODECOV_TOKEN != ''
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           files: ./coverage/lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -1328,7 +1328,7 @@ jobs:
         id: osv
         continue-on-error: true
         timeout-minutes: 10
-        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        uses: google/osv-scanner-action/osv-scanner-action@b063649de1d90608953d3544d68935524358a428 # v2.8.1
         with:
           scan-args: |-
             --lockfile=pnpm-lock.yaml
@@ -1409,7 +1409,7 @@ jobs:
         id: trufflehog
         continue-on-error: true
         timeout-minutes: 5
-        uses: trufflesecurity/trufflehog@1b6c76a75e7c73c7b84fab503cc15fe4d3b1a821 # v3.100.2
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           path: "./"
           base: ${{ steps.trufflehog_range.outputs.base }}
