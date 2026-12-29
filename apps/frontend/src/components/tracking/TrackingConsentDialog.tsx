@@ -87,7 +87,7 @@ export const TrackingConsentDialog: React.FC<{ onClose: () => void }> = ({ onClo
           </FormActions>
         </FormStack>
       ) : (
-        <TrackingConsentGate onLeave={onClose}>
+        <TrackingConsentGate whilePaused onLeave={onClose}>
           <GivenConsent withdraw={withdraw} />
         </TrackingConsentGate>
       )}

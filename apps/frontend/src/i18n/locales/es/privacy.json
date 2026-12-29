@@ -24,11 +24,11 @@
   "section2": {
     "title": "2. Quiénes somos y cómo contactarnos",
     "controller": "Responsable del tratamiento:",
-    "controllerValue": "FitVibe",
+    "controllerValue": "{{operatorName}}",
     "privacyInquiries": "Consultas sobre protección de datos y privacidad:",
-    "privacyInquiriesValue": "kpilpilidis@gmail.com",
+    "privacyInquiriesValue": "{{privacyEmail}}",
     "dpo": "Delegado de Protección de Datos (cuando sea necesario):",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "euRepresentative": "Representante en la UE/Reino Unido (si se designa):",
     "euRepresentativeValue": "Los datos se publicarán en los suplementos locales de este aviso.",
     "contactNote": "Puede contactarnos en estas direcciones para cualquier pregunta sobre esta Política o nuestro manejo de sus datos personales."
@@ -193,7 +193,7 @@
       "Cláusulas Contractuales Estándar aprobadas por la Comisión Europea o las autoridades del Reino Unido, y",
       "medidas técnicas y organizativas adicionales basadas en evaluaciones de impacto de transferencia, cuando se requiera."
     ],
-    "paragraph3": "Puede solicitar más información sobre estas salvaguardas contactando a privacy@fitvibe.example.com."
+    "paragraph3": "Puede solicitar más información sobre estas salvaguardas contactando a {{privacyEmail}}."
   },
   "section10": {
     "title": "10. Retención de datos",
@@ -202,11 +202,11 @@
     "items": [
       {
         "title": "Datos de cuenta, entrenamiento y relaciones sociales",
-        "content": "se mantienen mientras su cuenta permanezca activa. Cuando solicita la eliminación de su cuenta, aplicamos un corto período de gracia (típicamente 7 días) y luego eliminamos o anonimizamos irreversiblemente los datos asociados."
+        "content": "se mantienen mientras su cuenta permanezca activa. Cuando solicita la eliminación de su cuenta, aplicamos un corto período de gracia (típicamente {{accountDeletionDelay}}) y luego eliminamos o anonimizamos irreversiblemente los datos asociados."
       },
       {
         "title": "Copias de seguridad",
-        "content": "que contienen datos personales se rotan y eliminan dentro de un plazo limitado (normalmente 14 días después de la eliminación efectiva), mediante un proceso automatizado diseñado para facilitar el ejercicio de los derechos de los interesados."
+        "content": "que contienen datos personales se rotan y eliminan dentro de un plazo limitado (normalmente {{backupErasurePeriod}} después de la eliminación efectiva), mediante un proceso automatizado diseñado para facilitar el ejercicio de los derechos de los interesados."
       },
       {
         "title": "Tokens de autenticación, registros de idempotencia y colas de moderación",
@@ -268,17 +268,17 @@
       }
     ],
     "additionalRights": "Las personas residentes en determinadas jurisdicciones (por ejemplo, algunos estados de EE. UU., Brasil o Canadá) pueden disponer de derechos adicionales, como conocer, solicitar la eliminación o limitar el uso o la divulgación de determinadas categorías de información. Estos derechos se respetarán de conformidad con la legislación aplicable.",
-    "exerciseRights": "Puedes ejercer estos derechos mediante las herramientas de autoservicio disponibles en la aplicación o en los ajustes de la cuenta (por ejemplo, las funciones para descargar datos o eliminar la cuenta) y/o poniéndote en contacto con nosotros en privacy@fitvibe.example.com.",
+    "exerciseRights": "Puedes ejercer estos derechos mediante las herramientas de autoservicio disponibles en la aplicación o en los ajustes de la cuenta (por ejemplo, las funciones para descargar datos o eliminar la cuenta) y/o poniéndote en contacto con nosotros en {{privacyEmail}}.",
     "verification": "Podemos necesitar verificar su identidad antes de actuar en su solicitud y podemos rechazar solicitudes que sean manifiestamente infundadas, excesivas o que no sean requeridas o permitidas por la ley."
   },
   "section13": {
     "title": "13. Datos de niños",
-    "subtitle": "Los Servicios no están dirigidos a niños menores de 13 años, o cualquier edad superior establecida por la ley aplicable en su jurisdicción para el consentimiento en línea.",
+    "subtitle": "Los Servicios no están dirigidos a niños menores de {{minAgeYears}} años, o cualquier edad superior establecida por la ley aplicable en su jurisdicción para el consentimiento en línea.",
     "items": [
       "No recopilamos intencionalmente datos personales de niños bajo la edad mínima aplicable.",
       "Si nos enteramos de que hemos recopilado datos personales de tal niño sin consentimiento apropiado, los eliminaremos tan pronto como sea razonablemente posible."
     ],
-    "contact": "Si cree que un niño ha proporcionado datos personales a FitVibe en violación de esta Política, contáctenos en privacy@fitvibe.example.com."
+    "contact": "Si cree que un niño ha proporcionado datos personales a FitVibe en violación de esta Política, contáctenos en {{privacyEmail}}."
   },
   "section14": {
     "title": "14. Consideraciones de salud y fitness",
@@ -299,9 +299,9 @@
     "title": "16. Cómo contactarnos o ejercer sus derechos",
     "subtitle": "Si tiene preguntas sobre esta Política de Privacidad, nuestro uso de sus datos personales, o si desea ejercer sus derechos, contáctenos:",
     "email": "Correo electrónico:",
-    "emailValue": "kpilpilidis@gmail.com",
+    "emailValue": "{{privacyEmail}}",
     "dpo": "(Donde corresponda) Oficial de Protección de Datos:",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "responseTime": "Responderemos sin demora indebida y dentro de los límites de tiempo requeridos por la ley aplicable de protección de datos (por ejemplo, un mes bajo el RGPD, sujeto a extensiones permitidas para solicitudes complejas)."
   }
 }

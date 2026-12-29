@@ -8,7 +8,7 @@
   "section1": {
     "title": "1. Eligibility and account registration",
     "items": [
-      "You must be at least 13 years old or the age required by your jurisdiction. If you are agreeing on behalf of an organization, you represent that you have authority to bind it.",
+      "You must be at least {{minAgeYears}} years old or the age required by your jurisdiction. If you are agreeing on behalf of an organization, you represent that you have authority to bind it.",
       "You are responsible for maintaining accurate account information and for safeguarding login credentials. Notify FitVibe immediately of unauthorized use."
     ]
   },
@@ -89,13 +89,13 @@
   "section15": {
     "title": "15. Notices",
     "items": [
-      "Notices to FitVibe: legal@fitvibe.example.com.",
+      "Notices to FitVibe: {{legalEmail}}.",
       "Notices to you: via email, in-product messages, or other reasonable means. You are responsible for keeping contact details current."
     ]
   },
   "section16": {
     "title": "16. Contact",
-    "content": "Questions about these Terms can be sent to legal@fitvibe.example.com."
+    "content": "Questions about these Terms can be sent to {{legalEmail}}."
   },
   "consent": {
     "accept": "Accept Terms and Conditions",

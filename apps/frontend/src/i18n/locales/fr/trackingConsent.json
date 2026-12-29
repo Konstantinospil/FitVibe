@@ -7,6 +7,7 @@
   "withdrawal": "Vous pouvez retirer votre consentement à tout moment dans les paramètres, sous Confidentialité. Vos entrées du Journal, vos jeûnes, les poids importés et toutes les photos de progression sont alors supprimés.",
   "agree": "J'accepte",
   "ageNeeded": "Vous pouvez accepter à partir de {{age}} ans, et votre compte doit indiquer une date de naissance. Vous pouvez l'ajouter dans les paramètres.",
+  "paused": "L’âge minimum est désormais de {{age}} ans. D’ici là, vous pouvez lire, exporter et supprimer ce que vous avez enregistré, mais vous ne pouvez rien ajouter.",
   "openSettings": "Ouvrir les paramètres",
   "manage": "Consentement au suivi",
   "givenOn": "Vous avez donné ce consentement le {{date}}.",

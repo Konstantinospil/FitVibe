@@ -8,7 +8,7 @@
   "section1": {
     "title": "1. Éligibilité et inscription du compte",
     "items": [
-      "Vous devez avoir au moins 13 ans ou l'âge requis par votre juridiction. Si vous acceptez au nom d'une organisation, vous déclarez avoir l'autorité de l'engager.",
+      "Vous devez avoir au moins {{minAgeYears}} ans ou l'âge requis par votre juridiction. Si vous acceptez au nom d'une organisation, vous déclarez avoir l'autorité de l'engager.",
       "Vous êtes responsable de maintenir des informations de compte exactes et de protéger les identifiants de connexion. Notifiez immédiatement FitVibe de toute utilisation non autorisée."
     ]
   },
@@ -89,13 +89,13 @@
   "section15": {
     "title": "15. Avis",
     "items": [
-      "Avis à FitVibe : legal@fitvibe.example.com.",
+      "Avis à FitVibe : {{legalEmail}}.",
       "Avis à vous : par courriel, messages dans le produit ou autres moyens raisonnables. Vous êtes responsable de maintenir à jour les coordonnées."
     ]
   },
   "section16": {
     "title": "16. Contact",
-    "content": "Les questions concernant ces Conditions peuvent être envoyées à legal@fitvibe.example.com."
+    "content": "Les questions concernant ces Conditions peuvent être envoyées à {{legalEmail}}."
   },
   "consent": {
     "accept": "Accepter les conditions générales",

@@ -322,7 +322,12 @@ describeWithTestDatabase("Integration: daily tracking", () => {
       const [fast] = await db("fasts")
         .insert({ user_id: userId, started_at: hoursAgo(5) })
         .returning<Array<{ id: string }>>("id");
-      expect(await status(bearer)).toEqual({ given: false, givenAt: null, eligible: true });
+      expect(await status(bearer)).toEqual({
+        given: false,
+        givenAt: null,
+        eligible: true,
+        minimumAgeYears: 13,
+      });
       for (const change of changes(bearer, fast.id)) {
         expect(await answer(change)).toEqual([403, "E.CONSENT.REQUIRED"]);
       }
@@ -421,7 +426,12 @@ describeWithTestDatabase("Integration: daily tracking", () => {
       ]);
 
       const { bearer } = await signInNewAthlete(app, "undated", { dateOfBirth: null });
-      expect(await status(bearer)).toEqual({ given: false, givenAt: null, eligible: false });
+      expect(await status(bearer)).toEqual({
+        given: false,
+        givenAt: null,
+        eligible: false,
+        minimumAgeYears: 13,
+      });
       expect(
         await answer(call("post", CONSENT, { version: TRACKING_CONSENT_VERSION }, bearer)),
       ).toEqual([403, "E.USER.AGE_RESTRICTED"]);

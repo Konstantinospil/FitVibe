@@ -9,6 +9,13 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
+/** The server's code for a refused request, for example `PARAMETER_CONFLICT`. */
+export function apiErrorCode(error: unknown): string | undefined {
+  return axios.isAxiosError<{ error?: { code?: string } }>(error)
+    ? error.response?.data?.error?.code
+    : undefined;
+}
+
 // CSRF token management
 let csrfTokenPromise: Promise<string> | null = null;
 let cachedCsrfToken: string | null = null;
@@ -411,6 +418,68 @@ export const translationsApi = {
   },
 };
 
+export type ParameterKind = "years" | "days" | "minutes" | "email" | "text";
+export interface LegalParameter {
+  key: string;
+  kind: ParameterKind;
+  group: "age" | "retention" | "operator";
+  /** The name a legal text uses to quote the value. */
+  token: string;
+  value: string | number;
+  min?: number;
+  max?: number;
+  maxLength?: number;
+}
+export interface LegalParameterChange {
+  changeId: string;
+  key: string;
+  value: string | number;
+  effectiveAt: string;
+  createdAt: string;
+  createdBy: string | null;
+  reason: string;
+  status: "applied" | "scheduled" | "canceled";
+}
+export interface LegalPassage {
+  path: string;
+  value: string;
+}
+
+export const legalApi = {
+  parameters: async () =>
+    (
+      await apiClient.get<{ parameters: LegalParameter[]; changes: LegalParameterChange[] }>(
+        "/api/v1/legal/parameters",
+      )
+    ).data,
+  changeParameters: async (data: {
+    changes: Record<string, string | number>;
+    reason: string;
+    effectiveAt?: string;
+    totpCode: string;
+  }) => {
+    await apiClient.post("/api/v1/legal/parameters/changes", data);
+  },
+  cancelChange: async (changeId: string, totpCode: string) => {
+    await apiClient.post(`/api/v1/legal/parameters/changes/${changeId}/cancel`, { totpCode });
+  },
+  unpublishedChanges: async () =>
+    (
+      await apiClient.get<{ unpublishedChanges: Record<LegalDocumentType, boolean> }>(
+        "/api/v1/legal/drafts",
+      )
+    ).data.unpublishedChanges,
+  draft: async (documentType: LegalDocumentType, language: string) =>
+    (
+      await apiClient.get<{ passages: LegalPassage[] }>(
+        `/api/v1/legal/drafts/${documentType}/${language}`,
+      )
+    ).data.passages,
+  updateDraft: async (documentType: LegalDocumentType, language: string, passage: LegalPassage) => {
+    await apiClient.put(`/api/v1/legal/drafts/${documentType}/${language}`, passage);
+  },
+};
+
 export const legalPublicationsApi = {
   list: async (documentType?: LegalDocumentType) => {
     const response = await apiClient.get<LegalPublicationListResponse>(
@@ -750,7 +819,7 @@ export interface PrivilegedAdmin {
   id: string;
   username: string | null;
   email: string | null;
-  role: "admin" | "superadmin";
+  role: "admin" | "superadmin" | "legal_officer";
   status: string;
   totpVerified: boolean;
 }
@@ -770,7 +839,7 @@ export const superadminApi = {
   },
   changeRole: async (
     userId: string,
-    role: "admin" | "superadmin",
+    role: PrivilegedAdmin["role"] | "athlete",
     reason: string,
     totpCode: string,
   ) => {

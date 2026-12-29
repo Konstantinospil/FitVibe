@@ -37,7 +37,8 @@ Enable administrative control and role-based access control for platform managem
 
 The system shall provide RBAC with the following capabilities:
 
-- **Roles**: Canonical role codes are `athlete`, `coach`, `support`, and `admin`; unauthenticated access is not a role
+- **Roles**: Canonical role codes are `athlete`, `coach`, `support`, `legal_officer`, `admin`, and `superadmin`; unauthenticated access is not a role
+- **Legal Officer**: Changes legal texts and values with a legal effect, and sees nothing else of the Backoffice ([ADR-080](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-080-legal-values-and-texts-in-the-backoffice.md)). Superadmins may do the same, administrators may not
 - **Route Guards**: Route guards deny access appropriately with 403 Forbidden
 - **JWT Claims**: Authorization uses the canonical scalar `role` claim and server-side authorization checks
 - **Middleware Enforcement**: Middleware rejects tokens missing required role
@@ -60,7 +61,7 @@ The Backoffice is the preferred surface for operational administration such as u
 ### Security
 
 - **Second Factor**: Both surfaces ask an account with two-factor sign-in for its code or a backup code (#813)
-- **Authorization Checks**: All admin endpoints enforce role=admin
+- **Authorization Checks**: All admin endpoints enforce role=admin; endpoints for legal values, drafts and publications enforce role=legal_officer
 - **No IDOR**: No Insecure Direct Object Reference vulnerabilities
 - **Audit Trail**: Complete audit trail for all admin actions
 

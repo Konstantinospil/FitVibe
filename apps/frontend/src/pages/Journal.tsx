@@ -77,7 +77,10 @@ const Journal: React.FC = () => {
       </div>
       <div className="training-grid journal-surface__grid">
         {consented ? (
-          <JournalEntryPanel day={day} />
+          <JournalEntryPanel
+            day={day}
+            pausedUntilAge={consent.data?.eligible ? undefined : consent.data?.minimumAgeYears}
+          />
         ) : (
           <TrainingPanel title={t("trackingConsent.title")}>
             <TrackingConsentGate>{null}</TrackingConsentGate>

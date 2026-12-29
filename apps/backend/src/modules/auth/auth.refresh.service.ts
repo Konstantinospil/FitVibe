@@ -111,7 +111,7 @@ export async function refresh(
     // #557: role changes are read from persistence, not from stale token claims.
     // A password-stage or pre-promotion refresh token cannot become MFA-attested.
     if (
-      (user.role_code === "admin" || user.role_code === "superadmin") &&
+      isPrivilegedRole(user.role_code) &&
       (decoded.mfa !== true || !(await is2FAEnabled(user.id)))
     ) {
       await revokeSessionFamilyAtomic(session.jti);

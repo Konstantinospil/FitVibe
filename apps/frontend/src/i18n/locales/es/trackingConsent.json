@@ -7,6 +7,7 @@
   "withdrawal": "Puedes retirar tu consentimiento en cualquier momento en los ajustes, en Privacidad. Entonces se eliminan tus entradas del Diario, tus ayunos, los pesos importados y todas las fotos de progreso.",
   "agree": "Acepto",
   "ageNeeded": "Puedes aceptar a partir de los {{age}} años, y tu cuenta necesita una fecha de nacimiento. Puedes añadirla en los ajustes.",
+  "paused": "La edad mínima para esto es ahora de {{age}} años. Hasta que la alcances, puedes leer, exportar y eliminar lo que registraste, pero no añadir nada.",
   "openSettings": "Abrir los ajustes",
   "manage": "Consentimiento del registro",
   "givenOn": "Diste este consentimiento el {{date}}.",

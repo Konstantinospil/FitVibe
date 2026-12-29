@@ -9,6 +9,7 @@ import {
   assertTrackingConsentAge,
   isTrackingConsentAgeAccount,
 } from "../users/users.age-policy.js";
+import { getParameter } from "../parameters/parameters.runtime.js";
 import { deleteAllProgressPhotos } from "../users/users.body-progress.repository.js";
 import { closeConsents, findOpenConsent, insertConsent } from "./tracking-consent.repository.js";
 import { TRACKING_CONSENT_VERSION } from "./tracking-consent.schemas.js";
@@ -22,6 +23,8 @@ export interface TrackingConsentStatus {
   givenAt: string | null;
   /** Whether the account's date of birth allows consent; false without one. */
   eligible: boolean;
+  /** The youngest age for this consent (ADR-080). */
+  minimumAgeYears: number;
 }
 
 const audit = (userId: string, action: string, version: string) =>
@@ -38,7 +41,12 @@ export async function getTrackingConsent(userId: string): Promise<TrackingConsen
     findOpenConsent(userId, TRACKING_CONSENT_VERSION),
     isTrackingConsentAgeAccount(userId),
   ]);
-  return { given: givenAt !== undefined, givenAt: givenAt?.toISOString() ?? null, eligible };
+  return {
+    given: givenAt !== undefined,
+    givenAt: givenAt?.toISOString() ?? null,
+    eligible,
+    minimumAgeYears: getParameter("tracking_consent_age_years"),
+  };
 }
 
 /** Records consent to the text the athlete saw; agreeing twice keeps the first. */
@@ -60,7 +68,12 @@ export async function giveTrackingConsent(
   if (isNew) {
     await audit(userId, "consent_given", version);
   }
-  return { given: true, givenAt: givenAt.toISOString(), eligible: true };
+  return {
+    given: true,
+    givenAt: givenAt.toISOString(),
+    eligible: true,
+    minimumAgeYears: getParameter("tracking_consent_age_years"),
+  };
 }
 
 /**

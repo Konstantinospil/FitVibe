@@ -7,6 +7,7 @@
   "withdrawal": "Du kannst deine Einwilligung jederzeit in den Einstellungen unter Datenschutz widerrufen. Dann werden deine Journaleinträge, deine Fastenzeiten, die importierten Gewichte und alle Fortschrittsfotos gelöscht.",
   "agree": "Ich stimme zu",
   "ageNeeded": "Du kannst ab {{age}} Jahren zustimmen, und dein Konto braucht dafür ein Geburtsdatum. Du kannst es in den Einstellungen hinzufügen.",
+  "paused": "Das Mindestalter dafür ist jetzt {{age}}. Bis du es erreichst, kannst du deine Einträge lesen, exportieren und löschen, aber nichts hinzufügen.",
   "openSettings": "Einstellungen öffnen",
   "manage": "Tracking-Einwilligung",
   "givenOn": "Du hast am {{date}} eingewilligt.",

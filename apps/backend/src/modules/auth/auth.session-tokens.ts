@@ -27,7 +27,7 @@ export function nextSessionExpiry(role = "athlete", createdAt = Date.now()): str
 }
 
 export function accessTokenTtlForRole(role: string): number {
-  return role === "admin" || role === "superadmin" ? ADMIN_ACCESS_TTL : ACCESS_TTL;
+  return isPrivilegedRole(role) ? ADMIN_ACCESS_TTL : ACCESS_TTL;
 }
 
 export function signAccess(payload: Omit<JwtPayload, "iat" | "exp" | "jti">): string {

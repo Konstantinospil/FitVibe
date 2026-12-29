@@ -73,8 +73,13 @@ const weight = {
   latestValue: null,
 } as api.MeasurementAttribute;
 
-const GIVEN = { given: true, givenAt: "2026-12-25T10:00:00.000Z", eligible: true };
-const NOT_GIVEN = { given: false, givenAt: null, eligible: true };
+const GIVEN = {
+  given: true,
+  givenAt: "2026-12-25T10:00:00.000Z",
+  eligible: true,
+  minimumAgeYears: 13,
+};
+const NOT_GIVEN = { given: false, givenAt: null, eligible: true, minimumAgeYears: 13 };
 
 const signInAs = (profile: Partial<UserProfile>) =>
   vi.mocked(getCurrentUser).mockResolvedValue(profile as UserProfile);
@@ -147,12 +152,51 @@ describe("daily tracking", () => {
     });
 
     it("sends an account without a date of birth to Settings (AC04)", async () => {
-      vi.mocked(tracking.getTrackingConsent).mockResolvedValue({ ...NOT_GIVEN, eligible: false });
+      vi.mocked(tracking.getTrackingConsent).mockResolvedValue({
+        ...NOT_GIVEN,
+        eligible: false,
+        minimumAgeYears: 16,
+      });
       show(<Journal />);
-      expect(await screen.findByText("trackingConsent.ageNeeded(13)")).toBeInTheDocument();
+      expect(await screen.findByText("trackingConsent.ageNeeded(16)")).toBeInTheDocument();
       expect(screen.queryByText("trackingConsent.agree")).not.toBeInTheDocument();
       fireEvent.click(button("trackingConsent.openSettings"));
       expect(screen.getByTestId("where")).toHaveTextContent("/settings");
+    });
+
+    describe("after the minimum age was raised above the athlete's (ADR-080)", () => {
+      beforeEach(() => {
+        vi.mocked(tracking.getTrackingConsent).mockResolvedValue({
+          ...GIVEN,
+          eligible: false,
+          minimumAgeYears: 16,
+        });
+      });
+
+      it("shows the entry, which can only be deleted", async () => {
+        vi.mocked(tracking.listJournal).mockResolvedValue([
+          { date: "2026-12-25", mood: 4, stress: null, sleepQuality: null },
+        ]);
+        vi.mocked(tracking.deleteJournal).mockResolvedValue(undefined);
+        show(<Journal />);
+        const mood = await screen.findByLabelText("journal.fields.mood");
+        expect(mood).toHaveValue("4");
+        expect(mood).toBeDisabled();
+        expect(screen.getByText("trackingConsent.paused(16)")).toBeInTheDocument();
+        expect(screen.queryByText("journal.save")).not.toBeInTheDocument();
+        fireEvent.click(button("journal.delete"));
+        await waitFor(() => expect(tracking.deleteJournal).toHaveBeenCalled());
+        expect(tracking.saveJournal).not.toHaveBeenCalled();
+      });
+
+      it("closes the import but lets the athlete withdraw", async () => {
+        const { unmount } = show(<WeightImportDialog onClose={vi.fn()} />);
+        expect(await screen.findByText("trackingConsent.paused(16)")).toBeInTheDocument();
+        expect(screen.queryByLabelText("weightImport.file")).not.toBeInTheDocument();
+        unmount();
+        show(<TrackingConsentDialog onClose={vi.fn()} />);
+        expect(await screen.findByText("trackingConsent.withdraw")).toBeInTheDocument();
+      });
     });
 
     it("asks in the weight import too", async () => {

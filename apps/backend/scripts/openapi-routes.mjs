@@ -60,6 +60,7 @@ const legalDocument = oneOf("terms", "privacy", "cookie");
 const PUBLIC = { access: "public" };
 const ADMIN = { access: "admin" };
 const SUPERADMIN = { access: "superadmin" };
+const LEGAL_OFFICER = { access: "legal_officer" };
 
 /** "method path": [tag, summary, details]. Without `access`, any signed-in user may call it. */
 const ROUTES = {
@@ -578,7 +579,11 @@ const ROUTES = {
     "Change an admin's role",
     {
       ...SUPERADMIN,
-      body: body({ role: oneOf("admin", "superadmin"), "reason?": string, totpCode: string }),
+      body: body({
+        role: oneOf("admin", "superadmin", "legal_officer", "athlete"),
+        "reason?": string,
+        totpCode: string,
+      }),
     },
   ],
   "get /logs": [
@@ -739,16 +744,55 @@ const ROUTES = {
     "The published text of a legal document",
     { ...PUBLIC, query: { language: { ...string, default: "en" } } },
   ],
+  "get /legal/parameters": [
+    "Legal",
+    "Values with a legal effect, their limits, and past and planned changes",
+    LEGAL_OFFICER,
+  ],
+  "post /legal/parameters/changes": [
+    "Legal",
+    "Change values with a legal effect, at once or from `effectiveAt`",
+    {
+      ...LEGAL_OFFICER,
+      body: body({
+        changes: { type: "object", additionalProperties: { type: ["string", "number"] } },
+        reason: text(1000),
+        "effectiveAt?": dateTime,
+        totpCode,
+      }),
+      status: 201,
+    },
+  ],
+  "post /legal/parameters/changes/{changeId}/cancel": [
+    "Legal",
+    "Cancel a planned change",
+    { ...LEGAL_OFFICER, body: body({ totpCode }), status: 204 },
+  ],
+  "get /legal/drafts": [
+    "Legal",
+    "Which documents would read differently if they were published now",
+    LEGAL_OFFICER,
+  ],
+  "get /legal/drafts/{documentType}/{language}": [
+    "Legal",
+    "The passages of a draft",
+    LEGAL_OFFICER,
+  ],
+  "put /legal/drafts/{documentType}/{language}": [
+    "Legal",
+    "Change one passage of a draft",
+    { ...LEGAL_OFFICER, body: body({ path: text(200), value: text(10000) }), status: 204 },
+  ],
   "get /legal/publications": [
     "Legal",
     "List publications",
-    { ...ADMIN, query: { documentType: legalDocument } },
+    { ...LEGAL_OFFICER, query: { documentType: legalDocument } },
   ],
   "post /legal/publications/{documentType}": [
     "Legal",
     "Publish the current draft of a legal document",
     {
-      ...ADMIN,
+      ...LEGAL_OFFICER,
       body: body({
         changeClass: oneOf("editorial", "material"),
         userAction: oneOf("none", "acknowledge", "accept", "renew_consent"),

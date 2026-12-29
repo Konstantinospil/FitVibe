@@ -35,9 +35,8 @@ export const TRAINING_DATA_CONFIG = {
   fastPageSize: 10,
   // Progress photos per page; the server returns at most 100 (PROGRESS_PHOTO_PAGE_LIMITS).
   progressPhotoPageSize: 6,
-  // Consent to daily tracking (ADR-068): the youngest age and the version of the text
-  // `trackingConsent`. The server keeps the same two; a contract test compares them.
-  trackingConsentAgeYears: 13,
+  // Consent to daily tracking (ADR-068): the version of the text `trackingConsent`. The
+  // server keeps the same; a contract test compares them.
   trackingConsentVersion: "2026-12-27",
   // Largest weight file, in bytes; the server counts characters and enforces the
   // same number (WEIGHT_IMPORT_LIMITS).

@@ -45,7 +45,7 @@ Creates a timestamped, compressed and GPG-encrypted dump in `BACKUP_DIR` (defaul
 
 **No backups are scheduled.** FitVibe's MVP deployment runs no backup job ([ADR-050](../../docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-050-no-backups-in-the-mvp-and-account-deletion.md)). If you take manual backups, a dump keeps deleted accounts until it is removed, so:
 
-- keep `RETENTION_DAYS` (default 14) at or below the `privacy.dsr_backup_purge_days` setting (default 14);
+- keep `RETENTION_DAYS` (default 14) at or below the value "backup erasure" on the Legal page of the Backoffice (`backup_erasure_days`, default 14);
 - run the script often enough that its pruning happens (it only removes old dumps when it runs);
 - don't keep copies elsewhere for longer than that period.
 

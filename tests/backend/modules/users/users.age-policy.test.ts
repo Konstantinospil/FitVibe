@@ -1,4 +1,4 @@
-import { AUTH_SECURITY_POLICY } from "../../../../apps/backend/src/config/security-policy.js";
+import { getParameter } from "../../../../apps/backend/src/modules/parameters/parameters.runtime.js";
 import * as profileRepository from "../../../../apps/backend/src/modules/users/users.profile.repository.js";
 import {
   AGE_RESTRICTED_CODE,
@@ -19,7 +19,7 @@ jest.mock("../../../../apps/backend/src/modules/users/users.profile.repository.j
 }));
 
 const mockGetDateOfBirth = jest.mocked(profileRepository.getDateOfBirth);
-const { adultAgeYears, trackingConsentAgeYears } = AUTH_SECURITY_POLICY.account;
+const adultAgeYears = getParameter("adult_age_years");
 
 /** A UTC instant on the given calendar day. */
 function utcDay(isoDate: string, time = "12:00:00.000"): Date {
@@ -37,19 +37,11 @@ describe("users.age-policy (FR-017, US-24.2-AC01)", () => {
     jest.clearAllMocks();
   });
 
-  it("reads the adult age from the shared security policy", () => {
-    expect(adultAgeYears).toBe(18);
-  });
-
   describe("age for consent to daily tracking (ADR-068, US-25.5-AC04)", () => {
     const allowedOn = async (dateOfBirth: string | null, today: string) => {
       mockGetDateOfBirth.mockResolvedValue(dateOfBirth);
       return isTrackingConsentAgeAccount("user-1", undefined, utcDay(today));
     };
-
-    it("is 13, as the owner decided", () => {
-      expect(trackingConsentAgeYears).toBe(13);
-    });
 
     it("opens on the 13th birthday", async () => {
       expect(await allowedOn("2013-06-15", "2026-06-14")).toBe(false);

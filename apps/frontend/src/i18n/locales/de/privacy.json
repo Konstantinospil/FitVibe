@@ -24,11 +24,11 @@
   "section2": {
     "title": "2. Wer wir sind und wie Sie uns kontaktieren können",
     "controller": "Verantwortlicher:",
-    "controllerValue": "FitVibe",
+    "controllerValue": "{{operatorName}}",
     "privacyInquiries": "Anfragen zum Datenschutz:",
-    "privacyInquiriesValue": "kpilpilidis@gmail.com",
+    "privacyInquiriesValue": "{{privacyEmail}}",
     "dpo": "Datenschutzbeauftragter (falls erforderlich):",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "euRepresentative": "EU-/UK-Vertreter (falls bestellt):",
     "euRepresentativeValue": "Einzelheiten werden gegebenenfalls in lokalisierten Ergänzungen zu diesem Hinweis veröffentlicht.",
     "contactNote": "Sie können uns unter diesen Adressen für Fragen zu dieser Richtlinie oder unserem Umgang mit Ihren personenbezogenen Daten kontaktieren."
@@ -193,7 +193,7 @@
       "Standardvertragsklauseln, die von der Europäischen Kommission oder UK-Behörden genehmigt wurden, und",
       "zusätzliche technische und organisatorische Maßnahmen basierend auf Transfer-Folgenabschätzungen, wo erforderlich."
     ],
-    "paragraph3": "Sie können weitere Informationen zu diesen Schutzmaßnahmen anfordern, indem Sie privacy@fitvibe.example.com kontaktieren."
+    "paragraph3": "Sie können weitere Informationen zu diesen Schutzmaßnahmen anfordern, indem Sie {{privacyEmail}} kontaktieren."
   },
   "section10": {
     "title": "10. Datenspeicherung",
@@ -202,11 +202,11 @@
     "items": [
       {
         "title": "Konto-, Trainings- und Netzwerkdaten",
-        "content": "werden gespeichert, solange Ihr Konto aktiv bleibt. Wenn Sie die Löschung Ihres Kontos anfordern, wenden wir eine kurze Karenzzeit an (typischerweise 7 Tage) und löschen oder anonymisieren dann unwiderruflich zugehörige Daten."
+        "content": "werden gespeichert, solange Ihr Konto aktiv bleibt. Wenn Sie die Löschung Ihres Kontos anfordern, wenden wir eine kurze Karenzzeit an (typischerweise {{accountDeletionDelay}}) und löschen oder anonymisieren dann unwiderruflich zugehörige Daten."
       },
       {
         "title": "Backups",
-        "content": "die personenbezogene Daten enthalten, werden innerhalb eines begrenzten Zeitraums rotiert und gelöscht (typischerweise 14 Tage nach der wirksamen Löschung). Dafür verwenden wir einen automatisierten Prozess, der die Wahrnehmung von Betroffenenrechten unterstützt."
+        "content": "die personenbezogene Daten enthalten, werden innerhalb eines begrenzten Zeitraums rotiert und gelöscht (typischerweise {{backupErasurePeriod}} nach der wirksamen Löschung). Dafür verwenden wir einen automatisierten Prozess, der die Wahrnehmung von Betroffenenrechten unterstützt."
       },
       {
         "title": "Authentifizierungstoken, Idempotenzdatensätze und Moderationswarteschlangen",
@@ -268,17 +268,17 @@
       }
     ],
     "additionalRights": "Bewohner bestimmter Rechtsordnungen (z.B. einige US-Bundesstaaten, Brasilien, Kanada) können zusätzliche Rechte haben, wie Rechte auf Kenntnis, Löschung oder Einschränkung der Verwendung oder Offenlegung bestimmter Informationskategorien. Diese werden gemäß dem relevanten Gesetz gewährt.",
-    "exerciseRights": "Sie können diese Rechte über die in der App oder den Kontoeinstellungen verfügbaren Selbstbedienungsfunktionen ausüben (zum Beispiel Daten herunterladen oder das Konto löschen) und/oder uns unter privacy@fitvibe.example.com kontaktieren.",
+    "exerciseRights": "Sie können diese Rechte über die in der App oder den Kontoeinstellungen verfügbaren Selbstbedienungsfunktionen ausüben (zum Beispiel Daten herunterladen oder das Konto löschen) und/oder uns unter {{privacyEmail}} kontaktieren.",
     "verification": "Wir müssen möglicherweise Ihre Identität überprüfen, bevor wir auf Ihre Anfrage reagieren, und können Anfragen ablehnen, die offensichtlich unbegründet, übermäßig oder anderweitig nicht erforderlich oder gesetzlich erlaubt sind."
   },
   "section13": {
     "title": "13. Daten von Kindern",
-    "subtitle": "Die Dienste richten sich nicht an Kinder unter 13 Jahren oder jedes höhere Alter, das von anwendbarem Recht in Ihrer Rechtsordnung für Online-Einwilligung festgelegt wurde.",
+    "subtitle": "Die Dienste richten sich nicht an Kinder unter {{minAgeYears}} Jahren oder jedes höhere Alter, das von anwendbarem Recht in Ihrer Rechtsordnung für Online-Einwilligung festgelegt wurde.",
     "items": [
       "Wir sammeln wissentlich keine personenbezogenen Daten von Kindern unter dem anwendbaren Mindestalter.",
       "Wenn wir erfahren, dass wir personenbezogene Daten von einem solchen Kind ohne angemessene Einwilligung gesammelt haben, werden wir sie so schnell wie möglich löschen."
     ],
-    "contact": "Wenn Sie glauben, dass ein Kind personenbezogene Daten an FitVibe in Verletzung dieser Richtlinie bereitgestellt hat, kontaktieren Sie uns bitte unter privacy@fitvibe.example.com."
+    "contact": "Wenn Sie glauben, dass ein Kind personenbezogene Daten an FitVibe in Verletzung dieser Richtlinie bereitgestellt hat, kontaktieren Sie uns bitte unter {{privacyEmail}}."
   },
   "section14": {
     "title": "14. Gesundheits- und Fitness-Überlegungen",
@@ -299,9 +299,9 @@
     "title": "16. Wie Sie uns kontaktieren oder Ihre Rechte ausüben können",
     "subtitle": "Wenn Sie Fragen zu dieser Datenschutzrichtlinie, unserer Nutzung Ihrer personenbezogenen Daten haben oder Ihre Rechte ausüben möchten, kontaktieren Sie bitte:",
     "email": "E-Mail:",
-    "emailValue": "kpilpilidis@gmail.com",
+    "emailValue": "{{privacyEmail}}",
     "dpo": "(Wo zutreffend) Datenschutzbeauftragter:",
-    "dpoValue": "kpilpilidis@gmail.com",
+    "dpoValue": "{{dataProtectionOfficerEmail}}",
     "responseTime": "Wir werden ohne unangemessene Verzögerung und innerhalb der von anwendbarem Datenschutzgesetz geforderten Fristen antworten (z.B. einen Monat unter der DSGVO, vorbehaltlich erlaubter Verlängerungen für komplexe Anfragen)."
   }
 }

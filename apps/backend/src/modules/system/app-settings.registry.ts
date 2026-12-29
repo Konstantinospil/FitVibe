@@ -2,7 +2,7 @@ import { z } from "zod";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 
 export type SettingActivation = "restart";
-export type SettingCategory = "security" | "privacy" | "operations" | "moderation" | "content";
+export type SettingCategory = "security" | "operations" | "moderation" | "content";
 
 export interface AppSettingDefinition<T> {
   key: string;
@@ -64,24 +64,6 @@ export const APP_SETTINGS_REGISTRY = {
     schema: z.number().int().min(5).max(AUTH_SECURITY_POLICY.passwordReset.maxTtlMinutes),
     defaultValue: 15,
   },
-  "privacy.dsr_purge_delay_minutes": {
-    key: "privacy.dsr_purge_delay_minutes",
-    description: "Delay before scheduled account-data purge",
-    category: "privacy",
-    sensitive: false,
-    activation: "restart",
-    schema: z.number().int().min(0).max(10080),
-    defaultValue: 15,
-  },
-  "privacy.dsr_backup_purge_days": {
-    key: "privacy.dsr_backup_purge_days",
-    description: "Retention period for deletion backup material",
-    category: "privacy",
-    sensitive: false,
-    activation: "restart",
-    schema: z.number().int().min(1).max(365),
-    defaultValue: 14,
-  },
   "system.maintenance_message": {
     key: "system.maintenance_message",
     description: "Message shown while FitVibe is in maintenance/read-only mode",
@@ -101,6 +83,12 @@ export const APP_SETTINGS_REGISTRY = {
     defaultValue: [] as string[],
   },
 } satisfies Record<string, AppSettingDefinition<unknown>>;
+
+/** Values that legal officers change since ADR-080. Old revisions still name them. */
+export const MOVED_SETTING_KEYS: ReadonlySet<string> = new Set([
+  "privacy.dsr_purge_delay_minutes",
+  "privacy.dsr_backup_purge_days",
+]);
 
 export type AppSettingKey = keyof typeof APP_SETTINGS_REGISTRY;
 

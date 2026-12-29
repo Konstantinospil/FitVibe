@@ -7,6 +7,8 @@
 
 ---
 
+> **Changed by [ADR-080](ADR-080-legal-values-and-texts-in-the-backoffice.md) (2026-12-29):** drafts quote values by name, and publishing puts the values in before the snapshot is taken. Publishing needs the role `legal_officer` or `superadmin`.
+
 ## Context
 
 Legal and policy content exists in several representations: Markdown policy files, locale JSON/bootstrap content, database-managed translations, and Backoffice editing surfaces. Treating any mutable representation as the published legal document makes historical reconstruction and acceptance evidence ambiguous.
@@ -91,6 +93,6 @@ Before implementation backlog is created, live `dev` must be compared against th
 
 ## Status Log
 
-| Version | Date | Change |
-| --- | --- | --- |
-| v1.0 | 2026-09-25 | Adopt immutable Backoffice publication snapshots with editorial/material classification with explicit user effect |
+| Version | Date       | Change                                                                                                            |
+| ------- | ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| v1.0    | 2026-09-25 | Adopt immutable Backoffice publication snapshots with editorial/material classification with explicit user effect |

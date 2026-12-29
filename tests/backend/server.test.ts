@@ -14,6 +14,7 @@ const getJWTKeysMock = jest.fn();
 const getDatabaseURLMock = jest.fn();
 const antivirusHealthMock = jest.fn();
 const initializeApplicationSettingsRuntimeMock = jest.fn();
+const startParameterRefreshMock = jest.fn();
 const startRecurringJobsMock = jest.fn();
 
 const envMock: EnvMockShape = {
@@ -48,6 +49,10 @@ jest.mock("../../apps/backend/src/modules/system/app-settings.runtime.js", () =>
   initializeApplicationSettingsRuntime: initializeApplicationSettingsRuntimeMock,
 }));
 
+jest.mock("../../apps/backend/src/modules/parameters/parameters.runtime.js", () => ({
+  startParameterRefresh: startParameterRefreshMock,
+}));
+
 jest.mock("../../apps/backend/src/jobs/services/recurring-jobs.service.js", () => ({
   startRecurringJobs: startRecurringJobsMock,
 }));
@@ -78,6 +83,8 @@ describe("server bootstrap", () => {
   it("starts the HTTP server when Vault is disabled", async () => {
     const { startServer } = await loadServer();
     await startServer();
+
+    expect(startParameterRefreshMock).toHaveBeenCalledTimes(1);
     expect(startRecurringJobsMock).toHaveBeenCalledTimes(1);
 
     expect(initializeSecretsManagerMock).not.toHaveBeenCalled();

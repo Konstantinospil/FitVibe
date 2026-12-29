@@ -7,6 +7,10 @@ const ROLES = [
     description: "Privileged platform administrator with sudo-gated system authority",
   },
   {
+    code: "legal_officer",
+    description: "Reviews and updates legal texts and values with a legal effect",
+  },
+  {
     code: "coach",
     description: "Mentor for a chapter, with the athlete's consent — then you leave",
   },

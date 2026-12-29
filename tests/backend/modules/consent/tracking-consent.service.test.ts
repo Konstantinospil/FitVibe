@@ -26,7 +26,7 @@ jest.mock("../../../../apps/backend/src/services/mediaStorage.service.js");
 const mockRepo = jest.mocked(repo);
 const trx = {} as Knex.Transaction;
 const givenAt = new Date("2026-12-25T10:00:00.000Z");
-const given = { given: true, givenAt: givenAt.toISOString(), eligible: true };
+const given = { given: true, givenAt: givenAt.toISOString(), eligible: true, minimumAgeYears: 13 };
 
 describe("tracking consent service (US-25.5)", () => {
   beforeEach(() => {

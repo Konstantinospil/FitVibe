@@ -1,7 +1,7 @@
 import type React from "react";
 import { useUiText } from "../i18n/ui";
 import { NavLink, useLocation } from "react-router-dom";
-import { useAuthStore } from "../store/auth.store";
+import { isAdministrator, mayManageLegal, useAuthStore } from "../store/auth.store";
 import {
   Users,
   Settings as SettingsIcon,
@@ -71,14 +71,20 @@ const AdminDashboardV2: React.FC = () => {
       icon: <Dumbbell size={NAV_ICON_SIZE} />,
       description: t("nav.exercisesDesc"),
     },
-    {
-      path: "/legal-publications",
-      label: t("nav.legal"),
-      icon: <FileCheck2 size={NAV_ICON_SIZE} />,
-      description: t("nav.legalDesc"),
-    },
   ];
 
+  const legalItem = {
+    path: "/legal",
+    label: t("nav.legal"),
+    icon: <FileCheck2 size={NAV_ICON_SIZE} />,
+    description: t("nav.legalDesc"),
+  };
+  if (!isAdministrator(role)) {
+    items.length = 0;
+  }
+  if (mayManageLegal(role)) {
+    items.push(legalItem);
+  }
   if (role === "superadmin") {
     items.splice(5, 0, {
       path: "/superadmin/privileges",

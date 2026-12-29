@@ -873,8 +873,9 @@ const dailyTrackingSchemas = {
         type: "boolean",
         description: "Whether the date of birth allows consent; false without one.",
       },
+      minimumAgeYears: { type: "integer", description: "The youngest age for this consent." },
     },
-    required: ["given", "givenAt", "eligible"],
+    required: ["given", "givenAt", "eligible", "minimumAgeYears"],
   },
   SaveJournalEntryRequest: {
     type: "object",
@@ -2250,6 +2251,15 @@ const schemas = {
       fitnessLevels: {
         type: "array",
         items: { $ref: "#/components/schemas/RegistrationReferenceOption" },
+      },
+      ages: {
+        type: "object",
+        description: "Ages with a legal effect, set in the Backoffice (ADR-080)",
+        properties: {
+          minimumYears: { type: "integer" },
+          adultYears: { type: "integer" },
+        },
+        required: ["minimumYears", "adultYears"],
       },
       weight: {
         type: "object",

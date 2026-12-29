@@ -3,6 +3,7 @@ import { db } from "../../db/connection.js";
 import { HttpError } from "../../utils/http.js";
 import { effectivePasswordMinimumForRole } from "./passwordPolicy.js";
 import { administratorPasswordChangeRequired } from "./admin-password-policy.service.js";
+import { isPrivilegedRole } from "./privileged-session.policy.js";
 
 /** Current persisted state; no JWT role/attestation claim is trusted. */
 export async function administratorPasswordPolicyStatus(
@@ -21,7 +22,7 @@ export async function administratorPasswordPolicyStatus(
   if (!user) {
     throw new HttpError(401, "UNAUTHENTICATED", "Account no longer exists");
   }
-  const privileged = user.role_code === "admin" || user.role_code === "superadmin";
+  const privileged = isPrivilegedRole(user.role_code);
   res.json({
     passwordChangeRequired: privileged && administratorPasswordChangeRequired(user),
     minimumPasswordLength: effectivePasswordMinimumForRole(user.role_code),

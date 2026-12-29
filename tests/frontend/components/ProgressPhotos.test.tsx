@@ -50,6 +50,7 @@ describe("ProgressPhotos", () => {
       given: true,
       givenAt: "2026-12-27T10:00:00.000Z",
       eligible: true,
+      minimumAgeYears: 13,
     });
     vi.mocked(tracking.listProgressPhotos).mockResolvedValue({ photos: [photo("a")], total: 1 });
     vi.mocked(tracking.addProgressPhoto).mockResolvedValue(photo("b"));
@@ -145,6 +146,7 @@ describe("ProgressPhotos", () => {
       given: false,
       givenAt: null,
       eligible: true,
+      minimumAgeYears: 13,
     });
     show();
     expect(await screen.findByRole("button", { name: "progressPhotos.open" })).toBeInTheDocument();

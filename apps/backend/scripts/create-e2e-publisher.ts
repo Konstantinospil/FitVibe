@@ -1,4 +1,4 @@
-/** Creates an administrator in the disposable E2E database. Only legal-publication.spec.cjs calls this. */
+/** Creates a legal officer in the disposable E2E database. Only legal-publication.spec.cjs calls this. */
 import { randomUUID } from "node:crypto";
 import { db } from "../src/db/connection.js";
 import { createUser } from "../src/modules/auth/auth.repository.js";
@@ -26,7 +26,7 @@ async function main(): Promise<void> {
     password_hash: await hashPassword(password),
     primaryEmail: email,
     emailVerified: true,
-    role_code: "admin",
+    role_code: "legal_officer",
     locale: "en-US",
     preferred_lang: "en",
     status: "active",

@@ -29,9 +29,8 @@ describe("application settings runtime governance", () => {
   }
 
   it("starts fail-closed and exposes runtime state mutations", async () => {
-    const runtime = await import(
-      "../../../../apps/backend/src/modules/system/app-settings.runtime.js"
-    );
+    const runtime =
+      await import("../../../../apps/backend/src/modules/system/app-settings.runtime.js");
 
     expect(runtime.getRuntimeGovernanceState()).toEqual(
       expect.objectContaining({
@@ -62,9 +61,8 @@ describe("application settings runtime governance", () => {
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const runtime = await import(
-      "../../../../apps/backend/src/modules/system/app-settings.runtime.js"
-    );
+    const runtime =
+      await import("../../../../apps/backend/src/modules/system/app-settings.runtime.js");
 
     await runtime.initializeApplicationSettingsRuntime();
 
@@ -91,8 +89,14 @@ describe("application settings runtime governance", () => {
       first: jest.fn().mockResolvedValue({ id: "revision-2" }),
     };
     const itemsBuilder = {
+      join: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
       select: jest.fn().mockResolvedValue([
+        // Moved to the legal parameters since (ADR-080).
+        { setting_key: "privacy.dsr_backup_purge_days", new_value: 30 },
+        { setting_key: "system.maintenance_message", new_value: "An earlier text" },
         {
           setting_key: "system.maintenance_message",
           new_value: "Controlled maintenance",
@@ -103,13 +107,12 @@ describe("application settings runtime governance", () => {
     dbMock.mockImplementation((table: string) => {
       if (table === "app_settings_state") return settingsState;
       if (table === "app_setting_revisions") return revisionBuilder;
-      if (table === "app_setting_revision_items") return itemsBuilder;
+      if (table === "app_setting_revision_items as item") return itemsBuilder;
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const runtime = await import(
-      "../../../../apps/backend/src/modules/system/app-settings.runtime.js"
-    );
+    const runtime =
+      await import("../../../../apps/backend/src/modules/system/app-settings.runtime.js");
 
     await runtime.initializeApplicationSettingsRuntime();
 
@@ -124,6 +127,9 @@ describe("application settings runtime governance", () => {
         }),
       }),
     );
+    expect(runtime.getRuntimeGovernanceState().settings).not.toHaveProperty([
+      "privacy.dsr_backup_purge_days",
+    ]);
     expect(runtime.isEffectiveReadOnly()).toBe(true);
   });
 
@@ -135,22 +141,24 @@ describe("application settings runtime governance", () => {
       first: jest.fn().mockResolvedValue({ id: "revision-3" }),
     };
     const itemsBuilder = {
+      join: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
-      select: jest.fn().mockResolvedValue([
-        { setting_key: "auth.password_reset_ttl_minutes", new_value: 1440 },
-      ]),
+      andWhere: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      select: jest
+        .fn()
+        .mockResolvedValue([{ setting_key: "auth.password_reset_ttl_minutes", new_value: 1440 }]),
     };
 
     dbMock.mockImplementation((table: string) => {
       if (table === "app_settings_state") return settingsState;
       if (table === "app_setting_revisions") return revisionBuilder;
-      if (table === "app_setting_revision_items") return itemsBuilder;
+      if (table === "app_setting_revision_items as item") return itemsBuilder;
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const runtime = await import(
-      "../../../../apps/backend/src/modules/system/app-settings.runtime.js"
-    );
+    const runtime =
+      await import("../../../../apps/backend/src/modules/system/app-settings.runtime.js");
     await runtime.initializeApplicationSettingsRuntime();
 
     expect(runtime.getRuntimeAppSetting<number>("auth.password_reset_ttl_minutes")).toBe(15);
@@ -166,9 +174,8 @@ describe("application settings runtime governance", () => {
       throw new Error(`Unexpected table ${table}`);
     });
 
-    const runtime = await import(
-      "../../../../apps/backend/src/modules/system/app-settings.runtime.js"
-    );
+    const runtime =
+      await import("../../../../apps/backend/src/modules/system/app-settings.runtime.js");
 
     await expect(runtime.initializeApplicationSettingsRuntime()).rejects.toThrow(
       "Application settings authority state is missing",

@@ -136,3 +136,4 @@
 - ADR-077 keeps personal data out of all server logs: users appear only as a keyed hash, addresses as route patterns and IP addresses shortened.
 - ADR-078 lets a person whose sign-in was refused because of new terms accept them with a one-time pass. Before, a material version of the terms locked everyone out.
 - ADR-079 keeps the community routes and page sizes as built, and gives names 3 to 32 characters at registration as in Settings; longer names from before stay.
+- ADR-080 moves ages, retention periods and operator details from the code into the Backoffice, where a legal officer changes them and the legal texts. A raised age pauses accounts and features instead of deleting data.

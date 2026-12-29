@@ -111,9 +111,11 @@ describe("Superadmin Controller", () => {
 
   it("rejects invalid privileged target roles", async () => {
     req.params = { userId: "admin-2" };
-    req.body = { role: "athlete", reason: "x", totpCode: "123456" };
+    req.body = { role: "coach", reason: "x", totpCode: "123456" };
 
-    await expect(privilegedRoleChangeHandler(req as Request, res as Response)).rejects.toMatchObject({
+    await expect(
+      privilegedRoleChangeHandler(req as Request, res as Response),
+    ).rejects.toMatchObject({
       status: 400,
       code: "INVALID_ROLE",
     } satisfies Partial<HttpError>);
@@ -124,7 +126,9 @@ describe("Superadmin Controller", () => {
     req.params = { userId: "admin-2" };
     req.body = { role: "superadmin", reason: "x" };
 
-    await expect(privilegedRoleChangeHandler(req as Request, res as Response)).rejects.toMatchObject({
+    await expect(
+      privilegedRoleChangeHandler(req as Request, res as Response),
+    ).rejects.toMatchObject({
       status: 400,
       code: "TOTP_REQUIRED",
     } satisfies Partial<HttpError>);
