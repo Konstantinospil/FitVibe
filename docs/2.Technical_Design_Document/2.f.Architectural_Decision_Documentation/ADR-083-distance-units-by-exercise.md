@@ -1,4 +1,4 @@
-# ADR-081: The Exercise Decides the Distance Unit
+# ADR-083: The Exercise Decides the Distance Unit
 
 **Date:** 2026-12-30
 **Status:** Accepted (2026-12-30, by the product owner)

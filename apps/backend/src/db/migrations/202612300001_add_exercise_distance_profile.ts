@@ -1,7 +1,7 @@
 import type { Knex } from "knex";
 
 /**
- * ADR-081: which distance units suit an exercise, and distances with two decimals.
+ * ADR-083: which distance units suit an exercise, and distances with two decimals.
  *
  * - `exercises.distance_profile` mirrors DISTANCE_PROFILES (exercise.types.ts).
  *   Existing exercises get it once from their exact tags; the first match counts, so

@@ -16,7 +16,7 @@ export type SessionExerciseStatus = "planned" | "skipped";
 /** ADR-046: an interval block times work and rest; a circuit runs its members back to back. */
 export type SessionBlockKind = "interval" | "circuit";
 
-/** ADR-081: which distance units suit an exercise. */
+/** ADR-083: which distance units suit an exercise. */
 export type DistanceProfile = "route" | "pool" | "short" | "erg";
 
 export type UserLanguage = "en" | "de" | "fr" | "es" | "el";

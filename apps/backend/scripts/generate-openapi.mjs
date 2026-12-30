@@ -980,7 +980,7 @@ const dailyTrackingSchemas = {
   },
 };
 
-// ADR-081. The contract test pins it to DISTANCE_PROFILES in exercise.types.ts.
+// ADR-083. The contract test pins it to DISTANCE_PROFILES in exercise.types.ts.
 const distanceProfile = nullable({
   type: "string",
   enum: ["route", "pool", "short", "erg"],

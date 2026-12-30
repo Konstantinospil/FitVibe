@@ -11,7 +11,7 @@ import {
 
 const RUN = { id: "run-1", profile: "route" } as const;
 
-describe("distance units (ADR-081)", () => {
+describe("distance units (ADR-083)", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();

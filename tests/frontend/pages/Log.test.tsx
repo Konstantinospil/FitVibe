@@ -242,7 +242,7 @@ describe("Log", () => {
     expect(within(set).getByLabelText("workoutEditor.fields.repetitions")).toBeEnabled();
   });
 
-  it("takes a run in kilometres and keeps each entry's own unit (ADR-081)", async () => {
+  it("takes a run in kilometres and keeps each entry's own unit (ADR-083)", async () => {
     vi.mocked(api.listExercises).mockResolvedValue({
       ...exercises,
       data: [{ ...exercises.data[0], distance_profile: "route" }],
