@@ -46,9 +46,10 @@ const SHARED_MODULES_WITH_IMPORTS =
   /[\\/]src[\\/](components[\\/](composites[\\/](BodyWeightField|DistanceField|ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.|lib[\\/]units[\\/](bodyWeight|distance|exerciseDistanceUnit|useSetUnits)\.)/;
 
 // The account form pieces Settings and Complete registration load together (image
-// picker, date of birth, account limits), as one request instead of three.
+// picker, date of birth, account limits), as one request instead of three. The body
+// weight field is with them: as two requests of its own it cost Settings its LCP budget.
 const ACCOUNT_FORM_MODULES =
-  /[\\/]src[\\/](components[\\/]composites[\\/]ImageFilePicker\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile)\.)/;
+  /[\\/]src[\\/](components[\\/]composites[\\/](BodyWeightField|ImageFilePicker)\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile|units[\\/]bodyWeight)\.)/;
 
 // The query and mutation hooks and the pages' data settings, which every signed-in page
 // needs at start-up. Without a group, Rolldown splits them by which pages use which hook,
