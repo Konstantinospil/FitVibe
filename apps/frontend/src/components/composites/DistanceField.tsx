@@ -2,8 +2,10 @@ import type React from "react";
 import { useId } from "react";
 import { InputControl, SelectControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
-import { DISTANCE_LABEL_KEYS, fieldFor } from "../../lib/forms/setMetrics";
+import { fieldFor } from "../../lib/forms/setMetrics";
 import { DISTANCE_UNITS, type DistanceUnit } from "../../lib/units/distance";
+
+const FIELD = fieldFor("distance_m");
 
 export interface DistanceFieldProps {
   value: string;
@@ -26,14 +28,14 @@ export const DistanceField: React.FC<DistanceFieldProps> = ({
   return (
     <div className="form-label distance-field">
       <label className="form-label-text" htmlFor={inputId}>
-        {t(DISTANCE_LABEL_KEYS[unit])}
+        {t(FIELD.labelKey)}
       </label>
       <div className="distance-field__controls">
         <InputControl
           id={inputId}
           type="number"
           inputMode="decimal"
-          min={fieldFor("distance_m").min}
+          min={FIELD.min}
           step="any"
           value={value}
           disabled={disabled}
@@ -52,7 +54,7 @@ export const DistanceField: React.FC<DistanceFieldProps> = ({
         >
           {DISTANCE_UNITS.map((option) => (
             <option key={option} value={option}>
-              {t(`distanceUnits.${option}`)}
+              {option}
             </option>
           ))}
         </SelectControl>

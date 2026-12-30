@@ -159,9 +159,7 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, units 
             t("logSurface.errors.invalidSet", {
               exercise: exercise.name,
               number: index + 1,
-              field: t(
-                labelKeyFor(fieldFor(metric), { load: loadUnit, distance: exercise.distanceUnit }),
-              ),
+              field: t(labelKeyFor(fieldFor(metric), { load: loadUnit })),
             }),
           );
           return;

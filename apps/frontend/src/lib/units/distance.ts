@@ -8,9 +8,6 @@ import type { MeasurementSystem } from "./load";
 
 export type { DistanceProfile };
 
-/** Every profile, in the order in which forms offer them. */
-export const DISTANCE_PROFILES: readonly DistanceProfile[] = ["route", "pool", "short", "erg"];
-
 export const DISTANCE_UNITS = ["m", "km", "yd", "mi"] as const;
 export type DistanceUnit = (typeof DISTANCE_UNITS)[number];
 
@@ -39,6 +36,15 @@ export const defaultDistanceUnit = (
   profile: DistanceProfile | null | undefined,
   system: MeasurementSystem,
 ): DistanceUnit => UNIT_BY_PROFILE[profile ?? "short"][system];
+
+/** The units of a profile as a form names them, such as "km / mi". */
+export const profileUnits = (profile: DistanceProfile | null): string =>
+  [
+    ...new Set([defaultDistanceUnit(profile, "metric"), defaultDistanceUnit(profile, "imperial")]),
+  ].join(" / ");
+
+/** The profiles with units of their own; the others match an exercise without one. */
+export const PROFILES_WITH_OWN_UNITS: readonly DistanceProfile[] = ["route", "erg"];
 
 /** Metres as stored → the number to show or prefill in `unit`. */
 export const fromStoredMetres = (metres: number, unit: DistanceUnit): number =>

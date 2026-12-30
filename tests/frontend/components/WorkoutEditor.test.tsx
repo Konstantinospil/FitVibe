@@ -577,7 +577,7 @@ describe("WorkoutEditor", () => {
     expect(await screen.findByLabelText("workoutEditor.fields.repetitions")).toHaveValue(8);
     expect(screen.getByLabelText("workoutEditor.fields.weight")).toHaveValue(42.5);
     expect(screen.getByLabelText("workoutEditor.fields.duration")).toHaveValue(30);
-    expect(screen.getByLabelText("logSurface.fields.distance")).toHaveValue(400);
+    expect(screen.getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(400);
     expect(screen.getByLabelText("workoutEditor.fields.exertion")).toHaveValue(7);
     expect(screen.getByLabelText("workoutEditor.fields.restSet")).toHaveValue(45);
     expect(screen.getByLabelText("workoutEditor.fields.restExercise")).toHaveValue(90);
@@ -625,7 +625,7 @@ describe("WorkoutEditor", () => {
     renderEditor();
     await addExercise();
 
-    fireEvent.change(screen.getByLabelText("logSurface.fields.distance"), {
+    fireEvent.change(screen.getByLabelText("logSurface.fields.distanceAmount"), {
       target: { value: "5000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
@@ -684,11 +684,11 @@ describe("WorkoutEditor", () => {
       mockedApi.updateSession.mock.calls[call][1].exercises?.[0].sets?.[0].planned?.distance_m;
     renderEditor(run);
 
-    const miles = await screen.findByLabelText("logSurface.fields.distanceMi");
+    const miles = await screen.findByLabelText("logSurface.fields.distanceAmount");
     expect(miles).toHaveValue(3.11);
     const unit = screen.getByRole("combobox", { name: "logSurface.fields.distanceUnit" });
     fireEvent.change(unit, { target: { value: "km" } });
-    expect(screen.getByLabelText("logSurface.fields.distanceKm")).toHaveValue(5);
+    expect(screen.getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(5);
     fireEvent.change(unit, { target: { value: "mi" } });
     fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
     await waitFor(() => expect(mockedApi.updateSession).toHaveBeenCalledTimes(1));
@@ -697,7 +697,7 @@ describe("WorkoutEditor", () => {
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "workoutEditor.actions.plan" })).toBeEnabled(),
     );
-    fireEvent.change(screen.getByLabelText("logSurface.fields.distanceMi"), {
+    fireEvent.change(screen.getByLabelText("logSurface.fields.distanceAmount"), {
       target: { value: "3" },
     });
     fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));

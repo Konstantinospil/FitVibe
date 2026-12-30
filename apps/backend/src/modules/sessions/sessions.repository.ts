@@ -299,12 +299,12 @@ function isAttributesEmpty(attributes?: SessionExerciseAttributes | null): boole
   if (!attributes) {
     return true;
   }
-  const { sets, reps, load, distance, duration, rpe, rest, extras } = attributes;
+  const { sets, reps, load, distance_m, duration, rpe, rest, extras } = attributes;
   const hasValues =
     (sets !== null && sets !== undefined) ||
     (reps !== null && reps !== undefined) ||
     (load !== null && load !== undefined) ||
-    (distance !== null && distance !== undefined) ||
+    (distance_m !== null && distance_m !== undefined) ||
     (duration !== null && duration !== undefined && duration !== "") ||
     (rpe !== null && rpe !== undefined) ||
     (rest !== null && rest !== undefined && rest !== "") ||
@@ -323,7 +323,7 @@ function buildAttributes(
     sets: attributes.sets ?? null,
     reps: attributes.reps ?? null,
     load: attributes.load ?? null,
-    distance: attributes.distance ?? null,
+    distance_m: attributes.distance_m ?? null,
     duration: attributes.duration ?? null,
     rpe: attributes.rpe ?? null,
     rest: attributes.rest ?? null,
@@ -432,7 +432,7 @@ type SessionExerciseRow = {
   planned_sets: number | null;
   planned_reps: number | null;
   planned_load: number | string | null;
-  planned_distance: number | string | null;
+  plan_distance_m: number | string | null;
   planned_duration: DatabaseInterval;
   planned_rpe: number | null;
   planned_rest: DatabaseInterval;
@@ -498,7 +498,7 @@ export async function getSessionWithDetails(
       "plan.sets as planned_sets",
       "plan.reps as planned_reps",
       "plan.load as planned_load",
-      "plan.distance as planned_distance",
+      "plan.distance_m as plan_distance_m",
       "plan.duration as planned_duration",
       "plan.rpe as planned_rpe",
       "plan.rest as planned_rest",
@@ -566,7 +566,7 @@ export async function getSessionWithDetails(
       sets: row.planned_sets ?? null,
       reps: row.planned_reps ?? null,
       load: toNumber(row.planned_load),
-      distance: toNumber(row.planned_distance),
+      distance_m: toNumber(row.plan_distance_m),
       duration: toSessionInterval(row.planned_duration),
       rpe: row.planned_rpe ?? null,
       rest: toSessionInterval(row.planned_rest),
@@ -801,7 +801,7 @@ export async function replaceSessionExercises(
         sets: planned.sets,
         reps: planned.reps,
         load: planned.load,
-        distance: planned.distance,
+        distance_m: planned.distance_m,
         duration: planned.duration,
         rpe: planned.rpe,
         rest: planned.rest,

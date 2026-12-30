@@ -53,7 +53,7 @@ const plannedAttributes = {
   sets: nullable({ type: "integer", minimum: 0 }),
   reps: nullable({ type: "integer", minimum: 0 }),
   load: nullable({ type: "number", minimum: 0 }),
-  distance: nullable({ type: "number", minimum: 0 }),
+  distance_m: nullable({ type: "number", minimum: 0 }),
   duration: intervalString,
   rpe: nullable({ type: "integer", minimum: 1, maximum: 10 }),
   rest: intervalString,

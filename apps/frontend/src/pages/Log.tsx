@@ -246,7 +246,6 @@ const Log: React.FC = () => {
               field: t(
                 labelKeyFor(fieldFor(metric), {
                   load: loadUnit,
-                  distance: distanceUnitOf(exercise),
                 }),
               ),
             }),

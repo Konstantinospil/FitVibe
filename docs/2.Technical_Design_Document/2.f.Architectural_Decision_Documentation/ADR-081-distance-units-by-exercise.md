@@ -13,7 +13,7 @@ Every distance was entered and shown in metres, also with the setting "Imperial 
 
 ## Decision
 
-1. **Metres stay the stored unit.** The API takes and returns `distance_m`; only the app converts.
+1. **Metres are the only stored unit.** The API takes and returns `distance_m`, on sets and on an exercise's own target; only the app converts. No unit is stored with a distance: the profile below says how to show it, never what the number means.
 2. **The exercise names a profile, the preference picks the unit.** `exercises.distance_profile` is one of:
 
    | Profile | Metric | Imperial | Example             |
@@ -31,7 +31,7 @@ Every distance was entered and shown in metres, also with the setting "Imperial 
 
 ## Consequences
 
-- **Database:** migration `202612300001_add_exercise_distance_profile` adds the column, sets it once from an exercise's exact tags, and changes `distance_m` and `planned_distance_m` to `numeric(12,2)`. Rolling back rounds to whole metres.
+- **Database:** migration `202612300001_add_exercise_distance_profile` adds the column, sets it once from an exercise's exact tags, and changes `distance_m` and `planned_distance_m` to `numeric(12,2)`. Rolling back rounds to whole metres. `202612300002_store_planned_exercise_distance_in_metres` converts the exercise-level target, which was in kilometres, and renames it from `distance` to `distance_m`.
 - **API:** sessions and Library workouts return the exercise's profile. It is read from the exercise, not kept as a snapshot, so correcting a profile also changes how past workouts are shown.
 - **Exercise forms:** athletes and administrators can choose the profile.
 - **The remembered unit stays on the device.** It is not in the account, so another device starts from the default.

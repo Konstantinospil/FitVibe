@@ -307,13 +307,13 @@ describe("LiveWorkout", () => {
     renderLive();
 
     const form = await currentSet();
-    expect(within(form).getByLabelText("logSurface.fields.distanceKm")).toHaveValue(5.003);
+    expect(within(form).getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(5.003);
     const unit = within(form).getByRole("combobox", { name: "logSurface.fields.distanceUnit" });
     fireEvent.change(unit, { target: { value: "mi" } });
-    expect(within(form).getByLabelText("logSurface.fields.distanceMi")).toHaveValue(3.11);
+    expect(within(form).getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(3.11);
     expect(
       within(form).getByText(
-        "liveWorkout.current.target(value=sessionDetail.distanceMi(value=3.11))",
+        "liveWorkout.current.target(value=sessionDetail.distanceIn(value=3.11,unit=mi))",
       ),
     ).toBeInTheDocument();
     fireEvent.click(within(form).getByRole("button", { name: "liveWorkout.actions.completeSet" }));

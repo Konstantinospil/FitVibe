@@ -238,7 +238,7 @@ describe("Log", () => {
 
     const set = screen.getByRole("group", { name: "sessionDetail.set(number=1)" });
     expect(within(set).getByLabelText("logSurface.fields.weight")).toBeDisabled();
-    expect(within(set).getByLabelText("logSurface.fields.distance")).toBeDisabled();
+    expect(within(set).getByLabelText("logSurface.fields.distanceAmount")).toBeDisabled();
     expect(within(set).getByLabelText("workoutEditor.fields.repetitions")).toBeEnabled();
   });
 
@@ -252,7 +252,7 @@ describe("Log", () => {
     // Any request that has settled means the preference is known too.
     await waitFor(() => expect(accountApi.getUserPreferences).toHaveBeenCalled());
     await addSquat();
-    const first = await screen.findByLabelText("logSurface.fields.distanceKm");
+    const first = await screen.findByLabelText("logSurface.fields.distanceAmount");
     fireEvent.change(first, { target: { value: "5" } });
 
     // The same exercise again, this time in metres: the 5 km above stay kilometres.
@@ -260,7 +260,8 @@ describe("Log", () => {
     const units = screen.getAllByRole("combobox", { name: "logSurface.fields.distanceUnit" });
     expect(units).toHaveLength(2);
     fireEvent.change(units[1], { target: { value: "m" } });
-    fireEvent.change(screen.getByLabelText("logSurface.fields.distance"), {
+    expect(units.map((select) => (select as HTMLSelectElement).value)).toEqual(["km", "m"]);
+    fireEvent.change(screen.getAllByLabelText("logSurface.fields.distanceAmount")[1], {
       target: { value: "400" },
     });
     expect(first).toHaveValue(5);

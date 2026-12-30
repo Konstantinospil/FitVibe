@@ -630,10 +630,7 @@
     "load": "Charge : {{value}} kg",
     "loadLb": "Charge : {{value}} lb",
     "duration": "Durée : {{value}} s",
-    "distance": "Distance : {{value}} m",
-    "distanceKm": "Distance : {{value}} km",
-    "distanceYd": "Distance : {{value}} yd",
-    "distanceMi": "Distance : {{value}} mi",
+    "distanceIn": "Distance : {{value}} {{unit}}",
     "rpe": "RPE : {{value}}",
     "heartRate": "Fréquence cardiaque : {{value}} bpm",
     "rest": "Repos : {{value}} s",
@@ -741,15 +738,7 @@
         "description": "Description",
         "public": "Rendre cet exercice public",
         "metValue": "Valeur MET",
-        "secondsPerRep": "Secondes par répétition",
-        "distanceProfile": "Unités de distance"
-      },
-      "distanceProfiles": {
-        "none": "Mètres ou yards (par défaut)",
-        "route": "Kilomètres ou miles, comme la course ou le vélo",
-        "pool": "Piscine : mètres ou yards",
-        "short": "Courte distance : mètres ou yards",
-        "erg": "Toujours en mètres, comme le rameur"
+        "secondsPerRep": "Secondes par répétition"
       },
       "errors": {
         "required": "Le nom et le type sont obligatoires.",
@@ -833,10 +822,7 @@
       "startTime": "Heure de début",
       "weight": "Poids (kg)",
       "weightLb": "Poids (lb)",
-      "distance": "Distance (mètres)",
-      "distanceKm": "Distance (kilomètres)",
-      "distanceYd": "Distance (yards)",
-      "distanceMi": "Distance (miles)",
+      "distanceAmount": "Distance",
       "distanceUnit": "Unité de distance",
       "rpe": "Effort (RPE 1–10)",
       "heartRate": "Fréquence cardiaque (bpm, facultatif)"
@@ -854,12 +840,6 @@
       "noExercises": "Ajoutez au moins un exercice.",
       "invalidSet": "{{exercise}}, série {{number}} : vérifiez {{field}}."
     }
-  },
-  "distanceUnits": {
-    "m": "m",
-    "km": "km",
-    "yd": "yd",
-    "mi": "mi"
   },
   "loading": {
     "app": "Chargement de l’application…"

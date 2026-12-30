@@ -91,7 +91,7 @@ const plannedAttributesSchema = z
     sets: z.number().int().min(0).nullable().optional(),
     reps: z.number().int().min(0).nullable().optional(),
     load: z.number().min(0).nullable().optional(),
-    distance: z.number().min(0).nullable().optional(),
+    distance_m: z.number().min(0).nullable().optional(),
     duration: intervalSchema,
     rpe: z.number().int().min(RPE_LIMITS.min).max(RPE_LIMITS.max).nullable().optional(),
     rest: intervalSchema,

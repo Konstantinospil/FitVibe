@@ -70,8 +70,8 @@ function computeSessionMetrics(
       ) || (metadata?.type_code ?? "").toLowerCase() === "cycling";
     const isRow = tags.some((tag) => tag.toLowerCase().includes("row"));
 
-    if (exercise.actual?.distance !== undefined && exercise.actual.distance !== null) {
-      const meters = Number(exercise.actual.distance) * 1000;
+    if (exercise.actual?.distance_m !== undefined && exercise.actual.distance_m !== null) {
+      const meters = Number(exercise.actual.distance_m);
       totalDistanceMeters += meters;
       if (isRun) {
         runDistanceMeters += meters;

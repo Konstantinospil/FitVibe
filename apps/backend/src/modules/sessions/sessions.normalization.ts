@@ -150,7 +150,7 @@ function normalizeAttributesInput(
     sets: ensureNonNegativeInteger("sets", input.sets, context),
     reps: ensureNonNegativeInteger("reps", input.reps, context),
     load: ensureNonNegativeNumber("load", input.load, context),
-    distance: ensureNonNegativeNumber("distance", input.distance, context),
+    distance_m: ensureNonNegativeNumber("distance_m", input.distance_m, context),
     duration: validateInterval("duration", input.duration ?? null, context),
     rpe: ensureRpeRange("rpe", input.rpe, context),
     rest: validateInterval("rest", input.rest ?? null, context),
@@ -161,7 +161,7 @@ function normalizeAttributesInput(
     normalized.sets !== null ||
     normalized.reps !== null ||
     normalized.load !== null ||
-    normalized.distance !== null ||
+    normalized.distance_m !== null ||
     (normalized.duration && normalized.duration.length > 0) ||
     normalized.rpe !== null ||
     (normalized.rest && normalized.rest.length > 0) ||
@@ -394,8 +394,7 @@ export function normalizeSessionExercises(
           planned: null,
           reps: actual.reps,
           weight_kg: actual.load,
-          distance_m:
-            setIndex === 0 && actual.distance !== null ? Math.round(actual.distance * 1000) : null,
+          distance_m: setIndex === 0 ? actual.distance_m : null,
           duration_sec:
             setIndex === 0 ? intervalToSeconds(actual.duration, context, "actual.duration") : null,
           rpe: setIndex === 0 ? actual.rpe : null,

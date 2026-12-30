@@ -24,13 +24,6 @@ export function loadMetric(t: Translate, kg: number | null | undefined, unit: Lo
     : metric(t, unit === "lb" ? "loadLb" : "load", fromStoredKg(kg, unit));
 }
 
-const DISTANCE_KEYS: Record<DistanceUnit, string> = {
-  m: "distance",
-  km: "distanceKm",
-  yd: "distanceYd",
-  mi: "distanceMi",
-};
-
 /** Distance stored in metres, shown in the exercise's unit (ADR-081). */
 export function distanceMetric(
   t: Translate,
@@ -39,7 +32,7 @@ export function distanceMetric(
 ) {
   return metres === null || metres === undefined
     ? null
-    : metric(t, DISTANCE_KEYS[unit], fromStoredMetres(metres, unit));
+    : t("sessionDetail.distanceIn", { value: fromStoredMetres(metres, unit), unit });
 }
 
 export const joinMetrics = (parts: Array<string | null>) =>

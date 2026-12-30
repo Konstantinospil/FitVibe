@@ -11,7 +11,11 @@ import {
   type Exercise,
   type UpdateExerciseRequest,
 } from "../../services/api";
-import { DISTANCE_PROFILES, type DistanceProfile } from "../../lib/units/distance";
+import {
+  PROFILES_WITH_OWN_UNITS,
+  profileUnits,
+  type DistanceProfile,
+} from "../../lib/units/distance";
 import { logger } from "../../utils/logger";
 import { Modal } from "./Modal";
 import { RetryErrorPanel } from "./StatusPanel";
@@ -264,22 +268,20 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
         </label>
 
         <label className="form-label">
-          <span className="form-label-text">
-            {t("librarySurface.creator.fields.distanceProfile")}
-          </span>
+          <span className="form-label-text">{t("logSurface.fields.distanceUnit")}</span>
           <SelectControl
-            value={distanceProfile ?? ""}
+            value={PROFILES_WITH_OWN_UNITS.find((profile) => profile === distanceProfile) ?? ""}
             onChange={(event) =>
               setDistanceProfile(
-                DISTANCE_PROFILES.find((profile) => profile === event.target.value) ?? null,
+                PROFILES_WITH_OWN_UNITS.find((profile) => profile === event.target.value) ?? null,
               )
             }
             disabled={saving}
           >
-            <option value="">{t("librarySurface.creator.distanceProfiles.none")}</option>
-            {DISTANCE_PROFILES.map((profile) => (
+            <option value="">{profileUnits(null)}</option>
+            {PROFILES_WITH_OWN_UNITS.map((profile) => (
               <option key={profile} value={profile}>
-                {t(`librarySurface.creator.distanceProfiles.${profile}`)}
+                {profileUnits(profile)}
               </option>
             ))}
           </SelectControl>

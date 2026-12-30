@@ -27,7 +27,6 @@ import {
   withAddedMark,
 } from "../lib/sessions/setSummary";
 import { blockCardProps, blocksByFirstExercise } from "../lib/sessions/blocks";
-import { METRES_PER_UNIT } from "../lib/units/distance";
 import { useSetUnits, type SetUnits } from "../lib/units/useSetUnits";
 import { liveSessionQueryKey, liveWorkoutPath } from "../lib/execution/livePaths";
 import { VibeChangeList } from "../components/domain/VibeChangeList";
@@ -58,12 +57,7 @@ function exerciseSummary(t: Translate, exercise: SessionExercise, units: SetUnit
     metric(t, "reps", planned?.reps),
     loadMetric(t, planned?.load, units.load),
     metric(t, "plannedDuration", planned?.duration),
-    // An exercise-level target is in kilometres, unlike the sets' metres.
-    distanceMetric(
-      t,
-      typeof planned?.distance === "number" ? planned.distance * METRES_PER_UNIT.km : null,
-      units.distance,
-    ),
+    distanceMetric(t, planned?.distance_m, units.distance),
     metric(t, "rpe", planned?.rpe),
     metric(t, "plannedRest", planned?.rest),
   ]);

@@ -101,7 +101,7 @@ describe("set metrics", () => {
     expect(toMetricInputs({ distance_m: 5000 }, km).distance_m).toBe("5");
     expect(invalidMetric(inputs({ distance_m: "5.5" }))).toBeNull();
     const distance = SET_METRIC_FIELDS.find(({ metric }) => metric === "distance_m")!;
-    expect(labelKeyFor(distance, km)).toBe("logSurface.fields.distanceKm");
+    expect(labelKeyFor(distance, km)).toBe("logSurface.fields.distanceAmount");
   });
 
   it("keeps an untouched distance and load exact", () => {

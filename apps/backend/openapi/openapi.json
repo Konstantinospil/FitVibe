@@ -18620,7 +18620,7 @@
                 "minimum": 0,
                 "nullable": true
               },
-              "distance": {
+              "distance_m": {
                 "type": "number",
                 "minimum": 0,
                 "nullable": true
@@ -18667,7 +18667,7 @@
                 "minimum": 0,
                 "nullable": true
               },
-              "distance": {
+              "distance_m": {
                 "type": "number",
                 "minimum": 0,
                 "nullable": true
@@ -19563,7 +19563,7 @@
                       "minimum": 0,
                       "nullable": true
                     },
-                    "distance": {
+                    "distance_m": {
                       "type": "number",
                       "minimum": 0,
                       "nullable": true
@@ -19610,7 +19610,7 @@
                       "minimum": 0,
                       "nullable": true
                     },
-                    "distance": {
+                    "distance_m": {
                       "type": "number",
                       "minimum": 0,
                       "nullable": true

@@ -32,20 +32,12 @@ export interface SetMetricField {
   resultOnly?: boolean;
 }
 
-/** The distance field's label names its unit. */
-export const DISTANCE_LABEL_KEYS: Record<DistanceUnit, string> = {
-  m: "logSurface.fields.distance",
-  km: "logSurface.fields.distanceKm",
-  yd: "logSurface.fields.distanceYd",
-  mi: "logSurface.fields.distanceMi",
-};
-
 /** Display order of the set fields. */
 export const SET_METRIC_FIELDS: readonly SetMetricField[] = [
   { metric: "reps", labelKey: "workoutEditor.fields.repetitions", integer: true, min: 0 },
   { metric: "weight_kg", labelKey: "logSurface.fields.weight", integer: false, min: 0 },
   { metric: "duration_sec", labelKey: "workoutEditor.fields.duration", integer: true, min: 0 },
-  { metric: "distance_m", labelKey: DISTANCE_LABEL_KEYS.m, integer: false, min: 0 },
+  { metric: "distance_m", labelKey: "logSurface.fields.distanceAmount", integer: false, min: 0 },
   {
     metric: "rpe",
     labelKey: "logSurface.fields.rpe",
@@ -75,15 +67,11 @@ export const EMPTY_SET_INPUTS: SetMetricInputs = {
 export const fieldFor = (metric: SetMetric): SetMetricField =>
   SET_METRIC_FIELDS.find((field) => field.metric === metric)!;
 
-/** The field's label; load and distance name the athlete's unit (issue 89, ADR-081). */
-export function labelKeyFor(field: SetMetricField, units: SetUnits): string {
-  if (field.metric === "distance_m") {
-    return DISTANCE_LABEL_KEYS[units.distance];
-  }
-  return field.metric === "weight_kg" && units.load === "lb"
+/** The field's label; load names the athlete's unit (issue 89). A distance shows its own. */
+export const labelKeyFor = (field: SetMetricField, units: Pick<SetUnits, "load">): string =>
+  field.metric === "weight_kg" && units.load === "lb"
     ? "logSurface.fields.weightLb"
     : field.labelKey;
-}
 
 export const isBlankSet = (inputs: SetMetricInputs, metrics = SET_METRIC_FIELDS) =>
   metrics.every(({ metric }) => !inputs[metric].trim());

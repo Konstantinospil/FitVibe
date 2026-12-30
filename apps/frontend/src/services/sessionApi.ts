@@ -36,7 +36,7 @@ export interface SessionExerciseAttributes {
   sets?: number | null;
   reps?: number | null;
   load?: number | null;
-  distance?: number | null;
+  distance_m?: number | null;
   duration?: string | null;
   rpe?: number | null;
   rest?: string | null;

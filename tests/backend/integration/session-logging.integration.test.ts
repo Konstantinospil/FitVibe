@@ -147,6 +147,7 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
         {
           order: 1,
           exercise_id: exerciseId,
+          planned: { distance_m: 8046.72 },
           sets: [
             {
               order: 1,
@@ -161,6 +162,12 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
 
     expect(response.status).toBe(201);
     expect(response.body.exercises[0].distance_profile).toBe("pool");
+    // The exercise's own target is in metres too, not in kilometres.
+    expect(response.body.exercises[0].planned.distance_m).toBe(8046.72);
+    const target = await db("planned_exercise_attributes")
+      .where({ session_exercise_id: response.body.exercises[0].id })
+      .first("distance_m");
+    expect(Number(target.distance_m)).toBe(8046.72);
     expect(response.body.exercises[0].sets[0]).toMatchObject({
       planned: expect.objectContaining({ distance_m: 22.86 }),
       distance_m: 45.72,
