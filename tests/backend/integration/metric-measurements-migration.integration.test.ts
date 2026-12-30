@@ -8,7 +8,7 @@ import {
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 
 /**
- * ADR-082 conversion (202612300003). Runs inside one transaction that is always rolled
+ * ADR-084 conversion (202612300003). Runs inside one transaction that is always rolled
  * back, so the shared test database is unchanged afterwards.
  */
 describeWithTestDatabase("Integration: metric measurements (202612300003)", () => {

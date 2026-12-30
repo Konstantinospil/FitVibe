@@ -35,7 +35,7 @@ The subsystem covers measurement definitions, user measurement values, unit meta
 - Support global biometric and performance measurement definitions.
 - Definitions have stable identity, display metadata, unit type, granularity, valid ranges, and category.
 - Duplicate definitions that differ only by insignificant casing/whitespace are prevented.
-- Definitions and stored values are metric; the app shows them in the athlete's units (ADR-082).
+- Definitions and stored values are metric; the app shows them in the athlete's units (ADR-084).
 
 ### User measurement values
 

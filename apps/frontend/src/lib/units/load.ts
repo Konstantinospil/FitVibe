@@ -1,6 +1,6 @@
 /**
  * Load is stored in kilograms (two decimals, `weight_kg`) and entered and shown in
- * the unit the athlete chose for it (issue 89, ADR-082).
+ * the unit the athlete chose for it (issue 89, ADR-084).
  */
 import type { LoadUnit, MeasurementSystem } from "@fitvibe/contracts";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";

@@ -608,7 +608,7 @@ describe("Users Controller", () => {
       });
     });
 
-    it("accepts stones for body weight, but not for lifted weight (ADR-082)", async () => {
+    it("accepts stones for body weight, but not for lifted weight (ADR-084)", async () => {
       mockRequest.body = { bodyWeightUnit: "st", loadUnit: "kg" };
       await usersController.updatePreferences(mockRequest as Request, mockResponse as Response);
       expect(mockUsersService.updateUserPreferences).toHaveBeenCalledWith(userId, mockRequest.body);

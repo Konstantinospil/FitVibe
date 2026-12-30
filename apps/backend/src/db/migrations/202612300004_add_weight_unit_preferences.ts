@@ -1,7 +1,7 @@
 import type { Knex } from "knex";
 
 /**
- * ADR-082: body weight and lifted weight each have a unit of their own, because one
+ * ADR-084: body weight and lifted weight each have a unit of their own, because one
  * metric/imperial choice can't serve an athlete who weighs in stones and lifts in
  * kilograms. Null follows `users.units`. The lists mirror BODY_WEIGHT_UNITS and
  * LOAD_UNITS (users.types.ts). Stored weights are kilograms in any case.

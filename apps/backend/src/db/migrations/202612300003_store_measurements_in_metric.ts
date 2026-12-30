@@ -1,7 +1,7 @@
 import type { Knex } from "knex";
 
 /**
- * ADR-082: measurement definitions are metric, and so is every recorded value.
+ * ADR-084: measurement definitions are metric, and so is every recorded value.
  *
  * Until now an administrator could define a measurement in inches or pounds, and its
  * values were stored that way. The unit a definition names decides what its numbers mean,

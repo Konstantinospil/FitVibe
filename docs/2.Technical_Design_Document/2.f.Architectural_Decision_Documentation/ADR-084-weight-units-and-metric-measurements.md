@@ -1,9 +1,9 @@
-# ADR-082: Weight Units by Kind, and Metric Measurements
+# ADR-084: Weight Units by Kind, and Metric Measurements
 
 **Date:** 2026-12-30
 **Status:** Accepted (2026-12-30, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
-**Cross-References:** ADR-031, ADR-081, US-21.1-AC02, US-21.2-AC03, issue 89
+**Cross-References:** ADR-031, ADR-083, US-21.1-AC02, US-21.2-AC03, issue 89
 
 ---
 
@@ -20,7 +20,7 @@ Body measurements broke the rule that everything is stored in metric units. An a
 
    | Preference          | Values           | Applies to                                                      |
    | ------------------- | ---------------- | --------------------------------------------------------------- |
-   | `measurementSystem` | metric, imperial | distances (with the exercise's profile, ADR-081) and lengths    |
+   | `measurementSystem` | metric, imperial | distances (with the exercise's profile, ADR-083) and lengths    |
    | `bodyWeightUnit`    | kg, lb, st       | the profile's weight and body measurements in kilograms         |
    | `loadUnit`          | kg, lb           | set loads, training volume and performance results in kilograms |
 

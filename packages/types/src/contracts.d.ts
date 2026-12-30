@@ -23,9 +23,9 @@ export type UserLanguage = "en" | "de" | "fr" | "es" | "el";
 
 export type MeasurementSystem = "metric" | "imperial";
 
-/** ADR-082: lifted weight; plates and dumbbells aren't marked in stones. */
+/** ADR-084: lifted weight; plates and dumbbells aren't marked in stones. */
 export type LoadUnit = "kg" | "lb";
-/** ADR-082: body weight; "st" is stones and pounds. */
+/** ADR-084: body weight; "st" is stones and pounds. */
 export type BodyWeightUnit = LoadUnit | "st";
 
 export interface UserPreferences {

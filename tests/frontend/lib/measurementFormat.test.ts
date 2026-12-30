@@ -22,7 +22,7 @@ const SQUAT = kind("perf", "weight", "kg");
 const WAIST = kind("bio", "length", "cm");
 const RUN = kind("perf", "length", "m");
 
-describe("measurements in the athlete's units (ADR-082)", () => {
+describe("measurements in the athlete's units (ADR-084)", () => {
   it.each([
     [BODY, METRIC, 72.57, "72.57 kg"],
     [BODY, BRITISH, 72.57, "11 st 6 lb"],

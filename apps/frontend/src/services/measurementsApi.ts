@@ -18,7 +18,7 @@ export interface MeasurementAttribute {
   description: string | null;
   unitType: MeasurementUnitType;
   granularity: string;
-  /** Always metric, like the values and the range (ADR-082). */
+  /** Always metric, like the values and the range (ADR-084). */
   minValue: number | null;
   maxValue: number | null;
   isDefault: boolean;

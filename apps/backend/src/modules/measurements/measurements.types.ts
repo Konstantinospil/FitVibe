@@ -1,7 +1,7 @@
 export type MeasurementUnitType =
   "length" | "weight" | "volume" | "ratio" | "count" | "time" | "power" | "percentage";
 
-/** The units a definition can use; values are always metric (ADR-082). Other kinds are free. */
+/** The units a definition can use; values are always metric (ADR-084). Other kinds are free. */
 export const METRIC_UNITS: Partial<Record<MeasurementUnitType, readonly string[]>> = {
   length: ["mm", "cm", "m", "km"],
   weight: ["g", "kg"],

@@ -21,7 +21,7 @@ The persisted user row is the authority for the current preference values:
 
 - `preferred_lang` owns the user's explicit application-language preference exposed as `preferences.language`.
 - `units` owns the user's measurement-system preference exposed as `preferences.measurementSystem`.
-- `body_weight_unit` and `load_unit` own the units for body weight and lifted weight, exposed as `preferences.bodyWeightUnit` and `preferences.loadUnit` (ADR-082).
+- `body_weight_unit` and `load_unit` own the units for body weight and lifted weight, exposed as `preferences.bodyWeightUnit` and `preferences.loadUnit` (ADR-084).
 
 The preferences API/service is the canonical application boundary for reading and changing these preference values. Profile editing must not create a second preference representation.
 

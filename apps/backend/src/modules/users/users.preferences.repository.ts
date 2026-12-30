@@ -11,7 +11,7 @@ type PreferenceRow = {
   load_unit: LoadUnit | null;
 };
 
-/** The weight unit of an athlete who hasn't chosen one (ADR-082). */
+/** The weight unit of an athlete who hasn't chosen one (ADR-084). */
 const defaultWeightUnit = (system: MeasurementSystem): LoadUnit =>
   system === "imperial" ? "lb" : "kg";
 

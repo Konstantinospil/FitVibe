@@ -112,7 +112,7 @@ describe("MeasurementsPanel", () => {
     });
   });
 
-  it("shows and takes inches for an imperial athlete and stores centimetres (ADR-082)", async () => {
+  it("shows and takes inches for an imperial athlete and stores centimetres (ADR-084)", async () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       ...METRIC,
       measurementSystem: "imperial",

@@ -13,7 +13,7 @@ export interface BodyWeightFieldProps {
   describedBy?: string;
 }
 
-/** A body weight in the athlete's unit; stones come with a second field for pounds (ADR-082). */
+/** A body weight in the athlete's unit; stones come with a second field for pounds (ADR-084). */
 export const BodyWeightField: React.FC<BodyWeightFieldProps> = ({
   label,
   unit,

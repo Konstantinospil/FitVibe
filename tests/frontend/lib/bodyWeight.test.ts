@@ -7,7 +7,7 @@ import {
   splitStones,
 } from "../../../apps/frontend/src/lib/units/bodyWeight";
 
-describe("body weight (ADR-082)", () => {
+describe("body weight (ADR-084)", () => {
   it("turns what was typed into kilograms", () => {
     expect(bodyWeightKg("72.57", "kg")).toBe(72.57);
     expect(bodyWeightKg("160", "lb")).toBe(72.57);

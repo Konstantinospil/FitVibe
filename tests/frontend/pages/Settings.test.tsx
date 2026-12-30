@@ -474,7 +474,7 @@ describe("Settings", () => {
     );
   });
 
-  it("takes stones and pounds in two fields and saves kilograms (ADR-082)", async () => {
+  it("takes stones and pounds in two fields and saves kilograms (ADR-084)", async () => {
     vi.mocked(api.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
@@ -496,7 +496,7 @@ describe("Settings", () => {
     );
   });
 
-  it("starts both weight units from the measurement system, then keeps the choice (ADR-082)", async () => {
+  it("starts both weight units from the measurement system, then keeps the choice (ADR-084)", async () => {
     renderSettings();
     const system = await screen.findByLabelText("settings.preferences.units");
     const bodyWeight = screen.getByLabelText("settings.preferences.bodyWeightUnit");
