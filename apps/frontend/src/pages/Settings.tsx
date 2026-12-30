@@ -32,7 +32,13 @@ import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
 import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
 import { CURRENT_USER_QUERY_KEY } from "../lib/auth/useCurrentUserId";
-import { bodyWeightBounds, loadUnitFor } from "../lib/units/load";
+import { BodyWeightField } from "../components/composites/BodyWeightField";
+import {
+  BODY_WEIGHT_UNITS,
+  bodyWeightUnitLabel,
+  type BodyWeightUnit,
+} from "../lib/units/bodyWeight";
+import { LOAD_UNITS, loadUnitFor, type LoadUnit, type MeasurementSystem } from "../lib/units/load";
 import {
   profileChanges,
   profileForm,
@@ -73,9 +79,7 @@ const Settings: React.FC = () => {
     queryFn: getUserPreferences,
     refetchOnMount: "always",
   });
-  const weightUnit = loadUnitFor(preferencesQuery.data?.measurementSystem);
-  const imperial = weightUnit === "lb";
-  const weightBounds = bodyWeightBounds(weightUnit);
+  const weightUnit = preferencesQuery.data?.bodyWeightUnit ?? "kg";
   const privacyQuery = useQuery({
     queryKey: ["settings", "privacy"],
     queryFn: getPrivacySettings,
@@ -97,7 +101,9 @@ const Settings: React.FC = () => {
   const [fitnessLevel, setFitnessLevel] = useState("");
   const [trainingFrequency, setTrainingFrequency] = useState("");
   const [language, setLanguage] = useState("en");
-  const [measurementSystem, setMeasurementSystem] = useState("metric");
+  const [measurementSystem, setMeasurementSystem] = useState<MeasurementSystem>("metric");
+  const [bodyWeightUnit, setBodyWeightUnit] = useState<BodyWeightUnit>("kg");
+  const [loadUnit, setLoadUnit] = useState<LoadUnit>("kg");
   const [defaultVisibility, setDefaultVisibility] = useState("private");
   const [allowFollowers, setAllowFollowers] = useState(false);
   const [showEmail, setShowEmail] = useState(false);
@@ -143,6 +149,8 @@ const Settings: React.FC = () => {
     }
     setLanguage(preferencesQuery.data.language);
     setMeasurementSystem(preferencesQuery.data.measurementSystem);
+    setBodyWeightUnit(preferencesQuery.data.bodyWeightUnit);
+    setLoadUnit(preferencesQuery.data.loadUnit);
   }, [preferencesQuery.data]);
 
   useEffect(() => {
@@ -206,7 +214,7 @@ const Settings: React.FC = () => {
 
   const saveProfile = async () => {
     const edited = { displayName, alias, bio, weight, fitnessLevel, trainingFrequency };
-    const result = profileChanges(profileQuery.data!, edited, weightUnit);
+    const result = profileChanges(profileQuery.data!, edited, weightUnit, i18n.language);
     if ("problem" in result) {
       setFeedback({ section: "profile", tone: "danger", ...result.problem });
       return;
@@ -233,7 +241,9 @@ const Settings: React.FC = () => {
       async () => {
         const saved = await updateUserPreferences({
           language: language as "en" | "de" | "fr" | "es" | "el",
-          measurementSystem: measurementSystem as "metric" | "imperial",
+          measurementSystem,
+          bodyWeightUnit,
+          loadUnit,
         });
         queryClient.setQueryData(["settings", "preferences"], saved);
         await loadLanguageTranslations(saved.language);
@@ -353,19 +363,12 @@ const Settings: React.FC = () => {
                 <span className="form-label-text">{t("settings.profile.bio")}</span>
                 <TextareaControl value={bio} onChange={(event) => setBio(event.target.value)} />
               </label>
-              <label className="form-label">
-                <span className="form-label-text">
-                  {t(imperial ? "logSurface.fields.weightLb" : "logSurface.fields.weight")}
-                </span>
-                <InputControl
-                  type="number"
-                  min={weightBounds.min}
-                  max={weightBounds.max}
-                  step="0.01"
-                  value={weight}
-                  onChange={(event) => setWeight(event.target.value)}
-                />
-              </label>
+              <BodyWeightField
+                label={t("settings.profile.bodyWeight", { unit: bodyWeightUnitLabel(weightUnit) })}
+                unit={weightUnit}
+                value={weight}
+                onChange={setWeight}
+              />
               <label className="form-label">
                 <span className="form-label-text">{t("settings.profile.fitnessLevel")}</span>
                 <SelectControl
@@ -434,10 +437,41 @@ const Settings: React.FC = () => {
                 <span className="form-label-text">{t("settings.preferences.units")}</span>
                 <SelectControl
                   value={measurementSystem}
-                  onChange={(event) => setMeasurementSystem(event.target.value)}
+                  onChange={(event) => {
+                    const system = event.target.value as MeasurementSystem;
+                    setMeasurementSystem(system);
+                    setBodyWeightUnit(loadUnitFor(system));
+                    setLoadUnit(loadUnitFor(system));
+                  }}
                 >
-                  <option value="metric">{t("settings.preferences.unitsMetric")}</option>
-                  <option value="imperial">{t("settings.preferences.unitsImperial")}</option>
+                  <option value="metric">{t("settings.preferences.systemMetric")}</option>
+                  <option value="imperial">{t("settings.preferences.systemImperial")}</option>
+                </SelectControl>
+              </label>
+              <label className="form-label">
+                <span className="form-label-text">{t("settings.preferences.bodyWeightUnit")}</span>
+                <SelectControl
+                  value={bodyWeightUnit}
+                  onChange={(event) => setBodyWeightUnit(event.target.value as BodyWeightUnit)}
+                >
+                  {BODY_WEIGHT_UNITS.map((unit) => (
+                    <option key={unit} value={unit}>
+                      {bodyWeightUnitLabel(unit)}
+                    </option>
+                  ))}
+                </SelectControl>
+              </label>
+              <label className="form-label">
+                <span className="form-label-text">{t("settings.preferences.loadUnit")}</span>
+                <SelectControl
+                  value={loadUnit}
+                  onChange={(event) => setLoadUnit(event.target.value as LoadUnit)}
+                >
+                  {LOAD_UNITS.map((unit) => (
+                    <option key={unit} value={unit}>
+                      {unit}
+                    </option>
+                  ))}
                 </SelectControl>
               </label>
               {saveActions("preferences", savePreferences)}

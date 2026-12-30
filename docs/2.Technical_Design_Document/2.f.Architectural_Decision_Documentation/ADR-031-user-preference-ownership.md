@@ -21,6 +21,7 @@ The persisted user row is the authority for the current preference values:
 
 - `preferred_lang` owns the user's explicit application-language preference exposed as `preferences.language`.
 - `units` owns the user's measurement-system preference exposed as `preferences.measurementSystem`.
+- `body_weight_unit` and `load_unit` own the units for body weight and lifted weight, exposed as `preferences.bodyWeightUnit` and `preferences.loadUnit` (ADR-082).
 
 The preferences API/service is the canonical application boundary for reading and changing these preference values. Profile editing must not create a second preference representation.
 
@@ -49,11 +50,11 @@ If FitVibe later decides that locale and preferred language are redundant, that 
 
 ## Alternatives Considered
 
-| Option | Reason rejected |
-| --- | --- |
-| Store preferences only in frontend local storage | Not portable across clients and creates client-specific authority. |
-| Treat `locale` and `preferred_lang` as aliases | Current schema and Phase 9 behavior distinguish them; implicit synchronization would invent behavior. |
-| Move preferences to a separate persistence table now | No demonstrated requirement justifies another persistence model at current scale. |
+| Option                                               | Reason rejected                                                                                       |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Store preferences only in frontend local storage     | Not portable across clients and creates client-specific authority.                                    |
+| Treat `locale` and `preferred_lang` as aliases       | Current schema and Phase 9 behavior distinguish them; implicit synchronization would invent behavior. |
+| Move preferences to a separate persistence table now | No demonstrated requirement justifies another persistence model at current scale.                     |
 
 ## Implementation Mapping
 
@@ -64,6 +65,6 @@ If FitVibe later decides that locale and preferred language are redundant, that 
 
 ## Status Log
 
-| Version | Date | Change | Author |
-| --- | --- | --- | --- |
-| v1.0 | 2026-09-24 | Retrospectively document the durable Phase 9 preference/locale ownership boundary after debt-confrontation audit | FitVibe Engineering / Product Owner |
+| Version | Date       | Change                                                                                                           | Author                              |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| v1.0    | 2026-09-24 | Retrospectively document the durable Phase 9 preference/locale ownership boundary after debt-confrontation audit | FitVibe Engineering / Product Owner |

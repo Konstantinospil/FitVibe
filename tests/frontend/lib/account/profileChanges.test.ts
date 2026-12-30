@@ -3,9 +3,9 @@ import {
   profileChanges,
   profileForm,
   profileSaveProblem,
-  weightInput,
   type ProfileForm,
 } from "../../../../apps/frontend/src/lib/account/profileChanges";
+import type { BodyWeightUnit } from "../../../../apps/frontend/src/lib/units/bodyWeight";
 import type { UserProfile } from "../../../../apps/frontend/src/services/accountApi";
 
 const profile: UserProfile = {
@@ -19,17 +19,19 @@ const profile: UserProfile = {
   trainingFrequency: "rarely",
 };
 
-const edit = (changes: Partial<ProfileForm>, unit: "kg" | "lb" = "kg", stored = profile) =>
-  profileChanges(stored, { ...profileForm(stored, unit), ...changes }, unit);
+const edit = (changes: Partial<ProfileForm>, unit: BodyWeightUnit = "kg", stored = profile) =>
+  profileChanges(stored, { ...profileForm(stored, unit), ...changes }, unit, "en");
 
 describe("profile changes (FR-009, #349)", () => {
   it("sends nothing the athlete left alone", () => {
     expect(edit({})).toEqual({ changes: {} });
     // Shown rounded in pounds: untouched, the stored kilograms stay exact.
-    expect(edit({ displayName: "New" }, "lb")).toEqual({ changes: { displayName: "New" } });
+    for (const unit of ["lb", "st"] as const) {
+      expect(edit({ displayName: "New" }, unit)).toEqual({ changes: { displayName: "New" } });
+    }
   });
 
-  it("sends each edited field, trimmed, with the weight's unit", () => {
+  it("sends each edited field, trimmed, and the weight in kilograms", () => {
     expect(
       edit({
         alias: " new-alias ",
@@ -49,7 +51,10 @@ describe("profile changes (FR-009, #349)", () => {
       },
     });
     expect(edit({ weight: "170" }, "lb")).toEqual({
-      changes: { weight: 170, weightUnit: "lb" },
+      changes: { weight: 77.11, weightUnit: "kg" },
+    });
+    expect(edit({ weight: "11/6" }, "st")).toEqual({
+      changes: { weight: 72.57, weightUnit: "kg" },
     });
   });
 
@@ -65,10 +70,10 @@ describe("profile changes (FR-009, #349)", () => {
     ["a long alias", { alias: "a".repeat(33) }, "alias"],
     ["an alias with spaces", { alias: "two words" }, "alias"],
     ["a bio that is too long", { bio: "a".repeat(501) }, "bio"],
-    ["a weight below the range", { weight: "19.99" }, "weight"],
-    ["a weight above the range", { weight: "400.01" }, "weight"],
-    ["a weight with three decimals", { weight: "80.123" }, "weight"],
-    ["a removed weight", { weight: "" }, "weight"],
+    ["a weight below the range", { weight: "19.99" }, "weightRange"],
+    ["a weight above the range", { weight: "400.01" }, "weightRange"],
+    ["a weight with three decimals", { weight: "80.123" }, "weightRange"],
+    ["a removed weight", { weight: "" }, "weightRange"],
   ])("explains %s", (_name, changes, field) => {
     expect(edit(changes)).toMatchObject({
       problem: { messageKey: `settings.profile.errors.${field}` },
@@ -77,14 +82,11 @@ describe("profile changes (FR-009, #349)", () => {
 
   it("names the weight range in the athlete's unit", () => {
     expect(edit({ weight: "40" }, "lb")).toMatchObject({
-      problem: { values: { min: 44.1, max: 881.84, unit: "lb" } },
+      problem: { values: { min: "44.1 lb", max: "881.8 lb" } },
     });
-  });
-
-  it("shows a stored weight in the athlete's unit, or nothing", () => {
-    expect(weightInput(75, "lb")).toBe("165.35");
-    expect(weightInput(75.5, "kg")).toBe("75.5");
-    expect(weightInput(null, "kg")).toBe("");
+    expect(edit({ weight: "70/0" }, "st")).toMatchObject({
+      problem: { values: { min: "3 st 2.1 lb", max: "62 st 13.8 lb" } },
+    });
   });
 
   it("falls back to the general text for an unexpected refusal", () => {

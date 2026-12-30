@@ -94,6 +94,8 @@ describe("LibraryWorkouts (ADR-052, US-4.6)", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     mocked.listWorkouts.mockImplementation(async ({ scope }) =>
       scope === "mine" ? list([card()]) : list([card({ visibility: "public" }), someoneElses()]),

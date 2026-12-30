@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MeasurementsPanel } from "../../src/components/profile/MeasurementsPanel";
+import * as accountApi from "../../src/services/accountApi";
 import * as api from "../../src/services/api";
 import { cleanupQueryClient, createTestQueryClient } from "../helpers/testQueryClient";
 
@@ -20,6 +21,10 @@ vi.mock("../../src/services/api", async () => ({
   addMeasurementValue: vi.fn(),
   updateMeasurementVisibility: vi.fn(),
 }));
+vi.mock("../../src/services/accountApi", async () => ({
+  ...(await vi.importActual("../../src/services/accountApi")),
+  getUserPreferences: vi.fn(),
+}));
 
 const attribute = (
   overrides: Partial<api.MeasurementAttribute> = {},
@@ -31,11 +36,8 @@ const attribute = (
   description: null,
   unitType: "length",
   granularity: "cm",
-  measurementSystem: "metric",
-  minValueMetric: 40,
-  maxValueMetric: 160,
-  minValueImperial: null,
-  maxValueImperial: null,
+  minValue: 40,
+  maxValue: 160,
   isDefault: true,
   derivedFromAId: null,
   derivedFromBId: null,
@@ -47,11 +49,19 @@ const attribute = (
   ...overrides,
 });
 
+const METRIC: accountApi.UserPreferences = {
+  language: "en",
+  measurementSystem: "metric",
+  bodyWeightUnit: "kg",
+  loadUnit: "kg",
+};
+
 describe("MeasurementsPanel", () => {
   let client: QueryClient;
 
   beforeEach(() => {
     client = createTestQueryClient();
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue(METRIC);
     vi.mocked(api.listEnabledMeasurementAttributes).mockResolvedValue([
       attribute(),
       attribute({ id: "hip", label: "Hip", latestValue: null }),
@@ -100,6 +110,29 @@ describe("MeasurementsPanel", () => {
       valueNumber: 80,
       measuredAt: undefined,
     });
+  });
+
+  it("shows and takes inches for an imperial athlete and stores centimetres (ADR-082)", async () => {
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
+      ...METRIC,
+      measurementSystem: "imperial",
+    });
+    await client.invalidateQueries({ queryKey: ["settings", "preferences"] });
+    expect(await screen.findAllByText(/measurements\.entry:32\.28 in/)).toHaveLength(2);
+
+    fireEvent.click(screen.getByRole("button", { name: "measurements.addFor:Waist" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("measurements.range:15.75 in,62.99 in")).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("measurements.value:in"), {
+      target: { value: "32" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "measurements.save" }));
+    await waitFor(() =>
+      expect(api.addMeasurementValue).toHaveBeenCalledWith("bio", "waist", {
+        valueNumber: 81.28,
+        measuredAt: undefined,
+      }),
+    );
   });
 
   it("finds a hidden measurement and shows it", async () => {

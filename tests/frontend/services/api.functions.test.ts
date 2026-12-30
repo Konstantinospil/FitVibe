@@ -943,9 +943,13 @@ describe("API Service Functions", () => {
 
       const updated = { language: "de" as const, measurementSystem: "imperial" as const };
       apiMock.onPatch("/api/v1/users/me/preferences").replyOnce(200, updated);
-      await expect(updateUserPreferences({ measurementSystem: "imperial" })).resolves.toEqual(
-        updated,
-      );
+      await expect(
+        updateUserPreferences({
+          measurementSystem: "imperial",
+          bodyWeightUnit: "lb",
+          loadUnit: "lb",
+        }),
+      ).resolves.toEqual(updated);
     });
 
     it("covers contact, terms, privacy, and legal document calls", async () => {

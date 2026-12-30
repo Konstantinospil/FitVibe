@@ -51,7 +51,6 @@ describeWithTestDatabase("Integration: profile measurements", () => {
         label: "Waist to hip",
         unit_type: "ratio",
         granularity: "ratio",
-        measurement_system: "metric",
         is_default: true,
         derived_from_a_id: a,
         derived_from_b_id: b,
@@ -139,7 +138,7 @@ describeWithTestDatabase("Integration: profile measurements", () => {
   it("has no ratio when the second value is zero, and dates it by the later source", async () => {
     const [waist, hip] = [idOf("waist_circumference_cm"), idOf("hip_circumference_cm")];
     // Catalogue ranges leave zero out, so allow it for this definition.
-    await db("bio_attributes").where({ id: hip }).update({ min_value_metric: 0 });
+    await db("bio_attributes").where({ id: hip }).update({ min_value: 0 });
     const ratio = await addRatio(waist, hip);
     const latest = async () => (await list()).find(({ id }) => id === ratio)?.latestValue;
     const later = "2026-02-05T12:00:00.000Z";
@@ -196,7 +195,6 @@ describeWithTestDatabase("Integration: profile measurements", () => {
         label: "Weight (kg)",
         unitType: "ratio",
         granularity: "ratio",
-        measurementSystem: "metric",
         derivedOperator: "ratio",
         derivedFromAId: idOf("waist_circumference_cm"),
         derivedFromBId: idOf("hip_circumference_cm"),

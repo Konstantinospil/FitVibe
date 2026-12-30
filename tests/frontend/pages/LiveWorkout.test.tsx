@@ -168,6 +168,8 @@ describe("LiveWorkout", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     // Only the clock is fixed; timers and promises run normally.
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -268,6 +270,8 @@ describe("LiveWorkout", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     mocked.recordSet.mockResolvedValue(afterSecondSet());
     renderLive();
@@ -351,6 +355,8 @@ describe("LiveWorkout", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     mocked.recordSet.mockResolvedValue(liveSession());
     renderLive();

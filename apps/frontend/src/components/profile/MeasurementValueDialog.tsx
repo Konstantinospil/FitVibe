@@ -4,14 +4,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button, InputControl } from "@fitvibe/ui";
 import { FormActions, FormFeedback, FormStack } from "../composites/FormStack";
+import { BodyWeightField } from "../composites/BodyWeightField";
 import { Modal } from "../composites/Modal";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { CURRENT_USER_QUERY_KEY } from "../../lib/auth/useCurrentUserId";
 import {
   formatMeasuredOn,
   formatMeasurement,
-  measurementRange,
+  inStones,
   measurementUnit,
+  toStoredMeasurement,
+  type AthleteUnits,
 } from "../../lib/measurements/format";
 import { localDateKey, localDateTimeToIso } from "../../lib/scheduling/sessionSchedule";
 import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
@@ -31,6 +34,7 @@ const EARLIER_DAY_TIME = "12:00";
 interface MeasurementValueDialogProps {
   category: MeasurementCategory;
   attribute: MeasurementAttribute;
+  units: AthleteUnits;
   /** The local day to start with; today without it. */
   day?: string;
   onClose: () => void;
@@ -40,6 +44,7 @@ interface MeasurementValueDialogProps {
 export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
   category,
   attribute,
+  units,
   day,
   onClose,
 }) => {
@@ -51,12 +56,15 @@ export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
   const [invalid, setInvalid] = useState(false);
   const helpId = useId();
 
-  const { min, max } = measurementRange(attribute);
-  const show = (number: number) => formatMeasurement(attribute, number, i18n.language);
+  const { minValue: min, maxValue: max } = attribute;
+  const kind = { ...attribute, category };
+  const unit = measurementUnit(kind, units);
+  const show = (number: number, mode?: "up" | "down") =>
+    formatMeasurement(kind, number, units, i18n.language, mode);
   const range =
     min !== null && max !== null
-      ? t("measurements.range", { min: show(min), max: show(max) })
-      : t("measurements.unit", { unit: measurementUnit(attribute) });
+      ? t("measurements.range", { min: show(min, "up"), max: show(max, "down") })
+      : t("measurements.unit", { unit });
 
   const history = useQuery({
     queryKey: [...MEASUREMENTS_QUERY_KEY, "history", category, attribute.id],
@@ -84,16 +92,20 @@ export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
     },
   });
 
+  const change = (next: string) => {
+    setValue(next);
+    setInvalid(false);
+  };
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const number = Number(value);
+    const number = toStoredMeasurement(kind, value, units);
+    if (number === null) {
+      setInvalid(true);
+      return;
+    }
     const outside =
-      value.trim() === "" ||
-      !Number.isFinite(number) ||
-      (min !== null && number < min) ||
-      (max !== null && number > max) ||
-      !date ||
-      date > today;
+      (min !== null && number < min) || (max !== null && number > max) || !date || date > today;
     setInvalid(outside);
     if (!outside) {
       save.mutate(number);
@@ -104,24 +116,30 @@ export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
     <Modal open width="md" title={attribute.label} onClose={onClose}>
       <FormStack as="div">
         <FormStack onSubmit={submit} noValidate>
-          <label className="form-label">
-            <span className="form-label-text">
-              {t("measurements.value", { unit: measurementUnit(attribute) })}
-            </span>
-            <InputControl
-              type="number"
-              inputMode="decimal"
-              step="any"
+          {inStones(kind, units) ? (
+            <BodyWeightField
+              label={t("measurements.value", { unit })}
+              unit="st"
               value={value}
-              variant={invalid ? "error" : "default"}
-              aria-invalid={invalid ? "true" : undefined}
-              aria-describedby={helpId}
-              onChange={(event) => {
-                setValue(event.target.value);
-                setInvalid(false);
-              }}
+              onChange={change}
+              invalid={invalid}
+              describedBy={helpId}
             />
-          </label>
+          ) : (
+            <label className="form-label">
+              <span className="form-label-text">{t("measurements.value", { unit })}</span>
+              <InputControl
+                type="number"
+                inputMode="decimal"
+                step="any"
+                value={value}
+                variant={invalid ? "error" : "default"}
+                aria-invalid={invalid ? "true" : undefined}
+                aria-describedby={helpId}
+                onChange={(event) => change(event.target.value)}
+              />
+            </label>
+          )}
           <p id={helpId} className="typography-supporting text-secondary">
             {range}
           </p>

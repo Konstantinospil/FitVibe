@@ -95,11 +95,8 @@ export async function ensureWeightAttributeSeeded(): Promise<void> {
         label: "Weight",
         unit_type: "weight",
         granularity: "kg",
-        measurement_system: "metric",
-        min_value_metric: 20,
-        max_value_metric: 400,
-        min_value_imperial: 44.09,
-        max_value_imperial: 881.85,
+        min_value: 20,
+        max_value: 400,
         is_default: true,
       })
       .onConflict("normalized_key")

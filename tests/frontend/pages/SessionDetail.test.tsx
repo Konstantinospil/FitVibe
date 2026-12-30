@@ -108,6 +108,8 @@ describe("SessionDetail", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     mocked.getSession.mockResolvedValue(baseSession());
   });
@@ -366,6 +368,8 @@ describe("SessionDetail", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     renderDetail();
 

@@ -91,6 +91,8 @@ describe("Settings", () => {
     vi.mocked(api.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     vi.mocked(api.getPrivacySettings).mockResolvedValue({
       defaultVisibility: "private",
@@ -156,6 +158,8 @@ describe("Settings", () => {
     vi.mocked(api.updateUserPreferences).mockResolvedValue({
       language: "de",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     vi.mocked(api.updatePrivacySettings).mockResolvedValue({
       defaultVisibility: "private",
@@ -428,13 +432,11 @@ describe("Settings", () => {
   it("edits weight, fitness level and training frequency through the profile API", async () => {
     renderSettings();
 
-    const weight = await screen.findByLabelText("logSurface.fields.weight");
+    const weight = await screen.findByLabelText(/^settings\.profile\.bodyWeight/);
     const fitnessLevel = screen.getByLabelText("settings.profile.fitnessLevel");
     const trainingFrequency = screen.getByLabelText("settings.profile.trainingFrequency");
 
     expect(weight).toHaveValue(75);
-    expect(weight).toHaveAttribute("min", "20");
-    expect(weight).toHaveAttribute("max", "400");
 
     fireEvent.change(weight, { target: { value: "80.5" } });
     fireEvent.change(fitnessLevel, { target: { value: "advanced" } });
@@ -453,31 +455,68 @@ describe("Settings", () => {
     });
   });
 
-  it("displays stored kg weight in pounds for imperial preferences and saves pounds", async () => {
+  it("shows the stored weight in pounds and saves kilograms", async () => {
     vi.mocked(api.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
-
     renderSettings();
 
-    const weight = await screen.findByLabelText("logSurface.fields.weightLb");
-    expect(weight).toHaveValue(165.35);
-    // 20-400 kg in pounds, rounded inwards so both ends are accepted.
-    await waitFor(() => expect(weight).toHaveAttribute("min", "44.1"));
-    expect(weight).toHaveAttribute("max", "881.84");
-
+    const weight = await screen.findByLabelText(/^settings\.profile\.bodyWeight/);
+    await waitFor(() => expect(weight).toHaveValue(165.3));
     fireEvent.change(weight, { target: { value: "170" } });
     fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
 
-    await waitFor(() => {
-      expect(api.updateProfile).toHaveBeenCalledWith(
-        expect.objectContaining({
-          weight: 170,
-          weightUnit: "lb",
-        }),
-      );
+    await waitFor(() =>
+      expect(api.updateProfile).toHaveBeenCalledWith({ weight: 77.11, weightUnit: "kg" }),
+    );
+  });
+
+  it("takes stones and pounds in two fields and saves kilograms (ADR-082)", async () => {
+    vi.mocked(api.getUserPreferences).mockResolvedValue({
+      language: "en",
+      measurementSystem: "imperial",
+      bodyWeightUnit: "st",
+      loadUnit: "kg",
     });
+    renderSettings();
+
+    const stones = await screen.findByRole("spinbutton", { name: /bodyWeight.* st$/ });
+    const pounds = screen.getByRole("spinbutton", { name: /bodyWeight.* lb$/ });
+    await waitFor(() => expect(stones).toHaveValue(11));
+    expect(pounds).toHaveValue(11.3);
+    fireEvent.change(stones, { target: { value: "12" } });
+    fireEvent.change(pounds, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "settings.profile.saveButton" }));
+
+    await waitFor(() =>
+      expect(api.updateProfile).toHaveBeenCalledWith({ weight: 76.2, weightUnit: "kg" }),
+    );
+  });
+
+  it("starts both weight units from the measurement system, then keeps the choice (ADR-082)", async () => {
+    renderSettings();
+    const system = await screen.findByLabelText("settings.preferences.units");
+    const bodyWeight = screen.getByLabelText("settings.preferences.bodyWeightUnit");
+    const load = screen.getByLabelText("settings.preferences.loadUnit");
+
+    fireEvent.change(system, { target: { value: "imperial" } });
+    expect(bodyWeight).toHaveValue("lb");
+    expect(load).toHaveValue("lb");
+
+    fireEvent.change(bodyWeight, { target: { value: "st" } });
+    fireEvent.change(load, { target: { value: "kg" } });
+    fireEvent.click(screen.getByRole("button", { name: "settings.preferences.saveButton" }));
+    await waitFor(() =>
+      expect(api.updateUserPreferences).toHaveBeenCalledWith({
+        language: "en",
+        measurementSystem: "imperial",
+        bodyWeightUnit: "st",
+        loadUnit: "kg",
+      }),
+    );
   });
 
   it("applies the saved language to the interface and updates the preferences cache", async () => {
@@ -490,6 +529,8 @@ describe("Settings", () => {
       expect(api.updateUserPreferences).toHaveBeenCalledWith({
         language: "de",
         measurementSystem: "metric",
+        bodyWeightUnit: "kg",
+        loadUnit: "kg",
       });
       expect(loadLanguageTranslations).toHaveBeenCalledWith("de");
       expect(changeLanguage).toHaveBeenCalledWith("de");
@@ -497,6 +538,8 @@ describe("Settings", () => {
     expect(queryClient.getQueryData(["settings", "preferences"])).toEqual({
       language: "de",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
   });
 

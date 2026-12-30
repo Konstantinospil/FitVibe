@@ -97,6 +97,8 @@ describe("WorkoutEditor", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     queryClient = createTestQueryClient();
     mockedApi.listExercises.mockResolvedValue(exerciseResponse);
@@ -388,6 +390,8 @@ describe("WorkoutEditor", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     const existing: api.SessionWithExercises = {
       ...savedSession,
@@ -655,6 +659,8 @@ describe("WorkoutEditor", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     const run = {
       ...savedSession,

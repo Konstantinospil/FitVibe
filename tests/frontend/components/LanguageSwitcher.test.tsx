@@ -252,7 +252,12 @@ describe("LanguageSwitcher", () => {
   });
 
   it("persists the signed-in header language before applying it", async () => {
-    updateUserPreferences.mockResolvedValue({ language: "de", measurementSystem: "metric" });
+    updateUserPreferences.mockResolvedValue({
+      language: "de",
+      measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
+    });
     render(<LanguageSwitcher persistPreference variant="header" />);
     fireEvent.click(screen.getByRole("button", { name: /select language/i }));
     fireEvent.click(screen.getByRole("menuitemradio", { name: /german/i }));

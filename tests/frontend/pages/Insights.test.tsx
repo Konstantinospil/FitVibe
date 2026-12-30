@@ -133,6 +133,8 @@ describe("Insights", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     mocked.summary.mockResolvedValue(summary);
     mocked.trends.mockResolvedValue(trends);
@@ -166,6 +168,8 @@ describe("Insights", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     renderPage();
 

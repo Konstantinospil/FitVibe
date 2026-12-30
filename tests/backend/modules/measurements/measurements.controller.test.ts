@@ -95,7 +95,6 @@ describe("measurements controller", () => {
         label: "Height",
         unitType: "length",
         granularity: "cm",
-        measurementSystem: "metric",
       },
     } as Request;
     const res = createResponse();
@@ -110,7 +109,6 @@ describe("measurements controller", () => {
       description: null,
       unitType: "length",
       granularity: "cm",
-      measurementSystem: "metric",
       minValue: undefined,
       maxValue: undefined,
       derivedFromAId: undefined,

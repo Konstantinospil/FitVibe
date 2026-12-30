@@ -48,10 +48,11 @@
       "displayName": "Escribe un nombre visible de hasta {{max}} caracteres.",
       "alias": "Un alias tiene de {{min}} a {{max}} caracteres: letras, números, puntos, guiones y guiones bajos.",
       "bio": "Una biografía puede tener hasta {{max}} caracteres.",
-      "weight": "Escribe un peso de {{min}} a {{max}} {{unit}}, con dos decimales como máximo.",
       "aliasTooSoon": "Solo puedes cambiar tu alias una vez cada {{days}} días.",
-      "aliasUnavailable": "Ese alias no se puede usar. Elige otro."
-    }
+      "aliasUnavailable": "Ese alias no se puede usar. Elige otro.",
+      "weightRange": "Escribe un peso de {{min}} a {{max}}, con dos decimales como máximo."
+    },
+    "bodyWeight": "Peso ({{unit}})"
   },
   "preferences": {
     "title": "Preferencias",
@@ -60,8 +61,10 @@
     "saveSuccess": "Preferencias guardadas correctamente.",
     "saveError": "Error al guardar preferencias. Por favor, inténtalo de nuevo.",
     "saveButton": "Guardar preferencias",
-    "unitsMetric": "Métrico (kg, km)",
-    "unitsImperial": "Imperial (lb, mi)"
+    "systemMetric": "Métrico (km, cm)",
+    "systemImperial": "Imperial (mi, in)",
+    "bodyWeightUnit": "Peso corporal",
+    "loadUnit": "Peso levantado"
   },
   "privacy": {
     "title": "Ajustes de privacidad",

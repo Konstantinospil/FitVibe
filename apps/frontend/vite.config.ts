@@ -43,7 +43,7 @@ const SHARED_SMALL_MODULES =
 const WORKOUT_EDITING_MODULES =
   /[\\/]src[\\/](components[\\/]composites[\\/](DistanceField|ExercisePicker|SetMetricInputFields)\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/]|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
 const SHARED_MODULES_WITH_IMPORTS =
-  /[\\/]src[\\/](components[\\/](composites[\\/](DistanceField|ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
+  /[\\/]src[\\/](components[\\/](composites[\\/](BodyWeightField|DistanceField|ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.|lib[\\/]units[\\/](bodyWeight|distance|exerciseDistanceUnit|useSetUnits)\.)/;
 
 // The account form pieces Settings and Complete registration load together (image
 // picker, date of birth, account limits), as one request instead of three.

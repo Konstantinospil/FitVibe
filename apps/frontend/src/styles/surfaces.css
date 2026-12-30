@@ -417,6 +417,14 @@
   gap: var(--space-xs);
 }
 
+/* Stones and pounds, each number followed by its unit. */
+.stones-field {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr) auto);
+  align-items: center;
+  gap: var(--space-xs);
+}
+
 /* The number and its unit need the room of two fields. */
 .set-fields > .distance-field {
   grid-column: span 2;

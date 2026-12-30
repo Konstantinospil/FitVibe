@@ -3,8 +3,6 @@ import type {
   MeasurementAttribute,
   MeasurementAttributeCreateInput,
   MeasurementAttributeWithLatestValue,
-  MeasurementSystem,
-  MeasurementUnitType,
   MeasurementValue,
   RecordedMeasurement,
 } from "./measurements.types.js";
@@ -25,19 +23,11 @@ import {
 } from "./measurements.repository.js";
 import { upsertTranslation } from "../translations/translations.repository.js";
 import { insertAudit } from "../common/audit.util.js";
-import { kgToLb, lbToKg } from "../../utils/units.js";
+import { METRIC_UNITS } from "./measurements.types.js";
 
 const DEFAULT_TRANSLATION_LANGUAGE = "en";
 
 const WHITESPACE_RE = /\s+/g;
-
-const UNIT_TYPE_NO_CONVERSION: MeasurementUnitType[] = [
-  "ratio",
-  "count",
-  "time",
-  "power",
-  "percentage",
-];
 
 function normalizeLabel(value: string): string {
   return value.trim().toLowerCase().replace(WHITESPACE_RE, " ");
@@ -69,11 +59,8 @@ function toAttribute(row: MeasurementAttributeRow): MeasurementAttribute {
     description: row.description ?? null,
     unitType: row.unit_type,
     granularity: row.granularity,
-    measurementSystem: row.measurement_system,
-    minValueMetric: toNumber(row.min_value_metric),
-    maxValueMetric: toNumber(row.max_value_metric),
-    minValueImperial: toNumber(row.min_value_imperial),
-    maxValueImperial: toNumber(row.max_value_imperial),
+    minValue: toNumber(row.min_value),
+    maxValue: toNumber(row.max_value),
     isDefault: Boolean(row.is_default),
     derivedFromAId: row.derived_from_a_id ?? null,
     derivedFromBId: row.derived_from_b_id ?? null,
@@ -83,104 +70,12 @@ function toAttribute(row: MeasurementAttributeRow): MeasurementAttribute {
   };
 }
 
-function convertLengthMetricToImperial(value: number, granularity: string): number {
-  if (granularity === "mm") {
-    return value / 25.4;
-  }
-  if (granularity === "m") {
-    return value * 39.3701;
-  }
-  return value / 2.54;
-}
-
-function convertLengthImperialToMetric(value: number, granularity: string): number {
-  if (granularity === "ft") {
-    return value * 30.48;
-  }
-  return value * 2.54;
-}
-
-function convertWeightMetricToImperial(value: number): number {
-  return kgToLb(value);
-}
-
-function convertWeightImperialToMetric(value: number): number {
-  return lbToKg(value);
-}
-
-function convertVolumeMetricToImperial(value: number): number {
-  return value * 0.264172;
-}
-
-function convertVolumeImperialToMetric(value: number): number {
-  return value / 0.264172;
-}
-
-function convertValue(
-  unitType: MeasurementUnitType,
-  measurementSystem: MeasurementSystem,
-  value: number,
-  granularity: string,
-): number {
-  if (UNIT_TYPE_NO_CONVERSION.includes(unitType)) {
-    return value;
-  }
-  if (unitType === "length") {
-    return measurementSystem === "metric"
-      ? convertLengthMetricToImperial(value, granularity)
-      : convertLengthImperialToMetric(value, granularity);
-  }
-  if (unitType === "weight") {
-    return measurementSystem === "metric"
-      ? convertWeightMetricToImperial(value)
-      : convertWeightImperialToMetric(value);
-  }
-  if (unitType === "volume") {
-    return measurementSystem === "metric"
-      ? convertVolumeMetricToImperial(value)
-      : convertVolumeImperialToMetric(value);
-  }
-  return value;
-}
-
-function normalizeRange(
-  unitType: MeasurementUnitType,
-  measurementSystem: MeasurementSystem,
-  granularity: string,
-  minValue?: number | null,
-  maxValue?: number | null,
-) {
-  const min = typeof minValue === "number" ? minValue : null;
-  const max = typeof maxValue === "number" ? maxValue : null;
-  if (measurementSystem === "metric") {
-    return {
-      minMetric: min,
-      maxMetric: max,
-      minImperial: min === null ? null : convertValue(unitType, "metric", min, granularity),
-      maxImperial: max === null ? null : convertValue(unitType, "metric", max, granularity),
-    };
-  }
-  return {
-    minMetric: min === null ? null : convertValue(unitType, "imperial", min, granularity),
-    maxMetric: max === null ? null : convertValue(unitType, "imperial", max, granularity),
-    minImperial: min,
-    maxImperial: max,
-  };
-}
-
 function assertWithinRange(attribute: MeasurementAttribute, valueNumber: number): void {
-  const min =
-    attribute.measurementSystem === "metric"
-      ? attribute.minValueMetric
-      : attribute.minValueImperial;
-  const max =
-    attribute.measurementSystem === "metric"
-      ? attribute.maxValueMetric
-      : attribute.maxValueImperial;
-  if (min !== null && valueNumber < min) {
+  const { minValue, maxValue } = attribute;
+  if (minValue !== null && valueNumber < minValue) {
     throw new HttpError(400, "MEASUREMENT_OUT_OF_RANGE", "Value below minimum");
   }
-  if (max !== null && valueNumber > max) {
+  if (maxValue !== null && valueNumber > maxValue) {
     throw new HttpError(400, "MEASUREMENT_OUT_OF_RANGE", "Value above maximum");
   }
 }
@@ -293,6 +188,14 @@ export async function createMeasurementAttribute(
     if (existing) {
       throw new HttpError(409, "MEASUREMENT_DUPLICATE", "Attribute already exists");
     }
+    const units = METRIC_UNITS[input.unitType];
+    if (units && !units.includes(input.granularity)) {
+      throw new HttpError(
+        400,
+        "MEASUREMENT_UNIT_INVALID",
+        `Unit must be one of: ${units.join(", ")}`,
+      );
+    }
     if (
       typeof input.minValue === "number" &&
       typeof input.maxValue === "number" &&
@@ -325,13 +228,6 @@ export async function createMeasurementAttribute(
     }
 
     const normalizedKey = normalizedLabel;
-    const range = normalizeRange(
-      input.unitType,
-      input.measurementSystem,
-      input.granularity,
-      input.minValue ?? null,
-      input.maxValue ?? null,
-    );
 
     const id = await insertAttribute(
       category,
@@ -342,11 +238,8 @@ export async function createMeasurementAttribute(
         description: input.description ?? null,
         unit_type: input.unitType,
         granularity: input.granularity,
-        measurement_system: input.measurementSystem,
-        min_value_metric: range.minMetric,
-        max_value_metric: range.maxMetric,
-        min_value_imperial: range.minImperial,
-        max_value_imperial: range.maxImperial,
+        min_value: input.minValue ?? null,
+        max_value: input.maxValue ?? null,
         is_default: false,
         derived_from_a_id: input.derivedFromAId ?? null,
         derived_from_b_id: input.derivedFromBId ?? null,
@@ -383,7 +276,6 @@ export async function createMeasurementAttribute(
       normalizedKey: created.normalizedKey,
       unitType: created.unitType,
       granularity: created.granularity,
-      measurementSystem: created.measurementSystem,
     },
   });
 
