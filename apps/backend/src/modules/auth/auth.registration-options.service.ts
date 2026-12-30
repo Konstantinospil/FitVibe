@@ -9,8 +9,8 @@ interface RegistrationReferenceRow {
 
 interface WeightAttributeRow {
   key: string;
-  min_value_metric: number | string | null;
-  max_value_metric: number | string | null;
+  min_value: number | string | null;
+  max_value: number | string | null;
 }
 
 export interface RegistrationReferenceOption {
@@ -48,7 +48,7 @@ export async function getRegistrationOptions(): Promise<RegistrationOptions> {
       .select("code", "description")
       .orderBy("code", "asc"),
     db<WeightAttributeRow>("bio_attributes")
-      .select("min_value_metric", "max_value_metric")
+      .select("min_value", "max_value")
       .where({ key: "weight_kg" })
       .first(),
   ]);
@@ -62,8 +62,8 @@ export async function getRegistrationOptions(): Promise<RegistrationOptions> {
   }
 
   const ages = getParameters();
-  const minKg = parseConfiguredNumber(weightAttribute.min_value_metric, "weight minKg");
-  const maxKg = parseConfiguredNumber(weightAttribute.max_value_metric, "weight maxKg");
+  const minKg = parseConfiguredNumber(weightAttribute.min_value, "weight minKg");
+  const maxKg = parseConfiguredNumber(weightAttribute.max_value, "weight maxKg");
 
   if (minKg >= maxKg) {
     throw new HttpError(

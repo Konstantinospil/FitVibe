@@ -15,8 +15,8 @@ type CatalogConfig = {
   fitnessLevels?: Array<{ code: string; description: string }>;
   weight?: {
     key: string;
-    min_value_metric: number | string | null;
-    max_value_metric: number | string | null;
+    min_value: number | string | null;
+    max_value: number | string | null;
   } | null;
 };
 
@@ -31,8 +31,8 @@ function configureCatalog({
   ],
   weight = {
     key: "weight_kg",
-    min_value_metric: "20",
-    max_value_metric: 400,
+    min_value: "20",
+    max_value: 400,
   },
 }: CatalogConfig = {}): void {
   mockDb.mockImplementation(((tableName: string) => {
@@ -101,8 +101,8 @@ describe("registration options service", () => {
       configureCatalog({
         weight: {
           key: "weight_kg",
-          min_value_metric: null,
-          max_value_metric: 400,
+          min_value: null,
+          max_value: 400,
         },
       });
 
@@ -116,8 +116,8 @@ describe("registration options service", () => {
       configureCatalog({
         weight: {
           key: "weight_kg",
-          min_value_metric: "not-a-number",
-          max_value_metric: 400,
+          min_value: "not-a-number",
+          max_value: 400,
         },
       });
 
@@ -131,8 +131,8 @@ describe("registration options service", () => {
       configureCatalog({
         weight: {
           key: "weight_kg",
-          min_value_metric: 500,
-          max_value_metric: 100,
+          min_value: 500,
+          max_value: 100,
         },
       });
 
