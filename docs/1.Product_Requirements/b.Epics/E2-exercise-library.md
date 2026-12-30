@@ -45,6 +45,7 @@ Enables users to create, manage, and discover exercises, providing a foundation 
 - [US-2.8: Public Exercises and Reports](../d.User_stories/US-2.8-public-exercises-and-reports.md)
 - [US-2.9: One Library for Exercises, Workouts and Programs](../d.User_stories/US-2.9-one-library.md)
 - [US-2.10: Editors That Fit the Exercise](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md)
+- [US-2.11: What an Exercise Is](../d.User_stories/US-2.11-what-an-exercise-is.md)
 
 ## Dependencies
 

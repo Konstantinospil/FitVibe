@@ -127,6 +127,16 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-2.10-AC03 | [US-2.10](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md) | Approved | Component + visual | [US-2.10-AC03.md](./US-2.10-AC03.md) |
 | US-2.10-AC04 | [US-2.10](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md) | Approved | Component          | [US-2.10-AC04.md](./US-2.10-AC04.md) |
 
+#### US-2.11: What an Exercise Is
+
+| AC ID        | Story                                                       | Status   | Test Method             | File                                 |
+| ------------ | ----------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
+| US-2.11-AC01 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Proposed | Unit + integration      | [US-2.11-AC01.md](./US-2.11-AC01.md) |
+| US-2.11-AC02 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Proposed | Integration + component | [US-2.11-AC02.md](./US-2.11-AC02.md) |
+| US-2.11-AC03 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Proposed | Integration + component | [US-2.11-AC03.md](./US-2.11-AC03.md) |
+| US-2.11-AC04 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Proposed | Migration + unit        | [US-2.11-AC04.md](./US-2.11-AC04.md) |
+| US-2.11-AC05 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Proposed | Unit                    | [US-2.11-AC05.md](./US-2.11-AC05.md) |
+
 ### Epic 3: Sharing & Community
 
 #### US-3.1: Public Feed
@@ -657,7 +667,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 328
+**Total ACs**: 333
 
 ### Epic 12: Coach Training Units
 

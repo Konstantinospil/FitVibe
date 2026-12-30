@@ -1,0 +1,78 @@
+# ADR-085: What an Exercise Is
+
+**Date:** 2026-12-30
+**Status:** Proposed. The product owner decided the definition on 2026-12-30; this text and the exercise list wait for the review
+**Author:** FitVibe team (drafted with Claude)
+**Amends:** ADR-009 (data model), ADR-065 §8 (cardio rule), ADR-084 §3 and §8
+**Cross-References:** FR-010, US-2.8, US-2.10, US-2.11, ADR-042 (targets), ADR-054 §5 (challenges), ADR-082 (levels), ADR-083 (distance units, PR #823), Issues #338, #382, [Exercises](../../7.Features/exercises.md)
+
+---
+
+## Context
+
+An exercise today has one of 24 types that mix goals (Strength), methods (HIIT, Circuit) and places in a workout (Warm-up). Nothing says how it is measured, so a bike ride asks for repetitions. A body part is required, so chess trains the core. Calories need a MET value that no exercise has and few people understand.
+
+## Decision
+
+### 1. The definition
+
+An exercise is **a way to move or progress**. A different movement is a different exercise: walk, run and hike are three, and so are back squat and front squat, or cycling and indoor cycling. Distance, speed, load and effort belong to the workout: an easy run is a run of 5 km at low speed.
+
+A different main Vibe also makes a different exercise. So Sprint stays apart from Run.
+
+### 2. Four types
+
+The type fixes what can be set and in which units.
+
+| Type              | Sets                    | Units                                                 |
+| ----------------- | ----------------------- | ----------------------------------------------------- |
+| Distance/duration | Distance, time or both  | km and m, or miles and yards; hours, minutes, seconds |
+| Duration          | Time                    | Hours, minutes, seconds                               |
+| Repetition        | Repetitions and load    | Repetitions; kg or lb                                 |
+| Result            | How many were completed | Repetitions                                           |
+
+Load is optional for every type except Result, for example a hike with a backpack. Everything is stored in metres, seconds and kilograms.
+
+The type can't be changed once the exercise has been used, because recorded sets would lose their meaning.
+
+### 3. Fields
+
+- **Name** and **type** are required, and so is a **main Vibe**. A **second Vibe** is optional.
+- A **main** and an **auxiliary body part** are optional: legs, core, arms, back, shoulders, chest or whole body.
+- **Equipment** is a list of fixed values and is used as a filter. An exercise can have several or none.
+- **Description**; instructions and photos follow (US-2.7).
+- Tags, the 24 types, MET and seconds per repetition are removed.
+
+### 4. What reads the new fields
+
+- **Vibes and points** read the main and second Vibe instead of the old type.
+- **Calendar:** cardio marks mean the main Vibe Endurance. The body part filter matches the main and the auxiliary body part.
+- **Calories** are estimated from the type, the speed and the effort (#338). No athlete sees or enters a MET value.
+- **Challenges** can measure distance or repetitions only for exercises of a type that has them (ADR-054 §5).
+
+### 5. The new global exercises
+
+The 299 global exercises become 249: 160 are kept, 70 are renamed, 49 are merged into another one and 5 are new. 16 combine several movements or rounds and become public workouts. 4 are neither a movement nor progress and are removed: Sauna Session, Cold Plunge, Contrast Shower and Sleep Wind-Down.
+
+## Consequences
+
+- **Database:** `exercises` gets `measure` (the type), `main_vibe`, `second_vibe`, `main_body_part`, `auxiliary_body_part` and `equipment` as a list. `type_code`, `muscle_group`, `tags`, `met_value`, `seconds_per_rep` and the table `exercise_types` are removed. The change runs with the Library purge (ADR-084 §3), so nothing is converted.
+- **API:** `/exercise-types` is removed. The server refuses values that don't fit the type, such as repetitions for a stretch.
+- **Interface:** the athlete app, the Backoffice and the live workout take their fields from one shared table of the four types.
+- Several runs of different length are now one exercise, so its records have to say the distance.
+- The best height, score or time of a result can't be recorded yet, for example in a vertical jump test.
+
+## Alternatives Considered
+
+| Option                                        | Reason Rejected                                                      |
+| --------------------------------------------- | -------------------------------------------------------------------- |
+| Keep the 24 types and add a unit              | Types would still mix goals, methods and units                       |
+| Easy Run, Long Run and Tempo Run as exercises | They are the same movement; the records would be split               |
+| MET with an explanation                       | Athletes would have to look up a value for each exercise             |
+| Tags as a free filter                         | Free text can't be translated and is spelled differently by everyone |
+
+## Status Log
+
+| Version | Date       | Change   | Author                     |
+| ------- | ---------- | -------- | -------------------------- |
+| v0.1    | 2026-12-30 | Proposed | FitVibe team (with Claude) |

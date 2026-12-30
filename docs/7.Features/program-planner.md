@@ -101,7 +101,7 @@ Proposed with the design and accepted by the product owner on 30 December 2026.
 ### Calories
 
 - Calories are estimated for the athlete who is looking, never stored in the workout.
-- Today's estimate uses the exercise's intensity (MET), its duration and the body weight. It doesn't use gender, and it can't estimate an exercise that has only a distance. Such exercises need a planned time or speed.
+- They are worked out from the exercise's type, the speed or effort, the time and the body weight ([ADR-085](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-085-what-an-exercise-is.md)). An exercise with only a distance needs a planned time or speed.
 
 ### Photos and videos
 

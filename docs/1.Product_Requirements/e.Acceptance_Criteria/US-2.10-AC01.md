@@ -14,7 +14,7 @@
 
 ## Criterion
 
-When an exercise is added, the editor shows only the values its definition names, such as load and repetitions, or distance or duration. Where an exercise can be measured in two ways, the athlete chooses one.
+When an exercise is added, the editor shows only the values of its type (ADR-085): distance, time or both; time; repetitions; or the number completed. Load is shown for repetition exercises and can be added for the other types, except result.
 
 ## Test Method
 

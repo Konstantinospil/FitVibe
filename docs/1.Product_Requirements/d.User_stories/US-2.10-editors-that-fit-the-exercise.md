@@ -34,12 +34,12 @@ The editors for exercises, workouts, sessions and programs share one design. The
 
 ### Story Dependencies
 
-- [US-2.8: Public Exercises and Reports](../d.User_stories/US-2.8-public-exercises-and-reports.md): the exercise definition
+- [US-2.8: Public Exercises and Reports](../d.User_stories/US-2.8-public-exercises-and-reports.md): public exercises
 - [US-4.10: Exercise, Workout, Session and Program](../d.User_stories/US-4.10-four-training-levels.md): workouts and sessions
 
 ## Technical Notes
 
-- The exercise definition decides which values an exercise asks for
+- The type of the exercise decides which values it asks for (ADR-085, US-2.11)
 - PR #820 (distance) and PR #823 (distance units) are first steps
 
 ## Definition of Done

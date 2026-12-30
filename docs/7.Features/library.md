@@ -33,9 +33,9 @@ Decided on 2026-12-30. Only number 14 is built.
 13. What athletes write (exercises, workouts, programs) is **never translated**. Translations are only for the app's own texts, so the German description field is removed (L6).
 14. The values that always said "Unavailable" are removed from the editor (L8). Done in [#824](https://github.com/Konstantinospil/FitVibe/pull/824), not merged yet.
 15. A workout name that is too short gets a message that says so (L7).
-16. An **FAQ page** explains terms such as MET, with questions as titles that open to show the answer (see the [feature index](./INDEX.md)).
+16. An **FAQ page** explains terms such as Vibe or RPE, with questions as titles that open to show the answer (see the [feature index](./INDEX.md)).
 17. Older documents are corrected: exercise types (L5), `PUT` instead of `PATCH` (L10), and the list of planned pages (L11).
-18. Exercises need a **better definition** that covers every kind. It is worked out next, together with the product owner.
+18. Exercises have a **new definition**, with a type that fixes what can be set. MET, tags and the 24 types go away. See [Exercises](./exercises.md).
 19. **The Library is purged.** FitVibe is in alpha and has no users, so nothing has to be kept or converted.
 20. **Sessions aren't saved in the Library.** Athletes find them in the Calendar and the feed.
 21. Public exercises can be **reported**, and the Backoffice has the page to resolve the reports.
@@ -51,7 +51,7 @@ The pictures show the accepted design, not today's app. The names and numbers ar
 3. **Plan:** start and end date for a program, one day for a workout or an exercise.
 4. **Editor for strength:** sets, repetitions, load and rest.
 5. **Editor for distance or time:** the athlete chooses one of the two.
-6. **Exercise editor:** its other fields follow from the new exercise definition.
+6. **Exercise editor:** asks for the fields in [Exercises](./exercises.md).
 7. **Report:** for public exercises.
 
 The [program planner](./program-planner.md) shows the session and program editors.

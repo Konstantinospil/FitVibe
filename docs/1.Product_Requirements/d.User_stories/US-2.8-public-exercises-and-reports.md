@@ -41,7 +41,7 @@ Exercises are always public; workouts and programs can be private or public. Ath
 
 ## Technical Notes
 
-- The new exercise definition is decided first; it sets the fields and the new global exercises
+- The exercise definition (ADR-085, US-2.11) sets the fields and the new global exercises
 - `is_public` and `description_de` are removed
 - Adding a photo to an exercise stays closed to restricted accounts (US-2.7-AC02)
 

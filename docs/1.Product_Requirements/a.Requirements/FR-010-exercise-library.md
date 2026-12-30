@@ -14,7 +14,7 @@
 
 > **Status corrected 2026-12-28: Done → Progressing.** US-2.1, US-2.2, US-2.5 and US-2.6 stay open until #382 is finished.
 
-> **Changed 2026-12-30 ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)):** exercises become always public and reportable, the Library shows exercises, workouts and programs, and the editors fit the exercise (US-2.8 to US-2.10). Until they are built, the app behaves as described under "Today" below. A new exercise definition follows. Screens and rules: [Library](../../7.Features/library.md).
+> **Changed 2026-12-30 ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)):** exercises become always public and reportable, the Library shows exercises, workouts and programs, and the editors fit the exercise (US-2.8 to US-2.11). Until they are built, the app behaves as described under "Today" below. Screens and rules: [Library](../../7.Features/library.md), [Exercises](../../7.Features/exercises.md).
 
 ---
 
@@ -44,9 +44,10 @@ Enable users and administrators to create, manage, and discover exercises with p
 Users and administrators can create exercises with the following attributes:
 
 - **Name**: Exercise name (required, text)
-- **Type**: One of 24 exercise types, such as Strength, Endurance or HIIT
-- **Muscle Group**: Primary muscle group(s) targeted
-- **Tags**: Searchable tags for discovery
+- **Type**: Distance/duration, duration, repetition or result; it fixes what can be set and the units ([ADR-085](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-085-what-an-exercise-is.md), [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md)). Today: one of 24 types, such as Strength, Endurance or HIIT
+- **Vibes**: A main Vibe, and optionally a second one
+- **Body Parts**: Optionally a main and an auxiliary one. Today: one muscle group
+- **Equipment**: One or more fixed values, used as a filter
 - **Description**: Optional exercise description, in the language it was written in; athletes' texts are never translated
 - **Visibility**: Always public (US-2.8). Today: private by default, or public
 - **Instructions and Photos**: Planned with [US-2.7](../d.User_stories/US-2.7-exercise-photos-and-instructions.md); videos follow after their own decision ([ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md), [Program planner](../../7.Features/program-planner.md))
@@ -135,7 +136,6 @@ Users and administrators can create exercises with the following attributes:
 ## Open Questions
 
 - What is the maximum number of exercises per user?
-- How is an exercise defined, so that the definition covers every kind of exercise? (in work since 2026-12-30)
 
 ## Related Requirements
 

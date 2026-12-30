@@ -7,7 +7,7 @@
 
 ---
 
-> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** the Body area marks in the Calendar (§8) are replaced by a filter by body part, type of workout or exercise. The other marks stay. Not built yet (US-4.11).
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** the Body area marks in the Calendar (§8) are replaced by a filter by body part, type of workout or exercise. The other marks stay. Not built yet (US-4.11). With [ADR-085](./ADR-085-what-an-exercise-is.md), cardio means the main Vibe Endurance.
 
 ## Context
 

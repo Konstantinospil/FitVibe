@@ -31,7 +31,7 @@ Reports cover exercises, public workouts and public programs, next to feed posts
 
 ### 3. The Library is emptied once
 
-A migration removes all exercises, including the 299 global ones, all saved workouts and all bookmarks. It runs together with the new exercise definition, which is decided separately, and the global exercises are written again in the new form. No saved workout is converted (ADR-082 §7).
+A migration removes all exercises, including the 299 global ones, all saved workouts and all bookmarks. It runs together with the new exercise definition, ([ADR-085](./ADR-085-what-an-exercise-is.md)), and the global exercises are written again in the new form. No saved workout is converted (ADR-082 §7).
 
 Finished sessions stay and keep the names of their exercises. Two things are lost with the exercises: personal records, and the body part and type of earlier workouts, which the Calendar's filter and cardio marks read from the exercise.
 
@@ -63,7 +63,7 @@ Exercises, workouts and programs stand side by side, as tabs on a phone. Each li
 
 ### 8. Help and visual language
 
-An FAQ page like the legal pages explains terms such as MET. All icons come from one library in `packages/ui`, and each icon has one meaning.
+An FAQ page like the legal pages explains terms such as Vibe or RPE. MET, the first example, is removed (ADR-085). All icons come from one library in `packages/ui`, and each icon has one meaning.
 
 ### 9. After the MVP
 

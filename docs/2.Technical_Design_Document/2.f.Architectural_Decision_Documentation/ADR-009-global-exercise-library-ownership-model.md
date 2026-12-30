@@ -18,7 +18,7 @@ links:
 
 ---
 
-> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** exercises are always public, athletes' texts are never translated, and the library is emptied and written again with a new exercise definition. The rules below describe the app until US-2.8 is built.
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** exercises are always public, athletes' texts are never translated, and the library is emptied and written again with a new exercise definition ([ADR-085](./ADR-085-what-an-exercise-is.md)). The rules below describe the app until US-2.8 is built.
 
 ## Context
 

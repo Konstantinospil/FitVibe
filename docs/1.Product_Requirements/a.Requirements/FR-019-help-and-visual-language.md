@@ -34,7 +34,7 @@ FitVibe shall explain its terms on an FAQ page, and use one icon library so that
 
 - Questions are titles that open to show the answer, on a page like the legal pages.
 - All questions and answers are available in the five languages (NFR-006).
-- Terms that need an explanation, such as MET, link to their question.
+- Terms that need an explanation, such as Vibe or RPE, link to their question.
 
 ### Icon Library
 

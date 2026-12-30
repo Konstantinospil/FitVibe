@@ -29,6 +29,7 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 | US-2.8  | Public Exercises and Reports                     | [E2](../b.Epics/E2-exercise-library.md) | Open        | 8            | [US-2.8-public-exercises-and-reports.md](./US-2.8-public-exercises-and-reports.md)         |
 | US-2.9  | One Library for Exercises, Workouts and Programs | [E2](../b.Epics/E2-exercise-library.md) | Open        | 8            | [US-2.9-one-library.md](./US-2.9-one-library.md)                                           |
 | US-2.10 | Editors That Fit the Exercise                    | [E2](../b.Epics/E2-exercise-library.md) | Open        | 8            | [US-2.10-editors-that-fit-the-exercise.md](./US-2.10-editors-that-fit-the-exercise.md)     |
+| US-2.11 | What an Exercise Is                              | [E2](../b.Epics/E2-exercise-library.md) | Open        | 13           | [US-2.11-what-an-exercise-is.md](./US-2.11-what-an-exercise-is.md)                         |
 
 ### Epic 3: Sharing & Community
 
@@ -230,4 +231,4 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ---
 
-**Total stories**: 122
+**Total stories**: 123
