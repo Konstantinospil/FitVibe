@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.8-AC02  
 **Story ID**: [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Unit  
 **Created**: 2026-12-30  
@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Weeks are counted back from the end date. With more time, weeks other than the first and the taper are repeated with the same load, evenly spread. If the program is too long by up to double, weeks are removed, evenly spread. If it needs more than double the time, weeks are cut backwards from the taper. The first week, the taper and at least one week of each phase are always kept; if they don't fit, the program can't be started (`422`) and the app offers a shorter variant or a later end date.
+Weeks are counted back from the end date. With more time, weeks other than the first and the taper are repeated with the same load, evenly spread. If the program is too long by up to double, weeks are removed, evenly spread. If it needs more than double the time, weeks are cut backwards from the taper, or from the end when there is no taper. The first week, the taper and at least one week of each phase are always kept; if they don't fit, the program can't be started (`422`) and the app offers a shorter variant or a later end date.
 
 ## Test Method
 

@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.9-AC01  
 **Story ID**: [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration + component  
 **Created**: 2026-12-30  

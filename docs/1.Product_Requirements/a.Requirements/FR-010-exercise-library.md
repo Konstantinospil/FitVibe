@@ -47,6 +47,7 @@ Users and administrators can create exercises with the following attributes:
 - **Tags**: Searchable tags for discovery
 - **Description**: Optional exercise description
 - **Visibility**: Private (default) or Public
+- **Instructions and Photos**: Planned with [US-2.7](../d.User_stories/US-2.7-exercise-photos-and-instructions.md); videos follow after their own decision ([ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md), [Program planner](../../7.Features/program-planner.md))
 
 #### Edit Exercises
 

@@ -92,6 +92,13 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-2.6-AC02 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Verified | Integration | [US-2.6-AC02.md](./US-2.6-AC02.md) |
 | US-2.6-AC03 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Approved | E2E         | [US-2.6-AC03.md](./US-2.6-AC03.md) |
 
+#### US-2.7: Exercise Photos and Instructions
+
+| AC ID       | Story                                                                  | Status   | Test Method             | File                               |
+| ----------- | ---------------------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-2.7-AC01 | [US-2.7](../d.User_stories/US-2.7-exercise-photos-and-instructions.md) | Approved | Integration + component | [US-2.7-AC01.md](./US-2.7-AC01.md) |
+| US-2.7-AC02 | [US-2.7](../d.User_stories/US-2.7-exercise-photos-and-instructions.md) | Approved | Integration + security  | [US-2.7-AC02.md](./US-2.7-AC02.md) |
+
 ### Epic 3: Sharing & Community
 
 #### US-3.1: Public Feed
@@ -241,26 +248,38 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 | AC ID       | Story                                                   | Status   | Test Method             | File                               |
 | ----------- | ------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
-| US-4.7-AC01 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Proposed | Integration + component | [US-4.7-AC01.md](./US-4.7-AC01.md) |
-| US-4.7-AC02 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Proposed | Integration             | [US-4.7-AC02.md](./US-4.7-AC02.md) |
-| US-4.7-AC03 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Proposed | Integration + component | [US-4.7-AC03.md](./US-4.7-AC03.md) |
+| US-4.7-AC01 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Integration + component | [US-4.7-AC01.md](./US-4.7-AC01.md) |
+| US-4.7-AC02 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Integration             | [US-4.7-AC02.md](./US-4.7-AC02.md) |
+| US-4.7-AC03 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Integration + component | [US-4.7-AC03.md](./US-4.7-AC03.md) |
+| US-4.7-AC04 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Component + E2E         | [US-4.7-AC04.md](./US-4.7-AC04.md) |
+| US-4.7-AC05 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Unit + component        | [US-4.7-AC05.md](./US-4.7-AC05.md) |
 
 #### US-4.8: Start a Fitted Plan
 
 | AC ID       | Story                                                     | Status   | Test Method             | File                               |
 | ----------- | --------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
-| US-4.8-AC01 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Proposed | Integration + component | [US-4.8-AC01.md](./US-4.8-AC01.md) |
-| US-4.8-AC02 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Proposed | Unit                    | [US-4.8-AC02.md](./US-4.8-AC02.md) |
-| US-4.8-AC03 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Proposed | Component + integration | [US-4.8-AC03.md](./US-4.8-AC03.md) |
-| US-4.8-AC04 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Proposed | Integration + E2E       | [US-4.8-AC04.md](./US-4.8-AC04.md) |
-| US-4.8-AC05 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Proposed | Integration             | [US-4.8-AC05.md](./US-4.8-AC05.md) |
+| US-4.8-AC01 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Integration + component | [US-4.8-AC01.md](./US-4.8-AC01.md) |
+| US-4.8-AC02 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Unit                    | [US-4.8-AC02.md](./US-4.8-AC02.md) |
+| US-4.8-AC03 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Component + integration | [US-4.8-AC03.md](./US-4.8-AC03.md) |
+| US-4.8-AC04 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Integration + E2E       | [US-4.8-AC04.md](./US-4.8-AC04.md) |
+| US-4.8-AC05 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Integration             | [US-4.8-AC05.md](./US-4.8-AC05.md) |
 
 #### US-4.9: Rotation and Repeating Programs
 
 | AC ID       | Story                                                                 | Status   | Test Method             | File                               |
 | ----------- | --------------------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
-| US-4.9-AC01 | [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md) | Proposed | Integration + component | [US-4.9-AC01.md](./US-4.9-AC01.md) |
-| US-4.9-AC02 | [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md) | Proposed | Integration             | [US-4.9-AC02.md](./US-4.9-AC02.md) |
+| US-4.9-AC01 | [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md) | Approved | Integration + component | [US-4.9-AC01.md](./US-4.9-AC01.md) |
+| US-4.9-AC02 | [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md) | Approved | Integration             | [US-4.9-AC02.md](./US-4.9-AC02.md) |
+
+#### US-4.10: Exercise, Workout, Session and Program
+
+| AC ID        | Story                                                        | Status   | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------ | -------- | ----------------------- | ------------------------------------ |
+| US-4.10-AC01 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration + component | [US-4.10-AC01.md](./US-4.10-AC01.md) |
+| US-4.10-AC02 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration             | [US-4.10-AC02.md](./US-4.10-AC02.md) |
+| US-4.10-AC03 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration + E2E       | [US-4.10-AC03.md](./US-4.10-AC03.md) |
+| US-4.10-AC04 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Migration               | [US-4.10-AC04.md](./US-4.10-AC04.md) |
+| US-4.10-AC05 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration             | [US-4.10-AC05.md](./US-4.10-AC05.md) |
 
 ### Epic 5: Logging & Import
 
@@ -574,7 +593,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 285
+**Total ACs**: 294
 
 ### Epic 12: Coach Training Units
 

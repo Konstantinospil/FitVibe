@@ -40,8 +40,8 @@
 
 ## Technical Notes
 
-- The fitting rule is a pure function; ADR-081 has a reference implementation in its appendix
-- The highest weekly load increase is a configured value. The starting point of 10% needs a coach's review
+- The fitting rule is a pure function; the appendix of [ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md) has the reference implementation
+- A coach should review the load values before release
 - Keep the time zone and daylight-saving handling of today's activation
 - `POST /plans/:id/activate` and the first-week rule are removed; US-4.2 becomes Superseded with that change
 

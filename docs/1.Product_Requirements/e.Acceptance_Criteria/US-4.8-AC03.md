@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.8-AC03  
 **Story ID**: [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Component + integration  
 **Created**: 2026-12-30  
@@ -14,7 +14,7 @@
 
 ## Criterion
 
-When weeks must be removed, the athlete is told that the plan is too long and will be shortened, and sees which weeks are removed; nothing is created unless they agree. When more than half is cut, the message also says that the original goal is unlikely to be reached. After shortening, no week exceeds the highest load of the three weeks before it by more than the configured limit.
+When weeks must be removed, the athlete is told that the plan is too long and will be shortened, and sees which weeks are removed; nothing is created unless they agree. When more than half is cut, the message also says that the original goal is unlikely to be reached. The weekly load changes apply to the weeks that remain, so a removed week causes no jump.
 
 ## Test Method
 

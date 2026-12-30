@@ -12,7 +12,7 @@
 **Created**: 2025-11-21  
 **Updated**: 2026-12-30
 
-> **Reopened 2026-12-30: Done → Progressing.** Plan activation is replaced by training programs ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md)). US-4.1 to US-4.6 stay as verified; US-4.7 to US-4.9 are open, and US-4.2 becomes Superseded when US-4.8 removes Activate.
+> **Reopened 2026-12-30: Done → Progressing.** Plan activation is replaced by training programs ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md)). US-4.1 to US-4.6 stay as verified; US-4.7 to US-4.10 are open. US-4.2 becomes Superseded when US-4.8 removes Activate, and US-4.6 when [ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md) replaces saved workouts (US-4.10).
 
 ---
 
@@ -45,13 +45,17 @@ The system shall provide training plan management with the following capabilitie
 
 ### Training Programs
 
-Added 2026-12-30 ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md), [US-4.7](../d.User_stories/US-4.7-training-programs.md), [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md), [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md)). Replaces Plan Activation.
+Added 2026-12-30 ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md), [US-4.7](../d.User_stories/US-4.7-training-programs.md), [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md), [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md)). Replaces Plan Activation. Screens and rules: [Program planner](../../7.Features/program-planner.md).
 
 - **Program and Plan**: A program describes training without dates; a plan is one athlete's dated copy of it
 - **Types**: Duration-based (weeks in phases), rotation (progress per completed session), repeating (daily or weekly) and custom (every session planned by the athlete)
 - **Variants**: A program can have several variants, such as 12 weeks with 3 or 4 sessions per week, 14 weeks or 16 weeks
 - **Creation**: Every user can create programs; a program is private until its owner makes it public
 - **Personalisation**: The system suggests a variant and a starting load from the user's training history, and asks for the current level when there is not enough history
+- **Wizard**: Programs are created in steps with Previous and Next: Basics, Weeks, Weekly Load and Review; each step is saved as a private draft
+- **Weeks and Days**: Every week has its own tab with days; a day can hold several sessions, and weeks can have different numbers of sessions
+- **Optional Phases**: Checkboxes add a build-up phase and a taper phase; all other weeks are main training
+- **Weekly Load**: The load rises by 10% per week by default, by one fixed percentage or by a percentage per week; the total is always shown, and more than 25% in one week gives a warning
 - **Training Days**: Users choose the weekdays they train on, and sessions are placed on those days
 - **Preview**: Users see all sessions, changed weeks and overlaps before a plan starts; nothing is saved until they confirm
 
@@ -61,8 +65,9 @@ Added 2026-12-30 ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_
 - **More Time**: Weeks from the middle are repeated with the same load, evenly spread
 - **Too Long**: The user is told that the plan will be shortened and must agree; weeks are then removed, evenly spread
 - **More Than Double**: If the program needs more than double the available time, weeks are cut from the end of the training before the taper
-- **Always Kept**: The first week, the taper and at least one week of each phase; if they don't fit, the program can't be started
-- **Load Limit**: After shortening, the load is recalculated so that it never rises faster than a configured limit
+- **Without a Taper**: A program that is far too long is cut from its end
+- **Always Kept**: The first week, the taper if there is one, and at least one week of each phase; if they don't fit, the program can't be started
+- **Load After Shortening**: The weekly load changes apply to the weeks that remain; repeated weeks don't grow
 
 ### Scheduling
 
@@ -70,6 +75,15 @@ Added 2026-12-30 ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_
 - **Conflict Detection**: Client and server-side detection of overlapping sessions
 - **Calendar Views**: Support month/week/day views with proper time slots
 - **Mobile Support**: Touch gesture support for mobile devices (screen width ≥320px)
+
+### Exercise, Workout, Session and Program
+
+Added 2026-12-30 ([ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md), [US-4.10](../d.User_stories/US-4.10-four-training-levels.md)). Replaces Reusable Workouts below once built.
+
+- **Four Levels**: A workout holds exercises with sets, targets and breaks; a session holds workouts and the breaks between them; a program holds sessions on the days of each week
+- **Reuse**: Workouts and sessions are saved and can be used many times
+- **Versions**: Changing a workout or session affects only new uses; owners can move a program to the new version
+- **Targets**: Planned power and heart rate, next to repetitions, weight, distance, time, effort and rest
 
 ### Reusable Workouts
 
@@ -83,7 +97,7 @@ Added 2026-12-04 ([ADR-052](../../2.Technical_Design_Document/2.f.Architectural_
 
 ### Validation
 
-- **Duration Validation**: Program duration 1-52 weeks, 1-7 sessions per week
+- **Duration Validation**: Program duration 1-52 weeks
 - **Overlap Prevention**: Prevent scheduling overlapping sessions
 - **Timezone Handling**: Proper timezone handling for scheduled sessions
 
@@ -137,7 +151,7 @@ Added 2026-12-04 ([ADR-052](../../2.Technical_Design_Document/2.f.Architectural_
 
 ## Open Questions
 
-- What is the highest allowed weekly load increase? (Starting point 10%, needs a coach's review)
+- A coach should review the 10% default, the 25% warning, the recovery week and the taper reduction before release
 
 ## Related Requirements
 

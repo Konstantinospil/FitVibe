@@ -12,7 +12,7 @@
 **Created**: 2025-01-20  
 **Updated**: 2026-12-30
 
-> **Reopened 2026-12-30: Done → Progressing.** Training programs ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md)) add US-4.7 to US-4.9. US-4.1 to US-4.6 stay as verified.
+> **Reopened 2026-12-30: Done → Progressing.** Training programs ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md)) and the four training levels ([ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md)) add US-4.7 to US-4.10. US-4.1 to US-4.6 stay as verified.
 
 ---
 
@@ -43,6 +43,7 @@ Allows users to plan their training effectively, improving adherence and goal ac
 - [US-4.7: Training Programs](../d.User_stories/US-4.7-training-programs.md)
 - [US-4.8: Start a Fitted Plan](../d.User_stories/US-4.8-start-a-fitted-plan.md)
 - [US-4.9: Rotation and Repeating Programs](../d.User_stories/US-4.9-rotation-and-repeating-programs.md)
+- [US-4.10: Exercise, Workout, Session and Program](../d.User_stories/US-4.10-four-training-levels.md)
 
 ## Dependencies
 

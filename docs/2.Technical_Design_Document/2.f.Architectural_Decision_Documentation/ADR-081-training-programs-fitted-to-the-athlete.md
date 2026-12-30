@@ -1,11 +1,13 @@
 # ADR-081: Training Plans Are Programs Fitted to the Athlete
 
 **Date:** 2026-12-30
-**Status:** Accepted (2026-12-30, by the product owner)
+**Status:** Accepted (2026-12-30, by the product owner); §1, §4, §6 and §8 amended the same day by [ADR-082](./ADR-082-four-training-levels-with-versions.md)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** FR-004 (Planner), FR-012 (Coach units), US-4.1, US-4.2, US-4.5, ADR-007 (idempotency), ADR-042 (set prescription), ADR-046 (blocks), ADR-048 (share and clone scope), ADR-052 (reusable workouts), TDD §4.4, US-4.7, US-4.8, US-4.9, Issues #85, #821
 
 ---
+
+> **Amended by [ADR-082](./ADR-082-four-training-levels-with-versions.md):** programs hold saved sessions with versions instead of workouts with a load factor. Sessions have a day, weeks can differ, and build-up and taper are optional. The weekly load change replaces the load limit in §6, and the fitting function in ADR-082 replaces the appendix. The screens and rules are in the [Program planner](../../7.Features/program-planner.md) feature document.
 
 ## Context
 
@@ -105,7 +107,7 @@ After weeks are removed, the load is recalculated: a week may not exceed the hig
 
 `plans` gains `variant_id` (null for `custom`), `type`, `training_days` and `week_map` (the program week trained in each calendar week). `sessions` gains `program_session_id`.
 
-Built so far (2.6.1, #821): the four tables and the API of `duration` programs. `min_weekly_load` and `load_metric` come with US-4.8, which reads them, and `progression` with US-4.9. The training rules and their bounds are in `apps/backend/src/modules/programs/`; every week of a variant has the same number of sessions, and a program uses only its owner's workouts.
+Built so far (2.6.1, #821), and to be changed to ADR-082 before it is merged: the four tables and the API of `duration` programs. `min_weekly_load` and `load_metric` come with US-4.8, which reads them, and `progression` with US-4.9. The training rules and their bounds are in `apps/backend/src/modules/programs/`; every week of a variant has the same number of sessions, and a program uses only its owner's workouts.
 
 ### 9. Build order
 

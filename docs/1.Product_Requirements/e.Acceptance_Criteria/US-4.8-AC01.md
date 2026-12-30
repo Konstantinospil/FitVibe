@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.8-AC01  
 **Story ID**: [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration + component  
 **Created**: 2026-12-30  
@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Given a program with several variants, when an athlete starts it, then the app suggests a variant from the past 12 months of training and a starting load from the past 8 weeks, and the athlete can change both. Without enough history the app asks for the current level. Sessions are placed only on the chosen weekdays.
+Given a program with several variants, when an athlete starts it, then the app suggests a variant from the past 12 months of training and a starting load from the past 8 weeks, and the athlete can change both. Without enough history the app asks for the current level. The days in the program are suggestions: sessions are placed on the athlete's chosen weekdays in the same order.
 
 ## Test Method
 

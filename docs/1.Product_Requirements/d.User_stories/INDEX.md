@@ -17,14 +17,15 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ### Epic 2: Exercise Library
 
-| ID     | Title              | Epic                                    | Status      | Story Points | File                                                           |
-| ------ | ------------------ | --------------------------------------- | ----------- | ------------ | -------------------------------------------------------------- |
-| US-2.1 | Exercise CRUD      | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 5            | [US-2.1-exercise-crud.md](./US-2.1-exercise-crud.md)           |
-| US-2.2 | Exercise Search    | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.2-exercise-search.md](./US-2.2-exercise-search.md)       |
-| US-2.3 | Exercise Snapshots | [E2](../b.Epics/E2-exercise-library.md) | Done        | 3            | [US-2.3-exercise-snapshots.md](./US-2.3-exercise-snapshots.md) |
-| US-2.4 | Global Exercises   | [E2](../b.Epics/E2-exercise-library.md) | Done        | 5            | [US-2.4-global-exercises.md](./US-2.4-global-exercises.md)     |
-| US-2.5 | Exercise Selector  | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.5-exercise-selector.md](./US-2.5-exercise-selector.md)   |
-| US-2.6 | Exercise Testing   | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.6-exercise-testing.md](./US-2.6-exercise-testing.md)     |
+| ID     | Title                            | Epic                                    | Status      | Story Points | File                                                                                       |
+| ------ | -------------------------------- | --------------------------------------- | ----------- | ------------ | ------------------------------------------------------------------------------------------ |
+| US-2.1 | Exercise CRUD                    | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 5            | [US-2.1-exercise-crud.md](./US-2.1-exercise-crud.md)                                       |
+| US-2.2 | Exercise Search                  | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.2-exercise-search.md](./US-2.2-exercise-search.md)                                   |
+| US-2.3 | Exercise Snapshots               | [E2](../b.Epics/E2-exercise-library.md) | Done        | 3            | [US-2.3-exercise-snapshots.md](./US-2.3-exercise-snapshots.md)                             |
+| US-2.4 | Global Exercises                 | [E2](../b.Epics/E2-exercise-library.md) | Done        | 5            | [US-2.4-global-exercises.md](./US-2.4-global-exercises.md)                                 |
+| US-2.5 | Exercise Selector                | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.5-exercise-selector.md](./US-2.5-exercise-selector.md)                               |
+| US-2.6 | Exercise Testing                 | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.6-exercise-testing.md](./US-2.6-exercise-testing.md)                                 |
+| US-2.7 | Exercise Photos and Instructions | [E2](../b.Epics/E2-exercise-library.md) | Open        | 5            | [US-2.7-exercise-photos-and-instructions.md](./US-2.7-exercise-photos-and-instructions.md) |
 
 ### Epic 3: Sharing & Community
 
@@ -44,17 +45,18 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ### Epic 4: Planner Completion
 
-| ID     | Title                           | Epic                                      | Status      | Story Points | File                                                                                     |
-| ------ | ------------------------------- | ----------------------------------------- | ----------- | ------------ | ---------------------------------------------------------------------------------------- |
-| US-4.1 | Plan CRUD                       | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                                             |
-| US-4.2 | Plan Activation & Progress      | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md)               |
-| US-4.3 | Drag-and-Drop Scheduling        | [E4](../b.Epics/E4-planner-completion.md) | Done        | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md)               |
-| US-4.4 | Mobile Touch Gestures           | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)                     |
-| US-4.5 | Planner Testing                 | [E4](../b.Epics/E4-planner-completion.md) | Done        | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                                 |
-| US-4.6 | Reusable Workouts               | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.6-reusable-workouts.md](./US-4.6-reusable-workouts.md)                             |
-| US-4.7 | Training Programs               | [E4](../b.Epics/E4-planner-completion.md) | Progressing | 8            | [US-4.7-training-programs.md](./US-4.7-training-programs.md)                             |
-| US-4.8 | Start a Fitted Plan             | [E4](../b.Epics/E4-planner-completion.md) | Open        | 8            | [US-4.8-start-a-fitted-plan.md](./US-4.8-start-a-fitted-plan.md)                         |
-| US-4.9 | Rotation and Repeating Programs | [E4](../b.Epics/E4-planner-completion.md) | Open        | 5            | [US-4.9-rotation-and-repeating-programs.md](./US-4.9-rotation-and-repeating-programs.md) |
+| ID      | Title                                  | Epic                                      | Status      | Story Points | File                                                                                     |
+| ------- | -------------------------------------- | ----------------------------------------- | ----------- | ------------ | ---------------------------------------------------------------------------------------- |
+| US-4.1  | Plan CRUD                              | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                                             |
+| US-4.2  | Plan Activation & Progress             | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md)               |
+| US-4.3  | Drag-and-Drop Scheduling               | [E4](../b.Epics/E4-planner-completion.md) | Done        | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md)               |
+| US-4.4  | Mobile Touch Gestures                  | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)                     |
+| US-4.5  | Planner Testing                        | [E4](../b.Epics/E4-planner-completion.md) | Done        | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                                 |
+| US-4.6  | Reusable Workouts                      | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.6-reusable-workouts.md](./US-4.6-reusable-workouts.md)                             |
+| US-4.7  | Training Programs                      | [E4](../b.Epics/E4-planner-completion.md) | Progressing | 13           | [US-4.7-training-programs.md](./US-4.7-training-programs.md)                             |
+| US-4.8  | Start a Fitted Plan                    | [E4](../b.Epics/E4-planner-completion.md) | Open        | 8            | [US-4.8-start-a-fitted-plan.md](./US-4.8-start-a-fitted-plan.md)                         |
+| US-4.9  | Rotation and Repeating Programs        | [E4](../b.Epics/E4-planner-completion.md) | Open        | 5            | [US-4.9-rotation-and-repeating-programs.md](./US-4.9-rotation-and-repeating-programs.md) |
+| US-4.10 | Exercise, Workout, Session and Program | [E4](../b.Epics/E4-planner-completion.md) | Open        | 13           | [US-4.10-four-training-levels.md](./US-4.10-four-training-levels.md)                     |
 
 ### Epic 5: Logging & Import
 
@@ -214,4 +216,4 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ---
 
-**Total stories**: 111
+**Total stories**: 113

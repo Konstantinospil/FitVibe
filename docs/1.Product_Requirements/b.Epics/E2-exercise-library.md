@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Estimated Total Effort**: 10-15 story points  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-28
+**Updated**: 2026-12-30
 
 > **Status corrected 2026-12-28: Done → Progressing.** US-2.1, US-2.2, US-2.5 and US-2.6 stay open until #382 is finished.
 
@@ -41,6 +41,7 @@ Enables users to create, manage, and discover exercises, providing a foundation 
 - [US-2.4: Global Exercises](../d.User_stories/US-2.4-global-exercises.md)
 - [US-2.5: Exercise Selector](../d.User_stories/US-2.5-exercise-selector.md)
 - [US-2.6: Exercise Testing](../d.User_stories/US-2.6-exercise-testing.md)
+- [US-2.7: Exercise Photos and Instructions](../d.User_stories/US-2.7-exercise-photos-and-instructions.md)
 
 ## Dependencies
 

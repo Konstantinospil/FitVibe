@@ -55,7 +55,7 @@
 | ADR-049 | Daily Tracking Stays Outside the MVP                                                              | Accepted   | 2026-12-03    | [ADR-049-daily-tracking-outside-the-mvp.md](./ADR-049-daily-tracking-outside-the-mvp.md)                                             |
 | ADR-050 | No Scheduled Backups in the MVP, and What Account Deletion Promises                               | Accepted   | 2026-12-03    | [ADR-050-no-backups-in-the-mvp-and-account-deletion.md](./ADR-050-no-backups-in-the-mvp-and-account-deletion.md)                     |
 | ADR-051 | Releases Go feature → dev → main                                                                  | Accepted   | 2026-12-03    | [ADR-051-release-flow-feature-dev-main.md](./ADR-051-release-flow-feature-dev-main.md)                                               |
-| ADR-052 | Reusable Workouts Are an Identity over a Session                                                  | Accepted   | 2026-12-03    | [ADR-052-reusable-workouts.md](./ADR-052-reusable-workouts.md)                                                                       |
+| ADR-052 | Reusable Workouts Are an Identity over a Session                                                  | Superseded | 2026-12-03    | [ADR-052-reusable-workouts.md](./ADR-052-reusable-workouts.md)                                                                       |
 | ADR-053 | Nods Reward the Athlete's Performance                                                             | Accepted   | 2026-12-03    | [ADR-053-nods-reward-performances.md](./ADR-053-nods-reward-performances.md)                                                         |
 | ADR-054 | Challenges and Age-based Access                                                                   | Accepted   | 2026-12-05    | [ADR-054-challenges-and-age-based-access.md](./ADR-054-challenges-and-age-based-access.md)                                           |
 | ADR-055 | Shared Building Blocks for Repeated UI and Query Logic                                            | Accepted   | 2026-12-05    | [ADR-055-shared-building-blocks.md](./ADR-055-shared-building-blocks.md)                                                             |
@@ -83,6 +83,7 @@
 | ADR-079 | Community Routes as Built, and One Length for Names                                               | Accepted   | 2026-12-28    | [ADR-079-community-routes-as-built-and-one-name-length.md](./ADR-079-community-routes-as-built-and-one-name-length.md)               |
 | ADR-080 | Legal Values and Texts Are Changed in the Backoffice                                              | Accepted   | 2026-12-29    | [ADR-080-legal-values-and-texts-in-the-backoffice.md](./ADR-080-legal-values-and-texts-in-the-backoffice.md)                         |
 | ADR-081 | Training Plans Are Programs Fitted to the Athlete                                                 | Accepted   | 2026-12-30    | [ADR-081-training-programs-fitted-to-the-athlete.md](./ADR-081-training-programs-fitted-to-the-athlete.md)                           |
+| ADR-082 | Exercise, Workout, Session and Program Are Four Levels with Versions                              | Accepted   | 2026-12-30    | [ADR-082-four-training-levels-with-versions.md](./ADR-082-four-training-levels-with-versions.md)                                     |
 
 ## Numbering notes
 
@@ -140,3 +141,4 @@
 - ADR-079 keeps the community routes and page sizes as built, and gives names 3 to 32 characters at registration as in Settings; longer names from before stay.
 - ADR-080 moves ages, retention periods and operator details from the code into the Backoffice, where a legal officer changes them and the legal texts. A raised age pauses accounts and features instead of deleting data.
 - ADR-081 replaces plan activation with training programs: phases and weeks fitted to the athlete's level, dates and training days, repeating middle weeks when there is more time and never cutting the taper.
+- ADR-082 supersedes ADR-052: exercises, workouts, sessions and programs are separate definitions. Workouts and sessions have versions, so a change reaches only new uses. Build-up and taper become optional, and each week has its own load change.

@@ -4,7 +4,7 @@
 
 **AC ID**: US-4.8-AC05  
 **Story ID**: [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration  
 **Created**: 2026-12-30  

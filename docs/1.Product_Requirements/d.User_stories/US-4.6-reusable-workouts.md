@@ -13,6 +13,8 @@
 
 ---
 
+> **To be replaced (2026-12-30):** [ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md) separates workouts and sessions. This story describes the app until [US-4.10](./US-4.10-four-training-levels.md) is built; then it becomes Superseded.
+
 ## User Story
 
 **As an** athlete  
