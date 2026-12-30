@@ -681,7 +681,7 @@ export const measurementsApi = {
   },
 };
 
-/** Which distance units suit an exercise (ADR-081), in the order the form offers them. */
+/** Which distance units suit an exercise (ADR-083), in the order the form offers them. */
 export const DISTANCE_PROFILES: readonly DistanceProfile[] = ["route", "pool", "short", "erg"];
 
 export interface GlobalExercise {

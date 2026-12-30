@@ -2455,7 +2455,7 @@ const VIBES = {
   },
 };
 
-/** ADR-081: an exercise's distance units, from its tags; the first match counts. */
+/** ADR-083: an exercise's distance units, from its tags; the first match counts. */
 const DISTANCE_PROFILE_TAGS = [
   ["pool", ["swim"]],
   ["erg", ["row"]],

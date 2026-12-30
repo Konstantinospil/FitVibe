@@ -24,7 +24,7 @@ export function loadMetric(t: Translate, kg: number | null | undefined, unit: Lo
     : metric(t, unit === "lb" ? "loadLb" : "load", fromStoredKg(kg, unit));
 }
 
-/** Distance stored in metres, shown in the exercise's unit (ADR-081). */
+/** Distance stored in metres, shown in the exercise's unit (ADR-083). */
 export function distanceMetric(
   t: Translate,
   metres: number | null | undefined,

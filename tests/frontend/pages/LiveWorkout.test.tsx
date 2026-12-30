@@ -301,7 +301,7 @@ describe("LiveWorkout", () => {
     );
   });
 
-  it("shows a run in kilometres and records it in metres, also after a unit change (ADR-081)", async () => {
+  it("shows a run in kilometres and records it in metres, also after a unit change (ADR-083)", async () => {
     localStorage.clear();
     const session = liveSession();
     session.exercises[0].distance_profile = "route";

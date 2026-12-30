@@ -1,6 +1,6 @@
 /**
  * Distance is stored in metres (two decimals, `distance_m`) and entered and shown in a
- * unit that suits the exercise and the athlete's metric/imperial preference (ADR-081).
+ * unit that suits the exercise and the athlete's metric/imperial preference (ADR-083).
  */
 import type { DistanceProfile } from "@fitvibe/contracts";
 import { roundTo } from "../math/round";

@@ -1,7 +1,7 @@
 import type { Knex } from "knex";
 
 /**
- * ADR-081: every stored distance is in metres. An exercise's own target was the one
+ * ADR-083: every stored distance is in metres. An exercise's own target was the one
  * exception, in kilometres; its new name says the unit, like `distance_m` on sets.
  */
 const METRES_PER_KM = 1000;

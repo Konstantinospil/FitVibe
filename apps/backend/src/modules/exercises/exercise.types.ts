@@ -1,7 +1,7 @@
 import type { DistanceProfile } from "@fitvibe/contracts";
 
 /**
- * Which distance units suit an exercise (ADR-081): a route in km or miles, a pool or a
+ * Which distance units suit an exercise (ADR-083): a route in km or miles, a pool or a
  * short stretch in metres or yards, a rowing machine always in metres. Distances are
  * stored in metres in any case.
  */

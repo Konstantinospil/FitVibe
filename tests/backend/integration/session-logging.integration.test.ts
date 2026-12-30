@@ -136,7 +136,7 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
     );
   });
 
-  it("keeps two decimals of a distance and names the exercise's units (ADR-081)", async () => {
+  it("keeps two decimals of a distance and names the exercise's units (ADR-083)", async () => {
     await db("exercises").where({ id: exerciseId }).update({ distance_profile: "pool" });
     // 25 and 50 yards.
     const response = await post({

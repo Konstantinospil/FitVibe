@@ -75,7 +75,7 @@ export interface SessionExercise {
   session_id: string;
   exercise_id?: string | null;
   exercise_name?: string | null;
-  /** ADR-081: which distance units suit the exercise. */
+  /** ADR-083: which distance units suit the exercise. */
   distance_profile?: DistanceProfile | null;
   order_index: number;
   status: SessionExerciseStatus;

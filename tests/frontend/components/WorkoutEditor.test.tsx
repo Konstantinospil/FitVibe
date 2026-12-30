@@ -655,7 +655,7 @@ describe("WorkoutEditor", () => {
     });
   });
 
-  it("shows a run's target in miles and keeps it exact until it is changed (ADR-081)", async () => {
+  it("shows a run's target in miles and keeps it exact until it is changed (ADR-083)", async () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",

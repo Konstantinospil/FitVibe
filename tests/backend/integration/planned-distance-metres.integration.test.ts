@@ -8,7 +8,7 @@ import {
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 
 /**
- * ADR-081 conversion (202612300002). Runs inside one transaction that is always rolled
+ * ADR-083 conversion (202612300002). Runs inside one transaction that is always rolled
  * back, so the shared test database is unchanged afterwards.
  */
 describeWithTestDatabase("Integration: planned distance in metres (202612300002)", () => {

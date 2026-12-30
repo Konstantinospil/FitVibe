@@ -40,7 +40,7 @@ export interface WorkoutDetail extends WorkoutCard {
     name: string | null;
     typeCode: string | null;
     blockId: string | null;
-    /** ADR-081: the units that suit the exercise. */
+    /** ADR-083: the units that suit the exercise. */
     distanceProfile: DistanceProfile | null;
     sets: Array<{ order: number; planned: SessionSetPlannedValues | null }>;
   }>;

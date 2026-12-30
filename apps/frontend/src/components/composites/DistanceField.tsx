@@ -13,7 +13,7 @@ export interface DistanceFieldProps {
   disabled?: boolean;
 }
 
-/** A distance and its unit, which the athlete can change per exercise (ADR-081). */
+/** A distance and its unit, which the athlete can change per exercise (ADR-083). */
 export const DistanceField: React.FC<DistanceFieldProps> = ({
   value,
   unit,

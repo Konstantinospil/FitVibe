@@ -9,7 +9,7 @@ import catalogue from "../../../apps/backend/src/db/fixtures/global-exercises.js
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 
 /**
- * ADR-081 backfill (202612300001). Down and up run inside one transaction that is always
+ * ADR-083 backfill (202612300001). Down and up run inside one transaction that is always
  * rolled back, so the shared test database is unchanged afterwards.
  */
 describeWithTestDatabase("Integration: distance profile backfill (202612300001)", () => {
