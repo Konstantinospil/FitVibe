@@ -549,7 +549,14 @@ describe("WorkoutEditor", () => {
               status: "planned",
               source: "prescribed",
               // The workout's targets live in the set's prescription (ADR-042).
-              planned: { reps: 7, weight_kg: 40, duration_sec: 30, rpe: 6, rest_sec: 45 },
+              planned: {
+                reps: 7,
+                weight_kg: 40,
+                duration_sec: 30,
+                distance_m: 400,
+                rpe: 6,
+                rest_sec: 45,
+              },
             },
           ],
         },
@@ -569,6 +576,7 @@ describe("WorkoutEditor", () => {
     expect(await screen.findByLabelText("workoutEditor.fields.repetitions")).toHaveValue(8);
     expect(screen.getByLabelText("workoutEditor.fields.weight")).toHaveValue(42.5);
     expect(screen.getByLabelText("workoutEditor.fields.duration")).toHaveValue(30);
+    expect(screen.getByLabelText("logSurface.fields.distance")).toHaveValue(400);
     expect(screen.getByLabelText("workoutEditor.fields.exertion")).toHaveValue(7);
     expect(screen.getByLabelText("workoutEditor.fields.restSet")).toHaveValue(45);
     expect(screen.getByLabelText("workoutEditor.fields.restExercise")).toHaveValue(90);
@@ -599,11 +607,42 @@ describe("WorkoutEditor", () => {
                     reps: 8,
                     weight_kg: 42.5,
                     duration_sec: 30,
+                    distance_m: 400,
                     rpe: 7,
                     rest_sec: 45,
                   },
                 }),
               ]),
+            }),
+          ],
+        }),
+      );
+    });
+  });
+
+  it("plans a distance-based exercise without repetitions or duration", async () => {
+    renderEditor();
+    await addExercise();
+
+    fireEvent.change(screen.getByLabelText("logSurface.fields.distance"), {
+      target: { value: "5000" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+
+    await waitFor(() => {
+      expect(mockedApi.createSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          exercises: [
+            expect.objectContaining({
+              sets: [
+                expect.objectContaining({
+                  planned: expect.objectContaining({
+                    distance_m: 5000,
+                    reps: null,
+                    duration_sec: null,
+                  }),
+                }),
+              ],
             }),
           ],
         }),
@@ -655,6 +694,7 @@ describe("WorkoutEditor", () => {
                     reps: null,
                     weight_kg: null,
                     duration_sec: null,
+                    distance_m: null,
                     rpe: null,
                     rest_sec: null,
                   },
