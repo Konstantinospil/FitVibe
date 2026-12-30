@@ -11,7 +11,7 @@ Statuses follow the schema: Open, Progressing, Done, Superseded.
 | FR-001 | User Registration                     | Done        | High     | GOLD   | [FR-001-user-registration.md](./FR-001-user-registration.md)                           |
 | FR-002 | Login & Session                       | Done        | High     | GOLD   | [FR-002-login-and-session.md](./FR-002-login-and-session.md)                           |
 | FR-003 | Auth-Wall                             | Done        | High     | GOLD   | [FR-003-authwall.md](./FR-003-authwall.md)                                             |
-| FR-004 | Planner                               | Done        | Medium   | SILVER | [FR-004-planner.md](./FR-004-planner.md)                                               |
+| FR-004 | Planner                               | Progressing | Medium   | SILVER | [FR-004-planner.md](./FR-004-planner.md)                                               |
 | FR-005 | Logging & Import                      | Progressing | Medium   | SILVER | [FR-005-logging-and-import.md](./FR-005-logging-and-import.md)                         |
 | FR-006 | Gamification                          | Done        | Medium   | SILVER | [FR-006-gamification.md](./FR-006-gamification.md)                                     |
 | FR-007 | Analytics & Export                    | Done        | High     | GOLD   | [FR-007-analytics-and-export.md](./FR-007-analytics-and-export.md)                     |

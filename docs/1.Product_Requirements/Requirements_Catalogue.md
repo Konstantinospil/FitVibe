@@ -19,7 +19,7 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-001 | User Registration                     | Done        | High     | GOLD   | [FR-001-user-registration.md](a.Requirements/FR-001-user-registration.md)                           |
 | FR-002 | Login & Session                       | Done        | High     | GOLD   | [FR-002-login-and-session.md](a.Requirements/FR-002-login-and-session.md)                           |
 | FR-003 | Auth-Wall                             | Done        | High     | GOLD   | [FR-003-authwall.md](a.Requirements/FR-003-authwall.md)                                             |
-| FR-004 | Planner                               | Done        | Medium   | SILVER | [FR-004-planner.md](a.Requirements/FR-004-planner.md)                                               |
+| FR-004 | Planner                               | Progressing | Medium   | SILVER | [FR-004-planner.md](a.Requirements/FR-004-planner.md)                                               |
 | FR-005 | Logging & Import                      | Progressing | Medium   | SILVER | [FR-005-logging-and-import.md](a.Requirements/FR-005-logging-and-import.md)                         |
 | FR-006 | Gamification                          | Done        | Medium   | SILVER | [FR-006-gamification.md](a.Requirements/FR-006-gamification.md)                                     |
 | FR-007 | Analytics & Export                    | Done        | High     | GOLD   | [FR-007-analytics-and-export.md](a.Requirements/FR-007-analytics-and-export.md)                     |
@@ -56,9 +56,9 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 
 ## Status Summary
 
-- **Done**: 11
-- **Progressing**: 12
-- **Open**: 3
+- **Done**: 14
+- **Progressing**: 10
+- **Open**: 2
 - **Superseded**: 1
 - **Total**: 27
 

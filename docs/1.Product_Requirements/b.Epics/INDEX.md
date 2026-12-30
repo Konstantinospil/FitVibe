@@ -7,7 +7,7 @@
 | [E1](./E1-profile-and-settings.md)              | Profile & Settings             | FR-009                 | Done        | Medium   | SILVER | 8-12 story points                 |
 | [E2](./E2-exercise-library.md)                  | Exercise Library               | FR-010                 | Progressing | Medium   | SILVER | 10-15 story points                |
 | [E3](./E3-sharing-and-community.md)             | Sharing & Community            | FR-011                 | Done        | Medium   | SILVER | 15-20 story points                |
-| [E4](./E4-planner-completion.md)                | Planner Completion             | FR-004                 | Done        | Medium   | SILVER | 12-18 story points                |
+| [E4](./E4-planner-completion.md)                | Planner Completion             | FR-004                 | Progressing | Medium   | SILVER | 12-18 story points                |
 | [E5](./E5-logging-and-import.md)                | Logging & Import               | FR-005                 | Progressing | Medium   | SILVER | 10-15 story points                |
 | [E6](./E6-privacy-and-gdpr.md)                  | Privacy & GDPR                 | NFR-002                | Progressing | High     | GOLD   | 8-12 story points                 |
 | [E7](./E7-performance-optimization.md)          | Performance Optimization       | NFR-003                | Progressing | High     | GOLD   | 10-15 story points                |

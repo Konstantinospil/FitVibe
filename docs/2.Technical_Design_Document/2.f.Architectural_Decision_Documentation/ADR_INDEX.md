@@ -81,6 +81,8 @@
 | ADR-077 | No Personal Data in Server Logs, Users Only as a Hash                                             | Accepted   | 2026-12-28    | [ADR-077-no-personal-data-in-server-logs.md](./ADR-077-no-personal-data-in-server-logs.md)                                           |
 | ADR-078 | Accepting New Terms After a Refused Sign-In                                                       | Accepted   | 2026-12-28    | [ADR-078-accepting-new-terms-after-a-refused-sign-in.md](./ADR-078-accepting-new-terms-after-a-refused-sign-in.md)                   |
 | ADR-079 | Community Routes as Built, and One Length for Names                                               | Accepted   | 2026-12-28    | [ADR-079-community-routes-as-built-and-one-name-length.md](./ADR-079-community-routes-as-built-and-one-name-length.md)               |
+| ADR-080 | Legal Values and Texts Are Changed in the Backoffice                                              | Accepted   | 2026-12-29    | [ADR-080-legal-values-and-texts-in-the-backoffice.md](./ADR-080-legal-values-and-texts-in-the-backoffice.md)                         |
+| ADR-081 | Training Plans Are Programs Fitted to the Athlete                                                 | Accepted   | 2026-12-30    | [ADR-081-training-programs-fitted-to-the-athlete.md](./ADR-081-training-programs-fitted-to-the-athlete.md)                           |
 
 ## Numbering notes
 
@@ -137,3 +139,4 @@
 - ADR-078 lets a person whose sign-in was refused because of new terms accept them with a one-time pass. Before, a material version of the terms locked everyone out.
 - ADR-079 keeps the community routes and page sizes as built, and gives names 3 to 32 characters at registration as in Settings; longer names from before stay.
 - ADR-080 moves ages, retention periods and operator details from the code into the Backoffice, where a legal officer changes them and the legal texts. A raised age pauses accounts and features instead of deleting data.
+- ADR-081 replaces plan activation with training programs: phases and weeks fitted to the athlete's level, dates and training days, repeating middle weeks when there is more time and never cutting the taper.

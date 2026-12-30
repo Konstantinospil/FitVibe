@@ -5,14 +5,14 @@
 **Epic ID**: E4  
 **Requirement ID**: [FR-004](../a.Requirements/FR-004-planner.md)  
 **Title**: Planner Completion  
-**Status**: Done  
+**Status**: Progressing  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 12-18 story points  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-28
+**Updated**: 2026-12-30
 
-> **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-4.1 to US-4.6 is Verified; each one names its tests and CI run.
+> **Reopened 2026-12-30: Done → Progressing.** Training programs ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md)) add US-4.7 to US-4.9. US-4.1 to US-4.6 stay as verified.
 
 ---
 
@@ -40,6 +40,9 @@ Allows users to plan their training effectively, improving adherence and goal ac
 - [US-4.4: Mobile Touch Gestures](../d.User_stories/US-4.4-mobile-touch-gestures.md)
 - [US-4.5: Planner Testing](../d.User_stories/US-4.5-planner-testing.md)
 - [US-4.6: Reusable Workouts](../d.User_stories/US-4.6-reusable-workouts.md)
+- [US-4.7: Training Programs](../d.User_stories/US-4.7-training-programs.md)
+- [US-4.8: Start a Fitted Plan](../d.User_stories/US-4.8-start-a-fitted-plan.md)
+- [US-4.9: Rotation and Repeating Programs](../d.User_stories/US-4.9-rotation-and-repeating-programs.md)
 
 ## Dependencies
 
@@ -57,7 +60,7 @@ Allows users to plan their training effectively, improving adherence and goal ac
 ## Success Criteria
 
 - Users can create, edit, and delete training plans
-- Plans can be activated to generate scheduled sessions
+- Programs can be started, and are fitted to the athlete's level, dates and training days
 - Drag-and-drop scheduling works smoothly (re-render ≤150ms)
 - Conflict detection works client and server-side
 - Mobile touch gestures work correctly
@@ -74,5 +77,5 @@ Allows users to plan their training effectively, improving adherence and goal ac
 
 ---
 
-**Last Updated**: 2026-12-28  
+**Last Updated**: 2026-12-30  
 **Next Review**: 2025-02-21
