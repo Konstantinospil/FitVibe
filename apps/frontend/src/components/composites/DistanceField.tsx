@@ -5,8 +5,6 @@ import { useTranslation } from "react-i18next";
 import { fieldFor } from "../../lib/forms/setMetrics";
 import { DISTANCE_UNITS, type DistanceUnit } from "../../lib/units/distance";
 
-const FIELD = fieldFor("distance_m");
-
 export interface DistanceFieldProps {
   value: string;
   unit: DistanceUnit;
@@ -25,17 +23,19 @@ export const DistanceField: React.FC<DistanceFieldProps> = ({
 }) => {
   const { t } = useTranslation();
   const inputId = useId();
+  // Not at import time: in the bundled app this module can load before setMetrics.
+  const field = fieldFor("distance_m");
   return (
     <div className="form-label distance-field">
       <label className="form-label-text" htmlFor={inputId}>
-        {t(FIELD.labelKey)}
+        {t(field.labelKey)}
       </label>
       <div className="distance-field__controls">
         <InputControl
           id={inputId}
           type="number"
           inputMode="decimal"
-          min={FIELD.min}
+          min={field.min}
           step="any"
           value={value}
           disabled={disabled}
