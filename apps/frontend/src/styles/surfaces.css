@@ -256,42 +256,12 @@
 }
 
 .workout-editor__shell,
-.workout-editor__general,
-.workout-editor__metric-row,
 .exercise-picker,
 .workout-editor__activity-fields,
 .workout-editor__rest-row,
 .workout-editor__bottom-actions {
   display: grid;
   gap: var(--space-sm);
-}
-
-.workout-editor__general {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.workout-editor__metric-row {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.workout-editor__metric {
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.workout-editor__metric-label {
-  color: var(--color-text-secondary);
-  font-size: var(--type-supporting-size);
-  line-height: var(--type-supporting-line-height);
-}
-
-.workout-editor__metric-value {
-  color: var(--color-text-primary);
-  font-family: var(--font-family-heading);
-  font-size: var(--typography-secondary-metric-size);
-  line-height: var(--typography-secondary-metric-line-height);
-  letter-spacing: var(--type-secondary-metric-letter-spacing);
-  font-weight: var(--font-weight-semibold);
 }
 
 .workout-editor__main {
@@ -577,8 +547,6 @@
   .home-surface__grid,
   .calendar-surface__grid,
   .workout-editor__main,
-  .workout-editor__general,
-  .workout-editor__metric-row,
   .exercise-picker,
   .workout-editor__activity-fields,
   .workout-editor__rest-row,

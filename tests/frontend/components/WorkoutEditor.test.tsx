@@ -421,11 +421,11 @@ describe("WorkoutEditor", () => {
     });
   });
 
-  it("keeps derived metrics unavailable instead of reimplementing #338", async () => {
+  it("shows no calorie or duration estimates until #338 provides them", async () => {
     renderEditor();
 
-    const unavailable = await screen.findAllByText("workoutEditor.metrics.unavailable");
-    expect(unavailable).toHaveLength(3);
+    expect(await screen.findByText("workoutEditor.fields.name")).toBeInTheDocument();
+    expect(screen.queryByText(/^workoutEditor\.metrics\./)).not.toBeInTheDocument();
   });
 
   it("searches the exercise catalog within the API limit and adds a matching exercise", async () => {
