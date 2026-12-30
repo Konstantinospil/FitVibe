@@ -14,7 +14,8 @@ export const WORKOUT_LIST_MAX_LIMIT = 50;
 export const WORKOUT_VISIBILITIES = ["private", "public"] as const;
 export const WORKOUT_LIST_SCOPES = ["mine", "public"] as const;
 
-const nameSchema = z
+/** Also the name of a training program and its variants (ADR-081). */
+export const workoutNameSchema = z
   .string()
   .trim()
   .min(WORKOUT_NAME_LIMITS.minLength, "WORKOUT_NAME_INVALID")
@@ -23,13 +24,13 @@ const nameSchema = z
 export const saveWorkoutSchema = z
   .object({
     session_id: z.string().uuid(),
-    name: nameSchema.optional(),
+    name: workoutNameSchema.optional(),
   })
   .strict();
 
 export const updateWorkoutSchema = z
   .object({
-    name: nameSchema.optional(),
+    name: workoutNameSchema.optional(),
     visibility: z.enum(WORKOUT_VISIBILITIES).optional(),
   })
   .strict()

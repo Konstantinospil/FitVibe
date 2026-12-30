@@ -44,17 +44,17 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ### Epic 4: Planner Completion
 
-| ID     | Title                           | Epic                                      | Status | Story Points | File                                                                                     |
-| ------ | ------------------------------- | ----------------------------------------- | ------ | ------------ | ---------------------------------------------------------------------------------------- |
-| US-4.1 | Plan CRUD                       | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                                             |
-| US-4.2 | Plan Activation & Progress      | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md)               |
-| US-4.3 | Drag-and-Drop Scheduling        | [E4](../b.Epics/E4-planner-completion.md) | Done   | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md)               |
-| US-4.4 | Mobile Touch Gestures           | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)                     |
-| US-4.5 | Planner Testing                 | [E4](../b.Epics/E4-planner-completion.md) | Done   | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                                 |
-| US-4.6 | Reusable Workouts               | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.6-reusable-workouts.md](./US-4.6-reusable-workouts.md)                             |
-| US-4.7 | Training Programs               | [E4](../b.Epics/E4-planner-completion.md) | Open   | 8            | [US-4.7-training-programs.md](./US-4.7-training-programs.md)                             |
-| US-4.8 | Start a Fitted Plan             | [E4](../b.Epics/E4-planner-completion.md) | Open   | 8            | [US-4.8-start-a-fitted-plan.md](./US-4.8-start-a-fitted-plan.md)                         |
-| US-4.9 | Rotation and Repeating Programs | [E4](../b.Epics/E4-planner-completion.md) | Open   | 5            | [US-4.9-rotation-and-repeating-programs.md](./US-4.9-rotation-and-repeating-programs.md) |
+| ID     | Title                           | Epic                                      | Status      | Story Points | File                                                                                     |
+| ------ | ------------------------------- | ----------------------------------------- | ----------- | ------------ | ---------------------------------------------------------------------------------------- |
+| US-4.1 | Plan CRUD                       | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                                             |
+| US-4.2 | Plan Activation & Progress      | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md)               |
+| US-4.3 | Drag-and-Drop Scheduling        | [E4](../b.Epics/E4-planner-completion.md) | Done        | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md)               |
+| US-4.4 | Mobile Touch Gestures           | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)                     |
+| US-4.5 | Planner Testing                 | [E4](../b.Epics/E4-planner-completion.md) | Done        | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                                 |
+| US-4.6 | Reusable Workouts               | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.6-reusable-workouts.md](./US-4.6-reusable-workouts.md)                             |
+| US-4.7 | Training Programs               | [E4](../b.Epics/E4-planner-completion.md) | Progressing | 8            | [US-4.7-training-programs.md](./US-4.7-training-programs.md)                             |
+| US-4.8 | Start a Fitted Plan             | [E4](../b.Epics/E4-planner-completion.md) | Open        | 8            | [US-4.8-start-a-fitted-plan.md](./US-4.8-start-a-fitted-plan.md)                         |
+| US-4.9 | Rotation and Repeating Programs | [E4](../b.Epics/E4-planner-completion.md) | Open        | 5            | [US-4.9-rotation-and-repeating-programs.md](./US-4.9-rotation-and-repeating-programs.md) |
 
 ### Epic 5: Logging & Import
 

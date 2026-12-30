@@ -105,6 +105,8 @@ After weeks are removed, the load is recalculated: a week may not exceed the hig
 
 `plans` gains `variant_id` (null for `custom`), `type`, `training_days` and `week_map` (the program week trained in each calendar week). `sessions` gains `program_session_id`.
 
+Built so far (2.6.1, #821): the four tables and the API of `duration` programs. `min_weekly_load` and `load_metric` come with US-4.8, which reads them, and `progression` with US-4.9. The training rules and their bounds are in `apps/backend/src/modules/programs/`; every week of a variant has the same number of sessions, and a program uses only its owner's workouts.
+
 ### 9. Build order
 
 1. `duration` programs (owner), with `custom` plans, which mostly exist already.

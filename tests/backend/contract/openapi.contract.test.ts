@@ -63,6 +63,10 @@ import {
   updateWorkoutSchema,
 } from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
 import {
+  PROGRAM_LIMITS,
+  PROGRAM_PHASE_KINDS,
+} from "../../../apps/backend/src/modules/programs/programs.schemas.js";
+import {
   createAttributeSchema,
   MEASUREMENT_HISTORY_LIMITS,
   valueSchema,
@@ -338,6 +342,34 @@ describe("OpenAPI contract alignment", () => {
         ?.$ref,
     ).toBe("#/components/schemas/ScheduleConflictResponse");
     expect(Object.keys(paths["/workouts/{id}"] ?? {}).sort()).toEqual(["delete", "get", "patch"]);
+  });
+
+  it("documents training programs within the server's limits (ADR-081)", () => {
+    const { schemas } = (openApiSpec as any).components;
+    const variant = schemas.ProgramVariantInput.properties;
+    const session = variant.weeks.items.properties.sessions.items.properties;
+    expect(variant.sessions_per_week).toMatchObject({
+      minimum: PROGRAM_LIMITS.sessionsPerWeek.min,
+      maximum: PROGRAM_LIMITS.sessionsPerWeek.max,
+    });
+    expect(variant.weeks).toMatchObject({
+      minItems: PROGRAM_LIMITS.weeks.min,
+      maxItems: PROGRAM_LIMITS.weeks.max,
+    });
+    expect(variant.phases.items.properties.kind.enum).toEqual([...PROGRAM_PHASE_KINDS]);
+    expect(session.load_factor).toMatchObject({
+      minimum: PROGRAM_LIMITS.loadFactor.min,
+      maximum: PROGRAM_LIMITS.loadFactor.max,
+    });
+    for (const name of ["CreateProgramRequest", "UpdateProgramRequest"]) {
+      expect(schemas[name].properties.variants).toMatchObject({
+        minItems: PROGRAM_LIMITS.variants.min,
+        maxItems: PROGRAM_LIMITS.variants.max,
+      });
+      expect(schemas[name].properties.description.maxLength).toBe(
+        PROGRAM_LIMITS.descriptionMaxLength,
+      );
+    }
   });
 
   it.each([

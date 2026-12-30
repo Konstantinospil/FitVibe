@@ -1,5 +1,6 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
+import { HttpError } from "../../utils/http.js";
 import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
 import type { WorkoutListScope, WorkoutTemplateRow, WorkoutVisibility } from "./workouts.types.js";
 
@@ -62,27 +63,57 @@ export async function updateWorkout(
   return updated;
 }
 
-export async function archiveWorkout(id: string, ownerId: string): Promise<number> {
-  const timestamp = new Date().toISOString();
-  return db(WORKOUT_TEMPLATES_TABLE)
-    .where({ id, owner_id: ownerId })
+/** Whether an active training program uses one of these workouts (ADR-081 §4). */
+async function isUsedByProgram(workoutIds: string[], trx: Knex.Transaction): Promise<boolean> {
+  const use = (await trx("program_sessions as ps")
+    .join("program_variants as v", "v.id", "ps.variant_id")
+    .join("programs as g", "g.id", "v.program_id")
+    .whereIn("ps.template_id", workoutIds)
+    .whereNull("g.archived_at")
+    .first("ps.id")) as { id: string } | undefined;
+  return use !== undefined;
+}
+
+/**
+ * Archives the active workouts that match, or refuses with 409 when a training
+ * program needs one. Locking them first keeps a program that is being saved from
+ * adding one in between.
+ */
+async function archiveUnusedWorkouts(
+  filter: Partial<Pick<WorkoutTemplateRow, "id" | "owner_id" | "source_session_id">>,
+  trx: Knex.Transaction,
+): Promise<number> {
+  const rows = await trx<WorkoutTemplateRow>(WORKOUT_TEMPLATES_TABLE)
+    .where(filter)
     .whereNull("archived_at")
+    .forUpdate()
+    .select("id");
+  const ids = rows.map((row) => row.id);
+  if (ids.length === 0) {
+    return 0;
+  }
+  if (await isUsedByProgram(ids, trx)) {
+    throw new HttpError(409, "E.WORKOUT.IN_USE", "A training program uses this workout");
+  }
+  const timestamp = new Date().toISOString();
+  return trx(WORKOUT_TEMPLATES_TABLE)
+    .whereIn("id", ids)
     .update({ archived_at: timestamp, updated_at: timestamp });
+}
+
+export async function archiveWorkout(id: string, ownerId: string): Promise<number> {
+  return db.transaction((trx) => archiveUnusedWorkouts({ id, owner_id: ownerId }, trx));
 }
 
 /**
  * Archives the workout saved from a session, in the caller's transaction, when the
- * session is deleted (ADR-052).
+ * session is deleted (ADR-052). A workout in a training program refuses it (ADR-081).
  */
 export async function archiveWorkoutsForSession(
   sourceSessionId: string,
   trx: Knex.Transaction,
 ): Promise<number> {
-  const timestamp = new Date().toISOString();
-  return trx(WORKOUT_TEMPLATES_TABLE)
-    .where({ source_session_id: sourceSessionId })
-    .whereNull("archived_at")
-    .update({ archived_at: timestamp, updated_at: timestamp });
+  return archiveUnusedWorkouts({ source_session_id: sourceSessionId }, trx);
 }
 
 /**

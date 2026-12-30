@@ -5,7 +5,7 @@
 **Story ID**: US-4.7  
 **Epic ID**: [E4](../b.Epics/E4-planner-completion.md)  
 **Title**: Training Programs  
-**Status**: Open  
+**Status**: Progressing  
 **Story Points**: 8  
 **Priority**: Medium  
 **Created**: 2026-12-30  
@@ -39,6 +39,11 @@ A program describes training without dates: "Marathon", with variants such as 12
 
 - The program editor needs its own mobile design before the build: entering many different weeks on a phone is the largest part
 - Tables `programs`, `program_variants`, `program_phases` and `program_sessions` (ADR-081 §8)
+
+## Progress
+
+- **2026-12-30 (2.6.1):** the server part is built: tables, `/api/v1/programs`, privacy, the protection of used workouts, data export and account deletion. Tests: `tests/backend/integration/programs.integration.test.ts`
+- **Open:** the Programs tab, the program editor and their mobile design
 
 ## Definition of Done
 

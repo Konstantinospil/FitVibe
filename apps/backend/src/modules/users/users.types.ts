@@ -184,6 +184,13 @@ export interface UserDataExportBundle {
     intake: Record<string, unknown>[];
     /** ADR-052: workouts saved from the user's sessions. */
     workouts: Record<string, unknown>[];
+    /** ADR-081: training programs, with their variants, phases and sessions. */
+    programs: {
+      items: Record<string, unknown>[];
+      variants: Record<string, unknown>[];
+      phases: Record<string, unknown>[];
+      sessions: Record<string, unknown>[];
+    };
   };
   points: {
     total: number;
