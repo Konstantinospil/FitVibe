@@ -4,12 +4,12 @@
 **Last checked against the app:** 2026-12-30 (2.6.1)  
 **Requirements:** [FR-004](../1.Product_Requirements/a.Requirements/FR-004-planner.md), [FR-010](../1.Product_Requirements/a.Requirements/FR-010-exercise-library.md)  
 **Stories:** [US-4.10](../1.Product_Requirements/d.User_stories/US-4.10-four-training-levels.md), [US-4.7](../1.Product_Requirements/d.User_stories/US-4.7-training-programs.md), [US-4.8](../1.Product_Requirements/d.User_stories/US-4.8-start-a-fitted-plan.md), [US-4.9](../1.Product_Requirements/d.User_stories/US-4.9-rotation-and-repeating-programs.md), [US-2.7](../1.Product_Requirements/d.User_stories/US-2.7-exercise-photos-and-instructions.md)  
-**Decisions:** [ADR-081](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md), [ADR-082](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md)  
+**Decisions:** [ADR-081](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md), [ADR-082](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md), [ADR-084](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)  
 **Issue:** [#821](https://github.com/Konstantinospil/FitVibe/issues/821)
 
 ## Purpose
 
-Athletes build a training program week by week, from sessions they define once and reuse. FitVibe then fits the program to their dates and level.
+Athletes build a training program week by week, from sessions they can use on several days. FitVibe then fits the program to their dates and level.
 
 ## The four levels
 
@@ -20,7 +20,7 @@ Athletes build a training program week by week, from sessions they define once a
 | **Session**  | Workouts in order, and the break between them                                           | Cardio: Mobility, then Long bike |
 | **Program**  | Sessions on the days of each week, over a period                                        | Ironman preparation, 26 weeks    |
 
-Each level is saved and can be used many times in the level above.
+Exercises, workouts and programs are saved in the [Library](./library.md). Sessions aren't: athletes find them in the Calendar and the feed.
 
 **Worked example.** "Ironman preparation" lasts 26 weeks with 4 sessions per week. Week 1 has Cardio, Explosive strength, Swim and run (specific) and Recovery. Cardio is Mobility followed by Long bike. Long bike is:
 
@@ -45,6 +45,8 @@ Its description says "Ride in Zone 2 for the entire duration", and the app adds 
 9. **Weeks can have different numbers of sessions.**
 10. Changing a saved workout affects **only new uses**. Programs that already use it stay the same.
 11. Athletes can upload photos, and videos too if that is easy. It isn't (see Photos and videos), so **photos come first and videos follow as their own step**.
+12. **Sessions aren't saved in the Library.** Existing sessions come from this program, the Calendar or the feed.
+13. **The Library is purged.** FitVibe is in alpha and has no users, so saved workouts aren't converted.
 
 ## Screens
 
@@ -52,7 +54,7 @@ Its description says "Ride in Zone 2 for the entire duration", and the app adds 
 
 1. **Basics.** Name, type, length and the two phase checkboxes. A ticked phase asks for its number of weeks. Both start unticked; all other weeks are main training.
 2. **Weeks.** One tab per week with its days. "Copy week" copies its sessions to later weeks. On a computer, the days are seven columns.
-   - **Add a session** opens on top: use an existing session or create a new one.
+   - **Add a session** opens on top: use a session from this program, the Calendar or the feed, or create a new one.
    - **Session builder** opens on top: workouts in order, with their exercises and breaks.
 3. **Weekly load.** Default, fixed or week by week, with the total compared to week 1.
 4. **Review.** The summary, anything missing, who can see it, and Save or Save and start.
@@ -89,10 +91,10 @@ Proposed with the design and accepted by the product owner on 30 December 2026.
 
 ### Reuse and privacy
 
-- A program keeps the version of a session it was given, and a session keeps the version of its workouts. Later changes apply only when it is added again.
-- When a newer version exists, the planner offers "Use the new version". Nothing changes without that tap.
+- A session keeps the version of the workouts it was given. Later changes to a workout apply only when it is added again.
+- When a newer version of a workout exists, the planner offers "Use the new version". Nothing changes without that tap.
 - Editing a session inside the planner asks: only this day, or every day in this program.
-- Using someone else's public session saves a copy with the creator's name. It stays when the original is removed.
+- Using a session from the Calendar or the feed copies it into the program. A copy from the feed keeps the creator's name, and stays when the original is removed.
 - Started plans and sessions in the calendar never change.
 - Everything is private until shared. Sharing a program shows the content of its sessions and workouts, as in ADR-081 §3.
 
@@ -116,8 +118,8 @@ Only the server part of programs exists (PR #822), in its first form without day
 
 | Area               | Today                                                                                                     | Needed                                                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Saved workouts     | A "workout" is a pointer to one whole session (ADR-052)                                                   | Workouts and sessions become separate saved definitions. **ADR-082 replaces ADR-052**                                     |
-| Existing workouts  | In the Library                                                                                            | Each becomes a saved session with one workout inside. Nothing is lost                                                     |
+| Saved workouts     | A "workout" is a pointer to one whole session (ADR-052)                                                   | Workouts become saved definitions of their own. Session definitions belong to a program. **ADR-082 replaces ADR-052**     |
+| Existing workouts  | In the Library                                                                                            | Purged, together with all exercises and bookmarks                                                                         |
 | Calendar sessions  | A flat list of exercises, some grouped as circuits or intervals                                           | Exercises grouped by workout, with breaks between workouts. Circuits stay inside a workout                                |
 | Targets            | Repetitions, weight, distance, time, effort, rest                                                         | Also power and heart rate. **ADR-042 §9 says a target never holds a heart rate; this changes**                            |
 | Exercises          | Name and description                                                                                      | Instructions, photos, videos                                                                                              |
@@ -127,7 +129,7 @@ Scheduling still copies a definition into the calendar session. Live workouts, p
 
 ## Build order
 
-1. The four levels with versions: tables, moving existing workouts, and the Library (US-4.10)
+1. The four levels with versions: tables, the purge, and the Library (US-4.10)
 2. Program wizard: Basics, Weeks and Review, with the session builder (US-4.7)
 3. Weekly load, and starting a fitted plan (US-4.8)
 4. Exercise photos and instructions (US-2.7)

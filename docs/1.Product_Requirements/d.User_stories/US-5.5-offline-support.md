@@ -9,9 +9,11 @@
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-30
 
 ---
+
+> **After the MVP (2026-12-30):** recording offline is wanted in a later release ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)).
 
 ## User Story
 
@@ -56,5 +58,5 @@ Users can log sessions offline using local storage (IndexedDB). When network con
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-30  
 **Next Review**: 2025-02-21

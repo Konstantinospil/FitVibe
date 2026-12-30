@@ -84,6 +84,7 @@
 | ADR-080 | Legal Values and Texts Are Changed in the Backoffice                                              | Accepted   | 2026-12-29    | [ADR-080-legal-values-and-texts-in-the-backoffice.md](./ADR-080-legal-values-and-texts-in-the-backoffice.md)                         |
 | ADR-081 | Training Plans Are Programs Fitted to the Athlete                                                 | Accepted   | 2026-12-30    | [ADR-081-training-programs-fitted-to-the-athlete.md](./ADR-081-training-programs-fitted-to-the-athlete.md)                           |
 | ADR-082 | Exercise, Workout, Session and Program Are Four Levels with Versions                              | Accepted   | 2026-12-30    | [ADR-082-four-training-levels-with-versions.md](./ADR-082-four-training-levels-with-versions.md)                                     |
+| ADR-084 | Public Exercises, One Nod, One Running Session, and Changes to Calendar and Library               | Accepted   | 2026-12-30    | [ADR-084-library-nods-calendar-and-live-workout.md](./ADR-084-library-nods-calendar-and-live-workout.md)                             |
 
 ## Numbering notes
 
@@ -141,4 +142,5 @@
 - ADR-079 keeps the community routes and page sizes as built, and gives names 3 to 32 characters at registration as in Settings; longer names from before stay.
 - ADR-080 moves ages, retention periods and operator details from the code into the Backoffice, where a legal officer changes them and the legal texts. A raised age pauses accounts and features instead of deleting data.
 - ADR-081 replaces plan activation with training programs: phases and weeks fitted to the athlete's level, dates and training days, repeating middle weeks when there is more time and never cutting the taper.
-- ADR-082 supersedes ADR-052: exercises, workouts, sessions and programs are separate definitions. Workouts and sessions have versions, so a change reaches only new uses. Build-up and taper become optional, and each week has its own load change.
+- ADR-082 supersedes ADR-052: exercises, workouts, sessions and programs are separate levels. Workouts have versions, so a change reaches only new uses. Sessions belong to a program or the calendar and aren't in the Library. Build-up and taper become optional, and each week has its own load change.
+- ADR-084 makes exercises always public and reportable, merges nod and bookmark, empties the Library once, allows one running session, adds an exercise timer with sound, and changes the Calendar. It amends ADR-009, ADR-010, ADR-053, ADR-065, ADR-069 and ADR-079. ADR-083 is reserved for PR #823 (distance units).

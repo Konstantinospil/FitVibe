@@ -7,7 +7,7 @@
 
 ---
 
-> **Amended by [ADR-082](./ADR-082-four-training-levels-with-versions.md):** programs hold saved sessions with versions instead of workouts with a load factor. Sessions have a day, weeks can differ, and build-up and taper are optional. The weekly load change replaces the load limit in §6, and the fitting function in ADR-082 replaces the appendix. The screens and rules are in the [Program planner](../../7.Features/program-planner.md) feature document.
+> **Amended by [ADR-082](./ADR-082-four-training-levels-with-versions.md):** programs hold their own sessions, built from workouts with versions, instead of workouts with a load factor. Sessions have a day, weeks can differ, and build-up and taper are optional. The weekly load change replaces the load limit in §6, and the fitting function in ADR-082 replaces the appendix. The screens and rules are in the [Program planner](../../7.Features/program-planner.md) feature document.
 
 ## Context
 

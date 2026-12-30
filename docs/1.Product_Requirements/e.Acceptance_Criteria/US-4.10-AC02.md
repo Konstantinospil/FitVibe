@@ -14,7 +14,7 @@
 
 ## Criterion
 
-When a workout or session is changed, sessions and programs that already use it keep the earlier version, and new uses get the new one. The owner can move a use to the newest version. Removing a workout or session from the Library doesn't change where it is used.
+When a workout is changed, sessions and programs that already use it keep the earlier version, and new uses get the new one. The owner can move a use to the newest version. Removing a workout from the Library doesn't change where it is used.
 
 ## Test Method
 

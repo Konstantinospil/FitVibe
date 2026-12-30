@@ -7,6 +7,8 @@
 
 ---
 
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** the bookmark routes are removed when the nod replaces the bookmark. Not built yet (US-3.12).
+
 ## Context
 
 The audit of closed issues (#808) found criteria whose wording had been changed to match the code, without a recorded decision. It also found two limits for the same value: a name could have 50 characters at registration, but at most 32 in Settings.

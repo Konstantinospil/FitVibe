@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Planning a saved session puts a copy in the calendar, with its exercises grouped by workout and the breaks between workouts. Later changes to the saved session don't change it. Live workouts, corrections and points work as before, also for sessions without groups.
+Planning a workout, or starting a program, puts a copy in the calendar, with the exercises grouped by workout and the breaks between workouts. Later changes to the workout or the program don't change it. Live workouts, corrections and points work as before, also for sessions without groups.
 
 ## Test Method
 

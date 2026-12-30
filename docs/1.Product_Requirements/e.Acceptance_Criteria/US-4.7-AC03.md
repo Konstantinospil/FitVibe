@@ -14,7 +14,7 @@
 
 ## Criterion
 
-The owner can edit and archive a program; others can't (`404`). Plans already started from it don't change. When a session is edited inside the planner, the athlete chooses whether only this day or every day in this program changes. The planner offers a newer version of a session but never applies it by itself.
+The owner can edit and archive a program; others can't (`404`). Plans already started from it don't change. When a session is edited inside the planner, the athlete chooses whether only this day or every day in this program changes. The planner offers a newer version of a workout but never applies it by itself.
 
 ## Test Method
 

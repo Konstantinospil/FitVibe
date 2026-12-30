@@ -26,7 +26,7 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-008 | Admin & RBAC                          | Done        | High     | GOLD   | [FR-008-admin-and-rbac.md](a.Requirements/FR-008-admin-and-rbac.md)                                 |
 | FR-009 | Profile & Settings                    | Done        | Medium   | SILVER | [FR-009-profile-and-settings.md](a.Requirements/FR-009-profile-and-settings.md)                     |
 | FR-010 | Exercise Library                      | Progressing | Medium   | SILVER | [FR-010-exercise-library.md](a.Requirements/FR-010-exercise-library.md)                             |
-| FR-011 | Sharing & Community                   | Done        | Medium   | SILVER | [FR-011-sharing-and-community.md](a.Requirements/FR-011-sharing-and-community.md)                   |
+| FR-011 | Sharing & Community                   | Progressing | Medium   | SILVER | [FR-011-sharing-and-community.md](a.Requirements/FR-011-sharing-and-community.md)                   |
 | FR-012 | Coach Training Unit Assignment        | Open        | High     | SILVER | [FR-012-coach-training-unit-assignment.md](a.Requirements/FR-012-coach-training-unit-assignment.md) |
 | FR-013 | Lockout UI Feedback & Countdown Timer | Superseded  | Medium   | SILVER | [FR-013-lockout-ui-feedback.md](a.Requirements/FR-013-lockout-ui-feedback.md)                       |
 | FR-014 | Profile Measurements                  | Done        | High     | SILVER | [FR-014-profile-measurements.md](a.Requirements/FR-014-profile-measurements.md)                     |
@@ -34,6 +34,7 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 | FR-016 | Challenges                            | Open        | Medium   | SILVER | [FR-016-challenges.md](a.Requirements/FR-016-challenges.md)                                         |
 | FR-017 | Age-based Access                      | Progressing | High     | SILVER | [FR-017-age-based-access.md](a.Requirements/FR-017-age-based-access.md)                             |
 | FR-018 | Daily Tracking                        | Done        | Medium   | SILVER | [FR-018-daily-tracking.md](a.Requirements/FR-018-daily-tracking.md)                                 |
+| FR-019 | Help and Visual Language              | Open        | Medium   | SILVER | [FR-019-help-and-visual-language.md](a.Requirements/FR-019-help-and-visual-language.md)             |
 
 ## Non-Functional Requirements
 
@@ -56,11 +57,11 @@ The lifecycle for delivery artifacts is `Open → Progressing → Done`, with `S
 
 ## Status Summary
 
-- **Done**: 14
-- **Progressing**: 10
-- **Open**: 2
+- **Done**: 13
+- **Progressing**: 11
+- **Open**: 3
 - **Superseded**: 1
-- **Total**: 27
+- **Total**: 28
 
 ## Maintenance
 

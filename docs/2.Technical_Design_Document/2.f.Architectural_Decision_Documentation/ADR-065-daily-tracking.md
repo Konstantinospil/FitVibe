@@ -7,6 +7,8 @@
 
 ---
 
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** the Body area marks in the Calendar (§8) are replaced by a filter by body part, type of workout or exercise. The other marks stay. Not built yet (US-4.11).
+
 ## Context
 
 ADR-063 brought the Journal, the fasting tracker and the calendar modes back into Milestone 2, with a requirement first. The issues leave several points open that change what gets built.

@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Estimated Total Effort**: 10-15 story points  
 **Created**: 2025-01-20  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-30
 
 ---
 
@@ -40,6 +40,8 @@ Allows users to capture their training data efficiently, either through manual e
 - [US-5.5: Offline Support](../d.User_stories/US-5.5-offline-support.md)
 - [US-5.6: Import Testing](../d.User_stories/US-5.6-import-testing.md)
 - [US-5.7: Correct a Finished Workout](../d.User_stories/US-5.7-correct-a-finished-workout.md)
+- [US-5.8: One Session at a Time](../d.User_stories/US-5.8-one-session-at-a-time.md)
+- [US-5.9: Exercise Timer with Sound](../d.User_stories/US-5.9-exercise-timer-with-sound.md)
 
 ## Dependencies
 
@@ -73,5 +75,5 @@ Allows users to capture their training data efficiently, either through manual e
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-30  
 **Next Review**: 2025-02-21

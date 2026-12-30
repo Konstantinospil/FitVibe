@@ -1,4 +1,4 @@
-# US-4.10-AC04: Existing workouts are kept
+# US-4.10-AC04: Existing workouts are removed
 
 ---
 
@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Every active saved workout becomes a workout and a saved session that contains it, with the same exercises, sets, targets, circuits, name and visibility. Calendar sessions planned from it keep their link.
+The saved workouts of the old model are removed together with the Library purge (US-2.8-AC05), and nothing is converted. Calendar sessions planned from them stay unchanged, without the link.
 
 ## Test Method
 

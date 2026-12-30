@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Photos pass the same file checks, virus scan and resizing as session photos. Public exercises with photos follow the age rules (FR-017) and can be reported. Photos are in the data export and are deleted with the exercise or the account.
+Photos pass the same file checks, virus scan and resizing as session photos. Every exercise is public, so only adults can add photos to one (FR-017), and exercises can be reported (US-2.8). Photos are in the data export and are deleted with the exercise or the account.
 
 ## Test Method
 

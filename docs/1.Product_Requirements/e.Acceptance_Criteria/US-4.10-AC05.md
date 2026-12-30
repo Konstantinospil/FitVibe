@@ -1,4 +1,4 @@
-# US-4.10-AC05: Use someone else's session
+# US-4.10-AC05: Use a session from the calendar or the feed
 
 ---
 
@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Using another athlete's public session saves a private copy with the creator's name. The copy stays when the original is removed or its owner's account is deleted. Public definitions never show results, notes or photos of what was done, and are hidden for blocked and inactive owners.
+Using a session from the calendar or the feed copies its planned structure into the program. A copy from the feed keeps the creator's name, and stays when the original is removed or its owner's account is deleted. It never contains results, notes or photos of what was done. Sessions the athlete can't see can't be copied (`404`).
 
 ## Test Method
 

@@ -5,7 +5,7 @@
 **Author:** FitVibe team (drafted with Claude)
 **Supersedes:** ADR-052 (Reusable workouts)
 **Amends:** ADR-042 §9 (heart rate targets), ADR-081 §1, §4, §6 and §8
-**Cross-References:** FR-004, FR-010, US-2.7, US-4.7, US-4.8, US-4.10, ADR-004 (media), ADR-046 (blocks), ADR-048 (copies), Issue #821, [Program planner](../../7.Features/program-planner.md)
+**Cross-References:** FR-004, FR-010, US-2.7, US-4.7, US-4.8, US-4.10, ADR-084 (Library and purge), ADR-004 (media), ADR-046 (blocks), ADR-048 (copies), Issue #821, [Program planner](../../7.Features/program-planner.md)
 
 ---
 
@@ -29,15 +29,16 @@ ADR-052 rejected a second model for exercises and sets because no level needed o
 | Session  | Workouts in order and the break after each                                         |
 | Program  | Sessions on the days of each week, phases and weekly load                          |
 
-"Session" in the Library is the definition. A dated session in the calendar is a copy of it.
+Exercises, workouts and programs are saved in the Library. Sessions aren't: a session is defined inside a program, or is a dated one in the calendar. To use a session from the calendar or the feed in a program, it is copied into the program (decided 2026-12-30).
 
 ### 2. Definitions have versions
 
-- Saving a change to a workout or session creates a new version. Versions never change.
-- A session points to workout versions, and a program points to session versions. So a change reaches only new uses, or uses the owner moves to the new version.
+- Saving a change to a workout creates a new version. Versions never change.
+- A session points to workout versions. So a change to a workout reaches only new uses, or uses the owner moves to the new version.
+- Session definitions need no versions, because they belong to one program. Changing one asks: only this day, which makes a copy, or every day in this program.
 - Removing a definition from the Library hides it. Its versions stay while something uses them, so `409 E.WORKOUT.IN_USE` (ADR-081 §4) is dropped.
 - Exercises aren't versioned: corrected instructions should reach everyone.
-- Using another athlete's public session saves a copy with the creator's name (ADR-048), so it doesn't depend on their account.
+- A session copied from the feed keeps the creator's name (ADR-048) and doesn't depend on their account.
 
 ### 3. The calendar keeps its own copy
 
@@ -60,19 +61,19 @@ Planning copies the structure into the existing `sessions`, `session_exercises`,
 
 | Table                                                 | Main columns                                                                               |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `workouts`, `session_templates`                       | `owner_id`, `visibility`, `current_version_id`, `archived_at`                              |
+| `workouts`                                            | `owner_id`, `visibility`, `current_version_id`, `archived_at`                              |
 | `workout_versions`                                    | `workout_id`, `version`, `name`, `description`                                             |
 | `workout_exercises`, `workout_sets`, `workout_blocks` | The structure of a workout version, with the same typed targets as `exercise_sets`         |
-| `session_template_versions`                           | `session_template_id`, `version`, `name`, `description`                                    |
-| `session_template_workouts`                           | `session_template_version_id`, `workout_version_id`, `order_index`, `rest_after_sec`       |
+| `program_session_definitions`                         | `program_id`, `name`, `description`, `creator_name` (for a copy from the feed)             |
+| `program_session_workouts`                            | `definition_id`, `workout_version_id`, `order_index`, `rest_after_sec`                     |
 | `session_workouts`                                    | `session_id`, `workout_version_id`, `name`, `description`, `order_index`, `rest_after_sec` |
 | `program_weeks`                                       | `variant_id`, `week_number`, `kind` (building, recovery, taper, rest), `load_change_pct`   |
-| `program_sessions`                                    | `variant_id`, `week_number`, `day`, `order_index`, `session_template_version_id`           |
+| `program_sessions`                                    | `variant_id`, `week_number`, `day`, `order_index`, `definition_id`                         |
 | `exercise_media`                                      | `exercise_id`, `media_id`, `order_index`                                                   |
 
-### 7. Moving existing data
+### 7. Existing data
 
-Each active saved workout becomes a workout with one version, and a saved session that contains it. Its content is the planned structure of its source session on that day. Calendar sessions planned from it keep their link. `workout_templates` is removed one release later.
+Saved workouts aren't converted. FitVibe has no users yet, so the Library is emptied once ([ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) §3), and `workout_templates` is removed in the same step. Calendar sessions planned from a saved workout stay and lose their link to it.
 
 The program tables of PR #822 aren't released. That PR is changed before it is merged, so no second migration is needed.
 
@@ -90,6 +91,7 @@ The program tables of PR #822 aren't released. That PR is changed before it is m
 | ------------------------------------- | --------------------------------------------------------------------------------- |
 | Keep pointers to calendar sessions    | Changes reach every use, and a session can't hold several workouts                |
 | Copy the whole content into every use | A 26-week program would hold the same session dozens of times, with no link to it |
+| Save sessions in the Library too      | Rejected by the product owner: sessions are found in the calendar and the feed    |
 | Changes reach every program           | Rejected by the product owner                                                     |
 | Use circuits as the workout level     | A circuit repeats rounds and can't contain another circuit or stand alone         |
 

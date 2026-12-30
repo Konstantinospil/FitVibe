@@ -12,7 +12,7 @@
 **Created**: 2025-11-21  
 **Updated**: 2026-12-30
 
-> **Reopened 2026-12-30: Done → Progressing.** Plan activation is replaced by training programs ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md)). US-4.1 to US-4.6 stay as verified; US-4.7 to US-4.10 are open. US-4.2 becomes Superseded when US-4.8 removes Activate, and US-4.6 when [ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md) replaces saved workouts (US-4.10).
+> **Reopened 2026-12-30: Done → Progressing.** Plan activation is replaced by training programs ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md)). US-4.1 to US-4.6 stay as verified; US-4.7 to US-4.11 are open. US-4.2 becomes Superseded when US-4.8 removes Activate, and US-4.6 when [ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md) replaces saved workouts (US-4.10).
 
 ---
 
@@ -76,13 +76,22 @@ Added 2026-12-30 ([ADR-081](../../2.Technical_Design_Document/2.f.Architectural_
 - **Calendar Views**: Support month/week/day views with proper time slots
 - **Mobile Support**: Touch gesture support for mobile devices (screen width ≥320px)
 
+Added 2026-12-30 ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md), [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md)), not built yet. Screens and rules: [Calendar](../../7.Features/calendar.md).
+
+- **Time and Length**: Planning asks for both; a length has no upper limit
+- **No Overlaps When Planning**: Creating a session on a taken time is refused; today only moving, copying and planning from the Library check this
+- **Planned Days**: Marked in the month view
+- **Filter**: By body part, type of workout or exercise
+- **Reschedule**: A visible button next to dragging
+- **Start Now**: Starting a workout never uses another day
+
 ### Exercise, Workout, Session and Program
 
 Added 2026-12-30 ([ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md), [US-4.10](../d.User_stories/US-4.10-four-training-levels.md)). Replaces Reusable Workouts below once built.
 
 - **Four Levels**: A workout holds exercises with sets, targets and breaks; a session holds workouts and the breaks between them; a program holds sessions on the days of each week
-- **Reuse**: Workouts and sessions are saved and can be used many times
-- **Versions**: Changing a workout or session affects only new uses; owners can move a program to the new version
+- **Library**: Exercises, workouts and programs are saved and can be used many times; sessions belong to a program or the calendar and aren't in the Library
+- **Versions**: Changing a workout affects only new uses; owners can move a program to the new version
 - **Targets**: Planned power and heart rate, next to repetitions, weight, distance, time, effort and rest
 
 ### Reusable Workouts

@@ -1,4 +1,4 @@
-# US-4.10-AC01: Build a session from workouts
+# US-4.10-AC01: Build workouts and sessions
 
 ---
 
@@ -14,7 +14,7 @@
 
 ## Criterion
 
-An athlete can create and save a workout with exercises, sets, targets and breaks, and a session with workouts in order and the break after each. Both are private at first, appear in the Library and can be used many times. Targets can include power and heart rate.
+An athlete can create and save a workout with exercises, sets, targets and breaks. It is private at first, appears in the Library and can be used many times. Inside a program, an athlete builds sessions from workouts in order, with the break after each. Sessions don't appear in the Library. Targets can include power and heart rate.
 
 ## Test Method
 
