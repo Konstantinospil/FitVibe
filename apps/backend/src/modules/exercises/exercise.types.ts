@@ -1,3 +1,17 @@
+import type { DistanceProfile } from "@fitvibe/contracts";
+
+/**
+ * Which distance units suit an exercise (ADR-081): a route in km or miles, a pool or a
+ * short stretch in metres or yards, a rowing machine always in metres. Distances are
+ * stored in metres in any case.
+ */
+export const DISTANCE_PROFILES = [
+  "route",
+  "pool",
+  "short",
+  "erg",
+] as const satisfies readonly DistanceProfile[];
+
 export interface Exercise {
   id: string;
   name: string;
@@ -11,6 +25,7 @@ export interface Exercise {
   description_de: string | null;
   met_value?: number | null;
   seconds_per_rep?: number | null;
+  distance_profile?: DistanceProfile | null;
   created_at?: string;
   updated_at?: string;
   archived_at?: string | null;
@@ -27,6 +42,7 @@ export interface CreateExerciseDTO {
   description_de?: string | null;
   met_value?: number | null;
   seconds_per_rep?: number | null;
+  distance_profile?: DistanceProfile | null;
   owner_id?: string | null; // admin may set to specific user or null for global
 }
 
@@ -41,6 +57,7 @@ export interface UpdateExerciseDTO {
   description_de?: string | null;
   met_value?: number | null;
   seconds_per_rep?: number | null;
+  distance_profile?: DistanceProfile | null;
 }
 
 export interface ExerciseQuery {

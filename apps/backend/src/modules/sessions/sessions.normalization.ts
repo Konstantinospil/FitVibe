@@ -231,7 +231,7 @@ export function normalizeSetMetrics(
   return {
     reps: ensureNonNegativeInteger("reps", values?.reps ?? null, context),
     weight_kg: ensureNonNegativeNumber("weight_kg", values?.weight_kg ?? null, context),
-    distance_m: ensureNonNegativeInteger("distance_m", values?.distance_m ?? null, context),
+    distance_m: ensureNonNegativeNumber("distance_m", values?.distance_m ?? null, context),
     duration_sec: ensureNonNegativeInteger("duration_sec", values?.duration_sec ?? null, context),
     rpe: ensureRpeRange("rpe", values?.rpe ?? null, context),
     rest_sec: ensureNonNegativeInteger("rest_sec", values?.rest_sec ?? null, context),

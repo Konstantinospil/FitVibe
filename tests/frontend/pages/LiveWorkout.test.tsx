@@ -297,6 +297,37 @@ describe("LiveWorkout", () => {
     );
   });
 
+  it("shows a run in kilometres and records it in metres, also after a unit change (ADR-081)", async () => {
+    localStorage.clear();
+    const session = liveSession();
+    session.exercises[0].distance_profile = "route";
+    session.exercises[0].sets[1].planned = { distance_m: 5003 };
+    mocked.getSession.mockResolvedValue(session);
+    mocked.recordSet.mockResolvedValue(afterSecondSet());
+    renderLive();
+
+    const form = await currentSet();
+    expect(within(form).getByLabelText("logSurface.fields.distanceKm")).toHaveValue(5.003);
+    const unit = within(form).getByRole("combobox", { name: "logSurface.fields.distanceUnit" });
+    fireEvent.change(unit, { target: { value: "mi" } });
+    expect(within(form).getByLabelText("logSurface.fields.distanceMi")).toHaveValue(3.11);
+    expect(
+      within(form).getByText(
+        "liveWorkout.current.target(value=sessionDetail.distanceMi(value=3.11))",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(within(form).getByRole("button", { name: "liveWorkout.actions.completeSet" }));
+
+    await waitFor(() =>
+      expect(mocked.recordSet).toHaveBeenCalledWith(
+        "session-1",
+        "set-2",
+        expect.objectContaining({ status: "completed", distance_m: 5003 }),
+      ),
+    );
+    localStorage.clear();
+  });
+
   it("offers an optional heart rate on every set, never prefilled", async () => {
     mocked.recordSet.mockResolvedValue(afterSecondSet());
     renderLive();

@@ -19,6 +19,7 @@ import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
 import { durationOf, sessionEnd } from "../lib/scheduling/sessionSchedule";
 import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
 import {
+  distanceMetric,
   joinMetrics,
   loadMetric,
   metric,
@@ -26,8 +27,8 @@ import {
   withAddedMark,
 } from "../lib/sessions/setSummary";
 import { blockCardProps, blocksByFirstExercise } from "../lib/sessions/blocks";
-import { useLoadUnit } from "../hooks/useLoadUnit";
-import type { LoadUnit } from "../lib/units/load";
+import { METRES_PER_UNIT } from "../lib/units/distance";
+import { useSetUnits, type SetUnits } from "../lib/units/useSetUnits";
 import { liveSessionQueryKey, liveWorkoutPath } from "../lib/execution/livePaths";
 import { VibeChangeList } from "../components/domain/VibeChangeList";
 import { ShareLinkPanel } from "../components/composites/ShareLinkPanel";
@@ -50,14 +51,19 @@ const SET_META_KEYS = {
   skipped: "sessionDetail.skipped",
 } as const;
 
-function exerciseSummary(t: Translate, exercise: SessionExercise, unit: LoadUnit) {
+function exerciseSummary(t: Translate, exercise: SessionExercise, units: SetUnits) {
   const planned = exercise.planned;
   return joinMetrics([
     metric(t, "sets", planned?.sets),
     metric(t, "reps", planned?.reps),
-    loadMetric(t, planned?.load, unit),
+    loadMetric(t, planned?.load, units.load),
     metric(t, "plannedDuration", planned?.duration),
-    metric(t, "plannedDistance", planned?.distance),
+    // An exercise-level target is in kilometres, unlike the sets' metres.
+    distanceMetric(
+      t,
+      typeof planned?.distance === "number" ? planned.distance * METRES_PER_UNIT.km : null,
+      units.distance,
+    ),
     metric(t, "rpe", planned?.rpe),
     metric(t, "plannedRest", planned?.rest),
   ]);
@@ -65,7 +71,9 @@ function exerciseSummary(t: Translate, exercise: SessionExercise, unit: LoadUnit
 
 const SessionExercises: React.FC<{ session: SessionWithExercises }> = ({ session }) => {
   const { t } = useTranslation();
-  const { unit } = useLoadUnit();
+  const { unitsFor } = useSetUnits();
+  const unitsOf = ({ exercise_id, distance_profile }: SessionExercise) =>
+    unitsFor({ id: exercise_id, profile: distance_profile });
   const blockStarts = blocksByFirstExercise(session);
   return (
     <TrainingPanel title={t("sessionDetail.exerciseList")}>
@@ -78,7 +86,7 @@ const SessionExercises: React.FC<{ session: SessionWithExercises }> = ({ session
           <TrainingSummaryCard
             title={exercise.exercise_name || t("workoutEditor.exerciseFallback")}
             meta={withAddedMark(t, t("sessionDetail.prescription"), exercise.source)}
-            supporting={exerciseSummary(t, exercise, unit)}
+            supporting={exerciseSummary(t, exercise, unitsOf(exercise))}
           />
           {exercise.notes ? <p>{exercise.notes}</p> : null}
           {exercise.sets.map((set) => (
@@ -86,7 +94,7 @@ const SessionExercises: React.FC<{ session: SessionWithExercises }> = ({ session
               key={set.id}
               title={t("sessionDetail.set", { number: set.order_index })}
               meta={withAddedMark(t, t(SET_META_KEYS[set.status]), set.source)}
-              supporting={setSummary(t, set, unit)}
+              supporting={setSummary(t, set, unitsOf(exercise))}
             />
           ))}
         </React.Fragment>

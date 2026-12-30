@@ -36,6 +36,12 @@ import { apiErrorCode } from "../services/httpApi";
 import { ResultNoteField } from "../components/domain/ResultNoteField";
 import { INTAKE_KINDS, INTAKE_MAX_AMOUNT, parseIntakeAmount } from "../lib/sessions/intake";
 import { useLoadUnit } from "../hooks/useLoadUnit";
+import type { DistanceUnit } from "../lib/units/distance";
+import {
+  distanceUnitFor,
+  rememberDistanceUnit,
+  type DistanceExercise,
+} from "../lib/units/exerciseDistanceUnit";
 import type { LoadUnit } from "../lib/units/load";
 import { CALENDAR_QUERY_KEY } from "../lib/scheduling/calendarQuery";
 import {
@@ -50,8 +56,16 @@ type LoggedExercise = {
   key: string;
   exerciseId: string;
   name: string;
+  distanceProfile: DistanceExercise["profile"];
+  /** Unit of the distances of all its sets; null until the preference is known. */
+  distanceUnit: DistanceUnit | null;
   sets: LoggedSet[];
 };
+
+const distanceExercise = ({ exerciseId, distanceProfile }: LoggedExercise): DistanceExercise => ({
+  id: exerciseId,
+  profile: distanceProfile,
+});
 
 /** A workout of the default length that has just ended, rounded down to the duration step. */
 function defaultStart(now = new Date()): Date {
@@ -63,7 +77,11 @@ function defaultStart(now = new Date()): Date {
 }
 
 /** Filled sets become performed work; blank rows are left out (ADR-042). */
-function toExerciseInputs(exercises: LoggedExercise[], loadUnit: LoadUnit): SessionExerciseInput[] {
+function toExerciseInputs(
+  exercises: LoggedExercise[],
+  loadUnit: LoadUnit,
+  distanceUnitOf: (exercise: LoggedExercise) => DistanceUnit,
+): SessionExerciseInput[] {
   return exercises.map((exercise, index) => ({
     exercise_id: exercise.exerciseId,
     order: index + 1,
@@ -72,7 +90,7 @@ function toExerciseInputs(exercises: LoggedExercise[], loadUnit: LoadUnit): Sess
       .map((set, setIndex) => ({
         order: setIndex + 1,
         status: "completed" as const,
-        ...toMetricValues(set, loadUnit),
+        ...toMetricValues(set, { load: loadUnit, distance: distanceUnitOf(exercise) }),
       })),
   }));
 }
@@ -85,7 +103,9 @@ function toExerciseInputs(exercises: LoggedExercise[], loadUnit: LoadUnit): Sess
  */
 const Log: React.FC = () => {
   const { t } = useTranslation();
-  const { unit: loadUnit, ready: loadUnitReady } = useLoadUnit();
+  const { unit: loadUnit, system, ready: loadUnitReady } = useLoadUnit();
+  const distanceUnitOf = (exercise: LoggedExercise) =>
+    exercise.distanceUnit ?? distanceUnitFor(distanceExercise(exercise), system);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const nextKey = useRef(0);
@@ -137,6 +157,10 @@ const Log: React.FC = () => {
         key: newKey(),
         exerciseId: exercise.id,
         name: exercise.name,
+        distanceProfile: exercise.distance_profile,
+        distanceUnit: loadUnitReady
+          ? distanceUnitFor({ id: exercise.id, profile: exercise.distance_profile }, system)
+          : null,
         sets: [{ key: newKey(), ...EMPTY_SET_INPUTS }],
       },
     ]);
@@ -145,6 +169,20 @@ const Log: React.FC = () => {
 
   const updateExercise = (key: string, update: (exercise: LoggedExercise) => LoggedExercise) =>
     setExercises((current) => current.map((item) => (item.key === key ? update(item) : item)));
+
+  const changeDistanceUnit = (changed: LoggedExercise, unit: DistanceUnit) => {
+    // The choice becomes the exercise's default, so distances typed elsewhere keep their
+    // unit first. Typed numbers stay: the unit is chosen to match them.
+    const units = exercises.map(distanceUnitOf);
+    rememberDistanceUnit(distanceExercise(changed), system, unit);
+    setExercises((current) =>
+      current.map((item, index) => ({
+        ...item,
+        distanceUnit: item.key === changed.key ? unit : units[index],
+      })),
+    );
+    setMessage(null);
+  };
 
   const updateSet = (exerciseKey: string, setKey: string, patch: Partial<SetMetricInputs>) => {
     updateExercise(exerciseKey, (exercise) => ({
@@ -205,7 +243,12 @@ const Log: React.FC = () => {
             t("logSurface.errors.invalidSet", {
               exercise: exercise.name,
               number: index + 1,
-              field: t(labelKeyFor(fieldFor(metric), loadUnit)),
+              field: t(
+                labelKeyFor(fieldFor(metric), {
+                  load: loadUnit,
+                  distance: distanceUnitOf(exercise),
+                }),
+              ),
             }),
           );
           return;
@@ -223,7 +266,7 @@ const Log: React.FC = () => {
       result_note: resultNote.trim() || null,
       ...(intake.length > 0 ? { intake } : {}),
       visibility: "private",
-      exercises: toExerciseInputs(exercises, loadUnit),
+      exercises: toExerciseInputs(exercises, loadUnit, distanceUnitOf),
     });
   };
 
@@ -313,7 +356,8 @@ const Log: React.FC = () => {
                       <div className="set-fields">
                         <SetMetricInputFields
                           inputs={set}
-                          loadUnit={loadUnit}
+                          units={{ load: loadUnit, distance: distanceUnitOf(exercise) }}
+                          onDistanceUnitChange={(unit) => changeDistanceUnit(exercise, unit)}
                           loadUnitReady={loadUnitReady}
                           onChange={(metric, value) =>
                             updateSet(exercise.key, set.key, { [metric]: value })

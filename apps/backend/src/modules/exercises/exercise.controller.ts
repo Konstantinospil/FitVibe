@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { readRouteParam } from "../../utils/http.js";
 import { z } from "zod";
 import { getAll, getOne, createOne, updateOne, archiveOne } from "./exercise.service.js";
-import type { ExerciseQuery } from "./exercise.types.js";
+import { DISTANCE_PROFILES, type ExerciseQuery } from "./exercise.types.js";
 import type { JwtPayload } from "../auth/auth.types.js";
 import { roleSatisfies } from "../common/rbac.middleware.js";
 import { handleIdempotentRequest } from "../common/idempotency.helpers.js";
@@ -20,6 +20,7 @@ export const createExerciseSchema = z.object({
   description_de: z.string().trim().max(2000).nullable().optional(),
   met_value: z.number().min(0.1).max(30).nullable().optional(),
   seconds_per_rep: z.number().min(0.1).max(120).nullable().optional(),
+  distance_profile: z.enum(DISTANCE_PROFILES).nullable().optional(),
   owner_id: z.string().uuid().nullable().optional(),
 });
 
@@ -35,6 +36,7 @@ export const updateExerciseSchema = z
     description_de: z.string().trim().max(2000).nullable().optional(),
     met_value: z.number().min(0.1).max(30).nullable().optional(),
     seconds_per_rep: z.number().min(0.1).max(120).nullable().optional(),
+    distance_profile: z.enum(DISTANCE_PROFILES).nullable().optional(),
   })
   .refine((payload) => Object.keys(payload).length > 0, {
     message: "At least one field must be provided",

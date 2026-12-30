@@ -249,6 +249,7 @@ describe("workouts service (ADR-052)", () => {
           name: "Back squat",
           typeCode: "strength",
           blockId: null,
+          distanceProfile: null,
           sets: [
             { order: 1, planned: null },
             { order: 2, planned: { reps: 5 } },
@@ -260,6 +261,7 @@ describe("workouts service (ADR-052)", () => {
           name: "Free move",
           typeCode: null,
           blockId: null,
+          distanceProfile: null,
           sets: [],
         },
       ]);

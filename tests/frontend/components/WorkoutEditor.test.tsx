@@ -93,6 +93,7 @@ describe("WorkoutEditor", () => {
   const onClose = vi.fn();
 
   beforeEach(() => {
+    localStorage.clear();
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
@@ -648,6 +649,60 @@ describe("WorkoutEditor", () => {
         }),
       );
     });
+  });
+
+  it("shows a run's target in miles and keeps it exact until it is changed (ADR-081)", async () => {
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
+      language: "en",
+      measurementSystem: "imperial",
+    });
+    const run = {
+      ...savedSession,
+      id: "run",
+      exercises: [
+        {
+          id: "run-row",
+          session_id: "run",
+          exercise_id: "exercise-1",
+          distance_profile: "route",
+          order_index: 1,
+          status: "planned",
+          source: "prescribed",
+          sets: [
+            {
+              id: "run-set",
+              order_index: 1,
+              status: "planned",
+              source: "prescribed",
+              planned: { distance_m: 5000 },
+            },
+          ],
+        },
+      ],
+    } as api.SessionWithExercises;
+    const savedDistance = (call: number) =>
+      mockedApi.updateSession.mock.calls[call][1].exercises?.[0].sets?.[0].planned?.distance_m;
+    renderEditor(run);
+
+    const miles = await screen.findByLabelText("logSurface.fields.distanceMi");
+    expect(miles).toHaveValue(3.11);
+    const unit = screen.getByRole("combobox", { name: "logSurface.fields.distanceUnit" });
+    fireEvent.change(unit, { target: { value: "km" } });
+    expect(screen.getByLabelText("logSurface.fields.distanceKm")).toHaveValue(5);
+    fireEvent.change(unit, { target: { value: "mi" } });
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+    await waitFor(() => expect(mockedApi.updateSession).toHaveBeenCalledTimes(1));
+    expect(savedDistance(0)).toBe(5000);
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "workoutEditor.actions.plan" })).toBeEnabled(),
+    );
+    fireEvent.change(screen.getByLabelText("logSurface.fields.distanceMi"), {
+      target: { value: "3" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+    await waitFor(() => expect(mockedApi.updateSession).toHaveBeenCalledTimes(2));
+    expect(savedDistance(1)).toBe(4828.03);
   });
 
   it("converts invalid or blank optional numeric fields to null and omits exercise rest extras", async () => {

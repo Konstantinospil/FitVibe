@@ -631,6 +631,9 @@
     "loadLb": "Gewicht: {{value}} lb",
     "duration": "Dauer: {{value}} s",
     "distance": "Strecke: {{value}} m",
+    "distanceKm": "Strecke: {{value}} km",
+    "distanceYd": "Strecke: {{value}} yd",
+    "distanceMi": "Strecke: {{value}} mi",
     "rpe": "RPE: {{value}}",
     "heartRate": "Herzfrequenz: {{value}} bpm",
     "rest": "Pause: {{value}} s",
@@ -642,7 +645,6 @@
     "pointsPending": "Punkte werden verarbeitet.",
     "sets": "Sätze: {{value}}",
     "plannedDuration": "Geplante Dauer: {{value}}",
-    "plannedDistance": "Geplante Strecke: {{value}}",
     "plannedRest": "Geplante Pause: {{value}}",
     "skipped": "Übersprungen",
     "target": "Ziel: {{value}}",
@@ -739,7 +741,15 @@
         "description": "Beschreibung",
         "public": "Diese Übung öffentlich machen",
         "metValue": "MET-Wert",
-        "secondsPerRep": "Sekunden pro Wiederholung"
+        "secondsPerRep": "Sekunden pro Wiederholung",
+        "distanceProfile": "Einheiten der Strecke"
+      },
+      "distanceProfiles": {
+        "none": "Meter oder Yards (Standard)",
+        "route": "Kilometer oder Meilen, z. B. Lauf oder Radfahrt",
+        "pool": "Schwimmbecken: Meter oder Yards",
+        "short": "Kurze Strecke: Meter oder Yards",
+        "erg": "Immer Meter, z. B. Rudergerät"
       },
       "errors": {
         "required": "Name und Typ sind erforderlich.",
@@ -824,6 +834,10 @@
       "weight": "Gewicht (kg)",
       "weightLb": "Gewicht (lb)",
       "distance": "Strecke (Meter)",
+      "distanceKm": "Strecke (Kilometer)",
+      "distanceYd": "Strecke (Yards)",
+      "distanceMi": "Strecke (Meilen)",
+      "distanceUnit": "Einheit der Strecke",
       "rpe": "Anstrengung (RPE 1–10)",
       "heartRate": "Herzfrequenz (bpm, optional)"
     },
@@ -840,6 +854,12 @@
       "noExercises": "Füge mindestens eine Übung hinzu.",
       "invalidSet": "{{exercise}}, Satz {{number}}: Prüfe {{field}}."
     }
+  },
+  "distanceUnits": {
+    "m": "m",
+    "km": "km",
+    "yd": "yd",
+    "mi": "mi"
   },
   "loading": {
     "app": "App wird geladen…"

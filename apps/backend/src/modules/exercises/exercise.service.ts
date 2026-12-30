@@ -168,6 +168,7 @@ export async function createOne(
     description_de: sanitizeNullable(dto.description_de),
     met_value: dto.met_value ?? null,
     seconds_per_rep: dto.seconds_per_rep ?? null,
+    distance_profile: dto.distance_profile ?? null,
     archived_at: null,
   };
 
@@ -245,6 +246,9 @@ export async function updateOne(
   }
   if (dto.seconds_per_rep !== undefined) {
     updates.seconds_per_rep = dto.seconds_per_rep;
+  }
+  if (dto.distance_profile !== undefined) {
+    updates.distance_profile = dto.distance_profile;
   }
 
   const affected = await withUniqueName(() => updateExercise(id, updates));

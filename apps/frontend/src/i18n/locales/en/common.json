@@ -631,6 +631,9 @@
     "loadLb": "Load: {{value}} lb",
     "duration": "Duration: {{value}} s",
     "distance": "Distance: {{value}} m",
+    "distanceKm": "Distance: {{value}} km",
+    "distanceYd": "Distance: {{value}} yd",
+    "distanceMi": "Distance: {{value}} mi",
     "rpe": "RPE: {{value}}",
     "heartRate": "Heart rate: {{value}} bpm",
     "rest": "Rest: {{value}} s",
@@ -642,7 +645,6 @@
     "pointsPending": "Points are being processed.",
     "sets": "Sets: {{value}}",
     "plannedDuration": "Planned duration: {{value}}",
-    "plannedDistance": "Planned distance: {{value}}",
     "plannedRest": "Planned rest: {{value}}",
     "skipped": "Skipped",
     "target": "target: {{value}}",
@@ -739,7 +741,15 @@
         "description": "Description",
         "public": "Make this exercise public",
         "metValue": "MET value",
-        "secondsPerRep": "Seconds per repetition"
+        "secondsPerRep": "Seconds per repetition",
+        "distanceProfile": "Distance units"
+      },
+      "distanceProfiles": {
+        "none": "Metres or yards (default)",
+        "route": "Kilometres or miles, such as a run or ride",
+        "pool": "Pool: metres or yards",
+        "short": "Short stretch: metres or yards",
+        "erg": "Always metres, such as a rowing machine"
       },
       "errors": {
         "required": "Name and type are required.",
@@ -824,6 +834,10 @@
       "weight": "Weight (kg)",
       "weightLb": "Weight (lb)",
       "distance": "Distance (metres)",
+      "distanceKm": "Distance (kilometres)",
+      "distanceYd": "Distance (yards)",
+      "distanceMi": "Distance (miles)",
+      "distanceUnit": "Distance unit",
       "rpe": "Effort (RPE 1–10)",
       "heartRate": "Heart rate (bpm, optional)"
     },
@@ -840,6 +854,12 @@
       "noExercises": "Add at least one exercise.",
       "invalidSet": "{{exercise}}, set {{number}}: check {{field}}."
     }
+  },
+  "distanceUnits": {
+    "m": "m",
+    "km": "km",
+    "yd": "yd",
+    "mi": "mi"
   },
   "loading": {
     "app": "Loading app…"

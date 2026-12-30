@@ -65,6 +65,7 @@ describe("Log", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    localStorage.clear();
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
@@ -237,7 +238,39 @@ describe("Log", () => {
 
     const set = screen.getByRole("group", { name: "sessionDetail.set(number=1)" });
     expect(within(set).getByLabelText("logSurface.fields.weight")).toBeDisabled();
+    expect(within(set).getByLabelText("logSurface.fields.distance")).toBeDisabled();
     expect(within(set).getByLabelText("workoutEditor.fields.repetitions")).toBeEnabled();
+  });
+
+  it("takes a run in kilometres and keeps each entry's own unit (ADR-081)", async () => {
+    vi.mocked(api.listExercises).mockResolvedValue({
+      ...exercises,
+      data: [{ ...exercises.data[0], distance_profile: "route" }],
+    });
+    renderLog();
+    setWhen(PAST_DAY, "09:00", "45");
+    // Any request that has settled means the preference is known too.
+    await waitFor(() => expect(accountApi.getUserPreferences).toHaveBeenCalled());
+    await addSquat();
+    const first = await screen.findByLabelText("logSurface.fields.distanceKm");
+    fireEvent.change(first, { target: { value: "5" } });
+
+    // The same exercise again, this time in metres: the 5 km above stay kilometres.
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.addExercise" }));
+    const units = screen.getAllByRole("combobox", { name: "logSurface.fields.distanceUnit" });
+    expect(units).toHaveLength(2);
+    fireEvent.change(units[1], { target: { value: "m" } });
+    fireEvent.change(screen.getByLabelText("logSurface.fields.distance"), {
+      target: { value: "400" },
+    });
+    expect(first).toHaveValue(5);
+
+    fireEvent.click(screen.getByRole("button", { name: "logSurface.actions.save" }));
+    await waitFor(() => expect(createSession).toHaveBeenCalledTimes(1));
+    const saved = createSession.mock.calls[0][0].exercises?.map(
+      (exercise) => exercise.sets?.[0].distance_m,
+    );
+    expect(saved).toEqual([5000, 400]);
   });
 
   it("adds exercises and sets without submitting the form", async () => {

@@ -2,7 +2,7 @@ import type React from "react";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { TrainingSummaryCard } from "./TrainingSurface";
-import { useLoadUnit } from "../../hooks/useLoadUnit";
+import { useSetUnits } from "../../lib/units/useSetUnits";
 import { blockCardProps } from "../../lib/sessions/blocks";
 import { valuesSummary } from "../../lib/sessions/setSummary";
 import type { WorkoutDetail } from "../../services/workoutApi";
@@ -15,13 +15,14 @@ export const WorkoutStructure: React.FC<{
   workout: Pick<WorkoutDetail, "exercises" | "blocks">;
 }> = ({ workout }) => {
   const { t } = useTranslation();
-  const { unit } = useLoadUnit();
+  const { unitsFor } = useSetUnits();
   const blocks = new Map(workout.blocks.map((block) => [block.id, block]));
   const openedBlocks = new Set<string>();
   return (
     <div data-component="library-detail">
       {workout.exercises.map((exercise) => {
         const block = exercise.blockId ? blocks.get(exercise.blockId) : undefined;
+        const units = unitsFor({ id: exercise.exerciseId, profile: exercise.distanceProfile });
         const opensBlock = block !== undefined && !openedBlocks.has(block.id);
         if (block) {
           openedBlocks.add(block.id);
@@ -39,7 +40,7 @@ export const WorkoutStructure: React.FC<{
                       {t("librarySurface.workouts.details.set", {
                         number: set.order,
                         values:
-                          valuesSummary(t, set.planned, unit) ||
+                          valuesSummary(t, set.planned, units) ||
                           t("librarySurface.workouts.details.noTarget"),
                       })}
                     </li>

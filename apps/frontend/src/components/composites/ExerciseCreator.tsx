@@ -11,6 +11,7 @@ import {
   type Exercise,
   type UpdateExerciseRequest,
 } from "../../services/api";
+import { DISTANCE_PROFILES, type DistanceProfile } from "../../lib/units/distance";
 import { logger } from "../../utils/logger";
 import { Modal } from "./Modal";
 import { RetryErrorPanel } from "./StatusPanel";
@@ -43,6 +44,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
   const [description, setDescription] = useState("");
   const [metValue, setMetValue] = useState("");
   const [secondsPerRep, setSecondsPerRep] = useState("");
+  const [distanceProfile, setDistanceProfile] = useState<DistanceProfile | null>(null);
   const [isPublic, setIsPublic] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -60,6 +62,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
     setDescription(exercise?.description_en ?? "");
     setMetValue(String(exercise?.met_value ?? ""));
     setSecondsPerRep(String(exercise?.seconds_per_rep ?? ""));
+    setDistanceProfile(exercise?.distance_profile ?? null);
     setIsPublic(exercise?.is_public ?? false);
   }, [exercise, open]);
 
@@ -97,6 +100,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
       description_en: description.trim() || null,
       met_value: metValue.trim() ? Number(metValue) : null,
       seconds_per_rep: secondsPerRep.trim() ? Number(secondsPerRep) : null,
+      distance_profile: distanceProfile,
       is_public: isPublic,
     };
 
@@ -257,6 +261,28 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
             onChange={(event) => setSecondsPerRep(event.target.value)}
             disabled={saving}
           />
+        </label>
+
+        <label className="form-label">
+          <span className="form-label-text">
+            {t("librarySurface.creator.fields.distanceProfile")}
+          </span>
+          <SelectControl
+            value={distanceProfile ?? ""}
+            onChange={(event) =>
+              setDistanceProfile(
+                DISTANCE_PROFILES.find((profile) => profile === event.target.value) ?? null,
+              )
+            }
+            disabled={saving}
+          >
+            <option value="">{t("librarySurface.creator.distanceProfiles.none")}</option>
+            {DISTANCE_PROFILES.map((profile) => (
+              <option key={profile} value={profile}>
+                {t(`librarySurface.creator.distanceProfiles.${profile}`)}
+              </option>
+            ))}
+          </SelectControl>
         </label>
 
         <Checkbox

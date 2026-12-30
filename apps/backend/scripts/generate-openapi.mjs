@@ -980,6 +980,14 @@ const dailyTrackingSchemas = {
   },
 };
 
+// ADR-081. The contract test pins it to DISTANCE_PROFILES in exercise.types.ts.
+const distanceProfile = nullable({
+  type: "string",
+  enum: ["route", "pool", "short", "erg"],
+  description:
+    "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+});
+
 /** What a client may send for an exercise and gets back (exercise.controller.ts). */
 const exerciseFields = {
   name: { type: "string", minLength: 1, maxLength: 120 },
@@ -992,6 +1000,7 @@ const exerciseFields = {
   description_de: { type: "string", maxLength: 2000, nullable: true },
   met_value: { type: "number", minimum: 0.1, maximum: 30, nullable: true },
   seconds_per_rep: { type: "number", minimum: 0.1, maximum: 120, nullable: true },
+  distance_profile: distanceProfile,
 };
 
 const paths = {
@@ -1975,6 +1984,7 @@ const plannedStructureProperties = {
         name: nullable({ type: "string" }),
         typeCode: nullable({ type: "string" }),
         blockId: nullable({ type: "string", format: "uuid" }),
+        distanceProfile,
         sets: {
           type: "array",
           items: {
@@ -1987,7 +1997,7 @@ const plannedStructureProperties = {
           },
         },
       },
-      required: ["order", "exerciseId", "name", "typeCode", "blockId", "sets"],
+      required: ["order", "exerciseId", "name", "typeCode", "blockId", "distanceProfile", "sets"],
     },
   },
   blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
@@ -2969,6 +2979,7 @@ const schemas = {
               type: "string",
               description: "Name snapshot at planning time.",
             }),
+            distance_profile: distanceProfile,
             order_index: { type: "integer", minimum: 1 },
             block_id: nullable({
               type: "string",

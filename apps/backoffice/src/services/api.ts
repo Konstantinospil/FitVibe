@@ -1,5 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
-import type { UserStatus } from "@fitvibe/contracts";
+import type { DistanceProfile, UserStatus } from "@fitvibe/contracts";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 
@@ -678,6 +678,9 @@ export const measurementsApi = {
   },
 };
 
+/** Which distance units suit an exercise (ADR-081), in the order the form offers them. */
+export const DISTANCE_PROFILES: readonly DistanceProfile[] = ["route", "pool", "short", "erg"];
+
 export interface GlobalExercise {
   id: string;
   name: string;
@@ -688,6 +691,7 @@ export interface GlobalExercise {
   description_en: string | null;
   met_value: number | null;
   seconds_per_rep: number | null;
+  distance_profile: DistanceProfile | null;
   archived_at: string | null;
 }
 

@@ -411,6 +411,17 @@
 }
 
 /* The fields of one set, shared by the manual Log and the live workout. */
+.distance-field__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs);
+}
+
+/* The number and its unit need the room of two fields. */
+.set-fields > .distance-field {
+  grid-column: span 2;
+}
+
 .set-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-3xl) * 2), 1fr));

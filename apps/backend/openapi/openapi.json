@@ -18252,6 +18252,12 @@
             "maximum": 120,
             "nullable": true
           },
+          "distance_profile": {
+            "type": "string",
+            "enum": ["route", "pool", "short", "erg"],
+            "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+            "nullable": true
+          },
           "owner_id": {
             "type": "string",
             "format": "uuid",
@@ -18331,6 +18337,12 @@
             "maximum": 120,
             "nullable": true
           },
+          "distance_profile": {
+            "type": "string",
+            "enum": ["route", "pool", "short", "erg"],
+            "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+            "nullable": true
+          },
           "owner_id": {
             "type": "string",
             "format": "uuid",
@@ -18396,6 +18408,12 @@
             "type": "number",
             "minimum": 0.1,
             "maximum": 120,
+            "nullable": true
+          },
+          "distance_profile": {
+            "type": "string",
+            "enum": ["route", "pool", "short", "erg"],
+            "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
             "nullable": true
           }
         }
@@ -19497,6 +19515,12 @@
                   "description": "Name snapshot at planning time.",
                   "nullable": true
                 },
+                "distance_profile": {
+                  "type": "string",
+                  "enum": ["route", "pool", "short", "erg"],
+                  "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                  "nullable": true
+                },
                 "order_index": {
                   "type": "integer",
                   "minimum": 1
@@ -19901,6 +19925,12 @@
                       "format": "uuid",
                       "nullable": true
                     },
+                    "distanceProfile": {
+                      "type": "string",
+                      "enum": ["route", "pool", "short", "erg"],
+                      "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                      "nullable": true
+                    },
                     "sets": {
                       "type": "array",
                       "items": {
@@ -19954,7 +19984,15 @@
                       }
                     }
                   },
-                  "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+                  "required": [
+                    "order",
+                    "exerciseId",
+                    "name",
+                    "typeCode",
+                    "blockId",
+                    "distanceProfile",
+                    "sets"
+                  ]
                 }
               },
               "blocks": {
@@ -20095,6 +20133,12 @@
                   "format": "uuid",
                   "nullable": true
                 },
+                "distanceProfile": {
+                  "type": "string",
+                  "enum": ["route", "pool", "short", "erg"],
+                  "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                  "nullable": true
+                },
                 "sets": {
                   "type": "array",
                   "items": {
@@ -20148,7 +20192,15 @@
                   }
                 }
               },
-              "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+              "required": [
+                "order",
+                "exerciseId",
+                "name",
+                "typeCode",
+                "blockId",
+                "distanceProfile",
+                "sets"
+              ]
             }
           },
           "blocks": {

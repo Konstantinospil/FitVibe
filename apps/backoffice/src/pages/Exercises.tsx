@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Checkbox, InputControl, SelectControl, TextareaControl } from "@fitvibe/ui";
 import { useUiText } from "../i18n/ui";
 import {
+  DISTANCE_PROFILES,
   globalExercisesApi,
   type GlobalExercise,
   type GlobalExerciseRequest,
@@ -37,6 +38,7 @@ const EMPTY_FORM = {
   description: "",
   met: "",
   secondsPerRep: "",
+  distanceProfile: "",
 };
 type ExerciseForm = typeof EMPTY_FORM;
 
@@ -49,6 +51,7 @@ const formOf = (exercise: GlobalExercise): ExerciseForm => ({
   description: exercise.description_en ?? "",
   met: String(exercise.met_value ?? ""),
   secondsPerRep: String(exercise.seconds_per_rep ?? ""),
+  distanceProfile: exercise.distance_profile ?? "",
 });
 
 const optionalText = (value: string) => value.trim() || null;
@@ -66,6 +69,7 @@ const requestOf = (form: ExerciseForm): GlobalExerciseRequest => ({
   description_en: optionalText(form.description),
   met_value: optionalNumber(form.met),
   seconds_per_rep: optionalNumber(form.secondsPerRep),
+  distance_profile: DISTANCE_PROFILES.find((profile) => profile === form.distanceProfile) ?? null,
 });
 
 /** The exercises every athlete can use: add, edit and archive (US-2.4). */
@@ -296,6 +300,19 @@ const ExercisesPage: React.FC = () => {
           </Field>
           {estimateField("met", EXERCISE_LIMITS.metMax)}
           {estimateField("secondsPerRep", EXERCISE_LIMITS.secondsPerRepMax)}
+          <Field label={t("exercises.distanceProfile")}>
+            <SelectControl
+              value={form.distanceProfile}
+              onChange={(event) => set({ distanceProfile: event.target.value })}
+            >
+              <option value="">{t("exercises.distanceProfile.none")}</option>
+              {DISTANCE_PROFILES.map((profile) => (
+                <option key={profile} value={profile}>
+                  {t(`exercises.distanceProfile.${profile}`)}
+                </option>
+              ))}
+            </SelectControl>
+          </Field>
           {save.isError ? (
             <p role="alert">
               {isAxiosError(save.error) && save.error.response?.status === DUPLICATE_STATUS
