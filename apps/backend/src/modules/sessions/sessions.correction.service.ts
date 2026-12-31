@@ -19,6 +19,7 @@ import {
   PLANNED_SET_COLUMNS,
   refreshSessionSummary,
 } from "./sessions.repository.js";
+import { assertSetsFitMeasure } from "./sessions.measure.js";
 import type { Session, SessionSetPlannedValues, SessionWithExercises } from "./sessions.types.js";
 
 /**
@@ -320,6 +321,7 @@ export async function correctOne(
     const session = await lockCompletedSession(trx, userId, sessionId);
     const times = dto.performed ? correctedTimes(session, dto.performed) : {};
     await applyCorrection(trx, userId, sessionId, dto);
+    await assertSetsFitMeasure(trx, sessionId);
     await trx("sessions")
       .where({ id: sessionId })
       .update({

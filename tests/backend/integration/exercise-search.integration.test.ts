@@ -19,10 +19,10 @@ const PAGE = { default: 20, max: 100 };
 
 const LUNGE = {
   name: "Split Lunge",
-  type_code: "strength",
-  muscle_group: "legs",
-  equipment: "dumbbell",
-  tags: ["lunge", "unilateral"],
+  measure: "repetition",
+  main_vibe: "strength",
+  main_body_part: "legs",
+  equipment: ["dumbbell"],
   description_en: "Back knee to the floor.",
 };
 
@@ -48,10 +48,6 @@ describeWithTestDatabase("Integration: exercises and their search", () => {
   beforeEach(async () => {
     await truncateAll();
     await ensureRolesSeeded();
-    await db("exercise_types")
-      .insert(["strength", "endurance"].map((code) => ({ code, name: code, description: code })))
-      .onConflict("code")
-      .ignore();
     athlete = await signInNewAthlete(app, "owner");
     other = await signInNewAthlete(app, "searcher");
   }, 60_000);
@@ -68,15 +64,25 @@ describeWithTestDatabase("Integration: exercises and their search", () => {
     }
     expect(Math.max(...durations)).toBeLessThanOrEqual(SAVE_BUDGET_MS);
 
-    expect((await create({ name: "Only a name", type_code: "strength" })).status).toBe(201);
-    expect((await create({ name: "No type" })).status).toBe(400);
+    expect(
+      (await create({ name: "Only a name", measure: "repetition", main_vibe: "strength" })).status,
+    ).toBe(201);
+    expect((await create({ name: "No measure" })).status).toBe(400);
+    const old = {
+      name: "Old field",
+      measure: "repetition",
+      main_vibe: "strength",
+      type_code: "yoga",
+    };
+    expect((await create(old)).status).toBe(400);
   });
 
   it("finds public exercises page by page, 20 at a time and at most 100 (US-2.2-AC01)", async () => {
     await db("exercises").insert(
       Array.from({ length: PAGE.default + 1 }, (_, index) => ({
         name: `Row ${String(index).padStart(2, "0")}`,
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: athlete.userId,
         is_public: true,
       })),
@@ -99,25 +105,27 @@ describeWithTestDatabase("Integration: exercises and their search", () => {
     }
   });
 
-  it("filters by type, muscle group, equipment and tags, also combined (US-2.2-AC02)", async () => {
+  it("filters by type, Vibe, body part and equipment, also combined (US-2.11-AC03)", async () => {
     const shared = { ...LUNGE, is_public: true };
-    await create({ ...shared, name: "A Lunge" });
-    await create({ ...shared, name: "B Press", muscle_group: "chest", tags: ["press"] });
-    await create({ ...shared, name: "C Row", type_code: "endurance", equipment: "machine" });
+    await create({ ...shared, name: "A Swim", main_vibe: "endurance", second_vibe: "strength" });
+    await create({ ...shared, name: "B Press", main_body_part: "chest" });
+    await create({
+      ...shared,
+      name: "C Row",
+      measure: "distance_duration",
+      auxiliary_body_part: "chest",
+      equipment: ["machine", "bench"],
+    });
 
-    expect(await names({ type_code: "endurance" })).toEqual(["C Row"]);
-    expect(await names({ muscle_group: "chest" })).toEqual(["B Press"]);
-    expect(await names({ equipment: "dumbbell" })).toEqual(["A Lunge", "B Press"]);
-    expect(await names({ tags: "lunge,unilateral" })).toEqual(["A Lunge", "C Row"]);
-    expect(
-      await names({
-        type_code: "strength",
-        muscle_group: "legs",
-        equipment: "dumbbell",
-        tags: "lunge",
-      }),
-    ).toEqual(["A Lunge"]);
-    expect(await names({ type_code: "endurance", muscle_group: "chest" })).toEqual([]);
+    expect(await names({ measure: "distance_duration" })).toEqual(["C Row"]);
+    // The main value first, then the exercises that have it as their second one.
+    expect(await names({ vibe: "strength" })).toEqual(["B Press", "C Row", "A Swim"]);
+    expect(await names({ body_part: "chest" })).toEqual(["B Press", "C Row"]);
+    expect(await names({ equipment: "bench" })).toEqual(["C Row"]);
+    expect(await names({ vibe: "strength", body_part: "legs", equipment: "dumbbell" })).toEqual([
+      "A Swim",
+    ]);
+    expect(await names({ vibe: "endurance", body_part: "chest" })).toEqual([]);
   });
 
   it("answers a search without a hit with an empty list and 200", async () => {

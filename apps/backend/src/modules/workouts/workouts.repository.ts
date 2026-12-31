@@ -152,10 +152,10 @@ function cardColumns(): Array<string | Knex.Raw> {
        WHERE se.session_id = s.id AND ${PART_OF_WORKOUT}) AS exercise_count`,
     ),
     db.raw(
-      `(SELECT array_agg(DISTINCT e.type_code ORDER BY e.type_code)
+      `(SELECT array_agg(DISTINCT e.main_vibe ORDER BY e.main_vibe)
         FROM session_exercises se
         JOIN exercises e ON e.id = se.exercise_id
-       WHERE se.session_id = s.id AND e.type_code IS NOT NULL AND ${PART_OF_WORKOUT}) AS type_codes`,
+       WHERE se.session_id = s.id AND ${PART_OF_WORKOUT}) AS type_codes`,
     ),
   ];
 }
@@ -209,10 +209,10 @@ export async function findExerciseTypeCodes(exerciseIds: string[]): Promise<Map<
   if (exerciseIds.length === 0) {
     return new Map();
   }
-  const rows = await db<{ id: string; type_code: string | null }>("exercises")
+  const rows = await db<{ id: string; main_vibe: string }>("exercises")
     .whereIn("id", exerciseIds)
-    .select("id", "type_code");
-  return new Map(rows.flatMap((row) => (row.type_code ? [[row.id, row.type_code] as const] : [])));
+    .select("id", "main_vibe");
+  return new Map(rows.map((row) => [row.id, row.main_vibe] as const));
 }
 
 /** The active workout saved from each of these sessions, keyed by session id. */

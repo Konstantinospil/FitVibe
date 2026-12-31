@@ -54,7 +54,7 @@ describe("listRegionalStrengthStimuli", () => {
       window.to,
     ]);
     expect(mockRaw.mock.calls[0]?.[0]).toEqual(expect.stringContaining("s.deleted_at IS NULL"));
-    expect(mockRaw.mock.calls[0]?.[0]).toEqual(expect.stringContaining("e.type_code = 'strength'"));
+    expect(mockRaw.mock.calls[0]?.[0]).toEqual(expect.stringContaining("e.main_vibe = 'strength'"));
     expect(mockRaw.mock.calls[0]?.[0]).toEqual(expect.stringContaining("exercise_sets"));
     expect(mockRaw.mock.calls[0]?.[0]).toEqual(expect.stringContaining("'full_body'"));
     expect(mockRaw.mock.calls[0]?.[0]).not.toEqual(expect.stringContaining("'core'"));

@@ -693,12 +693,14 @@
     },
     "filters": {
       "search": "Übungen suchen",
-      "type": "Typ",
-      "allTypes": "Alle Typen",
-      "muscleGroup": "Körperbereich",
+      "measure": "Typ",
+      "allMeasures": "Alle Typen",
+      "vibe": "Vibe",
+      "allVibes": "Alle Vibes",
+      "bodyArea": "Körperbereich",
+      "allAreas": "Alle Bereiche",
       "equipment": "Ausrüstung",
-      "tags": "Tags",
-      "allAreas": "Alle Bereiche"
+      "allEquipment": "Jede Ausrüstung"
     },
     "states": {
       "loading": "Übungen werden geladen…",
@@ -724,22 +726,24 @@
       "description": "Eine eigene Übung erstellen oder aktualisieren.",
       "fields": {
         "name": "Name",
-        "type": "Typ",
-        "selectType": "Typ auswählen",
-        "muscleGroup": "Primäre Muskelgruppe",
+        "measure": "Typ",
+        "mainVibe": "Haupt-Vibe",
+        "secondVibe": "Zweiter Vibe, zählt halb",
+        "mainBodyPart": "Hauptkörperteil",
+        "auxiliaryBodyPart": "Unterstützender Körperteil",
+        "choose": "Bitte auswählen",
+        "none": "Keine Angabe",
         "equipment": "Ausrüstung",
-        "tags": "Tags",
-        "tagsPlaceholder": "kraft, langhantel, beine",
+        "addEquipment": "Ausrüstung hinzufügen",
+        "removeEquipment": "{{name}} entfernen",
         "description": "Beschreibung",
-        "public": "Diese Übung öffentlich machen",
-        "metValue": "MET-Wert",
-        "secondsPerRep": "Sekunden pro Wiederholung"
+        "public": "Diese Übung öffentlich machen"
       },
       "errors": {
-        "required": "Name und Typ sind erforderlich.",
+        "required": "Name, Typ und Haupt-Vibe sind erforderlich.",
         "create": "Die Übung konnte nicht erstellt werden.",
         "update": "Die Übung konnte nicht aktualisiert werden.",
-        "types": "Übungstypen konnten nicht geladen werden."
+        "measureInUse": "Der Typ lässt sich nicht ändern, weil die Übung schon in einem Workout vorkommt."
       }
     },
     "workouts": {
@@ -1173,5 +1177,48 @@
     "done": "Übungen anzeigen",
     "front": "Vorderseite",
     "back": "Rückseite"
+  },
+  "exerciseTerms": {
+    "measures": {
+      "distance_duration": "Distanz und Dauer",
+      "duration": "Dauer",
+      "repetition": "Wiederholungen",
+      "result": "Geschafft oder nicht"
+    },
+    "equipment": {
+      "backpack": "Rucksack",
+      "balance_gear": "Balancegerät",
+      "band": "Widerstandsband",
+      "barbell": "Langhantel",
+      "bench": "Bank",
+      "bike": "Fahrrad",
+      "boat_or_board": "Boot oder Brett",
+      "box": "Box oder Stufe",
+      "cable": "Kabelzug",
+      "cardio_machine": "Cardiogerät",
+      "climbing_gear": "Kletterausrüstung",
+      "climbing_wall": "Kletterwand",
+      "dumbbell": "Kurzhantel",
+      "foam_roller_or_ball": "Faszienrolle oder Ball",
+      "game_or_puzzle": "Spiel oder Rätsel",
+      "horse": "Pferd",
+      "kettlebell": "Kettlebell",
+      "ladder_or_cones": "Leiter oder Hütchen",
+      "machine": "Kraftgerät",
+      "medicine_ball": "Medizinball",
+      "parallel_bars": "Barren",
+      "poles": "Stöcke",
+      "pull_up_bar": "Klimmzugstange",
+      "rings": "Ringe",
+      "skipping_rope": "Springseil",
+      "skis_or_skates": "Ski, Snowboard oder Skates",
+      "sled": "Gewichtsschlitten",
+      "sports_gear": "Sportausrüstung",
+      "strongman_gear": "Strongman-Gerät",
+      "trap_bar": "Trap Bar",
+      "wall_or_obstacle": "Mauer oder Hindernis",
+      "water_gear": "Wassersportausrüstung",
+      "wheelchair": "Rollstuhl"
+    }
   }
 }

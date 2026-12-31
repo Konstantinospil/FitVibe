@@ -1051,18 +1051,72 @@ const distanceProfile = nullable({
     "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
 });
 
+// ADR-085. The contract test pins these to the constants in exercise.types.ts.
+const exerciseMeasure = {
+  type: "string",
+  enum: ["distance_duration", "duration", "repetition", "result"],
+  description:
+    "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+};
+const vibeCode = {
+  type: "string",
+  enum: ["strength", "agility", "endurance", "explosivity", "intelligence", "regeneration"],
+};
+const bodyPart = {
+  type: "string",
+  enum: ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+};
+const equipment = {
+  type: "string",
+  enum: [
+    "backpack",
+    "balance_gear",
+    "band",
+    "barbell",
+    "bench",
+    "bike",
+    "boat_or_board",
+    "box",
+    "cable",
+    "cardio_machine",
+    "climbing_gear",
+    "climbing_wall",
+    "dumbbell",
+    "foam_roller_or_ball",
+    "game_or_puzzle",
+    "horse",
+    "kettlebell",
+    "ladder_or_cones",
+    "machine",
+    "medicine_ball",
+    "parallel_bars",
+    "poles",
+    "pull_up_bar",
+    "rings",
+    "skipping_rope",
+    "skis_or_skates",
+    "sled",
+    "sports_gear",
+    "strongman_gear",
+    "trap_bar",
+    "wall_or_obstacle",
+    "water_gear",
+    "wheelchair",
+  ],
+};
+
 /** What a client may send for an exercise and gets back (exercise.controller.ts). */
 const exerciseFields = {
   name: { type: "string", minLength: 1, maxLength: 120 },
-  type_code: { type: "string", minLength: 1, maxLength: 50 },
-  muscle_group: { type: "string", maxLength: 120, nullable: true },
-  equipment: { type: "string", maxLength: 120, nullable: true },
-  tags: { type: "array", maxItems: 25, items: { type: "string", minLength: 1, maxLength: 40 } },
+  measure: exerciseMeasure,
+  main_vibe: vibeCode,
+  second_vibe: nullable({ ...vibeCode, description: "Counts half; differs from the main one." }),
+  main_body_part: nullable(bodyPart),
+  auxiliary_body_part: nullable({ ...bodyPart, description: "Differs from the main one." }),
+  equipment: { type: "array", maxItems: equipment.enum.length, items: equipment },
   is_public: { type: "boolean" },
   description_en: { type: "string", maxLength: 2000, nullable: true },
   description_de: { type: "string", maxLength: 2000, nullable: true },
-  met_value: { type: "number", minimum: 0.1, maximum: 30, nullable: true },
-  seconds_per_rep: { type: "number", minimum: 0.1, maximum: 120, nullable: true },
   distance_profile: distanceProfile,
 };
 
@@ -1298,10 +1352,10 @@ const paths = {
       security: [bearerAuth],
       parameters: [
         queryParameter("q", { type: "string", maxLength: 120 }, "Part of a name or description."),
-        queryParameter("type_code", { type: "string", maxLength: 50 }),
-        queryParameter("muscle_group", { type: "string", maxLength: 120 }),
-        queryParameter("equipment", { type: "string", maxLength: 120 }),
-        queryParameter("tags", { type: "string" }, "Comma-separated; an exercise needs all."),
+        queryParameter("measure", exerciseMeasure),
+        queryParameter("vibe", vibeCode, "Main or second Vibe; main ones come first."),
+        queryParameter("body_part", bodyPart, "Main or auxiliary; main ones come first."),
+        queryParameter("equipment", equipment),
         queryParameter("is_public", { type: "boolean" }),
         queryParameter("include_archived", { type: "boolean", default: false }),
         queryParameter(
@@ -2118,6 +2172,7 @@ const plannedStructureProperties = {
         typeCode: nullable({ type: "string" }),
         blockId: nullable({ type: "string", format: "uuid" }),
         distanceProfile,
+        measure: nullable(exerciseMeasure),
         sets: {
           type: "array",
           items: {
@@ -2130,7 +2185,16 @@ const plannedStructureProperties = {
           },
         },
       },
-      required: ["order", "exerciseId", "name", "typeCode", "blockId", "distanceProfile", "sets"],
+      required: [
+        "order",
+        "exerciseId",
+        "name",
+        "typeCode",
+        "blockId",
+        "distanceProfile",
+        "measure",
+        "sets",
+      ],
     },
   },
   blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
@@ -2596,15 +2660,6 @@ const schemas = {
     },
     required: ["username", "displayName", "email", "password", "role"],
   },
-  CreateExerciseTypeRequest: {
-    type: "object",
-    properties: {
-      code: { type: "string", minLength: 2, maxLength: 30 },
-      name: { type: "string", minLength: 3, maxLength: 100 },
-      description: { type: "string", maxLength: 255 },
-    },
-    required: ["code", "name"],
-  },
   UserProfile: {
     type: "object",
     properties: {
@@ -2710,7 +2765,6 @@ const schemas = {
     properties: {
       id: { type: "string", format: "uuid" },
       ...exerciseFields,
-      type_code: { ...exerciseFields.type_code, nullable: true },
       owner_id: {
         type: "string",
         format: "uuid",
@@ -2721,7 +2775,7 @@ const schemas = {
       updated_at: { type: "string", format: "date-time" },
       archived_at: { type: "string", format: "date-time", nullable: true },
     },
-    required: ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"],
+    required: ["id", ...Object.keys(exerciseFields), "owner_id", "archived_at"],
   },
   CreateExerciseRequest: {
     type: "object",
@@ -2736,7 +2790,7 @@ const schemas = {
           "Everyone else always creates their own.",
       },
     },
-    required: ["name", "type_code"],
+    required: ["name", "measure", "main_vibe"],
   },
   UpdateExerciseRequest: {
     type: "object",
@@ -3113,6 +3167,7 @@ const schemas = {
               description: "Name snapshot at planning time.",
             }),
             distance_profile: distanceProfile,
+            measure: nullable(exerciseMeasure),
             order_index: { type: "integer", minimum: 1 },
             block_id: nullable({
               type: "string",
@@ -3714,9 +3769,6 @@ const schemas = {
       activeDurationSec: { type: ["integer", "null"], minimum: 0 },
       restDurationSec: { type: "integer", minimum: 0 },
       minimumTotalDurationSec: { type: ["integer", "null"], minimum: 0 },
-      normalizedMet: { type: ["number", "null"], minimum: 0 },
-      estimatedKcalPerMin: { type: ["number", "null"], minimum: 0 },
-      estimatedActiveKcal: { type: ["number", "null"], minimum: 0 },
       complete: { type: "boolean" },
       missingInputs: { type: "array", items: { type: "string" } },
     },
@@ -3724,9 +3776,6 @@ const schemas = {
       "activeDurationSec",
       "restDurationSec",
       "minimumTotalDurationSec",
-      "normalizedMet",
-      "estimatedKcalPerMin",
-      "estimatedActiveKcal",
       "complete",
       "missingInputs",
     ],

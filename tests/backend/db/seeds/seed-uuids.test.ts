@@ -22,10 +22,6 @@ jest.mock("../../../../apps/backend/src/modules/auth/password-hashing.service.js
 
 const SEEDS_DIR = path.resolve(__dirname, "../../../../apps/backend/src/db/seeds");
 const FIXTURES_DIR = path.resolve(__dirname, "../../../../apps/backend/src/db/fixtures");
-const GENERATOR = path.resolve(
-  __dirname,
-  "../../../../apps/backend/scripts/generate-global-exercises.mjs",
-);
 
 /** Anything shaped like a UUID, valid or not. */
 const UUID_SHAPE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
@@ -194,14 +190,6 @@ describe("seeded UUIDs are accepted by the API", () => {
         return collectProblems(name, data);
       });
     expect(problems).toEqual([]);
-  });
-
-  it("the global exercise generator emits only valid UUIDs", () => {
-    const source = fs.readFileSync(GENERATOR, "utf8");
-    const invalid = [...source.matchAll(UUID_SHAPE)]
-      .map((m) => m[0])
-      .filter((id) => !isApiValid(id));
-    expect(invalid).toEqual([]);
   });
 
   it("a session using any global exercise passes create validation", () => {

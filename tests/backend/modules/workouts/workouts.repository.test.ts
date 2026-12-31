@@ -179,16 +179,19 @@ describe("workouts repository (ADR-052)", () => {
     expect(await repository.countSessionExercises("s-1")).toBe(0);
   });
 
-  it("maps exercise type codes, skipping exercises without one", async () => {
+  it("maps each exercise to its main Vibe", async () => {
     expect(await repository.findExerciseTypeCodes([])).toEqual(new Map());
     expect(state.calls).toHaveLength(0);
 
     state.result = [
-      { id: "squat", type_code: "strength" },
-      { id: "free", type_code: null },
+      { id: "squat", main_vibe: "strength" },
+      { id: "run", main_vibe: "endurance" },
     ];
-    expect(await repository.findExerciseTypeCodes(["squat", "free"])).toEqual(
-      new Map([["squat", "strength"]]),
+    expect(await repository.findExerciseTypeCodes(["squat", "run"])).toEqual(
+      new Map([
+        ["squat", "strength"],
+        ["run", "endurance"],
+      ]),
     );
   });
 

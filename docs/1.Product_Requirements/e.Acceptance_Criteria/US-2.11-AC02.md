@@ -22,7 +22,10 @@ Integration + component.
 
 ## Evidence Required
 
-Named when the tests are written.
+- `tests/backend/integration/global-exercises.integration.test.ts`
+- `tests/backend/modules/points/vibe-level.service.test.ts`
+- `tests/backend/modules/sessions/sessions.marks.service.test.ts`
+- `tests/frontend/components/ExerciseCreator.test.tsx`
 
 ## Related Artifacts
 

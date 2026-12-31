@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ExerciseCreator from "../../src/components/composites/ExerciseCreator";
@@ -11,27 +11,29 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("../../src/services/api", async () => ({
   ...(await vi.importActual("../../src/services/api")),
-  listExerciseTypes: vi.fn(),
   createExercise: vi.fn(),
   updateExercise: vi.fn(),
 }));
 const { apiError } = vi.hoisted(() => ({ apiError: vi.fn() }));
 vi.mock("../../src/utils/logger", () => ({ logger: { apiError } }));
 
-const types = [{ code: "strength", name: "Strength" }];
+const field = (name: string) => `librarySurface.creator.fields.${name}`;
+const choose = (name: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(field(name)), { target: { value } });
 const exercise = {
   id: "exercise-1",
   name: "Push-up",
-  type_code: "strength",
   owner_id: "user-1",
-  muscle_group: "chest",
-  equipment: null,
-  tags: ["upper"],
+  measure: "repetition",
+  main_vibe: "strength",
+  second_vibe: null,
+  main_body_part: "chest",
+  auxiliary_body_part: null,
+  equipment: [],
+  distance_profile: null,
   is_public: false,
   description_en: null,
   description_de: null,
-  met_value: null,
-  seconds_per_rep: null,
 } as api.Exercise;
 
 describe("ExerciseCreator", () => {
@@ -42,7 +44,6 @@ describe("ExerciseCreator", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     client = createTestQueryClient();
-    vi.mocked(api.listExerciseTypes).mockResolvedValue(types);
     vi.mocked(api.createExercise).mockResolvedValue(exercise);
     vi.mocked(api.updateExercise).mockResolvedValue(exercise);
   });
@@ -61,28 +62,28 @@ describe("ExerciseCreator", () => {
     show();
     const name = await screen.findByLabelText("librarySurface.creator.fields.name");
     fireEvent.change(name, { target: { value: "  Push-up  " } });
-    await screen.findByRole("option", { name: "Strength" });
-    fireEvent.change(screen.getByLabelText("librarySurface.creator.fields.type"), {
-      target: { value: "strength" },
-    });
-    fireEvent.change(screen.getByLabelText("librarySurface.creator.fields.tags"), {
-      target: { value: " Upper, strength, upper, , CARDIO " },
-    });
-    fireEvent.change(screen.getByLabelText("librarySurface.creator.fields.metValue"), {
-      target: { value: "5.5" },
-    });
+    choose("measure", "duration");
+    choose("mainVibe", "strength");
+    choose("secondVibe", "endurance");
+    choose("mainBodyPart", "chest");
+    choose("addEquipment", "bench");
+    choose("addEquipment", "band");
+    choose("addEquipment", "barbell");
+    fireEvent.click(screen.getAllByRole("button", { name: field("removeEquipment") })[1]);
     fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.save" }));
 
     await waitFor(() =>
       expect(api.createExercise).toHaveBeenCalledWith(
         expect.objectContaining({
           name: "Push-up",
-          type_code: "strength",
-          tags: ["upper", "strength", "cardio"],
-          met_value: 5.5,
-          seconds_per_rep: null,
+          measure: "duration",
+          main_vibe: "strength",
+          second_vibe: "endurance",
+          main_body_part: "chest",
+          auxiliary_body_part: null,
+          equipment: ["band", "bench"],
+          distance_profile: null,
           description_en: null,
-          equipment: null,
           is_public: false,
         }),
       ),
@@ -102,7 +103,7 @@ describe("ExerciseCreator", () => {
     await waitFor(() =>
       expect(api.updateExercise).toHaveBeenCalledWith(
         "exercise-1",
-        expect.objectContaining({ name: "Push-up variation", tags: ["upper"] }),
+        expect.objectContaining({ name: "Push-up variation", main_body_part: "chest" }),
       ),
     );
     expect(api.createExercise).not.toHaveBeenCalled();
@@ -111,13 +112,11 @@ describe("ExerciseCreator", () => {
   it("retains the dialog and displays an actionable error when saving fails", async () => {
     vi.mocked(api.createExercise).mockRejectedValueOnce(new Error("offline"));
     show();
-    await screen.findByRole("option", { name: "Strength" });
     fireEvent.change(screen.getByLabelText("librarySurface.creator.fields.name"), {
       target: { value: "Squat" },
     });
-    fireEvent.change(screen.getByLabelText("librarySurface.creator.fields.type"), {
-      target: { value: "strength" },
-    });
+    choose("measure", "repetition");
+    choose("mainVibe", "strength");
     fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "librarySurface.creator.errors.create",
@@ -131,12 +130,32 @@ describe("ExerciseCreator", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("does not fetch exercise types when the editor is closed", () => {
-    render(
-      <QueryClientProvider client={client}>
-        <ExerciseCreator open={false} onClose={onClose} />
-      </QueryClientProvider>,
+  it("asks for units only with a distance, and never repeats the main values", () => {
+    show();
+    expect(screen.queryByLabelText("logSurface.fields.distanceUnit")).toBeNull();
+    choose("measure", "distance_duration");
+    expect(screen.getByLabelText("logSurface.fields.distanceUnit")).toBeInTheDocument();
+
+    choose("mainVibe", "agility");
+    choose("secondVibe", "endurance");
+    choose("mainVibe", "endurance");
+    expect(screen.getByLabelText(field("secondVibe"))).toHaveValue("");
+    const second = within(screen.getByLabelText(field("secondVibe")));
+    expect(second.queryByRole("option", { name: "vibes.endurance.name" })).toBeNull();
+  });
+
+  it("explains that a used exercise keeps its type", async () => {
+    vi.mocked(api.updateExercise).mockRejectedValueOnce(
+      Object.assign(new Error("refused"), {
+        isAxiosError: true,
+        response: { status: 409, data: { error: { code: "EXERCISE_MEASURE_IN_USE" } } },
+      }),
     );
-    expect(api.listExerciseTypes).not.toHaveBeenCalled();
+    show(exercise);
+    choose("measure", "result");
+    fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.save" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "librarySurface.creator.errors.measureInUse",
+    );
   });
 });

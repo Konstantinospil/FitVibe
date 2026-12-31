@@ -250,6 +250,7 @@ describe("workouts service (ADR-052)", () => {
           typeCode: "strength",
           blockId: null,
           distanceProfile: null,
+          measure: null,
           sets: [
             { order: 1, planned: null },
             { order: 2, planned: { reps: 5 } },
@@ -262,6 +263,7 @@ describe("workouts service (ADR-052)", () => {
           typeCode: null,
           blockId: null,
           distanceProfile: null,
+          measure: null,
           sets: [],
         },
       ]);

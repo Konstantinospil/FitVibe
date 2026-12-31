@@ -12,3 +12,6 @@ export * from "./Avatar";
 export * from "./Button";
 export * from "./Card";
 export * from "./FieldControls";
+export * from "./exerciseTerms";
+export * from "./ChoicesControl";
+export * from "./ChoiceControl";

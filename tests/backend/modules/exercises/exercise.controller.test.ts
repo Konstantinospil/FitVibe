@@ -80,7 +80,8 @@ describe("Exercise Controller", () => {
 
       mockRequest.query = {
         q: "test",
-        type_code: "strength",
+        measure: "repetition",
+        vibe: "strength",
         limit: "10",
         offset: "5",
       };
@@ -95,7 +96,8 @@ describe("Exercise Controller", () => {
         userId,
         expect.objectContaining({
           q: "test",
-          type_code: "strength",
+          measure: "repetition",
+          vibe: "strength",
           limit: 10,
           offset: 5,
         }),
@@ -160,33 +162,6 @@ describe("Exercise Controller", () => {
       );
     });
 
-    it("should handle tags filter", async () => {
-      const mockResult = {
-        data: [],
-        total: 0,
-        limit: 20,
-        offset: 0,
-      };
-
-      mockRequest.query = {
-        tags: "chest,upper-body",
-      };
-      mockExerciseService.getAll.mockResolvedValue(mockResult);
-
-      await exerciseController.listExercisesHandler(
-        mockRequest as Request,
-        mockResponse as Response,
-      );
-
-      expect(mockExerciseService.getAll).toHaveBeenCalledWith(
-        userId,
-        expect.objectContaining({
-          tags: expect.arrayContaining(["chest", "upper-body"]),
-        }),
-        false,
-      );
-    });
-
     it("should return 400 for invalid query", async () => {
       mockRequest.query = {
         limit: "invalid",
@@ -211,10 +186,10 @@ describe("Exercise Controller", () => {
       const mockExercise = {
         id: exerciseId,
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -231,10 +206,10 @@ describe("Exercise Controller", () => {
       const mockExercise = {
         id: exerciseId,
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -273,7 +248,8 @@ describe("Exercise Controller", () => {
     it("should create exercise successfully without idempotency", async () => {
       const exerciseData = {
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
       };
 
       const mockExercise = {
@@ -281,7 +257,6 @@ describe("Exercise Controller", () => {
         ...exerciseData,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -302,14 +277,12 @@ describe("Exercise Controller", () => {
     it("creates a personal exercise with empty optional fields represented as null", async () => {
       const exerciseData = {
         name: "Minimal Exercise",
-        type_code: "strength",
-        muscle_group: null,
-        equipment: null,
+        measure: "repetition",
+        main_vibe: "strength",
+        main_body_part: null,
+        equipment: [],
         description_en: null,
         description_de: null,
-        met_value: null,
-        seconds_per_rep: null,
-        tags: [],
         is_public: false,
       };
       const created = {
@@ -322,7 +295,10 @@ describe("Exercise Controller", () => {
       mockRequest.method = "POST";
       mockExerciseService.createOne.mockResolvedValue(created);
 
-      await exerciseController.createExerciseHandler(mockRequest as Request, mockResponse as Response);
+      await exerciseController.createExerciseHandler(
+        mockRequest as Request,
+        mockResponse as Response,
+      );
 
       expect(mockExerciseService.createOne).toHaveBeenCalledWith(userId, exerciseData, false);
       expect(mockResponse.status).toHaveBeenCalledWith(201);
@@ -332,11 +308,15 @@ describe("Exercise Controller", () => {
     it("rejects malformed optional text instead of silently accepting it", async () => {
       mockRequest.body = {
         name: "Invalid Exercise",
-        type_code: "strength",
-        muscle_group: 42,
-        equipment: [],
+        measure: "repetition",
+        main_vibe: "strength",
+        main_body_part: 42,
+        equipment: "bench",
       };
-      await exerciseController.createExerciseHandler(mockRequest as Request, mockResponse as Response);
+      await exerciseController.createExerciseHandler(
+        mockRequest as Request,
+        mockResponse as Response,
+      );
       expect(mockResponse.status).toHaveBeenCalledWith(400);
       expect(mockExerciseService.createOne).not.toHaveBeenCalled();
     });
@@ -344,7 +324,8 @@ describe("Exercise Controller", () => {
     it("should create exercise with idempotency key", async () => {
       const exerciseData = {
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
       };
 
       const mockExercise = {
@@ -352,7 +333,6 @@ describe("Exercise Controller", () => {
         ...exerciseData,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -383,7 +363,8 @@ describe("Exercise Controller", () => {
     it("should replay idempotent request", async () => {
       const exerciseData = {
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
       };
 
       const mockExercise = {
@@ -391,7 +372,6 @@ describe("Exercise Controller", () => {
         ...exerciseData,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -419,7 +399,8 @@ describe("Exercise Controller", () => {
     it("should return 400 for invalid body", async () => {
       mockRequest.body = {
         name: "", // Invalid: empty string
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
       };
 
       await exerciseController.createExerciseHandler(
@@ -440,7 +421,8 @@ describe("Exercise Controller", () => {
       mockRequest.user = undefined;
       mockRequest.body = {
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
       };
 
       await exerciseController.createExerciseHandler(
@@ -455,7 +437,8 @@ describe("Exercise Controller", () => {
     it("should handle admin user", async () => {
       const exerciseData = {
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
       };
 
       const mockExercise = {
@@ -463,7 +446,6 @@ describe("Exercise Controller", () => {
         ...exerciseData,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -490,10 +472,10 @@ describe("Exercise Controller", () => {
       const mockExercise = {
         id: exerciseId,
         name: "Updated Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -518,12 +500,10 @@ describe("Exercise Controller", () => {
 
     it("accepts clearing optional exercise fields during editing", async () => {
       const clearedFields = {
-        muscle_group: null,
-        equipment: null,
+        main_body_part: null,
+        equipment: [],
         description_en: null,
         description_de: null,
-        met_value: null,
-        seconds_per_rep: null,
       };
       mockRequest.params = { id: exerciseId };
       mockRequest.body = clearedFields;
@@ -531,14 +511,17 @@ describe("Exercise Controller", () => {
       mockExerciseService.updateOne.mockResolvedValue({
         id: exerciseId,
         name: "Edited Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: userId,
-        tags: [],
         is_public: false,
         ...clearedFields,
       });
 
-      await exerciseController.updateExerciseHandler(mockRequest as Request, mockResponse as Response);
+      await exerciseController.updateExerciseHandler(
+        mockRequest as Request,
+        mockResponse as Response,
+      );
 
       expect(mockExerciseService.updateOne).toHaveBeenCalledWith(
         exerciseId,
@@ -547,9 +530,7 @@ describe("Exercise Controller", () => {
         false,
       );
       expect(mockResponse.status).not.toHaveBeenCalledWith(400);
-      expect(mockResponse.json).toHaveBeenCalledWith(
-        expect.objectContaining(clearedFields),
-      );
+      expect(mockResponse.json).toHaveBeenCalledWith(expect.objectContaining(clearedFields));
     });
 
     it("should update exercise with idempotency key", async () => {
@@ -560,10 +541,10 @@ describe("Exercise Controller", () => {
       const mockExercise = {
         id: exerciseId,
         name: "Updated Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -599,10 +580,10 @@ describe("Exercise Controller", () => {
       const mockExercise = {
         id: exerciseId,
         name: "Updated Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -667,10 +648,10 @@ describe("Exercise Controller", () => {
       const mockExercise = {
         id: exerciseId,
         name: "Updated Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 

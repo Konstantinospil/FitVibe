@@ -54,7 +54,8 @@ describeWithTestDatabase("Integration: training programs (ADR-081)", () => {
     await db("exercises").insert({
       id: exerciseId,
       name: `${title} ${exerciseId}`,
-      type_code: "endurance",
+      measure: "distance_duration",
+      main_vibe: "endurance",
       owner_id: ownerId,
       is_public: false,
     });
@@ -77,10 +78,6 @@ describeWithTestDatabase("Integration: training programs (ADR-081)", () => {
     (env as { readOnlyMode: boolean }).readOnlyMode = false;
     await truncateAll();
     await ensureRolesSeeded();
-    await db("exercise_types")
-      .insert({ code: "endurance", name: "Endurance", description: "Endurance training" })
-      .onConflict("code")
-      .ignore();
     sam = await signInNewAthlete(app, "sam");
     eric = await signInNewAthlete(app, "eric");
     ({ sessionId, workoutId: easyRun } = await savedWorkout(sam.userId, "Easy run", 1));

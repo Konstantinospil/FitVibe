@@ -1,4 +1,4 @@
-import type { DistanceProfile } from "@fitvibe/contracts";
+import type { DistanceProfile, ExerciseMeasure } from "@fitvibe/contracts";
 import type { SessionBlock, SessionSetPlannedValues } from "../sessions/sessions.types.js";
 import type { WORKOUT_LIST_SCOPES, WORKOUT_VISIBILITIES } from "./workouts.schemas.js";
 
@@ -42,6 +42,7 @@ export interface WorkoutDetail extends WorkoutCard {
     blockId: string | null;
     /** ADR-083: the units that suit the exercise. */
     distanceProfile: DistanceProfile | null;
+    measure: ExerciseMeasure | null;
     sets: Array<{ order: number; planned: SessionSetPlannedValues | null }>;
   }>;
   blocks: SessionBlock[];

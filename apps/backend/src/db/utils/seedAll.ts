@@ -7,7 +7,6 @@ const REQUIRED_SEED_COUNTS = [
   { table: "roles", minCount: 4 },
   { table: "genders", minCount: 4 },
   { table: "fitness_levels", minCount: 5 },
-  { table: "exercise_types", minCount: 24 },
   { table: "exercises", minCount: GLOBAL_EXERCISE_COUNT },
   { table: "badge_catalog", minCount: 36 },
   { table: "bio_attributes", minCount: 11 },

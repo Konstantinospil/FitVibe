@@ -522,7 +522,7 @@ describe("API Service Functions", () => {
       };
       apiMock.onGet("/api/v1/exercises").reply(200, mockResponse);
 
-      const result = await listExercises({ q: "bench", type_code: "strength" });
+      const result = await listExercises({ q: "bench", vibe: "strength" });
 
       expect(result).toEqual(mockResponse);
     });
@@ -533,11 +533,14 @@ describe("API Service Functions", () => {
       const mockResponse = {
         id: "exercise-1",
         name: "Bench Press",
-        type_code: "strength",
         owner_id: null,
-        muscle_group: "chest",
-        equipment: "barbell",
-        tags: [],
+        measure: "repetition",
+        main_vibe: "strength",
+        second_vibe: null,
+        main_body_part: "chest",
+        auxiliary_body_part: null,
+        equipment: ["barbell"],
+        distance_profile: null,
         is_public: true,
         description_en: null,
         description_de: null,
@@ -555,11 +558,14 @@ describe("API Service Functions", () => {
       const mockResponse = {
         id: "exercise-1",
         name: "Bench Press",
-        type_code: "strength",
         owner_id: null,
-        muscle_group: "chest",
-        equipment: "barbell",
-        tags: [],
+        measure: "repetition",
+        main_vibe: "strength",
+        second_vibe: null,
+        main_body_part: "chest",
+        auxiliary_body_part: null,
+        equipment: ["barbell"],
+        distance_profile: null,
         is_public: true,
         description_en: null,
         description_de: null,
@@ -568,9 +574,10 @@ describe("API Service Functions", () => {
 
       const result = await createExercise({
         name: "Bench Press",
-        type_code: "strength",
-        muscle_group: "chest",
-        equipment: "barbell",
+        measure: "repetition",
+        main_vibe: "strength",
+        main_body_part: "chest",
+        equipment: ["barbell"],
       });
 
       expect(result).toEqual(mockResponse);
@@ -582,11 +589,14 @@ describe("API Service Functions", () => {
       const mockResponse = {
         id: "exercise-1",
         name: "Updated Bench Press",
-        type_code: "strength",
         owner_id: null,
-        muscle_group: "chest",
-        equipment: "barbell",
-        tags: [],
+        measure: "repetition",
+        main_vibe: "strength",
+        second_vibe: null,
+        main_body_part: "chest",
+        auxiliary_body_part: null,
+        equipment: ["barbell"],
+        distance_profile: null,
         is_public: true,
         description_en: null,
         description_de: null,

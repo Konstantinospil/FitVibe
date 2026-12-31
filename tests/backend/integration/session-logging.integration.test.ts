@@ -44,15 +44,12 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
     await truncateAll();
     await ensureRolesSeeded();
     athlete = await signInNewAthlete(app, "log");
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     exerciseId = uuidv4();
     await db("exercises").insert({
       id: exerciseId,
       name: "Back Squat",
-      type_code: "strength",
+      measure: "repetition",
+      main_vibe: "strength",
       owner_id: athlete.userId,
       is_public: false,
     });
@@ -137,7 +134,9 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
   });
 
   it("keeps two decimals of a distance and names the exercise's units (ADR-083)", async () => {
-    await db("exercises").where({ id: exerciseId }).update({ distance_profile: "pool" });
+    await db("exercises")
+      .where({ id: exerciseId })
+      .update({ measure: "distance_duration", distance_profile: "pool" });
     // 25 and 50 yards.
     const response = await post({
       status: "completed",
@@ -336,8 +335,6 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
               planned: set.planned,
               reps: 5,
               weight_kg: 100,
-              duration_sec: 40,
-              distance_m: 10,
               heart_rate_bpm: 140,
             })),
           },

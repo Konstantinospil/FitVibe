@@ -329,8 +329,7 @@ describe("db utils scripts", () => {
           roles: 4,
           genders: 4,
           fitness_levels: 5,
-          exercise_types: 24,
-          exercises: 300,
+          exercises: 400,
           badge_catalog: 36,
           bio_attributes: 11,
           perf_attributes: 12,
@@ -352,7 +351,6 @@ describe("db utils scripts", () => {
         expect(mockDb.schema.hasTable).toHaveBeenCalledWith("roles");
         expect(mockDb.schema.hasTable).toHaveBeenCalledWith("genders");
         expect(mockDb.schema.hasTable).toHaveBeenCalledWith("fitness_levels");
-        expect(mockDb.schema.hasTable).toHaveBeenCalledWith("exercise_types");
         expect(logger.info).toHaveBeenCalledWith(
           expect.objectContaining({
             seeds: mockSeedFiles,
@@ -362,8 +360,7 @@ describe("db utils scripts", () => {
         expect(logger.info).toHaveBeenCalledWith("[db] Verified roles: 4 rows");
         expect(logger.info).toHaveBeenCalledWith("[db] Verified genders: 4 rows");
         expect(logger.info).toHaveBeenCalledWith("[db] Verified fitness_levels: 5 rows");
-        expect(logger.info).toHaveBeenCalledWith("[db] Verified exercise_types: 24 rows");
-        expect(logger.info).toHaveBeenCalledWith("[db] Verified exercises: 300 rows");
+        expect(logger.info).toHaveBeenCalledWith("[db] Verified exercises: 400 rows");
         expect(logger.info).toHaveBeenCalledWith("[db] Verified badge_catalog: 36 rows");
         expect(logger.info).toHaveBeenCalledWith(
           "[db] Production-safe seeds completed and verified.",
@@ -381,8 +378,7 @@ describe("db utils scripts", () => {
           roles: 4,
           genders: 4,
           fitness_levels: 5,
-          exercise_types: 24,
-          exercises: 300,
+          exercises: 400,
           badge_catalog: 36,
           bio_attributes: 11,
           perf_attributes: 12,

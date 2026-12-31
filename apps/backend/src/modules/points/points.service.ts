@@ -27,6 +27,7 @@ import type {
 } from "./points.types.js";
 import type { SessionWithExercises } from "../sessions/sessions.types.js";
 import { updateSession } from "../sessions/sessions.repository.js";
+import { distanceFamilyOf, type DistanceFamily } from "./distance-families.js";
 import { evaluateBadgesForSession } from "./badges.service.js";
 import { detectSessionDomains, updateDomainVibeLevelForSession } from "./vibe-level.service.js";
 
@@ -47,42 +48,24 @@ function encodeCursor(event: PointsEventRecord): string {
   return `${event.awarded_at}|${event.id}`;
 }
 
-function computeSessionMetrics(
-  session: SessionWithExercises,
-  exerciseMetadata: Map<string, { tags: string[]; type_code: string | null }>,
-): SessionMetricsSnapshot {
+function computeSessionMetrics(session: SessionWithExercises): SessionMetricsSnapshot {
   const rpeValues: number[] = [];
   let totalDistanceMeters = 0;
-  let runDistanceMeters = 0;
-  let rideDistanceMeters = 0;
-  let rowDistanceMeters = 0;
+  const familyMeters: Record<DistanceFamily, number> = { run: 0, ride: 0, row: 0 };
 
   for (const exercise of session.exercises ?? []) {
+    const family = distanceFamilyOf(exercise.exercise_id);
+    const addDistance = (value: number | null | undefined) => {
+      const meters = Number(value ?? 0);
+      totalDistanceMeters += meters;
+      if (family) {
+        familyMeters[family] += meters;
+      }
+    };
     if (exercise.actual?.rpe !== undefined && exercise.actual?.rpe !== null) {
       rpeValues.push(Number(exercise.actual.rpe));
     }
-    const metadata = exercise.exercise_id ? exerciseMetadata.get(exercise.exercise_id) : undefined;
-    const tags = metadata?.tags ?? [];
-    const isRun = tags.some((tag) => tag.toLowerCase().includes("run"));
-    const isRide =
-      tags.some(
-        (tag) => tag.toLowerCase().includes("ride") || tag.toLowerCase().includes("cycle"),
-      ) || (metadata?.type_code ?? "").toLowerCase() === "cycling";
-    const isRow = tags.some((tag) => tag.toLowerCase().includes("row"));
-
-    if (exercise.actual?.distance_m !== undefined && exercise.actual.distance_m !== null) {
-      const meters = Number(exercise.actual.distance_m);
-      totalDistanceMeters += meters;
-      if (isRun) {
-        runDistanceMeters += meters;
-      }
-      if (isRide) {
-        rideDistanceMeters += meters;
-      }
-      if (isRow) {
-        rowDistanceMeters += meters;
-      }
-    }
+    addDistance(exercise.actual?.distance_m);
 
     // Only completed sets are performed work (ADR-042); planned and skipped sets never score.
     for (const set of (exercise.sets ?? []).filter(
@@ -91,19 +74,7 @@ function computeSessionMetrics(
       if (set.rpe !== undefined && set.rpe !== null) {
         rpeValues.push(Number(set.rpe));
       }
-      if (set.distance_m !== undefined && set.distance_m !== null) {
-        const meters = Number(set.distance_m);
-        totalDistanceMeters += meters;
-        if (isRun) {
-          runDistanceMeters += meters;
-        }
-        if (isRide) {
-          rideDistanceMeters += meters;
-        }
-        if (isRow) {
-          rowDistanceMeters += meters;
-        }
-      }
+      addDistance(set.distance_m);
     }
   }
 
@@ -115,9 +86,9 @@ function computeSessionMetrics(
   return {
     averageRpe,
     distanceMeters: totalDistanceMeters,
-    runDistanceMeters,
-    rideDistanceMeters,
-    rowDistanceMeters,
+    runDistanceMeters: familyMeters.run,
+    rideDistanceMeters: familyMeters.ride,
+    rowDistanceMeters: familyMeters.row,
   };
 }
 
@@ -257,7 +228,7 @@ async function awardPointsForSessionInTransaction(
 
   totalPoints = Math.min(Math.max(totalPoints, 5), 500);
 
-  const metrics = computeSessionMetrics(session, exerciseMetadata);
+  const metrics = computeSessionMetrics(session);
 
   const awardedAt = new Date(session.completed_at!);
   const createdAt = new Date();

@@ -49,7 +49,7 @@ const card = (overrides: Partial<workoutApi.WorkoutCard> = {}): workoutApi.Worko
   isOwner: true,
   plannedDurationMin: 60,
   exerciseCount: 2,
-  typeCodes: ["strength", "plyometrics", "unknown-type"],
+  typeCodes: ["strength", "explosivity"],
   createdAt: "2026-12-01T10:00:00.000Z",
   updatedAt: "2026-12-01T10:00:00.000Z",
   ...overrides,

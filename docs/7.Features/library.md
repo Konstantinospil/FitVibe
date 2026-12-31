@@ -1,6 +1,6 @@
 # Library
 
-**Status:** Built; changes accepted on 2026-12-30, not built yet  
+**Status:** Built; of the changes accepted on 2026-12-30, the exercise definition, the purge and the body map are built  
 **Last checked against the app:** 2026-12-30 (2.6.1)  
 **Requirements:** [FR-010](../1.Product_Requirements/a.Requirements/FR-010-exercise-library.md), [FR-004](../1.Product_Requirements/a.Requirements/FR-004-planner.md), [FR-011](../1.Product_Requirements/a.Requirements/FR-011-sharing-and-community.md)  
 **Stories:** [US-2.1](../1.Product_Requirements/d.User_stories/US-2.1-exercise-crud.md), [US-2.2](../1.Product_Requirements/d.User_stories/US-2.2-exercise-search.md), [US-2.3](../1.Product_Requirements/d.User_stories/US-2.3-exercise-snapshots.md), [US-2.4](../1.Product_Requirements/d.User_stories/US-2.4-global-exercises.md), [US-2.5](../1.Product_Requirements/d.User_stories/US-2.5-exercise-selector.md), [US-2.7](../1.Product_Requirements/d.User_stories/US-2.7-exercise-photos-and-instructions.md), [US-3.3](../1.Product_Requirements/d.User_stories/US-3.3-likes-bookmarks.md), [US-4.6](../1.Product_Requirements/d.User_stories/US-4.6-reusable-workouts.md), [US-4.10](../1.Product_Requirements/d.User_stories/US-4.10-four-training-levels.md), [US-24.2](../1.Product_Requirements/d.User_stories/US-24.2-adult-only-features.md), [US-2.8](../1.Product_Requirements/d.User_stories/US-2.8-public-exercises-and-reports.md), [US-2.9](../1.Product_Requirements/d.User_stories/US-2.9-one-library.md), [US-2.10](../1.Product_Requirements/d.User_stories/US-2.10-editors-that-fit-the-exercise.md), [US-3.12](../1.Product_Requirements/d.User_stories/US-3.12-one-nod-that-also-bookmarks.md)  
@@ -62,23 +62,22 @@ A third tab, **Bookmarks**, lists workouts bookmarked in the feed. They can be c
 
 ### Exercises
 
-- Athletes see global exercises, their own, and public ones of other athletes. A new installation has 299 global exercises.
-- Filters: search in name and description, type, muscle group, equipment and tags. With several tags, all must match.
-- Results are sorted by name, 20 per page.
-- **View details** shows the source and the description.
+- Athletes see global exercises, their own, and public ones of other athletes. There are 400 global exercises.
+- Filters: search in name and description, type, Vibe, body part and equipment. Exercises whose main Vibe or body part matches come first.
+- Otherwise, results are sorted by name, 20 per page.
+- **View details** shows the source, the type, Vibes, body parts and equipment, and the description.
 - Athletes edit and archive only their own exercises. An archived exercise stays in past workouts; the app has no way to restore it.
 - Administrators manage global exercises in the Backoffice.
 
-| Field                   | Limit                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| Name                    | 1 to 120 characters, unique among the athlete's exercises that aren't archived |
-| Type                    | One of 24                                                                      |
-| Muscle group, equipment | 120 characters each                                                            |
-| Tags                    | 25, with 40 characters each                                                    |
-| Description             | 2,000 characters                                                               |
-| MET value               | 0.1 to 30                                                                      |
-| Seconds per repetition  | 0.1 to 120                                                                     |
-| Public                  | Off by default                                                                 |
+| Field                        | Limit                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| Name                         | 1 to 120 characters, unique among the athlete's exercises that aren't archived |
+| Type                         | One of four; fixed once the exercise is used                                   |
+| Main and second Vibe         | The main one is required; the second must differ                               |
+| Main and auxiliary body part | Optional; the second must differ                                               |
+| Equipment                    | Any of 33 values                                                               |
+| Description                  | 2,000 characters                                                               |
+| Public                       | Off by default                                                                 |
 
 ### Saved workouts
 
@@ -109,7 +108,7 @@ These details are proposals that follow from the decisions.
 - **Columns:** three columns need a wide screen. On a phone, the same three lists are tabs, each with its plus icon.
 - **Planning one exercise** creates a workout with only that exercise on the chosen day.
 - **Public exercises:** photos on them stay closed to minors and accounts without a date of birth. The form says that everyone can see the exercise, before it is saved. The author's name isn't shown, as today.
-- **Purge:** it removes all exercises, including the 299 global ones, and all saved workouts and bookmarks. It runs together with the new exercise definition, and the global exercises are then written again in the new form. Until then, nothing is deleted. Finished sessions keep the names of their exercises, but their personal records are deleted, and they no longer match a body part in the Calendar's filter.
+- **Purge:** built together with the new exercise definition. The update of FitVibe removes all exercises, saved workouts, programs and bookmarks once, and then loads the 400 global exercises. Finished sessions keep the names of their exercises, but their personal records are deleted, and they no longer match a body part in the Calendar's filter.
 - **Nod:** the separate Bookmark button and the Bookmarks tab disappear. Nodded performances are found with a filter in the feed, because sessions aren't in the Library. They stay open to the athlete after their owner stops sharing them, as bookmarks do today. Athletes can nod their own exercises, workouts and programs, but only as a bookmark: it isn't counted. The Billboard still counts only nods for performances in the feed ([ADR-053](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)).
 - **Reports:** see the next section.
 

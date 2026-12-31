@@ -44,11 +44,14 @@ const exercises: api.ExercisesListResponse = {
     {
       id: "exercise-1",
       name: "Back squat",
-      type_code: "strength",
       owner_id: null,
-      muscle_group: null,
-      equipment: null,
-      tags: [],
+      measure: "repetition",
+      main_vibe: "strength",
+      second_vibe: null,
+      main_body_part: null,
+      auxiliary_body_part: null,
+      equipment: [],
+      distance_profile: null,
       is_public: true,
       description_en: null,
       description_de: null,
@@ -233,19 +236,24 @@ describe("Log", () => {
 
   it("holds load entry until the unit is known", async () => {
     vi.mocked(accountApi.getUserPreferences).mockReturnValue(new Promise(() => {}));
+    vi.mocked(api.listExercises).mockResolvedValue({
+      ...exercises,
+      data: [{ ...exercises.data[0], measure: "distance_duration" }],
+    });
     renderLog();
     await addSquat();
 
     const set = screen.getByRole("group", { name: "sessionDetail.set(number=1)" });
     expect(within(set).getByLabelText("logSurface.fields.weight")).toBeDisabled();
     expect(within(set).getByLabelText("logSurface.fields.distanceAmount")).toBeDisabled();
-    expect(within(set).getByLabelText("workoutEditor.fields.repetitions")).toBeEnabled();
+    expect(within(set).getByLabelText("workoutEditor.fields.duration")).toBeEnabled();
+    expect(within(set).queryByLabelText("workoutEditor.fields.repetitions")).toBeNull();
   });
 
   it("takes a run in kilometres and keeps each entry's own unit (ADR-083)", async () => {
     vi.mocked(api.listExercises).mockResolvedValue({
       ...exercises,
-      data: [{ ...exercises.data[0], distance_profile: "route" }],
+      data: [{ ...exercises.data[0], measure: "distance_duration", distance_profile: "route" }],
     });
     renderLog();
     setWhen(PAST_DAY, "09:00", "45");

@@ -1,5 +1,6 @@
 import type {
   DistanceProfile,
+  ExerciseMeasure,
   SessionCompletionOutcome as SharedSessionCompletionOutcome,
   SessionBlockKind as SharedSessionBlockKind,
   SessionExerciseStatus as SharedSessionExerciseStatus,
@@ -281,6 +282,8 @@ export interface SessionExercise {
   exercise_name?: string | null; // Snapshot of exercise name at time of session creation
   /** ADR-083: the units that suit the exercise; null without one. Read-only. */
   distance_profile?: DistanceProfile | null;
+  /** ADR-085: how the exercise is measured; null once it is deleted. Read-only. */
+  measure?: ExerciseMeasure | null;
   order_index: number;
   status: SessionExerciseStatus;
   source: SessionSetSource;

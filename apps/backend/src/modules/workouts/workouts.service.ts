@@ -154,6 +154,7 @@ function plannedStructure(
         typeCode: exercise.exercise_id ? (typeCodes.get(exercise.exercise_id) ?? null) : null,
         blockId: exercise.block_id,
         distanceProfile: exercise.distance_profile ?? null,
+        measure: exercise.measure ?? null,
         // Only the prescription: what the owner actually did is never shown.
         sets: [...exercise.sets]
           .sort((a, b) => a.order_index - b.order_index)

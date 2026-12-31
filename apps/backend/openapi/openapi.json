@@ -826,36 +826,80 @@
             "description": "Part of a name or description."
           },
           {
-            "name": "type_code",
+            "name": "measure",
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 50
+              "enum": ["distance_duration", "duration", "repetition", "result"],
+              "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
             }
           },
           {
-            "name": "muscle_group",
+            "name": "vibe",
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 120
-            }
+              "enum": [
+                "strength",
+                "agility",
+                "endurance",
+                "explosivity",
+                "intelligence",
+                "regeneration"
+              ]
+            },
+            "description": "Main or second Vibe; main ones come first."
+          },
+          {
+            "name": "body_part",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"]
+            },
+            "description": "Main or auxiliary; main ones come first."
           },
           {
             "name": "equipment",
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 120
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
-          },
-          {
-            "name": "tags",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated; an exercise needs all."
           },
           {
             "name": "is_public",
@@ -9582,333 +9626,6 @@
         }
       }
     },
-    "/exercise-types": {
-      "get": {
-        "summary": "List exercise types",
-        "tags": ["Exercises"],
-        "parameters": [
-          {
-            "name": "locale",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create an exercise type",
-        "tags": ["Exercises"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-role": "admin",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateExerciseTypeRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only for the role admin.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/exercise-types/{code}": {
-      "get": {
-        "summary": "Get an exercise type",
-        "tags": ["Exercises"],
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "404": {
-            "description": "Not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "summary": "Change an exercise type",
-        "tags": ["Exercises"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-role": "admin",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 100
-                  },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 255
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only for the role admin.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete an exercise type",
-        "tags": ["Exercises"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-role": "admin",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Success, without content."
-          },
-          "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only for the role admin.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/sessions/{id}/clone": {
       "post": {
         "summary": "Copy one of the caller's own workouts. Send `planned_at` or `date_offset_days`, not both",
@@ -18459,26 +18176,6 @@
         },
         "required": ["username", "displayName", "email", "password", "role"]
       },
-      "CreateExerciseTypeRequest": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 30
-          },
-          "name": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 100
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 255
-          }
-        },
-        "required": ["code", "name"]
-      },
       "UserProfile": {
         "type": "object",
         "properties": {
@@ -18662,29 +18359,86 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "type_code": {
+          "measure": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 50,
+            "enum": ["distance_duration", "duration", "repetition", "result"],
+            "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
+          },
+          "main_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ]
+          },
+          "second_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ],
+            "description": "Counts half; differs from the main one.",
             "nullable": true
           },
-          "muscle_group": {
+          "main_body_part": {
             "type": "string",
-            "maxLength": 120,
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "nullable": true
+          },
+          "auxiliary_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "description": "Differs from the main one.",
             "nullable": true
           },
           "equipment": {
-            "type": "string",
-            "maxLength": 120,
-            "nullable": true
-          },
-          "tags": {
             "type": "array",
-            "maxItems": 25,
+            "maxItems": 33,
             "items": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 40
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
           },
           "is_public": {
@@ -18698,18 +18452,6 @@
           "description_de": {
             "type": "string",
             "maxLength": 2000,
-            "nullable": true
-          },
-          "met_value": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 30,
-            "nullable": true
-          },
-          "seconds_per_rep": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 120,
             "nullable": true
           },
           "distance_profile": {
@@ -18738,7 +18480,22 @@
             "nullable": true
           }
         },
-        "required": ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"]
+        "required": [
+          "id",
+          "name",
+          "measure",
+          "main_vibe",
+          "second_vibe",
+          "main_body_part",
+          "auxiliary_body_part",
+          "equipment",
+          "is_public",
+          "description_en",
+          "description_de",
+          "distance_profile",
+          "owner_id",
+          "archived_at"
+        ]
       },
       "CreateExerciseRequest": {
         "type": "object",
@@ -18748,28 +18505,86 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "type_code": {
+          "measure": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 50
+            "enum": ["distance_duration", "duration", "repetition", "result"],
+            "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
           },
-          "muscle_group": {
+          "main_vibe": {
             "type": "string",
-            "maxLength": 120,
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ]
+          },
+          "second_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ],
+            "description": "Counts half; differs from the main one.",
+            "nullable": true
+          },
+          "main_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "nullable": true
+          },
+          "auxiliary_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "description": "Differs from the main one.",
             "nullable": true
           },
           "equipment": {
-            "type": "string",
-            "maxLength": 120,
-            "nullable": true
-          },
-          "tags": {
             "type": "array",
-            "maxItems": 25,
+            "maxItems": 33,
             "items": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 40
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
           },
           "is_public": {
@@ -18783,18 +18598,6 @@
           "description_de": {
             "type": "string",
             "maxLength": 2000,
-            "nullable": true
-          },
-          "met_value": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 30,
-            "nullable": true
-          },
-          "seconds_per_rep": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 120,
             "nullable": true
           },
           "distance_profile": {
@@ -18810,7 +18613,7 @@
             "description": "Admins only: null (their default) creates a global exercise. Everyone else always creates their own."
           }
         },
-        "required": ["name", "type_code"]
+        "required": ["name", "measure", "main_vibe"]
       },
       "UpdateExerciseRequest": {
         "type": "object",
@@ -18821,28 +18624,86 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "type_code": {
+          "measure": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 50
+            "enum": ["distance_duration", "duration", "repetition", "result"],
+            "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
           },
-          "muscle_group": {
+          "main_vibe": {
             "type": "string",
-            "maxLength": 120,
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ]
+          },
+          "second_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ],
+            "description": "Counts half; differs from the main one.",
+            "nullable": true
+          },
+          "main_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "nullable": true
+          },
+          "auxiliary_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "description": "Differs from the main one.",
             "nullable": true
           },
           "equipment": {
-            "type": "string",
-            "maxLength": 120,
-            "nullable": true
-          },
-          "tags": {
             "type": "array",
-            "maxItems": 25,
+            "maxItems": 33,
             "items": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 40
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
           },
           "is_public": {
@@ -18856,18 +18717,6 @@
           "description_de": {
             "type": "string",
             "maxLength": 2000,
-            "nullable": true
-          },
-          "met_value": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 30,
-            "nullable": true
-          },
-          "seconds_per_rep": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 120,
             "nullable": true
           },
           "distance_profile": {
@@ -19981,6 +19830,12 @@
                   "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
                   "nullable": true
                 },
+                "measure": {
+                  "type": "string",
+                  "enum": ["distance_duration", "duration", "repetition", "result"],
+                  "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+                  "nullable": true
+                },
                 "order_index": {
                   "type": "integer",
                   "minimum": 1
@@ -20391,6 +20246,12 @@
                       "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
                       "nullable": true
                     },
+                    "measure": {
+                      "type": "string",
+                      "enum": ["distance_duration", "duration", "repetition", "result"],
+                      "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+                      "nullable": true
+                    },
                     "sets": {
                       "type": "array",
                       "items": {
@@ -20451,6 +20312,7 @@
                     "typeCode",
                     "blockId",
                     "distanceProfile",
+                    "measure",
                     "sets"
                   ]
                 }
@@ -20838,6 +20700,18 @@
                   "format": "uuid",
                   "nullable": true
                 },
+                "distanceProfile": {
+                  "type": "string",
+                  "enum": ["route", "pool", "short", "erg"],
+                  "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                  "nullable": true
+                },
+                "measure": {
+                  "type": "string",
+                  "enum": ["distance_duration", "duration", "repetition", "result"],
+                  "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+                  "nullable": true
+                },
                 "sets": {
                   "type": "array",
                   "items": {
@@ -20891,7 +20765,16 @@
                   }
                 }
               },
-              "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+              "required": [
+                "order",
+                "exerciseId",
+                "name",
+                "typeCode",
+                "blockId",
+                "distanceProfile",
+                "measure",
+                "sets"
+              ]
             }
           },
           "blocks": {
@@ -21061,6 +20944,12 @@
                   "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
                   "nullable": true
                 },
+                "measure": {
+                  "type": "string",
+                  "enum": ["distance_duration", "duration", "repetition", "result"],
+                  "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+                  "nullable": true
+                },
                 "sets": {
                   "type": "array",
                   "items": {
@@ -21121,6 +21010,7 @@
                 "typeCode",
                 "blockId",
                 "distanceProfile",
+                "measure",
                 "sets"
               ]
             }
@@ -21626,18 +21516,6 @@
             "type": ["integer", "null"],
             "minimum": 0
           },
-          "normalizedMet": {
-            "type": ["number", "null"],
-            "minimum": 0
-          },
-          "estimatedKcalPerMin": {
-            "type": ["number", "null"],
-            "minimum": 0
-          },
-          "estimatedActiveKcal": {
-            "type": ["number", "null"],
-            "minimum": 0
-          },
           "complete": {
             "type": "boolean"
           },
@@ -21652,9 +21530,6 @@
           "activeDurationSec",
           "restDurationSec",
           "minimumTotalDurationSec",
-          "normalizedMet",
-          "estimatedKcalPerMin",
-          "estimatedActiveKcal",
           "complete",
           "missingInputs"
         ],

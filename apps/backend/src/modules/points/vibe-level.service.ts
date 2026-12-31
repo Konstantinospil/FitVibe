@@ -28,6 +28,9 @@ const INITIAL_VIBE_LEVEL = VIBE_LEVEL_LIMITS.initial;
 const INITIAL_RD = VIBE_LEVEL_INITIAL_RD;
 const INITIAL_VOLATILITY = VIBE_LEVEL_INITIAL_VOLATILITY;
 const VOLATILITY_ADAPTATION = 0.0833;
+/** Impact of an exercise's main Vibe; the second one counts half (ADR-085). */
+const CATALOG_VIBE_IMPACT = 0.85;
+const SECOND_VIBE_WEIGHT = 0.5;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -43,7 +46,8 @@ interface SessionMetrics {
   sessionDurationMin: number;
   averageRpe: number | null;
   maxRpe: number | null;
-  exerciseTypes: string[];
+  /** The Vibes of the exercises, with what each one is worth: 1 as main, less as second. */
+  vibeWeights: Map<DomainCode, number>;
 }
 
 function aggregateSessionMetrics(
@@ -54,7 +58,12 @@ function aggregateSessionMetrics(
   let totalDistanceM = 0;
   let totalReps = 0;
   const rpeValues: number[] = [];
-  const exerciseTypes: string[] = [];
+  const vibeWeights = new Map<DomainCode, number>();
+  const addVibe = (vibe: DomainCode | null | undefined, weight: number) => {
+    if (vibe) {
+      vibeWeights.set(vibe, Math.max(weight, vibeWeights.get(vibe) ?? 0));
+    }
+  };
 
   const startTime = session.started_at ? new Date(session.started_at).getTime() : null;
   const endTime = session.completed_at ? new Date(session.completed_at).getTime() : null;
@@ -66,10 +75,8 @@ function aggregateSessionMetrics(
 
   for (const exercise of session.exercises ?? []) {
     const metadata = exercise.exercise_id ? exerciseMetadata.get(exercise.exercise_id) : undefined;
-    const typeCode = metadata?.type_code;
-    if (typeCode) {
-      exerciseTypes.push(typeCode.toLowerCase());
-    }
+    addVibe(metadata?.main_vibe, 1);
+    addVibe(metadata?.second_vibe, SECOND_VIBE_WEIGHT);
 
     if (exercise.actual?.rpe !== undefined && exercise.actual.rpe !== null) {
       rpeValues.push(Number(exercise.actual.rpe));
@@ -122,7 +129,7 @@ function aggregateSessionMetrics(
     sessionDurationMin,
     averageRpe,
     maxRpe,
-    exerciseTypes,
+    vibeWeights,
   };
 }
 
@@ -216,17 +223,6 @@ export function detectSessionDomains(
   }
 
   // 5. Regeneration Domain
-  const hasFlexibility = metrics.exerciseTypes.some((type) =>
-    ["yoga", "pilates", "mobility"].includes(type),
-  );
-  if (hasFlexibility) {
-    impacts.push({
-      domain: "regeneration",
-      impact: 0.9,
-      reason: "Flexibility/mobility work",
-    });
-  }
-
   // Low intensity + long duration
   if (metrics.averageRpe !== null && metrics.averageRpe <= 5 && metrics.sessionDurationMin > 15) {
     const regenScore = Math.min(0.7, (6 - metrics.averageRpe) / 5);
@@ -237,33 +233,16 @@ export function detectSessionDomains(
     });
   }
 
-  // 6. Intelligence Domain
-  const hasMental = metrics.exerciseTypes.some((type) => type === "skill");
-  if (hasMental) {
-    impacts.push({
-      domain: "intelligence",
-      impact: 0.8,
-      reason: "Skill/mental training",
-    });
-  }
-
-  // Catalog vibe type_codes credit the matching domain when metrics did not already.
-  const vibeTypeCodes: readonly DomainCode[] = VIBE_DOMAIN_CODES;
+  // 6. The exercises' own Vibes, when the numbers did not credit them already (ADR-085).
   const credited = new Set(impacts.map((impact) => impact.domain));
-  for (const typeCode of new Set(metrics.exerciseTypes)) {
-    if (!(vibeTypeCodes as string[]).includes(typeCode)) {
-      continue;
+  for (const [domain, weight] of metrics.vibeWeights) {
+    if (!credited.has(domain)) {
+      impacts.push({
+        domain,
+        impact: CATALOG_VIBE_IMPACT * weight,
+        reason: `Catalog vibe: ${domain}`,
+      });
     }
-    const domain = typeCode as DomainCode;
-    if (credited.has(domain)) {
-      continue;
-    }
-    impacts.push({
-      domain,
-      impact: 0.85,
-      reason: `Catalog vibe: ${domain}`,
-    });
-    credited.add(domain);
   }
 
   // Normalize: ensure at least one domain gets credit

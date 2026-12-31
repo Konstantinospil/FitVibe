@@ -22,7 +22,7 @@ Unit.
 
 ## Evidence Required
 
-Named when the tests are written.
+MET is removed from every form. Calories aren't shown yet (#338).
 
 ## Related Artifacts
 

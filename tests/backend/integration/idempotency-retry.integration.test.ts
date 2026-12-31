@@ -14,7 +14,6 @@ import {
 import { signInNewAthlete, type SignedInAthlete } from "../test-helpers/athlete-session.js";
 
 const KEY = "retry-after-failure";
-const TYPE = { code: "retry_type", name: "Retry", description: "Added after the first try" };
 
 /** Resolves once a query in this database waits for a lock of another transaction. */
 async function waitForBlockedQuery(): Promise<void> {
@@ -38,28 +37,29 @@ describeWithTestDatabase("Integration: retry with an idempotency key", () => {
       .post("/api/v1/exercises")
       .set("Authorization", athlete.bearer)
       .set("Idempotency-Key", KEY)
-      .send({ name: "Retried", type_code: TYPE.code });
+      .send({ name: "Retried", measure: "repetition", main_vibe: "strength" });
 
   beforeAll(ensureUsernameColumnExists);
 
   beforeEach(async () => {
     await truncateAll();
     await ensureRolesSeeded();
-    await db("exercise_types").where({ code: TYPE.code }).del();
     athlete = await signInNewAthlete(app, "retry");
   }, 60_000);
 
-  afterAll(async () => {
-    await db("exercises").where({ type_code: TYPE.code }).del();
-    await db("exercise_types").where({ code: TYPE.code }).del();
-  });
-
   it("runs again after a failure, and only once after a success", async () => {
+    // The name is taken at first, and free for the second try.
+    await db("exercises").insert({
+      name: "Retried",
+      measure: "repetition",
+      main_vibe: "strength",
+      owner_id: athlete.userId,
+    });
     const failed = await create();
     expect(failed.status).toBeGreaterThanOrEqual(400);
     expect(await db("idempotency_keys").where({ key: KEY })).toEqual([]);
 
-    await db("exercise_types").insert(TYPE);
+    await db("exercises").where({ owner_id: athlete.userId }).del();
     const retried = await create();
     expect(retried.status).toBe(201);
 

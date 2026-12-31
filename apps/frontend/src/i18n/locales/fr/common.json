@@ -693,12 +693,14 @@
     },
     "filters": {
       "search": "Rechercher des exercices",
-      "type": "Type",
-      "allTypes": "Tous les types",
-      "muscleGroup": "Zone du corps",
+      "measure": "Type",
+      "allMeasures": "Tous les types",
+      "vibe": "Vibe",
+      "allVibes": "Toutes les Vibes",
+      "bodyArea": "Zone du corps",
+      "allAreas": "Toutes les zones",
       "equipment": "Équipement",
-      "tags": "Tags",
-      "allAreas": "Toutes les zones"
+      "allEquipment": "Tout équipement"
     },
     "states": {
       "loading": "Chargement des exercices…",
@@ -724,22 +726,24 @@
       "description": "Créez ou mettez à jour un exercice qui vous appartient.",
       "fields": {
         "name": "Nom",
-        "type": "Type",
-        "selectType": "Sélectionner un type",
-        "muscleGroup": "Groupe musculaire principal",
+        "measure": "Type",
+        "mainVibe": "Vibe principale",
+        "secondVibe": "Deuxième Vibe, compte pour moitié",
+        "mainBodyPart": "Partie du corps principale",
+        "auxiliaryBodyPart": "Partie du corps secondaire",
+        "choose": "À choisir",
+        "none": "Aucun",
         "equipment": "Équipement",
-        "tags": "Tags",
-        "tagsPlaceholder": "force, barre, jambes",
+        "addEquipment": "Ajouter un équipement",
+        "removeEquipment": "Retirer {{name}}",
         "description": "Description",
-        "public": "Rendre cet exercice public",
-        "metValue": "Valeur MET",
-        "secondsPerRep": "Secondes par répétition"
+        "public": "Rendre cet exercice public"
       },
       "errors": {
-        "required": "Le nom et le type sont obligatoires.",
+        "required": "Le nom, le type et la Vibe principale sont obligatoires.",
         "create": "L’exercice n’a pas pu être créé.",
         "update": "L’exercice n’a pas pu être mis à jour.",
-        "types": "Les types d’exercice n’ont pas pu être chargés."
+        "measureInUse": "Le type ne peut pas être modifié, car cet exercice fait déjà partie d’une séance."
       }
     },
     "workouts": {
@@ -1173,5 +1177,48 @@
     "done": "Afficher les exercices",
     "front": "Vue de face",
     "back": "Vue de dos"
+  },
+  "exerciseTerms": {
+    "measures": {
+      "distance_duration": "Distance et durée",
+      "duration": "Durée",
+      "repetition": "Répétitions",
+      "result": "Réussi ou non"
+    },
+    "equipment": {
+      "backpack": "Sac à dos",
+      "balance_gear": "Matériel d’équilibre",
+      "band": "Bande élastique",
+      "barbell": "Barre",
+      "bench": "Banc",
+      "bike": "Vélo",
+      "boat_or_board": "Bateau ou planche",
+      "box": "Box ou marche",
+      "cable": "Poulie",
+      "cardio_machine": "Appareil de cardio",
+      "climbing_gear": "Matériel d’escalade",
+      "climbing_wall": "Mur d’escalade",
+      "dumbbell": "Haltère",
+      "foam_roller_or_ball": "Rouleau ou balle de massage",
+      "game_or_puzzle": "Jeu ou casse-tête",
+      "horse": "Cheval",
+      "kettlebell": "Kettlebell",
+      "ladder_or_cones": "Échelle ou plots",
+      "machine": "Machine de musculation",
+      "medicine_ball": "Médecine-ball",
+      "parallel_bars": "Barres parallèles",
+      "poles": "Bâtons",
+      "pull_up_bar": "Barre de traction",
+      "rings": "Anneaux",
+      "skipping_rope": "Corde à sauter",
+      "skis_or_skates": "Skis, snowboard ou patins",
+      "sled": "Traîneau",
+      "sports_gear": "Matériel de sport",
+      "strongman_gear": "Matériel de strongman",
+      "trap_bar": "Trap bar",
+      "wall_or_obstacle": "Mur ou obstacle",
+      "water_gear": "Matériel aquatique",
+      "wheelchair": "Fauteuil roulant"
+    }
   }
 }

@@ -228,7 +228,7 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
   const start = set.status === "completed" ? set : set.planned;
   const [inputs, setInputs] = useState<SetMetricInputs>(() => toMetricInputs(start, units));
   const [message, setMessage] = useState<string | null>(null);
-  const fields = fieldsFor(set);
+  const fields = fieldsFor(position);
   const heading = useRef<HTMLHeadingElement>(null);
   const correcting = Boolean(onCancel);
   // A correction starts from the plan further down, so bring the form into view.

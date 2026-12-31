@@ -1,3 +1,4 @@
+import type { ExerciseMeasure } from "@fitvibe/contracts";
 import { apiClient } from "./httpApi";
 import type { DistanceProfile } from "../lib/units/distance";
 import type { SessionBlock, SessionSetPlannedValues, SessionWithExercises } from "./sessionApi";
@@ -14,7 +15,7 @@ export interface WorkoutCard {
   isOwner: boolean;
   plannedDurationMin: number;
   exerciseCount: number;
-  /** Exercise type codes the workout trains; mapped to Vibes for display. */
+  /** The main Vibes of its exercises. */
   typeCodes: string[];
   createdAt: string;
   updatedAt: string;
@@ -29,6 +30,7 @@ export interface WorkoutDetail extends WorkoutCard {
     typeCode: string | null;
     blockId: string | null;
     distanceProfile?: DistanceProfile | null;
+    measure?: ExerciseMeasure | null;
     sets: Array<{ order: number; planned: SessionSetPlannedValues | null }>;
   }>;
   blocks: SessionBlock[];

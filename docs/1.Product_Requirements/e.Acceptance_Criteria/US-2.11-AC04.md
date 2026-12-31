@@ -22,7 +22,9 @@ Migration + unit.
 
 ## Evidence Required
 
-Named when the tests are written.
+- `tests/backend/db/seeds/seed-files.test.ts`
+- `tests/backend/seeds/seeds.test.ts`
+- Open: the 20 former exercises that are workouts aren't offered as public workouts yet
 
 ## Related Artifacts
 

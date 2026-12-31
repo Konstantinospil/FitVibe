@@ -41,7 +41,6 @@ import {
   createExerciseSchema,
   updateExerciseSchema,
 } from "../../../apps/backend/src/modules/exercises/exercise.controller.js";
-import { CreateExerciseTypeSchema } from "../../../apps/backend/src/modules/exercise-types/exerciseTypes.controller.js";
 import { UpdateVibeformPreferencesSchema } from "../../../apps/backend/src/modules/vibeforms/vibeforms.schemas.js";
 import { ClientErrorReportSchema } from "../../../apps/backend/src/modules/client-errors/client-errors.schemas.js";
 import { SESSION_DURATION_LIMITS } from "../../../apps/backend/src/modules/sessions/sessions.schedule.js";
@@ -118,7 +117,6 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "WeightImportRequest", schema: weightImportSchema },
   { name: "CreateExerciseRequest", schema: createExerciseSchema },
   { name: "UpdateExerciseRequest", schema: updateExerciseSchema },
-  { name: "CreateExerciseTypeRequest", schema: CreateExerciseTypeSchema },
   { name: "UpdateVibeformPreferencesRequest", schema: UpdateVibeformPreferencesSchema },
   { name: "ClientErrorReportRequest", schema: ClientErrorReportSchema },
   { name: "CreateShareLinkRequest", schema: createShareLinkSchema },

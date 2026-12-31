@@ -14,7 +14,7 @@
 
 ## Criterion
 
-An exercise has exactly one type: distance/duration, duration, repetition or result. The server accepts only targets and results that fit the type: distance, time or both; time; or repetitions. A result takes no number: each set is completed or not completed. Load is accepted for every type except result. Other values are refused (`422`). The type can't be changed once the exercise is in a workout or session.
+An exercise has exactly one type: distance/duration, duration, repetition or result. The server accepts only targets and results that fit the type: distance, time or both; time; or repetitions. A result takes no number: each set is completed or not completed. Load is accepted for every type except result. Other values are refused (`422`). The sets of an interval also hold its work time (ADR-046). The type can't be changed once the exercise is in a workout or session.
 
 ## Test Method
 
@@ -22,7 +22,10 @@ Unit + integration.
 
 ## Evidence Required
 
-Named when the tests are written.
+- `tests/backend/integration/exercise-definition.integration.test.ts`
+- `tests/backend/modules/exercises/exercise.service.test.ts`
+- `tests/frontend/lib/setMetrics.test.ts`
+- `tests/frontend/lib/liveWorkout.test.ts`
 
 ## Related Artifacts
 

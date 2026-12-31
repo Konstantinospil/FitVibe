@@ -22,7 +22,7 @@ Migration.
 
 ## Evidence Required
 
-Named when the tests are written.
+- `tests/backend/integration/exercise-definition.integration.test.ts`
 
 ## Related Artifacts
 
