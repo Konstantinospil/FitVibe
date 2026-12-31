@@ -101,7 +101,9 @@ async function addClause(page) {
   const clause = page.getByLabel(label("legal.part.paragraph", { number: 1 }), { exact: true });
   await expect(clause).toBeFocused();
   for (const language of ["en", "de", "fr", "es", "el"]) {
-    await page.getByLabel(label("legal.language"), { exact: true }).selectOption(language);
+    await page
+      .getByRole("combobox", { name: label("legal.language"), exact: true })
+      .selectOption(language);
     await expect(clause).toHaveAttribute("lang", language);
     await clause.fill(`${CLAUSE} ${language}`);
     const save = page.getByRole("button", { name: label("legal.saveDraft") });
