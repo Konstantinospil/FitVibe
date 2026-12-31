@@ -14,7 +14,7 @@
 
 ## Criterion
 
-Exercises can be filtered by type, Vibe, body part and equipment, and the filters can be combined. Vibe and body part match the main and the second value; exercises with the main value come first. Equipment is a list of fixed values, named in all five languages. A body part can also be chosen on a drawing of the body, front and back, by touch, mouse or keyboard.
+Exercises can be filtered by type, Vibe, body part and equipment, and the filters can be combined. Vibe and body part match the main and the second value; exercises with the main value come first. Equipment is a list of fixed values, named in all five languages. A body part can also be chosen on a drawing of the body, front and back, by touch or mouse. A list next to the drawing offers the same areas for keyboard and screen reader.
 
 ## Test Method
 

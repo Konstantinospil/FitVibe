@@ -1,6 +1,6 @@
 # Exercises
 
-**Status:** Definition decided on 2026-12-30 and 2026-12-31. The body map is being built; the rest is not built yet  
+**Status:** Definition decided on 2026-12-30 and 2026-12-31. The body map is built in its own pull request; the rest is not built yet  
 **Last checked against the app:** 2026-12-31 (2.6.1)  
 **Requirements:** [FR-010](../1.Product_Requirements/a.Requirements/FR-010-exercise-library.md)  
 **Stories:** [US-2.7](../1.Product_Requirements/d.User_stories/US-2.7-exercise-photos-and-instructions.md), [US-2.8](../1.Product_Requirements/d.User_stories/US-2.8-public-exercises-and-reports.md), [US-2.10](../1.Product_Requirements/d.User_stories/US-2.10-editors-that-fit-the-exercise.md), [US-2.11](../1.Product_Requirements/d.User_stories/US-2.11-what-an-exercise-is.md)  
@@ -102,7 +102,7 @@ By type: 109 repetition, 72 duration, 43 distance/duration, 25 result. Skipping 
 
 ## What's built
 
-Nothing of this. Today, an exercise has one of 24 types, a muscle group, equipment and tags as free text, and a MET value. See [Library](./library.md), "Rules today".
+Only the body map, in its own pull request: on the Library's Exercises tab, it filters by today's muscle groups. Nothing else is built. Today, an exercise has one of 24 types, a muscle group, equipment and tags as free text, and a MET value. See [Library](./library.md), "Rules today".
 
 ## Before release
 
