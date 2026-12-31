@@ -1,7 +1,7 @@
 import type React from "react";
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, Eye, Pencil, Plus } from "lucide-react";
+import { Archive, Eye, Pencil, PersonStanding, Plus } from "lucide-react";
 import { Button, InputControl, SelectControl } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -15,6 +15,7 @@ import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPan
 import { TrainingPanel, TrainingSummaryCard } from "../components/composites/TrainingSurface";
 import { LazyWorkoutEditor } from "../components/composites/LazyWorkoutEditor";
 import OptionSwitch from "../components/composites/OptionSwitch";
+import { BODY_AREAS, bodyAreaNameKey, isBodyArea, type BodyArea } from "../constants/bodyAreas";
 import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
 import { logger } from "../utils/logger";
 
@@ -24,6 +25,10 @@ const LibraryWorkouts = lazy(async () => ({
 }));
 const LibraryBookmarks = lazy(async () => ({
   default: (await import("../components/composites/LibraryBookmarks")).LibraryBookmarks,
+}));
+
+const BodyMapDialog = lazy(async () => ({
+  default: (await import("../components/composites/BodyMapDialog")).BodyMapDialog,
 }));
 
 const PAGE_SIZE = 20;
@@ -47,7 +52,10 @@ const Library: React.FC = () => {
     setSearchParams(next === "exercises" ? {} : { tab: next }, { replace: true });
   const [search, setSearch] = useState("");
   const [typeCode, setTypeCode] = useState("");
-  const [muscleGroup, setMuscleGroup] = useState("");
+  const [bodyArea, setBodyArea] = useState<BodyArea | null>(null);
+  const [bodyMapOpen, setBodyMapOpen] = useState(false);
+  // Stable: the dialog moves the focus again whenever its close handler changes.
+  const closeBodyMap = useCallback(() => setBodyMapOpen(false), []);
   const [equipment, setEquipment] = useState("");
   const [tags, setTags] = useState("");
   const [offset, setOffset] = useState(0);
@@ -80,7 +88,7 @@ const Library: React.FC = () => {
       "exercises",
       search,
       typeCode,
-      muscleGroup,
+      bodyArea,
       equipment,
       tagList.join(","),
       offset,
@@ -90,7 +98,7 @@ const Library: React.FC = () => {
       listExercises({
         q: search.trim() || undefined,
         type_code: typeCode || undefined,
-        muscle_group: muscleGroup.trim() || undefined,
+        muscle_group: bodyArea ?? undefined,
         equipment: equipment.trim() || undefined,
         tags: tagList.length ? tagList : undefined,
         limit: PAGE_SIZE,
@@ -117,7 +125,7 @@ const Library: React.FC = () => {
 
   useEffect(() => {
     setOffset(0);
-  }, [search, typeCode, muscleGroup, equipment, tags]);
+  }, [search, typeCode, bodyArea, equipment, tags]);
 
   const source = (exercise: Exercise) =>
     exercise.owner_id === null ? "global" : exercise.owner_id === userId ? "mine" : "public";
@@ -219,10 +227,17 @@ const Library: React.FC = () => {
 
               <label className="form-label">
                 <span className="form-label-text">{t("librarySurface.filters.muscleGroup")}</span>
-                <InputControl
-                  value={muscleGroup}
-                  onChange={(e) => setMuscleGroup(e.target.value)}
-                />
+                <SelectControl
+                  value={bodyArea ?? ""}
+                  onChange={(e) => setBodyArea(isBodyArea(e.target.value) ? e.target.value : null)}
+                >
+                  <option value="">{t("librarySurface.filters.allAreas")}</option>
+                  {BODY_AREAS.map((area) => (
+                    <option key={area} value={area}>
+                      {t(bodyAreaNameKey(area))}
+                    </option>
+                  ))}
+                </SelectControl>
               </label>
 
               <label className="form-label">
@@ -235,6 +250,16 @@ const Library: React.FC = () => {
                 <InputControl value={tags} onChange={(e) => setTags(e.target.value)} />
               </label>
             </div>
+            <FormActions>
+              <Button
+                size="sm"
+                variant="secondary"
+                leadingIcon={<PersonStanding />}
+                onClick={() => setBodyMapOpen(true)}
+              >
+                {t("bodyMap.open")}
+              </Button>
+            </FormActions>
           </TrainingPanel>
 
           <TrainingPanel title={t("librarySurface.sections.exercises")}>
@@ -316,6 +341,12 @@ const Library: React.FC = () => {
             )}
           </TrainingPanel>
         </>
+      ) : null}
+
+      {bodyMapOpen ? (
+        <Suspense fallback={null}>
+          <BodyMapDialog value={bodyArea} onChange={setBodyArea} onClose={closeBodyMap} />
+        </Suspense>
       ) : null}
 
       <ExerciseCreator

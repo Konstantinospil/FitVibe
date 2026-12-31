@@ -702,9 +702,10 @@
       "search": "Search exercises",
       "type": "Type",
       "allTypes": "All types",
-      "muscleGroup": "Muscle group",
+      "muscleGroup": "Body area",
       "equipment": "Equipment",
-      "tags": "Tags"
+      "tags": "Tags",
+      "allAreas": "All areas"
     },
     "states": {
       "loading": "Loading exercises…",
@@ -1170,5 +1171,13 @@
       "WEIGHT_IMPORT_TOO_LONG": "The file is too long. Split it into smaller files.",
       "failed": "The file couldn't be processed. Try again."
     }
+  },
+  "bodyMap": {
+    "open": "Choose on the body",
+    "title": "Choose a body area",
+    "hint": "Tap the drawing or use the list.",
+    "done": "Show exercises",
+    "front": "Front view",
+    "back": "Back view"
   }
 }

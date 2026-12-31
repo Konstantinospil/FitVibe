@@ -109,6 +109,30 @@ describe("Library", () => {
       </QueryClientProvider>,
     );
 
+  it("filters by the area chosen on the body map (US-2.11-AC03)", async () => {
+    renderLibrary();
+    await screen.findByText("Global");
+    fireEvent.click(screen.getByRole("button", { name: "bodyMap.open" }));
+    await screen.findByRole("dialog");
+    fireEvent.click(document.querySelector('[data-side="front"] [data-area="chest"]')!);
+    await waitFor(() =>
+      expect(api.listExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ muscle_group: "chest", offset: 0 }),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "bodyMap.done" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    const filter = screen.getByRole("combobox", { name: "librarySurface.filters.muscleGroup" });
+    expect(filter).toHaveValue("chest");
+    fireEvent.change(filter, { target: { value: "" } });
+    await waitFor(() =>
+      expect(api.listExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ muscle_group: undefined }),
+      ),
+    );
+  });
+
   it("renders global, owned and public exercises distinctly", async () => {
     renderLibrary();
     expect(await screen.findByText("Global")).toBeInTheDocument();
