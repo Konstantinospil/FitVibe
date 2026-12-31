@@ -17257,6 +17257,9 @@
             "type": "string",
             "enum": ["bio", "perf"]
           },
+          "key": {
+            "type": "string"
+          },
           "label": {
             "type": "string"
           },
@@ -17278,6 +17281,7 @@
         "required": [
           "id",
           "category",
+          "key",
           "label",
           "unitType",
           "granularity",

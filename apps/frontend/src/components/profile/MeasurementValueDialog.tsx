@@ -6,14 +6,13 @@ import { Button, InputControl } from "@fitvibe/ui";
 import { FormActions, FormFeedback, FormStack } from "../composites/FormStack";
 import { UnitField } from "../composites/UnitField";
 import { Modal } from "../composites/Modal";
-import { bodyWeightFieldUnits } from "../../lib/units/bodyWeight";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { CURRENT_USER_QUERY_KEY } from "../../lib/auth/useCurrentUserId";
 import {
   formatMeasuredOn,
   formatMeasurement,
-  inStones,
   measurementUnit,
+  pairedUnits,
   toStoredMeasurement,
   type AthleteUnits,
 } from "../../lib/measurements/format";
@@ -60,6 +59,7 @@ export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
   const { minValue: min, maxValue: max } = attribute;
   const kind = { ...attribute, category };
   const unit = measurementUnit(kind, units);
+  const pair = pairedUnits(kind, units);
   const show = (number: number, mode?: "up" | "down") =>
     formatMeasurement(kind, number, units, i18n.language, mode);
   const range =
@@ -117,10 +117,10 @@ export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
     <Modal open width="md" title={attribute.label} onClose={onClose}>
       <FormStack as="div">
         <FormStack onSubmit={submit} noValidate>
-          {inStones(kind, units) ? (
+          {pair ? (
             <UnitField
               label={t("measurements.value", { unit })}
-              units={bodyWeightFieldUnits("st")}
+              units={pair}
               value={value}
               onChange={change}
               invalid={invalid}

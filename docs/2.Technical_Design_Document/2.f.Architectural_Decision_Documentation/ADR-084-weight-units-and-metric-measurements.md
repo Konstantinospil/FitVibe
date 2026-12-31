@@ -28,7 +28,7 @@ Body measurements broke the rule that everything is stored in metric units. An a
 
 3. **Stones are for body weight only,** entered and shown with pounds (11 st 6 lb). Plates and dumbbells are not marked in stones.
 4. **Measurement definitions are metric.** A length is in mm, cm, m or km, a weight in g or kg, a volume in ml or l. Each definition has one range. Kinds without an imperial counterpart keep a free unit.
-5. **An imperial athlete sees lengths in inches, yards or miles,** and types them so. Volumes stay in litres, because the US and the imperial gallon differ.
+5. **An imperial athlete sees lengths in inches, yards or miles, and height in feet and inches,** and types them so. Volumes stay in litres, because the US and the imperial gallon differ.
 6. **Registration asks for the system first,** then for weight and an optional height in its units. With imperial, the athlete also picks pounds or stones; height is in feet and inches. Changing the units converts what was typed. The API receives kilograms and centimetres, plus the choices, which become the athlete's preferences. Height is optional because nothing at sign-up depends on it; it sharpens the VibeForm and the BMI.
 
 ## Consequences

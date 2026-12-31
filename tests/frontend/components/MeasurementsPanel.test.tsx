@@ -135,6 +135,48 @@ describe("MeasurementsPanel", () => {
     );
   });
 
+  it("shows and takes height in feet and inches for an imperial athlete (ADR-084)", async () => {
+    vi.mocked(api.listEnabledMeasurementAttributes).mockResolvedValue([
+      attribute({
+        id: "height",
+        key: "height_cm",
+        label: "Height",
+        minValue: 120,
+        maxValue: 230,
+        latestValue: {
+          attributeId: "height",
+          valueNumber: 175.26,
+          measuredAt: "2026-12-01T12:00:00Z",
+        },
+      }),
+    ]);
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
+      ...METRIC,
+      measurementSystem: "imperial",
+    });
+    await client.invalidateQueries();
+    expect(await screen.findByText(/measurements\.entry:5 ft 9 in/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "measurements.addFor:Height" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByText("measurements.range:3 ft 11.3 in,7 ft 6.5 in"),
+    ).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByRole("spinbutton", { name: / ft$/ }), {
+      target: { value: "5" },
+    });
+    fireEvent.change(within(dialog).getByRole("spinbutton", { name: / in$/ }), {
+      target: { value: "10" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "measurements.save" }));
+    await waitFor(() =>
+      expect(api.addMeasurementValue).toHaveBeenCalledWith("bio", "height", {
+        valueNumber: 177.8,
+        measuredAt: undefined,
+      }),
+    );
+  });
+
   it("finds a hidden measurement and shows it", async () => {
     vi.mocked(api.listMeasurementAttributes).mockResolvedValue([
       attribute(),

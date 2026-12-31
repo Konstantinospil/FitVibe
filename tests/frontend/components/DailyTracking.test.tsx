@@ -455,6 +455,7 @@ describe("daily tracking", () => {
         {
           id: "m",
           category: "bio",
+          key: "weight_kg",
           label: "Weight",
           unitType: "weight",
           granularity: "kg",

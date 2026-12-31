@@ -1,11 +1,12 @@
 import type { MeasurementAttribute, MeasurementCategory } from "../../services/measurementsApi";
 import { roundTo, type RoundingMode } from "../math/round";
 import {
+  bodyWeightFieldUnits,
   bodyWeightKg,
-  bodyWeightUnitLabel,
   formatBodyWeight,
   type BodyWeightUnit,
 } from "../units/bodyWeight";
+import { formatHeight, heightCm, heightUnits } from "../units/height";
 import { KG_PER_LB, SHOWN_LB_DECIMALS, type LoadUnit, type MeasurementSystem } from "../units/load";
 
 /** Catalogue granularity codes that read better as a symbol. */
@@ -23,8 +24,14 @@ export interface AthleteUnits {
   system: MeasurementSystem;
 }
 
-/** What decides how a value is shown: its kind, and whether it is a body or a lifted weight. */
-export interface MeasurementKind extends Pick<MeasurementAttribute, "unitType" | "granularity"> {
+/** The catalogue's body height; other lengths are in inches, not feet. */
+const HEIGHT_KEY = "height_cm";
+
+/** What decides how a value is shown: its kind, and whether it is a height, a body or a lift. */
+export interface MeasurementKind extends Pick<
+  MeasurementAttribute,
+  "key" | "unitType" | "granularity"
+> {
   category: MeasurementCategory;
 }
 
@@ -68,13 +75,23 @@ function scaleFor(kind: MeasurementKind, units: AthleteUnits): Scale {
   );
 }
 
-/** Whether a value is entered as stones and pounds. */
-export const inStones = (kind: MeasurementKind, units: AthleteUnits): boolean =>
+const inStones = (kind: MeasurementKind, units: AthleteUnits): boolean =>
   weightUnit(kind, units) === "st";
+
+const inFeet = (kind: MeasurementKind, units: AthleteUnits): boolean =>
+  kind.key === HEIGHT_KEY && kind.granularity === "cm" && units.system === "imperial";
+
+/** The two units of a value entered as stones and pounds or feet and inches; null for others. */
+export function pairedUnits(kind: MeasurementKind, units: AthleteUnits): readonly string[] | null {
+  if (inStones(kind, units)) {
+    return bodyWeightFieldUnits("st");
+  }
+  return inFeet(kind, units) ? heightUnits("imperial") : null;
+}
 
 /** The unit in which the athlete enters and sees a measurement; stored values are metric. */
 export function measurementUnit(kind: MeasurementKind, units: AthleteUnits): string {
-  return inStones(kind, units) ? bodyWeightUnitLabel("st") : scaleFor(kind, units).symbol;
+  return pairedUnits(kind, units)?.join(", ") ?? scaleFor(kind, units).symbol;
 }
 
 /** A stored value in the athlete's unit; `mode` rounds a limit inwards. */
@@ -87,6 +104,9 @@ export function formatMeasurement(
 ): string {
   if (inStones(kind, units)) {
     return formatBodyWeight(value, "st", language, mode);
+  }
+  if (inFeet(kind, units)) {
+    return formatHeight(value, "imperial", language, mode);
   }
   const { symbol, size, decimals } = scaleFor(kind, units);
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: decimals });
@@ -103,6 +123,9 @@ export function toStoredMeasurement(
 ): number | null {
   if (inStones(kind, units)) {
     return bodyWeightKg(text, "st");
+  }
+  if (inFeet(kind, units)) {
+    return heightCm(text, "imperial");
   }
   const value = text.trim() === "" ? Number.NaN : Number(text);
   const { size } = scaleFor(kind, units);

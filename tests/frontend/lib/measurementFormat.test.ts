@@ -16,10 +16,12 @@ const kind = (
   category: MeasurementKind["category"],
   unitType: MeasurementKind["unitType"],
   granularity: string,
-): MeasurementKind => ({ category, unitType, granularity });
+  key = "other",
+): MeasurementKind => ({ category, key, unitType, granularity });
 const BODY = kind("bio", "weight", "kg");
 const SQUAT = kind("perf", "weight", "kg");
 const WAIST = kind("bio", "length", "cm");
+const HEIGHT = kind("bio", "length", "cm", "height_cm");
 const RUN = kind("perf", "length", "m");
 
 describe("measurements in the athlete's units (ADR-084)", () => {
@@ -32,6 +34,8 @@ describe("measurements in the athlete's units (ADR-084)", () => {
     [SQUAT, AMERICAN, 100, "220.5 lb"],
     [WAIST, METRIC, 82, "82 cm"],
     [WAIST, BRITISH, 82, "32.28 in"],
+    [HEIGHT, METRIC, 175.26, "175.26 cm"],
+    [HEIGHT, AMERICAN, 175.26, "5 ft 9 in"],
     [RUN, AMERICAN, 2400, "2,624.67 yd"],
     [kind("bio", "percentage", "pct"), AMERICAN, 18, "18 %"],
     // Minutes, not metres: the kind decides, not the letter.
@@ -44,6 +48,8 @@ describe("measurements in the athlete's units (ADR-084)", () => {
     expect(toStoredMeasurement(WAIST, "32", AMERICAN)).toBe(81.28);
     expect(toStoredMeasurement(SQUAT, "225", AMERICAN)).toBe(102.0583);
     expect(toStoredMeasurement(BODY, "11/6", BRITISH)).toBe(72.57);
+    expect(toStoredMeasurement(HEIGHT, "5/9", AMERICAN)).toBe(175.26);
+    expect(toStoredMeasurement(HEIGHT, "175", METRIC)).toBe(175);
     expect(toStoredMeasurement(WAIST, "82", METRIC)).toBe(82);
     expect(toStoredMeasurement(WAIST, "", AMERICAN)).toBeNull();
   });
@@ -56,6 +62,7 @@ describe("measurements in the athlete's units (ADR-084)", () => {
 
   it("names the unit of a field", () => {
     expect(measurementUnit(BODY, BRITISH)).toBe("st, lb");
+    expect(measurementUnit(HEIGHT, AMERICAN)).toBe("ft, in");
     expect(measurementUnit(WAIST, AMERICAN)).toBe("in");
   });
 });

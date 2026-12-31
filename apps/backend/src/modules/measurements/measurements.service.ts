@@ -151,6 +151,7 @@ export async function listMeasurementsInRange(
               {
                 id: value.id,
                 category,
+                key: attribute.key,
                 label: attribute.label,
                 unitType: attribute.unit_type,
                 granularity: attribute.granularity,

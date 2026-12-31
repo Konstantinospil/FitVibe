@@ -25,6 +25,7 @@ export interface Fast {
 export interface RecordedMeasurement {
   id: string;
   category: "bio" | "perf";
+  key: string;
   label: string;
   unitType: MeasurementUnitType;
   granularity: string;
