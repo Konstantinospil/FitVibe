@@ -20,6 +20,7 @@ jest.mock("../../../../apps/backend/src/modules/legal/legal.repository.js", () =
   getActiveLegalTranslationRows: jest.fn(),
   getCurrentLegalVersion: jest.fn(),
   getLatestAcceptanceForDocument: jest.fn(),
+  getLatestDraftRevisions: jest.fn(() => Promise.resolve([])),
   getLatestRequiredLegalVersion: jest.fn(),
   getLegalSnapshot: jest.fn(),
   getLegalVersionById: jest.fn(),
@@ -86,9 +87,7 @@ describe("legal publication invariants", () => {
   });
 
   it("rejects unsupported translation languages before authoring file access", async () => {
-    jest.mocked(withLegalTransaction).mockImplementation(async (work) =>
-      work({} as never),
-    );
+    jest.mocked(withLegalTransaction).mockImplementation(async (work) => work({} as never));
     jest.mocked(getActiveLegalTranslationRows).mockResolvedValue([
       {
         language: "../../outside",
@@ -205,10 +204,7 @@ describe("legal publication invariants", () => {
     });
 
     await expect(
-      legalVersionSatisfiesCurrentRequirement(
-        "cookie",
-        "44444444-4444-4444-8444-444444444444",
-      ),
+      legalVersionSatisfiesCurrentRequirement("cookie", "44444444-4444-4444-8444-444444444444"),
     ).resolves.toBe(true);
   });
 });

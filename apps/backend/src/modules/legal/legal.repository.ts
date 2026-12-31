@@ -6,12 +6,17 @@ import type {
   LegalDocumentSnapshotRow,
   LegalDocumentType,
   LegalDocumentVersionRow,
+  LegalDraftRevisionRow,
   LegalUserAction,
 } from "./legal.types.js";
 
 const VERSION_TABLE = "legal_document_versions";
 const SNAPSHOT_TABLE = "legal_document_snapshots";
 const ACCEPTANCE_TABLE = "legal_document_acceptances";
+const DRAFT_TABLE = "legal_draft_revisions";
+/** How many changes of a document can be undone. */
+const DRAFT_HISTORY_LENGTH = 50;
+const CURRENT_AND_PREVIOUS = 2;
 
 export async function withLegalTransaction<T>(
   work: (trx: Knex.Transaction) => Promise<T>,
@@ -162,6 +167,42 @@ export async function insertLegalVersion(
     .insert(row)
     .returning("*")) as LegalDocumentVersionRow[];
   return created;
+}
+
+/** The current state of a draft, then the one that undoing the last change brings back. */
+export async function getLatestDraftRevisions(
+  documentType: LegalDocumentType,
+  trx?: Knex.Transaction,
+): Promise<LegalDraftRevisionRow[]> {
+  return (trx ?? db)<LegalDraftRevisionRow>(DRAFT_TABLE)
+    .where({ document_type: documentType })
+    .orderBy("id", "desc")
+    .limit(CURRENT_AND_PREVIOUS)
+    .select("*");
+}
+
+/** Saves a new state of a draft and forgets the states beyond the history. */
+export async function insertDraftRevision(
+  row: Omit<LegalDraftRevisionRow, "id" | "created_at">,
+  trx: Knex.Transaction,
+): Promise<void> {
+  await trx(DRAFT_TABLE).insert(row);
+  await trx(DRAFT_TABLE)
+    .where({ document_type: row.document_type })
+    .whereNotIn(
+      "id",
+      trx(DRAFT_TABLE)
+        .where({ document_type: row.document_type })
+        .orderBy("id", "desc")
+        // The state before the oldest change stays, so that change can be undone too.
+        .limit(DRAFT_HISTORY_LENGTH + 1)
+        .select("id"),
+    )
+    .del();
+}
+
+export async function deleteDraftRevision(id: string, trx: Knex.Transaction): Promise<void> {
+  await trx(DRAFT_TABLE).where({ id }).del();
 }
 
 export async function insertLegalSnapshot(

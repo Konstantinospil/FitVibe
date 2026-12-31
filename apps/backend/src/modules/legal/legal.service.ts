@@ -1,27 +1,43 @@
 import crypto from "node:crypto";
-import * as fs from "node:fs";
-import * as path from "node:path";
 import type { Knex } from "knex";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { getParameters } from "../parameters/parameters.runtime.js";
+import { loadAuthoringDocument } from "./legal.authoring.js";
+import {
+  alignStructure,
+  allowsChange,
+  changeStructure,
+  changeText,
+  documentPart,
+  findNode,
+  isDocumentKey,
+  missingTexts,
+  replaceDocumentPart,
+  toDraftNodes,
+  type LegalDraftNode,
+  type LegalStructureChange,
+  type LegalTexts,
+} from "./legal.structure.js";
 import { listPassages, putInValues, unknownTokens, type LegalTextPassage } from "./legal.texts.js";
 import {
   getLegalDocumentDefinition,
-  getLegalLanguageDefinition,
   LEGAL_DOCUMENT_TYPES,
   SUPPORTED_LEGAL_LANGUAGES,
   toSupportedLegalLanguage,
 } from "./legal.registry.js";
 import type { SupportedLegalLanguage } from "./legal.registry.js";
 import {
+  deleteDraftRevision,
   getActiveLegalTranslationRows,
   getCurrentLegalVersion,
   getLatestAcceptanceForDocument,
+  getLatestDraftRevisions,
   getLatestRequiredLegalVersion,
   getLegalSnapshot,
   getLegalVersionById,
   getVersionStringsByPrefix,
+  insertDraftRevision,
   insertLegalSnapshot,
   insertLegalVersion,
   listLegalVersions,
@@ -95,34 +111,6 @@ function setNestedValue(
     current = current[key] as Record<string, unknown>;
   }
   current[pathParts[pathParts.length - 1]] = value;
-}
-
-function loadAuthoringDocument(
-  documentType: LegalDocumentType,
-  language: SupportedLegalLanguage,
-): Record<string, unknown> | null {
-  const { filename } = getLegalDocumentDefinition(documentType);
-  const { directory } = getLegalLanguageDefinition(language);
-  const candidates = [
-    path.resolve(process.cwd(), "legal-authoring-locales", directory, filename),
-    path.resolve(process.cwd(), "apps", "frontend", "src", "i18n", "locales", directory, filename),
-    path.resolve(process.cwd(), "..", "frontend", "src", "i18n", "locales", directory, filename),
-  ];
-
-  for (const candidate of candidates) {
-    try {
-      if (!fs.existsSync(candidate)) {
-        continue;
-      }
-      const parsed = JSON.parse(fs.readFileSync(candidate, "utf8")) as unknown;
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
-      }
-    } catch {
-      // Try the next candidate. Publication will fail below if no source is available.
-    }
-  }
-  return null;
 }
 
 function cloneDocument(value: Record<string, unknown>): Record<string, unknown> {
@@ -207,16 +195,23 @@ export async function publishLegalDocument(
   const publication = await withLegalTransaction(async (trx) => {
     await lockLegalDocument(input.documentType, trx);
 
-    const rows = await getActiveLegalTranslationRows(input.documentType, trx);
-    if (rows.length === 0) {
+    const { drafts, revision, rowCount } = await loadDrafts(input.documentType, trx);
+    if (rowCount === 0 && revision === UNCHANGED_REVISION) {
       throw new HttpError(
         409,
         "LEGAL_TRANSLATIONS_EMPTY",
         "Cannot publish a legal document without active translations",
       );
     }
-
-    const drafts = buildSnapshots(input.documentType, rows);
+    for (const [language, content] of drafts) {
+      const [missing] = missingTexts(toDraftNodes(documentPart(content)));
+      if (missing !== undefined) {
+        throw new HttpError(409, "LEGAL_TEXT_MISSING", `Empty text ${missing} (${language})`, {
+          language,
+          path: missing,
+        });
+      }
+    }
     const unknown = [...drafts.values()].flatMap((content) =>
       listPassages(content).flatMap(({ value }) => unknownTokens(value)),
     );
@@ -303,41 +298,155 @@ function authoredContent(
   return authored && putInValues(authored, getParameters(), language);
 }
 
-async function loadDrafts(documentType: LegalDocumentType, trx?: Knex.Transaction) {
-  return buildSnapshots(documentType, await getActiveLegalTranslationRows(documentType, trx));
+/** The revision of a draft that nobody has changed in the Backoffice yet. */
+const UNCHANGED_REVISION = 0;
+
+interface LoadedDrafts {
+  revision: number;
+  canUndo: boolean;
+  /** Everything a publication holds: the document and the labels that share its file. */
+  drafts: Map<SupportedLegalLanguage, Record<string, unknown>>;
+  /** The document alone, with the same structure in every language. */
+  documents: LegalTexts<SupportedLegalLanguage>;
+  rowCount: number;
 }
 
-/** The passages of a draft in one language, with the names of the values they quote. */
+/**
+ * A draft starts from the text that came with the app and the translations. The first
+ * change in the Backoffice copies it, and from then on the copy is the draft (ADR-086).
+ */
+async function loadDrafts(
+  documentType: LegalDocumentType,
+  trx?: Knex.Transaction,
+): Promise<LoadedDrafts> {
+  const [rows, [current, previous]] = await Promise.all([
+    getActiveLegalTranslationRows(documentType, trx),
+    getLatestDraftRevisions(documentType, trx),
+  ]);
+  const authored = buildSnapshots(documentType, rows);
+  const documents = alignStructure(
+    current?.content ??
+      (Object.fromEntries(
+        [...authored].map(([language, content]) => [language, documentPart(content)]),
+      ) as LegalTexts<SupportedLegalLanguage>),
+  );
+  return {
+    revision: current ? Number(current.id) : UNCHANGED_REVISION,
+    canUndo: previous !== undefined,
+    drafts: new Map(
+      [...authored].map(([language, content]) => [
+        language,
+        replaceDocumentPart(content, documents[language]),
+      ]),
+    ),
+    documents,
+    rowCount: rows.length,
+  };
+}
+
+export interface LegalDraft {
+  /** Sent back with a change, so nobody overwrites the work of someone else. */
+  revision: number;
+  canUndo: boolean;
+  nodes: LegalDraftNode[];
+  /** Texts of the app in the same file; the app shows a change without a publication. */
+  labels: LegalTextPassage[];
+  /** How many texts are still empty, per language that has any. */
+  missing: Partial<Record<SupportedLegalLanguage, number>>;
+}
+
+/** A draft in one language, with the names of the values it quotes. */
 export async function getLegalDraft(
   documentType: LegalDocumentType,
   language: SupportedLegalLanguage,
-): Promise<LegalTextPassage[]> {
-  return listPassages((await loadDrafts(documentType)).get(language) ?? {});
+): Promise<LegalDraft> {
+  const { revision, canUndo, documents, drafts } = await loadDrafts(documentType);
+  const labels = Object.entries(drafts.get(language) ?? {}).filter(([key]) => !isDocumentKey(key));
+  return {
+    revision,
+    canUndo,
+    nodes: toDraftNodes(documents[language]),
+    labels: listPassages(Object.fromEntries(labels)),
+    missing: Object.fromEntries(
+      Object.entries(documents)
+        .map(([code, document]) => [code, missingTexts(toDraftNodes(document)).length] as const)
+        .filter(([, count]) => count > 0),
+    ),
+  };
 }
+
+function assertCurrentRevision(expected: number, actual: number): void {
+  if (expected !== actual) {
+    throw new HttpError(409, "LEGAL_DRAFT_CHANGED", "Someone else changed the draft");
+  }
+}
+
+interface DraftChange<T> {
+  result: T;
+  /** The new draft; left out when nothing in the document changed. */
+  documents?: LegalTexts<SupportedLegalLanguage>;
+}
+
+/** Runs one change of a draft alone, from the revision that the person saw. */
+async function changeDraft<T>(
+  documentType: LegalDocumentType,
+  revision: number,
+  userId: string,
+  change: (loaded: LoadedDrafts, trx: Knex.Transaction) => DraftChange<T> | Promise<DraftChange<T>>,
+): Promise<T> {
+  return withLegalTransaction(async (trx) => {
+    await lockLegalDocument(documentType, trx);
+    const loaded = await loadDrafts(documentType, trx);
+    assertCurrentRevision(revision, loaded.revision);
+    const { result, documents } = await change(loaded, trx);
+    if (documents) {
+      const row = { document_type: documentType, created_by: userId };
+      if (loaded.revision === UNCHANGED_REVISION) {
+        await insertDraftRevision({ ...row, content: loaded.documents }, trx);
+      }
+      await insertDraftRevision({ ...row, content: documents }, trx);
+    }
+    return result;
+  });
+}
+
+const textNotFound = () =>
+  new HttpError(404, "LEGAL_TEXT_NOT_FOUND", "The document has no such passage");
 
 /** Saves one passage of a draft. Readers see it only after the next publication. */
 export async function updateLegalDraft(
   documentType: LegalDocumentType,
   language: SupportedLegalLanguage,
-  passage: LegalTextPassage,
+  { revision, ...passage }: LegalTextPassage & { revision: number },
   userId: string,
 ): Promise<void> {
-  const existing = (await getLegalDraft(documentType, language)).find(
-    ({ path: existingPath }) => existingPath === passage.path,
-  );
-  if (!existing) {
-    throw new HttpError(404, "LEGAL_TEXT_NOT_FOUND", "The document has no such passage");
-  }
   const [unknown] = unknownTokens(passage.value);
   if (unknown !== undefined) {
     throw new HttpError(400, "LEGAL_TEXT_UNKNOWN_VALUE", `Unknown value ${unknown}`, {
       name: unknown,
     });
   }
-  await withLegalTransaction(async (trx) => {
-    await lockLegalDocument(documentType, trx);
-    await saveLegalTranslation(documentType, language, passage.path, passage.value, userId, trx);
-  });
+  const oldValue = await changeDraft(
+    documentType,
+    revision,
+    userId,
+    async ({ documents, drafts }, trx) => {
+      const document = documents[language];
+      const existing = findNode(toDraftNodes(document), passage.path)?.value;
+      if (existing !== undefined) {
+        const changed = changeText(document, passage.path, passage.value);
+        return { result: existing, documents: { ...documents, [language]: changed } };
+      }
+      const label = isDocumentKey(passage.path.split(".")[0])
+        ? undefined
+        : listPassages(drafts.get(language)).find(({ path }) => path === passage.path);
+      if (!label) {
+        throw textNotFound();
+      }
+      await saveLegalTranslation(documentType, language, passage.path, passage.value, userId, trx);
+      return { result: label.value };
+    },
+  );
   await insertAudit({
     actorUserId: userId,
     entityType: "legal_document_draft",
@@ -347,9 +456,67 @@ export async function updateLegalDraft(
       documentType,
       language,
       path: passage.path,
-      oldValue: existing.value,
+      oldValue,
       newValue: passage.value,
     },
+  });
+}
+
+/** Adds, removes or moves a part of a draft in every language, and says where it is now. */
+export async function restructureLegalDraft(
+  documentType: LegalDocumentType,
+  { revision, ...change }: LegalStructureChange & { revision: number },
+  userId: string,
+): Promise<{ path: string }> {
+  const { removed, path } = await changeDraft(documentType, revision, userId, ({ documents }) => {
+    const texts = Object.entries(documents).map(
+      ([language, document]) => [language, findNode(toDraftNodes(document), change.path)] as const,
+    );
+    const [, node] = texts[0];
+    if (!node) {
+      throw textNotFound();
+    }
+    if (!allowsChange(node, change)) {
+      throw new HttpError(409, "LEGAL_STRUCTURE_INVALID", "This part can't be changed like that");
+    }
+    const changed = changeStructure(documents, change);
+    const removed = Object.fromEntries(
+      texts.map(([language, part]) => [language, part ? listNodeTexts(part) : []]),
+    );
+    return { documents: changed.texts, result: { removed, path: changed.path } };
+  });
+  await insertAudit({
+    actorUserId: userId,
+    entityType: "legal_document_draft",
+    action: "restructure",
+    entityId: userId,
+    metadata: { documentType, ...change, ...(change.action === "remove" ? { removed } : {}) },
+  });
+  return { path };
+}
+
+const listNodeTexts = (node: LegalDraftNode): string[] =>
+  node.value === undefined ? (node.children ?? []).flatMap(listNodeTexts) : [node.value];
+
+/** Takes back the last change of a draft, also one made before a publication. */
+export async function undoLegalDraftChange(
+  documentType: LegalDocumentType,
+  revision: number,
+  userId: string,
+): Promise<void> {
+  await changeDraft(documentType, revision, userId, async ({ canUndo }, trx) => {
+    if (!canUndo) {
+      throw new HttpError(409, "LEGAL_NOTHING_TO_UNDO", "The draft has no change to undo");
+    }
+    await deleteDraftRevision(String(revision), trx);
+    return { result: undefined };
+  });
+  await insertAudit({
+    actorUserId: userId,
+    entityType: "legal_document_draft",
+    action: "undo",
+    entityId: userId,
+    metadata: { documentType },
   });
 }
 
@@ -358,7 +525,7 @@ export async function getUnpublishedChanges(): Promise<Record<LegalDocumentType,
   const entries = await Promise.all(
     LEGAL_DOCUMENT_TYPES.map(async (documentType) => {
       const [latest] = await listLegalVersions(documentType);
-      const texts = withValues(await loadDrafts(documentType), new Date());
+      const texts = withValues((await loadDrafts(documentType)).drafts, new Date());
       const published = latest ? await listSnapshotHashes(latest.id) : new Map<string, string>();
       const changed = [...texts].some(
         ([language, content]) => published.get(language) !== hashSnapshot(content),

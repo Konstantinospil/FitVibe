@@ -3,7 +3,7 @@
 **Date:** 2026-12-29
 **Status:** Accepted (2026-12-29, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
-**Cross-References:** #741, #730, #808 (A8), ADR-032, ADR-035, ADR-050, ADR-054, ADR-056, ADR-068, FR-008, FR-017, US-19.4
+**Cross-References:** #741, #730, #808 (A8), ADR-032, ADR-035, ADR-050, ADR-054, ADR-056, ADR-068, FR-008, FR-017, US-19.4, ADR-086 (structure of the texts)
 
 ---
 

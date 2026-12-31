@@ -16565,7 +16565,7 @@
     },
     "/legal/drafts/{documentType}/{language}": {
       "get": {
-        "summary": "The passages of a draft",
+        "summary": "The parts of a draft, and what can be done with each of them",
         "tags": ["Legal"],
         "security": [
           {
@@ -16676,6 +16676,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "revision": {
+                    "maximum": 9007199254740991,
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The revision that the draft was read with; 0 before its first change"
+                  },
                   "path": {
                     "type": "string",
                     "minLength": 1,
@@ -16687,7 +16693,267 @@
                     "maxLength": 10000
                   }
                 },
-                "required": ["path", "value"]
+                "required": ["revision", "path", "value"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success, without content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only for the role legal_officer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legal/drafts/{documentType}/structure": {
+      "post": {
+        "summary": "Add, remove or move a part of a draft in every language; answers with its new `path`",
+        "tags": ["Legal"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-role": "legal_officer",
+        "parameters": [
+          {
+            "name": "documentType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": ["add"]
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The revision that the draft was read with; 0 before its first change"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["section", "paragraph", "list", "item", "row"]
+                      }
+                    },
+                    "required": ["action", "revision", "path", "kind"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": ["remove"]
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The revision that the draft was read with; 0 before its first change"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    },
+                    "required": ["action", "revision", "path"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": ["move"]
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "The revision that the draft was read with; 0 before its first change"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": ["up", "down"]
+                      }
+                    },
+                    "required": ["action", "revision", "path", "direction"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only for the role legal_officer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legal/drafts/{documentType}/undo": {
+      "post": {
+        "summary": "Take back the last change of a draft",
+        "tags": ["Legal"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-role": "legal_officer",
+        "parameters": [
+          {
+            "name": "documentType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "maximum": 9007199254740991,
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The revision that the draft was read with; 0 before its first change"
+                  }
+                },
+                "required": ["revision"]
               }
             }
           }

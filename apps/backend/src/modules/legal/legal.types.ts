@@ -1,4 +1,8 @@
-import type { LegalDocumentType, LegalUserAction } from "./legal.registry.js";
+import type {
+  LegalDocumentType,
+  LegalUserAction,
+  SupportedLegalLanguage,
+} from "./legal.registry.js";
 
 export type { LegalDocumentType, LegalUserAction } from "./legal.registry.js";
 export type LegalChangeClass = "legacy" | "editorial" | "material";
@@ -65,4 +69,14 @@ export interface LegalDocumentContent {
   language: string;
   content: Record<string, unknown> | null;
   legacyWithoutSnapshot: boolean;
+}
+
+/** One saved state of a draft, in every language (ADR-086). */
+export interface LegalDraftRevisionRow {
+  /** A bigint, which the database driver returns as text. */
+  id: string;
+  document_type: LegalDocumentType;
+  content: Record<SupportedLegalLanguage, Record<string, unknown>>;
+  created_by: string | null;
+  created_at: string;
 }
