@@ -22,12 +22,12 @@
     },
     {
       "name": "minimatch@10",
-      "constraint": "11.0.10",
+      "constraint": "11.0.31",
       "category": "major-scoped-transitive",
       "status": "requires-compatibility-review",
       "directDeclarations": [],
-      "reason": "GHSA-g3hv-75wg-m249 affects minimatch >=7.0.0 <11.0.1; the 2026-12-01 advisories for quadratic wildcard compile time (>=11.0.0 <=11.0.6, fixed in 11.0.7) and minimatch.escape() output (>=7.4.0 <=11.0.7, fixed in 11.0.8) also cover the earlier 11.0.1 pin, so the pin is the latest 11.x patch, 11.0.10. Re-verified 2026-11-24: without the override, ^10.2.2 requests from @typescript-eslint/typescript-estree 8.69-8.72, readdir-glob 3.0.0 and test-exclude 7.0.2 resolve vulnerable minimatch 10.2.6.",
-      "removalCriteria": "Remove once all v10 requesting parents select patched minimatch >=11.0.8 without an override and CI passes."
+      "reason": "GHSA-g3hv-75wg-m249 affects minimatch >=7.0.0 <11.0.1; the 2026-12-01 advisories for quadratic wildcard compile time (>=11.0.0 <=11.0.6, fixed in 11.0.7) and minimatch.escape() output (>=7.4.0 <=11.0.7, fixed in 11.0.8) also cover the earlier 11.0.1 pin, and the advisory for compile-time CPU use in mergeRows (>=11.0.0 <11.0.25, fixed in 11.0.25) covers 11.0.10, so the pin is the latest 11.x patch, 11.0.31. Re-verified 2026-11-24: without the override, ^10.2.2 requests from @typescript-eslint/typescript-estree 8.69-8.72, readdir-glob 3.0.0 and test-exclude 7.0.2 resolve vulnerable minimatch 10.2.6.",
+      "removalCriteria": "Remove once all v10 requesting parents select patched minimatch >=11.0.25 without an override and CI passes."
     }
   ]
 }
