@@ -75,8 +75,8 @@ function aggregateSessionMetrics(
       rpeValues.push(Number(exercise.actual.rpe));
     }
 
-    if (exercise.actual?.distance !== undefined && exercise.actual.distance !== null) {
-      totalDistanceM += Number(exercise.actual.distance) * 1000;
+    if (exercise.actual?.distance_m !== undefined && exercise.actual.distance_m !== null) {
+      totalDistanceM += Number(exercise.actual.distance_m);
     }
 
     if (exercise.actual?.load !== undefined && exercise.actual.load !== null) {

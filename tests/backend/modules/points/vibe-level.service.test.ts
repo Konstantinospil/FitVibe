@@ -120,7 +120,7 @@ describe("Vibe Level Service", () => {
             session_id: sessionId,
             order_index: 0,
             actual: {
-              distance: 10, // 10km
+              distance_m: 10000, // 10km
             },
             sets: [],
           },
@@ -399,7 +399,7 @@ describe("Vibe Level Service", () => {
             session_id: sessionId,
             order_index: 0,
             actual: {
-              distance: 5, // 5km
+              distance_m: 5000, // 5km
             },
             sets: [
               {
@@ -475,7 +475,7 @@ describe("Vibe Level Service", () => {
             session_id: sessionId,
             order_index: 0,
             actual: {
-              distance: 10, // 10km
+              distance_m: 10000, // 10km
             },
             sets: [],
           },

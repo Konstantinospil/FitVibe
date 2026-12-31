@@ -16,6 +16,7 @@ const exerciseColumns = () => [
   db.raw("NULL as description_de"),
   "met_value",
   "seconds_per_rep",
+  "distance_profile",
   "created_at",
   "updated_at",
   "archived_at",

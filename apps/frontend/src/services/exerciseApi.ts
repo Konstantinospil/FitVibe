@@ -1,4 +1,5 @@
 import { apiClient } from "./httpApi";
+import type { DistanceProfile } from "../lib/units/distance";
 
 // Exercises API
 export interface Exercise {
@@ -14,6 +15,7 @@ export interface Exercise {
   description_de: string | null;
   met_value?: number | null;
   seconds_per_rep?: number | null;
+  distance_profile?: DistanceProfile | null;
   created_at?: string;
   updated_at?: string;
   archived_at?: string | null;
@@ -30,6 +32,7 @@ export interface CreateExerciseRequest {
   description_de?: string | null;
   met_value?: number | null;
   seconds_per_rep?: number | null;
+  distance_profile?: DistanceProfile | null;
 }
 
 export interface UpdateExerciseRequest {
@@ -43,6 +46,7 @@ export interface UpdateExerciseRequest {
   description_de?: string | null;
   met_value?: number | null;
   seconds_per_rep?: number | null;
+  distance_profile?: DistanceProfile | null;
 }
 
 export interface ExerciseQuery {

@@ -323,6 +323,7 @@ describeWithTestDatabase("database migrations", () => {
       expect(columns.type_code).toBeDefined();
       expect(columns.met_value).toBeDefined();
       expect(columns.seconds_per_rep).toBeDefined();
+      expect(columns.distance_profile).toBeDefined();
       expect(columns.created_at).toBeDefined();
       expect(columns.updated_at).toBeDefined();
     });

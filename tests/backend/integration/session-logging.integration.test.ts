@@ -136,6 +136,44 @@ describeWithTestDatabase("Integration: session logging (ADR-042)", () => {
     );
   });
 
+  it("keeps two decimals of a distance and names the exercise's units (ADR-083)", async () => {
+    await db("exercises").where({ id: exerciseId }).update({ distance_profile: "pool" });
+    // 25 and 50 yards.
+    const response = await post({
+      status: "completed",
+      planned_at: hoursFromNow(-3),
+      planned_duration_min: 45,
+      exercises: [
+        {
+          order: 1,
+          exercise_id: exerciseId,
+          planned: { distance_m: 8046.72 },
+          sets: [
+            {
+              order: 1,
+              status: "completed",
+              planned: { distance_m: 22.86 },
+              distance_m: 45.72,
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.exercises[0].distance_profile).toBe("pool");
+    // The exercise's own target is in metres too, not in kilometres.
+    expect(response.body.exercises[0].planned.distance_m).toBe(8046.72);
+    const target = await db("planned_exercise_attributes")
+      .where({ session_exercise_id: response.body.exercises[0].id })
+      .first("distance_m");
+    expect(Number(target.distance_m)).toBe(8046.72);
+    expect(response.body.exercises[0].sets[0]).toMatchObject({
+      planned: expect.objectContaining({ distance_m: 22.86 }),
+      distance_m: 45.72,
+    });
+  });
+
   it("stores an optional heart rate on completed sets only (issue 89)", async () => {
     const response = await post({
       status: "completed",

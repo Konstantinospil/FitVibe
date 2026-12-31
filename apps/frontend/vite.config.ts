@@ -41,9 +41,9 @@ const SHARED_SMALL_MODULES =
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
 // over the LCP budget; Rolldown now places them with the pages that use them.
 const WORKOUT_EDITING_MODULES =
-  /[\\/]src[\\/](components[\\/]composites[\\/](ExercisePicker|SetMetricInputFields)\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/])/;
+  /[\\/]src[\\/](components[\\/]composites[\\/](DistanceField|ExercisePicker|SetMetricInputFields)\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/]|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
 const SHARED_MODULES_WITH_IMPORTS =
-  /[\\/]src[\\/](components[\\/](composites[\\/](ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.)/;
+  /[\\/]src[\\/](components[\\/](composites[\\/](DistanceField|ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
 
 // The account form pieces Settings and Complete registration load together (image
 // picker, date of birth, account limits), as one request instead of three.

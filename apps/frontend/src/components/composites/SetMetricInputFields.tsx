@@ -8,13 +8,16 @@ import {
   type SetMetricField,
   type SetMetricInputs,
 } from "../../lib/forms/setMetrics";
-import type { LoadUnit } from "../../lib/units/load";
+import type { DistanceUnit } from "../../lib/units/distance";
+import type { SetUnits } from "../../lib/units/useSetUnits";
+import { DistanceField } from "./DistanceField";
 
 export interface SetMetricInputFieldsProps {
   inputs: SetMetricInputs;
   onChange: (metric: SetMetric, value: string) => void;
-  loadUnit: LoadUnit;
-  /** False while the unit loads: load waits for it, so it is never read in the other one. */
+  units: SetUnits;
+  onDistanceUnitChange: (unit: DistanceUnit) => void;
+  /** False while the units load: load and distance wait, so none is read in the other one. */
   loadUnitReady?: boolean;
   fields?: readonly SetMetricField[];
   disabled?: boolean;
@@ -27,7 +30,8 @@ export interface SetMetricInputFieldsProps {
 export const SetMetricInputFields: React.FC<SetMetricInputFieldsProps> = ({
   inputs,
   onChange,
-  loadUnit,
+  units,
+  onDistanceUnitChange,
   loadUnitReady = true,
   fields = SET_METRIC_FIELDS,
   disabled = false,
@@ -35,21 +39,32 @@ export const SetMetricInputFields: React.FC<SetMetricInputFieldsProps> = ({
   const { t } = useTranslation();
   return (
     <>
-      {fields.map((field) => (
-        <label key={field.metric} className="form-label">
-          <span className="form-label-text">{t(labelKeyFor(field, loadUnit))}</span>
-          <InputControl
-            type="number"
-            inputMode={field.integer ? "numeric" : "decimal"}
-            min={field.min}
-            max={field.max}
-            step={field.integer ? 1 : "any"}
-            value={inputs[field.metric]}
-            disabled={disabled || (field.metric === "weight_kg" && !loadUnitReady)}
-            onChange={(event) => onChange(field.metric, event.target.value)}
+      {fields.map((field) =>
+        field.metric === "distance_m" ? (
+          <DistanceField
+            key={field.metric}
+            value={inputs.distance_m}
+            unit={units.distance}
+            disabled={disabled || !loadUnitReady}
+            onChange={(value) => onChange("distance_m", value)}
+            onUnitChange={onDistanceUnitChange}
           />
-        </label>
-      ))}
+        ) : (
+          <label key={field.metric} className="form-label">
+            <span className="form-label-text">{t(labelKeyFor(field, units))}</span>
+            <InputControl
+              type="number"
+              inputMode={field.integer ? "numeric" : "decimal"}
+              min={field.min}
+              max={field.max}
+              step={field.integer ? 1 : "any"}
+              value={inputs[field.metric]}
+              disabled={disabled || (field.metric === "weight_kg" && !loadUnitReady)}
+              onChange={(event) => onChange(field.metric, event.target.value)}
+            />
+          </label>
+        ),
+      )}
     </>
   );
 };

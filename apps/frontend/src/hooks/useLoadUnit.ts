@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { getUserPreferences } from "../services/accountApi";
-import { loadUnitFor, type LoadUnit } from "../lib/units/load";
+import { loadUnitFor, type LoadUnit, type MeasurementSystem } from "../lib/units/load";
 import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
 
 export interface LoadUnitState {
   unit: LoadUnit;
+  system: MeasurementSystem;
   /**
    * False while the preference loads: load fields wait, so a number typed in one
    * unit is never read in the other. A failed request falls back to kilograms.
@@ -24,6 +25,7 @@ export function useLoadUnit(): LoadUnitState {
   });
   return {
     unit: loadUnitFor(preferences.data?.measurementSystem),
+    system: preferences.data?.measurementSystem ?? "metric",
     ready: preferences.isSuccess || preferences.isError,
   };
 }
