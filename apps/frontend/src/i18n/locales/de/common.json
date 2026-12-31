@@ -702,9 +702,10 @@
       "search": "Übungen suchen",
       "type": "Typ",
       "allTypes": "Alle Typen",
-      "muscleGroup": "Muskelgruppe",
+      "muscleGroup": "Körperbereich",
       "equipment": "Ausrüstung",
-      "tags": "Tags"
+      "tags": "Tags",
+      "allAreas": "Alle Bereiche"
     },
     "states": {
       "loading": "Übungen werden geladen…",
@@ -1170,5 +1171,13 @@
       "WEIGHT_IMPORT_TOO_LONG": "Die Datei ist zu lang. Teile sie in kleinere Dateien auf.",
       "failed": "Die Datei konnte nicht verarbeitet werden. Versuche es erneut."
     }
+  },
+  "bodyMap": {
+    "open": "Am Körper auswählen",
+    "title": "Körperbereich auswählen",
+    "hint": "Tippe auf die Zeichnung oder nutze die Liste.",
+    "done": "Übungen anzeigen",
+    "front": "Vorderseite",
+    "back": "Rückseite"
   }
 }

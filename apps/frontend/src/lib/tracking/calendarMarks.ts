@@ -1,12 +1,13 @@
 import type { TFunction } from "i18next";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
+import { BODY_AREAS, bodyAreaNameKey } from "../../constants/bodyAreas";
 import { listJournal, listSessionMarks, type SessionMark } from "../../services/trackingApi";
 import { localDateKey } from "../scheduling/sessionSchedule";
 import { dayBounds } from "./tracking";
 import type { CalendarMarkMode, DayMark } from "./markModes";
 
-/** Muscle groups in the order that breaks ties; the server knows no others. */
-const BODY_AREAS = ["chest", "back", "shoulders", "arms", "core", "legs", "full_body", "other"];
+/** The catalogue's areas, and one for exercises without a known area. */
+const MARKED_AREAS: readonly string[] = [...BODY_AREAS, "other"];
 
 const MIDDLE_MOOD = 3;
 
@@ -32,7 +33,7 @@ function bodyAreaMark(marks: SessionMark[], t: TFunction): DayMark {
     }
   }
   const areas = [...sets.keys()].sort(
-    (a, b) => sets.get(b)! - sets.get(a)! || BODY_AREAS.indexOf(a) - BODY_AREAS.indexOf(b),
+    (a, b) => sets.get(b)! - sets.get(a)! || MARKED_AREAS.indexOf(a) - MARKED_AREAS.indexOf(b),
   );
   const shown = areas.slice(0, TRAINING_DATA_CONFIG.calendarBodyAreasShown);
   const rest = areas.length - shown.length;
@@ -41,7 +42,7 @@ function bodyAreaMark(marks: SessionMark[], t: TFunction): DayMark {
       ...shown.map((area) => t(`calendarSurface.marks.areas.${area}.short`)),
       ...(rest > 0 ? [`+${rest}`] : []),
     ].join(" "),
-    label: areas.map((area) => t(`calendarSurface.marks.areas.${area}.name`)).join(", "),
+    label: areas.map((area) => t(bodyAreaNameKey(area))).join(", "),
     tone: "success",
   };
 }
