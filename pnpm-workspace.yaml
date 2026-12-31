@@ -25,5 +25,5 @@ forceLegacyDeploy: true
 # Regenerate combined PR #594/#595 OpenTelemetry 3 dependency lockfile.
 overrides:
   'chrome-launcher': '^1.2.3'
-  'glob': '14.0.7'
-  'minimatch@10': '11.0.10'
+  'glob': '15.0.20'
+  'minimatch@10': '11.0.31'
