@@ -7,7 +7,7 @@ interface RegistrationReferenceRow {
   description: string;
 }
 
-interface WeightAttributeRow {
+interface RangeAttributeRow {
   key: string;
   min_value: number | string | null;
   max_value: number | string | null;
@@ -25,6 +25,8 @@ export interface RegistrationOptions {
     minKg: number;
     maxKg: number;
   };
+  /** Asked for only while the catalogue has it; optional for the athlete. */
+  height?: { minCm: number; maxCm: number };
   /** Ages with a legal effect (ADR-080); the date of birth is checked against the first. */
   ages: { minimumYears: number; adultYears: number };
 }
@@ -41,17 +43,21 @@ function parseConfiguredNumber(value: number | string | null, fieldName: string)
   return parsed;
 }
 
+const numberOrNull = (value: number | string | null | undefined): number | null =>
+  value === null || value === undefined ? null : Number(value);
+
 export async function getRegistrationOptions(): Promise<RegistrationOptions> {
-  const [genderRows, fitnessRows, weightAttribute] = await Promise.all([
+  const [genderRows, fitnessRows, bodyAttributes] = await Promise.all([
     db<RegistrationReferenceRow>("genders").select("code", "description").orderBy("code", "asc"),
     db<RegistrationReferenceRow>("fitness_levels")
       .select("code", "description")
       .orderBy("code", "asc"),
-    db<WeightAttributeRow>("bio_attributes")
-      .select("min_value", "max_value")
-      .where({ key: "weight_kg" })
-      .first(),
+    db<RangeAttributeRow>("bio_attributes")
+      .select("key", "min_value", "max_value")
+      .whereIn("key", ["weight_kg", "height_cm"]),
   ]);
+  const weightAttribute = bodyAttributes.find((row) => row.key === "weight_kg");
+  const heightAttribute = bodyAttributes.find((row) => row.key === "height_cm");
 
   if (!weightAttribute) {
     throw new HttpError(
@@ -64,6 +70,10 @@ export async function getRegistrationOptions(): Promise<RegistrationOptions> {
   const ages = getParameters();
   const minKg = parseConfiguredNumber(weightAttribute.min_value, "weight minKg");
   const maxKg = parseConfiguredNumber(weightAttribute.max_value, "weight maxKg");
+
+  // Height is optional, so a gap in its catalogue entry must not stop registration.
+  const minCm = numberOrNull(heightAttribute?.min_value);
+  const maxCm = numberOrNull(heightAttribute?.max_value);
 
   if (minKg >= maxKg) {
     throw new HttpError(
@@ -83,6 +93,7 @@ export async function getRegistrationOptions(): Promise<RegistrationOptions> {
       description: row.description,
     })),
     weight: { minKg, maxKg },
+    ...(minCm !== null && maxCm !== null ? { height: { minCm, maxCm } } : {}),
     ages: { minimumYears: ages.min_account_age_years, adultYears: ages.adult_age_years },
   };
 }
@@ -91,6 +102,7 @@ export async function assertRegistrationReferenceValues(input: {
   gender?: string;
   fitnessLevel?: string;
   weightKg?: number;
+  heightCm?: number;
 }): Promise<void> {
   const options = await getRegistrationOptions();
 
@@ -110,5 +122,13 @@ export async function assertRegistrationReferenceValues(input: {
     (input.weightKg < options.weight.minKg || input.weightKg > options.weight.maxKg)
   ) {
     throw new HttpError(422, "VALIDATION_ERROR", "Weight is outside the configured range");
+  }
+
+  const { heightCm } = input;
+  if (
+    heightCm !== undefined &&
+    (!options.height || heightCm < options.height.minCm || heightCm > options.height.maxCm)
+  ) {
+    throw new HttpError(422, "VALIDATION_ERROR", "Height is outside the configured range");
   }
 }

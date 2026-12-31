@@ -43,7 +43,13 @@ void testI18n.use(initReactI18next).init({
         "auth.registerComplete.signIn": "Sign in",
         "auth.register.emailLabel": "Email",
         "auth.register.nameLabel": "Full Name",
-        "auth.register.weightLabel": "Weight (kg)",
+        "auth.register.unitsLabel": "Units",
+        "auth.register.unitsMetric": "Metric",
+        "auth.register.unitsImperial": "Imperial",
+        "auth.register.bodyWeightUnitLabel": "Unit for body weight",
+        "auth.register.weightIn": "Weight ({{unit}})",
+        "auth.register.heightIn": "Height ({{unit}}, optional)",
+        "auth.register.heightRange": "Height must be between {{min}} and {{max}}.",
         "auth.register.dateOfBirthLabel": "Date of birth",
         "auth.register.dateOfBirthHelp": "Some features are for members aged {{adultAge}} or over.",
         "auth.register.genderLabel": "Gender",
@@ -67,7 +73,7 @@ void testI18n.use(initReactI18next).init({
         "auth.register.privacyLink": "Privacy Policy",
         "auth.register.termsRequired": "You must accept the terms",
         "auth.register.fillAllFields": "Please fill in all fields",
-        "auth.register.weightInvalidConfigured": "Weight must be between {{min}} and {{max}} kg.",
+        "auth.register.weightRange": "Weight must be between {{min}} and {{max}}.",
         "auth.register.error": "Registration failed.",
         "auth.placeholders.name": "John Doe",
         "auth.placeholders.username": "username",
@@ -94,11 +100,16 @@ function renderPage(search = `?token=${TOKEN}`) {
   );
 }
 
+function chooseUnits(system: "metric" | "imperial") {
+  fireEvent.change(screen.getByRole("combobox", { name: "Units" }), { target: { value: system } });
+}
+
 async function fillForm(overrides: { confirm?: string; weight?: string; terms?: boolean } = {}) {
   await screen.findByRole("option", { name: "Prefer not to say" });
   fireEvent.change(screen.getByRole("textbox", { name: /full name/i }), {
     target: { value: "Jamie Runner" },
   });
+  chooseUnits("metric");
   fireEvent.change(screen.getByRole("spinbutton", { name: /weight/i }), {
     target: { value: overrides.weight ?? "75" },
   });
@@ -139,6 +150,7 @@ describe("CompleteRegistration (email-first step 2)", () => {
       genders: [{ code: "prefer_not_to_say", description: "Prefer not to say" }],
       fitnessLevels: [{ code: "intermediate", description: "Trains 3-4 times per week" }],
       weight: { minKg: 20, maxKg: 400 },
+      height: { minCm: 120, maxCm: 230 },
       ages: { minimumYears: 16, adultYears: 21 },
     });
     vi.mocked(api.completeRegistration).mockResolvedValue({
@@ -251,6 +263,8 @@ describe("CompleteRegistration (email-first step 2)", () => {
       terms_accepted: true,
       profile: {
         display_name: "Jamie Runner",
+        measurement_system: "metric",
+        body_weight_unit: "kg",
         weight_kg: 75,
         date_of_birth: "2000-01-15",
         sex: "prefer_not_to_say",
@@ -258,6 +272,52 @@ describe("CompleteRegistration (email-first step 2)", () => {
       },
     });
     expect(screen.getByRole("link", { name: /sign in/i })).toHaveAttribute("href", "/login");
+  });
+
+  it("asks for the units first, then for weight and height in them (ADR-084)", async () => {
+    renderPage();
+    await screen.findByRole("textbox", { name: /email/i });
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+
+    await fillForm({ weight: "72.57" });
+    fireEvent.change(screen.getByRole("spinbutton", { name: /height \(cm/i }), {
+      target: { value: "175.26" },
+    });
+    // Changing the units keeps the same weight and height.
+    chooseUnits("imperial");
+    expect(screen.getByRole("spinbutton", { name: "Weight (lb)" })).toHaveValue(160);
+    expect(screen.getByRole("spinbutton", { name: /height.* ft$/i })).toHaveValue(5);
+    expect(screen.getByRole("spinbutton", { name: /height.* in$/i })).toHaveValue(9);
+
+    fireEvent.change(screen.getByRole("combobox", { name: /body weight/i }), {
+      target: { value: "st" },
+    });
+    expect(screen.getByRole("spinbutton", { name: /weight.* st$/i })).toHaveValue(11);
+    fireEvent.change(screen.getByRole("spinbutton", { name: /weight.* lb$/i }), {
+      target: { value: "7" },
+    });
+    submit();
+
+    await screen.findByRole("heading", { name: "Your account is ready" });
+    expect(vi.mocked(api.completeRegistration).mock.calls[0]?.[0].profile).toMatchObject({
+      measurement_system: "imperial",
+      body_weight_unit: "st",
+      weight_kg: 73.03,
+      height_cm: 175.26,
+    });
+  });
+
+  it("names the height limits in the chosen units", async () => {
+    renderPage();
+    await screen.findByRole("textbox", { name: /email/i });
+    await fillForm();
+    chooseUnits("imperial");
+    fireEvent.change(screen.getByRole("spinbutton", { name: /height.* ft$/i }), {
+      target: { value: "9" },
+    });
+    submit();
+    await screen.findByText("Height must be between 3 ft 11.3 in and 7 ft 6.5 in.");
+    expect(api.completeRegistration).not.toHaveBeenCalled();
   });
 
   it("uploads an optional profile photo with the completion", async () => {
@@ -328,7 +388,7 @@ describe("CompleteRegistration (email-first step 2)", () => {
       target: { value: "5" },
     });
     submit();
-    await screen.findByText("Weight must be between 20 and 400 kg.");
+    await screen.findByText("Weight must be between 20 kg and 400 kg.");
 
     expect(api.completeRegistration).not.toHaveBeenCalled();
   });

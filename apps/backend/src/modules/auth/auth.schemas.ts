@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import { getParameter } from "../parameters/parameters.runtime.js";
+import { BODY_WEIGHT_UNITS } from "../users/users.types.js";
 
 const { account, linkToken, password } = AUTH_SECURITY_POLICY;
 
@@ -52,7 +53,10 @@ const registerProfileSchema = z
   .object({
     display_name: z.string().min(1).max(100).optional(),
     sex: z.string().trim().min(1).max(100).optional(),
+    measurement_system: z.enum(["metric", "imperial"]).optional(),
+    body_weight_unit: z.enum(BODY_WEIGHT_UNITS).optional(),
     weight_kg: z.number().finite().optional(),
+    height_cm: z.number().finite().optional(),
     fitness_level: z.string().trim().min(1).max(100).optional(),
     date_of_birth: dateOfBirthSchema.optional(),
     /** @deprecated Send date_of_birth instead. */

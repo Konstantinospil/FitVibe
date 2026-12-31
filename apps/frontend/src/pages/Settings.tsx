@@ -32,9 +32,10 @@ import { MEASUREMENTS_QUERY_KEY } from "../lib/measurements/queryKey";
 import { LateTrainingPanel } from "../components/composites/LateTrainingPanel";
 import { DateOfBirthSetting } from "../components/profile/DateOfBirthSetting";
 import { CURRENT_USER_QUERY_KEY } from "../lib/auth/useCurrentUserId";
-import { BodyWeightField } from "../components/composites/BodyWeightField";
+import { UnitField } from "../components/composites/UnitField";
 import {
   BODY_WEIGHT_UNITS,
+  bodyWeightFieldUnits,
   bodyWeightUnitLabel,
   type BodyWeightUnit,
 } from "../lib/units/bodyWeight";
@@ -363,9 +364,9 @@ const Settings: React.FC = () => {
                 <span className="form-label-text">{t("settings.profile.bio")}</span>
                 <TextareaControl value={bio} onChange={(event) => setBio(event.target.value)} />
               </label>
-              <BodyWeightField
+              <UnitField
                 label={t("settings.profile.bodyWeight", { unit: bodyWeightUnitLabel(weightUnit) })}
-                unit={weightUnit}
+                units={bodyWeightFieldUnits(weightUnit)}
                 value={weight}
                 onChange={setWeight}
               />

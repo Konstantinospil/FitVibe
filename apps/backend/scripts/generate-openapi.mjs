@@ -2299,6 +2299,16 @@ const schemas = {
         required: ["minKg", "maxKg"],
         additionalProperties: false,
       },
+      height: {
+        type: "object",
+        description: "Absent when the measurement catalogue has no height.",
+        properties: {
+          minCm: { type: "number" },
+          maxCm: { type: "number" },
+        },
+        required: ["minCm", "maxCm"],
+        additionalProperties: false,
+      },
     },
     required: ["genders", "fitnessLevels", "weight"],
     additionalProperties: false,
@@ -2399,6 +2409,12 @@ const schemas = {
             type: "number",
             description: "Validated against the configured weight bio-attribute range.",
           },
+          height_cm: {
+            type: "number",
+            description: "Optional. Validated against the configured height bio-attribute range.",
+          },
+          measurement_system: { type: "string", enum: ["metric", "imperial"] },
+          body_weight_unit: weightUnitPreferences.bodyWeightUnit,
           fitness_level: {
             type: "string",
             description: "Opaque reference code validated against the fitness_levels catalog.",

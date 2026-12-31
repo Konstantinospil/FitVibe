@@ -4,8 +4,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Button, InputControl } from "@fitvibe/ui";
 import { FormActions, FormFeedback, FormStack } from "../composites/FormStack";
-import { BodyWeightField } from "../composites/BodyWeightField";
+import { UnitField } from "../composites/UnitField";
 import { Modal } from "../composites/Modal";
+import { bodyWeightFieldUnits } from "../../lib/units/bodyWeight";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { CURRENT_USER_QUERY_KEY } from "../../lib/auth/useCurrentUserId";
 import {
@@ -117,9 +118,9 @@ export const MeasurementValueDialog: React.FC<MeasurementValueDialogProps> = ({
       <FormStack as="div">
         <FormStack onSubmit={submit} noValidate>
           {inStones(kind, units) ? (
-            <BodyWeightField
+            <UnitField
               label={t("measurements.value", { unit })}
-              unit="st"
+              units={bodyWeightFieldUnits("st")}
               value={value}
               onChange={change}
               invalid={invalid}

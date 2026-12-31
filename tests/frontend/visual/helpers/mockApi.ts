@@ -342,6 +342,7 @@ const DEFAULT_REGISTRATION_OPTIONS = {
     minKg: 20,
     maxKg: 400,
   },
+  height: { minCm: 120, maxCm: 230 },
   ages: { minimumYears: 13, adultYears: 18 },
 };
 

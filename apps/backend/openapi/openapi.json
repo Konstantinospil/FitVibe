@@ -17677,6 +17677,20 @@
             },
             "required": ["minKg", "maxKg"],
             "additionalProperties": false
+          },
+          "height": {
+            "type": "object",
+            "description": "Absent when the measurement catalogue has no height.",
+            "properties": {
+              "minCm": {
+                "type": "number"
+              },
+              "maxCm": {
+                "type": "number"
+              }
+            },
+            "required": ["minCm", "maxCm"],
+            "additionalProperties": false
           }
         },
         "required": ["genders", "fitnessLevels", "weight"],
@@ -17836,6 +17850,19 @@
               "weight_kg": {
                 "type": "number",
                 "description": "Validated against the configured weight bio-attribute range."
+              },
+              "height_cm": {
+                "type": "number",
+                "description": "Optional. Validated against the configured height bio-attribute range."
+              },
+              "measurement_system": {
+                "type": "string",
+                "enum": ["metric", "imperial"]
+              },
+              "body_weight_unit": {
+                "type": "string",
+                "enum": ["kg", "lb", "st"],
+                "description": "Follows measurementSystem until it is set; st is stones and pounds."
               },
               "fitness_level": {
                 "type": "string",

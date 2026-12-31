@@ -1,3 +1,4 @@
+import type { BodyWeightUnit, MeasurementSystem } from "@fitvibe/contracts";
 import type { UserStatus } from "../users/users.types.js";
 
 export interface JwtPayload {
@@ -23,7 +24,11 @@ export interface RefreshTokenPayload {
 export interface RegisterProfileInput {
   display_name?: string;
   sex?: string;
+  measurement_system?: MeasurementSystem;
+  /** Follows the measurement system when left out (ADR-084). */
+  body_weight_unit?: BodyWeightUnit;
   weight_kg?: number | null;
+  height_cm?: number | null;
   fitness_level?: string | null;
   date_of_birth?: string | null;
   /** @deprecated Send date_of_birth instead. */

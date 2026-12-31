@@ -200,6 +200,65 @@ describeWithTestDatabase("Email-first registration (ADR-039)", () => {
     expect(await requestRowsFor(ACTIVE_EMAIL)).toBe(REGISTRATION_REQUESTS_PER_WINDOW);
   });
 
+  it("stores the chosen units, and weight and height in metric (ADR-084)", async () => {
+    // Other suites truncate the catalogue, so make sure that both definitions exist.
+    await db("bio_attributes")
+      .insert([
+        {
+          key: "weight_kg",
+          normalized_key: "weight",
+          label: "Weight",
+          unit_type: "weight",
+          granularity: "kg",
+          min_value: 20,
+          max_value: 400,
+        },
+        {
+          key: "height_cm",
+          normalized_key: "height",
+          label: "Height",
+          unit_type: "length",
+          granularity: "cm",
+          min_value: 120,
+          max_value: 230,
+        },
+      ])
+      .onConflict("normalized_key")
+      .ignore();
+    const email = "units@example.com";
+    await start(email);
+    await settled(email, 1);
+    const token = continueToken(mailTo(email)[0]);
+    const profile = {
+      measurement_system: "imperial",
+      body_weight_unit: "st",
+      weight_kg: 72.57,
+      height_cm: 175.26,
+    };
+
+    const tooTall = await complete({
+      token,
+      username: "units",
+      profile: { ...profile, height_cm: 300 },
+    });
+    expect(tooTall.status).toBe(422);
+
+    const done = await complete({ token, username: "units", profile });
+    expect(done.status).toBe(201);
+    const { id } = done.body.user as { id: string };
+    expect(await db("users").where({ id }).first("units", "body_weight_unit", "load_unit")).toEqual(
+      { units: "imperial", body_weight_unit: "st", load_unit: null },
+    );
+    const values = (await db("bio_attribute_values as v")
+      .join("bio_attributes as a", "a.id", "v.attribute_id")
+      .where("v.user_id", id)
+      .select("a.key", "v.value_number")) as Array<{ key: string; value_number: string }>;
+    expect(Object.fromEntries(values.map((row) => [row.key, Number(row.value_number)]))).toEqual({
+      weight_kg: 72.57,
+      height_cm: 175.26,
+    });
+  });
+
   it("creates an active, verified account for the link holder and consumes the link", async () => {
     const email = "complete-me@example.com";
     await start(email);

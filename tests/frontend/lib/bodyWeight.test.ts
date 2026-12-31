@@ -3,9 +3,8 @@ import {
   bodyWeightKg,
   bodyWeightText,
   formatBodyWeight,
-  joinStones,
-  splitStones,
 } from "../../../apps/frontend/src/lib/units/bodyWeight";
+import { joinPair, splitPair } from "../../../apps/frontend/src/lib/units/pair";
 
 describe("body weight (ADR-084)", () => {
   it("turns what was typed into kilograms", () => {
@@ -35,7 +34,7 @@ describe("body weight (ADR-084)", () => {
   it("shows a stored weight in each unit", () => {
     expect(bodyWeightText(72.57, "kg")).toBe("72.57");
     expect(bodyWeightText(72.57, "lb")).toBe("160");
-    expect(splitStones(bodyWeightText(72.57, "st"))).toEqual({ stones: "11", pounds: "6" });
+    expect(splitPair(bodyWeightText(72.57, "st"))).toEqual({ whole: "11", rest: "6" });
     expect(bodyWeightText(null, "st")).toBe("");
     expect(formatBodyWeight(72.57, "st", "en")).toBe("11 st 6 lb");
     expect(formatBodyWeight(72.57, "st", "de")).toBe("11 st 6 lb");
@@ -44,7 +43,7 @@ describe("body weight (ADR-084)", () => {
   it("gives back every weight typed in stones, and never 14 pounds", () => {
     for (let stones = 4; stones < 40; stones += 1) {
       for (let tenths = 0; tenths < 140; tenths += 1) {
-        const typed = joinStones(String(stones), String(tenths / 10));
+        const typed = joinPair(String(stones), String(tenths / 10));
         expect(bodyWeightText(bodyWeightKg(typed, "st"), "st")).toBe(typed);
       }
     }

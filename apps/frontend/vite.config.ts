@@ -43,13 +43,13 @@ const SHARED_SMALL_MODULES =
 const WORKOUT_EDITING_MODULES =
   /[\\/]src[\\/](components[\\/]composites[\\/](DistanceField|ExercisePicker|SetMetricInputFields)\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/]|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
 const SHARED_MODULES_WITH_IMPORTS =
-  /[\\/]src[\\/](components[\\/](composites[\\/](BodyWeightField|DistanceField|ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.|lib[\\/]units[\\/](bodyWeight|distance|exerciseDistanceUnit|useSetUnits)\.)/;
+  /[\\/]src[\\/](components[\\/](composites[\\/](UnitField|DistanceField|ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.|lib[\\/]units[\\/](bodyWeight|height|pair|distance|exerciseDistanceUnit|useSetUnits)\.)/;
 
 // The account form pieces Settings and Complete registration load together (image
 // picker, date of birth, account limits), as one request instead of three. The body
 // weight field is with them: as two requests of its own it cost Settings its LCP budget.
 const ACCOUNT_FORM_MODULES =
-  /[\\/]src[\\/](components[\\/]composites[\\/](BodyWeightField|ImageFilePicker)\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile|units[\\/]bodyWeight)\.)/;
+  /[\\/]src[\\/](components[\\/]composites[\\/](UnitField|ImageFilePicker)\.|config[\\/](account|media)\.|lib[\\/](account[\\/]dateOfBirth|media[\\/]imageFile|units[\\/](bodyWeight|height|pair))\.)/;
 
 // The query and mutation hooks and the pages' data settings, which every signed-in page
 // needs at start-up. Without a group, Rolldown splits them by which pages use which hook,

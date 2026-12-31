@@ -29,13 +29,15 @@ Body measurements broke the rule that everything is stored in metric units. An a
 3. **Stones are for body weight only,** entered and shown with pounds (11 st 6 lb). Plates and dumbbells are not marked in stones.
 4. **Measurement definitions are metric.** A length is in mm, cm, m or km, a weight in g or kg, a volume in ml or l. Each definition has one range. Kinds without an imperial counterpart keep a free unit.
 5. **An imperial athlete sees lengths in inches, yards or miles,** and types them so. Volumes stay in litres, because the US and the imperial gallon differ.
+6. **Registration asks for the system first,** then for weight and an optional height in its units. With imperial, the athlete also picks pounds or stones; height is in feet and inches. Changing the units converts what was typed. The API receives kilograms and centimetres, plus the choices, which become the athlete's preferences. Height is optional because nothing at sign-up depends on it; it sharpens the VibeForm and the BMI.
 
 ## Consequences
 
 - **Database:** `202612300003_store_measurements_in_metric` converts values and ranges by the unit a definition names, then drops `measurement_system` and the imperial ranges and renames the metric range to `min_value` and `max_value`. A definition whose unit it does not know keeps its values. Rolling back restores the columns, but the values stay metric. `202612300004_add_weight_unit_preferences` adds `users.body_weight_unit` and `users.load_unit`; empty means "follow the measurement system".
 - **API:** measurement definitions return `minValue` and `maxValue` instead of `measurementSystem` and four range fields, and refuse imperial units with `MEASUREMENT_UNIT_INVALID`. Preferences return and accept both weight units.
 - **Backoffice:** the measurement form offers metric units and no longer asks for a system.
-- **Still in their own units:** registration asks for kilograms, because there is no preference yet, and a weight file names its unit (kg or lb). Both store kilograms.
+- **Registration:** `profile` in the completion request accepts `measurement_system`, `body_weight_unit` and `height_cm`; the options return the height range.
+- **Still in its own unit:** a weight file names its unit (kg or lb) and is stored in kilograms.
 
 ## Alternatives Considered
 
