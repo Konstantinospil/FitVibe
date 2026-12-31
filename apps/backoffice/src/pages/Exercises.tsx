@@ -1,17 +1,13 @@
 import type React from "react";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BODY_PARTS, Checkbox, InputControl, TextareaControl, VIBE_CODES } from "@fitvibe/ui";
 import {
-  BODY_PARTS,
-  Checkbox,
   ChoiceControl,
   ChoicesControl,
   EQUIPMENT,
   EXERCISE_MEASURES,
-  InputControl,
-  TextareaControl,
-  VIBE_CODES,
-} from "@fitvibe/ui";
+} from "@fitvibe/ui/exercise-form";
 import { useUiText } from "../i18n/ui";
 import {
   apiErrorCode,

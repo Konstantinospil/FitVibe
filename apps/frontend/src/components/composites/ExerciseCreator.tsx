@@ -1,15 +1,12 @@
 import type React from "react";
 import { useEffect, useState } from "react";
+import { Button, Checkbox, InputControl, TextareaControl } from "@fitvibe/ui";
 import {
-  Button,
-  Checkbox,
   ChoiceControl,
   ChoicesControl,
   EQUIPMENT,
   EXERCISE_MEASURES,
-  InputControl,
-  TextareaControl,
-} from "@fitvibe/ui";
+} from "@fitvibe/ui/exercise-form";
 import { useTranslation } from "react-i18next";
 import {
   createExercise,

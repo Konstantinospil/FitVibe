@@ -1,5 +1,5 @@
 import type { ExerciseMeasure } from "@fitvibe/contracts";
-import { MEASURE_METRICS, type MeasuredMetric } from "@fitvibe/ui";
+import { MEASURE_METRICS, type MeasuredMetric } from "@fitvibe/ui/exercise-form";
 import { optionalNonNegativeNumber } from "./numberInput";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { fromStoredMetres, toStoredMetres, type DistanceUnit } from "../units/distance";
