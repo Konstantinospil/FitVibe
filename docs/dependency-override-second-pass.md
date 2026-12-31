@@ -52,11 +52,11 @@ tests; that is left to full PR CI.
 
 ## Kept (3)
 
-| Override                  | Why                                                                                                                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `glob: 14.0.7`            | Removal reintroduces GHSA-3g3m-2fjr-6pw4 (glob 13.0.7 and 10.5.0). Raised from 14.0.2 on 2026-12-01 for GHSA-qxr8-q827-836c (fixed in 14.0.6).                                                           |
-| `minimatch@10: 11.0.10`   | Removal reintroduces GHSA-g3hv-75wg-m249 (minimatch 10.2.6). Raised from 11.0.1 on 2026-12-01: two later advisories cover 11.0.1 (fixed in 11.0.8).                                                      |
-| `chrome-launcher: ^1.2.3` | Not security-relevant, but removal gives `@lhci/cli` chrome-launcher 0.13.4 → rimraf 3, which the `glob` override would force onto glob 14 (API mismatch). Raised from `^1.2.1` on 2026-12-07 (ADR-057). |
+| Override                  | Why                                                                                                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glob: 15.0.5`            | Removal reintroduces GHSA-3g3m-2fjr-6pw4 (glob 13.0.7 and 10.5.0). Raised from 14.0.2 on 2026-12-01 for GHSA-qxr8-q827-836c (fixed in 14.0.6), and to 15.0.5 on 2026-12-31 for three more advisories.                                    |
+| `minimatch@10: 11.0.31`   | Removal reintroduces GHSA-g3hv-75wg-m249 (minimatch 10.2.6). Raised from 11.0.1 on 2026-12-01: two later advisories cover 11.0.1 (fixed in 11.0.8). Raised to 11.0.31 on 2026-12-30: another advisory covers 11.0.10 (fixed in 11.0.25). |
+| `chrome-launcher: ^1.2.3` | Not security-relevant, but removal gives `@lhci/cli` chrome-launcher 0.13.4 → rimraf 3, which the `glob` override would force onto glob 14 (API mismatch). Raised from `^1.2.1` on 2026-12-07 (ADR-057).                                 |
 
 Details and removal criteria for the kept entries are in
 `docs/dependency-overrides.json`.
@@ -67,7 +67,7 @@ Details and removal criteria for the kept entries are in
   lighthouse gets its declared `^1.2.2`~~ resolved on 2026-12-07 (ADR-057): the override is
   now `^1.2.3`, which satisfies both resolved Lighthouse versions (13.6.0 asks `^1.2.2`,
   13.7.0 asks `^1.2.3`) and still keeps `@lhci/cli` off chrome-launcher 0.13.
-- `glob`: ~~the `14.0.2` pin is below rimraf 6.1.4's `^14.0.3`~~ resolved on 2026-12-01; the pin is now 14.0.7.
+- `glob`: ~~the `14.0.2` pin is below rimraf 6.1.4's `^14.0.3`~~ resolved on 2026-12-01; the pin is now 15.0.5.
 - `packages/patched-glob` (vendored glob 10.5.1) is not referenced by any
   override or manifest.
 - `tests/qa/report-dependency-relevance.cjs` reports parent-scoped selectors
