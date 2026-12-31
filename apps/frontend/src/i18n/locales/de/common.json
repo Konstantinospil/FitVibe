@@ -720,32 +720,6 @@
       "description": "{{name}} archivieren? Die Übung verschwindet aus aktiven Auswahllisten, bleibt aber im Verlauf erhalten.",
       "error": "Die Übung konnte nicht archiviert werden."
     },
-    "creator": {
-      "titleCreate": "Übung erstellen",
-      "titleEdit": "Übung bearbeiten",
-      "description": "Eine eigene Übung erstellen oder aktualisieren.",
-      "fields": {
-        "name": "Name",
-        "measure": "Typ",
-        "mainVibe": "Haupt-Vibe",
-        "secondVibe": "Zweiter Vibe, zählt halb",
-        "mainBodyPart": "Hauptkörperteil",
-        "auxiliaryBodyPart": "Unterstützender Körperteil",
-        "choose": "Bitte auswählen",
-        "none": "Keine Angabe",
-        "equipment": "Ausrüstung",
-        "addEquipment": "Ausrüstung hinzufügen",
-        "removeEquipment": "{{name}} entfernen",
-        "description": "Beschreibung",
-        "public": "Diese Übung öffentlich machen"
-      },
-      "errors": {
-        "required": "Name, Typ und Haupt-Vibe sind erforderlich.",
-        "create": "Die Übung konnte nicht erstellt werden.",
-        "update": "Die Übung konnte nicht aktualisiert werden.",
-        "measureInUse": "Der Typ lässt sich nicht ändern, weil die Übung schon in einem Workout vorkommt."
-      }
-    },
     "workouts": {
       "scopeLabel": "Workouts anzeigen",
       "scope": {
@@ -1177,48 +1151,5 @@
     "done": "Übungen anzeigen",
     "front": "Vorderseite",
     "back": "Rückseite"
-  },
-  "exerciseTerms": {
-    "measures": {
-      "distance_duration": "Distanz und Dauer",
-      "duration": "Dauer",
-      "repetition": "Wiederholungen",
-      "result": "Geschafft oder nicht"
-    },
-    "equipment": {
-      "backpack": "Rucksack",
-      "balance_gear": "Balancegerät",
-      "band": "Widerstandsband",
-      "barbell": "Langhantel",
-      "bench": "Bank",
-      "bike": "Fahrrad",
-      "boat_or_board": "Boot oder Brett",
-      "box": "Box oder Stufe",
-      "cable": "Kabelzug",
-      "cardio_machine": "Cardiogerät",
-      "climbing_gear": "Kletterausrüstung",
-      "climbing_wall": "Kletterwand",
-      "dumbbell": "Kurzhantel",
-      "foam_roller_or_ball": "Faszienrolle oder Ball",
-      "game_or_puzzle": "Spiel oder Rätsel",
-      "horse": "Pferd",
-      "kettlebell": "Kettlebell",
-      "ladder_or_cones": "Leiter oder Hütchen",
-      "machine": "Kraftgerät",
-      "medicine_ball": "Medizinball",
-      "parallel_bars": "Barren",
-      "poles": "Stöcke",
-      "pull_up_bar": "Klimmzugstange",
-      "rings": "Ringe",
-      "skipping_rope": "Springseil",
-      "skis_or_skates": "Ski, Snowboard oder Skates",
-      "sled": "Gewichtsschlitten",
-      "sports_gear": "Sportausrüstung",
-      "strongman_gear": "Strongman-Gerät",
-      "trap_bar": "Trap Bar",
-      "wall_or_obstacle": "Mauer oder Hindernis",
-      "water_gear": "Wassersportausrüstung",
-      "wheelchair": "Rollstuhl"
-    }
   }
 }

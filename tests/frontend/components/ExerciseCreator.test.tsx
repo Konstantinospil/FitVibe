@@ -17,7 +17,7 @@ vi.mock("../../src/services/api", async () => ({
 const { apiError } = vi.hoisted(() => ({ apiError: vi.fn() }));
 vi.mock("../../src/utils/logger", () => ({ logger: { apiError } }));
 
-const field = (name: string) => `librarySurface.creator.fields.${name}`;
+const field = (name: string) => `exerciseLibrary.creator.fields.${name}`;
 const choose = (name: string, value: string) =>
   fireEvent.change(screen.getByLabelText(field(name)), { target: { value } });
 const exercise = {
@@ -60,7 +60,7 @@ describe("ExerciseCreator", () => {
 
   it("normalizes user-entered values and saves a new exercise", async () => {
     show();
-    const name = await screen.findByLabelText("librarySurface.creator.fields.name");
+    const name = await screen.findByLabelText("exerciseLibrary.creator.fields.name");
     fireEvent.change(name, { target: { value: "  Push-up  " } });
     choose("measure", "duration");
     choose("mainVibe", "strength");
@@ -96,7 +96,7 @@ describe("ExerciseCreator", () => {
   it("edits the existing exercise instead of creating a duplicate", async () => {
     show(exercise);
     expect(await screen.findByDisplayValue("Push-up")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("librarySurface.creator.fields.name"), {
+    fireEvent.change(screen.getByLabelText("exerciseLibrary.creator.fields.name"), {
       target: { value: "Push-up variation" },
     });
     fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.save" }));
@@ -112,14 +112,14 @@ describe("ExerciseCreator", () => {
   it("retains the dialog and displays an actionable error when saving fails", async () => {
     vi.mocked(api.createExercise).mockRejectedValueOnce(new Error("offline"));
     show();
-    fireEvent.change(screen.getByLabelText("librarySurface.creator.fields.name"), {
+    fireEvent.change(screen.getByLabelText("exerciseLibrary.creator.fields.name"), {
       target: { value: "Squat" },
     });
     choose("measure", "repetition");
     choose("mainVibe", "strength");
     fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "librarySurface.creator.errors.create",
+      "exerciseLibrary.creator.errors.create",
     );
     expect(apiError).toHaveBeenCalledWith(
       "Failed to save exercise",
@@ -155,7 +155,7 @@ describe("ExerciseCreator", () => {
     choose("measure", "result");
     fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "librarySurface.creator.errors.measureInUse",
+      "exerciseLibrary.creator.errors.measureInUse",
     );
   });
 });

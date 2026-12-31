@@ -720,32 +720,6 @@
       "description": "Archive {{name}}? It will disappear from active selectors but remain in history.",
       "error": "The exercise could not be archived."
     },
-    "creator": {
-      "titleCreate": "Create exercise",
-      "titleEdit": "Edit exercise",
-      "description": "Create or update an athlete-owned exercise.",
-      "fields": {
-        "name": "Name",
-        "measure": "Type",
-        "mainVibe": "Main Vibe",
-        "secondVibe": "Second Vibe, counts half",
-        "mainBodyPart": "Main body part",
-        "auxiliaryBodyPart": "Auxiliary body part",
-        "choose": "Please choose",
-        "none": "None",
-        "equipment": "Equipment",
-        "addEquipment": "Add equipment",
-        "removeEquipment": "Remove {{name}}",
-        "description": "Description",
-        "public": "Make this exercise public"
-      },
-      "errors": {
-        "required": "Name, type and main Vibe are required.",
-        "create": "The exercise could not be created.",
-        "update": "The exercise could not be updated.",
-        "measureInUse": "The type can’t be changed, because this exercise is already part of a workout."
-      }
-    },
     "workouts": {
       "scopeLabel": "Show workouts",
       "scope": {
@@ -1177,48 +1151,5 @@
     "done": "Show exercises",
     "front": "Front view",
     "back": "Back view"
-  },
-  "exerciseTerms": {
-    "measures": {
-      "distance_duration": "Distance and duration",
-      "duration": "Duration",
-      "repetition": "Repetitions",
-      "result": "Completed or not"
-    },
-    "equipment": {
-      "backpack": "Backpack",
-      "balance_gear": "Balance gear",
-      "band": "Resistance band",
-      "barbell": "Barbell",
-      "bench": "Bench",
-      "bike": "Bike",
-      "boat_or_board": "Boat or board",
-      "box": "Box or step",
-      "cable": "Cable machine",
-      "cardio_machine": "Cardio machine",
-      "climbing_gear": "Climbing gear",
-      "climbing_wall": "Climbing wall",
-      "dumbbell": "Dumbbell",
-      "foam_roller_or_ball": "Foam roller or ball",
-      "game_or_puzzle": "Game or puzzle",
-      "horse": "Horse",
-      "kettlebell": "Kettlebell",
-      "ladder_or_cones": "Ladder or cones",
-      "machine": "Weight machine",
-      "medicine_ball": "Medicine ball",
-      "parallel_bars": "Parallel bars",
-      "poles": "Poles",
-      "pull_up_bar": "Pull-up bar",
-      "rings": "Rings",
-      "skipping_rope": "Skipping rope",
-      "skis_or_skates": "Skis, snowboard or skates",
-      "sled": "Sled",
-      "sports_gear": "Sports gear",
-      "strongman_gear": "Strongman gear",
-      "trap_bar": "Trap bar",
-      "wall_or_obstacle": "Wall or obstacle",
-      "water_gear": "Water gear",
-      "wheelchair": "Wheelchair"
-    }
   }
 }

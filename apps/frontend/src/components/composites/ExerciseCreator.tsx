@@ -80,7 +80,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
     event.preventDefault();
     const { measure, main_vibe } = form;
     if (!form.name.trim() || !measure || !main_vibe) {
-      setSaveError(t("librarySurface.creator.errors.required"));
+      setSaveError(t("exerciseLibrary.creator.errors.required"));
       return;
     }
 
@@ -115,7 +115,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
           : exercise
             ? "update"
             : "create";
-      setSaveError(t(`librarySurface.creator.errors.${reason}`));
+      setSaveError(t(`exerciseLibrary.creator.errors.${reason}`));
     } finally {
       setSaving(false);
     }
@@ -127,9 +127,9 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
       onClose={onClose}
       width="lg"
       title={
-        exercise ? t("librarySurface.creator.titleEdit") : t("librarySurface.creator.titleCreate")
+        exercise ? t("exerciseLibrary.creator.titleEdit") : t("exerciseLibrary.creator.titleCreate")
       }
-      description={t("librarySurface.creator.description")}
+      description={t("exerciseLibrary.creator.description")}
       closeLabel={t("librarySurface.actions.close")}
       footer={
         <>
@@ -154,7 +154,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
         ) : null}
 
         <label className="form-label">
-          <span className="form-label-text">{t("librarySurface.creator.fields.name")}</span>
+          <span className="form-label-text">{t("exerciseLibrary.creator.fields.name")}</span>
           <InputControl
             value={form.name}
             onChange={(event) => set({ name: event.target.value })}
@@ -164,13 +164,13 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
         </label>
 
         <label className="form-label">
-          <span className="form-label-text">{t("librarySurface.creator.fields.measure")}</span>
+          <span className="form-label-text">{t("exerciseLibrary.creator.fields.measure")}</span>
           <ChoiceControl
             options={EXERCISE_MEASURES}
             value={form.measure}
             onChange={(measure) => set({ measure })}
             optionLabel={(option) => t(measureNameKey(option))}
-            emptyLabel={t("librarySurface.creator.fields.choose")}
+            emptyLabel={t("exerciseLibrary.creator.fields.choose")}
             required
             disabled={saving}
           />
@@ -191,7 +191,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
         ) : null}
 
         <label className="form-label">
-          <span className="form-label-text">{t("librarySurface.creator.fields.mainVibe")}</span>
+          <span className="form-label-text">{t("exerciseLibrary.creator.fields.mainVibe")}</span>
           <ChoiceControl
             options={VIBE_KEYS}
             value={form.main_vibe}
@@ -202,27 +202,29 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
               })
             }
             optionLabel={(option) => t(vibeNameKey(option))}
-            emptyLabel={t("librarySurface.creator.fields.choose")}
+            emptyLabel={t("exerciseLibrary.creator.fields.choose")}
             required
             disabled={saving}
           />
         </label>
 
         <label className="form-label">
-          <span className="form-label-text">{t("librarySurface.creator.fields.secondVibe")}</span>
+          <span className="form-label-text">{t("exerciseLibrary.creator.fields.secondVibe")}</span>
           <ChoiceControl
             options={VIBE_KEYS.filter((vibe) => vibe !== form.main_vibe)}
             value={form.second_vibe ?? null}
             onChange={(second_vibe) => set({ second_vibe })}
             optionLabel={(option) => t(vibeNameKey(option))}
-            emptyLabel={t("librarySurface.creator.fields.none")}
+            emptyLabel={t("exerciseLibrary.creator.fields.none")}
 
             disabled={saving}
           />
         </label>
 
         <label className="form-label">
-          <span className="form-label-text">{t("librarySurface.creator.fields.mainBodyPart")}</span>
+          <span className="form-label-text">
+            {t("exerciseLibrary.creator.fields.mainBodyPart")}
+          </span>
           <ChoiceControl
             options={BODY_AREAS}
             value={form.main_body_part ?? null}
@@ -234,7 +236,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
               })
             }
             optionLabel={(option) => t(bodyAreaNameKey(option))}
-            emptyLabel={t("librarySurface.creator.fields.none")}
+            emptyLabel={t("exerciseLibrary.creator.fields.none")}
 
             disabled={saving}
           />
@@ -242,29 +244,29 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
 
         <label className="form-label">
           <span className="form-label-text">
-            {t("librarySurface.creator.fields.auxiliaryBodyPart")}
+            {t("exerciseLibrary.creator.fields.auxiliaryBodyPart")}
           </span>
           <ChoiceControl
             options={BODY_AREAS.filter((area) => area !== form.main_body_part)}
             value={form.auxiliary_body_part ?? null}
             onChange={(auxiliary_body_part) => set({ auxiliary_body_part })}
             optionLabel={(option) => t(bodyAreaNameKey(option))}
-            emptyLabel={t("librarySurface.creator.fields.none")}
+            emptyLabel={t("exerciseLibrary.creator.fields.none")}
 
             disabled={saving}
           />
         </label>
 
         <div className="form-label">
-          <span className="form-label-text">{t("librarySurface.creator.fields.equipment")}</span>
+          <span className="form-label-text">{t("exerciseLibrary.creator.fields.equipment")}</span>
           <ChoicesControl
             options={EQUIPMENT}
             value={form.equipment}
             onChange={(equipment) => set({ equipment })}
             optionLabel={(option) => t(equipmentNameKey(option))}
-            addLabel={t("librarySurface.creator.fields.addEquipment")}
+            addLabel={t("exerciseLibrary.creator.fields.addEquipment")}
             removeLabel={(option) =>
-              t("librarySurface.creator.fields.removeEquipment", {
+              t("exerciseLibrary.creator.fields.removeEquipment", {
                 name: t(equipmentNameKey(option)),
               })
             }
@@ -273,7 +275,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
         </div>
 
         <label className="form-label">
-          <span className="form-label-text">{t("librarySurface.creator.fields.description")}</span>
+          <span className="form-label-text">{t("exerciseLibrary.creator.fields.description")}</span>
           <TextareaControl
             value={form.description_en}
             onChange={(event) => set({ description_en: event.target.value })}
@@ -285,7 +287,7 @@ const ExerciseCreator: React.FC<ExerciseCreatorProps> = ({
         <Checkbox
           checked={form.is_public}
           onChange={(e) => set({ is_public: e.target.checked })}
-          label={t("librarySurface.creator.fields.public")}
+          label={t("exerciseLibrary.creator.fields.public")}
           disabled={saving}
         />
       </form>
