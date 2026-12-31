@@ -1,7 +1,7 @@
 import { Button } from "@fitvibe/ui";
 import { useTranslation } from "react-i18next";
 import { BODY_AREAS, bodyAreaNameKey, type BodyArea } from "../../constants/bodyAreas";
-import { BodyMap } from "../domain";
+import { BodyMap } from "../domain/BodyMap";
 import { FormActions, FormStack } from "./FormStack";
 import { Modal } from "./Modal";
 import OptionSwitch from "./OptionSwitch";
