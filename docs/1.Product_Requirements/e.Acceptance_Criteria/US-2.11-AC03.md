@@ -4,17 +4,17 @@
 
 **AC ID**: US-2.11-AC03  
 **Story ID**: [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration + component  
 **Created**: 2026-12-30  
-**Updated**: 2026-12-30
+**Updated**: 2026-12-31
 
 ---
 
 ## Criterion
 
-Exercises can be filtered by type, Vibe, body part and equipment, and the filters can be combined. Vibe and body part match the main and the second value; exercises with the main value come first. Equipment is a list of fixed values, named in all five languages.
+Exercises can be filtered by type, Vibe, body part and equipment, and the filters can be combined. Vibe and body part match the main and the second value; exercises with the main value come first. Equipment is a list of fixed values, named in all five languages. A body part can also be chosen on a drawing of the body, front and back, by touch, mouse or keyboard.
 
 ## Test Method
 
@@ -33,4 +33,4 @@ Named when the tests are written.
 
 ---
 
-**Last Updated**: 2026-12-30
+**Last Updated**: 2026-12-31

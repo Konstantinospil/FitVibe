@@ -4,17 +4,17 @@
 
 **AC ID**: US-2.11-AC02  
 **Story ID**: [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Integration + component  
 **Created**: 2026-12-30  
-**Updated**: 2026-12-30
+**Updated**: 2026-12-31
 
 ---
 
 ## Criterion
 
-A main Vibe is required. A second Vibe, a main body part and an auxiliary body part are optional, and a second value must differ from the main one. Points, Vibes, the Calendar's cardio marks and its filter read these fields.
+A main Vibe is required. A second Vibe, a main body part and an auxiliary body part are optional, and a second value must differ from the main one. The second Vibe counts half as much as the main one. Points, Vibes, the Calendar's cardio marks and its filter read these fields.
 
 ## Test Method
 
@@ -33,4 +33,4 @@ Named when the tests are written.
 
 ---
 
-**Last Updated**: 2026-12-30
+**Last Updated**: 2026-12-31

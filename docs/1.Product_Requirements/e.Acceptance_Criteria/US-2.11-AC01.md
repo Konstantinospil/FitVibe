@@ -4,17 +4,17 @@
 
 **AC ID**: US-2.11-AC01  
 **Story ID**: [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Unit + integration  
 **Created**: 2026-12-30  
-**Updated**: 2026-12-30
+**Updated**: 2026-12-31
 
 ---
 
 ## Criterion
 
-An exercise has exactly one type: distance/duration, duration, repetition or result. The server accepts only targets and results that fit the type: distance, time or both; time; repetitions; or the number completed. Load is accepted for every type except result. Other values are refused (`422`). The type can't be changed once the exercise is in a workout or session.
+An exercise has exactly one type: distance/duration, duration, repetition or result. The server accepts only targets and results that fit the type: distance, time or both; time; or repetitions. A result takes no number: each set is completed or not completed. Load is accepted for every type except result. Other values are refused (`422`). The type can't be changed once the exercise is in a workout or session.
 
 ## Test Method
 
@@ -33,4 +33,4 @@ Named when the tests are written.
 
 ---
 
-**Last Updated**: 2026-12-30
+**Last Updated**: 2026-12-31

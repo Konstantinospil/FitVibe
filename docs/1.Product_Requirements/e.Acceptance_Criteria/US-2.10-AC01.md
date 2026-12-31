@@ -8,13 +8,13 @@
 **Priority**: Medium  
 **Test Method**: Component + E2E  
 **Created**: 2026-12-30  
-**Updated**: 2026-12-30
+**Updated**: 2026-12-31
 
 ---
 
 ## Criterion
 
-When an exercise is added, the editor shows only the values of its type (ADR-085): distance, time or both; time; repetitions; or the number completed. Load is shown for repetition exercises and can be added for the other types, except result.
+When an exercise is added, the editor shows only the values of its type (ADR-085): distance, time or both; time; repetitions; or, for a result, only sets, rest and effort. Load is shown for repetition exercises and can be added for the other types, except result.
 
 ## Test Method
 

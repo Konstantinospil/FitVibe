@@ -4,11 +4,11 @@
 
 **AC ID**: US-2.11-AC04  
 **Story ID**: [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md)  
-**Status**: Proposed  
+**Status**: Approved  
 **Priority**: Medium  
 **Test Method**: Migration + unit  
 **Created**: 2026-12-30  
-**Updated**: 2026-12-30
+**Updated**: 2026-12-31
 
 ---
 
@@ -33,4 +33,4 @@ Named when the tests are written.
 
 ---
 
-**Last Updated**: 2026-12-30
+**Last Updated**: 2026-12-31

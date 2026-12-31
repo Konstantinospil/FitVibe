@@ -9,7 +9,7 @@
 **Story Points**: 13  
 **Priority**: Medium  
 **Created**: 2026-12-30  
-**Updated**: 2026-12-30
+**Updated**: 2026-12-31
 
 ---
 
@@ -42,7 +42,9 @@ An exercise is a way to move or progress. It has one of four types, a main and a
 
 - Data model: ADR-085, Consequences. One shared table of the four types drives the API checks and every form
 - PR #823 (distance units) stays: the exercise's distance profile chooses between km and m
-- A trainer reviews the second Vibes and body parts of the list
+- The second Vibe has a weight of 0.5
+- The body map comes first and works with today's muscle groups
+- Trainers and legal officers are consulted before release
 
 ## Definition of Done
 
@@ -54,4 +56,4 @@ An exercise is a way to move or progress. It has one of four types, a main and a
 
 ---
 
-**Last Updated**: 2026-12-30
+**Last Updated**: 2026-12-31
