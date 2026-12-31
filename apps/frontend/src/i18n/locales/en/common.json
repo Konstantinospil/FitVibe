@@ -577,12 +577,6 @@
       "exercise": "Select an exercise",
       "noTrainingPlan": "No training plan"
     },
-    "metrics": {
-      "caloriesPerMinute": "Calories / minute",
-      "duration": "Duration",
-      "calories": "Calories",
-      "unavailable": "Unavailable"
-    },
     "empty": {
       "activity": "Choose an exercise to start building the workout.",
       "overview": "No exercises added."

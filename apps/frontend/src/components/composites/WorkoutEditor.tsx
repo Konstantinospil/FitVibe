@@ -612,44 +612,15 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
                 isRetrying={plans.isFetching}
               />
             ) : null}
-            <div className="workout-editor__general">
-              <label className="form-label">
-                <span className="form-label-text">{t("workoutEditor.fields.name")}</span>
-                <InputControl
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder={t("workoutEditor.placeholders.name")}
-                  disabled={isBusy}
-                />
-              </label>
-
-              <div className="workout-editor__metric-row">
-                <div className="workout-editor__metric">
-                  <span className="workout-editor__metric-label">
-                    {t("workoutEditor.metrics.caloriesPerMinute")}
-                  </span>
-                  <span className="workout-editor__metric-value">
-                    {t("workoutEditor.metrics.unavailable")}
-                  </span>
-                </div>
-                <div className="workout-editor__metric">
-                  <span className="workout-editor__metric-label">
-                    {t("workoutEditor.metrics.duration")}
-                  </span>
-                  <span className="workout-editor__metric-value">
-                    {t("workoutEditor.metrics.unavailable")}
-                  </span>
-                </div>
-                <div className="workout-editor__metric">
-                  <span className="workout-editor__metric-label">
-                    {t("workoutEditor.metrics.calories")}
-                  </span>
-                  <span className="workout-editor__metric-value">
-                    {t("workoutEditor.metrics.unavailable")}
-                  </span>
-                </div>
-              </div>
-            </div>
+            <label className="form-label">
+              <span className="form-label-text">{t("workoutEditor.fields.name")}</span>
+              <InputControl
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder={t("workoutEditor.placeholders.name")}
+                disabled={isBusy}
+              />
+            </label>
 
             <label className="form-label">
               <span className="form-label-text">{t("workoutEditor.fields.notes")}</span>

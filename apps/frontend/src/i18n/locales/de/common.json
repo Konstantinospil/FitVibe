@@ -577,12 +577,6 @@
       "exercise": "Übung auswählen",
       "noTrainingPlan": "Kein Trainingsplan"
     },
-    "metrics": {
-      "caloriesPerMinute": "Kalorien / Minute",
-      "duration": "Dauer",
-      "calories": "Kalorien",
-      "unavailable": "Nicht verfügbar"
-    },
     "empty": {
       "activity": "Wähle eine Übung aus, um das Workout aufzubauen.",
       "overview": "Keine Übungen hinzugefügt."

@@ -189,7 +189,7 @@
     "apps/backend/src/modules/legal/legal.routes.ts": 1
   },
   "css-fixed-columns": {
-    "apps/frontend/src/styles/surfaces.css": 3
+    "apps/frontend/src/styles/surfaces.css": 2
   },
   "css-duplicate-block": {
     "apps/frontend/src/styles/foundations.css": 9,
@@ -204,7 +204,7 @@
     "apps/frontend/src/components/CookieConsent.css": 3,
     "apps/frontend/src/components/LegalDocumentShell.css": 2,
     "apps/frontend/src/styles/primitives.css": 2,
-    "apps/frontend/src/styles/surfaces.css": 3
+    "apps/frontend/src/styles/surfaces.css": 2
   },
   "css-design-authority:magic-number": {
     "apps/backoffice/src/styles/global.css": 108,
