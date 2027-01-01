@@ -15,6 +15,7 @@ import {
 } from "../../services/api";
 import { listTrainingPlans } from "../../services/planApi";
 import { optionalNonNegativeNumber } from "../../lib/forms/numberInput";
+import { fieldFor } from "../../lib/forms/setMetrics";
 import { fromStoredKg, toStoredKg, type LoadUnit } from "../../lib/units/load";
 import { useLoadUnit } from "../../hooks/useLoadUnit";
 import { logger } from "../../utils/logger";
@@ -24,7 +25,7 @@ import { FormFeedback } from "./FormStack";
 import { RetryErrorPanel, StatusPanel } from "./StatusPanel";
 import { TrainingPanel, TrainingSummaryCard } from "./TrainingSurface";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
-import { joinMetrics } from "../../lib/sessions/setSummary";
+import { joinMetrics, metric } from "../../lib/sessions/setSummary";
 
 export type WorkoutExerciseDraft = {
   id: string;
@@ -34,6 +35,8 @@ export type WorkoutExerciseDraft = {
   repetitions: string;
   weight: string;
   duration: string;
+  /** Whole metres, as stored on each set. */
+  distance: string;
   targetExertion: string;
   restSet: string;
   restExercise: string;
@@ -53,6 +56,8 @@ export type WorkoutBlockDraft = {
 
 /** How the active exercise relates to blocks; "join" adds it to the block above. */
 type BlockChoice = "none" | "join" | SessionBlockKind;
+
+const DISTANCE_FIELD = fieldFor("distance_m");
 
 const newBlockDraft = (kind: SessionBlockKind): WorkoutBlockDraft => ({
   kind,
@@ -162,6 +167,7 @@ const toDraftExercise = (
         ? ""
         : String(fromStoredKg(storedLoad, loadUnit)),
     duration: String(firstTarget?.duration_sec ?? ""),
+    distance: String(firstTarget?.distance_m ?? ""),
     targetExertion: String(sessionExercise.planned?.rpe ?? firstTarget?.rpe ?? ""),
     restSet: String(firstTarget?.rest_sec ?? ""),
     restExercise: String(
@@ -244,6 +250,7 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
             repetitions: "",
             weight: "",
             duration: "",
+            distance: "",
             targetExertion: "",
             restSet: "",
             restExercise: "",
@@ -299,6 +306,7 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
       repetitions: "",
       weight: "",
       duration: "",
+      distance: "",
       targetExertion: "",
       restSet: "",
       restExercise: "",
@@ -348,6 +356,7 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
       block?.kind === "interval"
         ? optionalNonNegativeNumber(block.work)
         : optionalNonNegativeNumber(exercise.duration);
+    const distance = optionalNonNegativeNumber(exercise.distance);
     const exertion = optionalNonNegativeNumber(exercise.targetExertion);
     const restSet = block
       ? optionalNonNegativeNumber(block.rest)
@@ -373,6 +382,7 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
           reps: repetitions,
           weight_kg: weight,
           duration_sec: duration,
+          distance_m: distance,
           rpe: exertion,
           rest_sec: restSet,
         },
@@ -779,6 +789,23 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
                     )}
 
                     <label className="form-label">
+                      <span className="form-label-text">{t(DISTANCE_FIELD.labelKey)}</span>
+                      <InputControl
+                        type="number"
+                        inputMode="numeric"
+                        min={DISTANCE_FIELD.min}
+                        step={1}
+                        value={active.distance}
+                        disabled={isBusy}
+                        onChange={(event) =>
+                          updateDraft(active.id, {
+                            distance: event.target.value,
+                          })
+                        }
+                      />
+                    </label>
+
+                    <label className="form-label">
                       <span className="form-label-text">{t("workoutEditor.fields.exertion")}</span>
                       <InputControl
                         type="number"
@@ -852,6 +879,7 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
                             value: exerciseDraft.repetitions,
                           })
                         : null,
+                      metric(t, "distance", optionalNonNegativeNumber(exerciseDraft.distance)),
                     ]);
                     return (
                       <TrainingSummaryCard
