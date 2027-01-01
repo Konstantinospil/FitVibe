@@ -25,7 +25,7 @@ The product owner decided points 1 to 4 on 29 December 2026.
 6. **The code holds limits and a starting value only.** The limits stop typing errors and values that no law allows, for example an age below 13. The minimum age may not exceed the age of consent, nor that the adult age; planned changes count in this check.
 7. **Texts quote values by name.** A legal text says `{{minAgeYears}}`, not 13. Publishing puts the values in and freezes the result (ADR-032), so an accepted version always shows what applied then. A text that names an unknown value can't be published. The Legal page says when a published text no longer matches the values or the draft.
 8. **The app asks the server.** The athlete app holds no copy of an age. It reads them from the registration options and the consent status.
-9. **The app never downloads a draft.** It shows the document that the server returns. The labels of the consent buttons moved from `terms.json` and `privacy.json` to `legalConsent.json`: they belong to the app, not to the document, and the page would otherwise load the text twice.
+9. **The app never downloads a draft.** It shows the document that the server returns. The labels of the consent buttons moved to `legalConsent.json`: they belong to the app, not to the document, and the page would otherwise load the text twice.
 
 ## Values
 

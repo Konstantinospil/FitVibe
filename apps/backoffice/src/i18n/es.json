@@ -592,8 +592,6 @@
   "legal.part.group": "Grupo {number}",
   "legal.emptyText": "Falta el texto",
   "legal.languageMissing": "{language} (faltan {count})",
-  "legal.appLabels": "Etiquetas de la aplicación",
-  "legal.appLabelsHelp": "Estos textos pertenecen a la aplicación, no al documento. La aplicación muestra los cambios sin publicarlos.",
   "legal.error.LEGAL_TEXT_MISSING": "Todavía falta un texto en este idioma: {language}. Complétalo o elimina la parte y publica después.",
   "legal.error.LEGAL_DRAFT_CHANGED": "El borrador ha cambiado mientras tanto y se ha vuelto a cargar. Revísalo e inténtalo de nuevo."
 }

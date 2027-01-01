@@ -3,7 +3,6 @@ import type { Knex } from "knex";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { getParameters } from "../parameters/parameters.runtime.js";
-import { loadAuthoringDocument } from "./legal.authoring.js";
 import {
   alignStructure,
   allowsChange,
@@ -11,9 +10,7 @@ import {
   changeText,
   documentPart,
   findNode,
-  isDocumentKey,
   missingTexts,
-  replaceDocumentPart,
   toDraftNodes,
   type LegalDraftNode,
   type LegalStructureChange,
@@ -25,12 +22,12 @@ import {
   LEGAL_DOCUMENT_TYPES,
   SUPPORTED_LEGAL_LANGUAGES,
   toSupportedLegalLanguage,
+  type SupportedLegalLanguage,
 } from "./legal.registry.js";
-import type { SupportedLegalLanguage } from "./legal.registry.js";
 import {
   deleteDraftRevision,
-  getActiveLegalTranslationRows,
   getCurrentLegalVersion,
+  getFirstDraftRevision,
   getLatestAcceptanceForDocument,
   getLatestDraftRevisions,
   getLatestRequiredLegalVersion,
@@ -41,12 +38,11 @@ import {
   insertLegalSnapshot,
   insertLegalVersion,
   listLegalVersions,
-  listSnapshotHashes,
+  listSnapshotContents,
   listSnapshotLanguages,
   lockLegalDocument,
   recordLegalAcceptance,
   revokeLegalAcceptances,
-  saveLegalTranslation,
   withLegalTransaction,
 } from "./legal.repository.js";
 import type {
@@ -95,77 +91,17 @@ function normalizeEffectiveAt(value?: string): string {
   return parsed.toISOString();
 }
 
-function setNestedValue(
-  target: Record<string, unknown>,
-  pathParts: string[],
-  value: unknown,
-): void {
-  let current = target;
-  for (let index = 0; index < pathParts.length - 1; index += 1) {
-    const key = pathParts[index];
-    const existing = current[key];
-    // A list is addressed by position, for example `items.0`.
-    if (!existing || typeof existing !== "object") {
-      current[key] = {};
-    }
-    current = current[key] as Record<string, unknown>;
-  }
-  current[pathParts[pathParts.length - 1]] = value;
-}
-
-function cloneDocument(value: Record<string, unknown>): Record<string, unknown> {
-  return JSON.parse(JSON.stringify(value)) as Record<string, unknown>;
-}
-
-function buildSnapshots(
-  documentType: LegalDocumentType,
-  rows: Array<{ language: string; key_path: string; value: string }>,
-): Map<SupportedLegalLanguage, Record<string, unknown>> {
-  const normalizedRows = rows.map((row) => {
-    const language = toSupportedLegalLanguage(row.language);
-    if (!language) {
-      throw new HttpError(
-        409,
-        "LEGAL_LANGUAGE_UNSUPPORTED",
-        "Cannot publish legal content for an unsupported language",
-      );
-    }
-    return { ...row, language };
-  });
-  const languages = new Set<SupportedLegalLanguage>(SUPPORTED_LEGAL_LANGUAGES);
-  const snapshots = new Map<SupportedLegalLanguage, Record<string, unknown>>();
-
-  for (const language of languages) {
-    const base = loadAuthoringDocument(documentType, language);
-    if (base) {
-      snapshots.set(language, cloneDocument(base));
-    }
-  }
-
-  for (const row of normalizedRows) {
-    const content = snapshots.get(row.language) ?? {};
-    const prefix = `${documentType}.`;
-    const relativePath = row.key_path.startsWith(prefix)
-      ? row.key_path.slice(prefix.length)
-      : row.key_path;
-    const keys = relativePath.split(".").filter(Boolean);
-    if (keys.length === 0) {
-      continue;
-    }
-    setNestedValue(content, keys, row.value);
-    snapshots.set(row.language, content);
-  }
-  return snapshots;
-}
-
 /** The texts as readers see them, with the values that apply at that moment. */
 function withValues(
-  drafts: Map<SupportedLegalLanguage, Record<string, unknown>>,
+  documents: LegalTexts<SupportedLegalLanguage>,
   at: Date,
 ): Map<SupportedLegalLanguage, Record<string, unknown>> {
   const values = getParameters(at);
   return new Map(
-    [...drafts].map(([language, content]) => [language, putInValues(content, values, language)]),
+    SUPPORTED_LEGAL_LANGUAGES.map((language) => [
+      language,
+      putInValues(documents[language], values, language),
+    ]),
   );
 }
 
@@ -195,16 +131,9 @@ export async function publishLegalDocument(
   const publication = await withLegalTransaction(async (trx) => {
     await lockLegalDocument(input.documentType, trx);
 
-    const { drafts, revision, rowCount } = await loadDrafts(input.documentType, trx);
-    if (rowCount === 0 && revision === UNCHANGED_REVISION) {
-      throw new HttpError(
-        409,
-        "LEGAL_TRANSLATIONS_EMPTY",
-        "Cannot publish a legal document without active translations",
-      );
-    }
-    for (const [language, content] of drafts) {
-      const [missing] = missingTexts(toDraftNodes(documentPart(content)));
+    const { documents } = await loadDrafts(input.documentType, trx);
+    for (const language of SUPPORTED_LEGAL_LANGUAGES) {
+      const [missing] = missingTexts(toDraftNodes(documents[language]));
       if (missing !== undefined) {
         throw new HttpError(409, "LEGAL_TEXT_MISSING", `Empty text ${missing} (${language})`, {
           language,
@@ -212,20 +141,11 @@ export async function publishLegalDocument(
         });
       }
     }
-    const unknown = [...drafts.values()].flatMap((content) =>
-      listPassages(content).flatMap(({ value }) => unknownTokens(value)),
-    );
-    if (unknown.length > 0) {
-      throw new HttpError(409, "LEGAL_TEXT_UNKNOWN_VALUE", `Unknown value ${unknown[0]}`);
+    const [unknown] = listPassages(documents).flatMap(({ value }) => unknownTokens(value));
+    if (unknown !== undefined) {
+      throw new HttpError(409, "LEGAL_TEXT_UNKNOWN_VALUE", `Unknown value ${unknown}`);
     }
-    const snapshots = withValues(drafts, new Date(effectiveAt));
-    if (snapshots.size === 0) {
-      throw new HttpError(
-        409,
-        "LEGAL_SNAPSHOT_EMPTY",
-        "Cannot publish an empty legal document snapshot",
-      );
-    }
+    const snapshots = withValues(documents, new Date(effectiveAt));
 
     const prefix = publishedAt.slice(0, 10);
     const existing = await getVersionStringsByPrefix(input.documentType, prefix, trx);
@@ -289,58 +209,26 @@ export async function publishLegalDocument(
   };
 }
 
-function authoredContent(
-  documentType: LegalDocumentType,
-  requested: string,
-): Record<string, unknown> | null {
-  const language = toSupportedLegalLanguage(requested) ?? "en";
-  const authored = loadAuthoringDocument(documentType, language);
-  return authored && putInValues(authored, getParameters(), language);
-}
-
-/** The revision of a draft that nobody has changed in the Backoffice yet. */
-const UNCHANGED_REVISION = 0;
-
 interface LoadedDrafts {
   revision: number;
   canUndo: boolean;
-  /** Everything a publication holds: the document and the labels that share its file. */
-  drafts: Map<SupportedLegalLanguage, Record<string, unknown>>;
-  /** The document alone, with the same structure in every language. */
+  /** The document with the same structure in every language. */
   documents: LegalTexts<SupportedLegalLanguage>;
-  rowCount: number;
 }
 
-/**
- * A draft starts from the text that came with the app and the translations. The first
- * change in the Backoffice copies it, and from then on the copy is the draft (ADR-086).
- */
+/** The draft of a document. The database holds the only copy of its text (ADR-086). */
 async function loadDrafts(
   documentType: LegalDocumentType,
   trx?: Knex.Transaction,
 ): Promise<LoadedDrafts> {
-  const [rows, [current, previous]] = await Promise.all([
-    getActiveLegalTranslationRows(documentType, trx),
-    getLatestDraftRevisions(documentType, trx),
-  ]);
-  const authored = buildSnapshots(documentType, rows);
-  const documents = alignStructure(
-    current?.content ??
-      (Object.fromEntries(
-        [...authored].map(([language, content]) => [language, documentPart(content)]),
-      ) as LegalTexts<SupportedLegalLanguage>),
-  );
+  const [current, previous] = await getLatestDraftRevisions(documentType, trx);
+  if (!current) {
+    throw new HttpError(503, "LEGAL_TEXT_UNAVAILABLE", "The database has no text of this document");
+  }
   return {
-    revision: current ? Number(current.id) : UNCHANGED_REVISION,
+    revision: Number(current.id),
     canUndo: previous !== undefined,
-    drafts: new Map(
-      [...authored].map(([language, content]) => [
-        language,
-        replaceDocumentPart(content, documents[language]),
-      ]),
-    ),
-    documents,
-    rowCount: rows.length,
+    documents: alignStructure(current.content),
   };
 }
 
@@ -349,8 +237,6 @@ export interface LegalDraft {
   revision: number;
   canUndo: boolean;
   nodes: LegalDraftNode[];
-  /** Texts of the app in the same file; the app shows a change without a publication. */
-  labels: LegalTextPassage[];
   /** How many texts are still empty, per language that has any. */
   missing: Partial<Record<SupportedLegalLanguage, number>>;
 }
@@ -360,13 +246,11 @@ export async function getLegalDraft(
   documentType: LegalDocumentType,
   language: SupportedLegalLanguage,
 ): Promise<LegalDraft> {
-  const { revision, canUndo, documents, drafts } = await loadDrafts(documentType);
-  const labels = Object.entries(drafts.get(language) ?? {}).filter(([key]) => !isDocumentKey(key));
+  const { revision, canUndo, documents } = await loadDrafts(documentType);
   return {
     revision,
     canUndo,
     nodes: toDraftNodes(documents[language]),
-    labels: listPassages(Object.fromEntries(labels)),
     missing: Object.fromEntries(
       Object.entries(documents)
         .map(([code, document]) => [code, missingTexts(toDraftNodes(document)).length] as const)
@@ -400,11 +284,10 @@ async function changeDraft<T>(
     assertCurrentRevision(revision, loaded.revision);
     const { result, documents } = await change(loaded, trx);
     if (documents) {
-      const row = { document_type: documentType, created_by: userId };
-      if (loaded.revision === UNCHANGED_REVISION) {
-        await insertDraftRevision({ ...row, content: loaded.documents }, trx);
-      }
-      await insertDraftRevision({ ...row, content: documents }, trx);
+      await insertDraftRevision(
+        { document_type: documentType, created_by: userId, content: documents },
+        trx,
+      );
     }
     return result;
   });
@@ -426,27 +309,15 @@ export async function updateLegalDraft(
       name: unknown,
     });
   }
-  const oldValue = await changeDraft(
-    documentType,
-    revision,
-    userId,
-    async ({ documents, drafts }, trx) => {
-      const document = documents[language];
-      const existing = findNode(toDraftNodes(document), passage.path)?.value;
-      if (existing !== undefined) {
-        const changed = changeText(document, passage.path, passage.value);
-        return { result: existing, documents: { ...documents, [language]: changed } };
-      }
-      const label = isDocumentKey(passage.path.split(".")[0])
-        ? undefined
-        : listPassages(drafts.get(language)).find(({ path }) => path === passage.path);
-      if (!label) {
-        throw textNotFound();
-      }
-      await saveLegalTranslation(documentType, language, passage.path, passage.value, userId, trx);
-      return { result: label.value };
-    },
-  );
+  const oldValue = await changeDraft(documentType, revision, userId, ({ documents }) => {
+    const document = documents[language];
+    const existing = findNode(toDraftNodes(document), passage.path)?.value;
+    if (existing === undefined) {
+      throw textNotFound();
+    }
+    const changed = changeText(document, passage.path, passage.value);
+    return { result: existing, documents: { ...documents, [language]: changed } };
+  });
   await insertAudit({
     actorUserId: userId,
     entityType: "legal_document_draft",
@@ -525,10 +396,12 @@ export async function getUnpublishedChanges(): Promise<Record<LegalDocumentType,
   const entries = await Promise.all(
     LEGAL_DOCUMENT_TYPES.map(async (documentType) => {
       const [latest] = await listLegalVersions(documentType);
-      const texts = withValues((await loadDrafts(documentType)).drafts, new Date());
-      const published = latest ? await listSnapshotHashes(latest.id) : new Map<string, string>();
+      const texts = withValues((await loadDrafts(documentType)).documents, new Date());
+      const published = latest && (await listSnapshotContents(latest.id));
       const changed = [...texts].some(
-        ([language, content]) => published.get(language) !== hashSnapshot(content),
+        ([language, content]) =>
+          // Older publications also hold labels of the app, which aren't part of the text.
+          JSON.stringify(documentPart(published?.get(language) ?? {})) !== JSON.stringify(content),
       );
       return [documentType, changed] as const;
     }),
@@ -560,6 +433,16 @@ export async function getCurrentLegalVersions(): Promise<Record<LegalDocumentTyp
   return Object.fromEntries(entries) as Record<LegalDocumentType, string>;
 }
 
+/** What readers of a version from before the snapshots (ADR-032) see. */
+async function firstContent(
+  documentType: LegalDocumentType,
+  requested: string,
+): Promise<Record<string, unknown> | null> {
+  const language = toSupportedLegalLanguage(requested) ?? "en";
+  const first = await getFirstDraftRevision(documentType);
+  return first ? putInValues(first.content[language], getParameters(), language) : null;
+}
+
 export async function getCurrentLegalDocument(
   documentType: LegalDocumentType,
   language: string,
@@ -568,8 +451,7 @@ export async function getCurrentLegalDocument(
   const requested = await getLegalSnapshot(publication.id, language);
   const fallback =
     requested ?? (language === "en" ? null : await getLegalSnapshot(publication.id, "en"));
-  // Versions from before the snapshots (ADR-032) show the text that came with the app.
-  const content = fallback?.content ?? authoredContent(documentType, language);
+  const content = fallback?.content ?? (await firstContent(documentType, language));
   return {
     documentType,
     version: publication.version,

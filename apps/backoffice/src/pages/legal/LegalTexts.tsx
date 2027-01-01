@@ -21,7 +21,6 @@ import { legalApi, type LegalDocumentType, type LegalStructureChange } from "../
 import DraftNodes from "./DraftNodes";
 import { languageName } from "./languageName";
 import { useLegalError } from "./legalError";
-import { PassageForm } from "./PassageForm";
 
 const DOCUMENTS: LegalDocumentType[] = ["terms", "privacy", "cookie"];
 
@@ -90,9 +89,6 @@ const LegalTexts: React.FC = () => {
   });
   const wanted = search.trim().toLowerCase();
   const context = { documentType, language, revision: draft?.revision ?? 0, onUnsaved };
-  const labels = (draft?.labels ?? []).filter(({ path, value }) =>
-    `${path} ${value}`.toLowerCase().includes(wanted),
-  );
 
   return (
     <Card>
@@ -192,22 +188,6 @@ const LegalTexts: React.FC = () => {
                 }}
               />
             </div>
-            {labels.length > 0 ? (
-              <details>
-                <summary>{t("legal.appLabels")}</summary>
-                <div className="grid grid--gap-md">
-                  <p>{t("legal.appLabelsHelp")}</p>
-                  {labels.map((passage) => (
-                    <PassageForm
-                      key={`${documentType} ${language} ${passage.path} ${passage.value}`}
-                      draft={context}
-                      passage={passage}
-                      label={passage.path}
-                    />
-                  ))}
-                </div>
-              </details>
-            ) : null}
           </>
         )}
         {removal ? (

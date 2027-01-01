@@ -255,6 +255,16 @@ export async function ensureLegalPublicationsSeeded(): Promise<void> {
   }
 }
 
+/** Gives the drafts of the legal documents the text that a new database starts with. */
+export async function resetLegalTexts(): Promise<void> {
+  const db = await getDb();
+  if (await db.schema.hasTable("legal_draft_revisions")) {
+    const { importLegalTexts } = await import("../../apps/backend/src/db/legal-text-import.js");
+    await db("legal_draft_revisions").del();
+    await importLegalTexts(db);
+  }
+}
+
 /**
  * Handle lives on profiles.alias; users.username was removed.
  * Kept so existing test hooks do not need a mass rename.
@@ -382,4 +392,5 @@ export async function truncateAll(): Promise<void> {
   await ensureFitnessLevelsSeeded();
   await ensureWeightAttributeSeeded();
   await ensureLegalPublicationsSeeded();
+  await resetLegalTexts();
 }

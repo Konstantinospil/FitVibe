@@ -467,7 +467,6 @@ export interface LegalDraft {
   revision: number;
   canUndo: boolean;
   nodes: LegalDraftNode[];
-  labels: LegalPassage[];
   missing: Record<string, number>;
 }
 export type LegalStructureChange = { path: string } & (

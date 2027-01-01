@@ -1,3 +1,4 @@
+import { APP_LANGUAGES } from "../../config/languages.js";
 import type { Request, Response } from "express";
 import { readRouteParam, requireUser } from "../../utils/http.js";
 import { z } from "zod";
@@ -80,7 +81,7 @@ export const UpdateProfileSchema = updateProfileSchema;
 
 const updatePreferencesSchema = z
   .object({
-    language: z.enum(["en", "de", "fr", "es", "el"]).optional(),
+    language: z.enum(APP_LANGUAGES).optional(),
     measurementSystem: z.enum(["metric", "imperial"]).optional(),
   })
   .refine((value) => Object.values(value).some((field) => field !== undefined), {
@@ -133,7 +134,7 @@ const createUserSchema = z.object({
   password: passwordPolicy,
   role: z.enum(ADMIN_CREATABLE_ROLES),
   locale: z.string().max(10).optional(),
-  preferredLang: z.enum(["en", "de", "fr", "es", "el"]).optional(),
+  preferredLang: z.enum(APP_LANGUAGES).optional(),
   status: z.enum(["pending_verification", "active", "suspended"]).optional(),
 });
 

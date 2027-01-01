@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted (2026-12-25)
 **Author:** Claude, at the owner's request
-**Cross-References:** FR-018, FR-017, NFR-002, ADR-065 (daily tracking), ADR-054 §8 (age-based access), ADR-032 and ADR-035 (legal publications), `docs/5.Policies/Data_Map.md`, `docs/5.Policies/Privacy_Policy.md`
+**Cross-References:** FR-018, FR-017, NFR-002, ADR-065 (daily tracking), ADR-054 §8 (age-based access), ADR-032 and ADR-035 (legal publications), `docs/5.Policies/Data_Map.md`, the Privacy Policy (ADR-086)
 
 This is an engineering proposal, not legal advice. A data protection lawyer or officer should confirm it before the release to `main`.
 

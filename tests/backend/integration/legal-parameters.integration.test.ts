@@ -101,8 +101,6 @@ describeWithTestDatabase("Integration: legal parameters", () => {
   beforeEach(async () => {
     await truncateAll();
     await db("parameter_versions").del();
-    await db("legal_draft_revisions").del();
-    await db("translations").where({ namespace: "terms" }).del();
     await db("legal_document_versions").where({ source: "backoffice" }).del();
     await loadParameters();
     await ensureRolesSeeded();
@@ -115,8 +113,6 @@ describeWithTestDatabase("Integration: legal parameters", () => {
   afterAll(async () => {
     await truncateAll();
     await db("parameter_versions").del();
-    await db("legal_draft_revisions").del();
-    await db("translations").where({ namespace: "terms" }).del();
     await db("legal_document_versions").where({ source: "backoffice" }).del();
     await db("legal_document_versions").where({ source: "legacy_seed" }).del();
     await loadParameters();

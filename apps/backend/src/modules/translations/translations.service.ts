@@ -70,6 +70,16 @@ export async function getAllTranslationsForLanguage(
   return allTranslations;
 }
 
+/** The keys that only a legal document has; the cookie dialog uses the others of `cookie`. */
+const LEGAL_TEXT_KEY = /^(terms|privacy)\.|^cookie\.(cookie\.)?section\d+(\.|$)/;
+
+/** Keeps legal texts out: only a legal officer changes them, on the Legal page (ADR-086). */
+function assertNoLegalText({ namespace, key_path }: { namespace: string; key_path: string }): void {
+  if (LEGAL_TEXT_KEY.test(`${namespace}.${key_path}`)) {
+    throw new HttpError(400, "LEGAL_TEXT_NOT_A_TRANSLATION", "Legal texts are not translations");
+  }
+}
+
 /**
  * Create a new translation
  */
@@ -77,6 +87,7 @@ export async function createTranslationService(
   dto: CreateTranslationDTO,
   userId?: string,
 ): Promise<TranslationRecord> {
+  assertNoLegalText(dto);
   const key =
     dto.namespace === ATTRIBUTE_NAMESPACE && dto.language === DEFAULT_ATTRIBUTE_LANGUAGE
       ? attributeKeyFromPath(dto.key_path)
@@ -165,6 +176,7 @@ export async function bulkUpdateTranslationService(
   dto: BulkUpdateTranslationDTO,
   userId?: string,
 ): Promise<TranslationRecord[]> {
+  assertNoLegalText(dto);
   const key = attributeKeyFromPath(dto.key_path);
   const enValue = dto.translations[DEFAULT_ATTRIBUTE_LANGUAGE];
 

@@ -34,8 +34,8 @@ const REASON_MAX_LENGTH = 1000;
 const PASSAGE_PATH_MAX_LENGTH = 200;
 
 const passagePath = z.string().min(1).max(PASSAGE_PATH_MAX_LENGTH);
-/** The revision of the draft that the person saw; 0 before its first change. */
-const revision = z.number().int().nonnegative();
+/** The revision of the draft that the person saw. */
+const revision = z.number().int().min(1);
 const UpdateLegalTextSchema = z.object({
   revision,
   path: passagePath,

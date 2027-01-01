@@ -19,6 +19,7 @@ import {
   updateLegalDraft,
 } from "../../../apps/backend/src/modules/legal/legal.service.js";
 import { SUPPORTED_LEGAL_LANGUAGES } from "../../../apps/backend/src/modules/legal/legal.registry.js";
+import { findNode } from "../../../apps/backend/src/modules/legal/legal.structure.js";
 import type { LegalStructureChange } from "../../../apps/backend/src/modules/legal/legal.structure.js";
 import { loadParameters } from "../../../apps/backend/src/modules/parameters/parameters.runtime.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
@@ -34,7 +35,6 @@ const PUBLICATION = {
   changeClass: "editorial",
   userAction: "none",
 } as const;
-const HISTORY_LENGTH = 50;
 
 type Content = Record<string, Record<string, unknown>>;
 
@@ -43,8 +43,6 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
 
   const reset = async () => {
     await truncateAll();
-    await db("legal_draft_revisions").del();
-    await db("translations").where({ namespace: "privacy" }).del();
     await db("legal_document_versions").where({ source: "backoffice" }).del();
   };
   const revision = async () => (await getLegalDraft("privacy", "en")).revision;
@@ -72,12 +70,6 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
     await ensureRolesSeeded();
     await seedLegalPublications(db);
     await db("legal_document_versions").update({ user_action: "none" });
-    await db("translations").insert({
-      namespace: "privacy",
-      language: "en",
-      key_path: "title",
-      value: "Privacy Policy",
-    });
     officer = (await signInNewAthlete(app, "officer")).userId;
   }, 60_000);
 
@@ -147,20 +139,6 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
     expect(sections).toHaveLength(15);
   });
 
-  it("forgets old states of a draft, but never the current one", async () => {
-    await arrange({ action: "remove", path: "section1" });
-    const { content } = await db("legal_draft_revisions").orderBy("id", "desc").first();
-    await db("legal_draft_revisions").insert(
-      Array.from({ length: HISTORY_LENGTH + 5 }, () => ({
-        document_type: "privacy",
-        content: JSON.stringify(content),
-      })),
-    );
-    await write("title", "Privacy");
-    expect((await db("legal_draft_revisions").select("id")).length).toBe(HISTORY_LENGTH + 1);
-    expect((await getLegalDraft("privacy", "en")).nodes[0].value).toBe("Privacy (en)");
-  });
-
   it("gives texts published before this change their order back, if the checksum proves it", async () => {
     await publish();
     const published = JSON.stringify(await reader());
@@ -174,5 +152,42 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
     await up(db);
     expect(JSON.stringify(await reader())).toBe(published);
     expect(JSON.stringify(await reader("fr"))).toBe(french);
+  });
+
+  it("moves the texts out of the translations, with their changes, and back", async () => {
+    const rows = (namespace: string) => db("translations").where({ namespace });
+    const at = async (path: string) =>
+      findNode((await getLegalDraft("privacy", "en")).nodes, path)?.value;
+    await down(db);
+    const english = { namespace: "privacy", language: "en" };
+    const change = async (key_path: string, value: string) => {
+      // Older rows carry the document's name in front of the key.
+      const keys = [key_path, key_path.replace("privacy.", "")];
+      await rows("privacy").where({ language: "en" }).whereIn("key_path", keys).del();
+      await db("translations").insert({ ...english, key_path, value });
+    };
+    await change("section1.title", "1. Changed before");
+    await change("privacy.section1.items.0", "A changed item");
+    await change("eyebrow", "Legal");
+    await db("translations").insert([
+      { namespace: "cookie", language: "en", key_path: "section9.title", value: "Old section" },
+      { namespace: "cookie", language: "en", key_path: "actions.testOnly", value: "A label" },
+    ]);
+
+    await up(db);
+    expect(await at("section1.title")).toBe("1. Changed before");
+    expect(await at("section1.items.0")).toBe("A changed item");
+    expect(await rows("privacy")).toEqual([]);
+    expect(await rows("terms")).toEqual([]);
+    expect(await rows("cookie").where("key_path", "like", "section%")).toEqual([]);
+    expect(await rows("cookie").where({ key_path: "actions.testOnly" })).toHaveLength(1);
+
+    await write("section1.title", "Changed after");
+    await down(db);
+    const [title] = await rows("privacy").where({ language: "en", key_path: "section1.title" });
+    expect(title.value).toBe("1. Changed after (en)");
+    await up(db);
+    expect(await at("section1.title")).toBe("1. Changed after (en)");
+    await rows("cookie").where({ key_path: "actions.testOnly" }).del();
   });
 });

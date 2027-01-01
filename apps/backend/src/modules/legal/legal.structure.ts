@@ -55,18 +55,14 @@ const isRecord = (value: unknown): value is Json =>
 const isTable = (value: unknown): value is { headers: Json; rows: Json } =>
   isRecord(value) && isRecord(value.headers) && isRecord(value.rows);
 
-/**
- * Whether a top-level key belongs to the document that readers see. The other keys are
- * labels of the app that share its file. `PublishedLegalDocument.tsx` shows the same keys.
- */
-export const isDocumentKey = (key: string): boolean =>
-  key === TITLE || INTRO_PATTERN.test(key) || SECTION_PATTERN.test(key);
-
 const keysLike = (parent: Json, pattern: RegExp) =>
   Object.keys(parent).filter((key) => pattern.test(key));
 const keyNumber = (key: string) => Number(key.replace(/\D/g, ""));
 
-/** The document in the order in which readers see it: title, introduction, sections. */
+/**
+ * The document in the order in which readers see it: title, introduction, sections.
+ * `PublishedLegalDocument.tsx` shows the same keys.
+ */
 export function documentPart(content: Json): Json {
   const byNumber = (pattern: RegExp) =>
     keysLike(content, pattern).sort((a, b) => keyNumber(a) - keyNumber(b));
@@ -77,12 +73,6 @@ export function documentPart(content: Json): Json {
       ...byNumber(SECTION_PATTERN),
     ].map((key) => [key, content[key]]),
   );
-}
-
-/** `content` with its document replaced; the labels of the app keep their place. */
-export function replaceDocumentPart(content: Json, document: Json): Json {
-  const kept = Object.entries(content).filter(([key]) => !isDocumentKey(key) || key in document);
-  return { ...Object.fromEntries(kept), ...document };
 }
 
 /** The parts of both structures: those of `left` in their order, then what only `right` has. */

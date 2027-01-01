@@ -60,7 +60,6 @@ const DRAFT = {
   revision: 4,
   canUndo: true,
   missing: { de: 1 },
-  labels: [{ path: "required", value: "Required" }],
   nodes: [
     { ...fixed, path: "title", kind: "title", value: "Terms", canAdd: ["paragraph", "section"] },
     {

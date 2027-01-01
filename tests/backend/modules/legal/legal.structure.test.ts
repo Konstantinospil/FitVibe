@@ -6,12 +6,11 @@ import {
   documentPart,
   findNode,
   missingTexts,
-  replaceDocumentPart,
   toDraftNodes,
   type LegalStructureChange,
   type LegalTexts,
 } from "../../../../apps/backend/src/modules/legal/legal.structure.js";
-import { loadAuthoringDocument } from "../../../../apps/backend/src/modules/legal/legal.authoring.js";
+import { startingLegalTexts } from "../../test-helpers/legal-texts.js";
 import {
   LEGAL_DOCUMENT_TYPES,
   SUPPORTED_LEGAL_LANGUAGES,
@@ -193,24 +192,23 @@ describe("structure of legal documents", () => {
     expect(missingTexts(toDraftNodes(de))).toEqual(["section2.subtitle"]);
   });
 
-  it("separates the document from the labels of the app", () => {
+  it("leaves out what is not part of the document", () => {
     const content = { section2: { title: "B" }, required: "Required", section10: {}, section1: {} };
     expect(Object.keys(documentPart(content))).toEqual(["section1", "section2", "section10"]);
-    expect(replaceDocumentPart(content, { section1: { title: "New" } })).toEqual({
-      required: "Required",
-      section1: { title: "New" },
-    });
   });
 
-  it.each(LEGAL_DOCUMENT_TYPES)("finds nothing to align or fill in the %s of the app", (type) => {
-    const authored = Object.fromEntries(
-      SUPPORTED_LEGAL_LANGUAGES.map((language) => [
-        language,
-        documentPart(loadAuthoringDocument(type, language) ?? {}),
-      ]),
-    );
-    expect(JSON.stringify(alignStructure(authored))).toBe(JSON.stringify(authored));
-    expect(toDraftNodes(authored.en).length).toBeGreaterThan(1);
-    expect(missingTexts(toDraftNodes(authored.en))).toEqual([]);
-  });
+  it.each(LEGAL_DOCUMENT_TYPES)(
+    "finds nothing to align or fill in the %s that the database starts with",
+    (type) => {
+      const authored = Object.fromEntries(
+        SUPPORTED_LEGAL_LANGUAGES.map((language) => [
+          language,
+          documentPart(startingLegalTexts(type)[language]),
+        ]),
+      );
+      expect(JSON.stringify(alignStructure(authored))).toBe(JSON.stringify(authored));
+      expect(toDraftNodes(authored.en).length).toBeGreaterThan(1);
+      expect(missingTexts(toDraftNodes(authored.en))).toEqual([]);
+    },
+  );
 });

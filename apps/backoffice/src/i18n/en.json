@@ -592,8 +592,6 @@
   "legal.part.group": "Group {number}",
   "legal.emptyText": "Text is missing",
   "legal.languageMissing": "{language} ({count} missing)",
-  "legal.appLabels": "Labels in the app",
-  "legal.appLabelsHelp": "These texts belong to the app, not to the document. The app shows changes without a publication.",
   "legal.error.LEGAL_TEXT_MISSING": "A text is still missing in this language: {language}. Fill it in or remove the part, then publish.",
   "legal.error.LEGAL_DRAFT_CHANGED": "The draft has changed in the meantime and was loaded again. Check it and try again."
 }

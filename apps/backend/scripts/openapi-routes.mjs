@@ -46,8 +46,8 @@ const totpCode = { type: "string", pattern: "^\\d{6}$", description: "A fresh au
 const draftRevision = {
   maximum: Number.MAX_SAFE_INTEGER,
   type: "integer",
-  minimum: 0,
-  description: "The revision that the draft was read with; 0 before its first change",
+  minimum: 1,
+  description: "The revision that the draft was read with",
 };
 const code = { type: "string", pattern: "^\\d{6}$" };
 const visibility = oneOf("private", "public", "followers", "link");

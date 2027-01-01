@@ -16679,8 +16679,8 @@
                   "revision": {
                     "maximum": 9007199254740991,
                     "type": "integer",
-                    "minimum": 0,
-                    "description": "The revision that the draft was read with; 0 before its first change"
+                    "minimum": 1,
+                    "description": "The revision that the draft was read with"
                   },
                   "path": {
                     "type": "string",
@@ -16791,8 +16791,8 @@
                       "revision": {
                         "maximum": 9007199254740991,
                         "type": "integer",
-                        "minimum": 0,
-                        "description": "The revision that the draft was read with; 0 before its first change"
+                        "minimum": 1,
+                        "description": "The revision that the draft was read with"
                       },
                       "path": {
                         "type": "string",
@@ -16816,8 +16816,8 @@
                       "revision": {
                         "maximum": 9007199254740991,
                         "type": "integer",
-                        "minimum": 0,
-                        "description": "The revision that the draft was read with; 0 before its first change"
+                        "minimum": 1,
+                        "description": "The revision that the draft was read with"
                       },
                       "path": {
                         "type": "string",
@@ -16837,8 +16837,8 @@
                       "revision": {
                         "maximum": 9007199254740991,
                         "type": "integer",
-                        "minimum": 0,
-                        "description": "The revision that the draft was read with; 0 before its first change"
+                        "minimum": 1,
+                        "description": "The revision that the draft was read with"
                       },
                       "path": {
                         "type": "string",
@@ -16949,8 +16949,8 @@
                   "revision": {
                     "maximum": 9007199254740991,
                     "type": "integer",
-                    "minimum": 0,
-                    "description": "The revision that the draft was read with; 0 before its first change"
+                    "minimum": 1,
+                    "description": "The revision that the draft was read with"
                   }
                 },
                 "required": ["revision"]

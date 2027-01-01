@@ -592,8 +592,6 @@
   "legal.part.group": "Gruppe {number}",
   "legal.emptyText": "Text fehlt",
   "legal.languageMissing": "{language} ({count} fehlen)",
-  "legal.appLabels": "Beschriftungen in der App",
-  "legal.appLabelsHelp": "Diese Texte gehören zur App, nicht zum Dokument. Die App zeigt Änderungen ohne Veröffentlichung.",
   "legal.error.LEGAL_TEXT_MISSING": "In dieser Sprache fehlt noch ein Text: {language}. Ergänze ihn oder entferne den Teil und veröffentliche dann.",
   "legal.error.LEGAL_DRAFT_CHANGED": "Der Entwurf wurde inzwischen geändert und neu geladen. Prüfe ihn und versuche es noch einmal."
 }

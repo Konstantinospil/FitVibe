@@ -36,47 +36,6 @@
     "description": "Weitere Informationen zur Verwendung von Cookies finden Sie in unserer",
     "link": "Cookie-Richtlinie"
   },
-  "eyebrow": "Rechtliches",
-  "effectiveDate": "Gültigkeitsdatum",
-  "effectiveDateValue": "2024-06-01",
-  "section1": {
-    "title": "Was sind Cookies?",
-    "content": "Cookies sind kleine Dateien, die auf Ihrem Gerät gespeichert werden, wenn Sie eine Website besuchen oder eine webbasierte Anwendung verwenden. Sie ermöglichen es uns, Ihren Browser oder Ihr Gerät wiederzuerkennen, Einstellungen zu speichern und Interaktionen zu messen. Ähnliche Technologien sind beispielsweise lokaler Speicher, SDK-Ereignisprotokollierung, Pixel und Beacons."
-  },
-  "section2": {
-    "title": "Wie wir Cookies verwenden",
-    "items": [
-      "**Erforderliche Cookies:** ermöglichen Kernfunktionen wie Authentifizierung, Kontosicherheit, Lastverteilung und Sitzungsverwaltung.",
-      "**Präferenz- und Funktions-Cookies:** speichern Ihre Einstellungen, Ihre Sprache und gespeicherte Trainingsansichten, damit die Nutzung konsistent bleibt.",
-      "**Leistungs- und Analyse-Cookies:** helfen uns, die Nutzung zu verstehen, Funktionen zu verbessern, Probleme zu diagnostizieren und die Wirksamkeit von Kampagnen zu messen.",
-      "**Werbe- und Marketing-Cookies:** unterstützen, sofern eingesetzt, Remarketing, Conversion-Messung und Zielgruppenanalysen. Soweit gesetzlich erforderlich, werden diese Cookies nur mit Ihrer Einwilligung gesetzt."
-    ]
-  },
-  "section3": {
-    "title": "Cookies und SDKs von Drittanbietern",
-    "content": "Wir können Drittanbieter für Analysen, Leistungsüberwachung und Marketing einsetzen. Diese Anbieter können Cookies setzen oder Gerätekennungen erfassen, wenn Sie die Dienste nutzen. Für deren Datenverarbeitung gelten die jeweiligen Datenschutzrichtlinien. Zu den derzeitigen Kategorien gehören Hosting-/CDN-Leistung, Produktanalysen und Fehlerdiagnosen."
-  },
-  "section4": {
-    "title": "Verwaltung von Cookies und Präferenzen",
-    "items": [
-      "**Einwilligungsverwaltung:** Soweit gesetzlich erforderlich, holen wir Ihre Einwilligung ein, bevor wir nicht erforderliche Cookies setzen, und stellen Funktionen bereit, mit denen Sie Ihre Einstellungen jederzeit ändern können.",
-      "**Browser-Einstellungen:** Die meisten Browser ermöglichen es Ihnen, Cookies zu blockieren oder zu löschen. Dadurch kann die Funktionalität der Website beeinträchtigt werden, etwa die Möglichkeit, angemeldet zu bleiben.",
-      "**Do Not Track (DNT):** Die Dienste reagieren derzeit nicht auf DNT-Signale. Gesetzlich vorgeschriebene Opt-out-Signale (z. B. Global Privacy Control) berücksichtigen wir, soweit sie anwendbar sind.",
-      "**Mobile Einstellungen:** Über die Geräteeinstellungen können Sie gegebenenfalls die Nachverfolgung zu Werbezwecken einschränken oder Werbekennungen zurücksetzen."
-    ]
-  },
-  "section5": {
-    "title": "Datenspeicherung",
-    "content": "Die Lebensdauer von Cookies ist unterschiedlich. Sitzungs-Cookies laufen ab, wenn Sie Ihren Browser schließen. Dauerhafte Cookies bleiben länger gespeichert und werden nur so lange aufbewahrt, wie es für den jeweiligen Zweck erforderlich ist."
-  },
-  "section6": {
-    "title": "Änderungen an dieser Richtlinie",
-    "content": "Wir können diese Cookie-Richtlinie aktualisieren, um Änderungen bei Technologien, gesetzlichen Vorgaben oder unseren Verfahren abzubilden. Über wesentliche Änderungen informieren wir über die Dienste oder auf andere angemessene Weise. Das oben angegebene \"Gültigkeitsdatum\" wird bei jeder Überarbeitung aktualisiert."
-  },
-  "section7": {
-    "title": "Kontakt",
-    "content": "Fragen zu dieser Cookie-Richtlinie können an {{privacyEmail}} gesendet werden."
-  },
   "revokeConsent": "Zustimmung widerrufen",
   "revokeError": "Zustimmung zu den Cookie-Einstellungen konnte nicht widerrufen werden. Bitte versuchen Sie es erneut.",
   "revokeConfirm": {

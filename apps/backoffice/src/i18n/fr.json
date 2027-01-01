@@ -592,8 +592,6 @@
   "legal.part.group": "Groupe {number}",
   "legal.emptyText": "Texte manquant",
   "legal.languageMissing": "{language} ({count} manquants)",
-  "legal.appLabels": "Libellés de l’application",
-  "legal.appLabelsHelp": "Ces textes appartiennent à l’application, pas au document. L’application affiche les modifications sans publication.",
   "legal.error.LEGAL_TEXT_MISSING": "Il manque encore un texte dans cette langue : {language}. Complétez-le ou supprimez la partie, puis publiez.",
   "legal.error.LEGAL_DRAFT_CHANGED": "Le brouillon a été modifié entre-temps et rechargé. Vérifiez-le et réessayez."
 }

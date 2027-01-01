@@ -36,47 +36,6 @@
     "description": "Obtén más información sobre cómo utilizamos las cookies en nuestra",
     "link": "Política de cookies"
   },
-  "eyebrow": "Legal",
-  "effectiveDate": "Fecha de entrada en vigor",
-  "effectiveDateValue": "2024-06-01",
-  "section1": {
-    "title": "¿Qué son las cookies?",
-    "content": "Las cookies son pequeños archivos almacenados en su dispositivo cuando visita un sitio web o utiliza una aplicación basada en web. Nos permiten reconocer su navegador o dispositivo, recordar preferencias y medir interacciones. Las tecnologías similares incluyen almacenamiento local, registro de eventos SDK, píxeles y balizas."
-  },
-  "section2": {
-    "title": "Cómo utilizamos las cookies",
-    "items": [
-      "**Cookies esenciales:** habilitan funciones principales como autenticación, seguridad de cuenta, equilibrio de carga y gestión de sesiones.",
-      "**Cookies de preferencias y funcionalidad:** recuerdan su configuración, idioma y vistas de entrenamiento guardadas para proporcionar una experiencia consistente.",
-      "**Cookies de rendimiento y análisis:** nos ayudan a comprender el uso, mejorar funciones, diagnosticar problemas y medir la efectividad de las campañas.",
-      "**Cookies de publicidad y marketing:** si se utilizan, permiten el remarketing, la medición de conversiones y el análisis de audiencia. Cuando la ley lo exige, solo se establecen con tu consentimiento."
-    ]
-  },
-  "section3": {
-    "title": "Cookies y SDK de terceros",
-    "content": "Podemos recurrir a proveedores externos para análisis, supervisión del rendimiento y marketing. Estos proveedores pueden establecer cookies o recopilar identificadores del dispositivo cuando utilizas los Servicios. Su uso está sujeto a sus propias políticas de privacidad. Las categorías actuales incluyen rendimiento de alojamiento/CDN, análisis de producto y diagnóstico de fallos."
-  },
-  "section4": {
-    "title": "Gestión de cookies y preferencias",
-    "items": [
-      "**Gestión del consentimiento:** Cuando la ley lo exige, solicitamos tu consentimiento antes de establecer cookies no esenciales y ofrecemos controles para que puedas actualizar tus preferencias.",
-      "**Controles del navegador:** La mayoría de los navegadores permiten bloquear o eliminar cookies. Esto puede afectar al funcionamiento del sitio, incluida la posibilidad de mantener la sesión iniciada.",
-      "**No rastrear (DNT):** Los Servicios no responden actualmente a las señales DNT. Respetamos las señales de exclusión exigidas legalmente (por ejemplo, Global Privacy Control) cuando corresponda.",
-      "**Ajustes del dispositivo móvil:** La configuración del dispositivo puede permitirte limitar el seguimiento publicitario o restablecer los identificadores de publicidad."
-    ]
-  },
-  "section5": {
-    "title": "Retención de datos",
-    "content": "La duración de las cookies varía. Las cookies de sesión caducan al cerrar el navegador. Las cookies persistentes permanecen durante más tiempo y solo se conservan mientras sea necesario para sus fines declarados."
-  },
-  "section6": {
-    "title": "Cambios en esta política",
-    "content": "Podemos actualizar esta Política de cookies para reflejar cambios tecnológicos, legales o en nuestras prácticas. Los cambios importantes se comunicarán a través de los Servicios u otros medios adecuados. La «Fecha de entrada en vigor» anterior se actualizará con cada revisión."
-  },
-  "section7": {
-    "title": "Contacto",
-    "content": "Las preguntas sobre esta Política de cookies pueden enviarse a {{privacyEmail}}."
-  },
   "revokeConsent": "Revocar consentimiento",
   "revokeError": "No se pudo revocar el consentimiento de cookies. Inténtalo de nuevo.",
   "revokeConfirm": {
