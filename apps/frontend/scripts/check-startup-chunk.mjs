@@ -20,6 +20,7 @@ const NEEDED_BY_EVERY_PAGE = new Set([
   "chunk-RDDDY3DX",
   "config",
   "index",
+  "jsx-runtime", // An empty file in development builds only; otherwise part of "api".
   "page-data",
   SHARED_CHUNK,
   "theme.store",
