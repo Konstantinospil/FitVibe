@@ -68,6 +68,7 @@ The other screens of a live workout stay as they are.
 
 - **Save workout** completes it. **Save as stopped early** also records that it ended early.
 - The note has up to 1,000 characters. The photo is visible only to the athlete.
+- The athlete can enter the calories burned, for example from a watch or a machine. They are optional, visible only to the athlete, and can be corrected on the session page ([ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)).
 - Only completed sets count towards points.
 - **Discard workout** asks again, then removes the workout and every recorded set. If the session was saved in the Library, that workout is removed too.
 

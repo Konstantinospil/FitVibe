@@ -43,7 +43,10 @@ import {
 } from "../../../apps/backend/src/modules/exercises/exercise.controller.js";
 import { UpdateVibeformPreferencesSchema } from "../../../apps/backend/src/modules/vibeforms/vibeforms.schemas.js";
 import { ClientErrorReportSchema } from "../../../apps/backend/src/modules/client-errors/client-errors.schemas.js";
-import { SESSION_DURATION_LIMITS } from "../../../apps/backend/src/modules/sessions/sessions.schedule.js";
+import {
+  SESSION_CALORIES_MAX,
+  SESSION_DURATION_LIMITS,
+} from "../../../apps/backend/src/modules/sessions/sessions.schedule.js";
 import {
   HEART_RATE_LIMITS,
   SESSION_TEXT_LIMITS,
@@ -261,6 +264,13 @@ describe("OpenAPI contract alignment", () => {
     );
     for (const set of [schemas.SessionSetInput, schemas.RecordSetRequest]) {
       expect(set.properties.notes.maxLength).toBe(SESSION_TEXT_LIMITS.setNoteMaxLength);
+    }
+  });
+
+  it("documents calories of a finished workout within the server's limit (ADR-086)", () => {
+    const schemas = (openApiSpec as any).components.schemas;
+    for (const name of ["SessionCreateRequest", "SessionUpdateRequest"]) {
+      expect(schemas[name].properties.calories.maximum).toBe(SESSION_CALORIES_MAX);
     }
   });
 

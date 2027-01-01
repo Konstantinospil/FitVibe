@@ -168,6 +168,8 @@ export interface CreateSessionDTO {
   notes?: string | null;
   /** Only with status "completed" (ADR-044). */
   result_note?: string | null;
+  /** Energy used, in kilocalories; only with status "completed" (ADR-086). */
+  calories?: number | null;
   recurrence_rule?: string | null;
   exercises?: SessionExerciseInput[];
   /** ADR-046: interval and circuit blocks; only together with exercises. */

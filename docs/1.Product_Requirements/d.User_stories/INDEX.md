@@ -66,17 +66,17 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ### Epic 5: Logging & Import
 
-| ID     | Title                      | Epic                                      | Status | Story Points | File                                                                           |
-| ------ | -------------------------- | ----------------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------ |
-| US-5.1 | Manual Logging             | [E5](../b.Epics/E5-logging-and-import.md) | Done   | 5            | [US-5.1-manual-logging.md](./US-5.1-manual-logging.md)                         |
-| US-5.2 | GPX Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.2-gpx-import.md](./US-5.2-gpx-import.md)                                 |
-| US-5.3 | FIT Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.3-fit-import.md](./US-5.3-fit-import.md)                                 |
-| US-5.4 | Metric Calculation         | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 3            | [US-5.4-metric-calculation.md](./US-5.4-metric-calculation.md)                 |
-| US-5.5 | Offline Support            | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.5-offline-support.md](./US-5.5-offline-support.md)                       |
-| US-5.6 | Import Testing             | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 3            | [US-5.6-import-testing.md](./US-5.6-import-testing.md)                         |
-| US-5.7 | Correct a Finished Workout | [E5](../b.Epics/E5-logging-and-import.md) | Done   | 5            | [US-5.7-correct-a-finished-workout.md](./US-5.7-correct-a-finished-workout.md) |
-| US-5.8 | One Session at a Time      | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 3            | [US-5.8-one-session-at-a-time.md](./US-5.8-one-session-at-a-time.md)           |
-| US-5.9 | Exercise Timer with Sound  | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.9-exercise-timer-with-sound.md](./US-5.9-exercise-timer-with-sound.md)   |
+| ID     | Title                      | Epic                                      | Status      | Story Points | File                                                                           |
+| ------ | -------------------------- | ----------------------------------------- | ----------- | ------------ | ------------------------------------------------------------------------------ |
+| US-5.1 | Manual Logging             | [E5](../b.Epics/E5-logging-and-import.md) | Progressing | 5            | [US-5.1-manual-logging.md](./US-5.1-manual-logging.md)                         |
+| US-5.2 | GPX Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.2-gpx-import.md](./US-5.2-gpx-import.md)                                 |
+| US-5.3 | FIT Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.3-fit-import.md](./US-5.3-fit-import.md)                                 |
+| US-5.4 | Metric Calculation         | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.4-metric-calculation.md](./US-5.4-metric-calculation.md)                 |
+| US-5.5 | Offline Support            | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.5-offline-support.md](./US-5.5-offline-support.md)                       |
+| US-5.6 | Import Testing             | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.6-import-testing.md](./US-5.6-import-testing.md)                         |
+| US-5.7 | Correct a Finished Workout | [E5](../b.Epics/E5-logging-and-import.md) | Done        | 5            | [US-5.7-correct-a-finished-workout.md](./US-5.7-correct-a-finished-workout.md) |
+| US-5.8 | One Session at a Time      | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.8-one-session-at-a-time.md](./US-5.8-one-session-at-a-time.md)           |
+| US-5.9 | Exercise Timer with Sound  | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.9-exercise-timer-with-sound.md](./US-5.9-exercise-timer-with-sound.md)   |
 
 ### Epic 6: Privacy & GDPR
 

@@ -902,12 +902,16 @@
   },
   "workoutResult": {
     "title": "Cómo fue",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
     "note": {
       "label": "Nota del entrenamiento",
-      "placeholder": "¿Cómo te sentiste? ¿Algo que recordar para la próxima vez?",
-      "save": "Guardar nota",
-      "saved": "Nota guardada.",
-      "saveError": "No se pudo guardar la nota. Inténtalo de nuevo."
+      "placeholder": "¿Cómo te sentiste? ¿Algo que recordar para la próxima vez?"
+    },
+    "calories": {
+      "label": "Calorías quemadas (kcal, opcional)",
+      "invalid": "Introduce kilocalorías enteras de 1 a {{max}} o deja el campo vacío."
     },
     "photo": {
       "label": "Foto",

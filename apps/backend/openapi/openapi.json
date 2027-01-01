@@ -1267,7 +1267,7 @@
     "/sessions/{id}": {
       "patch": {
         "summary": "Update a session (details, schedule, status, exercises)",
-        "description": "Partial update: only the fields sent change. There is no ETag or If-Match check; the last write wins.\n\nScheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.\n\nStatus: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.\n\nSending `exercises` replaces the session's exercises and sets.",
+        "description": "Partial update: only the fields sent change. There is no ETag or If-Match check; the last write wins.\n\nScheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.\n\nStatus: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.\n\nSending `exercises` replaces the session's exercises and sets.",
         "tags": ["Sessions"],
         "security": [
           {
@@ -3283,7 +3283,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["mine", "public", "global"]
+              "enum": ["mine", "public"]
             }
           },
           {
@@ -3350,7 +3350,7 @@
       },
       "post": {
         "summary": "Create a training program",
-        "description": "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. Supports Idempotency-Key.",
+        "description": "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. It can use every workout the athlete can see: an own one is used as it is, a public or global one is copied into the program (ADR-086). Supports Idempotency-Key.",
         "tags": ["Programs"],
         "security": [
           {
@@ -3398,7 +3398,7 @@
             }
           },
           "422": {
-            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: not one of the athlete's own saved workouts (`details.workoutIds`).",
+            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: the athlete can't see these workouts (`details.workoutIds`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3562,7 +3562,7 @@
             }
           },
           "422": {
-            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: not one of the athlete's own saved workouts (`details.workoutIds`).",
+            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: the athlete can't see these workouts (`details.workoutIds`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19102,6 +19102,13 @@
             "nullable": true,
             "description": "What the athlete wrote after the workout (ADR-044). Only with status completed (400 E.SESSION.RESULT_NOTE_WITHOUT_RESULT otherwise)."
           },
+          "calories": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000,
+            "description": "Energy the athlete used, in kilocalories (ADR-086). Only when the session is, or becomes, completed (400 E.SESSION.CALORIES_WITHOUT_RESULT otherwise). Editable on a completed session.",
+            "nullable": true
+          },
           "intake": {
             "type": "array",
             "maxItems": 20,
@@ -19886,6 +19893,8 @@
           "calories": {
             "type": "integer",
             "minimum": 0,
+            "maximum": 20000,
+            "description": "Energy the athlete used, in kilocalories (ADR-086). Only when the session is, or becomes, completed (400 E.SESSION.CALORIES_WITHOUT_RESULT otherwise). Editable on a completed session.",
             "nullable": true
           },
           "exercises": {
@@ -20037,6 +20046,7 @@
           },
           "calories": {
             "type": "integer",
+            "description": "Energy used, in kilocalories; only the owner receives it.",
             "nullable": true
           },
           "points": {
@@ -20922,9 +20932,14 @@
                     },
                     "plannedDurationMin": {
                       "type": "integer"
+                    },
+                    "creatorName": {
+                      "type": "string",
+                      "description": "Who made a copied workout; null for the owner's own and for global ones.",
+                      "nullable": true
                     }
                   },
-                  "required": ["id", "name", "plannedDurationMin"]
+                  "required": ["id", "name", "plannedDurationMin", "creatorName"]
                 }
               }
             },

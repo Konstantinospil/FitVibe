@@ -151,4 +151,5 @@
 - ADR-085 defines an exercise as a way to move or progress, with four types that fix what can be set, a main and a second Vibe and body part, and equipment. It drops the 24 types, tags and MET, and turns 299 global exercises into 249.
 - ADR-085 defines an exercise as a way to move or progress, with four types that fix what can be set, a main and a second Vibe and body part, and equipment. It drops the 24 types, tags and MET, and replaces the 299 global exercises with 400.
 - ADR-086 adds 50 global workouts, which have no owner and hold their structure themselves, and allows calories only for finished workouts.
+- ADR-086 adds 50 global workouts, which have no owner and hold their structure themselves, and allows calories only for finished workouts. Programs can use own, public and global workouts.
 - ADR-088 lets a legal officer add, remove and move sections, paragraphs, lists and table rows of the legal texts, in all languages at once, and makes the database the only place that holds these texts.

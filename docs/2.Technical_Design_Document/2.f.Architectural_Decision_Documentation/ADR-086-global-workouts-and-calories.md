@@ -22,7 +22,6 @@ Calories were to be estimated from an exercise's type, speed and effort. They de
 - It holds its planned structure, its length and a description itself, because it has no session to point to. The structure has the form of a request that plans a session.
 - Athletes look at it, plan it or start it like any other workout. The planned session is their own and private, and the description becomes its note.
 - Nobody can rename, share or remove a global workout in the app. The list is the file `global-workouts.json`, and every update of FitVibe writes it again.
-- Programs can't use global workouts until ADR-082 is built. Its workout versions then replace the stored structure.
 
 ### 2. The first 50
 
@@ -34,11 +33,24 @@ They cover strength, endurance, intervals, Tabata, Hyrox, CrossFit benchmarks, y
 
 - No exercise, workout, program or planned session shows or stores calories.
 - The server accepts calories only together with a finished workout. Otherwise it answers `400 E.SESSION.CALORIES_WITHOUT_RESULT`.
-- How the number gets there is open: typed in, read from a device, or estimated from the athlete's weight and heart rate.
+- Athletes type them in: when they finish a live workout, in the manual Log, or later on the session page. The field is optional, and a correction needs no reopening.
+- Reading them from a watch or estimating them from weight and heart rate follows later (#338).
+- They are personal, so only the athlete sees them, also on a public session. They count for neither points nor Vibes.
+
+### 4. Everything visible can be used
+
+Decided by the product owner on 2027-01-01. The limit to the athlete's own workouts had been added without being asked for.
+
+- A workout can use every exercise its athlete can see: own, other athletes' public and global ones.
+- A program can use every workout its athlete can see: own, other athletes' public and global ones.
+- An own workout is used as it is. **Somebody else's or a global one is copied into the program** when the program is saved. The copy has the plan, never notes or results, and names the creator.
+- So a change to the original doesn't change the program, as the Program planner asks, and the other athlete can still change or remove their workout. Adding the original again takes its new state.
+- A copy belongs to its program. It isn't in the Library, and is deleted when no program uses it.
+- ADR-082 later replaces copies with workout versions.
 
 ## Consequences
 
-- `workout_templates` gets `description`, `planned_duration_min` and `structure`. `owner_id` and `source_session_id` can be empty, but only together.
+- `workout_templates` gets `description`, `planned_duration_min` and `structure`. A global workout has neither `owner_id` nor `source_session_id`; a program's copy has an owner, no session, and the original in `copied_from_id`.
 - The API has a third list, `scope=global`. `owner` is empty for global workouts.
 - Names and descriptions are English only, like those of the global exercises.
 - **Names of others:** CrossFit, Hyrox and the benchmark names belong to others. They are used here to say what a workout is. A legal officer checks this before release.
@@ -50,10 +62,12 @@ They cover strength, endurance, intervals, Tabata, Hyrox, CrossFit benchmarks, y
 | A FitVibe account that owns the workouts | It would need exceptions in sign-in, search, rankings, blocking, the Backoffice and account deletion |
 | Wait for ADR-082                         | Athletes would start with an empty list until four levels are built                                  |
 | Loads as targets                         | One load for women and men, beginners and experts would be wrong and unsafe                          |
+| Programs point to the original workout   | Its owner couldn't remove it any more, and their changes would reach every program                   |
 | Estimated calories on plans              | The product owner decided against it: calories are too individual                                    |
 
 ## Status Log
 
-| Version | Date       | Change   | Author                     |
-| ------- | ---------- | -------- | -------------------------- |
-| v1.0    | 2027-01-01 | Accepted | FitVibe team (with Claude) |
+| Version | Date       | Change                                                                                    | Author                     |
+| ------- | ---------- | ----------------------------------------------------------------------------------------- | -------------------------- |
+| v1.0    | 2027-01-01 | Accepted                                                                                  | FitVibe team (with Claude) |
+| v1.1    | 2027-01-01 | Programs use every workout (§4, replaces the limit in §1); athletes type in calories (§3) | FitVibe team (with Claude) |

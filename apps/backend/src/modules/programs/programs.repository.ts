@@ -7,7 +7,11 @@ import {
   whereNoBlockBetween,
 } from "../common/visibility.query.js";
 import { WORKOUT_TEMPLATES_TABLE } from "../workouts/workouts.repository.js";
-import type { WorkoutTemplateRow, WorkoutVisibility } from "../workouts/workouts.types.js";
+import type {
+  WorkoutCopyRow,
+  WorkoutTemplateRow,
+  WorkoutVisibility,
+} from "../workouts/workouts.types.js";
 import type { ProgramVariantInput } from "./programs.schemas.js";
 import type {
   ProgramListScope,
@@ -27,6 +31,13 @@ export interface ProgramCardRow extends ProgramRow {
   owner_username: string;
   owner_display_name: string;
 }
+
+/** A workout in a program: the owner's own, or a copy of another one (ADR-086). */
+export type ProgramWorkoutRow = (WorkoutTemplateRow | WorkoutCopyRow) & {
+  planned_duration_min: number;
+  /** Who made the original of a copy; null for the owner's own and for global ones. */
+  creator_name: string | null;
+};
 
 export interface ProgramVariantSummaryRow extends ProgramVariantRow {
   week_count: string | number;
@@ -80,6 +91,41 @@ export async function lockOwnWorkouts(
     .forShare()
     .select("id");
   return new Set(rows.map((row) => row.id));
+}
+
+/** Which of these workouts belong to the owner, copies in their programs included. */
+export async function findOwnWorkoutIds(
+  ownerId: string,
+  workoutIds: string[],
+): Promise<Set<string>> {
+  const rows = await db<WorkoutTemplateRow>(WORKOUT_TEMPLATES_TABLE)
+    .whereIn("id", workoutIds)
+    .where({ owner_id: ownerId })
+    .select("id");
+  return new Set(rows.map((row) => row.id));
+}
+
+export async function insertWorkoutCopies(
+  copies: WorkoutCopyRow[],
+  trx: Knex.Transaction,
+): Promise<void> {
+  if (copies.length > 0) {
+    await trx(WORKOUT_TEMPLATES_TABLE).insert(copies);
+  }
+}
+
+/** Deletes the owner's copies that no program uses any more (ADR-086). */
+export async function deleteUnusedWorkoutCopies(
+  ownerId: string,
+  trx: Knex.Transaction,
+): Promise<void> {
+  await trx(`${WORKOUT_TEMPLATES_TABLE} as w`)
+    .where("w.owner_id", ownerId)
+    .whereNull("w.source_session_id")
+    .whereNotExists(
+      trx(`${PROGRAM_SESSIONS_TABLE} as ps`).whereRaw("ps.template_id = w.id").select("ps.id"),
+    )
+    .del();
 }
 
 /** Replaces every variant of a program with its phases and sessions. */
@@ -211,11 +257,11 @@ export async function findSessions(variantIds: string[]): Promise<ProgramSession
 }
 
 /** The workouts a program's sessions point to, by name. */
-export async function findProgramWorkouts(
-  programId: string,
-): Promise<Array<WorkoutTemplateRow & { planned_duration_min: number }>> {
+export async function findProgramWorkouts(programId: string): Promise<ProgramWorkoutRow[]> {
   return (await db(`${WORKOUT_TEMPLATES_TABLE} as w`)
-    .join("sessions as s", "s.id", "w.source_session_id")
+    .leftJoin("sessions as s", "s.id", "w.source_session_id")
+    .leftJoin(`${WORKOUT_TEMPLATES_TABLE} as original`, "original.id", "w.copied_from_id")
+    .leftJoin("users as creator", "creator.id", "original.owner_id")
     .whereIn(
       "w.id",
       db(`${PROGRAM_SESSIONS_TABLE} as ps`)
@@ -224,7 +270,9 @@ export async function findProgramWorkouts(
         .select("ps.template_id"),
     )
     .orderBy("w.name")
-    .select("w.*", "s.planned_duration_min")) as Array<
-    WorkoutTemplateRow & { planned_duration_min: number }
-  >;
+    .select(
+      "w.*",
+      "creator.display_name as creator_name",
+      db.raw("COALESCE(w.planned_duration_min, s.planned_duration_min) AS planned_duration_min"),
+    )) as ProgramWorkoutRow[];
 }

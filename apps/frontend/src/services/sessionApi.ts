@@ -248,6 +248,8 @@ export interface CreateSessionRequest {
   notes?: string | null;
   /** Only with status "completed". */
   result_note?: string | null;
+  /** Energy used, in kilocalories; only for a completed workout (ADR-086). */
+  calories?: number | null;
   recurrence_rule?: string | null;
   exercises?: SessionExerciseInput[];
   /** ADR-046: interval and circuit blocks of the exercises. */

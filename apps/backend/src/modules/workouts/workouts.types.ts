@@ -2,6 +2,7 @@ import type { DistanceProfile, ExerciseMeasure } from "@fitvibe/contracts";
 import type {
   CreateSessionDTO,
   SessionBlock,
+  SessionExerciseInput,
   SessionSetPlannedValues,
 } from "../sessions/sessions.types.js";
 import type { WORKOUT_LIST_SCOPES, WORKOUT_VISIBILITIES } from "./workouts.schemas.js";
@@ -9,8 +10,15 @@ import type { WORKOUT_LIST_SCOPES, WORKOUT_VISIBILITIES } from "./workouts.schem
 export type WorkoutVisibility = (typeof WORKOUT_VISIBILITIES)[number];
 export type WorkoutListScope = (typeof WORKOUT_LIST_SCOPES)[number];
 
-/** What a global workout plans, as a request would (ADR-086). */
-export type WorkoutStructureInput = Required<Pick<CreateSessionDTO, "exercises" | "blocks">>;
+/** What a global or copied workout plans, as a request would (ADR-086). */
+export interface WorkoutStructureInput extends Required<Pick<CreateSessionDTO, "blocks">> {
+  exercises: Array<
+    SessionExerciseInput & {
+      /** Copies only: the name at that time, in case the exercise is deleted. */
+      exercise_name?: string | null;
+    }
+  >;
+}
 
 interface WorkoutRowBase {
   id: string;
@@ -33,6 +41,19 @@ export interface GlobalWorkoutRow extends WorkoutRowBase {
   owner_id: null;
   source_session_id: null;
   structure: WorkoutStructureInput;
+}
+
+/**
+ * A workout of somebody else, or a global one, in a program of `owner_id` (ADR-086).
+ * Only that program shows it; it isn't in the Library.
+ */
+export interface WorkoutCopyRow extends WorkoutRowBase {
+  owner_id: string;
+  source_session_id: null;
+  structure: WorkoutStructureInput;
+  description: string | null;
+  planned_duration_min: number;
+  copied_from_id: string | null;
 }
 
 /** One workout as the Library shows it. */

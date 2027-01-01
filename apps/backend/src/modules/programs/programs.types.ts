@@ -1,10 +1,11 @@
-import type { WorkoutListScope, WorkoutVisibility } from "../workouts/workouts.types.js";
+import type { LIBRARY_LIST_SCOPES } from "../workouts/workouts.schemas.js";
+import type { WorkoutVisibility } from "../workouts/workouts.types.js";
 import type { DURATION_PROGRAM_TYPE, PROGRAM_PHASE_KINDS } from "./programs.schemas.js";
 
 export type ProgramType = typeof DURATION_PROGRAM_TYPE;
 export type ProgramPhaseKind = (typeof PROGRAM_PHASE_KINDS)[number];
-/** Programs are listed and shared like workouts (ADR-081 §3). */
-export type ProgramListScope = WorkoutListScope;
+/** Programs are listed and shared like athletes' workouts (ADR-081 §3). */
+export type ProgramListScope = (typeof LIBRARY_LIST_SCOPES)[number];
 
 /** A row of `programs`. */
 export interface ProgramRow {
@@ -75,7 +76,13 @@ export interface ProgramVariant extends ProgramVariantSummary {
 /** A program with every week, and the workouts its sessions point to. */
 export interface ProgramDetail extends ProgramCard {
   variants: ProgramVariant[];
-  workouts: Array<{ id: string; name: string; plannedDurationMin: number }>;
+  workouts: Array<{
+    id: string;
+    name: string;
+    plannedDurationMin: number;
+    /** Who made a copied workout; null for the owner's own and for global ones. */
+    creatorName: string | null;
+  }>;
 }
 
 export interface ProgramList {

@@ -641,20 +641,28 @@ describe("LiveWorkout", () => {
       fireEvent.change(within(dialog).getByLabelText("workoutResult.note.label"), {
         target: { value: "  Felt strong  " },
       });
+      const saveCompleted = within(dialog).getByRole("button", {
+        name: "liveWorkout.actions.saveCompleted",
+      });
+      const calories = within(dialog).getByLabelText("workoutResult.calories.label");
+      fireEvent.change(calories, { target: { value: "-5" } });
+      fireEvent.click(saveCompleted);
+      expect(within(dialog).getByText(/workoutResult\.calories\.invalid/)).toBeInTheDocument();
+      expect(mocked.updateSession).not.toHaveBeenCalled();
+      fireEvent.change(calories, { target: { value: "380" } });
       choosePhoto(dialog, file);
       expect(
         await within(dialog).findByRole("img", { name: "workoutResult.photo.alt" }),
       ).toBeVisible();
 
-      fireEvent.click(
-        within(dialog).getByRole("button", { name: "liveWorkout.actions.saveCompleted" }),
-      );
+      fireEvent.click(saveCompleted);
 
       expect(await screen.findByText("Session page")).toBeInTheDocument();
       expect(mocked.updateSession).toHaveBeenCalledWith("session-1", {
         status: "completed",
         completion_outcome: "completed",
         result_note: "Felt strong",
+        calories: 380,
       });
       expect(mocked.uploadSessionPhoto).toHaveBeenCalledWith("session-1", file);
       expect(takePhotoUploadFailed("session-1")).toBe(false);

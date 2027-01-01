@@ -17,6 +17,7 @@ const {
   logSurface,
   sessionDetail,
   workoutEditor,
+  workoutResult,
 } = require("../../../apps/frontend/src/i18n/locales/en/common.json");
 
 test.use({ timezoneId: "UTC" });
@@ -44,6 +45,7 @@ test.describe("Manual Log", () => {
     await page.getByLabel(calendarSurface.schedule.fields.day).fill(day);
     await page.getByLabel(logSurface.fields.startTime).fill("07:00");
     await page.getByLabel(calendarSurface.schedule.fields.duration).fill("30");
+    await page.getByLabel(workoutResult.calories.label).fill("240");
 
     await page
       .getByRole("textbox", {
@@ -90,6 +92,7 @@ test.describe("Manual Log", () => {
       status: "completed",
       completion_outcome: "completed",
       planned_duration_min: 30,
+      calories: 240,
       started_at: `${day}T07:00:00.000Z`,
       completed_at: `${day}T07:30:00.000Z`,
     });
@@ -98,5 +101,13 @@ test.describe("Manual Log", () => {
       expect.objectContaining({ order_index: 1, status: "completed", reps: 5, weight_kg: 60 }),
       expect.objectContaining({ order_index: 2, status: "completed", reps: 5, weight_kg: 60 }),
     ]);
+
+    // Calories can be corrected on the session page (US-5.1-AC04).
+    const calories = page.getByLabel(workoutResult.calories.label);
+    await expect(calories).toHaveValue("240");
+    await calories.fill("260");
+    await page.getByRole("button", { name: workoutResult.save, exact: true }).click();
+    await expect(page.getByText(workoutResult.saved, { exact: true })).toBeVisible();
+    expect((await fetchSession(page, sessionId)).calories).toBe(260);
   });
 });

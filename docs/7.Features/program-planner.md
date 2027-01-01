@@ -91,6 +91,7 @@ Proposed with the design and accepted by the product owner on 30 December 2026.
 
 ### Reuse and privacy
 
+- A program can use every workout the athlete can see: own, other athletes' public and global ones (decided 2027-01-01, [ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)). Workouts can use every exercise in the same way.
 - A session keeps the version of the workouts it was given. Later changes to a workout apply only when it is added again.
 - When a newer version of a workout exists, the planner offers "Use the new version". Nothing changes without that tap.
 - Editing a session inside the planner asks: only this day, or every day in this program.
@@ -111,7 +112,7 @@ Proposed with the design and accepted by the product owner on 30 December 2026.
 
 ## What's built
 
-Only the server part of programs exists (PR #822), in its first form without days, optional phases or versions. No page uses it, and plan activation (US-4.2) still works.
+Only the server part of programs exists (PR #822), in its first form without days, optional phases or versions. It already accepts other athletes' public workouts and global ones, as copies. No page uses it, and plan activation (US-4.2) still works.
 
 ## What changes in FitVibe
 

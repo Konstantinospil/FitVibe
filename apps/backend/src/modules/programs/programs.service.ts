@@ -4,16 +4,23 @@ import { db } from "../../db/connection.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { assertVisibilityAllowed } from "../users/users.age-policy.js";
-import { readPlannedStructure } from "../workouts/workouts.service.js";
-import type { WorkoutDetail } from "../workouts/workouts.types.js";
+import {
+  copyVisibleWorkouts,
+  readPlannedStructure,
+  storedStructure,
+} from "../workouts/workouts.service.js";
+import type { WorkoutCopyRow, WorkoutDetail } from "../workouts/workouts.types.js";
 import {
   archiveProgram,
+  deleteUnusedWorkoutCopies,
+  findOwnWorkoutIds,
   findPhases,
   findProgramWorkouts,
   findSessions,
   findVariantSummaries,
   findVisibleProgramCard,
   insertProgram,
+  insertWorkoutCopies,
   listProgramCards,
   lockOwnWorkouts,
   PROGRAMS_TABLE,
@@ -78,30 +85,69 @@ async function loadVisible(viewerId: string, id: string): Promise<ProgramCardRow
   return row;
 }
 
+const workoutIdsOf = (variants: ProgramVariantInput[]) => [
+  ...new Set(
+    variants.flatMap((variant) =>
+      variant.weeks.flatMap((week) => week.sessions.map((session) => session.workout_id)),
+    ),
+  ),
+];
+
+function unknownWorkouts(workoutIds: string[]): HttpError {
+  return new HttpError(
+    422,
+    "E.PROGRAM.WORKOUT_NOT_FOUND",
+    "A program uses workouts its owner can see: own, public and global ones",
+    { workoutIds },
+  );
+}
+
+/**
+ * A program can use every workout its owner can see. An own workout is used as it is;
+ * somebody else's or a global one is copied, so that it can't change or disappear
+ * here, and its owner stays free to change or remove it (ADR-086).
+ */
+async function withCopies(
+  ownerId: string,
+  variants: ProgramVariantInput[],
+): Promise<{ variants: ProgramVariantInput[]; copies: WorkoutCopyRow[] }> {
+  const workoutIds = workoutIdsOf(variants);
+  const own = await findOwnWorkoutIds(ownerId, workoutIds);
+  const others = workoutIds.filter((id) => !own.has(id));
+  const copies = await copyVisibleWorkouts(ownerId, others);
+  const missing = others.filter((id) => !copies.has(id));
+  if (missing.length > 0) {
+    throw unknownWorkouts(missing);
+  }
+  return {
+    copies: [...copies.values()],
+    variants: variants.map((variant) => ({
+      ...variant,
+      weeks: variant.weeks.map(({ sessions }) => ({
+        sessions: sessions.map((session) => ({
+          ...session,
+          workout_id: copies.get(session.workout_id)?.id ?? session.workout_id,
+        })),
+      })),
+    })),
+  };
+}
+
 async function saveVariants(
   ownerId: string,
   programId: string,
-  variants: ProgramVariantInput[],
+  { variants, copies }: Awaited<ReturnType<typeof withCopies>>,
   trx: Knex.Transaction,
 ): Promise<void> {
-  const workoutIds = [
-    ...new Set(
-      variants.flatMap((variant) =>
-        variant.weeks.flatMap((week) => week.sessions.map((session) => session.workout_id)),
-      ),
-    ),
-  ];
+  await insertWorkoutCopies(copies, trx);
+  const workoutIds = workoutIdsOf(variants);
   const own = await lockOwnWorkouts(ownerId, workoutIds, trx);
   const missing = workoutIds.filter((workoutId) => !own.has(workoutId));
   if (missing.length > 0) {
-    throw new HttpError(
-      422,
-      "E.PROGRAM.WORKOUT_NOT_FOUND",
-      "A program uses the athlete's own saved workouts",
-      { workoutIds: missing },
-    );
+    throw unknownWorkouts(missing);
   }
   await replaceVariants(programId, variants, trx);
+  await deleteUnusedWorkoutCopies(ownerId, trx);
 }
 
 /** Creates a private program (US-4.7-AC01). */
@@ -110,6 +156,7 @@ export async function createProgram(
   { variants, ...input }: CreateProgramInput,
 ): Promise<ProgramDetail> {
   assertValidVariants(variants);
+  const content = await withCopies(ownerId, variants);
   const id = uuidv4();
   await db.transaction(async (trx) => {
     await insertProgram(
@@ -123,7 +170,7 @@ export async function createProgram(
       },
       trx,
     );
-    await saveVariants(ownerId, id, variants, trx);
+    await saveVariants(ownerId, id, content, trx);
   });
   await insertAudit({
     actorUserId: ownerId,
@@ -182,6 +229,7 @@ export async function getProgram(viewerId: string, id: string): Promise<ProgramD
       id: workout.id,
       name: workout.name,
       plannedDurationMin: workout.planned_duration_min,
+      creatorName: workout.creator_name,
     })),
   };
 }
@@ -199,7 +247,13 @@ export async function getProgramWorkout(
   const workout = (await findProgramWorkouts(id)).find((candidate) => candidate.id === workoutId);
   const structure =
     workout &&
-    (await readPlannedStructure(workout.source_session_id, workout.owner_id, workout.created_at));
+    (workout.structure
+      ? await storedStructure(workout.structure)
+      : await readPlannedStructure(
+          workout.source_session_id,
+          workout.owner_id,
+          workout.created_at,
+        ));
   if (!workout || !structure) {
     throw new HttpError(404, "E.WORKOUT.NOT_FOUND", "WORKOUT_NOT_FOUND");
   }
@@ -221,12 +275,13 @@ export async function editProgram(
     assertValidVariants(variants);
   }
   await assertVisibilityAllowed(ownerId, changes.visibility);
+  const content = variants && (await withCopies(ownerId, variants));
   await db.transaction(async (trx) => {
     if ((await updateProgram(id, ownerId, changes, trx)) === 0) {
       throw notFound();
     }
-    if (variants) {
-      await saveVariants(ownerId, id, variants, trx);
+    if (content) {
+      await saveVariants(ownerId, id, content, trx);
     }
   });
   await insertAudit({

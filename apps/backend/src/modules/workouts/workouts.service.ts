@@ -1,4 +1,5 @@
 import { asSavedWorkout } from "../sessions/sessions.normalization.js";
+import { blockInputsOf } from "../sessions/sessions.blocks.js";
 import { v4 as uuidv4 } from "uuid";
 import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
@@ -18,6 +19,7 @@ import {
   findActiveWorkoutBySource,
   findExerciseTypeCodes,
   findVisibleWorkoutCard,
+  findVisibleWorkoutCards,
   findWorkoutExercises,
   insertWorkout,
   listWorkoutCards,
@@ -27,6 +29,7 @@ import {
 import { WORKOUT_NAME_LIMITS } from "./workouts.schemas.js";
 import type {
   WorkoutCard,
+  WorkoutCopyRow,
   WorkoutDetail,
   WorkoutList,
   WorkoutListScope,
@@ -200,8 +203,8 @@ export async function readPlannedStructure(
   return plannedStructure(asSavedWorkout(session, savedAt, { withResults: false }), typeCodes);
 }
 
-/** A global workout's structure in the shape of every other one (ADR-086). */
-async function globalStructure({
+/** The structure of a global or copied workout in the shape of every other one (ADR-086). */
+export async function storedStructure({
   exercises,
   blocks,
 }: WorkoutStructureInput): Promise<Pick<WorkoutDetail, "exercises" | "blocks">> {
@@ -209,10 +212,10 @@ async function globalStructure({
     exercises.flatMap(({ exercise_id }) => exercise_id ?? []),
   );
   return {
-    exercises: exercises.map(({ exercise_id, order, block_ref, sets = [] }) => ({
+    exercises: exercises.map(({ exercise_id, exercise_name, order, block_ref, sets = [] }) => ({
       order,
       exerciseId: exercise_id ?? null,
-      name: null,
+      name: exercise_name ?? null,
       typeCode: null,
       distanceProfile: null,
       measure: null,
@@ -235,13 +238,59 @@ async function globalStructure({
   };
 }
 
+const cardStructure = (row: WorkoutCardRow) =>
+  row.owner_id === null
+    ? storedStructure(row.structure)
+    : readPlannedStructure(row.source_session_id, row.owner_id, row.created_at);
+
+/**
+ * Copies of these workouts for a program of the viewer, by the id of the original
+ * (ADR-086). Like any view of another athlete's workout, they hold only the plan.
+ * Workouts the viewer can't see are missing.
+ */
+export async function copyVisibleWorkouts(
+  viewerId: string,
+  ids: string[],
+): Promise<Map<string, WorkoutCopyRow>> {
+  const timestamp = new Date().toISOString();
+  const copies = new Map<string, WorkoutCopyRow>();
+  for (const row of await findVisibleWorkoutCards(viewerId, ids)) {
+    const structure = await cardStructure(row);
+    if (!structure) {
+      continue;
+    }
+    const { blocks, refOf } = blockInputsOf(structure.blocks);
+    copies.set(row.id, {
+      id: uuidv4(),
+      owner_id: viewerId,
+      source_session_id: null,
+      copied_from_id: row.id,
+      name: row.name,
+      description: row.description ?? null,
+      visibility: "private",
+      planned_duration_min: row.planned_duration_min,
+      structure: {
+        blocks,
+        exercises: structure.exercises.map((exercise) => ({
+          exercise_id: exercise.exerciseId,
+          exercise_name: exercise.name,
+          order: exercise.order,
+          block_ref: refOf(exercise.blockId),
+          sets: exercise.sets,
+        })),
+      },
+      created_at: timestamp,
+      updated_at: timestamp,
+      archived_at: null,
+    });
+  }
+  return copies;
+}
+
 /** A visible workout with its planned structure (US-4.6-AC02). */
 export async function getWorkout(viewerId: string, id: string): Promise<WorkoutDetail> {
   const row = await loadVisibleCard(viewerId, id);
-  const structure =
-    row.owner_id === null
-      ? await globalStructure(row.structure)
-      : await readPlannedStructure(row.source_session_id, row.owner_id, row.created_at);
+  const structure = await cardStructure(row);
   if (!structure) {
     throw notFound();
   }

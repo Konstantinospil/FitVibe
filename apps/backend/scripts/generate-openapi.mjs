@@ -91,6 +91,14 @@ const exerciseStatusSchema = {
 };
 // Mirrors SESSION_SIZE_LIMITS and SESSION_DURATION_LIMITS of the sessions module.
 const sessionSizeLimits = { exercises: 50, setsPerExercise: 100, sets: 5000 };
+// Mirrors SESSION_CALORIES_MAX.
+const sessionCalories = nullable({
+  type: "integer",
+  minimum: 0,
+  maximum: 20000,
+  description:
+    "Energy the athlete used, in kilocalories (ADR-086). Only when the session is, or becomes, completed (400 E.SESSION.CALORIES_WITHOUT_RESULT otherwise). Editable on a completed session.",
+});
 const sessionDurationLimits = { minimum: 5, maximum: 720 };
 const correctedIds = {
   type: "array",
@@ -437,13 +445,13 @@ const workoutValidationError = {
   },
 };
 
-// The Library's lists of workouts and programs take the same query.
-const libraryListParameters = [
+// The Library's lists of workouts and programs take the same query but for the global list.
+const libraryListParameters = (scopes) => [
   {
     name: "scope",
     in: "query",
     required: true,
-    schema: { type: "string", enum: ["mine", "public", "global"] },
+    schema: { type: "string", enum: scopes },
   },
   {
     name: "limit",
@@ -488,7 +496,7 @@ const programErrors = {
 const programVariantErrors = {
   422: {
     description:
-      "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: not one of the athlete's own saved workouts (`details.workoutIds`).",
+      "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: the athlete can't see these workouts (`details.workoutIds`).",
     ...jsonContent("#/components/schemas/ErrorResponse"),
   },
 };
@@ -1458,7 +1466,7 @@ const paths = {
         "",
         "Scheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.",
         "",
-        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.",
+        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.",
         "",
         "Sending `exercises` replaces the session's exercises and sets.",
       ].join("\n"),
@@ -1763,7 +1771,7 @@ const paths = {
         "`mine`: the athlete's own workouts, private and public. `public`: every public workout the athlete may see, their own included. Archived workouts and workouts whose source session was deleted are never listed. Newest first.",
       tags: ["Workouts"],
       security: [bearerAuth],
-      parameters: libraryListParameters,
+      parameters: libraryListParameters(["mine", "public", "global"]),
       responses: {
         200: jsonContent("#/components/schemas/WorkoutListResponse"),
         ...workoutValidationError,
@@ -1871,7 +1879,7 @@ const paths = {
         "`mine`: the athlete's own programs, private and public. `public`: every public program the athlete may see, their own included. Archived programs are never listed. Newest first.",
       tags: ["Programs"],
       security: [bearerAuth],
-      parameters: libraryListParameters,
+      parameters: libraryListParameters(["mine", "public"]),
       responses: {
         200: jsonContent("#/components/schemas/ProgramListResponse"),
         ...workoutValidationError,
@@ -1882,7 +1890,7 @@ const paths = {
     post: {
       summary: "Create a training program",
       description:
-        "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. Supports Idempotency-Key.",
+        "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. It can use every workout the athlete can see: an own one is used as it is, a public or global one is copied into the program (ADR-086). Supports Idempotency-Key.",
       tags: ["Programs"],
       security: [bearerAuth],
       requestBody: jsonContent("#/components/schemas/CreateProgramRequest"),
@@ -2853,6 +2861,7 @@ const schemas = {
         description:
           "What the athlete wrote after the workout (ADR-044). Only with status completed (400 E.SESSION.RESULT_NOTE_WITHOUT_RESULT otherwise).",
       },
+      calories: sessionCalories,
       intake: {
         type: "array",
         maxItems: intakeLimits.maxEntriesPerLog,
@@ -3063,7 +3072,7 @@ const schemas = {
       recurrence_rule: nullable({ type: "string", maxLength: 255 }),
       started_at: { type: "string", format: "date-time" },
       completed_at: { type: "string", format: "date-time" },
-      calories: nullable({ type: "integer", minimum: 0 }),
+      calories: sessionCalories,
       exercises: {
         type: "array",
         maxItems: 50,
@@ -3143,7 +3152,10 @@ const schemas = {
         description:
           "When the set to do now started; in the future while the rest before it runs. A pause moves it.",
       }),
-      calories: nullable({ type: "integer" }),
+      calories: nullable({
+        type: "integer",
+        description: "Energy used, in kilocalories; only the owner receives it.",
+      }),
       points: nullable({ type: "integer", description: "Server-awarded points once completed." }),
       gamification_rebuild_required: { type: "boolean" },
       deleted_at: nullable({ type: "string", format: "date-time" }),
@@ -3464,8 +3476,13 @@ const schemas = {
                 id: { type: "string", format: "uuid" },
                 name: { type: "string", ...workoutNameLimits },
                 plannedDurationMin: { type: "integer" },
+                creatorName: nullable({
+                  type: "string",
+                  description:
+                    "Who made a copied workout; null for the owner's own and for global ones.",
+                }),
               },
-              required: ["id", "name", "plannedDurationMin"],
+              required: ["id", "name", "plannedDurationMin", "creatorName"],
             },
           },
         },
