@@ -10,6 +10,7 @@ interface CatalogExercise {
   equipment: string;
   tags: string[];
   description: string;
+  distance_profile: string | null;
 }
 
 function loadCatalog(): CatalogExercise[] {
@@ -31,6 +32,7 @@ export async function seed(knex: Knex): Promise<void> {
     tags: JSON.stringify(exercise.tags),
     is_public: true,
     description: exercise.description,
+    distance_profile: exercise.distance_profile,
     created_at: now,
     updated_at: now,
     archived_at: null,

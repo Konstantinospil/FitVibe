@@ -33,18 +33,20 @@ import {
   type LiveCommand,
 } from "../lib/execution/useLiveWorkout";
 import {
+  distanceInUnit,
   fieldFor,
   invalidMetric,
   labelKeyFor,
   pickTargetValues,
+  toEditedValues,
   toMetricInputs,
-  toMetricValues,
   type SetMetricInputs,
   type SetMetricValues,
 } from "../lib/forms/setMetrics";
 import { useScreenWakeLock } from "../lib/execution/useScreenWakeLock";
-import { useLoadUnit } from "../hooks/useLoadUnit";
-import type { LoadUnit } from "../lib/units/load";
+import { rememberDistanceUnit } from "../lib/units/exerciseDistanceUnit";
+import { useSetUnits, type SetUnits } from "../lib/units/useSetUnits";
+import type { DistanceUnit } from "../lib/units/distance";
 import { setSummary, valuesSummary, withAddedMark } from "../lib/sessions/setSummary";
 import { blockCardProps, blocksByFirstExercise } from "../lib/sessions/blocks";
 import { apiErrorCode } from "../services/httpApi";
@@ -70,6 +72,11 @@ const SET_META_KEYS = {
 
 const exerciseName = (t: TFunction, exercise: SessionExercise) =>
   exercise.exercise_name || t("workoutEditor.exerciseFallback");
+
+const distanceExercise = ({ exercise_id, distance_profile }: SessionExercise) => ({
+  id: exercise_id,
+  profile: distance_profile,
+});
 
 /** A new set starts from the last one's target, or from what was done in it. */
 function plannedFromLast(exercise: SessionExercise): SessionSetPlannedValues | null {
@@ -194,7 +201,9 @@ type CurrentSetProps = {
   /** Lets a timed round submit its values when its work time ends. */
   formRef: React.Ref<HTMLFormElement>;
   position: LivePosition;
-  loadUnit: LoadUnit;
+  units: SetUnits;
+  /** The athlete chose another distance unit for this exercise. */
+  onDistanceUnit: (unit: DistanceUnit) => void;
   disabled: boolean;
   /** Set when a recorded set is being corrected; leaves it as it was. */
   onCancel?: () => void;
@@ -206,7 +215,8 @@ type CurrentSetProps = {
 const CurrentSet: React.FC<CurrentSetProps> = ({
   formRef,
   position,
-  loadUnit,
+  units,
+  onDistanceUnit,
   disabled,
   onCancel,
   onRecord,
@@ -216,8 +226,7 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
   // Keyed by set id and unit in the parent, so the fields start from what was
   // recorded, or from this set's target.
   const start = set.status === "completed" ? set : set.planned;
-  const [startInputs] = useState<SetMetricInputs>(() => toMetricInputs(start, loadUnit));
-  const [inputs, setInputs] = useState(startInputs);
+  const [inputs, setInputs] = useState<SetMetricInputs>(() => toMetricInputs(start, units));
   const [message, setMessage] = useState<string | null>(null);
   const fields = fieldsFor(set);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -228,25 +237,19 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
       heading.current?.focus();
     }
   }, [correcting]);
-  const target = valuesSummary(t, set.planned, loadUnit);
+  const target = valuesSummary(t, set.planned, units);
 
   const complete = (event: React.FormEvent) => {
     event.preventDefault();
     const metric = invalidMetric(inputs, fields);
     if (metric) {
       setMessage(
-        t("liveWorkout.errors.invalidSet", { field: t(labelKeyFor(fieldFor(metric), loadUnit)) }),
+        t("liveWorkout.errors.invalidSet", { field: t(labelKeyFor(fieldFor(metric), units)) }),
       );
       return;
     }
     setMessage(null);
-    onRecord({
-      ...toMetricValues(inputs, loadUnit),
-      // An untouched load stays exact: showing it in pounds rounds it.
-      ...(inputs.weight_kg === startInputs.weight_kg
-        ? { weight_kg: start?.weight_kg ?? null }
-        : {}),
-    });
+    onRecord(toEditedValues(inputs, start, units));
   };
 
   return (
@@ -282,7 +285,19 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
         <SetMetricInputFields
           inputs={inputs}
           fields={fields}
-          loadUnit={loadUnit}
+          units={units}
+          onDistanceUnitChange={(unit) => {
+            setInputs((current) => ({
+              ...current,
+              distance_m: distanceInUnit(
+                current.distance_m,
+                start?.distance_m,
+                units.distance,
+                unit,
+              ),
+            }));
+            onDistanceUnit(unit);
+          }}
           onChange={(metric, value) => {
             setInputs((current) => ({ ...current, [metric]: value }));
             setMessage(null);
@@ -465,7 +480,7 @@ const LiveWorkout: React.FC = () => {
   const active = session?.status === "in_progress";
   const paused = Boolean(session?.paused_at);
   const catalog = useExerciseCatalog({ enabled: active, source: "live workout" });
-  const { unit: loadUnit, ready: loadUnitReady } = useLoadUnit();
+  const { unitsFor, loadUnit, system, ready: loadUnitReady } = useSetUnits();
   // Timed rounds are followed hands-free, so the screen stays on for them.
   useScreenWakeLock(
     active &&
@@ -474,6 +489,8 @@ const LiveWorkout: React.FC = () => {
       Boolean(currentPosition(session)?.block?.work_sec),
   );
   const blockStarts = session ? blocksByFirstExercise(session) : new Map<string, SessionBlock>();
+
+  const unitsOf = (exercise: SessionExercise) => unitsFor(distanceExercise(exercise));
 
   const run = (input: LiveCommand, onSaved?: () => void) => {
     if (!command.isPending) {
@@ -635,7 +652,10 @@ const LiveWorkout: React.FC = () => {
                     formRef={setForm}
                     key={`${position.set.id}:${loadUnit}:${position.set.status}`}
                     position={position}
-                    loadUnit={loadUnit}
+                    units={unitsOf(position.exercise)}
+                    onDistanceUnit={(unit) =>
+                      rememberDistanceUnit(distanceExercise(position.exercise), system, unit)
+                    }
                     disabled={busy || paused || !loadUnitReady}
                     onCancel={correcting ? () => setCorrectingId(null) : undefined}
                     onRecord={(values) =>
@@ -675,7 +695,7 @@ const LiveWorkout: React.FC = () => {
                       { number: next.setNumber, count: next.setCount },
                     )}
                     supporting={
-                      valuesSummary(t, next.set.planned, loadUnit) ||
+                      valuesSummary(t, next.set.planned, unitsOf(next.exercise)) ||
                       t("liveWorkout.current.noTarget")
                     }
                   />
@@ -718,7 +738,7 @@ const LiveWorkout: React.FC = () => {
                           key={set.id}
                           title={t("sessionDetail.set", { number: index + 1 })}
                           meta={withAddedMark(t, t(SET_META_KEYS[set.status]), set.source)}
-                          supporting={setSummary(t, set, loadUnit)}
+                          supporting={setSummary(t, set, unitsOf(exercise))}
                           trailing={
                             set.status !== "planned" && !skipped ? (
                               <Button

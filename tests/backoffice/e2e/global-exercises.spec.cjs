@@ -82,6 +82,7 @@ test.describe("Global exercises", () => {
       tags: ["jump", "power"],
       description_en: null,
       met_value: null,
+      distance_profile: null,
       seconds_per_rep: null,
       owner_id: null,
     });

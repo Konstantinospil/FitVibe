@@ -6,7 +6,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "lower-body"],
-    "description": "Builds squat-pattern strength through the legs and trunk. Plant your feet like the giant who would not be moved."
+    "description": "Builds squat-pattern strength through the legs and trunk. Plant your feet like the giant who would not be moved.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000002",
@@ -15,7 +16,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "quads"],
-    "description": "Upright squat loading the quads and upper back. Hold the weight the way a sentinel holds the gate."
+    "description": "Upright squat loading the quads and upper back. Hold the weight the way a sentinel holds the gate.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000003",
@@ -24,7 +26,8 @@
     "muscle_group": "legs",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "squat", "beginner"],
-    "description": "Teaches a deep squat with a single bell at the chest. A small lantern at the heart keeps the giant honest."
+    "description": "Teaches a deep squat with a single bell at the chest. A small lantern at the heart keeps the giant honest.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000004",
@@ -33,7 +36,8 @@
     "muscle_group": "legs",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "unilateral", "quads"],
-    "description": "Rear-foot elevated lunge for single-leg strength. One root down, one tale in the air."
+    "description": "Rear-foot elevated lunge for single-leg strength. One root down, one tale in the air.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000005",
@@ -42,7 +46,8 @@
     "muscle_group": "legs",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "unilateral", "locomotion"],
-    "description": "Alternating lunges that train gait under load. A quest taken one long step at a time."
+    "description": "Alternating lunges that train gait under load. A quest taken one long step at a time.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000006",
@@ -51,7 +56,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "control"],
-    "description": "Squat with a pause in the hole to build patience and power. Wait, listen, then stand — the earth rewards the unhurried."
+    "description": "Squat with a pause in the hole to build patience and power. Wait, listen, then stand — the earth rewards the unhurried.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000007",
@@ -60,7 +66,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["earth", "strength", "quads", "machine"],
-    "description": "Machine squat emphasizing quads with a supported back. The hillside that always holds you while you climb."
+    "description": "Machine squat emphasizing quads with a supported back. The hillside that always holds you while you climb.",
+    "distance_profile": null
   },
   {
     "id": "77777777-7777-4777-8777-777777777779",
@@ -69,7 +76,8 @@
     "muscle_group": "full_body",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "pull", "posterior-chain"],
-    "description": "Foundational pull from the floor for posterior strength. Lift the world the way the first hero lifted the stone."
+    "description": "Foundational pull from the floor for posterior strength. Lift the world the way the first hero lifted the stone.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000009",
@@ -78,7 +86,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "pull"],
-    "description": "Wide-stance deadlift shifting work to hips and quads. A wider stance, a broader kingdom."
+    "description": "Wide-stance deadlift shifting work to hips and quads. A wider stance, a broader kingdom.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000010",
@@ -87,7 +96,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["earth", "strength", "hinge", "hamstrings"],
-    "description": "Hip hinge that loads hamstrings and glutes. Bow to the earth, then stand taller than before."
+    "description": "Hip hinge that loads hamstrings and glutes. Bow to the earth, then stand taller than before.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000011",
@@ -96,7 +106,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["earth", "strength", "compound", "hinge"],
-    "description": "Hex-bar pull that is kind to the back and honest about the legs. Lift from the middle of the story, not the edge."
+    "description": "Hex-bar pull that is kind to the back and honest about the legs. Lift from the middle of the story, not the edge.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000012",
@@ -105,7 +116,8 @@
     "muscle_group": "back",
     "equipment": "barbell",
     "tags": ["earth", "strength", "partial", "pull"],
-    "description": "Deadlift from blocks to overload the lockout. Start the tale halfway up the mountain."
+    "description": "Deadlift from blocks to overload the lockout. Start the tale halfway up the mountain.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000013",
@@ -114,7 +126,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["earth", "strength", "glutes", "hinge"],
-    "description": "Horizontal hip extension for glute strength. The bridge that holds the kingdom's weight."
+    "description": "Horizontal hip extension for glute strength. The bridge that holds the kingdom's weight.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000014",
@@ -123,7 +136,8 @@
     "muscle_group": "back",
     "equipment": "barbell",
     "tags": ["earth", "strength", "hinge", "posterior-chain"],
-    "description": "Loaded hip hinge with the bar on the back. Bow with a spine like a well-kept spear."
+    "description": "Loaded hip hinge with the bar on the back. Bow with a spine like a well-kept spear.",
+    "distance_profile": null
   },
   {
     "id": "77777777-7777-4777-8777-777777777778",
@@ -132,7 +146,8 @@
     "muscle_group": "chest",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "push"],
-    "description": "Horizontal press for chest, shoulders, and triceps. Press the sky away from the earth."
+    "description": "Horizontal press for chest, shoulders, and triceps. Press the sky away from the earth.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000016",
@@ -141,7 +156,8 @@
     "muscle_group": "chest",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "upper-chest"],
-    "description": "Press on an incline to bias the upper chest. Aim the press toward the morning sun."
+    "description": "Press on an incline to bias the upper chest. Aim the press toward the morning sun.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000017",
@@ -150,7 +166,8 @@
     "muscle_group": "chest",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "push", "unilateral"],
-    "description": "Independent presses that demand stability from each side. Two lanterns, one sky."
+    "description": "Independent presses that demand stability from each side. Two lanterns, one sky.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000018",
@@ -159,7 +176,8 @@
     "muscle_group": "chest",
     "equipment": "barbell",
     "tags": ["earth", "strength", "partial", "triceps"],
-    "description": "Press from the floor to limit range and load the lockout. The earth itself is your bench."
+    "description": "Press from the floor to limit range and load the lockout. The earth itself is your bench.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000019",
@@ -168,7 +186,8 @@
     "muscle_group": "arms",
     "equipment": "barbell",
     "tags": ["earth", "strength", "push", "triceps"],
-    "description": "Narrow press that shifts work to the triceps. A tighter grip, a cleaner ending."
+    "description": "Narrow press that shifts work to the triceps. A tighter grip, a cleaner ending.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000020",
@@ -177,7 +196,8 @@
     "muscle_group": "chest",
     "equipment": "bodyweight",
     "tags": ["earth", "strength", "push", "bodyweight"],
-    "description": "Classic floor press using only your mass. The first press every hero learns in the dirt."
+    "description": "Classic floor press using only your mass. The first press every hero learns in the dirt.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000021",
@@ -186,7 +206,8 @@
     "muscle_group": "chest",
     "equipment": "bodyweight",
     "tags": ["earth", "strength", "push", "triceps"],
-    "description": "Vertical press between parallel bars. Lower into the well, then climb out stronger."
+    "description": "Vertical press between parallel bars. Lower into the well, then climb out stronger.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000022",
@@ -195,7 +216,8 @@
     "muscle_group": "shoulders",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "vertical-push"],
-    "description": "Standing press that tests shoulders, triceps, and trunk. Put the sun back where it belongs."
+    "description": "Standing press that tests shoulders, triceps, and trunk. Put the sun back where it belongs.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000023",
@@ -204,7 +226,8 @@
     "muscle_group": "shoulders",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "vertical-push"],
-    "description": "Seated or standing presses with independent bells. Two sparks raised to the same height."
+    "description": "Seated or standing presses with independent bells. Two sparks raised to the same height.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000024",
@@ -213,7 +236,8 @@
     "muscle_group": "shoulders",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "isolation", "delts"],
-    "description": "Raises that build the side delts. Widen the silhouette like a cloak in the wind."
+    "description": "Raises that build the side delts. Widen the silhouette like a cloak in the wind.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000025",
@@ -222,7 +246,8 @@
     "muscle_group": "back",
     "equipment": "barbell",
     "tags": ["earth", "strength", "compound", "horizontal-pull"],
-    "description": "Hinged row for thickness through the back. Pull the forest toward you."
+    "description": "Hinged row for thickness through the back. Pull the forest toward you.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000026",
@@ -231,7 +256,8 @@
     "muscle_group": "back",
     "equipment": "barbell",
     "tags": ["earth", "strength", "pull", "explosive-strength"],
-    "description": "Dead-stop row from the floor each rep. Each pull begins from silence."
+    "description": "Dead-stop row from the floor each rep. Each pull begins from silence.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000027",
@@ -240,7 +266,8 @@
     "muscle_group": "back",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "unilateral", "pull"],
-    "description": "Single-arm row for lats and mid-back. One oar, still a whole river."
+    "description": "Single-arm row for lats and mid-back. One oar, still a whole river.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000028",
@@ -249,7 +276,8 @@
     "muscle_group": "back",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "pull", "isolation"],
-    "description": "Row with the chest braced to spare the lower back. Let the earth hold your chest while the back works."
+    "description": "Row with the chest braced to spare the lower back. Let the earth hold your chest while the back works.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000029",
@@ -258,7 +286,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["earth", "strength", "vertical-pull", "bodyweight"],
-    "description": "Overhand pull to the bar. Climb the sky the way ivy climbs stone."
+    "description": "Overhand pull to the bar. Climb the sky the way ivy climbs stone.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000030",
@@ -267,7 +296,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["earth", "strength", "vertical-pull", "biceps"],
-    "description": "Underhand pull that also loads the biceps. A friendlier grip on the same tall tale."
+    "description": "Underhand pull that also loads the biceps. A friendlier grip on the same tall tale.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000031",
@@ -276,7 +306,8 @@
     "muscle_group": "back",
     "equipment": "cable",
     "tags": ["earth", "strength", "vertical-pull", "machine"],
-    "description": "Cable pulldown that teaches the vertical pull. Bring the canopy down to eye level."
+    "description": "Cable pulldown that teaches the vertical pull. Bring the canopy down to eye level.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000032",
@@ -285,7 +316,8 @@
     "muscle_group": "back",
     "equipment": "cable",
     "tags": ["earth", "strength", "horizontal-pull"],
-    "description": "Seated row with a constant cable line. Row the still lake from a chair of iron."
+    "description": "Seated row with a constant cable line. Row the still lake from a chair of iron.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000033",
@@ -294,7 +326,8 @@
     "muscle_group": "shoulders",
     "equipment": "cable",
     "tags": ["earth", "strength", "rear-delts", "prehab"],
-    "description": "Cable pull to the face for rear delts and cuff. Look the story in the eye and pull it close."
+    "description": "Cable pull to the face for rear delts and cuff. Look the story in the eye and pull it close.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000034",
@@ -303,7 +336,8 @@
     "muscle_group": "arms",
     "equipment": "barbell",
     "tags": ["earth", "strength", "isolation", "biceps"],
-    "description": "Standing curl for the biceps. Bend the iron the way a river bends a reed — except you win."
+    "description": "Standing curl for the biceps. Bend the iron the way a river bends a reed — except you win.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000035",
@@ -312,7 +346,8 @@
     "muscle_group": "arms",
     "equipment": "dumbbells",
     "tags": ["earth", "strength", "biceps", "brachialis"],
-    "description": "Neutral-grip curl for arms and grip. Two hammers, no anvil but your own."
+    "description": "Neutral-grip curl for arms and grip. Two hammers, no anvil but your own.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000036",
@@ -321,7 +356,8 @@
     "muscle_group": "arms",
     "equipment": "cable",
     "tags": ["earth", "strength", "isolation", "triceps"],
-    "description": "Cable extension for the triceps. Straighten the tale at the elbow."
+    "description": "Cable extension for the triceps. Straighten the tale at the elbow.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000037",
@@ -330,7 +366,8 @@
     "muscle_group": "arms",
     "equipment": "barbell",
     "tags": ["earth", "strength", "triceps", "isolation"],
-    "description": "Lying extension that loads the long head. Lower the iron toward the crown, then send it home."
+    "description": "Lying extension that loads the long head. Lower the iron toward the crown, then send it home.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000038",
@@ -339,7 +376,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["earth", "strength", "quads", "machine"],
-    "description": "Machine press for high-volume leg work. Push the hillside away with both feet."
+    "description": "Machine press for high-volume leg work. Push the hillside away with both feet.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000039",
@@ -348,7 +386,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["earth", "strength", "hamstrings", "isolation"],
-    "description": "Curl that isolates the hamstrings. Fold the back of the leg like a well-kept hinge."
+    "description": "Curl that isolates the hamstrings. Fold the back of the leg like a well-kept hinge.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000040",
@@ -357,7 +396,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["earth", "strength", "quads", "isolation"],
-    "description": "Machine extension for the quads. Kick the gate open, slowly."
+    "description": "Machine extension for the quads. Kick the gate open, slowly.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000041",
@@ -366,7 +406,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["earth", "strength", "calves", "isolation"],
-    "description": "Raises that load the calves through a full stretch. Rise onto the toes as if greeting a taller friend."
+    "description": "Raises that load the calves through a full stretch. Rise onto the toes as if greeting a taller friend.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000042",
@@ -375,7 +416,8 @@
     "muscle_group": "core",
     "equipment": "bodyweight",
     "tags": ["earth", "strength", "isometric", "core"],
-    "description": "Brace the trunk without moving. Become a table the kingdom could dine on."
+    "description": "Brace the trunk without moving. Become a table the kingdom could dine on.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000043",
@@ -384,7 +426,8 @@
     "muscle_group": "core",
     "equipment": "bodyweight",
     "tags": ["earth", "strength", "core", "hip-flexors"],
-    "description": "Raise the legs while hanging from a bar. Fold the map of yourself in the air."
+    "description": "Raise the legs while hanging from a bar. Fold the map of yourself in the air.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000044",
@@ -393,7 +436,8 @@
     "muscle_group": "core",
     "equipment": "cable",
     "tags": ["earth", "strength", "core", "flexion"],
-    "description": "Kneeling crunch against a cable. Bow the ribs toward the earth on purpose."
+    "description": "Kneeling crunch against a cable. Bow the ribs toward the earth on purpose.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000045",
@@ -402,7 +446,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["earth", "strength", "carry", "grip", "strongman"],
-    "description": "Walk with heavy implements in each hand. Carry the harvest without dropping a single year."
+    "description": "Walk with heavy implements in each hand. Carry the harvest without dropping a single year.",
+    "distance_profile": "short"
   },
   {
     "id": "e0100000-0000-4000-8000-000000000046",
@@ -411,7 +456,8 @@
     "muscle_group": "shoulders",
     "equipment": "other",
     "tags": ["earth", "strength", "carry", "stability"],
-    "description": "Walk with a load locked overhead. Keep the sun aloft while you cross the yard."
+    "description": "Walk with a load locked overhead. Keep the sun aloft while you cross the yard.",
+    "distance_profile": "short"
   },
   {
     "id": "e0100000-0000-4000-8000-000000000047",
@@ -420,7 +466,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["earth", "strength", "strongman", "compound"],
-    "description": "Lap and load a stone to a platform. The round world, lifted onto a shelf."
+    "description": "Lap and load a stone to a platform. The round world, lifted onto a shelf.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000048",
@@ -429,7 +476,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["earth", "strength", "strongman", "hinge"],
-    "description": "Hinge and punch a large tire over. Turn the moon onto its other face."
+    "description": "Hinge and punch a large tire over. Turn the moon onto its other face.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000049",
@@ -438,7 +486,8 @@
     "muscle_group": "shoulders",
     "equipment": "other",
     "tags": ["earth", "strength", "strongman", "vertical-push"],
-    "description": "Clean and press a log. Raise the fallen tree back toward the canopy."
+    "description": "Clean and press a log. Raise the fallen tree back toward the canopy.",
+    "distance_profile": null
   },
   {
     "id": "e0100000-0000-4000-8000-000000000050",
@@ -447,7 +496,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["earth", "strength", "strongman", "carry"],
-    "description": "Walk under a heavy yoke across the back. Wear the barn as a cloak and walk."
+    "description": "Walk under a heavy yoke across the back. Wear the barn as a cloak and walk.",
+    "distance_profile": "short"
   },
   {
     "id": "e0200000-0000-4000-8000-000000000001",
@@ -456,7 +506,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "ladder", "footwork"],
-    "description": "Lateral in-in-out pattern through a ladder. Feet like a joke the ground almost understands."
+    "description": "Lateral in-in-out pattern through a ladder. Feet like a joke the ground almost understands.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000002",
@@ -465,7 +516,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "ladder", "coordination"],
-    "description": "Two-in two-out ladder pattern for rhythm. A small dance that teaches the floor your name."
+    "description": "Two-in two-out ladder pattern for rhythm. A small dance that teaches the floor your name.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000003",
@@ -474,7 +526,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "ladder", "sprint-mechanics"],
-    "description": "One foot per box with high knees. Run through windows that are only painted on."
+    "description": "One foot per box with high knees. Run through windows that are only painted on.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000004",
@@ -483,7 +536,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "cod", "lateral"],
-    "description": "Side shuffle that trains cutting mechanics. Slide along the wall of the wind."
+    "description": "Side shuffle that trains cutting mechanics. Slide along the wall of the wind.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000005",
@@ -492,7 +546,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "cod", "hips"],
-    "description": "Crossover step for hips and coordination. Weave a braid with your feet."
+    "description": "Crossover step for hips and coordination. Weave a braid with your feet.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000006",
@@ -501,7 +556,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "cod", "shuttle"],
-    "description": "Sprint, shuffle, and backpedal in a T. Trace the letter that means turn."
+    "description": "Sprint, shuffle, and backpedal in a T. Trace the letter that means turn.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000007",
@@ -510,7 +566,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "cod", "change-of-direction"],
-    "description": "Short shuttle with two cuts. Three dashes, two secrets."
+    "description": "Short shuttle with two cuts. Three dashes, two secrets.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000008",
@@ -519,7 +576,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "cod", "slalom"],
-    "description": "Slalom through cones without knocking them. A forest of small trees, none of them hit."
+    "description": "Slalom through cones without knocking them. A forest of small trees, none of them hit.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000009",
@@ -528,7 +586,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "cod", "curves"],
-    "description": "Run a figure-eight around two marks. Draw infinity until it feels like breathing."
+    "description": "Run a figure-eight around two marks. Draw infinity until it feels like breathing.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000010",
@@ -537,7 +596,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "reactive", "partner"],
-    "description": "Mirror a partner's cuts and fakes. Be the shadow that arrives first."
+    "description": "Mirror a partner's cuts and fakes. Be the shadow that arrives first.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000011",
@@ -546,7 +606,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "balance", "proprioception"],
-    "description": "Balance on one foot with eyes closed. The world is still there when you cannot see it."
+    "description": "Balance on one foot with eyes closed. The world is still there when you cannot see it.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000012",
@@ -555,7 +616,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "balance", "line"],
-    "description": "Walk a narrow line forward and back. A road the width of a promise."
+    "description": "Walk a narrow line forward and back. A road the width of a promise.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000013",
@@ -564,7 +626,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["air", "agility", "balance", "unstable"],
-    "description": "Stand or walk a slackline. A river of webbing between two trees."
+    "description": "Stand or walk a slackline. A river of webbing between two trees.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000014",
@@ -573,7 +636,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "balance", "parkour"],
-    "description": "Walk a rail or curb with control. The edge is a teacher with no voice."
+    "description": "Walk a rail or curb with control. The edge is a teacher with no voice.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000015",
@@ -582,7 +646,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "locomotion", "parkour"],
-    "description": "Travel on hands and feet, knees off the ground. Return to the first animal you ever were."
+    "description": "Travel on hands and feet, knees off the ground. Return to the first animal you ever were.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000016",
@@ -591,7 +656,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "locomotion", "core"],
-    "description": "Opposite-limb crawl with hips high. A bear that learned manners."
+    "description": "Opposite-limb crawl with hips high. A bear that learned manners.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000017",
@@ -600,7 +666,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "locomotion", "posterior"],
-    "description": "Inverted crawl on hands and feet. The hero who travels looking at the sky."
+    "description": "Inverted crawl on hands and feet. The hero who travels looking at the sky.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000018",
@@ -609,7 +676,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "accuracy"],
-    "description": "Jump to a small target and stick the landing. Land on the period at the end of the sentence."
+    "description": "Jump to a small target and stick the landing. Land on the period at the end of the sentence.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000019",
@@ -618,7 +686,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "deceleration"],
-    "description": "Absorb a drop onto a small mark. Arrive as if you meant this exact tile."
+    "description": "Absorb a drop onto a small mark. Arrive as if you meant this exact tile.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000020",
@@ -627,7 +696,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "vault"],
-    "description": "One-hand vault that keeps the hips over the obstacle. A polite theft of the space above a wall."
+    "description": "One-hand vault that keeps the hips over the obstacle. A polite theft of the space above a wall.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000021",
@@ -636,7 +706,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "vault"],
-    "description": "Two-hand vault with the body passing between the arms. Borrow the monkey's shortcut."
+    "description": "Two-hand vault with the body passing between the arms. Borrow the monkey's shortcut.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000022",
@@ -645,7 +716,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "vault"],
-    "description": "Diving two-hand vault for speed over obstacles. Dive through the story, not around it."
+    "description": "Diving two-hand vault for speed over obstacles. Dive through the story, not around it.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000023",
@@ -654,7 +726,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "grip"],
-    "description": "Hang from a wall edge with feet braced. Become a comma on the face of a cliff."
+    "description": "Hang from a wall edge with feet braced. Become a comma on the face of a cliff.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000024",
@@ -663,7 +736,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "vertical"],
-    "description": "Run up a wall to gain height. Ask the wall for one extra step."
+    "description": "Run up a wall to gain height. Ask the wall for one extra step.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000025",
@@ -672,7 +746,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "flow"],
-    "description": "Link vaults, jumps, and crawls into one line. One breath, many doors."
+    "description": "Link vaults, jumps, and crawls into one line. One breath, many doors.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000026",
@@ -681,7 +756,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "gymnastics", "rotation"],
-    "description": "Sideways rotation with hands on the ground. A wheel made of a person."
+    "description": "Sideways rotation with hands on the ground. A wheel made of a person.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000027",
@@ -690,7 +766,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "gymnastics", "power"],
-    "description": "Powerful cartwheel that snaps the feet together. Turn the wheel into a spring."
+    "description": "Powerful cartwheel that snaps the feet together. Turn the wheel into a spring.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000028",
@@ -699,7 +776,8 @@
     "muscle_group": "shoulders",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "gymnastics", "balance"],
-    "description": "Hold an inverted stand against a wall or free. Stand on the sky's floor."
+    "description": "Hold an inverted stand against a wall or free. Stand on the sky's floor.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000029",
@@ -708,7 +786,8 @@
     "muscle_group": "shoulders",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "gymnastics", "locomotion"],
-    "description": "Walk on the hands while inverted. A parade the right way up is boring."
+    "description": "Walk on the hands while inverted. A parade the right way up is boring.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000030",
@@ -717,7 +796,8 @@
     "muscle_group": "core",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "gymnastics", "isometric"],
-    "description": "Support hold with legs straight in front. A chair you invent with nothing but tension."
+    "description": "Support hold with legs straight in front. A chair you invent with nothing but tension.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000031",
@@ -726,7 +806,8 @@
     "muscle_group": "core",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "gymnastics", "shape"],
-    "description": "Supine hollow position for gymnastics tension. Become a boat that does not take on water."
+    "description": "Supine hollow position for gymnastics tension. Become a boat that does not take on water.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000032",
@@ -735,7 +816,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "gymnastics", "posterior"],
-    "description": "Prone arch that opposes the hollow. The other half of the boat."
+    "description": "Prone arch that opposes the hollow. The other half of the boat.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000033",
@@ -744,7 +826,8 @@
     "muscle_group": "shoulders",
     "equipment": "other",
     "tags": ["air", "agility", "gymnastics", "rings"],
-    "description": "Straight-arm support on rings. Two moons that refuse to wobble."
+    "description": "Straight-arm support on rings. Two moons that refuse to wobble.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000034",
@@ -753,7 +836,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["air", "agility", "gymnastics", "bars"],
-    "description": "Cast and kip rhythm on a bar. Steal height from a swing."
+    "description": "Cast and kip rhythm on a bar. Steal height from a swing.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000035",
@@ -762,7 +846,8 @@
     "muscle_group": "back",
     "equipment": "other",
     "tags": ["air", "agility", "gymnastics", "pull", "push"],
-    "description": "Pull and transition to a support on bar or rings. Climb through the bar as if it were a window."
+    "description": "Pull and transition to a support on bar or rings. Climb through the bar as if it were a window.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000036",
@@ -771,7 +856,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["air", "agility", "climbing", "lateral"],
-    "description": "Lateral movement on a wall without going up. Walk the cliff the long way."
+    "description": "Lateral movement on a wall without going up. Walk the cliff the long way.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000037",
@@ -780,7 +866,8 @@
     "muscle_group": "back",
     "equipment": "other",
     "tags": ["air", "agility", "climbing", "grip"],
-    "description": "Passive hang from a bar for grip and shoulders. Let the earth have your weight, briefly."
+    "description": "Passive hang from a bar for grip and shoulders. Let the earth have your weight, briefly.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000038",
@@ -789,7 +876,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["air", "agility", "climbing", "fingers"],
-    "description": "Timed hangs on small edges. Fingers that remember tiny ledges."
+    "description": "Timed hangs on small edges. Fingers that remember tiny ledges.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000039",
@@ -798,7 +886,8 @@
     "muscle_group": "back",
     "equipment": "other",
     "tags": ["air", "agility", "climbing", "power"],
-    "description": "Matching and moving on campus rungs. A ladder with no feet allowed."
+    "description": "Matching and moving on campus rungs. A ladder with no feet allowed.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000040",
@@ -807,7 +896,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "climbing", "technique"],
-    "description": "Practice heel hooks on a wall or box. The heel as a secret hand."
+    "description": "Practice heel hooks on a wall or box. The heel as a secret hand.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000041",
@@ -816,7 +906,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["air", "agility", "climbing", "explosive"],
-    "description": "Dynamic throw to a hold. Leap for a star that is only a hold."
+    "description": "Dynamic throw to a hold. Leap for a star that is only a hold.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000042",
@@ -825,7 +916,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["air", "agility", "juggling", "coordination"],
-    "description": "Standard three-ball cascade. Three moons that take turns being the sun."
+    "description": "Standard three-ball cascade. Three moons that take turns being the sun.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000043",
@@ -834,7 +926,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["air", "agility", "juggling", "coordination"],
-    "description": "Balls that rise and fall in columns. Rain that you send back up."
+    "description": "Balls that rise and fall in columns. Rain that you send back up.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000044",
@@ -843,7 +936,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["air", "agility", "juggling", "timing"],
-    "description": "Handsticks tossing a center stick. A baton that refuses to pick a hand."
+    "description": "Handsticks tossing a center stick. A baton that refuses to pick a hand.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000045",
@@ -852,7 +946,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "balance", "plyo-light"],
-    "description": "Side hops onto and off a BOSU. A hill that wobbles on purpose."
+    "description": "Side hops onto and off a BOSU. A hill that wobbles on purpose.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000046",
@@ -861,7 +956,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "reactive", "play"],
-    "description": "Reaction tag in a small space. The oldest game, still a teacher."
+    "description": "Reaction tag in a small space. The oldest game, still a teacher.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000047",
@@ -870,7 +966,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "plyo-light", "unilateral"],
-    "description": "Hops on one foot for control. A sparrow's commute."
+    "description": "Hops on one foot for control. A sparrow's commute.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000048",
@@ -879,7 +976,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["air", "agility", "rope", "coordination"],
-    "description": "Jump rope with crossing arms. A skip that ties a knot in the air."
+    "description": "Jump rope with crossing arms. A skip that ties a knot in the air.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000049",
@@ -888,7 +986,8 @@
     "muscle_group": "arms",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "push"],
-    "description": "Dip with hands on a wall edge. Press the wall until it becomes a floor."
+    "description": "Dip with hands on a wall edge. Press the wall until it becomes a floor.",
+    "distance_profile": null
   },
   {
     "id": "e0200000-0000-4000-8000-000000000050",
@@ -897,7 +996,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["air", "agility", "parkour", "pull"],
-    "description": "Pull-up from a cat hang on a wall. Climb the comma into a full stop on top."
+    "description": "Pull-up from a cat hang on a wall. Climb the comma into a full stop on top.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000001",
@@ -906,7 +1006,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "aerobic"],
-    "description": "Easy aerobic run below threshold. A river that is not in a hurry."
+    "description": "Easy aerobic run below threshold. A river that is not in a hurry.",
+    "distance_profile": "route"
   },
   {
     "id": "77777777-7777-4777-8777-777777777780",
@@ -915,7 +1016,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "tempo", "endurance"],
-    "description": "Sustained 5K at threshold pace. Five kilometers of tide that does not break."
+    "description": "Sustained 5K at threshold pace. Five kilometers of tide that does not break.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000003",
@@ -924,7 +1026,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "aerobic", "volume"],
-    "description": "Long slow distance to build endurance. The river that outlasts the mountain."
+    "description": "Long slow distance to build endurance. The river that outlasts the mountain.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000004",
@@ -933,7 +1036,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "distance"],
-    "description": "Ten-kilometer run at a sustainable effort. A longer chapter of the same water."
+    "description": "Ten-kilometer run at a sustainable effort. A longer chapter of the same water.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000005",
@@ -942,7 +1046,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "intervals"],
-    "description": "Repeats of 400 m with recovery. Push and pull: a lap of fire, a lap of rain."
+    "description": "Repeats of 400 m with recovery. Push and pull: a lap of fire, a lap of rain.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000006",
@@ -951,7 +1056,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "speed-play"],
-    "description": "Unstructured surges inside an easy run. Play tag with your own pace."
+    "description": "Unstructured surges inside an easy run. Play tag with your own pace.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000007",
@@ -960,7 +1066,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "hills"],
-    "description": "Hard efforts up a hill, easy down. Climb the wave, ride the foam home."
+    "description": "Hard efforts up a hill, easy down. Climb the wave, ride the foam home.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000008",
@@ -969,7 +1076,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "trail"],
-    "description": "Running on uneven trail. A path that keeps changing its mind."
+    "description": "Running on uneven trail. A path that keeps changing its mind.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000009",
@@ -978,7 +1086,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "walk", "aerobic"],
-    "description": "Fast walking that raises the heart rate. The oldest endurance, still honest."
+    "description": "Fast walking that raises the heart rate. The oldest endurance, still honest.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000010",
@@ -987,7 +1096,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["water", "endurance", "walk", "incline"],
-    "description": "Steep walking on a treadmill. A hill that you can fold away."
+    "description": "Steep walking on a treadmill. A hill that you can fold away.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000011",
@@ -996,7 +1106,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "hike", "outdoor"],
-    "description": "Sustained walking in terrain. A conversation with a long slope."
+    "description": "Sustained walking in terrain. A conversation with a long slope.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000012",
@@ -1005,7 +1116,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "ruck", "load-carry"],
-    "description": "Walk with a weighted pack. Carry the camp and still arrive."
+    "description": "Walk with a weighted pack. Carry the camp and still arrive.",
+    "distance_profile": "route"
   },
   {
     "id": "77777777-7777-4777-8777-777777777781",
@@ -1014,7 +1126,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "ride", "cycle", "endurance"],
-    "description": "Steady 60 km ride for aerobic base. A long current you sit on top of."
+    "description": "Steady 60 km ride for aerobic base. A long current you sit on top of.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000014",
@@ -1023,7 +1136,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "ride", "cycle", "tempo"],
-    "description": "Sustained ride at threshold. Pedal a tide that holds its height."
+    "description": "Sustained ride at threshold. Pedal a tide that holds its height.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000015",
@@ -1032,7 +1146,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["water", "endurance", "ride", "cycle", "indoor"],
-    "description": "Controlled indoor cycling session. A road that never leaves the room."
+    "description": "Controlled indoor cycling session. A road that never leaves the room.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000016",
@@ -1041,7 +1156,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "ride", "cycle", "hills"],
-    "description": "Seated or standing climbs on the bike. Grind up a river that forgot it was water."
+    "description": "Seated or standing climbs on the bike. Grind up a river that forgot it was water.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000017",
@@ -1050,7 +1166,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "ride", "cycle", "distance"],
-    "description": "Approximately 100 km or 100 miles of riding. A day-long current."
+    "description": "Approximately 100 km or 100 miles of riding. A day-long current.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000018",
@@ -1059,7 +1176,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "swim", "aerobic"],
-    "description": "Easy continuous freestyle. Become a guest of the water."
+    "description": "Easy continuous freestyle. Become a guest of the water.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000019",
@@ -1068,7 +1186,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "swim", "intervals"],
-    "description": "Repeats with rest between efforts. Push the length, pull the rest."
+    "description": "Repeats with rest between efforts. Push the length, pull the rest.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000020",
@@ -1077,7 +1196,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "swim", "distance"],
-    "description": "Continuous or broken 1500 m swim. A metric mile of water."
+    "description": "Continuous or broken 1500 m swim. A metric mile of water.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000021",
@@ -1086,7 +1206,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "swim", "outdoor"],
-    "description": "Swim in open water with sighting. A story with no lane lines."
+    "description": "Swim in open water with sighting. A story with no lane lines.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000022",
@@ -1095,7 +1216,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "swim", "kick"],
-    "description": "Kick-focused swimming with a board. Let the legs write the whole sentence."
+    "description": "Kick-focused swimming with a board. Let the legs write the whole sentence.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000023",
@@ -1104,7 +1226,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["water", "endurance", "swim", "pull"],
-    "description": "Upper-body swimming with a buoy. Arms that remember they were oars."
+    "description": "Upper-body swimming with a buoy. Arms that remember they were oars.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000024",
@@ -1113,7 +1236,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "swim", "tread"],
-    "description": "Tread water for time. Stay afloat as a practice, not a panic."
+    "description": "Tread water for time. Stay afloat as a practice, not a panic.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000025",
@@ -1122,7 +1246,8 @@
     "muscle_group": "full_body",
     "equipment": "machine",
     "tags": ["water", "endurance", "row", "endurance"],
-    "description": "Five-kilometer row at a steady split. A river you invent with a handle."
+    "description": "Five-kilometer row at a steady split. A river you invent with a handle.",
+    "distance_profile": "erg"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000026",
@@ -1131,7 +1256,8 @@
     "muscle_group": "full_body",
     "equipment": "machine",
     "tags": ["water", "endurance", "row", "test"],
-    "description": "All-out or prescribed 2000 m piece. Two kilometers of honest weather."
+    "description": "All-out or prescribed 2000 m piece. Two kilometers of honest weather.",
+    "distance_profile": "erg"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000027",
@@ -1140,7 +1266,8 @@
     "muscle_group": "full_body",
     "equipment": "machine",
     "tags": ["water", "endurance", "row", "aerobic"],
-    "description": "Twenty minutes of even rowing. A short tide, fully kept."
+    "description": "Twenty minutes of even rowing. A short tide, fully kept.",
+    "distance_profile": "erg"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000028",
@@ -1149,7 +1276,8 @@
     "muscle_group": "full_body",
     "equipment": "machine",
     "tags": ["water", "endurance", "row", "intervals"],
-    "description": "Work and rest pieces on the erg. Push the stroke, pull the breath."
+    "description": "Work and rest pieces on the erg. Push the stroke, pull the breath.",
+    "distance_profile": "erg"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000029",
@@ -1158,7 +1286,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "rope", "aerobic"],
-    "description": "Continuous easy skipping. A small rain you make with your feet."
+    "description": "Continuous easy skipping. A small rain you make with your feet.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000030",
@@ -1167,7 +1296,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["water", "endurance", "machine", "low-impact"],
-    "description": "Low-impact cardio on an elliptical. Running that forgot the ground."
+    "description": "Low-impact cardio on an elliptical. Running that forgot the ground.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000031",
@@ -1176,7 +1306,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["water", "endurance", "stairs", "machine"],
-    "description": "Continuous climbing on a stair machine. A tower that never ends, kindly."
+    "description": "Continuous climbing on a stair machine. A tower that never ends, kindly.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000032",
@@ -1185,7 +1316,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "stairs", "intervals"],
-    "description": "Repeats on real stairs. The building as a hill."
+    "description": "Repeats on real stairs. The building as a hill.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000033",
@@ -1194,7 +1326,8 @@
     "muscle_group": "full_body",
     "equipment": "machine",
     "tags": ["water", "endurance", "bike", "aerobic"],
-    "description": "Steady work on an air bike. A wind you pedal into being."
+    "description": "Steady work on an air bike. A wind you pedal into being.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000034",
@@ -1203,7 +1336,8 @@
     "muscle_group": "full_body",
     "equipment": "machine",
     "tags": ["water", "endurance", "bike", "intervals"],
-    "description": "Hard/easy pieces on the air bike. Gust, then calm."
+    "description": "Hard/easy pieces on the air bike. Gust, then calm.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000035",
@@ -1212,7 +1346,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "ski", "aerobic"],
-    "description": "Easy classic or skate skiing. Write two lines of winter."
+    "description": "Easy classic or skate skiing. Write two lines of winter.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000036",
@@ -1221,7 +1356,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "walk", "poles"],
-    "description": "Walking with poles for upper-body drive. Four limbs, one road."
+    "description": "Walking with poles for upper-body drive. Four limbs, one road.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000037",
@@ -1230,7 +1366,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "run", "pool"],
-    "description": "Running in deep water with a belt. A run the joints cannot hear."
+    "description": "Running in deep water with a belt. A run the joints cannot hear.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000038",
@@ -1239,7 +1376,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["water", "endurance", "dance", "aerobic"],
-    "description": "Continuous dance for heart rate. A festival that counts as training."
+    "description": "Continuous dance for heart rate. A festival that counts as training.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000039",
@@ -1248,7 +1386,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["water", "endurance", "combat", "rounds"],
-    "description": "Shadow or bag rounds at a sustainable pace. A fight that is really a tide."
+    "description": "Shadow or bag rounds at a sustainable pace. A fight that is really a tide.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000040",
@@ -1257,7 +1396,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["water", "endurance", "combat", "cardio"],
-    "description": "Boxing movements without a partner. Spar with the air until it agrees."
+    "description": "Boxing movements without a partner. Spar with the air until it agrees.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000041",
@@ -1266,7 +1406,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "skate", "aerobic"],
-    "description": "Continuous skating for endurance. A river on wheels."
+    "description": "Continuous skating for endurance. A river on wheels.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000042",
@@ -1275,7 +1416,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "ski", "dryland"],
-    "description": "Ski technique on pavement. Winter that forgot the snow."
+    "description": "Ski technique on pavement. Winter that forgot the snow.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000043",
@@ -1284,7 +1426,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["water", "endurance", "paddle", "outdoor"],
-    "description": "Paddling a kayak for time or distance. A needle sewing water to sky."
+    "description": "Paddling a kayak for time or distance. A needle sewing water to sky.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000044",
@@ -1293,7 +1436,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "paddle", "balance"],
-    "description": "Paddle while standing on a board. Walk on a river that allows it."
+    "description": "Paddle while standing on a board. Walk on a river that allows it.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000045",
@@ -1302,7 +1446,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["water", "endurance", "circuit", "aerobic"],
-    "description": "Thirty minutes of rotating cardio stations. Many small rivers, one sea."
+    "description": "Thirty minutes of rotating cardio stations. Many small rivers, one sea.",
+    "distance_profile": null
   },
   {
     "id": "e0300000-0000-4000-8000-000000000046",
@@ -1311,7 +1456,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "ride", "recovery"],
-    "description": "Very easy spin for blood flow. A trickle, on purpose."
+    "description": "Very easy spin for blood flow. A trickle, on purpose.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000047",
@@ -1320,7 +1466,8 @@
     "muscle_group": "legs",
     "equipment": "machine",
     "tags": ["water", "endurance", "ride", "group"],
-    "description": "Instructor-led indoor cycling. A shared current in a dark room."
+    "description": "Instructor-led indoor cycling. A shared current in a dark room.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000048",
@@ -1329,7 +1476,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "ride", "lifestyle"],
-    "description": "Transportation riding logged as training. The errand that became a tide."
+    "description": "Transportation riding logged as training. The errand that became a tide.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000049",
@@ -1338,7 +1486,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["water", "endurance", "hike", "load"],
-    "description": "Hike with extra load in a pack. The mountain plus a little extra story."
+    "description": "Hike with extra load in a pack. The mountain plus a little extra story.",
+    "distance_profile": "route"
   },
   {
     "id": "e0300000-0000-4000-8000-000000000050",
@@ -1347,7 +1496,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["water", "endurance", "rope", "timed"],
-    "description": "Ten minutes of continuous or broken skipping. A short storm of feet."
+    "description": "Ten minutes of continuous or broken skipping. A short storm of feet.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000001",
@@ -1356,7 +1506,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "plyometrics", "jump"],
-    "description": "Jump onto a box and step down. A spark that becomes a leap."
+    "description": "Jump onto a box and step down. A spark that becomes a leap.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000002",
@@ -1365,7 +1516,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "plyometrics", "reactive"],
-    "description": "Drop from a box and rebound immediately. Fall on purpose, then refuse the ground."
+    "description": "Drop from a box and rebound immediately. Fall on purpose, then refuse the ground.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000003",
@@ -1374,7 +1526,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "plyometrics", "stiffness"],
-    "description": "Drop and jump with a short ground contact. A bounce the floor did not expect."
+    "description": "Drop and jump with a short ground contact. A bounce the floor did not expect.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000004",
@@ -1383,7 +1536,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "horizontal"],
-    "description": "Standing jump for distance. Steal a piece of the horizon."
+    "description": "Standing jump for distance. Steal a piece of the horizon.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000005",
@@ -1392,7 +1546,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "test"],
-    "description": "Measured standing long jump. One spark, one line in the sand."
+    "description": "Measured standing long jump. One spark, one line in the sand.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000006",
@@ -1401,7 +1556,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "vertical"],
-    "description": "Dip and jump for height. Dip to load the spring."
+    "description": "Dip and jump for height. Dip to load the spring.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000007",
@@ -1410,7 +1566,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "vertical"],
-    "description": "Jump from a squat without a big countermovement. Leave the well without looking down."
+    "description": "Jump from a squat without a big countermovement. Leave the well without looking down.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000008",
@@ -1419,7 +1576,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "plyometrics", "loaded"],
-    "description": "Squat jump with a light barbell. A giant who learned to bounce."
+    "description": "Squat jump with a light barbell. A giant who learned to bounce.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000009",
@@ -1428,7 +1586,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "vertical"],
-    "description": "Jump and tuck the knees. Fold mid-flight like a secret."
+    "description": "Jump and tuck the knees. Fold mid-flight like a secret.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000010",
@@ -1437,7 +1596,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "plyometrics", "static-start"],
-    "description": "Jump to a box from a seated start. No run-up — only will."
+    "description": "Jump to a box from a seated start. No run-up — only will.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000011",
@@ -1446,7 +1606,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "unilateral"],
-    "description": "Consecutive bounds on one leg. A spark hopping on one match."
+    "description": "Consecutive bounds on one leg. A spark hopping on one match.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000012",
@@ -1455,7 +1616,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "lateral"],
-    "description": "Side-to-side bounds. Leap across the crack in the world."
+    "description": "Side-to-side bounds. Leap across the crack in the world.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000013",
@@ -1464,7 +1626,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "lateral"],
-    "description": "Lateral hop sticking each landing. Ice without ice."
+    "description": "Lateral hop sticking each landing. Ice without ice.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000014",
@@ -1473,7 +1636,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "plyometrics", "rhythm"],
-    "description": "Consecutive hops over low hurdles. A small fence, a large intention."
+    "description": "Consecutive hops over low hurdles. A small fence, a large intention.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000015",
@@ -1482,7 +1646,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "locomotion"],
-    "description": "Exaggerated running bounds. Running that decided to fly a little."
+    "description": "Exaggerated running bounds. Running that decided to fly a little.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000016",
@@ -1491,7 +1656,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "stiffness"],
-    "description": "Stiff-ankle pogo hops. A drumroll in the calves."
+    "description": "Stiff-ankle pogo hops. A drumroll in the calves.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000017",
@@ -1500,7 +1666,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "split"],
-    "description": "Switch lunges in the air. Two roots that trade places mid-spark."
+    "description": "Switch lunges in the air. Two roots that trade places mid-spark.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000018",
@@ -1509,7 +1676,8 @@
     "muscle_group": "chest",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "upper"],
-    "description": "Push-up that leaves the hands. Press the floor until it lets go."
+    "description": "Push-up that leaves the hands. Press the floor until it lets go.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000019",
@@ -1518,7 +1686,8 @@
     "muscle_group": "chest",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "upper"],
-    "description": "Push-up with a clap at the top. Applause you give yourself in midair."
+    "description": "Push-up with a clap at the top. Applause you give yourself in midair.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000020",
@@ -1527,7 +1696,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["fire", "explosivity", "throw", "power"],
-    "description": "Overhead slam of a medicine ball. Throw the spark into the earth."
+    "description": "Overhead slam of a medicine ball. Throw the spark into the earth.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000021",
@@ -1536,7 +1706,8 @@
     "muscle_group": "chest",
     "equipment": "other",
     "tags": ["fire", "explosivity", "throw", "horizontal"],
-    "description": "Explosive chest pass to a wall or partner. A punch that leaves your hands."
+    "description": "Explosive chest pass to a wall or partner. A punch that leaves your hands.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000022",
@@ -1545,7 +1716,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["fire", "explosivity", "throw", "rotation"],
-    "description": "Hip-driven rotational throw. Unwind the torso like a whip of light."
+    "description": "Hip-driven rotational throw. Unwind the torso like a whip of light.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000023",
@@ -1554,7 +1726,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "throw", "triple-extension"],
-    "description": "Scoop throw for height or distance. A volcano with manners."
+    "description": "Scoop throw for height or distance. A volcano with manners.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000024",
@@ -1563,7 +1736,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["fire", "explosivity", "throw", "overhead"],
-    "description": "Backward or forward overhead throw. Give the ball back to the sky."
+    "description": "Backward or forward overhead throw. Give the ball back to the sky.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000025",
@@ -1572,7 +1746,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["fire", "explosivity", "throw", "rotation"],
-    "description": "Standing or glide shot put. A stone that wanted to be a comet."
+    "description": "Standing or glide shot put. A stone that wanted to be a comet.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000026",
@@ -1581,7 +1756,8 @@
     "muscle_group": "full_body",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "triple-extension"],
-    "description": "Clean the bar from the floor to the shoulders. Catch lightning on the collarbones."
+    "description": "Clean the bar from the floor to the shoulders. Catch lightning on the collarbones.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000027",
@@ -1590,7 +1766,8 @@
     "muscle_group": "full_body",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "hang"],
-    "description": "Clean from the hang position. Start the spark from the thighs."
+    "description": "Clean from the hang position. Start the spark from the thighs.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000028",
@@ -1599,7 +1776,8 @@
     "muscle_group": "full_body",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "snatch"],
-    "description": "Snatch the bar overhead in one motion. A single gesture from earth to sky."
+    "description": "Snatch the bar overhead in one motion. A single gesture from earth to sky.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000029",
@@ -1608,7 +1786,8 @@
     "muscle_group": "full_body",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "hang"],
-    "description": "Snatch from the hang. Steal the overhead without the floor."
+    "description": "Snatch from the hang. Steal the overhead without the floor.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000030",
@@ -1617,7 +1796,8 @@
     "muscle_group": "full_body",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "classic"],
-    "description": "Clean then jerk the bar overhead. Two sparks, one bar."
+    "description": "Clean then jerk the bar overhead. Two sparks, one bar.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000031",
@@ -1626,7 +1806,8 @@
     "muscle_group": "shoulders",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "jerk"],
-    "description": "Jerk with a split stance. A lunge that launches the sun."
+    "description": "Jerk with a split stance. A lunge that launches the sun.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000032",
@@ -1635,7 +1816,8 @@
     "muscle_group": "shoulders",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "jerk"],
-    "description": "Jerk with a shallow dip and drive. A shorter fuse, same fireworks."
+    "description": "Jerk with a shallow dip and drive. A shorter fuse, same fireworks.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000033",
@@ -1644,7 +1826,8 @@
     "muscle_group": "shoulders",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "overhead", "leg-drive"],
-    "description": "Dip and drive into an overhead press. Let the legs write the first word of the press."
+    "description": "Dip and drive into an overhead press. Let the legs write the first word of the press.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000034",
@@ -1653,7 +1836,8 @@
     "muscle_group": "shoulders",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "overhead", "jerk"],
-    "description": "Dip, drive, and drop under the bar. Meet the bar halfway to heaven."
+    "description": "Dip, drive, and drop under the bar. Meet the bar halfway to heaven.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000035",
@@ -1662,7 +1846,8 @@
     "muscle_group": "full_body",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "olympic", "pull"],
-    "description": "Explosive pull without the catch. A clean that forgot to land."
+    "description": "Explosive pull without the catch. A clean that forgot to land.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000036",
@@ -1671,7 +1856,8 @@
     "muscle_group": "legs",
     "equipment": "kettlebell",
     "tags": ["fire", "explosivity", "ballistic", "hinge"],
-    "description": "Hip-driven swing of a kettlebell. A pendulum of fire between the knees and the sky."
+    "description": "Hip-driven swing of a kettlebell. A pendulum of fire between the knees and the sky.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000037",
@@ -1680,7 +1866,8 @@
     "muscle_group": "full_body",
     "equipment": "kettlebell",
     "tags": ["fire", "explosivity", "ballistic", "overhead"],
-    "description": "Swing that finishes overhead in one motion. One bell, one orbit."
+    "description": "Swing that finishes overhead in one motion. One bell, one orbit.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000038",
@@ -1689,7 +1876,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "plyometrics", "loaded"],
-    "description": "Jump while holding a trap bar. A hex of iron that wants to fly."
+    "description": "Jump while holding a trap bar. A hex of iron that wants to fly.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000039",
@@ -1698,7 +1886,8 @@
     "muscle_group": "legs",
     "equipment": "barbell",
     "tags": ["fire", "explosivity", "contrast", "pap"],
-    "description": "Heavy squat then an unloaded jump. A giant, then a spark."
+    "description": "Heavy squat then an unloaded jump. A giant, then a spark.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000040",
@@ -1707,7 +1896,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "sprint", "acceleration"],
-    "description": "Short acceleration sprint. Forty meters of pure yes."
+    "description": "Short acceleration sprint. Forty meters of pure yes.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000041",
@@ -1716,7 +1906,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "sprint", "speed"],
-    "description": "Upright sprint for 100 m. A hundred meters of weather."
+    "description": "Upright sprint for 100 m. A hundred meters of weather.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000042",
@@ -1725,7 +1916,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "sprint", "max-velocity"],
-    "description": "Build-up then 20 m at max speed. Arrive already burning."
+    "description": "Build-up then 20 m at max speed. Arrive already burning.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000043",
@@ -1734,7 +1926,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "sprint", "hills"],
-    "description": "Short sprints up a hill. Run up a wave that does not move."
+    "description": "Short sprints up a hill. Run up a wave that does not move.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000044",
@@ -1743,7 +1936,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "sprint", "start"],
-    "description": "First-step acceleration over 10 yards. The first spark of a longer fire."
+    "description": "First-step acceleration over 10 yards. The first spark of a longer fire.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000045",
@@ -1752,7 +1946,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "sprint", "resisted"],
-    "description": "Sprint against a band or sled strap. Run while the story pulls you back."
+    "description": "Sprint against a band or sled strap. Run while the story pulls you back.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000046",
@@ -1761,7 +1956,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["fire", "explosivity", "sled", "acceleration"],
-    "description": "Push a sled with sprint intent. A wall that you are allowed to move."
+    "description": "Push a sled with sprint intent. A wall that you are allowed to move.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000047",
@@ -1770,7 +1966,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["fire", "explosivity", "sled", "posterior"],
-    "description": "Backward or forward sled pull. Drag the winter behind you."
+    "description": "Backward or forward sled pull. Drag the winter behind you.",
+    "distance_profile": "short"
   },
   {
     "id": "e0400000-0000-4000-8000-000000000048",
@@ -1779,7 +1976,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "test", "jump"],
-    "description": "Measured jump for height. How high the spark reaches today."
+    "description": "Measured jump for height. How high the spark reaches today.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000049",
@@ -1788,7 +1986,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["fire", "explosivity", "plyometrics", "horizontal"],
-    "description": "Three consecutive broad jumps. Three sparks, one distance."
+    "description": "Three consecutive broad jumps. Three sparks, one distance.",
+    "distance_profile": null
   },
   {
     "id": "e0400000-0000-4000-8000-000000000050",
@@ -1797,7 +1996,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["fire", "explosivity", "throw", "rotation"],
-    "description": "Rotational slam into the floor. A whirlwind that ends in the earth."
+    "description": "Rotational slam into the floor. A whirlwind that ends in the earth.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000001",
@@ -1806,7 +2006,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "chess", "strategy"],
-    "description": "Play a full game of chess. A riddle at the edge of the map, sixty-four squares wide."
+    "description": "Play a full game of chess. A riddle at the edge of the map, sixty-four squares wide.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000002",
@@ -1815,7 +2016,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "chess", "tactics"],
-    "description": "Solve a set of tactical puzzles. Find the hidden door in a still position."
+    "description": "Solve a set of tactical puzzles. Find the hidden door in a still position.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000003",
@@ -1824,7 +2026,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "chess", "visualization"],
-    "description": "Visualize moves without a board. Play in the dark on purpose."
+    "description": "Visualize moves without a board. Play in the dark on purpose.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000004",
@@ -1833,7 +2036,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "go", "strategy"],
-    "description": "Play a game of Go. Surround emptiness until it becomes territory."
+    "description": "Play a game of Go. Surround emptiness until it becomes territory.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000005",
@@ -1842,7 +2046,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "tactics", "cognition"],
-    "description": "Mixed tactical problems from sport or board. A handful of locks, one key each."
+    "description": "Mixed tactical problems from sport or board. A handful of locks, one key each.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000006",
@@ -1851,7 +2056,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "shooting", "precision"],
-    "description": "Live or dry practice with a rifle on a range. A straight line from breath to target."
+    "description": "Live or dry practice with a rifle on a range. A straight line from breath to target.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000007",
@@ -1860,7 +2066,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "shooting", "dry-fire"],
-    "description": "Unloaded dry-fire for trigger and sights. Aim at nothing and still not miss the ritual."
+    "description": "Unloaded dry-fire for trigger and sights. Aim at nothing and still not miss the ritual.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000008",
@@ -1869,7 +2076,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "archery", "precision"],
-    "description": "Shooting arrows at a marked target. A quiet argument with distance."
+    "description": "Shooting arrows at a marked target. A quiet argument with distance.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000009",
@@ -1878,7 +2086,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "archery", "form"],
-    "description": "Form shooting at a blank bale. Forget the gold; keep the line."
+    "description": "Form shooting at a blank bale. Forget the gold; keep the line.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000010",
@@ -1887,7 +2096,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "shooting", "moving-target"],
-    "description": "Shotgun on clay targets. A clay bird, a real decision."
+    "description": "Shotgun on clay targets. A clay bird, a real decision.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000011",
@@ -1896,7 +2106,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "shooting", "standing"],
-    "description": "Standing air-rifle work. Become a tripod made of patience."
+    "description": "Standing air-rifle work. Become a tripod made of patience.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000012",
@@ -1905,7 +2116,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "sailing", "race"],
-    "description": "Race or timed sailing session. Read wind the way others read maps."
+    "description": "Race or timed sailing session. Read wind the way others read maps.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000013",
@@ -1914,7 +2126,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "sailing", "drill"],
-    "description": "Repeated tacks and gybes. Turn the boat the way a thought turns."
+    "description": "Repeated tacks and gybes. Turn the boat the way a thought turns.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000014",
@@ -1923,7 +2136,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "nav", "map"],
-    "description": "Plot a course on a chart. Draw tomorrow on paper before the water does."
+    "description": "Plot a course on a chart. Draw tomorrow on paper before the water does.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000015",
@@ -1932,7 +2146,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "nav", "compass"],
-    "description": "Take and walk bearings. A needle that always knows north."
+    "description": "Take and walk bearings. A needle that always knows north.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000016",
@@ -1941,7 +2156,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "knots", "skill"],
-    "description": "Practice essential knots under time. Tie the story so it cannot slip."
+    "description": "Practice essential knots under time. Tie the story so it cannot slip.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000017",
@@ -1950,7 +2166,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "knots", "timed"],
-    "description": "Sequence of knots against the clock. Hands that remember in a hurry."
+    "description": "Sequence of knots against the clock. Hands that remember in a hurry.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000018",
@@ -1959,7 +2176,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "sailing", "study"],
-    "description": "Study forecasts and choose a route. Argue with the sky on paper first."
+    "description": "Study forecasts and choose a route. Argue with the sky on paper first.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000019",
@@ -1968,7 +2186,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "nav", "outdoor"],
-    "description": "Navigate a course with map and compass. A treasure hunt where the treasure is not getting lost."
+    "description": "Navigate a course with map and compass. A treasure hunt where the treasure is not getting lost.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000020",
@@ -1977,7 +2196,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "nav", "hike"],
-    "description": "Hike while navigating from a map. Walk inside a drawing of the land."
+    "description": "Hike while navigating from a map. Walk inside a drawing of the land.",
+    "distance_profile": "route"
   },
   {
     "id": "e0500000-0000-4000-8000-000000000021",
@@ -1986,7 +2206,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "nav", "night"],
-    "description": "Navigate a trail after dark. The map is a lantern."
+    "description": "Navigate a trail after dark. The map is a lantern.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000022",
@@ -1995,7 +2216,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "reaction", "lights"],
-    "description": "Respond to light cues with movement. Chase sparks that someone else throws."
+    "description": "Respond to light cues with movement. Chase sparks that someone else throws.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000023",
@@ -2004,7 +2226,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "dual-task", "balance"],
-    "description": "Balance while counting or reciting. Stand still and think at the same time."
+    "description": "Balance while counting or reciting. Stand still and think at the same time.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000024",
@@ -2013,7 +2236,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "dual-task", "memory"],
-    "description": "Walk while performing an n-back task. Remember the last steps while taking new ones."
+    "description": "Walk while performing an n-back task. Remember the last steps while taking new ones.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000025",
@@ -2022,7 +2246,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "cognition", "cod"],
-    "description": "Change direction based on conflicting color/word cues. Do what is written, not what is painted."
+    "description": "Change direction based on conflicting color/word cues. Do what is written, not what is painted.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000026",
@@ -2031,7 +2256,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "reaction", "audio"],
-    "description": "Move on sound cues. The ear starts the sprint."
+    "description": "Move on sound cues. The ear starts the sprint.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000027",
@@ -2040,7 +2266,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "vision", "awareness"],
-    "description": "Track central and peripheral targets. See the edges of the tale."
+    "description": "Track central and peripheral targets. See the edges of the tale.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000028",
@@ -2049,7 +2276,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "vision", "aim"],
-    "description": "Hold a quiet gaze on a target before acting. Look until the shot is already decided."
+    "description": "Hold a quiet gaze on a target before acting. Look until the shot is already decided.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000029",
@@ -2058,7 +2286,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "dual-task", "chess"],
-    "description": "Play chess while balancing. A riddle on a hill that moves."
+    "description": "Play chess while balancing. A riddle on a hill that moves.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000030",
@@ -2067,7 +2296,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["shadow", "intelligence", "dual-task", "partner"],
-    "description": "Copy a partner after a delay. Remember a dance one beat late."
+    "description": "Copy a partner after a delay. Remember a dance one beat late.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000031",
@@ -2076,7 +2306,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "imagery", "mental"],
-    "description": "Rehearse the skill with closed eyes. Win once in the dark before the light."
+    "description": "Rehearse the skill with closed eyes. Win once in the dark before the light.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000032",
@@ -2085,7 +2316,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "analysis", "study"],
-    "description": "Review recorded performance with notes. Watch yourself as a stranger would."
+    "description": "Review recorded performance with notes. Watch yourself as a stranger would.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000033",
@@ -2094,7 +2326,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "study", "tactics"],
-    "description": "Study patterns, plays, or openings. Learn the roads before the race."
+    "description": "Study patterns, plays, or openings. Learn the roads before the race.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000034",
@@ -2103,7 +2336,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "ssg", "tactics"],
-    "description": "Small-sided game with constrained decisions. A tiny war with kind rules."
+    "description": "Small-sided game with constrained decisions. A tiny war with kind rules.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000035",
@@ -2112,7 +2346,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "climbing", "beta"],
-    "description": "Read a route before climbing it. Solve the wall with your eyes first."
+    "description": "Read a route before climbing it. Solve the wall with your eyes first.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000036",
@@ -2121,7 +2356,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "climbing", "bouldering"],
-    "description": "Work the sequence of a boulder problem. A riddle you answer with fingers."
+    "description": "Work the sequence of a boulder problem. A riddle you answer with fingers.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000037",
@@ -2130,7 +2366,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "fencing", "footwork"],
-    "description": "Advance, retreat, and lunge drills. A conversation of distances."
+    "description": "Advance, retreat, and lunge drills. A conversation of distances.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000038",
@@ -2139,7 +2376,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "golf", "precision"],
-    "description": "Putting on a green or mat. A quiet roll toward a small yes."
+    "description": "Putting on a green or mat. A quiet roll toward a small yes.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000039",
@@ -2148,7 +2386,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "disc-golf", "precision"],
-    "description": "Putting with a disc. A flying plate and a basket of patience."
+    "description": "Putting with a disc. A flying plate and a basket of patience.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000040",
@@ -2157,7 +2396,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "darts", "aim"],
-    "description": "Throwing darts at a board. Three chances to tell the truth."
+    "description": "Throwing darts at a board. Three chances to tell the truth.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000041",
@@ -2166,7 +2406,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "billiards", "geometry"],
-    "description": "Practice shots on a pool table. Angles that were always there."
+    "description": "Practice shots on a pool table. Angles that were always there.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000042",
@@ -2175,7 +2416,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "table-tennis", "reaction"],
-    "description": "Multiball or pattern drills. A tiny storm of decisions."
+    "description": "Multiball or pattern drills. A tiny storm of decisions.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000043",
@@ -2184,7 +2426,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "cube", "algorithms"],
-    "description": "Timed cube solves. Unscramble a small universe."
+    "description": "Timed cube solves. Unscramble a small universe.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000044",
@@ -2193,7 +2436,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "memory", "loci"],
-    "description": "Walk a route while placing memories. A house in the mind with real floors."
+    "description": "Walk a route while placing memories. A house in the mind with real floors.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000045",
@@ -2202,7 +2446,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "juggling", "advanced"],
-    "description": "Cascade with five balls. Five moons, one pair of hands."
+    "description": "Cascade with five balls. Five moons, one pair of hands.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000046",
@@ -2211,7 +2456,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "breath", "focus"],
-    "description": "Calm breath-holds with a visual target. Hold the tide inside."
+    "description": "Calm breath-holds with a visual target. Hold the tide inside.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000047",
@@ -2220,7 +2466,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "billiards", "patterns"],
-    "description": "Run planned patterns on the table. A sentence of balls."
+    "description": "Run planned patterns on the table. A sentence of balls.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000048",
@@ -2229,7 +2476,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "board-game", "strategy"],
-    "description": "Play a strategy board game logged as training. A war with snacks."
+    "description": "Play a strategy board game logged as training. A war with snacks.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000049",
@@ -2238,7 +2486,8 @@
     "muscle_group": "arms",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "dual-task", "ball"],
-    "description": "Dribble while answering questions or cues. Two stories in the hands at once."
+    "description": "Dribble while answering questions or cues. Two stories in the hands at once.",
+    "distance_profile": null
   },
   {
     "id": "e0500000-0000-4000-8000-000000000050",
@@ -2247,7 +2496,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["shadow", "intelligence", "memory", "obstacle"],
-    "description": "Complete obstacles in a remembered order. A maze that lives in working memory."
+    "description": "Complete obstacles in a remembered order. A maze that lives in working memory.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000001",
@@ -2256,7 +2506,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "restore"],
-    "description": "Kneeling rest pose with arms reaching or beside the body. The smallest cave, still a shelter."
+    "description": "Kneeling rest pose with arms reaching or beside the body. The smallest cave, still a shelter.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000002",
@@ -2265,7 +2516,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "spine"],
-    "description": "Spinal flexion and extension on all fours. The spine remembers it is a river."
+    "description": "Spinal flexion and extension on all fours. The spine remembers it is a river.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000003",
@@ -2274,7 +2526,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "stretch"],
-    "description": "Inverted V that lengthens calves, hamstrings, and back. A mountain made of breath."
+    "description": "Inverted V that lengthens calves, hamstrings, and back. A mountain made of breath.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000004",
@@ -2283,7 +2536,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "hips"],
-    "description": "Hip opener with one leg folded forward. Sit inside a wing."
+    "description": "Hip opener with one leg folded forward. Sit inside a wing.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000005",
@@ -2292,7 +2546,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "thoracic"],
-    "description": "Thoracic rotation from all fours. Sew the ribs to a longer day."
+    "description": "Thoracic rotation from all fours. Sew the ribs to a longer day.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000006",
@@ -2301,7 +2556,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "glutes"],
-    "description": "Lie on the back with an ankle across the knee. A number four that undoes the hips."
+    "description": "Lie on the back with an ankle across the knee. A number four that undoes the hips.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000007",
@@ -2310,7 +2566,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "twist"],
-    "description": "Supine spinal twist. Wring the day out of the spine."
+    "description": "Supine spinal twist. Wring the day out of the spine.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000008",
@@ -2319,7 +2576,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "restore"],
-    "description": "Rest with legs vertical against a wall. Give the blood back to the heart without asking."
+    "description": "Rest with legs vertical against a wall. Give the blood back to the heart without asking.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000009",
@@ -2328,7 +2586,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "savasana"],
-    "description": "Supine rest at the end of practice. The sleep that mends the hero, with eyes still open."
+    "description": "Supine rest at the end of practice. The sleep that mends the hero, with eyes still open.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000010",
@@ -2337,7 +2596,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "flow"],
-    "description": "Slow sun salute without forcing range. Bow to a sun that is not in a hurry."
+    "description": "Slow sun salute without forcing range. Bow to a sun that is not in a hurry.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000011",
@@ -2346,7 +2606,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "nidra"],
-    "description": "Guided yogic sleep. A nap that is also a practice."
+    "description": "Guided yogic sleep. A nap that is also a practice.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000012",
@@ -2355,7 +2616,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "yoga", "yin"],
-    "description": "Long-held floor poses. Stay until the story in the tissue changes."
+    "description": "Long-held floor poses. Stay until the story in the tissue changes.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000013",
@@ -2364,7 +2626,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["aether", "regeneration", "yoga", "props"],
-    "description": "Supported poses with props. Let the cushions do the holding."
+    "description": "Supported poses with props. Let the cushions do the holding.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000014",
@@ -2373,7 +2636,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "stretch", "hips"],
-    "description": "Kneeling or standing hip-flexor stretch. Open the front of the hip like a gate."
+    "description": "Kneeling or standing hip-flexor stretch. Open the front of the hip like a gate.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000015",
@@ -2382,7 +2646,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "stretch", "hamstrings"],
-    "description": "Supine or standing hamstring stretch. Unkink the back of the leg."
+    "description": "Supine or standing hamstring stretch. Unkink the back of the leg.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000016",
@@ -2391,7 +2656,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "stretch", "quads"],
-    "description": "Standing or side-lying quad stretch. Give the thigh permission to be long."
+    "description": "Standing or side-lying quad stretch. Give the thigh permission to be long.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000017",
@@ -2400,7 +2666,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "stretch", "calves"],
-    "description": "Wall or step calf stretch. Let the heel remember the ground."
+    "description": "Wall or step calf stretch. Let the heel remember the ground.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000018",
@@ -2409,7 +2676,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "flow"],
-    "description": "Lunge, twist, and hamstring sequence. A single pose that visits many rooms."
+    "description": "Lunge, twist, and hamstring sequence. A single pose that visits many rooms.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000019",
@@ -2418,7 +2686,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["aether", "regeneration", "stretch", "hip-flexors"],
-    "description": "Rear-foot elevated hip-flexor stretch. The furniture as a teacher."
+    "description": "Rear-foot elevated hip-flexor stretch. The furniture as a teacher.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000020",
@@ -2427,7 +2696,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "hips"],
-    "description": "Seated 90/90 transitions. Turn the hips like two slow doors."
+    "description": "Seated 90/90 transitions. Turn the hips like two slow doors.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000021",
@@ -2436,7 +2706,8 @@
     "muscle_group": "back",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "t-spine"],
-    "description": "Open-book or quadruped rotations. Let the ribs look over a shoulder."
+    "description": "Open-book or quadruped rotations. Let the ribs look over a shoulder.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000022",
@@ -2445,7 +2716,8 @@
     "muscle_group": "shoulders",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "cars"],
-    "description": "Controlled articular rotations of the shoulder. Draw a slow halo with the arm."
+    "description": "Controlled articular rotations of the shoulder. Draw a slow halo with the arm.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000023",
@@ -2454,7 +2726,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "cars"],
-    "description": "Controlled articular rotations of the hip. A quiet circle the joint already knew."
+    "description": "Controlled articular rotations of the hip. A quiet circle the joint already knew.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000024",
@@ -2463,7 +2736,8 @@
     "muscle_group": "legs",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "cars"],
-    "description": "Controlled articular rotations of the ankle. Write circles with the foot."
+    "description": "Controlled articular rotations of the ankle. Write circles with the foot.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000025",
@@ -2472,7 +2746,8 @@
     "muscle_group": "arms",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "wrists"],
-    "description": "Flexion, extension, and circles for the wrists. Hands that want another chapter of work."
+    "description": "Flexion, extension, and circles for the wrists. Hands that want another chapter of work.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000026",
@@ -2481,7 +2756,8 @@
     "muscle_group": "core",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "neck"],
-    "description": "Gentle neck mobility and soft tissue. Let the head weigh what it actually weighs."
+    "description": "Gentle neck mobility and soft tissue. Let the head weigh what it actually weighs.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000027",
@@ -2490,7 +2766,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "mobility", "flow"],
-    "description": "Fifteen-minute joint flow. Oil the hinges of the tale."
+    "description": "Fifteen-minute joint flow. Oil the hinges of the tale.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000028",
@@ -2499,7 +2776,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["aether", "regeneration", "smr", "quads"],
-    "description": "Slow rolling of the quadriceps. A rolling pin for the front of the leg."
+    "description": "Slow rolling of the quadriceps. A rolling pin for the front of the leg.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000029",
@@ -2508,7 +2786,8 @@
     "muscle_group": "back",
     "equipment": "other",
     "tags": ["aether", "regeneration", "smr", "t-spine"],
-    "description": "Roll the upper back over a foam roller. A barrel that teaches the ribs to open."
+    "description": "Roll the upper back over a foam roller. A barrel that teaches the ribs to open.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000030",
@@ -2517,7 +2796,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["aether", "regeneration", "smr", "calves"],
-    "description": "Roll the calves slowly. Iron the lower legs."
+    "description": "Roll the calves slowly. Iron the lower legs.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000031",
@@ -2526,7 +2806,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["aether", "regeneration", "smr", "glutes"],
-    "description": "Roll the glutes and hip rotators. Sit on a storm until it passes."
+    "description": "Roll the glutes and hip rotators. Sit on a storm until it passes.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000032",
@@ -2535,7 +2816,8 @@
     "muscle_group": "chest",
     "equipment": "other",
     "tags": ["aether", "regeneration", "smr", "pecs"],
-    "description": "Ball work on the pecs against a wall. A small moon for a tight chest."
+    "description": "Ball work on the pecs against a wall. A small moon for a tight chest.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000033",
@@ -2544,7 +2826,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["aether", "regeneration", "breath", "box"],
-    "description": "Equal inhale, hold, exhale, hold. A square of air."
+    "description": "Equal inhale, hold, exhale, hold. A square of air.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000034",
@@ -2553,7 +2836,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["aether", "regeneration", "breath", "downshift"],
-    "description": "Inhale 4, hold 7, exhale 8. A longer goodbye on the exhale."
+    "description": "Inhale 4, hold 7, exhale 8. A longer goodbye on the exhale.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000035",
@@ -2562,7 +2846,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["aether", "regeneration", "breath", "sigh"],
-    "description": "Double inhale and long exhale. Two sips of air, one long letting go."
+    "description": "Double inhale and long exhale. Two sips of air, one long letting go.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000036",
@@ -2571,7 +2856,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["aether", "regeneration", "breath", "belly"],
-    "description": "Belly breathing with a quiet chest. Let the belly be the bellows."
+    "description": "Belly breathing with a quiet chest. Let the belly be the bellows.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000037",
@@ -2580,7 +2866,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["aether", "regeneration", "nsdr", "restore"],
-    "description": "Non-sleep deep rest lying down. Rest that is not quite sleep, and that is the point."
+    "description": "Non-sleep deep rest lying down. Rest that is not quite sleep, and that is the point.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000038",
@@ -2589,7 +2876,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "pmr", "restore"],
-    "description": "Tense and release muscle groups in sequence. Clench the story, then put it down."
+    "description": "Tense and release muscle groups in sequence. Clench the story, then put it down.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000039",
@@ -2598,7 +2886,8 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["aether", "regeneration", "meditation", "mind"],
-    "description": "Seated or lying guided sit. A quiet room inside the day."
+    "description": "Seated or lying guided sit. A quiet room inside the day.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000040",
@@ -2607,7 +2896,8 @@
     "muscle_group": "legs",
     "equipment": "other",
     "tags": ["aether", "regeneration", "walk", "recovery"],
-    "description": "Very easy walk for circulation. A stroll that asks nothing of the hero."
+    "description": "Very easy walk for circulation. A stroll that asks nothing of the hero.",
+    "distance_profile": "route"
   },
   {
     "id": "e0600000-0000-4000-8000-000000000041",
@@ -2616,7 +2906,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["aether", "regeneration", "swim", "recovery"],
-    "description": "Gentle continuous swim. Float more than you fight."
+    "description": "Gentle continuous swim. Float more than you fight.",
+    "distance_profile": "pool"
   },
   {
     "id": "e0600000-0000-4000-8000-000000000042",
@@ -2625,7 +2916,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "taichi", "flow"],
-    "description": "Slow continuous tai chi sequence. A fight that decided to be a garden."
+    "description": "Slow continuous tai chi sequence. A fight that decided to be a garden.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000043",
@@ -2634,7 +2926,8 @@
     "muscle_group": "full_body",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "qigong", "flow"],
-    "description": "Eighteen-movement qigong set. Eighteen small weathers."
+    "description": "Eighteen-movement qigong set. Eighteen small weathers.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000044",
@@ -2643,7 +2936,8 @@
     "muscle_group": "core",
     "equipment": "bodyweight",
     "tags": ["aether", "regeneration", "pilates", "control"],
-    "description": "Slow pilates sequence for control and breath. A precise kindness to the trunk."
+    "description": "Slow pilates sequence for control and breath. A precise kindness to the trunk.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000045",
@@ -2652,7 +2946,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["aether", "regeneration", "hydro", "contrast"],
-    "description": "Alternating warm and cool water. Two seasons in one stall."
+    "description": "Alternating warm and cool water. Two seasons in one stall.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000046",
@@ -2661,7 +2956,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["aether", "regeneration", "cold", "recovery"],
-    "description": "Brief cold-water immersion. A short winter you choose."
+    "description": "Brief cold-water immersion. A short winter you choose.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000047",
@@ -2670,7 +2966,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["aether", "regeneration", "heat", "recovery"],
-    "description": "Timed heat exposure in a sauna. A small summer with a door."
+    "description": "Timed heat exposure in a sauna. A small summer with a door.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000048",
@@ -2679,7 +2976,8 @@
     "muscle_group": "full_body",
     "equipment": "other",
     "tags": ["aether", "regeneration", "sleep", "hygiene"],
-    "description": "Screen-down, dim-light wind-down protocol. Close the book before the last page of the day."
+    "description": "Screen-down, dim-light wind-down protocol. Close the book before the last page of the day.",
+    "distance_profile": null
   },
   {
     "id": "e0600000-0000-4000-8000-000000000050",
@@ -2688,6 +2986,7 @@
     "muscle_group": "core",
     "equipment": "other",
     "tags": ["aether", "regeneration", "breath", "recovery"],
-    "description": "Open-mouth recovery breathing after hard work. Let the fire out without another spark."
+    "description": "Open-mouth recovery breathing after hard work. Let the fire out without another spark.",
+    "distance_profile": null
   }
 ]

@@ -2,6 +2,7 @@ import type { Knex } from "knex";
 import { logger } from "../../config/logger.js";
 import { db } from "../../db/connection.js";
 import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
+import type { DistanceProfile } from "@fitvibe/contracts";
 import type { ScheduleWindow } from "./sessions.schedule.js";
 import type {
   PaginatedResult,
@@ -298,12 +299,12 @@ function isAttributesEmpty(attributes?: SessionExerciseAttributes | null): boole
   if (!attributes) {
     return true;
   }
-  const { sets, reps, load, distance, duration, rpe, rest, extras } = attributes;
+  const { sets, reps, load, distance_m, duration, rpe, rest, extras } = attributes;
   const hasValues =
     (sets !== null && sets !== undefined) ||
     (reps !== null && reps !== undefined) ||
     (load !== null && load !== undefined) ||
-    (distance !== null && distance !== undefined) ||
+    (distance_m !== null && distance_m !== undefined) ||
     (duration !== null && duration !== undefined && duration !== "") ||
     (rpe !== null && rpe !== undefined) ||
     (rest !== null && rest !== undefined && rest !== "") ||
@@ -322,7 +323,7 @@ function buildAttributes(
     sets: attributes.sets ?? null,
     reps: attributes.reps ?? null,
     load: attributes.load ?? null,
-    distance: attributes.distance ?? null,
+    distance_m: attributes.distance_m ?? null,
     duration: attributes.duration ?? null,
     rpe: attributes.rpe ?? null,
     rest: attributes.rest ?? null,
@@ -420,6 +421,7 @@ type SessionExerciseRow = {
   session_id: string;
   exercise_id: string | null;
   exercise_name: string | null; // Snapshot of exercise name
+  distance_profile: DistanceProfile | null;
   order_index: number;
   block_id: string | null;
   status: SessionExerciseStatus;
@@ -430,7 +432,7 @@ type SessionExerciseRow = {
   planned_sets: number | null;
   planned_reps: number | null;
   planned_load: number | string | null;
-  planned_distance: number | string | null;
+  plan_distance_m: number | string | null;
   planned_duration: DatabaseInterval;
   planned_rpe: number | null;
   planned_rest: DatabaseInterval;
@@ -445,13 +447,13 @@ type SessionExerciseSetRow = {
   source: SessionSetSource;
   planned_reps: number | null;
   planned_weight_kg: number | string | null;
-  planned_distance_m: number | null;
+  planned_distance_m: number | string | null;
   planned_duration_sec: number | null;
   planned_rpe: number | null;
   planned_rest_sec: number | null;
   reps: number | null;
   weight_kg: number | string | null;
-  distance_m: number | null;
+  distance_m: number | string | null;
   duration_sec: number | null;
   rpe: number | null;
   rest_sec: number | null;
@@ -477,6 +479,7 @@ export async function getSessionWithDetails(
   const exec = executor(trx);
   const exerciseRows = await exec<SessionExerciseRow>("session_exercises as se")
     .leftJoin("planned_exercise_attributes as plan", "plan.session_exercise_id", "se.id")
+    .leftJoin("exercises as ex", "ex.id", "se.exercise_id")
     .where("se.session_id", id)
     .orderBy("se.order_index", "asc")
     .select<SessionExerciseRow[]>([
@@ -484,6 +487,7 @@ export async function getSessionWithDetails(
       "se.session_id as session_id",
       "se.exercise_id as exercise_id",
       "se.exercise_name as exercise_name",
+      "ex.distance_profile as distance_profile",
       "se.order_index as order_index",
       "se.block_id as block_id",
       "se.status as status",
@@ -494,7 +498,7 @@ export async function getSessionWithDetails(
       "plan.sets as planned_sets",
       "plan.reps as planned_reps",
       "plan.load as planned_load",
-      "plan.distance as planned_distance",
+      "plan.distance_m as plan_distance_m",
       "plan.duration as planned_duration",
       "plan.rpe as planned_rpe",
       "plan.rest as planned_rest",
@@ -543,7 +547,7 @@ export async function getSessionWithDetails(
       planned: toPlannedSetValues(row),
       reps: row.reps ?? null,
       weight_kg: toNumber(row.weight_kg),
-      distance_m: row.distance_m ?? null,
+      distance_m: toNumber(row.distance_m),
       duration_sec: row.duration_sec ?? null,
       rpe: row.rpe ?? null,
       rest_sec: row.rest_sec ?? null,
@@ -562,7 +566,7 @@ export async function getSessionWithDetails(
       sets: row.planned_sets ?? null,
       reps: row.planned_reps ?? null,
       load: toNumber(row.planned_load),
-      distance: toNumber(row.planned_distance),
+      distance_m: toNumber(row.plan_distance_m),
       duration: toSessionInterval(row.planned_duration),
       rpe: row.planned_rpe ?? null,
       rest: toSessionInterval(row.planned_rest),
@@ -574,6 +578,7 @@ export async function getSessionWithDetails(
       session_id: row.session_id,
       exercise_id: row.exercise_id,
       exercise_name: row.exercise_name ?? null,
+      distance_profile: row.distance_profile ?? null,
       order_index: row.order_index,
       block_id: row.block_id ?? null,
       status: row.status,
@@ -796,7 +801,7 @@ export async function replaceSessionExercises(
         sets: planned.sets,
         reps: planned.reps,
         load: planned.load,
-        distance: planned.distance,
+        distance_m: planned.distance_m,
         duration: planned.duration,
         rpe: planned.rpe,
         rest: planned.rest,

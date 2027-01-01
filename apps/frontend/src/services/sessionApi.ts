@@ -9,6 +9,7 @@ import type {
   SessionVisibility,
 } from "@fitvibe/contracts";
 import { apiClient } from "./httpApi";
+import type { DistanceProfile } from "../lib/units/distance";
 
 // Sessions API (extending from earlier types)
 export type {
@@ -35,7 +36,7 @@ export interface SessionExerciseAttributes {
   sets?: number | null;
   reps?: number | null;
   load?: number | null;
-  distance?: number | null;
+  distance_m?: number | null;
   duration?: string | null;
   rpe?: number | null;
   rest?: string | null;
@@ -74,6 +75,8 @@ export interface SessionExercise {
   session_id: string;
   exercise_id?: string | null;
   exercise_name?: string | null;
+  /** ADR-083: which distance units suit the exercise. */
+  distance_profile?: DistanceProfile | null;
   order_index: number;
   status: SessionExerciseStatus;
   source: SessionSetSource;

@@ -1,4 +1,5 @@
 import { apiClient } from "./httpApi";
+import type { DistanceProfile } from "../lib/units/distance";
 import type { SessionBlock, SessionSetPlannedValues, SessionWithExercises } from "./sessionApi";
 
 /** Reusable workouts in the Library (ADR-052, US-4.6). */
@@ -27,6 +28,7 @@ export interface WorkoutDetail extends WorkoutCard {
     name: string | null;
     typeCode: string | null;
     blockId: string | null;
+    distanceProfile?: DistanceProfile | null;
     sets: Array<{ order: number; planned: SessionSetPlannedValues | null }>;
   }>;
   blocks: SessionBlock[];

@@ -2455,6 +2455,17 @@ const VIBES = {
   },
 };
 
+/** ADR-083: an exercise's distance units, from its tags; the first match counts. */
+const DISTANCE_PROFILE_TAGS = [
+  ["pool", ["swim"]],
+  ["erg", ["row"]],
+  ["short", ["sprint", "sled", "carry"]],
+  ["route", ["run", "walk", "hike", "ruck", "ride", "cycle", "bike", "ski"]],
+];
+const distanceProfileOf = (tags) =>
+  DISTANCE_PROFILE_TAGS.find(([, matches]) => matches.some((tag) => tags.includes(tag)))?.[0] ??
+  null;
+
 const exercises = [];
 for (const [typeCode, vibe] of Object.entries(VIBES)) {
   if (vibe.rows.length !== 50) {
@@ -2474,6 +2485,7 @@ for (const [typeCode, vibe] of Object.entries(VIBES)) {
       equipment,
       tags: [vibe.element, typeCode, ...extraTags],
       description: `${purpose} ${wink}`,
+      distance_profile: distanceProfileOf(extraTags),
     });
   });
 }

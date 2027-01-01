@@ -9,12 +9,15 @@ import { TRAINING_TIME_UNITS } from "../../config/trainingSurfaces";
 import {
   isBlankSet,
   SET_METRIC_FIELDS,
+  toEditedValues,
   toMetricInputs,
-  toMetricValues,
   type SetMetricInputs,
 } from "../forms/setMetrics";
 import { localDateKey, localTimeKey } from "../scheduling/sessionSchedule";
+import type { DistanceUnit } from "../units/distance";
+import type { DistanceExercise } from "../units/exerciseDistanceUnit";
 import type { LoadUnit } from "../units/load";
+import type { SetUnits } from "../units/useSetUnits";
 import type { WorkoutTimeInputs } from "./workoutTime";
 
 /**
@@ -38,6 +41,9 @@ export interface ExerciseDraft {
   rowId: string | null;
   exerciseId: string | null;
   name: string;
+  distanceProfile: DistanceExercise["profile"];
+  /** Every set of the exercise has its distance in this unit. */
+  distanceUnit: DistanceUnit;
   removable: boolean;
   /** An exercise of a block has one set per round, so none can be added (ADR-046). */
   inBlock: boolean;
@@ -54,16 +60,19 @@ const isPlannedWork = ({ source, planned }: SessionExerciseSet | SessionExercise
 
 export function correctionDraft(
   session: SessionWithExercises,
-  unit: LoadUnit,
+  unitsFor: (exercise: DistanceExercise) => SetUnits,
   fallbackName: string,
 ): ExerciseDraft[] {
   return session.exercises.map((exercise) => {
     const inBlock = Boolean(exercise.block_id);
+    const units = unitsFor({ id: exercise.exercise_id, profile: exercise.distance_profile });
     return {
       key: exercise.id,
       rowId: exercise.id,
       exerciseId: exercise.exercise_id ?? null,
       name: exercise.exercise_name || fallbackName,
+      distanceProfile: exercise.distance_profile,
+      distanceUnit: units.distance,
       removable: !inBlock && !isPlannedWork(exercise) && !exercise.sets.some(isPlannedWork),
       inBlock,
       sets: exercise.sets.map((set) => ({
@@ -71,7 +80,7 @@ export function correctionDraft(
         stored: set,
         done: set.status === "completed",
         removable: !inBlock && !isPlannedWork(set),
-        inputs: toMetricInputs(set.status === "completed" ? set : null, unit),
+        inputs: toMetricInputs(set.status === "completed" ? set : null, units),
       })),
     };
   });
@@ -93,20 +102,15 @@ export function correctionTime(session: SessionWithExercises): WorkoutTimeInputs
   return { day: localDateKey(start), time: localTimeKey(start), length: String(minutes) };
 }
 
-function valuesOf({ inputs, stored }: SetDraft, unit: LoadUnit): CorrectedSetValues {
-  const values = toMetricValues(inputs, unit);
-  // An untouched load stays exact: showing it in pounds rounds it.
-  return stored && inputs.weight_kg === toMetricInputs(stored, unit).weight_kg
-    ? { ...values, weight_kg: stored.weight_kg ?? null }
-    : values;
-}
+const valuesOf = ({ inputs, stored }: SetDraft, units: SetUnits): CorrectedSetValues =>
+  toEditedValues(inputs, stored, units);
 
-function isChanged(set: SetDraft, stored: SessionExerciseSet, unit: LoadUnit) {
+function isChanged(set: SetDraft, stored: SessionExerciseSet, units: SetUnits) {
   const wasDone = stored.status === "completed";
   if (set.done !== wasDone) {
     return true;
   }
-  const before = toMetricInputs(stored, unit);
+  const before = toMetricInputs(stored, units);
   return set.done && SET_METRIC_FIELDS.some(({ metric }) => set.inputs[metric] !== before[metric]);
 }
 
@@ -114,7 +118,7 @@ function isChanged(set: SetDraft, stored: SessionExerciseSet, unit: LoadUnit) {
 export function correctionRequest(
   session: SessionWithExercises,
   exercises: ExerciseDraft[],
-  unit: LoadUnit,
+  loadUnit: LoadUnit,
 ): CorrectSessionRequest {
   const request: Required<Omit<CorrectSessionRequest, "performed">> = {
     sets: [],
@@ -136,10 +140,11 @@ export function correctionRequest(
     );
   }
   for (const exercise of exercises) {
+    const units: SetUnits = { load: loadUnit, distance: exercise.distanceUnit };
     // As in the manual Log, a new row left blank is no set (ADR-042).
     const added = exercise.sets
       .filter((set) => !set.stored && !isBlankSet(set.inputs))
-      .map((set) => valuesOf(set, unit));
+      .map((set) => valuesOf(set, units));
     if (exercise.rowId) {
       const rowId = exercise.rowId;
       request.added_sets.push(...added.map((set) => ({ exercise_row_id: rowId, ...set })));
@@ -147,11 +152,11 @@ export function correctionRequest(
       request.added_exercises.push({ exercise_id: exercise.exerciseId, sets: added });
     }
     for (const set of exercise.sets) {
-      if (set.stored && isChanged(set, set.stored, unit)) {
+      if (set.stored && isChanged(set, set.stored, units)) {
         request.sets.push({
           id: set.stored.id,
           ...(set.done
-            ? { status: "completed" as const, ...valuesOf(set, unit) }
+            ? { status: "completed" as const, ...valuesOf(set, units) }
             : { status: "skipped" as const }),
         });
       }

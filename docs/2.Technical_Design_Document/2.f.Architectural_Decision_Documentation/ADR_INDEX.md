@@ -137,4 +137,5 @@
 - ADR-078 lets a person whose sign-in was refused because of new terms accept them with a one-time pass. Before, a material version of the terms locked everyone out.
 - ADR-079 keeps the community routes and page sizes as built, and gives names 3 to 32 characters at registration as in Settings; longer names from before stay.
 - ADR-080 moves ages, retention periods and operator details from the code into the Backoffice, where a legal officer changes them and the legal texts. A raised age pauses accounts and features instead of deleting data.
+- ADR-083 lets the exercise decide the distance unit (km or miles for a run, metres or yards for a swim), with a switch beside the number. Distances stay stored in metres, now with two decimals.
 - ADR-088 lets a legal officer add, remove and move sections, paragraphs, lists and table rows of the legal texts, in all languages at once, and makes the database the only place that holds these texts.

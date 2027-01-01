@@ -29,6 +29,7 @@ const SQUAT = {
   description_en: "Four seconds down.",
   met_value: 5.5,
   seconds_per_rep: 6,
+  distance_profile: "short",
 };
 
 /** Global exercises: admin management (US-2.4-AC01) and access control (US-2.4-AC02). */
