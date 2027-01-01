@@ -50,6 +50,8 @@ function builder(table: string | null): unknown {
 jest.mock("../../../../apps/backend/src/db/connection.js", () => {
   const db = Object.assign((table: string) => builder(table), {
     raw: (sql: string) => ({ sql }),
+    transaction: (run: (trx: unknown) => unknown) =>
+      run((table: string) => builder(`trx:${table}`)),
   });
   return { db };
 });
@@ -103,8 +105,9 @@ describe("workouts repository (ADR-052)", () => {
     });
     expect(callsOf("update")[0].args[0]).toMatchObject({ name: "New" });
 
-    state.result = 1;
-    expect(await repository.archiveWorkout("w-1", "u-1")).toBe(1);
+    state.result = [{ id: "w-1" }];
+    await repository.archiveWorkout("w-1", "u-1");
+    expect(callsOf("update")[1]).toMatchObject({ table: "trx:workout_templates" });
     expect(callsOf("where").map((call) => call.args[0])).toEqual([
       { id: "w-1", owner_id: "u-1" },
       { id: "w-1", owner_id: "u-1" },
@@ -112,9 +115,27 @@ describe("workouts repository (ADR-052)", () => {
   });
 
   it("archives the workout of a deleted session inside the caller's transaction", async () => {
-    state.result = 1;
-    expect(await repository.archiveWorkoutsForSession("s-1", trx)).toBe(1);
+    state.result = [{ id: "w-1" }];
+    await repository.archiveWorkoutsForSession("s-1", trx);
+    expect(callsOf("where")[0].args[0]).toEqual({ source_session_id: "s-1" });
     expect(callsOf("update")[0]).toMatchObject({ table: "trx:workout_templates" });
+  });
+
+  it("archives nothing for a session without a workout", async () => {
+    state.result = [];
+    expect(await repository.archiveWorkoutsForSession("s-1", trx)).toBe(0);
+    expect(callsOf("update")).toHaveLength(0);
+  });
+
+  it("refuses to archive a workout that an active program uses (ADR-081)", async () => {
+    state.result = [{ id: "w-1" }];
+    state.first = { id: "program-session-1" };
+    await expect(repository.archiveWorkout("w-1", "u-1")).rejects.toMatchObject({
+      status: 409,
+      code: "E.WORKOUT.IN_USE",
+    });
+    expect(callsOf("forUpdate")).toHaveLength(1);
+    expect(callsOf("update")).toHaveLength(0);
   });
 
   it("lists cards for a scope with the total, newest first", async () => {
@@ -158,16 +179,19 @@ describe("workouts repository (ADR-052)", () => {
     expect(await repository.countSessionExercises("s-1")).toBe(0);
   });
 
-  it("maps exercise type codes, skipping exercises without one", async () => {
+  it("maps each exercise to its main Vibe", async () => {
     expect(await repository.findExerciseTypeCodes([])).toEqual(new Map());
     expect(state.calls).toHaveLength(0);
 
     state.result = [
-      { id: "squat", type_code: "strength" },
-      { id: "free", type_code: null },
+      { id: "squat", main_vibe: "strength" },
+      { id: "run", main_vibe: "endurance" },
     ];
-    expect(await repository.findExerciseTypeCodes(["squat", "free"])).toEqual(
-      new Map([["squat", "strength"]]),
+    expect(await repository.findExerciseTypeCodes(["squat", "run"])).toEqual(
+      new Map([
+        ["squat", "strength"],
+        ["run", "endurance"],
+      ]),
     );
   });
 

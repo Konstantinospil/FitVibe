@@ -120,7 +120,7 @@ describe("Vibe Level Service", () => {
             session_id: sessionId,
             order_index: 0,
             actual: {
-              distance: 10, // 10km
+              distance_m: 10000, // 10km
             },
             sets: [],
           },
@@ -206,65 +206,43 @@ describe("Vibe Level Service", () => {
       expect(agilityDomain?.reason).toContain("bodyweight reps");
     });
 
-    it("should detect regeneration domain from yoga/pilates", () => {
-      const session: SessionWithExercises = {
+    it("credits the second Vibe with half of the main one (US-2.11-AC02)", () => {
+      const session = {
         id: sessionId,
         owner_id: userId,
         status: "completed",
         completed_at: new Date().toISOString(),
-        started_at: new Date(Date.now() - 3600000).toISOString(),
-        exercises: [
-          {
-            id: "ex-1",
-            session_id: sessionId,
-            exercise_id: "yoga-exercise",
-            order_index: 0,
-            sets: [],
-          },
-        ],
-      } as SessionWithExercises;
-
-      const exerciseMetadata = new Map<string, ExerciseMetadata>([
-        ["yoga-exercise", { id: "yoga-exercise", type_code: "yoga", tags: [] }],
+        started_at: new Date(Date.now() - 5 * 60000).toISOString(),
+        exercises: ["chess", "dive"].map((id) => ({
+          id,
+          session_id: sessionId,
+          exercise_id: id,
+          order_index: 0,
+          sets: [],
+        })),
+      } as unknown as SessionWithExercises;
+      const metadata = new Map<string, ExerciseMetadata>([
+        ["chess", { id: "chess", main_vibe: "intelligence", second_vibe: null }],
+        ["dive", { id: "dive", main_vibe: "regeneration", second_vibe: "intelligence" }],
       ]);
-      const domains = vibeLevelService.detectSessionDomains(session, exerciseMetadata);
-
-      const regenerationDomain = domains.find((d) => d.domain === "regeneration");
-      expect(regenerationDomain).toBeDefined();
-      expect(regenerationDomain?.impact).toBe(0.9);
-      expect(regenerationDomain?.reason).toContain("Flexibility/mobility");
+      const impactOf = (exerciseIds: string[]) =>
+        Object.fromEntries(
+          vibeLevelService
+            .detectSessionDomains(
+              {
+                ...session,
+                exercises: session.exercises.filter(({ id }) => exerciseIds.includes(id)),
+              },
+              metadata,
+            )
+            .map(({ domain, impact }) => [domain, impact]),
+        );
+      expect(impactOf(["dive"])).toEqual({ regeneration: 0.85, intelligence: 0.425 });
+      // A main Vibe elsewhere in the workout wins over a second one.
+      expect(impactOf(["dive", "chess"])).toEqual({ regeneration: 0.85, intelligence: 0.85 });
     });
 
-    it("should detect intelligence domain from skill exercises", () => {
-      const session: SessionWithExercises = {
-        id: sessionId,
-        owner_id: userId,
-        status: "completed",
-        completed_at: new Date().toISOString(),
-        started_at: new Date(Date.now() - 3600000).toISOString(),
-        exercises: [
-          {
-            id: "ex-1",
-            session_id: sessionId,
-            exercise_id: "sailing-exercise",
-            order_index: 0,
-            sets: [],
-          },
-        ],
-      } as SessionWithExercises;
-
-      const exerciseMetadata = new Map<string, ExerciseMetadata>([
-        ["sailing-exercise", { id: "sailing-exercise", type_code: "skill", tags: [] }],
-      ]);
-      const domains = vibeLevelService.detectSessionDomains(session, exerciseMetadata);
-
-      const intelligenceDomain = domains.find((d) => d.domain === "intelligence");
-      expect(intelligenceDomain).toBeDefined();
-      expect(intelligenceDomain?.impact).toBe(0.8);
-      expect(intelligenceDomain?.reason).toContain("Skill/mental");
-    });
-
-    it("should credit a domain from vibe type_code when metrics do not trigger it", () => {
+    it("should credit a domain from the main Vibe when metrics do not trigger it", () => {
       const session: SessionWithExercises = {
         id: sessionId,
         owner_id: userId,
@@ -283,7 +261,7 @@ describe("Vibe Level Service", () => {
       } as SessionWithExercises;
 
       const exerciseMetadata = new Map<string, ExerciseMetadata>([
-        ["strength-catalog", { id: "strength-catalog", type_code: "strength", tags: [] }],
+        ["strength-catalog", { id: "strength-catalog", main_vibe: "strength", second_vibe: null }],
       ]);
       const domains = vibeLevelService.detectSessionDomains(session, exerciseMetadata);
 
@@ -321,7 +299,7 @@ describe("Vibe Level Service", () => {
       } as SessionWithExercises;
 
       const exerciseMetadata = new Map<string, ExerciseMetadata>([
-        ["strength-catalog", { id: "strength-catalog", type_code: "strength", tags: [] }],
+        ["strength-catalog", { id: "strength-catalog", main_vibe: "strength", second_vibe: null }],
       ]);
       const domains = vibeLevelService.detectSessionDomains(session, exerciseMetadata);
 
@@ -399,7 +377,7 @@ describe("Vibe Level Service", () => {
             session_id: sessionId,
             order_index: 0,
             actual: {
-              distance: 5, // 5km
+              distance_m: 5000, // 5km
             },
             sets: [
               {
@@ -475,7 +453,7 @@ describe("Vibe Level Service", () => {
             session_id: sessionId,
             order_index: 0,
             actual: {
-              distance: 10, // 10km
+              distance_m: 10000, // 10km
             },
             sets: [],
           },

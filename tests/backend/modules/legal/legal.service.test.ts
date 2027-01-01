@@ -7,7 +7,6 @@ import {
   publishLegalDocument,
 } from "../../../../apps/backend/src/modules/legal/legal.service.js";
 import {
-  getActiveLegalTranslationRows,
   getCurrentLegalVersion,
   getLatestAcceptanceForDocument,
   getLatestRequiredLegalVersion,
@@ -17,9 +16,9 @@ import {
 } from "../../../../apps/backend/src/modules/legal/legal.repository.js";
 
 jest.mock("../../../../apps/backend/src/modules/legal/legal.repository.js", () => ({
-  getActiveLegalTranslationRows: jest.fn(),
   getCurrentLegalVersion: jest.fn(),
   getLatestAcceptanceForDocument: jest.fn(),
+  getLatestDraftRevisions: jest.fn(() => Promise.resolve([])),
   getLatestRequiredLegalVersion: jest.fn(),
   getLegalSnapshot: jest.fn(),
   getLegalVersionById: jest.fn(),
@@ -83,30 +82,6 @@ describe("legal publication invariants", () => {
     ).rejects.toMatchObject({ code: "LEGAL_MATERIAL_ACTION_REQUIRED" });
 
     expect(withLegalTransaction).not.toHaveBeenCalled();
-  });
-
-  it("rejects unsupported translation languages before authoring file access", async () => {
-    jest.mocked(withLegalTransaction).mockImplementation(async (work) =>
-      work({} as never),
-    );
-    jest.mocked(getActiveLegalTranslationRows).mockResolvedValue([
-      {
-        language: "../../outside",
-        key_path: "terms.title",
-        value: "Unsafe locale",
-      },
-    ]);
-
-    await expect(
-      publishLegalDocument(
-        {
-          documentType: "terms",
-          changeClass: "editorial",
-          userAction: "none",
-        },
-        "admin-1",
-      ),
-    ).rejects.toMatchObject({ code: "LEGAL_LANGUAGE_UNSUPPORTED" });
   });
 
   it("treats acceptance of a newer editorial publication as satisfying the preceding material gate", async () => {
@@ -205,10 +180,7 @@ describe("legal publication invariants", () => {
     });
 
     await expect(
-      legalVersionSatisfiesCurrentRequirement(
-        "cookie",
-        "44444444-4444-4444-8444-444444444444",
-      ),
+      legalVersionSatisfiesCurrentRequirement("cookie", "44444444-4444-4444-8444-444444444444"),
     ).resolves.toBe(true);
   });
 });

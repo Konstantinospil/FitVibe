@@ -27,7 +27,7 @@ import {
   skipExercise,
 } from "./sessions.execution.service.js";
 import { getIdempotencyKey, handleIdempotentRequest } from "../common/idempotency.helpers.js";
-import { SESSION_DURATION_LIMITS } from "./sessions.schedule.js";
+import { SESSION_CALORIES_MAX, SESSION_DURATION_LIMITS } from "./sessions.schedule.js";
 import { HEART_RATE_LIMITS, RPE_LIMITS, SESSION_TEXT_LIMITS } from "./sessions.normalization.js";
 import {
   INTAKE_KINDS,
@@ -91,7 +91,7 @@ const plannedAttributesSchema = z
     sets: z.number().int().min(0).nullable().optional(),
     reps: z.number().int().min(0).nullable().optional(),
     load: z.number().min(0).nullable().optional(),
-    distance: z.number().min(0).nullable().optional(),
+    distance_m: z.number().min(0).nullable().optional(),
     duration: intervalSchema,
     rpe: z.number().int().min(RPE_LIMITS.min).max(RPE_LIMITS.max).nullable().optional(),
     rest: intervalSchema,
@@ -200,6 +200,9 @@ const plannedDurationSchema = z
   .min(SESSION_DURATION_LIMITS.min)
   .max(SESSION_DURATION_LIMITS.max);
 
+/** ADR-086: only when the session is, or becomes, completed. */
+const caloriesSchema = z.number().int().min(0).max(SESSION_CALORIES_MAX).nullable().optional();
+
 const createSchema = z.object({
   /** "completed" logs a past workout in one request (ADR-042). */
   status: z.enum(["planned", "completed"]).optional(),
@@ -212,6 +215,7 @@ const createSchema = z.object({
   notes: noteSchema,
   /** ADR-044: only with status "completed". */
   result_note: noteSchema,
+  calories: caloriesSchema,
   recurrence_rule: z.string().max(255).nullable().optional(),
   exercises: z.array(sessionExerciseSchema).max(SESSION_SIZE_LIMITS.exercises).optional(),
   blocks: blocksSchema,
@@ -240,7 +244,7 @@ const updateSchema = z
     recurrence_rule: z.string().max(255).nullable().optional(),
     started_at: z.string().datetime().optional(),
     completed_at: z.string().datetime().optional(),
-    calories: z.number().int().min(0).nullable().optional(),
+    calories: caloriesSchema,
     exercises: z.array(sessionExerciseSchema).max(SESSION_SIZE_LIMITS.exercises).optional(),
     blocks: blocksSchema,
   })

@@ -11,6 +11,8 @@ import { seed as seedLegalPublications } from "../../../apps/backend/src/db/seed
 import { signAccess } from "../../../apps/backend/src/modules/auth/auth.session-tokens.js";
 import { loadParameters } from "../../../apps/backend/src/modules/parameters/parameters.runtime.js";
 import { TRACKING_CONSENT_VERSION } from "../../../apps/backend/src/modules/consent/tracking-consent.schemas.js";
+import type { LegalDraft } from "../../../apps/backend/src/modules/legal/legal.service.js";
+import { findNode } from "../../../apps/backend/src/modules/legal/legal.structure.js";
 import { purgeUnverifiedAccounts } from "../../../apps/backend/src/services/retention.service.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 import {
@@ -99,7 +101,6 @@ describeWithTestDatabase("Integration: legal parameters", () => {
   beforeEach(async () => {
     await truncateAll();
     await db("parameter_versions").del();
-    await db("translations").where({ namespace: "terms" }).del();
     await db("legal_document_versions").where({ source: "backoffice" }).del();
     await loadParameters();
     await ensureRolesSeeded();
@@ -112,7 +113,6 @@ describeWithTestDatabase("Integration: legal parameters", () => {
   afterAll(async () => {
     await truncateAll();
     await db("parameter_versions").del();
-    await db("translations").where({ namespace: "terms" }).del();
     await db("legal_document_versions").where({ source: "backoffice" }).del();
     await db("legal_document_versions").where({ source: "legacy_seed" }).del();
     await loadParameters();
@@ -305,12 +305,15 @@ describeWithTestDatabase("Integration: legal parameters", () => {
     const path = "section1.items.0";
     const read = async () => {
       const response = await send("get", "/legal/drafts/terms/en", officer.bearer);
-      return (response.body as { passages: Array<{ path: string; value: string }> }).passages;
+      return response.body as LegalDraft;
     };
-    const save = (value: string) =>
-      send("put", "/legal/drafts/terms/en", officer.bearer).send({ path, value });
-    const passage = (await read()).find((candidate) => candidate.path === path);
-    expect(passage?.value).toContain("{{minAgeYears}}");
+    const save = async (value: string) =>
+      send("put", "/legal/drafts/terms/en", officer.bearer).send({
+        path,
+        value,
+        revision: (await read()).revision,
+      });
+    expect(findNode((await read()).nodes, path)?.value).toContain("{{minAgeYears}}");
 
     expect((await save("You must be {{noSuchValue}}.")).body.error.code).toBe(
       "LEGAL_TEXT_UNKNOWN_VALUE",

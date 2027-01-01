@@ -8,8 +8,6 @@
 const NAMESPACES = [
   "common",
   "auth",
-  "terms",
-  "privacy",
   "cookie",
   "settings",
   "insightsSurface",
@@ -20,6 +18,7 @@ const NAMESPACES = [
   "trackingConsent",
   "progressPhotos",
   "correctWorkout",
+  "exerciseLibrary",
   "legalConsent",
 ];
 

@@ -44,11 +44,14 @@ const exercises: api.ExercisesListResponse = {
     {
       id: "exercise-1",
       name: "Back squat",
-      type_code: "strength",
       owner_id: null,
-      muscle_group: null,
-      equipment: null,
-      tags: [],
+      measure: "repetition",
+      main_vibe: "strength",
+      second_vibe: null,
+      main_body_part: null,
+      auxiliary_body_part: null,
+      equipment: [],
+      distance_profile: null,
       is_public: true,
       description_en: null,
       description_de: null,
@@ -65,9 +68,12 @@ describe("Log", () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    localStorage.clear();
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     queryClient = createTestQueryClient();
     vi.mocked(api.listExercises).mockResolvedValue(exercises);
@@ -145,6 +151,12 @@ describe("Log", () => {
     fireEvent.change(screen.getByLabelText("workoutIntake.fields.total.water"), {
       target: { value: "750" },
     });
+    const calories = screen.getByLabelText("workoutResult.calories.label");
+    fireEvent.change(calories, { target: { value: "1.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "logSurface.actions.save" }));
+    expect(screen.getByText(/workoutResult\.calories\.invalid/)).toBeInTheDocument();
+    expect(createSession).not.toHaveBeenCalled();
+    fireEvent.change(calories, { target: { value: "420" } });
     // The Log's note is a post-workout note (ADR-044), not the plan's notes.
     fireEvent.change(screen.getByLabelText("workoutResult.note.label"), {
       target: { value: "  Felt strong  " },
@@ -159,6 +171,7 @@ describe("Log", () => {
       planned_at: new Date(2026, 10, 20, 9, 0).toISOString(),
       planned_duration_min: 45,
       result_note: "Felt strong",
+      calories: 420,
       intake: [{ kind: "water", amount: 750 }],
       visibility: "private",
       exercises: [
@@ -187,6 +200,8 @@ describe("Log", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     renderLog();
     setWhen(PAST_DAY, "09:00", "45");
@@ -232,12 +247,50 @@ describe("Log", () => {
 
   it("holds load entry until the unit is known", async () => {
     vi.mocked(accountApi.getUserPreferences).mockReturnValue(new Promise(() => {}));
+    vi.mocked(api.listExercises).mockResolvedValue({
+      ...exercises,
+      data: [{ ...exercises.data[0], measure: "distance_duration" }],
+    });
     renderLog();
     await addSquat();
 
     const set = screen.getByRole("group", { name: "sessionDetail.set(number=1)" });
     expect(within(set).getByLabelText("logSurface.fields.weight")).toBeDisabled();
-    expect(within(set).getByLabelText("workoutEditor.fields.repetitions")).toBeEnabled();
+    expect(within(set).getByLabelText("logSurface.fields.distanceAmount")).toBeDisabled();
+    expect(within(set).getByLabelText("workoutEditor.fields.duration")).toBeEnabled();
+    expect(within(set).queryByLabelText("workoutEditor.fields.repetitions")).toBeNull();
+  });
+
+  it("takes a run in kilometres and keeps each entry's own unit (ADR-083)", async () => {
+    vi.mocked(api.listExercises).mockResolvedValue({
+      ...exercises,
+      data: [{ ...exercises.data[0], measure: "distance_duration", distance_profile: "route" }],
+    });
+    renderLog();
+    setWhen(PAST_DAY, "09:00", "45");
+    // Any request that has settled means the preference is known too.
+    await waitFor(() => expect(accountApi.getUserPreferences).toHaveBeenCalled());
+    await addSquat();
+    const first = await screen.findByLabelText("logSurface.fields.distanceAmount");
+    fireEvent.change(first, { target: { value: "5" } });
+
+    // The same exercise again, this time in metres: the 5 km above stay kilometres.
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.addExercise" }));
+    const units = screen.getAllByRole("combobox", { name: "logSurface.fields.distanceUnit" });
+    expect(units).toHaveLength(2);
+    fireEvent.change(units[1], { target: { value: "m" } });
+    expect(units.map((select) => (select as HTMLSelectElement).value)).toEqual(["km", "m"]);
+    fireEvent.change(screen.getAllByLabelText("logSurface.fields.distanceAmount")[1], {
+      target: { value: "400" },
+    });
+    expect(first).toHaveValue(5);
+
+    fireEvent.click(screen.getByRole("button", { name: "logSurface.actions.save" }));
+    await waitFor(() => expect(createSession).toHaveBeenCalledTimes(1));
+    const saved = createSession.mock.calls[0][0].exercises?.map(
+      (exercise) => exercise.sets?.[0].distance_m,
+    );
+    expect(saved).toEqual([5000, 400]);
   });
 
   it("adds exercises and sets without submitting the form", async () => {

@@ -6,7 +6,6 @@ import { Trend } from "k6/metrics";
 const BASE_URL = (__ENV.API_BASE_URL || "http://127.0.0.1:4000").replace(/\/$/, "");
 const healthDuration = new Trend("http_req_duration_health", true);
 const governanceDuration = new Trend("http_req_duration_governance", true);
-const exerciseTypesDuration = new Trend("http_req_duration_exercise_types", true);
 const translationsDuration = new Trend("http_req_duration_translations", true);
 
 function clientHeaders() {
@@ -48,7 +47,6 @@ export const options = {
     http_req_failed: ["rate<0.01"],
     http_req_duration_health: ["p(95)<200"],
     http_req_duration_governance: ["p(95)<250"],
-    http_req_duration_exercise_types: ["p(95)<300"],
     http_req_duration_translations: ["p(95)<300"],
   },
 };
@@ -66,12 +64,6 @@ export default function () {
     const response = http.get(`${BASE_URL}/api/v1/system/read-only/status`, params);
     governanceDuration.add(response.timings.duration);
     check(response, { "governance status responds 200": (res) => res.status === 200 });
-  });
-
-  group("exercise-types", () => {
-    const response = http.get(`${BASE_URL}/api/v1/exercise-types`, params);
-    exerciseTypesDuration.add(response.timings.duration);
-    check(response, { "exercise types respond 200": (res) => res.status === 200 });
   });
 
   group("translations", () => {

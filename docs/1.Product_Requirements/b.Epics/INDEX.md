@@ -6,8 +6,8 @@
 | ----------------------------------------------- | ------------------------------ | ---------------------- | ----------- | -------- | ------ | --------------------------------- |
 | [E1](./E1-profile-and-settings.md)              | Profile & Settings             | FR-009                 | Done        | Medium   | SILVER | 8-12 story points                 |
 | [E2](./E2-exercise-library.md)                  | Exercise Library               | FR-010                 | Progressing | Medium   | SILVER | 10-15 story points                |
-| [E3](./E3-sharing-and-community.md)             | Sharing & Community            | FR-011                 | Done        | Medium   | SILVER | 15-20 story points                |
-| [E4](./E4-planner-completion.md)                | Planner Completion             | FR-004                 | Done        | Medium   | SILVER | 12-18 story points                |
+| [E3](./E3-sharing-and-community.md)             | Sharing & Community            | FR-011                 | Progressing | Medium   | SILVER | 15-20 story points                |
+| [E4](./E4-planner-completion.md)                | Planner Completion             | FR-004                 | Progressing | Medium   | SILVER | 12-18 story points                |
 | [E5](./E5-logging-and-import.md)                | Logging & Import               | FR-005                 | Progressing | Medium   | SILVER | 10-15 story points                |
 | [E6](./E6-privacy-and-gdpr.md)                  | Privacy & GDPR                 | NFR-002                | Progressing | High     | GOLD   | 8-12 story points                 |
 | [E7](./E7-performance-optimization.md)          | Performance Optimization       | NFR-003                | Progressing | High     | GOLD   | 10-15 story points                |
@@ -29,6 +29,7 @@
 | [E23](./E23-challenges.md)                      | Challenges                     | FR-016                 | Open        | Medium   | SILVER | 23 story points (phase 1)         |
 | [E24](./E24-age-based-access.md)                | Age-based Access               | FR-017                 | Progressing | High     | SILVER | 14 story points                   |
 | [E25](./E25-daily-tracking.md)                  | Daily Tracking                 | FR-018                 | Done        | Medium   | SILVER | 18 story points                   |
+| [E26](./E26-help-and-visual-language.md)        | Help and Visual Language       | FR-019                 | Open        | Medium   | SILVER | 6 story points                    |
 
 ## By Status
 
@@ -36,25 +37,22 @@
 
 - E12: Coach Training Unit Assignment
 - E23: Challenges
-- E24: Age-based Access
-- E25: Daily Tracking
+- E26: Help and Visual Language
 
 ### Progressing
 
-- E9: Observability
-- E19: Terms and Conditions
-- E21: Profile Measurements
-- E22: Vibe Balance
-
-- E10: Availability & Backups
-- E13: WCAG 2.2 Compliance Update
-- E20: Database Encryption
+- E2: Exercise Library
+- E3: Sharing & Community
 - E4: Planner Completion
 - E5: Logging & Import
 - E6: Privacy & GDPR
 - E7: Performance Optimization
 - E8: Accessibility
-- E3: Sharing & Community
+- E9: Observability
+- E10: Availability & Backups
+- E13: WCAG 2.2 Compliance Update
+- E20: Database Encryption
+- E24: Age-based Access
 
 ### Done
 
@@ -65,12 +63,18 @@
 - E16: Admin & RBAC
 - E17: Security
 - E18: Internationalization
-- E2: Exercise Library
+- E19: Terms and Conditions
+- E21: Profile Measurements
+- E22: Vibe Balance
+- E25: Daily Tracking
 
 ## By Priority
 
 ### High
 
+- E6: Privacy & GDPR
+- E7: Performance Optimization
+- E8: Accessibility
 - E10: Availability & Backups
 - E11: Authentication & Registration
 - E12: Coach Training Unit Assignment
@@ -78,51 +82,58 @@
 - E15: Analytics & Export
 - E16: Admin & RBAC
 - E17: Security
+- E19: Terms and Conditions
 - E20: Database Encryption
+- E21: Profile Measurements
+- E22: Vibe Balance
 - E24: Age-based Access
-- E6: Privacy & GDPR
-- E7: Performance Optimization
-- E8: Accessibility
 
 ### Medium
 
-- E25: Daily Tracking
 - E1: Profile & Settings
-- E14: Gamification
-- E18: Internationalization
 - E2: Exercise Library
-- E23: Challenges
 - E3: Sharing & Community
 - E4: Planner Completion
 - E5: Logging & Import
+- E9: Observability
+- E14: Gamification
+- E18: Internationalization
+- E23: Challenges
+- E25: Daily Tracking
+- E26: Help and Visual Language
 
 ## By Gate
 
 ### GOLD
 
+- E6: Privacy & GDPR
+- E7: Performance Optimization
+- E8: Accessibility
 - E11: Authentication & Registration
 - E13: WCAG 2.2 Compliance Update
 - E15: Analytics & Export
 - E16: Admin & RBAC
 - E17: Security
+- E19: Terms and Conditions
 - E20: Database Encryption
-- E6: Privacy & GDPR
-- E7: Performance Optimization
-- E8: Accessibility
+- E22: Vibe Balance
 
 ### SILVER
 
 - E1: Profile & Settings
+- E2: Exercise Library
+- E3: Sharing & Community
+- E4: Planner Completion
+- E5: Logging & Import
+- E9: Observability
 - E10: Availability & Backups
 - E12: Coach Training Unit Assignment
 - E14: Gamification
 - E18: Internationalization
-- E2: Exercise Library
+- E21: Profile Measurements
 - E23: Challenges
 - E24: Age-based Access
 - E25: Daily Tracking
-- E3: Sharing & Community
-- E4: Planner Completion
-- E5: Logging & Import
+- E26: Help and Visual Language
 
-**Total Epics**: 25
+**Total Epics**: 26

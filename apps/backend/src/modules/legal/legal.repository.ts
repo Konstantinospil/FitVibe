@@ -1,17 +1,19 @@
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
-import type { SupportedLegalLanguage } from "./legal.registry.js";
 import type {
   LegalDocumentAcceptanceRow,
   LegalDocumentSnapshotRow,
   LegalDocumentType,
   LegalDocumentVersionRow,
+  LegalDraftRevisionRow,
   LegalUserAction,
 } from "./legal.types.js";
 
 const VERSION_TABLE = "legal_document_versions";
 const SNAPSHOT_TABLE = "legal_document_snapshots";
 const ACCEPTANCE_TABLE = "legal_document_acceptances";
+const DRAFT_TABLE = "legal_draft_revisions";
+const CURRENT_AND_PREVIOUS = 2;
 
 export async function withLegalTransaction<T>(
   work: (trx: Knex.Transaction) => Promise<T>,
@@ -95,51 +97,14 @@ export async function listSnapshotLanguages(versionId: string): Promise<string[]
   return rows.map((row) => row.language);
 }
 
-/** The checksum of each language's published text. */
-export async function listSnapshotHashes(versionId: string): Promise<Map<string, string>> {
+/** The published text of each language. */
+export async function listSnapshotContents(
+  versionId: string,
+): Promise<Map<string, Record<string, unknown>>> {
   const rows = await db<LegalDocumentSnapshotRow>(SNAPSHOT_TABLE)
     .where({ version_id: versionId })
-    .select("language", "content_hash");
-  return new Map(rows.map((row) => [row.language, row.content_hash]));
-}
-
-/** Saves a passage; an existing row may carry the document's name in front of its key. */
-export async function saveLegalTranslation(
-  documentType: LegalDocumentType,
-  language: SupportedLegalLanguage,
-  path: string,
-  value: string,
-  userId: string,
-  trx: Knex.Transaction,
-): Promise<void> {
-  const now = new Date().toISOString();
-  const updated = await trx("translations")
-    .where({ namespace: documentType, language })
-    .whereIn("key_path", [path, `${documentType}.${path}`])
-    .whereNull("deleted_at")
-    .update({ value, updated_by: userId, updated_at: now });
-  if (updated === 0) {
-    await trx("translations").insert({
-      namespace: documentType,
-      language,
-      key_path: path,
-      value,
-      created_by: userId,
-      updated_by: userId,
-    });
-  }
-}
-
-export async function getActiveLegalTranslationRows(
-  documentType: LegalDocumentType,
-  trx?: Knex.Transaction,
-): Promise<Array<{ language: string; key_path: string; value: string }>> {
-  return (trx ?? db)("translations")
-    .select("language", "key_path", "value")
-    .where({ namespace: documentType })
-    .whereNull("deleted_at")
-    .orderBy("language")
-    .orderBy("key_path");
+    .select("language", "content");
+  return new Map(rows.map((row) => [row.language, row.content]));
 }
 
 export async function getVersionStringsByPrefix(
@@ -162,6 +127,39 @@ export async function insertLegalVersion(
     .insert(row)
     .returning("*")) as LegalDocumentVersionRow[];
   return created;
+}
+
+/** The current state of a draft, then the one that undoing the last change brings back. */
+export async function getLatestDraftRevisions(
+  documentType: LegalDocumentType,
+  trx?: Knex.Transaction,
+): Promise<LegalDraftRevisionRow[]> {
+  return (trx ?? db)<LegalDraftRevisionRow>(DRAFT_TABLE)
+    .where({ document_type: documentType })
+    .orderBy("id", "desc")
+    .limit(CURRENT_AND_PREVIOUS)
+    .select("*");
+}
+
+/** The text that a document had when it moved into the database; it is never deleted. */
+export async function getFirstDraftRevision(
+  documentType: LegalDocumentType,
+): Promise<LegalDraftRevisionRow | undefined> {
+  return db<LegalDraftRevisionRow>(DRAFT_TABLE)
+    .where({ document_type: documentType })
+    .orderBy("id", "asc")
+    .first();
+}
+
+export async function insertDraftRevision(
+  row: Omit<LegalDraftRevisionRow, "id" | "created_at">,
+  trx: Knex.Transaction,
+): Promise<void> {
+  await trx(DRAFT_TABLE).insert(row);
+}
+
+export async function deleteDraftRevision(id: string, trx: Knex.Transaction): Promise<void> {
+  await trx(DRAFT_TABLE).where({ id }).del();
 }
 
 export async function insertLegalSnapshot(

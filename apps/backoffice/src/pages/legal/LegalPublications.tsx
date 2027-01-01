@@ -9,6 +9,7 @@ import {
   type LegalDocumentType,
   type LegalUserAction,
 } from "../../services/api";
+import { useLegalError } from "./legalError";
 
 const ACTIONS_BY_DOCUMENT: Record<LegalDocumentType, LegalUserAction[]> = {
   terms: ["accept"],
@@ -19,6 +20,7 @@ const ACTIONS_BY_DOCUMENT: Record<LegalDocumentType, LegalUserAction[]> = {
 const LegalPublicationsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const t = useUiText();
+  const errorText = useLegalError();
   const [documentType, setDocumentType] = useState<LegalDocumentType>("terms");
   const [changeClass, setChangeClass] = useState<Exclude<LegalChangeClass, "legacy">>("editorial");
   const [userAction, setUserAction] = useState<LegalUserAction>("none");
@@ -45,15 +47,7 @@ const LegalPublicationsPage: React.FC = () => {
       setError(null);
       void queryClient.invalidateQueries({ queryKey: ["legal"] });
     },
-    onError: (err: unknown) => {
-      const message =
-        err && typeof err === "object" && "response" in err
-          ? JSON.stringify((err as { response?: { data?: unknown } }).response?.data)
-          : err instanceof Error
-            ? err.message
-            : t("legal.publicationFailed");
-      setError(message);
-    },
+    onError: (err: unknown) => setError(errorText(err, "legal.publicationFailed")),
   });
 
   const handleChangeClass = (next: Exclude<LegalChangeClass, "legacy">) => {
@@ -131,7 +125,11 @@ const LegalPublicationsPage: React.FC = () => {
             <span className="text-secondary text-08">{t("legal.immediateHelp")}</span>
           </label>
 
-          {error ? <div className="alert alert--error">{error}</div> : null}
+          {error ? (
+            <div role="alert" className="alert alert--error">
+              {error}
+            </div>
+          ) : null}
 
           <Button
             type="button"

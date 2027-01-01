@@ -183,7 +183,7 @@ export async function fetchTrends(
   }));
 }
 
-/** Completed work in scope per exercise type (catalogue exercises only). */
+/** Completed work in scope per main Vibe (catalogue exercises only). */
 export async function fetchExerciseBreakdown(
   userId: string,
   scope: ProgressScope,
@@ -192,7 +192,7 @@ export async function fetchExerciseBreakdown(
     `
     WITH ${DONE_IN_SCOPE}
     SELECT
-      e.type_code,
+      e.main_vibe AS type_code,
       COUNT(DISTINCT done.id) AS sessions,
       COALESCE(SUM(es.reps), 0) AS total_reps,
       COALESCE(SUM(COALESCE(es.reps, 0) * COALESCE(es.weight_kg, 0)), 0) AS total_volume,
@@ -203,8 +203,8 @@ export async function fetchExerciseBreakdown(
     JOIN exercises e ON e.id = se.exercise_id
     -- Only performed work counts (ADR-042): a skipped set adds no session to its type.
     WHERE es.status = 'completed'
-    GROUP BY e.type_code
-    ORDER BY e.type_code ASC
+    GROUP BY e.main_vibe
+    ORDER BY e.main_vibe ASC
     `,
     scopeBindings(userId, scope),
   );

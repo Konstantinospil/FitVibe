@@ -1,4 +1,5 @@
 import { USER_CONSENTS_TABLE } from "../consent/tracking-consent.repository.js";
+import { PROGRAMS_TABLE } from "../programs/programs.repository.js";
 import { SHARE_LINKS_TABLE } from "../share-links/share-links.repository.js";
 import { FASTS_TABLE } from "../fasts/fasts.repository.js";
 import { JOURNAL_TABLE } from "../journal/journal.repository.js";
@@ -177,6 +178,9 @@ export async function executeAccountDeletion(userId: string): Promise<void> {
       await trx("session_exercises").whereIn("session_id", sessionIds).del();
     }
 
+    // Programs point at the user's workouts (ADR-081); variants, phases and sessions
+    // go with them.
+    await trx(PROGRAMS_TABLE).where({ owner_id: userId }).del();
     // Saved workouts point at the user's sessions (ADR-052); others' planned copies keep
     // their sessions, with template_id cleared by the foreign key.
     await trx("workout_templates").where({ owner_id: userId }).del();

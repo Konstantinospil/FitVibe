@@ -80,10 +80,6 @@ const fixes = [
     /(from\s+["']\.\.\/\.\.\/\.\.\/\.\.\/apps\/backend\/src\/db\/)(003_fitness_levels\.js["'])/g,
     "$1seeds/$2",
   ],
-  [
-    /(from\s+["']\.\.\/\.\.\/\.\.\/\.\.\/apps\/backend\/src\/db\/)(004_exercise_types\.js["'])/g,
-    "$1seeds/$2",
-  ],
 
   // Fix config imports
   [/(from\s+["']\.\.\/\.\.\/\.\.\/apps\/backend\/src\/)(env\.js["'])/g, "$1config/$2"],

@@ -7,16 +7,18 @@
 
 id: ADR-009
 title: "Global Exercise Library Ownership Model"
-status: "Accepted"
+status: "Accepted; visibility and languages amended by ADR-084"
 date: "2025-10-13"
 owners: ["Dr. Konstantinos Pilpilidis"]
-version: "1.2"
+version: "1.3"
 links:
 
 - TDD §4.3: "Exercises module"
 - TDD §6.2.6: "Data modeling choices"
 
 ---
+
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** exercises are always public, athletes' texts are never translated, and the library is emptied and written again with a new exercise definition ([ADR-085](./ADR-085-what-an-exercise-is.md)). The rules below describe the app until US-2.8 is built.
 
 ## Context
 
@@ -32,7 +34,7 @@ Use **admin‑owned global records** where `owner_id IS NULL`. **User‑owned** 
 - Athletes create their own exercises. These are private unless their owner makes them public (`is_public`); a public one can be found by everyone and changed only by its owner.
 - The list holds the athlete's own, the global and the public exercises together, sorted by name. None of them hides another: an own exercise may have the same name as a global one.
 - A name that the same owner already uses is refused with `409 EXERCISE_DUPLICATE`. The app doesn't suggest similar global exercises.
-- Exercises have one name and descriptions in English and German (`description_en`, `description_de`). Names aren't translated.
+- Exercises have one name and one description, in the language they were written in. The API also accepts `description_de`, but drops it (corrected 2026-12-30).
 - Archiving hides an exercise and keeps its record. Workouts keep the name as it was when they were logged (`session_exercises.exercise_name`).
 
 ### Not built
@@ -41,7 +43,7 @@ The first version of this decision also described copies of global exercises tha
 
 ### Data model (key fields)
 
-- `exercises(id, owner_id NULLABLE, name, type_code, muscle_group, equipment, tags, is_public, description, description_de, archived_at)`
+- `exercises(id, owner_id NULLABLE, name, type_code, muscle_group, equipment, tags, is_public, description, archived_at)`
 - The unique index above.
 
 ## Consequences
@@ -66,3 +68,4 @@ The first version of this decision also described copies of global exercises tha
 - **1.0 (2025-10-13):** Initial proposal.
 - **1.1 (2026-12-27):** The name of an archived exercise can be used again (ADR-072). The database now enforces the rule (migration `202612270001`, #808 A1).
 - **1.2 (2026-12-28):** Describes what is built (#808 C7). Linked copies, precedence of own exercises, suggestions, slugs and translated names are listed as not built.
+- **1.3 (2026-12-30):** Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md): always public, no translations. The German description was never stored; the text said it was.

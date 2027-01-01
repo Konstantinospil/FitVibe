@@ -17,8 +17,10 @@ import {
 } from "../../../apps/backend/src/modules/auth/auth.repository.js";
 import {
   getCurrentLegalDocument,
+  getLegalDraft,
   listLegalPublications,
   publishLegalDocument,
+  updateLegalDraft,
 } from "../../../apps/backend/src/modules/legal/legal.service.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 import { registerThroughEmail } from "../../setup/emailed-links.js";
@@ -34,7 +36,6 @@ const PASSWORD = "SecureP@ssw0rd123!";
 const ATHLETE = { email: "legal@example.com", username: "legalathlete", password: PASSWORD };
 /** Enough for the account that only publishes. */
 const FAST_HASH_ROUNDS = 4;
-const TITLE = { namespace: "terms", key_path: "terms.title", language: "en" };
 const PASS_COOKIE = AUTH_SECURITY_POLICY.termsAcceptance.cookieName;
 
 const cookiesOf = (response: Response) =>
@@ -45,11 +46,6 @@ const post = (path: string, body: object, cookies: string[] = []) =>
   request(app).post(`/api/v1/auth${path}`).set("Cookie", cookies).send(body);
 const signIn = () => post("/login", { email: ATHLETE.email, password: PASSWORD });
 const accept = (cookies: string[]) => post("/terms/accept", { terms_accepted: true }, cookies);
-
-async function writeTitle(value: string): Promise<void> {
-  await db("translations").where(TITLE).del();
-  await db("translations").insert({ ...TITLE, value });
-}
 
 describeWithTestDatabase("Integration: legal publications", () => {
   let adminId: string;
@@ -63,6 +59,10 @@ describeWithTestDatabase("Integration: legal publications", () => {
       },
       adminId,
     );
+  const writeTitle = async (value: string) => {
+    const { revision } = await getLegalDraft("terms", "en");
+    await updateLegalDraft("terms", "en", { path: "title", value, revision }, adminId);
+  };
   const removePublications = () =>
     db("legal_document_versions").where({ source: "backoffice" }).del();
 
@@ -76,7 +76,6 @@ describeWithTestDatabase("Integration: legal publications", () => {
     await ensureRolesSeeded();
     await ensureWeightAttributeSeeded();
     await ensureFitnessLevelsSeeded();
-    await writeTitle("Terms, first text");
     adminId = uuidv4();
     await createUser({
       id: adminId,
@@ -93,12 +92,12 @@ describeWithTestDatabase("Integration: legal publications", () => {
       terms_accepted_at: new Date().toISOString(),
       terms_version: "2024-06-01",
     });
+    await writeTitle("Terms, first text");
   });
 
   afterAll(async () => {
     await truncateAll();
     await removePublications();
-    await db("translations").where(TITLE).del();
   });
 
   it("keeps an earlier snapshot unchanged when the text is edited and published again", async () => {

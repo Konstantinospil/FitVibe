@@ -6,7 +6,7 @@ FitVibe's legal texts were not written by a lawyer. They are drafts, not legal a
 
 ## What needs the review
 
-- The [Terms and Conditions](terms-and-conditions.md), the [Privacy Policy](Privacy_Policy.md) and the [Cookie Policy](Cookie-policy.md), in every language in which they are published. A translation needs its own check, because legal terms rarely match word for word.
+- The Terms and Conditions, the Privacy Policy and the Cookie Policy, in every language in which they are published. Their text is in the database alone: the Legal page of the Backoffice shows and changes it ([ADR-088](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-088-structure-of-legal-texts-in-the-backoffice.md)). A translation needs its own check, because legal terms rarely match word for word.
 - Legal texts inside the app: consent dialogs, age notices, registration notes and emails about them.
 - The operator's details (in Germany, the Impressum).
 - Values with a legal effect, such as minimum ages and how long data is kept. The texts must state the same values that the software applies.

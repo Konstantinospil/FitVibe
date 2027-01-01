@@ -65,6 +65,11 @@ const todayUtc = new Date(
   Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()),
 ).toISOString();
 
+/** Always inside the last 30 days, whatever today is. */
+const thisMonthUtc = new Date(
+  Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1),
+).toISOString();
+
 const trends: api.ProgressTrends = {
   period: 30,
   from: new Date(Date.parse(todayUtc) - 30 * 86_400_000).toISOString(),
@@ -133,6 +138,8 @@ describe("Insights", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     mocked.summary.mockResolvedValue(summary);
     mocked.trends.mockResolvedValue(trends);
@@ -166,6 +173,8 @@ describe("Insights", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     renderPage();
 
@@ -256,7 +265,7 @@ describe("Insights", () => {
     mocked.trends.mockResolvedValue({
       ...trends,
       group_by: "month",
-      data: [{ date: "2026-11-01T00:00:00.000Z", sessions: 6, volume: 3000 }],
+      data: [{ date: thisMonthUtc, sessions: 6, volume: 3000 }],
     });
     renderPage();
     await screen.findByRole("table", { name: "insightsSurface.chart.sessionsDay" });

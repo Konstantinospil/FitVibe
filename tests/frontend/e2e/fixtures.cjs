@@ -20,22 +20,25 @@ const test = base.extend({
   // Test ownership: #557. A registered athlete per Playwright worker and athlete group.
   // Reuse only its verified session cookies in test-isolated browser contexts.
   // Explicit registration, 2FA, logout, and revocation tests use separate flows.
-  athleteAccount: [async ({ browser, athleteGroup }, use, workerInfo) => {
-    const setupPage = await browser.newPage();
-    try {
-      const account = await createFirstLoginAccount(setupPage, {
-        testId: `worker-athlete-${athleteGroup}-${workerInfo.parallelIndex}`,
-        retry: workerInfo.workerIndex,
-        repeatEachIndex: 0,
-      });
-      await ensureSeededOnboardingComplete(setupPage);
-      await ensureEssentialCookieConsent(setupPage);
-      const sessionCookies = await setupPage.context().cookies();
-      await use({ ...account, sessionCookies });
-    } finally {
-      await setupPage.close();
-    }
-  }, { scope: "worker" }],
+  athleteAccount: [
+    async ({ browser, athleteGroup }, use, workerInfo) => {
+      const setupPage = await browser.newPage();
+      try {
+        const account = await createFirstLoginAccount(setupPage, {
+          testId: `worker-athlete-${athleteGroup}-${workerInfo.parallelIndex}`,
+          retry: workerInfo.workerIndex,
+          repeatEachIndex: 0,
+        });
+        await ensureSeededOnboardingComplete(setupPage);
+        await ensureEssentialCookieConsent(setupPage);
+        const sessionCookies = await setupPage.context().cookies();
+        await use({ ...account, sessionCookies });
+      } finally {
+        await setupPage.close();
+      }
+    },
+    { scope: "worker" },
+  ],
   page: async ({ page }, use, testInfo) => {
     const diagnostics = watchBrowser(page);
     // Keep the real backend policy active. Forward the browser's consent-status
@@ -56,6 +59,8 @@ const test = base.extend({
             extendedForRateLimit = true;
           }
         },
+        // The answer holds the cookie dialog in the language of the app.
+        { "Accept-Language": await route.request().headerValue("accept-language") },
       );
       await route.fulfill({ response });
     });

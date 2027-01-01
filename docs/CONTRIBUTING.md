@@ -90,6 +90,7 @@ Every pull request should include:
 - Product or UX changes: update the PRD (`docs/1.Product_Requirements/1.Product_Requirements_Document.md`).
 - Technical changes: update the TDD (`docs/2.Technical_Design_Document/`) and regenerate any affected Mermaid diagrams stored under `docs/2.Technical_Design_Document/2.g.Diagrams/`.
 - Architecture decisions: add or update an ADR in `docs/2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/`.
+- Features: when a change affects what athletes see or can do, update the feature's document in [`docs/7.Features/`](7.Features/INDEX.md), if it has one.
 - Infrastructure updates: document in `infra/README.md` and any relevant policy under `infra/security/`.
 
 ---

@@ -1,4 +1,10 @@
 import { USER_CONSENTS_TABLE } from "../consent/tracking-consent.repository.js";
+import {
+  findPhases,
+  findSessions,
+  PROGRAM_VARIANTS_TABLE,
+  PROGRAMS_TABLE,
+} from "../programs/programs.repository.js";
 import { SHARE_LINKS_TABLE } from "../share-links/share-links.repository.js";
 import { FASTS_TABLE } from "../fasts/fasts.repository.js";
 import { JOURNAL_TABLE } from "../journal/journal.repository.js";
@@ -33,6 +39,7 @@ export const TABLES_NOT_EXPORTED: Readonly<Record<string, string>> = {
   app_settings_state: "work of an administrator; their own actions are in the activity",
   blacklist: "work of an administrator; their own actions are in the activity",
   legal_document_versions: "work of an administrator; their own actions are in the activity",
+  legal_draft_revisions: "work of a legal officer; their own actions are in the activity",
   parameter_versions: "work of a legal officer; their own actions are in the activity",
   translations: "work of an administrator; their own actions are in the activity",
 };
@@ -94,7 +101,7 @@ export async function collectUserMediaFiles(userId: string): Promise<ArchiveFile
   });
 }
 
-function cloneExportRows<T extends object>(rows: T[]): T[] {
+function cloneExportRows<T extends object>(rows: T[]): Array<{ [K in keyof T]: T[K] }> {
   return rows.map((row) => ({ ...row }));
 }
 
@@ -158,6 +165,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     bookmarks,
     reports,
     workouts,
+    programs,
     journal,
     fasts,
     trackingConsents,
@@ -195,6 +203,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     db<GenericRow>("session_bookmarks").where({ user_id: userId }),
     db<GenericRow>("feed_reports").where({ reporter_id: userId }),
     db<GenericRow>("workout_templates").where({ owner_id: userId }).orderBy("created_at", "asc"),
+    db<GenericRow>(PROGRAMS_TABLE).where({ owner_id: userId }).orderBy("created_at", "asc"),
     // FR-018. The day as text: a date column would be read in the server's time zone.
     db<GenericRow>(JOURNAL_TABLE)
       .where({ user_id: userId })
@@ -271,6 +280,16 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
         : Promise.resolve([]),
     ]);
 
+  const programIds = programs.map((program) => program.id as string);
+  const programVariants = await db<GenericRow>(PROGRAM_VARIANTS_TABLE)
+    .whereIn("program_id", programIds)
+    .orderBy(["program_id", "order_index"]);
+  const programVariantIds = programVariants.map((variant) => variant.id as string);
+  const [programPhases, programSessions] = await Promise.all([
+    findPhases(programVariantIds),
+    findSessions(programVariantIds),
+  ]);
+
   const mediaRows = await db<MediaRow>("media")
     .where({ owner_id: userId })
     .orderBy("created_at", "asc")
@@ -311,6 +330,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
     sessionSets: exerciseSets.length,
     plans: plans.length,
     workouts: workouts.length,
+    programs: programs.length,
     personalExercises: exercises.length,
     personalRecords: personalRecords.length,
     journal: journal.length,
@@ -344,7 +364,7 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
 
   return {
     meta: {
-      schemaVersion: "2.2.0",
+      schemaVersion: "2.3.0",
       exportedAt: new Date().toISOString(),
       recordCounts,
       // Why the data is processed, who receives it, how long it is kept and which
@@ -380,6 +400,12 @@ export async function collectUserData(userId: string): Promise<UserDataExportBun
       blocks: sessionBlocks,
       intake: sessionIntake,
       workouts,
+      programs: {
+        items: programs,
+        variants: programVariants,
+        phases: cloneExportRows(programPhases),
+        sessions: cloneExportRows(programSessions),
+      },
     },
     points: {
       total: totalPoints,

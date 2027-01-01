@@ -421,13 +421,13 @@ describe("Points Repository", () => {
       const mockExercises = [
         {
           id: "exercise-1",
-          type_code: "strength",
-          tags: ["upper-body", "chest"],
+          main_vibe: "strength",
+          second_vibe: null,
         },
         {
           id: "exercise-2",
-          type_code: "cardio",
-          tags: null,
+          main_vibe: "endurance",
+          second_vibe: "agility",
         },
       ];
 
@@ -438,8 +438,8 @@ describe("Points Repository", () => {
 
       expect(result).toBeInstanceOf(Map);
       expect(result.size).toBe(2);
-      expect(result.get("exercise-1")?.type_code).toBe("strength");
-      expect(result.get("exercise-2")?.type_code).toBe("cardio");
+      expect(result.get("exercise-1")).toEqual(mockExercises[0]);
+      expect(result.get("exercise-2")).toEqual(mockExercises[1]);
       expect(newBuilder.whereIn).toHaveBeenCalledWith("id", exerciseIds);
     });
 
@@ -599,10 +599,9 @@ describe("Points Repository", () => {
         user_id: userId,
         is_active: true,
       });
-      expect(builders.badges.whereRaw).toHaveBeenCalledWith(
-        "jsonb_exists(metadata, ?)",
-        ["session_id"],
-      );
+      expect(builders.badges.whereRaw).toHaveBeenCalledWith("jsonb_exists(metadata, ?)", [
+        "session_id",
+      ]);
       expect(builders.badges.update).toHaveBeenCalledWith(
         expect.objectContaining({
           is_active: false,
@@ -732,5 +731,4 @@ describe("Points Repository", () => {
       ]);
     });
   });
-
 });

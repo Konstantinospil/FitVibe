@@ -62,11 +62,8 @@ describe("measurements service", () => {
         description: null,
         unit_type: "weight",
         granularity: "kg",
-        measurement_system: "metric",
-        min_value_metric: null,
-        max_value_metric: null,
-        min_value_imperial: null,
-        max_value_imperial: null,
+        min_value: null,
+        max_value: null,
         is_default: false,
         derived_from_a_id: null,
         derived_from_b_id: null,
@@ -82,11 +79,8 @@ describe("measurements service", () => {
         description: null,
         unit_type: "ratio",
         granularity: "ratio",
-        measurement_system: "metric",
-        min_value_metric: null,
-        max_value_metric: null,
-        min_value_imperial: null,
-        max_value_imperial: null,
+        min_value: null,
+        max_value: null,
         is_default: true,
         derived_from_a_id: "attr-1",
         derived_from_b_id: "attr-3",
@@ -102,11 +96,8 @@ describe("measurements service", () => {
         description: null,
         unit_type: "count",
         granularity: "count",
-        measurement_system: "metric",
-        min_value_metric: null,
-        max_value_metric: null,
-        min_value_imperial: null,
-        max_value_imperial: null,
+        min_value: null,
+        max_value: null,
         is_default: false,
         derived_from_a_id: null,
         derived_from_b_id: null,
@@ -156,7 +147,6 @@ describe("measurements service", () => {
         label: " ",
         unitType: "length",
         granularity: "cm",
-        measurementSystem: "metric",
       }),
     ).rejects.toMatchObject({ code: "MEASUREMENT_LABEL_REQUIRED" });
 
@@ -167,7 +157,6 @@ describe("measurements service", () => {
         label: "Height",
         unitType: "length",
         granularity: "cm",
-        measurementSystem: "metric",
       }),
     ).rejects.toMatchObject({ code: "MEASUREMENT_DUPLICATE" });
   });
@@ -184,7 +173,6 @@ describe("measurements service", () => {
         ...names,
         unitType: "weight",
         granularity: "kg",
-        measurementSystem: "metric",
       }),
     ).rejects.toMatchObject({ status: 409, code: "MEASUREMENT_DUPLICATE" });
     expect(getAttributeByKey).toHaveBeenCalledWith("bio", "weight_kg", expect.anything());
@@ -202,11 +190,8 @@ describe("measurements service", () => {
       description: null,
       unit_type: "length",
       granularity: "cm",
-      measurement_system: "metric",
-      min_value_metric: 100,
-      max_value_metric: 200,
-      min_value_imperial: 39.37,
-      max_value_imperial: 78.74,
+      min_value: 100,
+      max_value: 200,
       is_default: false,
       derived_from_a_id: null,
       derived_from_b_id: null,
@@ -219,7 +204,6 @@ describe("measurements service", () => {
       label: "Height",
       unitType: "length",
       granularity: "cm",
-      measurementSystem: "metric",
       minValue: 100,
       maxValue: 200,
     });
@@ -232,11 +216,8 @@ describe("measurements service", () => {
         normalized_key: "height",
         unit_type: "length",
         granularity: "cm",
-        measurement_system: "metric",
-        min_value_metric: 100,
-        max_value_metric: 200,
-        min_value_imperial: expect.closeTo(39.3701, 3),
-        max_value_imperial: expect.closeTo(78.7402, 3),
+        min_value: 100,
+        max_value: 200,
       }),
       expect.anything(),
     );
@@ -260,42 +241,49 @@ describe("measurements service", () => {
         normalizedKey: "height",
         unitType: "length",
         granularity: "cm",
-        measurementSystem: "metric",
       },
     });
   });
 
   it.each([
-    ["weight", "kg", "metric", [20, 400], [20, 400], [44.0925, 881.849]],
-    ["weight", "lb", "imperial", [44, 880], [19.9581, 399.161], [44, 880]],
-    ["percentage", "percent", "metric", [1, 80], [1, 80], [1, 80]],
-    ["count", "count", "imperial", [0, 100], [0, 100], [0, 100]],
-  ] as const)(
-    "keeps both ranges of one %s definition in %s (US-21.1-AC02)",
-    async (unitType, granularity, measurementSystem, [minValue, maxValue], metric, imperial) => {
-      jest.mocked(getAttributeByNormalizedKey).mockResolvedValue(null);
-      jest.mocked(insertAttribute).mockResolvedValue("attr-1");
-      jest.mocked(getAttributeById).mockResolvedValue({ id: "attr-1" } as never);
-      jest.mocked(insertAttribute).mockClear();
+    ["weight", "kg"],
+    ["volume", "l"],
+    // Other kinds have no imperial counterpart, so their unit is free.
+    ["count", "reps"],
+  ] as const)("keeps the range of a %s definition in %s", async (unitType, granularity) => {
+    jest.mocked(getAttributeByNormalizedKey).mockResolvedValue(null);
+    jest.mocked(getAttributeById).mockResolvedValue({ id: "attr-1" } as never);
+    jest.mocked(insertAttribute).mockReset().mockResolvedValue("attr-1");
 
-      await createMeasurementAttribute("bio", "user-1", {
-        label: "Range",
-        unitType,
-        granularity,
-        measurementSystem,
-        minValue,
-        maxValue,
-      });
+    await createMeasurementAttribute("bio", "user-1", {
+      label: "Range",
+      unitType,
+      granularity,
+      minValue: 20,
+      maxValue: 400,
+    });
 
-      expect(insertAttribute).toHaveBeenCalledTimes(1);
-      expect(jest.mocked(insertAttribute).mock.calls[0][1]).toMatchObject({
-        min_value_metric: expect.closeTo(metric[0], 2),
-        max_value_metric: expect.closeTo(metric[1], 2),
-        min_value_imperial: expect.closeTo(imperial[0], 2),
-        max_value_imperial: expect.closeTo(imperial[1], 2),
-      });
-    },
-  );
+    expect(jest.mocked(insertAttribute).mock.calls).toEqual([
+      [
+        "bio",
+        expect.objectContaining({ granularity, min_value: 20, max_value: 400 }),
+        expect.anything(),
+      ],
+    ]);
+  });
+
+  it.each([
+    ["length", "in"],
+    ["weight", "lb"],
+    ["weight", "st"],
+    ["volume", "gal"],
+  ] as const)("refuses a %s definition in %s: values are metric", async (unitType, granularity) => {
+    jest.mocked(insertAttribute).mockClear();
+    await expect(
+      createMeasurementAttribute("bio", "user-1", { label: "Imperial", unitType, granularity }),
+    ).rejects.toMatchObject({ status: 400, code: "MEASUREMENT_UNIT_INVALID" });
+    expect(insertAttribute).not.toHaveBeenCalled();
+  });
 
   it("rejects derived measurements without valid sources", async () => {
     jest.mocked(getAttributeByNormalizedKey).mockResolvedValue(null);
@@ -305,7 +293,6 @@ describe("measurements service", () => {
         label: "ratio",
         unitType: "ratio",
         granularity: "ratio",
-        measurementSystem: "metric",
         derivedOperator: "ratio",
         derivedFromAId: "a",
         derivedFromBId: "a",
@@ -320,7 +307,6 @@ describe("measurements service", () => {
         label: "ratio",
         unitType: "ratio",
         granularity: "ratio",
-        measurementSystem: "metric",
         derivedOperator: "ratio",
         derivedFromAId: "a",
         derivedFromBId: "b",
@@ -340,7 +326,6 @@ describe("measurements service", () => {
         label: "ratio of a ratio",
         unitType: "ratio",
         granularity: "ratio",
-        measurementSystem: "metric",
         derivedOperator: "ratio",
         derivedFromAId: "a",
         derivedFromBId: "b",
@@ -364,11 +349,8 @@ describe("measurements service", () => {
       description: null,
       unit_type: "ratio",
       granularity: "ratio",
-      measurement_system: "metric",
-      min_value_metric: null,
-      max_value_metric: null,
-      min_value_imperial: null,
-      max_value_imperial: null,
+      min_value: null,
+      max_value: null,
       is_default: false,
       derived_from_a_id: "a",
       derived_from_b_id: "b",
@@ -389,11 +371,8 @@ describe("measurements service", () => {
       description: null,
       unit_type: "weight",
       granularity: "kg",
-      measurement_system: "metric",
-      min_value_metric: 5,
-      max_value_metric: 15,
-      min_value_imperial: null,
-      max_value_imperial: null,
+      min_value: 5,
+      max_value: 15,
       is_default: false,
       derived_from_a_id: null,
       derived_from_b_id: null,
@@ -420,11 +399,8 @@ describe("measurements service", () => {
       description: null,
       unit_type: "count",
       granularity: "count",
-      measurement_system: "metric",
-      min_value_metric: null,
-      max_value_metric: null,
-      min_value_imperial: null,
-      max_value_imperial: null,
+      min_value: null,
+      max_value: null,
       is_default: false,
       derived_from_a_id: null,
       derived_from_b_id: null,
@@ -447,11 +423,8 @@ describe("measurements service", () => {
       description: null,
       unit_type: "weight",
       granularity: "kg",
-      measurement_system: "metric",
-      min_value_metric: 5,
-      max_value_metric: 15,
-      min_value_imperial: null,
-      max_value_imperial: null,
+      min_value: 5,
+      max_value: 15,
       is_default: false,
       derived_from_a_id: null,
       derived_from_b_id: null,

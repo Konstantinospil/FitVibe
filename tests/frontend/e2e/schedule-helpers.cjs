@@ -71,7 +71,7 @@ async function createExercise(page, name) {
   const response = await retryRateLimitedMutation(
     () =>
       request.post(`${APPLICATION_ORIGIN}/api/v1/exercises`, {
-        data: { name, type_code: "strength" },
+        data: { name, measure: "repetition", main_vibe: "strength" },
         headers: { Origin: APPLICATION_ORIGIN, "X-CSRF-Token": csrfToken },
       }),
     "create exercise",

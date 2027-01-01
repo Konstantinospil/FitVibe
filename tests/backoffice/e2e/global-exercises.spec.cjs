@@ -4,23 +4,21 @@ const { json, mockAdminSession } = require("./admin-session.cjs");
 const exercise = (id, name) => ({
   id,
   name,
-  type_code: "strength",
+  measure: "repetition",
+  main_vibe: "strength",
+  second_vibe: "endurance",
   owner_id: null,
-  muscle_group: "legs",
-  equipment: "barbell",
-  tags: ["squat", "tempo"],
+  main_body_part: "legs",
+  auxiliary_body_part: null,
+  equipment: ["barbell"],
   description_en: "Four seconds down.",
-  met_value: 5.5,
-  seconds_per_rep: 6,
+  distance_profile: null,
   archived_at: null,
 });
 
 /** `/exercises` as the API answers it (US-2.4); returns the write requests. */
 async function mockCatalogue(page, exercises) {
   const writes = [];
-  await page.route("**/api/v1/exercise-types", (route) =>
-    route.fulfill(json([{ code: "strength", name: "Strength" }])),
-  );
   await page.route(/\/api\/v1\/exercises(\/[^?]+)?(\?.*)?$/, (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -65,24 +63,28 @@ test.describe("Global exercises", () => {
 
     const form = page.locator("form").filter({ has: page.getByRole("heading", { level: 2 }) });
     await form.getByLabel("Name").fill("Tempo Squat");
-    await form.getByLabel("Type").selectOption("strength");
+    await form.getByLabel("Type").selectOption("Repetitions");
+    await form.getByLabel("Main Vibe").selectOption("Strength");
     await form.getByRole("button", { name: "Add exercise" }).click();
     await expect(form.getByRole("alert")).toHaveText(/already exists/);
 
     await form.getByLabel("Name").fill("Box Jump");
-    await form.getByLabel("Tags").fill("jump, , power");
+    await form.getByLabel("Add equipment").selectOption("Bench");
+    await form.getByLabel("Add equipment").selectOption("Box or step");
+    await form.getByRole("button", { name: "Remove Bench" }).click();
     await form.getByRole("button", { name: "Add exercise" }).click();
     await expect(page.getByRole("rowheader", { name: "Box Jump" })).toBeVisible();
     await expect(form.getByLabel("Name")).toHaveValue("");
     expect(writes.at(-1).body).toEqual({
       name: "Box Jump",
-      type_code: "strength",
-      muscle_group: null,
-      equipment: null,
-      tags: ["jump", "power"],
+      measure: "repetition",
+      main_vibe: "strength",
+      second_vibe: null,
+      main_body_part: null,
+      auxiliary_body_part: null,
+      equipment: ["box"],
       description_en: null,
-      met_value: null,
-      seconds_per_rep: null,
+      distance_profile: null,
       owner_id: null,
     });
   });
@@ -94,8 +96,10 @@ test.describe("Global exercises", () => {
 
     await expect(page.getByRole("heading", { name: "Edit Tempo Squat" })).toBeFocused();
     await expect(page.getByLabel("Description", { exact: true })).toHaveValue("Four seconds down.");
-    await expect(page.getByLabel(/^Tags/)).toHaveValue("squat, tempo");
-    await page.getByLabel(/^Effort/).fill("6");
+    await expect(page.getByRole("button", { name: "Remove Barbell" })).toBeVisible();
+    await expect(page.getByLabel("Second Vibe")).toHaveValue("endurance");
+    // The second Vibe never repeats the main one.
+    await page.getByLabel("Main Vibe").selectOption("Endurance");
     await page.getByRole("button", { name: "Save changes" }).click();
 
     await expect(page.getByText("Exercise saved.")).toBeVisible();
@@ -103,7 +107,11 @@ test.describe("Global exercises", () => {
       expect.objectContaining({
         method: "PUT",
         id: "squat",
-        body: expect.objectContaining({ name: "Tempo Squat", met_value: 6, seconds_per_rep: 6 }),
+        body: expect.objectContaining({
+          name: "Tempo Squat",
+          main_vibe: "endurance",
+          second_vibe: null,
+        }),
       }),
     ]);
   });

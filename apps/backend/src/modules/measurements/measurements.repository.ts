@@ -1,11 +1,7 @@
 import crypto from "node:crypto";
 import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
-import type {
-  DerivedOperator,
-  MeasurementSystem,
-  MeasurementUnitType,
-} from "./measurements.types.js";
+import type { DerivedOperator, MeasurementUnitType } from "./measurements.types.js";
 
 export interface MeasurementAttributeRow {
   id: string;
@@ -15,11 +11,8 @@ export interface MeasurementAttributeRow {
   description: string | null;
   unit_type: MeasurementUnitType;
   granularity: string;
-  measurement_system: MeasurementSystem;
-  min_value_metric: number | string | null;
-  max_value_metric: number | string | null;
-  min_value_imperial: number | string | null;
-  max_value_imperial: number | string | null;
+  min_value: number | string | null;
+  max_value: number | string | null;
   is_default: boolean;
   derived_from_a_id: string | null;
   derived_from_b_id: string | null;

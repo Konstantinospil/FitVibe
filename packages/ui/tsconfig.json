@@ -12,6 +12,9 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "strict": true,
+    "paths": {
+      "@fitvibe/contracts": ["../types/src/contracts.d.ts"]
+    },
     "types": ["react", "react-dom"] // ✅ Add React type definitions
   },
   "include": ["src"]

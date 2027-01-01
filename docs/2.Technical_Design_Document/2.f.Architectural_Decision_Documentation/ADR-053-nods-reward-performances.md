@@ -1,11 +1,13 @@
 # ADR-053: Nods reward the athlete's performance
 
 **Date:** 2026-12-03
-**Status:** Accepted
+**Status:** Accepted; §1 and §2 amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** FR-011 (Sharing & Community, SILVER), E3, US-3.3, ADR-048 (Share and clone scope), ADR-052 (reusable workouts), Issues #361, #273, #366, `apps/backend/src/db/migrations/202608310008_create_social.ts`, `apps/backend/src/modules/feed/`
 
 ---
+
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** a nod is an acknowledgement and a bookmark in one. Exercises, workouts and programs in the Library can be nodded too, but only nods on shared performances count for the Billboard, so §3 is unchanged. Not built yet (US-3.12).
 
 ## Context
 

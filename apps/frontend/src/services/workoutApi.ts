@@ -1,19 +1,24 @@
+import type { ExerciseMeasure } from "@fitvibe/contracts";
 import { apiClient } from "./httpApi";
+import type { DistanceProfile } from "../lib/units/distance";
 import type { SessionBlock, SessionSetPlannedValues, SessionWithExercises } from "./sessionApi";
 
 /** Reusable workouts in the Library (ADR-052, US-4.6). */
 export type WorkoutVisibility = "private" | "public";
-export type WorkoutListScope = "mine" | "public";
+export type WorkoutListScope = "mine" | "public" | "global";
 
 export interface WorkoutCard {
   id: string;
   name: string;
   visibility: WorkoutVisibility;
-  owner: { id: string; username: string; displayName: string };
+  /** Null for a global workout, which belongs to everyone (ADR-086). */
+  owner: { id: string; username: string; displayName: string } | null;
+  /** What a global workout is about. */
+  description: string | null;
   isOwner: boolean;
   plannedDurationMin: number;
   exerciseCount: number;
-  /** Exercise type codes the workout trains; mapped to Vibes for display. */
+  /** The main Vibes of its exercises. */
   typeCodes: string[];
   createdAt: string;
   updatedAt: string;
@@ -27,6 +32,8 @@ export interface WorkoutDetail extends WorkoutCard {
     name: string | null;
     typeCode: string | null;
     blockId: string | null;
+    distanceProfile?: DistanceProfile | null;
+    measure?: ExerciseMeasure | null;
     sets: Array<{ order: number; planned: SessionSetPlannedValues | null }>;
   }>;
   blocks: SessionBlock[];

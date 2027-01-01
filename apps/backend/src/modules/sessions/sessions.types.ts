@@ -1,4 +1,6 @@
 import type {
+  DistanceProfile,
+  ExerciseMeasure,
   SessionCompletionOutcome as SharedSessionCompletionOutcome,
   SessionBlockKind as SharedSessionBlockKind,
   SessionExerciseStatus as SharedSessionExerciseStatus,
@@ -98,7 +100,7 @@ export interface SessionExerciseAttributesInput {
   sets?: number | null;
   reps?: number | null;
   load?: number | null;
-  distance?: number | null;
+  distance_m?: number | null;
   duration?: string | null;
   rpe?: number | null;
   rest?: string | null;
@@ -166,6 +168,8 @@ export interface CreateSessionDTO {
   notes?: string | null;
   /** Only with status "completed" (ADR-044). */
   result_note?: string | null;
+  /** Energy used, in kilocalories; only with status "completed" (ADR-086). */
+  calories?: number | null;
   recurrence_rule?: string | null;
   exercises?: SessionExerciseInput[];
   /** ADR-046: interval and circuit blocks; only together with exercises. */
@@ -239,7 +243,7 @@ export interface SessionExerciseAttributes {
   sets?: number | null;
   reps?: number | null;
   load?: number | null;
-  distance?: number | null;
+  distance_m?: number | null;
   duration?: string | null;
   rpe?: number | null;
   rest?: string | null;
@@ -278,6 +282,10 @@ export interface SessionExercise {
   session_id: string;
   exercise_id?: string | null;
   exercise_name?: string | null; // Snapshot of exercise name at time of session creation
+  /** ADR-083: the units that suit the exercise; null without one. Read-only. */
+  distance_profile?: DistanceProfile | null;
+  /** ADR-085: how the exercise is measured; null once it is deleted. Read-only. */
+  measure?: ExerciseMeasure | null;
   order_index: number;
   status: SessionExerciseStatus;
   source: SessionSetSource;

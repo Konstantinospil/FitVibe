@@ -577,12 +577,6 @@
       "exercise": "Übung auswählen",
       "noTrainingPlan": "Kein Trainingsplan"
     },
-    "metrics": {
-      "caloriesPerMinute": "Kalorien / Minute",
-      "duration": "Dauer",
-      "calories": "Kalorien",
-      "unavailable": "Nicht verfügbar"
-    },
     "empty": {
       "activity": "Wähle eine Übung aus, um das Workout aufzubauen.",
       "overview": "Keine Übungen hinzugefügt."
@@ -630,7 +624,7 @@
     "load": "Gewicht: {{value}} kg",
     "loadLb": "Gewicht: {{value}} lb",
     "duration": "Dauer: {{value}} s",
-    "distance": "Strecke: {{value}} m",
+    "distanceIn": "Strecke: {{value}} {{unit}}",
     "rpe": "RPE: {{value}}",
     "heartRate": "Herzfrequenz: {{value}} bpm",
     "rest": "Pause: {{value}} s",
@@ -642,7 +636,6 @@
     "pointsPending": "Punkte werden verarbeitet.",
     "sets": "Sätze: {{value}}",
     "plannedDuration": "Geplante Dauer: {{value}}",
-    "plannedDistance": "Geplante Strecke: {{value}}",
     "plannedRest": "Geplante Pause: {{value}}",
     "skipped": "Übersprungen",
     "target": "Ziel: {{value}}",
@@ -700,11 +693,14 @@
     },
     "filters": {
       "search": "Übungen suchen",
-      "type": "Typ",
-      "allTypes": "Alle Typen",
-      "muscleGroup": "Muskelgruppe",
+      "measure": "Typ",
+      "allMeasures": "Alle Typen",
+      "vibe": "Vibe",
+      "allVibes": "Alle Vibes",
+      "bodyArea": "Körperbereich",
+      "allAreas": "Alle Bereiche",
       "equipment": "Ausrüstung",
-      "tags": "Tags"
+      "allEquipment": "Jede Ausrüstung"
     },
     "states": {
       "loading": "Übungen werden geladen…",
@@ -724,34 +720,11 @@
       "description": "{{name}} archivieren? Die Übung verschwindet aus aktiven Auswahllisten, bleibt aber im Verlauf erhalten.",
       "error": "Die Übung konnte nicht archiviert werden."
     },
-    "creator": {
-      "titleCreate": "Übung erstellen",
-      "titleEdit": "Übung bearbeiten",
-      "description": "Eine eigene Übung erstellen oder aktualisieren.",
-      "fields": {
-        "name": "Name",
-        "type": "Typ",
-        "selectType": "Typ auswählen",
-        "muscleGroup": "Primäre Muskelgruppe",
-        "equipment": "Ausrüstung",
-        "tags": "Tags",
-        "tagsPlaceholder": "kraft, langhantel, beine",
-        "description": "Beschreibung",
-        "public": "Diese Übung öffentlich machen",
-        "metValue": "MET-Wert",
-        "secondsPerRep": "Sekunden pro Wiederholung"
-      },
-      "errors": {
-        "required": "Name und Typ sind erforderlich.",
-        "create": "Die Übung konnte nicht erstellt werden.",
-        "update": "Die Übung konnte nicht aktualisiert werden.",
-        "types": "Übungstypen konnten nicht geladen werden."
-      }
-    },
     "workouts": {
       "scopeLabel": "Workouts anzeigen",
       "scope": {
         "mine": "Meine Workouts",
+        "global": "Global",
         "public": "Öffentlich"
       },
       "visibility": {
@@ -775,7 +748,8 @@
         "error": "Die Workouts konnten nicht geladen werden.",
         "empty": {
           "mine": "Noch keine gespeicherten Workouts. Öffne eine deiner Einheiten und wähle Als Workout speichern.",
-          "public": "Noch keine öffentlichen Workouts."
+          "public": "Noch keine öffentlichen Workouts.",
+          "global": "Es gibt noch keine globalen Workouts."
         }
       },
       "details": {
@@ -823,7 +797,8 @@
       "startTime": "Startzeit",
       "weight": "Gewicht (kg)",
       "weightLb": "Gewicht (lb)",
-      "distance": "Strecke (Meter)",
+      "distanceAmount": "Strecke",
+      "distanceUnit": "Einheit der Strecke",
       "rpe": "Anstrengung (RPE 1–10)",
       "heartRate": "Herzfrequenz (bpm, optional)"
     },
@@ -927,12 +902,16 @@
   },
   "workoutResult": {
     "title": "Wie es lief",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "saveError": "Das konnte nicht gespeichert werden. Versuche es noch einmal.",
     "note": {
       "label": "Trainingsnotiz",
-      "placeholder": "Wie hat es sich angefühlt? Was willst du dir fürs nächste Mal merken?",
-      "save": "Notiz speichern",
-      "saved": "Notiz gespeichert.",
-      "saveError": "Die Notiz konnte nicht gespeichert werden. Versuche es noch einmal."
+      "placeholder": "Wie hat es sich angefühlt? Was willst du dir fürs nächste Mal merken?"
+    },
+    "calories": {
+      "label": "Verbrannte Kalorien (kcal, optional)",
+      "invalid": "Gib ganze Kilokalorien von 1 bis {{max}} ein oder lass das Feld leer."
     },
     "photo": {
       "label": "Foto",
@@ -1170,5 +1149,13 @@
       "WEIGHT_IMPORT_TOO_LONG": "Die Datei ist zu lang. Teile sie in kleinere Dateien auf.",
       "failed": "Die Datei konnte nicht verarbeitet werden. Versuche es erneut."
     }
+  },
+  "bodyMap": {
+    "open": "Am Körper auswählen",
+    "title": "Körperbereich auswählen",
+    "hint": "Tippe auf die Zeichnung oder nutze die Liste.",
+    "done": "Übungen anzeigen",
+    "front": "Vorderseite",
+    "back": "Rückseite"
   }
 }

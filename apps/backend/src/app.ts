@@ -20,7 +20,6 @@ import { asyncHandler } from "./utils/async-handler.js";
 
 import { authRouter } from "./api/auth.routes.js";
 import { usersRouter } from "./api/users.routes.js";
-import { exerciseTypesRouter } from "./api/exerciseTypes.routes.js";
 import { exercisesRouter } from "./api/exercises.routes.js";
 import { sessionsRouter } from "./api/sessions.routes.js";
 import { plansRouter } from "./api/plans.routes.js";
@@ -30,6 +29,7 @@ import { feedRouter } from "./api/feed.routes.js";
 import { journalRouter } from "./api/journal.routes.js";
 import { fastsRouter } from "./api/fasts.routes.js";
 import { shareLinksRouter } from "./api/share-links.routes.js";
+import { programsRouter } from "./api/programs.routes.js";
 import { workoutsRouter } from "./api/workouts.routes.js";
 import { adminRouter } from "./api/admin.routes.js";
 import { contactRouter } from "./api/contact.routes.js";
@@ -197,11 +197,11 @@ apiRouter.get("/csrf-token", csrfTokenRoute);
 
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/users", usersRouter);
-apiRouter.use("/exercise-types", exerciseTypesRouter);
 apiRouter.use("/exercises", exercisesRouter);
 apiRouter.use("/sessions", sessionsRouter);
 apiRouter.use("/plans", plansRouter);
 apiRouter.use("/workouts", workoutsRouter);
+apiRouter.use("/programs", programsRouter);
 apiRouter.use("/share-links", shareLinksRouter);
 apiRouter.use("/journal", journalRouter);
 apiRouter.use("/fasts", fastsRouter);

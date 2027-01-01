@@ -11,13 +11,14 @@ import { SetMetricInputFields } from "../components/composites/SetMetricInputFie
 import { RetryErrorPanel, StatusPanel } from "../components/composites/StatusPanel";
 import { TrainingPanel } from "../components/composites/TrainingSurface";
 import { WorkoutTimeFields } from "../components/composites/WorkoutTimeFields";
-import { useLoadUnit } from "../hooks/useLoadUnit";
 import { useCurrentUserId } from "../lib/auth/useCurrentUserId";
 import {
+  distanceInUnit,
   EMPTY_SET_INPUTS,
   fieldFor,
   invalidMetric,
   labelKeyFor,
+  setFieldsFor,
   type SetMetricInputs,
 } from "../lib/forms/setMetrics";
 import {
@@ -29,7 +30,9 @@ import {
 } from "../lib/sessions/correction";
 import { sessionPath, sessionQueryKey } from "../lib/sessions/sessionPaths";
 import { readWorkoutTime } from "../lib/sessions/workoutTime";
-import type { LoadUnit } from "../lib/units/load";
+import type { DistanceUnit } from "../lib/units/distance";
+import { distanceUnitFor, rememberDistanceUnit } from "../lib/units/exerciseDistanceUnit";
+import { useSetUnits } from "../lib/units/useSetUnits";
 import { generateIdempotencyKey } from "../utils/idempotency";
 import { apiErrorCode } from "../services/httpApi";
 import {
@@ -39,9 +42,13 @@ import {
   type SessionWithExercises,
 } from "../services/sessionApi";
 
-type CorrectionFormProps = { session: SessionWithExercises; loadUnit: LoadUnit };
+type CorrectionFormProps = {
+  session: SessionWithExercises;
+  units: Pick<ReturnType<typeof useSetUnits>, "loadUnit" | "system" | "unitsFor">;
+};
 
-const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, loadUnit }) => {
+const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, units }) => {
+  const { loadUnit, system, unitsFor } = units;
   // Differences count from the workout as it was opened, also if the cache gets a newer one.
   const [session] = useState(opened);
   const { t } = useTranslation();
@@ -58,7 +65,7 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, loadUn
   const [storedTime] = useState(() => correctionTime(session));
   const [when, setWhen] = useState(storedTime);
   const [exercises, setExercises] = useState<ExerciseDraft[]>(() =>
-    correctionDraft(session, loadUnit, t("workoutEditor.exerciseFallback")),
+    correctionDraft(session, unitsFor, t("workoutEditor.exerciseFallback")),
   );
   const [message, setMessage] = useState<string | null>(null);
   const catalog = useExerciseCatalog({ enabled: true, source: "correction" });
@@ -100,6 +107,29 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, loadUn
       ...exercise,
       sets: exercise.sets.map((set) => (set.key === setKey ? { ...set, ...patch } : set)),
     }));
+  const changeDistanceUnit = (exercise: ExerciseDraft, unit: DistanceUnit) => {
+    rememberDistanceUnit(
+      { id: exercise.exerciseId, profile: exercise.distanceProfile },
+      system,
+      unit,
+    );
+    updateExercise(exercise.key, (current) => ({
+      ...current,
+      distanceUnit: unit,
+      sets: current.sets.map((set) => ({
+        ...set,
+        inputs: {
+          ...set.inputs,
+          distance_m: distanceInUnit(
+            set.inputs.distance_m,
+            set.stored?.distance_m,
+            current.distanceUnit,
+            unit,
+          ),
+        },
+      })),
+    }));
+  };
   const newSet = (inputs: SetMetricInputs = EMPTY_SET_INPUTS): SetDraft => ({
     key: newKey(),
     stored: null,
@@ -130,7 +160,7 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, loadUn
             t("logSurface.errors.invalidSet", {
               exercise: exercise.name,
               number: index + 1,
-              field: t(labelKeyFor(fieldFor(metric), loadUnit)),
+              field: t(labelKeyFor(fieldFor(metric), { load: loadUnit })),
             }),
           );
           return;
@@ -207,7 +237,9 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, loadUn
                     )}
                     <SetMetricInputFields
                       inputs={set.inputs}
-                      loadUnit={loadUnit}
+                      fields={setFieldsFor(exercise.measure, exercise.timed)}
+                      units={{ load: loadUnit, distance: exercise.distanceUnit }}
+                      onDistanceUnitChange={(unit) => changeDistanceUnit(exercise, unit)}
                       disabled={!set.done && !set.removable}
                       onChange={(metric, value) =>
                         // Filling in a set without a target records it, also if it was skipped.
@@ -269,8 +301,15 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, loadUn
                 rowId: null,
                 exerciseId: exercise.id,
                 name: exercise.name,
+                distanceProfile: exercise.distance_profile,
+                measure: exercise.measure,
+                distanceUnit: distanceUnitFor(
+                  { id: exercise.id, profile: exercise.distance_profile },
+                  system,
+                ),
                 removable: true,
                 inBlock: false,
+                timed: false,
                 sets: [newSet()],
               },
             ]);
@@ -291,7 +330,7 @@ const CorrectWorkout: React.FC = () => {
   const { id = "" } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const userId = useCurrentUserId();
-  const { unit, ready } = useLoadUnit();
+  const units = useSetUnits();
   const query = useQuery({
     queryKey: sessionQueryKey(id),
     queryFn: () => getSession(id),
@@ -318,8 +357,8 @@ const CorrectWorkout: React.FC = () => {
           onRetry={() => void query.refetch()}
           isRetrying={query.isFetching}
         />
-      ) : session && ready && query.isFetchedAfterMount ? (
-        <CorrectionForm key={session.id} session={session} loadUnit={unit} />
+      ) : session && units.ready && query.isFetchedAfterMount ? (
+        <CorrectionForm key={session.id} session={session} units={units} />
       ) : (
         <StatusPanel kind="loading">{t("loading.app")}</StatusPanel>
       )}

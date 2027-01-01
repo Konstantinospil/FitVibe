@@ -91,8 +91,8 @@ describe("Exercise Repository", () => {
       expect(result.offset).toBe(0);
     });
 
-    it("should filter by type_code", async () => {
-      const query: ExerciseQuery = { type_code: "strength" };
+    it("should filter by measure", async () => {
+      const query: ExerciseQuery = { measure: "repetition" };
 
       mockDb("exercises");
       if (queryBuilders["exercises"]) {
@@ -107,7 +107,7 @@ describe("Exercise Repository", () => {
 
       await exerciseRepository.listExercises(userId, query, false);
 
-      expect(queryBuilders["exercises"]?.andWhere).toHaveBeenCalledWith("type_code", "strength");
+      expect(queryBuilders["exercises"]?.andWhere).toHaveBeenCalledWith("measure", "repetition");
     });
 
     it("should apply admin ownership filter", async () => {
@@ -135,10 +135,17 @@ describe("Exercise Repository", () => {
       const mockExercise: Exercise = {
         id: exerciseId,
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
+        second_vibe: null,
+        main_body_part: null,
+        auxiliary_body_part: null,
+        equipment: [],
+        distance_profile: null,
+        description_en: null,
+        description_de: null,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -149,7 +156,7 @@ describe("Exercise Repository", () => {
 
       const result = await exerciseRepository.getExercise(exerciseId, userId);
 
-      expect(result).toEqual({ ...mockExercise, met_value: null, seconds_per_rep: null });
+      expect(result).toEqual(mockExercise);
       expect(queryBuilders["exercises"]?.where).toHaveBeenCalledWith({ id: exerciseId });
     });
   });
@@ -159,10 +166,17 @@ describe("Exercise Repository", () => {
       const exerciseData: Exercise = {
         id: exerciseId,
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
+        second_vibe: null,
+        main_body_part: null,
+        auxiliary_body_part: null,
+        equipment: [],
+        distance_profile: null,
+        description_en: null,
+        description_de: null,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -213,10 +227,17 @@ describe("Exercise Repository", () => {
       const mockExercise: Exercise = {
         id: exerciseId,
         name: "Test Exercise",
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
+        second_vibe: null,
+        main_body_part: null,
+        auxiliary_body_part: null,
+        equipment: [],
+        distance_profile: null,
+        description_en: null,
+        description_de: null,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
@@ -227,7 +248,7 @@ describe("Exercise Repository", () => {
 
       const result = await exerciseRepository.getExerciseRaw(exerciseId);
 
-      expect(result).toEqual({ ...mockExercise, met_value: null, seconds_per_rep: null });
+      expect(result).toEqual(mockExercise);
       expect(queryBuilders["exercises"]?.where).toHaveBeenCalledWith({ id: exerciseId });
     });
   });

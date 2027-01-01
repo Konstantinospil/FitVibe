@@ -216,12 +216,7 @@ const accessibilityPages = [
 ];
 
 const supportedLocales = ["en", "de", "es", "fr", "el"];
-const cookieMessages = Object.fromEntries(
-  supportedLocales.map((locale) => [
-    locale,
-    require(`../../../apps/frontend/src/i18n/locales/${locale}/cookie.json`),
-  ]),
-);
+const cookieMessages = require("../../../apps/backend/src/db/fixtures/legal-texts/cookie.json");
 
 const localeMessages = Object.fromEntries(
   supportedLocales.map((locale) => [

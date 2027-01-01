@@ -1,8 +1,9 @@
+import { APP_LANGUAGES } from "../../config/languages.js";
 import type { Request, Response } from "express";
 import { readRouteParam, requireUser } from "../../utils/http.js";
 import { z } from "zod";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
-import { ADMIN_CREATABLE_ROLES } from "./users.types.js";
+import { ADMIN_CREATABLE_ROLES, BODY_WEIGHT_UNITS, LOAD_UNITS } from "./users.types.js";
 import {
   getMe,
   listAll,
@@ -80,8 +81,10 @@ export const UpdateProfileSchema = updateProfileSchema;
 
 const updatePreferencesSchema = z
   .object({
-    language: z.enum(["en", "de", "fr", "es", "el"]).optional(),
+    language: z.enum(APP_LANGUAGES).optional(),
     measurementSystem: z.enum(["metric", "imperial"]).optional(),
+    bodyWeightUnit: z.enum(BODY_WEIGHT_UNITS).optional(),
+    loadUnit: z.enum(LOAD_UNITS).optional(),
   })
   .refine((value) => Object.values(value).some((field) => field !== undefined), {
     message: "At least one preference field is required",
@@ -133,7 +136,7 @@ const createUserSchema = z.object({
   password: passwordPolicy,
   role: z.enum(ADMIN_CREATABLE_ROLES),
   locale: z.string().max(10).optional(),
-  preferredLang: z.enum(["en", "de", "fr", "es", "el"]).optional(),
+  preferredLang: z.enum(APP_LANGUAGES).optional(),
   status: z.enum(["pending_verification", "active", "suspended"]).optional(),
 });
 

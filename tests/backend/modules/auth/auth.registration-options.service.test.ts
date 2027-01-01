@@ -15,9 +15,10 @@ type CatalogConfig = {
   fitnessLevels?: Array<{ code: string; description: string }>;
   weight?: {
     key: string;
-    min_value_metric: number | string | null;
-    max_value_metric: number | string | null;
+    min_value: number | string | null;
+    max_value: number | string | null;
   } | null;
+  height?: { key: string; min_value: number | string | null; max_value: string | null } | null;
 };
 
 function configureCatalog({
@@ -31,9 +32,10 @@ function configureCatalog({
   ],
   weight = {
     key: "weight_kg",
-    min_value_metric: "20",
-    max_value_metric: 400,
+    min_value: "20",
+    max_value: 400,
   },
+  height = { key: "height_cm", min_value: "120", max_value: "230" },
 }: CatalogConfig = {}): void {
   mockDb.mockImplementation(((tableName: string) => {
     if (tableName === "genders") {
@@ -53,8 +55,7 @@ function configureCatalog({
     if (tableName === "bio_attributes") {
       return {
         select: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        first: jest.fn().mockResolvedValue(weight),
+        whereIn: jest.fn().mockResolvedValue([weight, height].filter(Boolean)),
       };
     }
 
@@ -80,6 +81,7 @@ describe("registration options service", () => {
           { code: "level-b", description: "Level B" },
         ],
         weight: { minKg: 20, maxKg: 400 },
+        height: { minCm: 120, maxCm: 230 },
         ages: { minimumYears: 13, adultYears: 18 },
       });
 
@@ -87,6 +89,17 @@ describe("registration options service", () => {
       expect(mockDb).toHaveBeenCalledWith("fitness_levels");
       expect(mockDb).toHaveBeenCalledWith("bio_attributes");
     });
+
+    it.each([null, { key: "height_cm", min_value: null, max_value: "230" }])(
+      "leaves the optional height out when its catalogue entry is %j",
+      async (height) => {
+        configureCatalog({ height });
+        expect(await getRegistrationOptions()).not.toHaveProperty("height");
+        await expect(assertRegistrationReferenceValues({ heightCm: 175 })).rejects.toMatchObject({
+          status: 422,
+        });
+      },
+    );
 
     it("fails when the weight reference row is missing", async () => {
       configureCatalog({ weight: null });
@@ -101,8 +114,8 @@ describe("registration options service", () => {
       configureCatalog({
         weight: {
           key: "weight_kg",
-          min_value_metric: null,
-          max_value_metric: 400,
+          min_value: null,
+          max_value: 400,
         },
       });
 
@@ -116,8 +129,8 @@ describe("registration options service", () => {
       configureCatalog({
         weight: {
           key: "weight_kg",
-          min_value_metric: "not-a-number",
-          max_value_metric: 400,
+          min_value: "not-a-number",
+          max_value: 400,
         },
       });
 
@@ -131,8 +144,8 @@ describe("registration options service", () => {
       configureCatalog({
         weight: {
           key: "weight_kg",
-          min_value_metric: 500,
-          max_value_metric: 100,
+          min_value: 500,
+          max_value: 100,
         },
       });
 
@@ -164,6 +177,18 @@ describe("registration options service", () => {
       await expect(
         assertRegistrationReferenceValues({ fitnessLevel: "missing-level" }),
       ).rejects.toMatchObject({ status: 422, code: "VALIDATION_ERROR" });
+    });
+
+    it("accepts a height inside the configured range only", async () => {
+      await expect(
+        assertRegistrationReferenceValues({ heightCm: 175.26 }),
+      ).resolves.toBeUndefined();
+      for (const heightCm of [119, 231]) {
+        await expect(assertRegistrationReferenceValues({ heightCm })).rejects.toMatchObject({
+          status: 422,
+          code: "VALIDATION_ERROR",
+        });
+      }
     });
 
     it("rejects weight below the configured database range", async () => {

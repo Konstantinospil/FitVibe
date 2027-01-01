@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { ModalDialog } from "./ModalDialog";
 import { Button } from "./ui/Button";
 import { useUiText } from "../i18n/ui";
 
@@ -14,19 +15,9 @@ type Props = {
  */
 export function FreshTotpDialog({ actionLabel, onConfirm, onCancel }: Props) {
   const t = useUiText();
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [totpCode, setTotpCode] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) {
-      return;
-    }
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -46,25 +37,13 @@ export function FreshTotpDialog({ actionLabel, onConfirm, onCancel }: Props) {
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      onCancel={(event) => {
-        // Escape closes the challenge only through the controlled parent.
-        // Prevent native close events from effect cleanup from cancelling a
-        // replacement challenge during React StrictMode remounting.
-        event.preventDefault();
+    <ModalDialog
+      titleId="fresh-totp-title"
+      descriptionId="fresh-totp-description"
+      onCancel={() => {
         if (!pending) {
           onCancel();
         }
-      }}
-      aria-labelledby="fresh-totp-title"
-      aria-describedby="fresh-totp-description"
-      style={{
-        border: "var(--control-border-width) solid var(--color-border)",
-        borderRadius: "var(--radius-md)",
-        background: "var(--color-surface)",
-        color: "var(--color-text-primary)",
-        maxWidth: "min(90vw, var(--modal-width-sm))",
       }}
     >
       <form onSubmit={(event) => void submit(event)} className="grid grid--gap-md">
@@ -94,6 +73,6 @@ export function FreshTotpDialog({ actionLabel, onConfirm, onCancel }: Props) {
           </Button>
         </div>
       </form>
-    </dialog>
+    </ModalDialog>
   );
 }

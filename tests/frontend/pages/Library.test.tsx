@@ -14,7 +14,7 @@ vi.mock("../../src/store/auth.store", () => ({
 }));
 vi.mock("../../src/services/api", async () => {
   const actual = await vi.importActual("../../src/services/api");
-  return { ...actual, listExercises: vi.fn(), listExerciseTypes: vi.fn(), deleteExercise: vi.fn() };
+  return { ...actual, listExercises: vi.fn(), deleteExercise: vi.fn() };
 });
 vi.mock("../../src/components/composites/LibraryWorkouts", () => ({
   LibraryWorkouts: () => <div>library-workouts</div>,
@@ -50,17 +50,19 @@ describe("Library", () => {
   let queryClient: QueryClient;
   beforeEach(() => {
     queryClient = createTestQueryClient();
-    vi.mocked(api.listExerciseTypes).mockResolvedValue([{ code: "strength", name: "Strength" }]);
     vi.mocked(api.listExercises).mockResolvedValue({
       data: [
         {
           id: "g",
           name: "Global",
-          type_code: "strength",
           owner_id: null,
-          muscle_group: null,
-          equipment: null,
-          tags: [],
+          measure: "repetition",
+          main_vibe: "strength",
+          second_vibe: null,
+          main_body_part: null,
+          auxiliary_body_part: null,
+          equipment: [],
+          distance_profile: null,
           is_public: true,
           description_en: null,
           description_de: null,
@@ -68,11 +70,14 @@ describe("Library", () => {
         {
           id: "m",
           name: "Mine",
-          type_code: "strength",
           owner_id: "user-1",
-          muscle_group: null,
-          equipment: null,
-          tags: [],
+          measure: "repetition",
+          main_vibe: "strength",
+          second_vibe: null,
+          main_body_part: null,
+          auxiliary_body_part: null,
+          equipment: [],
+          distance_profile: null,
           is_public: false,
           description_en: null,
           description_de: null,
@@ -80,11 +85,14 @@ describe("Library", () => {
         {
           id: "p",
           name: "Public",
-          type_code: "strength",
           owner_id: "user-2",
-          muscle_group: null,
-          equipment: null,
-          tags: [],
+          measure: "repetition",
+          main_vibe: "strength",
+          second_vibe: null,
+          main_body_part: null,
+          auxiliary_body_part: null,
+          equipment: [],
+          distance_profile: null,
           is_public: true,
           description_en: null,
           description_de: null,
@@ -108,6 +116,49 @@ describe("Library", () => {
         </MemoryRouter>
       </QueryClientProvider>,
     );
+
+  it("filters by the area chosen on the body map (US-2.11-AC03)", async () => {
+    renderLibrary();
+    await screen.findByText("Global");
+    fireEvent.click(screen.getByRole("button", { name: "bodyMap.open" }));
+    await screen.findByRole("dialog");
+    fireEvent.click(document.querySelector('[data-side="front"] [data-area="chest"]')!);
+    await waitFor(() =>
+      expect(api.listExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ body_part: "chest", offset: 0 }),
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "bodyMap.done" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    const filter = screen.getByRole("combobox", { name: "librarySurface.filters.bodyArea" });
+    expect(filter).toHaveValue("chest");
+    fireEvent.change(filter, { target: { value: "" } });
+    await waitFor(() =>
+      expect(api.listExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ body_part: undefined }),
+      ),
+    );
+  });
+
+  it("filters by type, Vibe and equipment (US-2.11-AC03)", async () => {
+    renderLibrary();
+    await screen.findByText("Global");
+    for (const [name, value] of [
+      ["measure", "repetition"],
+      ["vibe", "agility"],
+      ["equipment", "horse"],
+    ]) {
+      fireEvent.change(screen.getByRole("combobox", { name: `librarySurface.filters.${name}` }), {
+        target: { value },
+      });
+    }
+    await waitFor(() =>
+      expect(api.listExercises).toHaveBeenLastCalledWith(
+        expect.objectContaining({ measure: "repetition", vibe: "agility", equipment: "horse" }),
+      ),
+    );
+  });
 
   it("renders global, owned and public exercises distinctly", async () => {
     renderLibrary();

@@ -41,10 +41,12 @@ import {
   createExerciseSchema,
   updateExerciseSchema,
 } from "../../../apps/backend/src/modules/exercises/exercise.controller.js";
-import { CreateExerciseTypeSchema } from "../../../apps/backend/src/modules/exercise-types/exerciseTypes.controller.js";
 import { UpdateVibeformPreferencesSchema } from "../../../apps/backend/src/modules/vibeforms/vibeforms.schemas.js";
 import { ClientErrorReportSchema } from "../../../apps/backend/src/modules/client-errors/client-errors.schemas.js";
-import { SESSION_DURATION_LIMITS } from "../../../apps/backend/src/modules/sessions/sessions.schedule.js";
+import {
+  SESSION_CALORIES_MAX,
+  SESSION_DURATION_LIMITS,
+} from "../../../apps/backend/src/modules/sessions/sessions.schedule.js";
 import {
   HEART_RATE_LIMITS,
   SESSION_TEXT_LIMITS,
@@ -62,6 +64,10 @@ import {
   saveWorkoutSchema,
   updateWorkoutSchema,
 } from "../../../apps/backend/src/modules/workouts/workouts.schemas.js";
+import {
+  PROGRAM_LIMITS,
+  PROGRAM_PHASE_KINDS,
+} from "../../../apps/backend/src/modules/programs/programs.schemas.js";
 import {
   createAttributeSchema,
   MEASUREMENT_HISTORY_LIMITS,
@@ -114,7 +120,6 @@ const CONTRACT_SCHEMAS: SchemaMapEntry[] = [
   { name: "WeightImportRequest", schema: weightImportSchema },
   { name: "CreateExerciseRequest", schema: createExerciseSchema },
   { name: "UpdateExerciseRequest", schema: updateExerciseSchema },
-  { name: "CreateExerciseTypeRequest", schema: CreateExerciseTypeSchema },
   { name: "UpdateVibeformPreferencesRequest", schema: UpdateVibeformPreferencesSchema },
   { name: "ClientErrorReportRequest", schema: ClientErrorReportSchema },
   { name: "CreateShareLinkRequest", schema: createShareLinkSchema },
@@ -262,6 +267,13 @@ describe("OpenAPI contract alignment", () => {
     }
   });
 
+  it("documents calories of a finished workout within the server's limit (ADR-086)", () => {
+    const schemas = (openApiSpec as any).components.schemas;
+    for (const name of ["SessionCreateRequest", "SessionUpdateRequest"]) {
+      expect(schemas[name].properties.calories.maximum).toBe(SESSION_CALORIES_MAX);
+    }
+  });
+
   it("documents workout intake within the server's limits (ADR-045)", () => {
     const schemas = (openApiSpec as any).components.schemas;
     const entry = schemas.SessionIntakeEntryInput;
@@ -338,6 +350,34 @@ describe("OpenAPI contract alignment", () => {
         ?.$ref,
     ).toBe("#/components/schemas/ScheduleConflictResponse");
     expect(Object.keys(paths["/workouts/{id}"] ?? {}).sort()).toEqual(["delete", "get", "patch"]);
+  });
+
+  it("documents training programs within the server's limits (ADR-081)", () => {
+    const { schemas } = (openApiSpec as any).components;
+    const variant = schemas.ProgramVariantInput.properties;
+    const session = variant.weeks.items.properties.sessions.items.properties;
+    expect(variant.sessions_per_week).toMatchObject({
+      minimum: PROGRAM_LIMITS.sessionsPerWeek.min,
+      maximum: PROGRAM_LIMITS.sessionsPerWeek.max,
+    });
+    expect(variant.weeks).toMatchObject({
+      minItems: PROGRAM_LIMITS.weeks.min,
+      maxItems: PROGRAM_LIMITS.weeks.max,
+    });
+    expect(variant.phases.items.properties.kind.enum).toEqual([...PROGRAM_PHASE_KINDS]);
+    expect(session.load_factor).toMatchObject({
+      minimum: PROGRAM_LIMITS.loadFactor.min,
+      maximum: PROGRAM_LIMITS.loadFactor.max,
+    });
+    for (const name of ["CreateProgramRequest", "UpdateProgramRequest"]) {
+      expect(schemas[name].properties.variants).toMatchObject({
+        minItems: PROGRAM_LIMITS.variants.min,
+        maxItems: PROGRAM_LIMITS.variants.max,
+      });
+      expect(schemas[name].properties.description.maxLength).toBe(
+        PROGRAM_LIMITS.descriptionMaxLength,
+      );
+    }
   });
 
   it.each([

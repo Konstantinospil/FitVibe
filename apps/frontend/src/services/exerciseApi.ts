@@ -1,60 +1,47 @@
+import type { BodyPart, Equipment, ExerciseMeasure, VibeCode } from "@fitvibe/contracts";
 import { apiClient } from "./httpApi";
+import type { DistanceProfile } from "../lib/units/distance";
 
-// Exercises API
-export interface Exercise {
-  id: string;
+/** What an exercise is (ADR-085). */
+interface ExerciseDefinition {
   name: string;
-  type_code: string | null;
-  owner_id: string | null;
-  muscle_group: string | null;
-  equipment: string | null;
-  tags: string[];
+  measure: ExerciseMeasure;
+  main_vibe: VibeCode;
+  second_vibe: VibeCode | null;
+  main_body_part: BodyPart | null;
+  auxiliary_body_part: BodyPart | null;
+  equipment: Equipment[];
   is_public: boolean;
   description_en: string | null;
   description_de: string | null;
-  met_value?: number | null;
-  seconds_per_rep?: number | null;
+  distance_profile: DistanceProfile | null;
+}
+
+export interface Exercise extends ExerciseDefinition {
+  id: string;
+  owner_id: string | null;
   created_at?: string;
   updated_at?: string;
   archived_at?: string | null;
 }
 
-export interface CreateExerciseRequest {
-  name: string;
-  type_code: string;
-  muscle_group?: string | null;
-  equipment?: string | null;
-  tags?: string[];
-  is_public?: boolean;
-  description_en?: string | null;
-  description_de?: string | null;
-  met_value?: number | null;
-  seconds_per_rep?: number | null;
-}
+export type UpdateExerciseRequest = Partial<ExerciseDefinition>;
 
-export interface UpdateExerciseRequest {
-  name?: string;
-  type_code?: string;
-  muscle_group?: string | null;
-  equipment?: string | null;
-  tags?: string[];
-  is_public?: boolean;
-  description_en?: string | null;
-  description_de?: string | null;
-  met_value?: number | null;
-  seconds_per_rep?: number | null;
-}
+export type CreateExerciseRequest = UpdateExerciseRequest &
+  Pick<ExerciseDefinition, "name" | "measure" | "main_vibe">;
 
 export interface ExerciseQuery {
   q?: string;
-  type_code?: string;
+  measure?: ExerciseMeasure;
+  /** The main or the second Vibe. */
+  vibe?: VibeCode;
+  /** The main or the auxiliary body part. */
+  body_part?: BodyPart;
+  equipment?: Equipment;
   include_archived?: boolean;
   limit?: number;
   offset?: number;
   owner_id?: string | null;
-  muscle_group?: string;
-  equipment?: string;
-  tags?: string[];
   is_public?: boolean;
 }
 
@@ -63,38 +50,6 @@ export interface ExercisesListResponse {
   total: number;
   limit: number;
   offset: number;
-}
-
-export interface CatalogExerciseType {
-  code: string;
-  name: string;
-  description?: string;
-}
-
-export async function listExerciseTypes(): Promise<CatalogExerciseType[]> {
-  const res = await apiClient.get<CatalogExerciseType[]>("/api/v1/exercise-types");
-  return res.data;
-}
-
-export async function createExerciseType(payload: {
-  code: string;
-  name: string;
-  description?: string;
-}): Promise<CatalogExerciseType> {
-  const res = await apiClient.post<CatalogExerciseType>("/api/v1/exercise-types", payload);
-  return res.data;
-}
-
-export async function updateExerciseType(
-  code: string,
-  payload: { name?: string; description?: string },
-): Promise<CatalogExerciseType> {
-  const res = await apiClient.patch<CatalogExerciseType>(`/api/v1/exercise-types/${code}`, payload);
-  return res.data;
-}
-
-export async function deleteExerciseType(code: string): Promise<void> {
-  await apiClient.delete(`/api/v1/exercise-types/${code}`);
 }
 
 export async function listExercises(params?: ExerciseQuery): Promise<ExercisesListResponse> {

@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2026-12-05  
-**Updated**: 2026-12-05
+**Updated**: 2026-12-30
 
 > **In the vNext MVP** (moved on 2026-12-05, ADR-054 v1.1). Minors may join, and the MVP already lets members share publicly, so the age rule ships with it. The fasting and bodyweight parts apply when FR-016 phase 2 is built.
 
@@ -54,6 +54,7 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 ### Open to restricted accounts
 
 - Everything else, including reading the feed and the Billboard, nods, bookmarks, copying workouts, follows and leaderboard opt-in.
+- Adding exercises, which are always public (ADR-084). An exercise describes a movement, not a person. Photos on exercises stay closed.
 
 ### Content shared before the gate
 
@@ -105,5 +106,5 @@ FitVibe shall open some features only to adults. Minors and accounts without a d
 
 ---
 
-**Last Updated**: 2026-12-25  
+**Last Updated**: 2026-12-30  
 **Next Review**: before the vNext release gate, and when FR-016 phase 2 is scheduled

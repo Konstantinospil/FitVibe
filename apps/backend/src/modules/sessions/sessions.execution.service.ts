@@ -11,6 +11,7 @@ import {
   trimToNull,
   normalizeHeartRate,
 } from "./sessions.normalization.js";
+import { assertSetsFitMeasure } from "./sessions.measure.js";
 import type { Session, SessionSetPlannedValues, SessionWithExercises } from "./sessions.types.js";
 
 /**
@@ -248,6 +249,7 @@ async function run(
   const { metadata, updated } = await db.transaction(async (trx) => {
     const session = await lockActiveSession(trx, userId, sessionId);
     const details = await command(trx, session);
+    await assertSetsFitMeasure(trx, sessionId);
     await trx("sessions").where({ id: sessionId }).update({ updated_at: new Date().toISOString() });
     const saved = await getSessionWithDetails(sessionId, userId, {}, trx);
     if (!saved) {

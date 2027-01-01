@@ -1,11 +1,13 @@
 # ADR-069: Start without a workout, and guided rounds
 
 **Date:** 2026-12-26
-**Status:** Accepted (2026-12-26)
+**Status:** Accepted (2026-12-26); §1 amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-043 (live workout commands), ADR-046 (interval and circuit blocks), ADR-042 (set prescription and performed work), issues #290, #287, #288
 
 ---
+
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** only one session can be in progress, so `/start` no longer offers a choice. While the page is open, a sound marks the end of an exercise; with the screen off, the clock stays silent as described below. Not built yet (US-5.8, US-5.9).
 
 ## Context
 

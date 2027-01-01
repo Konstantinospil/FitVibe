@@ -1,4 +1,5 @@
 import type {
+  BodyWeightUnit,
   MeasurementSystem,
   SessionVisibility,
   UpdateUserPreferences,
@@ -37,7 +38,10 @@ export type CompleteRegistrationRequest = {
   profile?: {
     display_name?: string;
     sex?: string;
+    measurement_system?: MeasurementSystem;
+    body_weight_unit?: BodyWeightUnit;
     weight_kg?: number;
+    height_cm?: number;
     fitness_level?: string;
     date_of_birth?: string;
   };
@@ -252,6 +256,8 @@ export interface RegistrationOptions {
     minKg: number;
     maxKg: number;
   };
+  /** Absent when the catalogue has no height. */
+  height?: { minCm: number; maxCm: number };
   /** Set by a legal officer in the Backoffice (ADR-080). */
   ages: { minimumYears: number; adultYears: number };
 }
