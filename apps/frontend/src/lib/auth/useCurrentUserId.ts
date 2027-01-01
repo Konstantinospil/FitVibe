@@ -10,9 +10,9 @@ export const CURRENT_USER_QUERY_KEY = ["settings", "profile"] as const;
  * this tab; after a reload it keeps the session but not the user, so the id then
  * comes from the profile API. Undefined while that request is pending.
  *
- * Lives in `lib/`, not `hooks/`: it is shared by lazily loaded pages, and the
- * build groups small shared hooks into the eagerly loaded `shared-small` chunk
- * (see vite.config.ts), which would add the profile API to every first load.
+ * Lives in `lib/`, not `hooks/`: the build groups small shared hooks into the
+ * `shared-small` chunk, which public pages load as well. This one belongs to the
+ * `page-data` chunk of the signed-in pages (see vite.config.ts).
  */
 export function useCurrentUserId(): string | undefined {
   const storedId = useAuthStore((state) => state.user?.id);
