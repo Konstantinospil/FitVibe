@@ -41,7 +41,7 @@ const SHARED_SMALL_MODULES =
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
 // over the LCP budget; Rolldown now places them with the pages that use them.
 const WORKOUT_EDITING_MODULES =
-  /[\\/]src[\\/](exerciseMeasures\.|components[\\/]composites[\\/](DistanceField|ExercisePicker|SetMetricInputFields)\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/]|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
+  /[\\/]src[\\/](components[\\/]composites[\\/](DistanceField|ExercisePicker|SetMetricInputFields)\.|hooks[\\/]useLoadUnit\.|lib[\\/]forms[\\/]|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
 const SHARED_MODULES_WITH_IMPORTS =
   /[\\/]src[\\/](components[\\/](composites[\\/](DistanceField|ExercisePicker|ImageFilePicker|WorkoutPhotoField|SessionResultPanel|SessionIntakePanel|WorkoutEditor|WorkoutStructure|ShareLinkField|SetMetricInputFields|WorkoutTimeFields)\.|profile[\\/](?!loadMeasurementsPanel\.)|tracking[\\/]TrackingConsentGate\.)|hooks[\\/]useLoadUnit\.|lib[\\/]units[\\/](distance|exerciseDistanceUnit|useSetUnits)\.)/;
 
