@@ -11,7 +11,7 @@ import type {
 
 export type UserStatus = SharedUserStatus;
 
-/** Units an athlete can choose for weights (ADR-084); the database checks the same lists. */
+/** Units an athlete can choose for weights (ADR-087); the database checks the same lists. */
 export const BODY_WEIGHT_UNITS = ["kg", "lb", "st"] as const satisfies readonly BodyWeightUnit[];
 export const LOAD_UNITS = ["kg", "lb"] as const satisfies readonly LoadUnit[];
 

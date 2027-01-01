@@ -1,4 +1,4 @@
-/** Body height is stored in centimetres and entered in centimetres or feet and inches (ADR-084). */
+/** Body height is stored in centimetres and entered in centimetres or feet and inches (ADR-087). */
 import type { MeasurementSystem } from "@fitvibe/contracts";
 import { roundTo, type RoundingMode } from "../math/round";
 import { joinPair, pairTotal, toPair, typedNumber } from "./pair";

@@ -18,7 +18,7 @@ export interface LoadUnitState {
 }
 
 /**
- * The athlete's units from their preferences (issue 89, ADR-084). Shares the Settings
+ * The athlete's units from their preferences (issue 89, ADR-087). Shares the Settings
  * cache (["settings", "preferences"]), so a change there applies everywhere.
  */
 export function useLoadUnit(): LoadUnitState {

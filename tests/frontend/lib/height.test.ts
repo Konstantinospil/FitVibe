@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatHeight, heightCm, heightText } from "../../../apps/frontend/src/lib/units/height";
 
-describe("height (ADR-084)", () => {
+describe("height (ADR-087)", () => {
   it("turns what was typed into centimetres", () => {
     expect(heightCm("175", "metric")).toBe(175);
     expect(heightCm("5/9", "imperial")).toBe(175.26);

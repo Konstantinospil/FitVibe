@@ -1,4 +1,4 @@
-# ADR-084: Weight Units by Kind, and Metric Measurements
+# ADR-087: Weight Units by Kind, and Metric Measurements
 
 **Date:** 2026-12-30
 **Status:** Accepted (2026-12-30, by the product owner)

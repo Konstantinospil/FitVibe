@@ -1,6 +1,6 @@
 /**
  * A quantity entered as whole big units and a rest in small ones: stones and pounds, feet
- * and inches (ADR-084). A field keeps both in one text, "11/6.5", so an empty half stays empty.
+ * and inches (ADR-087). A field keeps both in one text, "11/6.5", so an empty half stays empty.
  */
 import { roundTo, type RoundingMode } from "../math/round";
 

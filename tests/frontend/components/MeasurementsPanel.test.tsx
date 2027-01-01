@@ -112,7 +112,7 @@ describe("MeasurementsPanel", () => {
     });
   });
 
-  it("shows and takes inches for an imperial athlete and stores centimetres (ADR-084)", async () => {
+  it("shows and takes inches for an imperial athlete and stores centimetres (ADR-087)", async () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       ...METRIC,
       measurementSystem: "imperial",
@@ -135,7 +135,7 @@ describe("MeasurementsPanel", () => {
     );
   });
 
-  it("shows and takes height in feet and inches for an imperial athlete (ADR-084)", async () => {
+  it("shows and takes height in feet and inches for an imperial athlete (ADR-087)", async () => {
     vi.mocked(api.listEnabledMeasurementAttributes).mockResolvedValue([
       attribute({
         id: "height",

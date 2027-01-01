@@ -6,7 +6,7 @@ import {
 } from "../../../apps/frontend/src/lib/units/bodyWeight";
 import { joinPair, splitPair } from "../../../apps/frontend/src/lib/units/pair";
 
-describe("body weight (ADR-084)", () => {
+describe("body weight (ADR-087)", () => {
   it("turns what was typed into kilograms", () => {
     expect(bodyWeightKg("72.57", "kg")).toBe(72.57);
     expect(bodyWeightKg("160", "lb")).toBe(72.57);

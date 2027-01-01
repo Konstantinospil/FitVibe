@@ -138,4 +138,4 @@
 - ADR-079 keeps the community routes and page sizes as built, and gives names 3 to 32 characters at registration as in Settings; longer names from before stay.
 - ADR-080 moves ages, retention periods and operator details from the code into the Backoffice, where a legal officer changes them and the legal texts. A raised age pauses accounts and features instead of deleting data.
 - ADR-083 lets the exercise decide the distance unit (km or miles for a run, metres or yards for a swim), with a switch beside the number. Distances stay stored in metres, now with two decimals.
-- ADR-084 stores every measurement in metric units, and gives body weight (kg, lb or stones) and lifted weight (kg or lb) a unit setting each.
+- ADR-087 stores every measurement in metric units, and gives body weight (kg, lb or stones) and lifted weight (kg or lb) a unit setting each.

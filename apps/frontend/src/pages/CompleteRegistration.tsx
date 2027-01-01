@@ -43,7 +43,7 @@ const AVATAR_PROBLEM_KEYS: Record<ImageFileProblem, string> = {
   tooLarge: "auth.register.avatarTooLarge",
 };
 
-/** Body weight units per system; the first is the default (ADR-084). */
+/** Body weight units per system; the first is the default (ADR-087). */
 const SYSTEM_WEIGHT_UNITS: Record<MeasurementSystem, readonly BodyWeightUnit[]> = {
   metric: ["kg"],
   imperial: ["lb", "st"],

@@ -200,7 +200,7 @@ describeWithTestDatabase("Email-first registration (ADR-039)", () => {
     expect(await requestRowsFor(ACTIVE_EMAIL)).toBe(REGISTRATION_REQUESTS_PER_WINDOW);
   });
 
-  it("stores the chosen units, and weight and height in metric (ADR-084)", async () => {
+  it("stores the chosen units, and weight and height in metric (ADR-087)", async () => {
     // Other suites truncate the catalogue, so make sure that both definitions exist.
     await db("bio_attributes")
       .insert([

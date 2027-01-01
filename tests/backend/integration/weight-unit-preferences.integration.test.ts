@@ -4,7 +4,7 @@ import db from "../../../apps/backend/src/db/index.js";
 import * as preferences from "../../../apps/backend/src/modules/users/users.preferences.repository.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 
-describeWithTestDatabase("Integration: weight unit preferences (ADR-084)", () => {
+describeWithTestDatabase("Integration: weight unit preferences (ADR-087)", () => {
   it("follow the measurement system until the athlete chooses them", async () => {
     await db("roles")
       .insert({ code: "athlete", description: "athlete" })

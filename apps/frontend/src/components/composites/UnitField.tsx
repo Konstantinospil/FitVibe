@@ -16,7 +16,7 @@ export interface UnitFieldProps {
   disabled?: boolean;
 }
 
-/** A number in the athlete's unit; stones and feet come with a second field (ADR-084). */
+/** A number in the athlete's unit; stones and feet come with a second field (ADR-087). */
 export const UnitField: React.FC<UnitFieldProps> = ({
   label,
   units,

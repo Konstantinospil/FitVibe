@@ -24,7 +24,7 @@ const WAIST = kind("bio", "length", "cm");
 const HEIGHT = kind("bio", "length", "cm", "height_cm");
 const RUN = kind("perf", "length", "m");
 
-describe("measurements in the athlete's units (ADR-084)", () => {
+describe("measurements in the athlete's units (ADR-087)", () => {
   it.each([
     [BODY, METRIC, 72.57, "72.57 kg"],
     [BODY, BRITISH, 72.57, "11 st 6 lb"],

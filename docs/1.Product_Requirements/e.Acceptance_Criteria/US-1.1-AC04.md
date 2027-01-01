@@ -32,7 +32,7 @@ Integration tests verify storage format and UI conversion.
 ## Evidence Required
 
 - `tests/backend/integration/profile-editing.integration.test.ts`: "should update weight with unit conversion"
-- `tests/frontend/pages/Settings.test.tsx`: "shows the stored weight in pounds and saves kilograms"; "takes stones and pounds in two fields and saves kilograms (ADR-084)"
+- `tests/frontend/pages/Settings.test.tsx`: "shows the stored weight in pounds and saves kilograms"; "takes stones and pounds in two fields and saves kilograms (ADR-087)"
 
 ## Verification
 

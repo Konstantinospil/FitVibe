@@ -274,7 +274,7 @@ describe("CompleteRegistration (email-first step 2)", () => {
     expect(screen.getByRole("link", { name: /sign in/i })).toHaveAttribute("href", "/login");
   });
 
-  it("asks for the units first, then for weight and height in them (ADR-084)", async () => {
+  it("asks for the units first, then for weight and height in them (ADR-087)", async () => {
     renderPage();
     await screen.findByRole("textbox", { name: /email/i });
     expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();

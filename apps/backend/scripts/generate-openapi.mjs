@@ -998,7 +998,7 @@ const distanceProfile = nullable({
     "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
 });
 
-// ADR-084: how the app shows weights. They are stored in kilograms in any case.
+// ADR-087: how the app shows weights. They are stored in kilograms in any case.
 const weightUnitPreferences = {
   bodyWeightUnit: {
     type: "string",

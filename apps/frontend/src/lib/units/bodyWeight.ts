@@ -1,6 +1,6 @@
 /**
  * Body weight is stored in kilograms (two decimals) and entered and shown in the
- * athlete's unit: kilograms, pounds, or stones and pounds (ADR-084).
+ * athlete's unit: kilograms, pounds, or stones and pounds (ADR-087).
  */
 import type { BodyWeightUnit } from "@fitvibe/contracts";
 import type { RoundingMode } from "../math/round";
