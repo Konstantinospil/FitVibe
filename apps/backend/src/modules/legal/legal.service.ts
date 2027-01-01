@@ -7,7 +7,7 @@ import {
   alignStructure,
   allowsChange,
   changeStructure,
-  changeText,
+  changeTextIn,
   documentPart,
   findNode,
   missingTexts,
@@ -310,13 +310,14 @@ export async function updateLegalDraft(
     });
   }
   const oldValue = await changeDraft(documentType, revision, userId, ({ documents }) => {
-    const document = documents[language];
-    const existing = findNode(toDraftNodes(document), passage.path)?.value;
+    const existing = findNode(toDraftNodes(documents[language]), passage.path)?.value;
     if (existing === undefined) {
       throw textNotFound();
     }
-    const changed = changeText(document, passage.path, passage.value);
-    return { result: existing, documents: { ...documents, [language]: changed } };
+    return {
+      result: existing,
+      documents: changeTextIn(documents, language, passage.path, passage.value),
+    };
   });
   await insertAudit({
     actorUserId: userId,

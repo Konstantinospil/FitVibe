@@ -118,10 +118,13 @@ export function alignStructure<Language extends string>(
 
 function mapTexts<Language extends string>(
   texts: LegalTexts<Language>,
-  change: (document: Json) => Json,
+  change: (document: Json, language: string) => Json,
 ): LegalTexts<Language> {
   return Object.fromEntries(
-    Object.entries<Json>(texts).map(([language, document]) => [language, change(document)]),
+    Object.entries<Json>(texts).map(([language, document]) => [
+      language,
+      change(document, language),
+    ]),
   ) as LegalTexts<Language>;
 }
 
@@ -376,9 +379,11 @@ function changeDocument(document: Json, change: LegalStructureChange): ChangedDo
     const peers = siblings(record, key);
     const other = peers[peers.indexOf(key) + (change.direction === "up" ? -1 : 1)];
     placed = key;
-    const swap: Record<string, string> = { [key]: other, [other]: key };
+    const swapped = (name: string) => (name === key ? other : name === other ? key : name);
     return Object.fromEntries(
-      Object.keys(record).map((name) => [swap[name] ?? name, record[swap[name] ?? name]]),
+      Object.keys(record)
+        .map(swapped)
+        .map((name) => [name, record[name]]),
     );
   };
 
@@ -418,6 +423,18 @@ export function changeStructure<Language extends string>(
     return result.document;
   });
   return { texts: changed, path };
+}
+
+/** Puts a text in its place in one language. */
+export function changeTextIn<Language extends string>(
+  texts: LegalTexts<Language>,
+  language: Language,
+  path: string,
+  text: string,
+): LegalTexts<Language> {
+  return mapTexts(texts, (document, code) =>
+    code === language ? changeText(document, path, text) : document,
+  );
 }
 
 /** Puts a text in its place. A section's heading keeps the number of the section. */
