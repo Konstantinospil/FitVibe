@@ -216,7 +216,7 @@ interface LoadedDrafts {
   documents: LegalTexts<SupportedLegalLanguage>;
 }
 
-/** The draft of a document. The database holds the only copy of its text (ADR-086). */
+/** The draft of a document. The database holds the only copy of its text (ADR-088). */
 async function loadDrafts(
   documentType: LegalDocumentType,
   trx?: Knex.Transaction,

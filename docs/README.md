@@ -86,7 +86,7 @@ Located in [`2.Technical_Design_Document/2.f.Architectural_Decision_Documentatio
 
 #### Policies (`5.Policies/`)
 
-- The terms, the privacy policy and the cookie policy are not in this repository. The legal officer keeps them on the Legal page of the Backoffice (ADR-086)
+- The terms, the privacy policy and the cookie policy are not in this repository. The legal officer keeps them on the Legal page of the Backoffice (ADR-088)
 - [`Legal-order.md`](5.Policies/Legal-order.md) - Legal ordering information
 - [`Legal_Review_Notice.md`](5.Policies/Legal_Review_Notice.md) - Why a lawyer must verify the legal texts, and the record of reviews
 - [`Data_Map.md`](5.Policies/Data_Map.md) - Data mapping and classification

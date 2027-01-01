@@ -38,7 +38,7 @@ describe("translation namespaces", () => {
     );
   });
 
-  it("hold no legal document, whose text lives in the database alone (ADR-086)", () => {
+  it("hold no legal document, whose text lives in the database alone (ADR-088)", () => {
     const passages = LEGAL_DOCUMENT_TYPES.flatMap((documentType) =>
       Object.values(startingLegalTexts(documentType)).flatMap((content) =>
         Object.entries(content)

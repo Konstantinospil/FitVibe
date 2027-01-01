@@ -1,6 +1,6 @@
 /**
  * The structure of the legal texts, changed by a legal officer and kept by the database
- * from the draft to the published text (ADR-086, US-19.4).
+ * from the draft to the published text (ADR-088, US-19.4).
  */
 import crypto from "node:crypto";
 import request from "supertest";

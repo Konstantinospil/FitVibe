@@ -73,7 +73,7 @@ export async function getAllTranslationsForLanguage(
 /** The keys that only a legal document has; the cookie dialog uses the others of `cookie`. */
 const LEGAL_TEXT_KEY = /^(terms|privacy)\.|^cookie\.(cookie\.)?section\d+(\.|$)/;
 
-/** Keeps legal texts out: only a legal officer changes them, on the Legal page (ADR-086). */
+/** Keeps legal texts out: only a legal officer changes them, on the Legal page (ADR-088). */
 function assertNoLegalText({ namespace, key_path }: { namespace: string; key_path: string }): void {
   if (LEGAL_TEXT_KEY.test(`${namespace}.${key_path}`)) {
     throw new HttpError(400, "LEGAL_TEXT_NOT_A_TRANSLATION", "Legal texts are not translations");

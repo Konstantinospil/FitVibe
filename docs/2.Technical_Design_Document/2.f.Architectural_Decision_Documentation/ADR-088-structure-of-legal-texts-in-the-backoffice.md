@@ -1,4 +1,4 @@
-# ADR-086: Legal Officers Own the Legal Texts and Their Structure
+# ADR-088: Legal Officers Own the Legal Texts and Their Structure
 
 **Date:** 2026-12-31
 **Status:** Accepted (2026-12-31, points 5 and 8 on 2027-01-01, by the product owner)

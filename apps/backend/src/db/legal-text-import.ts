@@ -4,7 +4,7 @@ import * as path from "node:path";
 import type { Knex } from "knex";
 
 /**
- * Moves the text of the legal documents into the database, once (ADR-086). Migration
+ * Moves the text of the legal documents into the database, once (ADR-088). Migration
  * 202612310001 runs this; nothing else in the app may read `fixtures/legal-texts`. From
  * then on the legal officer's drafts are the only source of the text.
  */

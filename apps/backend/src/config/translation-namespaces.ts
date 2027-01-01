@@ -22,7 +22,7 @@ export const NESTED_TRANSLATION_NAMESPACES = [
  * compares the two.
  *
  * The legal documents are not among them: their text lives in `legal_draft_revisions`
- * and is changed by the legal officer alone (ADR-086).
+ * and is changed by the legal officer alone (ADR-088).
  */
 export const TRANSLATION_NAMESPACES = [
   ...ROOT_NAMESPACES,

@@ -1,5 +1,5 @@
 /**
- * The structure of a legal document: sections, paragraphs, lists and table rows (ADR-086).
+ * The structure of a legal document: sections, paragraphs, lists and table rows (ADR-088).
  *
  * All languages have the same structure, so a change of the structure applies to all of
  * them. A new part starts empty in every language and waits there for its text.

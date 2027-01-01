@@ -7,7 +7,7 @@ import {
 } from "../legal-text-import.js";
 
 /**
- * ADR-086: the database holds the only copy of the legal texts, and a legal officer
+ * ADR-088: the database holds the only copy of the legal texts, and a legal officer
  * changes them and their structure.
  *
  * The order of the parts has to survive storage. `jsonb` sorts the keys of an object;

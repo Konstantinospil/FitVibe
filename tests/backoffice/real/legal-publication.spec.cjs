@@ -88,7 +88,7 @@ async function signInAsAthlete(page) {
 const homeLink = (page) =>
   page.getByRole("dialog", { name: localeMessages("en").common.firstLogin2fa.title });
 
-/** Adds a paragraph to the terms and writes it in every language (ADR-086). */
+/** Adds a paragraph to the terms and writes it in every language (ADR-088). */
 async function addClause(page) {
   await page.goto(`${BACKOFFICE_ORIGIN}/legal?section=texts`);
   const label = (key, values = {}) =>

@@ -71,7 +71,7 @@ export interface LegalDocumentContent {
   legacyWithoutSnapshot: boolean;
 }
 
-/** One saved state of a draft, in every language (ADR-086). */
+/** One saved state of a draft, in every language (ADR-088). */
 export interface LegalDraftRevisionRow {
   /** A bigint, which the database driver returns as text. */
   id: string;
