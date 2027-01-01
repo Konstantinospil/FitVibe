@@ -1,6 +1,6 @@
 # Exercises
 
-**Status:** Built, except calories and workouts for everyone. The exercise list is provisional  
+**Status:** Built. The exercise list is provisional  
 **Last checked against the app:** 2026-12-31 (2.6.1)  
 **Requirements:** [FR-010](../1.Product_Requirements/a.Requirements/FR-010-exercise-library.md)  
 **Stories:** [US-2.7](../1.Product_Requirements/d.User_stories/US-2.7-exercise-photos-and-instructions.md), [US-2.8](../1.Product_Requirements/d.User_stories/US-2.8-public-exercises-and-reports.md), [US-2.10](../1.Product_Requirements/d.User_stories/US-2.10-editors-that-fit-the-exercise.md), [US-2.11](../1.Product_Requirements/d.User_stories/US-2.11-what-an-exercise-is.md)  
@@ -27,7 +27,7 @@ An exercise is a way to move or progress. It is the smallest unit of training: w
 12. The **second Vibe counts half** as much as the main one.
 13. The **body map** is built, with FitVibe's own drawing that can be tapped.
 14. The exercise list is **provisionally accepted**. Trainers and legal officers are consulted later.
-15. The list has **400 exercises**, also from activities that fitness trackers and komoot record.
+15. The list has **400 exercises**, also from activities that fitness trackers and komoot record. 14 more came with the global workouts, which need them.
 16. **Yoga Nidra, Tai Chi and Qigong are workouts.** Their movements are exercises.
 
 ## Screens
@@ -91,7 +91,7 @@ Its terms don't allow copying texts, pictures or the muscle map into another pro
 
 ## The new exercise list
 
-There are 400 global exercises. The list is provisional until a trainer has reviewed it.
+There are 414 global exercises: the 400 of 31 December 2026, and 14 that the [global workouts](./library.md#global-workouts) need. The list is provisional until a trainer has reviewed it.
 
 | What happened to the 299      | Number | Example                                              |
 | ----------------------------- | ------ | ---------------------------------------------------- |
@@ -114,7 +114,7 @@ There are 400 global exercises. The list is provisional until a trainer has revi
 | Yoga and Pilates       | Single poses and movements                                   |
 | Track and field        | Javelin Throw, Hurdle Run                                    |
 
-By type: 158 repetition, 119 duration, 96 distance/duration, 27 result. Skipping rope is measured by time, and ladder and cone drills by repetitions, because a yes or no would say too little about them. The second Vibes and body parts are proposals until a trainer has reviewed them.
+By type: 165 repetition, 124 duration, 98 distance/duration, 27 result. Skipping rope is measured by time, and ladder and cone drills by repetitions, because a yes or no would say too little about them. The second Vibes and body parts are proposals until a trainer has reviewed them.
 
 **Sources:** the activity lists of Garmin, Apple Watch, Suunto and komoot, looked at on 31 December 2026. Only names of activities were compared; no texts were copied. Left out are motor sports, hunting, fishing and gaming. Activities made of several movements, such as HIIT, triathlon or a yoga class, are workouts.
 
@@ -123,12 +123,12 @@ By type: 158 repetition, 119 duration, 96 distance/duration, 27 result. Skipping
 - The definition, the four filters with the body map, and the forms in the athlete app and the Backoffice.
 - The workout editor, the Log, the live workout and corrections ask only for values that fit the type. The server refuses others.
 - The second Vibe counts half in points and Vibe levels.
-- An update of FitVibe empties the Library once and then loads the 400 exercises. Finished sessions keep the names of their exercises.
+- An update of FitVibe empties the Library once and then loads the global exercises and workouts. Finished sessions keep the names of their exercises.
 
 Not built:
 
-- **Workouts for everyone.** The 20 former exercises that are workouts aren't offered as workouts yet, because every saved workout belongs to an athlete.
-- **Calories** ([#338](https://github.com/Konstantinospil/FitVibe/issues/338)). No page shows calories or MET today.
+- **Calories** of a finished workout ([#338](https://github.com/Konstantinospil/FitVibe/issues/338)). An exercise or a plan never has any ([ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)). It is open where the number comes from.
+- 9 of the 20 former exercises that are workouts: Obstacle Flow Line, Assault Bike Intervals, Circuit Cardio 30 min, Contrast Squat Jump, Yin Yoga Session, Restorative Yoga, Wrist Mobility Flow, Neck Release Sequence and Gentle Pilates Flow.
 - Instructions, photos and the other ideas from MuscleWiki.
 
 ## Before release

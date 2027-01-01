@@ -168,7 +168,6 @@ Note: E2E tests (Playwright) and visual regression tests are excluded from the u
 
 #### Utilities Tests (4 files)
 
-- `tests/backend/utils/calories.test.ts`
 - `tests/backend/utils/ip-extractor.test.ts`
 - `tests/backend/utils/pagination.test.ts`
 - `tests/backend/utils/validation.test.ts`
@@ -1527,28 +1526,6 @@ This section lists all individual test cases organized by test file.
 | `tests/backend/services/tokens.test.ts`                                       | Tokens Service > verifyRefresh > should throw error for expired token                                                                                             |
 | `tests/backend/services/tokens.test.ts`                                       | Tokens Service > verifyRefresh > should throw error for invalid token                                                                                             |
 | `tests/backend/services/tokens.test.ts`                                       | Tokens Service > verifyRefresh > should verify and return refresh token payload                                                                                   |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should calculate calories based on duration                                                       |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should calculate for different weights                                                            |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should handle weight as null                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should handle weight as undefined                                                                 |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should handle zero duration                                                                       |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should round to one decimal place                                                                 |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should use default weight of 70kg when weight is not provided                                     |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should handle very large duration values                                                                          |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should handle very large rep counts                                                                               |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should never return negative values                                                                               |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when duration is null                                                                             |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when duration is undefined                                                                        |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when no metrics are provided                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when reps are provided but sets are not                                                           |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when sets are provided but reps are not                                                           |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should calculate calories based on reps and sets when duration is not provided               |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should handle zero load                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should handle zero reps                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should prioritize duration over reps/sets                                                    |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should use default load when avg_load_kg is not provided                                     |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should use default load when avg_load_kg is null                                             |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should use default load when avg_load_kg is undefined                                        |
 | `tests/backend/utils/ip-extractor.test.ts`                                    | ip-extractor > extractClientIp > when behind trusted proxy > should fallback to socket address when X-Forwarded-For is invalid                                    |
 | `tests/backend/utils/ip-extractor.test.ts`                                    | ip-extractor > extractClientIp > when behind trusted proxy > should fallback to socket address when X-Forwarded-For is missing                                    |
 | `tests/backend/utils/ip-extractor.test.ts`                                    | ip-extractor > extractClientIp > when behind trusted proxy > should handle IPv6 in X-Forwarded-For                                                                |

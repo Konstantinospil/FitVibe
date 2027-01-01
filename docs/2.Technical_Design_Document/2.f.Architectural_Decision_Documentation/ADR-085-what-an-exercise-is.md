@@ -49,18 +49,18 @@ One exception: in an interval, every round lasts the work time of the interval (
 
 - **Vibes and points** read the main and second Vibe instead of the old type. The second Vibe has a weight of 0.5. A result counts through its sets and through the time and effort of the workout.
 - **Calendar:** cardio marks mean the main Vibe Endurance. The body part filter matches the main and the auxiliary body part.
-- **Calories** are estimated from the type, the speed and the effort (#338). No athlete sees or enters a MET value.
+- **Calories** are never shown for an exercise or a plan, only for a finished workout ([ADR-086](./ADR-086-global-workouts-and-calories.md), 2027-01-01). No athlete sees or enters a MET value.
 - **Challenges** can measure distance or repetitions only for exercises of a type that has them (ADR-054 §5).
 
 ### 5. The new global exercises
 
-There are 400 global exercises. Of the 299 former ones, 159 are kept, 68 are renamed and 48 are merged into another one. 159 are new. 20 combine several movements or rounds and are workouts, not exercises. 4 are neither a movement nor progress and are removed: Sauna Session, Cold Plunge, Contrast Shower and Sleep Wind-Down.
+There were 400 global exercises on 2026-12-31. ADR-086 added 14 movements that its workouts need. Of the 299 former ones, 159 are kept, 68 are renamed and 48 are merged into another one. 159 are new. 20 combine several movements or rounds and are workouts, not exercises. 4 are neither a movement nor progress and are removed: Sauna Session, Cold Plunge, Contrast Shower and Sleep Wind-Down.
 
 Yoga Nidra, Tai Chi and Qigong are workouts too, like a yoga or Pilates class. The list holds their movements instead, for example Body Scan, Cloud Hands and Separate Heaven and Earth.
 
 The new exercises come from the activities that Garmin, Apple Watch, Suunto and komoot record. Left out are motor sports, hunting, fishing and gaming, and activities made of several movements, such as HIIT or a triathlon.
 
-The workouts aren't seeded: a public workout needs an owner, and there are no global workouts yet.
+ADR-086 offers global workouts, and with them the best known of these 20.
 
 ## Consequences
 
@@ -89,3 +89,4 @@ The workouts aren't seeded: a public workout needs an owner, and there are no gl
 | v0.1    | 2026-12-30 | Proposed                                                                       | FitVibe team (with Claude) |
 | v1.0    | 2026-12-31 | Accepted; result is yes or no, second Vibe counts half, body map               | FitVibe team (with Claude) |
 | v1.1    | 2026-12-31 | 400 exercises; Yoga Nidra, Tai Chi and Qigong are workouts; interval exception | FitVibe team (with Claude) |
+| v1.2    | 2027-01-01 | Calories only for finished workouts (ADR-086)                                  | FitVibe team (with Claude) |

@@ -724,6 +724,7 @@
       "scopeLabel": "Afficher les entraînements",
       "scope": {
         "mine": "Mes entraînements",
+        "global": "Globaux",
         "public": "Publics"
       },
       "visibility": {
@@ -747,7 +748,8 @@
         "error": "Les entraînements n'ont pas pu être chargés.",
         "empty": {
           "mine": "Aucun entraînement enregistré pour l'instant. Ouvre une de tes séances et choisis Enregistrer comme entraînement.",
-          "public": "Aucun entraînement public pour l'instant."
+          "public": "Aucun entraînement public pour l'instant.",
+          "global": "Il n’y a pas encore d’entraînements globaux."
         }
       },
       "details": {

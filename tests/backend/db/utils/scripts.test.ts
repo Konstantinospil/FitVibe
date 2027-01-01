@@ -329,7 +329,8 @@ describe("db utils scripts", () => {
           roles: 4,
           genders: 4,
           fitness_levels: 5,
-          exercises: 400,
+          exercises: 414,
+          workout_templates: 50,
           badge_catalog: 36,
           bio_attributes: 11,
           perf_attributes: 12,
@@ -360,7 +361,7 @@ describe("db utils scripts", () => {
         expect(logger.info).toHaveBeenCalledWith("[db] Verified roles: 4 rows");
         expect(logger.info).toHaveBeenCalledWith("[db] Verified genders: 4 rows");
         expect(logger.info).toHaveBeenCalledWith("[db] Verified fitness_levels: 5 rows");
-        expect(logger.info).toHaveBeenCalledWith("[db] Verified exercises: 400 rows");
+        expect(logger.info).toHaveBeenCalledWith("[db] Verified exercises: 414 rows");
         expect(logger.info).toHaveBeenCalledWith("[db] Verified badge_catalog: 36 rows");
         expect(logger.info).toHaveBeenCalledWith(
           "[db] Production-safe seeds completed and verified.",
@@ -378,7 +379,8 @@ describe("db utils scripts", () => {
           roles: 4,
           genders: 4,
           fitness_levels: 5,
-          exercises: 400,
+          exercises: 414,
+          workout_templates: 50,
           badge_catalog: 36,
           bio_attributes: 11,
           perf_attributes: 12,

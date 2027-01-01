@@ -60,9 +60,30 @@ The [program planner](./program-planner.md) shows the session and program editor
 
 A third tab, **Bookmarks**, lists workouts bookmarked in the feed. They can be copied into the athlete's own plan.
 
+### Global workouts
+
+50 workouts belong to everyone ([ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)). The Workouts tab has a list of its own for them, next to **My workouts** and **Public**.
+
+| Kind                     | Workouts                                                                                                                                                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Strength                 | 5×5 Strength Session A, 5×5 Strength Session B, Push Day, Pull Day, Leg Day, Upper Body, Lower Body, 10×10 Volume Squat, Full Body Without Equipment, Kettlebell Swings and Get-Ups, Core Stability Circuit                                           |
+| Mobility                 | Mobility Flow                                                                                                                                                                                                                                         |
+| Endurance and intervals  | Easy Run, Easy Ride, Easy Swim, Long Run, Long Ride, Tempo Run, Cruise Intervals, Interval Run 400 m, Norwegian 4×4, 30/15 Ride, 10×1 Minute Ride, Sprint Interval Ride, Hill Repeats, Fartlek Run, Swim Intervals 10×100 m, Rowing Intervals 8×500 m |
+| Tabata and circuits      | Tabata Ride, Tabata Row, Tabata Squats, Tabata Full Body, 7-Minute Workout                                                                                                                                                                            |
+| Hyrox                    | Hyrox Race Simulation, Hyrox Half Simulation, Hyrox Running on Tired Legs                                                                                                                                                                             |
+| CrossFit benchmarks      | Murph, Cindy, Fran, Helen, Annie, Angie, Grace, Karen, Jackie                                                                                                                                                                                         |
+| Yoga, Qigong and Tai Chi | Sun Salutation A, Sun Salutation B, Yoga Nidra, Eight Brocades Qigong, Tai Chi Flow                                                                                                                                                                   |
+
+- Each one says what it is about and can be planned or started. The session is the athlete's own.
+- Loads that differ for women and men are in the description, so the athlete enters the load.
+- For time and as many rounds as possible aren't measured by themselves: the time is the length of the workout, and rounds can be added or stopped early.
+- The list is provisional until trainers and legal officers have been consulted. CrossFit, Hyrox and the benchmark names belong to others.
+
+**Sources**, looked at on 1 January 2027: [5×5](https://stronglifts.com/stronglifts-5x5/workout-program/), [CrossFit benchmarks](https://www.crossfit.com/girls-23lknwd), [Hyrox distances and loads](https://eu.puma.com/gr/en/articles/hyrox-weights-repetitions-distance-division), [Tabata](https://pmc.ncbi.nlm.nih.gov/articles/pmid/31004287), [10×1 minute and sprint intervals](https://link.springer.com/article/10.1007/s40279-014-0259-6), [30/15](https://www.trainingpeaks.com/blog/ronnestad-30-15-intervals/), [4×4](https://www.on.com/en-us/stories/4x4-interval-training), [tempo, cruise and long runs](https://vdoto2.com/LearnMore/TrainingDefinitions), [7-minute workout](https://www.topendsports.com/fitness/programs/7min-workout.htm), [Sun Salutation A](https://pranayoga.co.in/asana/surya-namaskar-a-ashtanga-yoga/) and [B](https://yogainternational.com/article/view/to-b-or-not-to-b-the-pros-and-cons-of-a-common-sun-salute). The splits, easy workouts and calm sessions follow common practice.
+
 ### Exercises
 
-- Athletes see global exercises, their own, and public ones of other athletes. There are 400 global exercises.
+- Athletes see global exercises, their own, and public ones of other athletes. There are 414 global exercises.
 - Filters: search in name and description, type, Vibe, body part and equipment. Exercises whose main Vibe or body part matches come first.
 - Otherwise, results are sorted by name, 20 per page.
 - **View details** shows the source, the type, Vibes, body parts and equipment, and the description.
@@ -108,7 +129,7 @@ These details are proposals that follow from the decisions.
 - **Columns:** three columns need a wide screen. On a phone, the same three lists are tabs, each with its plus icon.
 - **Planning one exercise** creates a workout with only that exercise on the chosen day.
 - **Public exercises:** photos on them stay closed to minors and accounts without a date of birth. The form says that everyone can see the exercise, before it is saved. The author's name isn't shown, as today.
-- **Purge:** built together with the new exercise definition. The update of FitVibe removes all exercises, saved workouts, programs and bookmarks once, and then loads the 400 global exercises. Finished sessions keep the names of their exercises, but their personal records are deleted, and they no longer match a body part in the Calendar's filter.
+- **Purge:** built together with the new exercise definition. The update of FitVibe removes all exercises, saved workouts, programs and bookmarks once, and then loads the 414 global exercises and 50 global workouts. Finished sessions keep the names of their exercises, but their personal records are deleted, and they no longer match a body part in the Calendar's filter.
 - **Nod:** the separate Bookmark button and the Bookmarks tab disappear. Nodded performances are found with a filter in the feed, because sessions aren't in the Library. They stay open to the athlete after their owner stops sharing them, as bookmarks do today. Athletes can nod their own exercises, workouts and programs, but only as a bookmark: it isn't counted. The Billboard still counts only nods for performances in the feed ([ADR-053](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)).
 - **Reports:** see the next section.
 

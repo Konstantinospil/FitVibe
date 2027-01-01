@@ -724,6 +724,7 @@
       "scopeLabel": "Show workouts",
       "scope": {
         "mine": "My workouts",
+        "global": "Global",
         "public": "Public"
       },
       "visibility": {
@@ -747,7 +748,8 @@
         "error": "Workouts could not be loaded.",
         "empty": {
           "mine": "No saved workouts yet. Open one of your sessions and choose Save as workout.",
-          "public": "No public workouts yet."
+          "public": "No public workouts yet.",
+          "global": "There are no global workouts yet."
         }
       },
       "details": {

@@ -152,6 +152,8 @@ function resultNoteWithoutResult(): HttpError {
 export async function createOne(
   userId: string,
   dto: CreateSessionDTO,
+  /** The global workout it is planned from, recorded as `template_id` (ADR-086). */
+  { templateId = null }: { templateId?: string | null } = {},
 ): Promise<SessionWithExercises> {
   // FR-017: sharing beyond private is for adults only; refuse before any write.
   await assertVisibilityAllowed(userId, dto.visibility);
@@ -184,6 +186,7 @@ export async function createOne(
     id: sessionId,
     owner_id: userId,
     plan_id: dto.plan_id ?? null,
+    template_id: templateId,
     title: trimToNull(dto.title),
     planned_at: plannedAt,
     planned_duration_min: plannedDurationMin,
@@ -323,6 +326,14 @@ export async function updateOne(
   // The note describes a result, so the session must be, or become, completed.
   if (dto.result_note !== undefined && (targetStatus ?? current.status) !== "completed") {
     throw resultNoteWithoutResult();
+  }
+  // Calories depend on the athlete and on what was done, so a plan has none (ADR-086).
+  if (dto.calories !== undefined && (targetStatus ?? current.status) !== "completed") {
+    throw new HttpError(
+      400,
+      "E.SESSION.CALORIES_WITHOUT_RESULT",
+      "calories are only accepted for a completed session",
+    );
   }
   let targetStartedAt = dto.started_at;
   let targetCompletedAt = dto.completed_at;

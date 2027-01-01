@@ -87,6 +87,7 @@
 | ADR-083 | The Exercise Decides the Distance Unit                                                            | Accepted   | 2026-12-30    | [ADR-083-distance-units-by-exercise.md](./ADR-083-distance-units-by-exercise.md)                                                     |
 | ADR-084 | Public Exercises, One Nod, One Running Session, and Changes to Calendar and Library               | Accepted   | 2026-12-30    | [ADR-084-library-nods-calendar-and-live-workout.md](./ADR-084-library-nods-calendar-and-live-workout.md)                             |
 | ADR-085 | What an Exercise Is                                                                               | Accepted   | 2026-12-30    | [ADR-085-what-an-exercise-is.md](./ADR-085-what-an-exercise-is.md)                                                                   |
+| ADR-086 | Global Workouts, and Calories Only for Finished Workouts                                          | Accepted   | 2027-01-01    | [ADR-086-global-workouts-and-calories.md](./ADR-086-global-workouts-and-calories.md)                                                 |
 
 ## Numbering notes
 
@@ -148,3 +149,4 @@
 - ADR-083 lets the exercise decide the distance unit (km or miles for a run, metres or yards for a swim), with a switch beside the number. Distances stay stored in metres, now with two decimals.
 - ADR-084 makes exercises always public and reportable, merges nod and bookmark, empties the Library once, allows one running session, adds an exercise timer with sound, and changes the Calendar. It amends ADR-009, ADR-010, ADR-053, ADR-065, ADR-069 and ADR-079. ADR-083 is reserved for PR #823 (distance units).
 - ADR-085 defines an exercise as a way to move or progress, with four types that fix what can be set, a main and a second Vibe and body part, and equipment. It drops the 24 types, tags and MET, and replaces the 299 global exercises with 400.
+- ADR-086 adds 50 global workouts, which have no owner and hold their structure themselves, and allows calories only for finished workouts.

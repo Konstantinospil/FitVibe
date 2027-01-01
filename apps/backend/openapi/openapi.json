@@ -2785,7 +2785,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["mine", "public"]
+              "enum": ["mine", "public", "global"]
             }
           },
           {
@@ -3283,7 +3283,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["mine", "public"]
+              "enum": ["mine", "public", "global"]
             }
           },
           {
@@ -20150,6 +20150,7 @@
           },
           "owner": {
             "type": "object",
+            "description": "Null for a global workout (ADR-086).",
             "properties": {
               "id": {
                 "type": "string",
@@ -20162,7 +20163,13 @@
                 "type": "string"
               }
             },
-            "required": ["id", "username", "displayName"]
+            "required": ["id", "username", "displayName"],
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "What a global workout is about; athletes' own ones have none.",
+            "nullable": true
           },
           "isOwner": {
             "type": "boolean"
@@ -20181,7 +20188,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Exercise type codes the workout trains, which the client maps to Vibes."
+            "description": "The main Vibes of its exercises."
           },
           "createdAt": {
             "type": "string",
@@ -20197,6 +20204,7 @@
           "name",
           "visibility",
           "owner",
+          "description",
           "isOwner",
           "plannedDurationMin",
           "exerciseCount",

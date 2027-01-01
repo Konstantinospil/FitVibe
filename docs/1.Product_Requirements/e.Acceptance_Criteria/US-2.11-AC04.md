@@ -24,7 +24,8 @@ Migration + unit.
 
 - `tests/backend/db/seeds/seed-files.test.ts`
 - `tests/backend/seeds/seeds.test.ts`
-- Open: the 20 former exercises that are workouts aren't offered as public workouts yet
+- `tests/backend/db/fixtures/global-workouts.test.ts`
+- Open: of the 20 former exercises that are workouts, 11 are offered as global workouts (US-4.6-AC05)
 
 ## Related Artifacts
 

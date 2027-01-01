@@ -5,7 +5,7 @@
 **Story ID**: US-4.6  
 **Epic ID**: [E4](../b.Epics/E4-planner-completion.md)  
 **Title**: Reusable Workouts  
-**Status**: Done  
+**Status**: Progressing  
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2026-12-04  
@@ -23,7 +23,7 @@
 
 ## Description
 
-A workout is a named pointer to the planned structure of one of the athlete's own sessions: its exercises, each set's planned values and its blocks ([ADR-052](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-052-reusable-workouts.md)). It holds no exercises of its own. Athletes save one on purpose with **Save as workout** on the session page; it is private until they make it public. The Library gets a **Workouts** tab with two lists, **Mine** and **Public**, and each workout can be planned at a chosen time or started now. A public workout shows only its planned structure, never what its owner actually did.
+A workout is a named pointer to the planned structure of one of the athlete's own sessions: its exercises, each set's planned values and its blocks ([ADR-052](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-052-reusable-workouts.md)). It holds no exercises of its own. Athletes save one on purpose with **Save as workout** on the session page; it is private until they make it public. The Library gets a **Workouts** tab with three lists, **My workouts**, **Global** ([ADR-086](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)) and **Public**, and each workout can be planned at a chosen time or started now. A public workout shows only its planned structure, never what its owner actually did.
 
 ## Related Acceptance Criteria
 
@@ -31,6 +31,7 @@ A workout is a named pointer to the planned structure of one of the athlete's ow
 - [US-4.6-AC02](../e.Acceptance_Criteria/US-4.6-AC02.md): Mine and Public lists, and their privacy rules
 - [US-4.6-AC03](../e.Acceptance_Criteria/US-4.6-AC03.md): Plan or start a workout
 - [US-4.6-AC04](../e.Acceptance_Criteria/US-4.6-AC04.md): Manage and archive workouts
+- [US-4.6-AC05](../e.Acceptance_Criteria/US-4.6-AC05.md): Global workouts
 
 ## Dependencies
 
@@ -52,7 +53,7 @@ A workout is a named pointer to the planned structure of one of the athlete's ow
 
 ## Definition of Done
 
-- [x] All acceptance criteria met
+- [ ] All acceptance criteria met (US-4.6-AC05 is built and not verified yet)
 - [x] Code implemented and reviewed
 - [x] Tests written and passing (≥80% coverage)
 - [x] Documentation updated

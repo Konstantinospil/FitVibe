@@ -443,7 +443,7 @@ const libraryListParameters = [
     name: "scope",
     in: "query",
     required: true,
-    schema: { type: "string", enum: ["mine", "public"] },
+    schema: { type: "string", enum: ["mine", "public", "global"] },
   },
   {
     name: "limit",
@@ -3251,22 +3251,27 @@ const schemas = {
       id: { type: "string", format: "uuid" },
       name: { type: "string", ...workoutNameLimits },
       visibility: { type: "string", enum: ["private", "public"] },
-      owner: {
+      owner: nullable({
         type: "object",
+        description: "Null for a global workout (ADR-086).",
         properties: {
           id: { type: "string", format: "uuid" },
           username: { type: "string" },
           displayName: { type: "string" },
         },
         required: ["id", "username", "displayName"],
-      },
+      }),
+      description: nullable({
+        type: "string",
+        description: "What a global workout is about; athletes' own ones have none.",
+      }),
       isOwner: { type: "boolean" },
       plannedDurationMin: { type: "integer", minimum: 5, maximum: 720 },
       exerciseCount: { type: "integer", minimum: 1 },
       typeCodes: {
         type: "array",
         items: { type: "string" },
-        description: "Exercise type codes the workout trains, which the client maps to Vibes.",
+        description: "The main Vibes of its exercises.",
       },
       createdAt: { type: "string", format: "date-time" },
       updatedAt: { type: "string", format: "date-time" },
@@ -3276,6 +3281,7 @@ const schemas = {
       "name",
       "visibility",
       "owner",
+      "description",
       "isOwner",
       "plannedDurationMin",
       "exerciseCount",

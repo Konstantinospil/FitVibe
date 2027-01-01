@@ -90,7 +90,6 @@
     "apps/backend/src/services/cache.service.ts": 4,
     "apps/backend/src/services/crypto.service.ts": 1,
     "apps/backend/src/services/vault.client.ts": 3,
-    "apps/backend/src/utils/calories.ts": 10,
     "apps/backend/src/utils/pagination.ts": 1,
     "apps/backend/src/utils/points.ts": 5,
     "apps/backend/src/utils/validators.ts": 1,

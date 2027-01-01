@@ -46,6 +46,7 @@ const card = (overrides: Partial<workoutApi.WorkoutCard> = {}): workoutApi.Worko
   name: "Leg day",
   visibility: "private",
   owner: { id: "user-1", username: "me", displayName: "Me" },
+  description: null,
   isOwner: true,
   plannedDurationMin: 60,
   exerciseCount: 2,
@@ -103,6 +104,34 @@ describe("LibraryWorkouts (ADR-052, US-4.6)", () => {
   afterEach(async () => {
     await cleanupQueryClient(queryClient);
     vi.clearAllMocks();
+  });
+
+  it("shows the global workouts with what they are about, without an owner (US-4.6-AC05)", async () => {
+    const murph = card({
+      id: "murph",
+      name: "Murph",
+      visibility: "public",
+      owner: null,
+      isOwner: false,
+      description: "Two runs and 600 repetitions.",
+    });
+    mocked.listWorkouts.mockResolvedValue(list([murph]));
+    mocked.getWorkout.mockResolvedValue({ ...murph, exercises: [], blocks: [] });
+    renderTab();
+    fireEvent.click(
+      await screen.findByRole("button", { name: /librarySurface.workouts.scope.global/ }),
+    );
+    await waitFor(() =>
+      expect(mocked.listWorkouts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ scope: "global" }),
+      ),
+    );
+    expect(await screen.findByText("librarySurface.source.global")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "librarySurface.workouts.actions.rename" }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "librarySurface.actions.details" }));
+    expect(await screen.findByText("Two runs and 600 repetitions.")).toBeInTheDocument();
   });
 
   const renderTab = () =>

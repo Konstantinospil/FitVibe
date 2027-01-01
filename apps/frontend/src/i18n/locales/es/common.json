@@ -724,6 +724,7 @@
       "scopeLabel": "Mostrar entrenamientos",
       "scope": {
         "mine": "Mis entrenamientos",
+        "global": "Globales",
         "public": "Públicos"
       },
       "visibility": {
@@ -747,7 +748,8 @@
         "error": "No se pudieron cargar los entrenamientos.",
         "empty": {
           "mine": "Aún no tienes entrenamientos guardados. Abre una de tus sesiones y elige Guardar como entrenamiento.",
-          "public": "Aún no hay entrenamientos públicos."
+          "public": "Aún no hay entrenamientos públicos.",
+          "global": "Todavía no hay entrenamientos globales."
         }
       },
       "details": {

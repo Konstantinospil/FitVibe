@@ -724,6 +724,7 @@
       "scopeLabel": "Workouts anzeigen",
       "scope": {
         "mine": "Meine Workouts",
+        "global": "Global",
         "public": "Öffentlich"
       },
       "visibility": {
@@ -747,7 +748,8 @@
         "error": "Die Workouts konnten nicht geladen werden.",
         "empty": {
           "mine": "Noch keine gespeicherten Workouts. Öffne eine deiner Einheiten und wähle Als Workout speichern.",
-          "public": "Noch keine öffentlichen Workouts."
+          "public": "Noch keine öffentlichen Workouts.",
+          "global": "Es gibt noch keine globalen Workouts."
         }
       },
       "details": {

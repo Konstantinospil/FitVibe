@@ -5,13 +5,16 @@ import type { SessionBlock, SessionSetPlannedValues, SessionWithExercises } from
 
 /** Reusable workouts in the Library (ADR-052, US-4.6). */
 export type WorkoutVisibility = "private" | "public";
-export type WorkoutListScope = "mine" | "public";
+export type WorkoutListScope = "mine" | "public" | "global";
 
 export interface WorkoutCard {
   id: string;
   name: string;
   visibility: WorkoutVisibility;
-  owner: { id: string; username: string; displayName: string };
+  /** Null for a global workout, which belongs to everyone (ADR-086). */
+  owner: { id: string; username: string; displayName: string } | null;
+  /** What a global workout is about. */
+  description: string | null;
   isOwner: boolean;
   plannedDurationMin: number;
   exerciseCount: number;
