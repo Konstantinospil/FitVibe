@@ -50,6 +50,10 @@
       "description": "Reusable workouts in the Library (ADR-052)"
     },
     {
+      "name": "Programs",
+      "description": "Training programs without dates (ADR-081)"
+    },
+    {
       "name": "Daily tracking",
       "description": "Journal, fasting and calendar data (FR-018)"
     },
@@ -3101,6 +3105,16 @@
               }
             }
           },
+          "409": {
+            "description": "`E.WORKOUT.IN_USE`: a training program uses this workout. Remove it from the program first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "`RATE_LIMITED`; see `Retry-After`.",
             "content": {
@@ -3191,6 +3205,452 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScheduleConflictResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programs": {
+      "get": {
+        "summary": "List training programs in the Library",
+        "description": "`mine`: the athlete's own programs, private and public. `public`: every public program the athlete may see, their own included. Archived programs are never listed. Newest first.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["mine", "public"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a training program",
+        "description": "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. Supports Idempotency-Key.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProgramRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new program.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: not one of the athlete's own saved workouts (`details.workoutIds`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programs/{id}": {
+      "get": {
+        "summary": "A training program with every week",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change or share a training program (owner only)",
+        "description": "Send only what changes. Given variants replace all of them. Plans already started from the program don't change.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: not one of the athlete's own saved workouts (`details.workoutIds`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Archive a training program (owner only)",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Archived."
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programs/{id}/workouts/{workoutId}": {
+      "get": {
+        "summary": "The planned structure of a workout in a training program",
+        "description": "Shown to everyone who may see the program, even when the workout itself is private. What the owner actually did and their notes are never included.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workoutId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramWorkout"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`, or `E.WORKOUT.NOT_FOUND`: not in this program.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -20271,6 +20731,468 @@
             "required": ["exercises", "blocks"]
           }
         ]
+      },
+      "ProgramVariantInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "sessions_per_week": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "phases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["build_up", "strengthening", "tapering"]
+                },
+                "weeks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 52
+                }
+              },
+              "required": ["kind", "weeks"],
+              "additionalProperties": false
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "description": "One entry per week, in order.",
+            "minItems": 1,
+            "maxItems": 52,
+            "items": {
+              "type": "object",
+              "properties": {
+                "sessions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "workout_id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "load_factor": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 3,
+                        "multipleOf": 0.01
+                      }
+                    },
+                    "required": ["workout_id", "load_factor"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["sessions"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["name", "sessions_per_week", "phases", "weeks"],
+        "additionalProperties": false
+      },
+      "CreateProgramRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": ["duration"]
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/ProgramVariantInput"
+            }
+          }
+        },
+        "required": ["name", "type", "variants"],
+        "additionalProperties": false
+      },
+      "UpdateProgramRequest": {
+        "type": "object",
+        "description": "At least one property.",
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "public"]
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/ProgramVariantInput"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProgramVariantSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "weekCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 52
+          },
+          "sessionsPerWeek": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        },
+        "required": ["id", "name", "weekCount", "sessionsPerWeek"]
+      },
+      "ProgramCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": ["duration"]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "public"]
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "username", "displayName"]
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramVariantSummary"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "type",
+          "visibility",
+          "owner",
+          "isOwner",
+          "variants",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProgramVariant": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProgramVariantSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "phases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": ["build_up", "strengthening", "tapering"]
+                    },
+                    "weeks": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 52
+                    }
+                  },
+                  "required": ["kind", "weeks"],
+                  "additionalProperties": false
+                }
+              },
+              "weeks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "week": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 52
+                    },
+                    "sessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "workoutId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "loadFactor": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 3,
+                            "multipleOf": 0.01
+                          }
+                        },
+                        "required": ["workoutId", "loadFactor"]
+                      }
+                    }
+                  },
+                  "required": ["week", "sessions"]
+                }
+              }
+            },
+            "required": ["phases", "weeks"]
+          }
+        ]
+      },
+      "ProgramDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProgramCard"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "variants": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProgramVariant"
+                }
+              },
+              "workouts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 100
+                    },
+                    "plannedDurationMin": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["id", "name", "plannedDurationMin"]
+                }
+              }
+            },
+            "required": ["variants", "workouts"]
+          }
+        ]
+      },
+      "ProgramWorkout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "plannedDurationMin": {
+            "type": "integer"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "exerciseId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "typeCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "blockId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "order": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "planned": {
+                        "type": "object",
+                        "description": "The set's prescription (targets). Performed values are the top-level set fields.",
+                        "properties": {
+                          "reps": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "weight_kg": {
+                            "type": "number",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "distance_m": {
+                            "type": "number",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "duration_sec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "rpe": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10,
+                            "nullable": true
+                          },
+                          "rest_sec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          }
+                        },
+                        "additionalProperties": false,
+                        "nullable": true
+                      }
+                    },
+                    "required": ["order", "planned"]
+                  }
+                }
+              },
+              "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionBlock"
+            }
+          }
+        },
+        "required": ["id", "name", "plannedDurationMin", "exercises", "blocks"]
+      },
+      "ProgramListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramCard"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["data", "total", "limit", "offset"]
       },
       "CreateShareLinkRequest": {
         "type": "object",

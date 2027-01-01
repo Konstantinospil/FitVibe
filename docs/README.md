@@ -17,14 +17,15 @@ The documentation hub serves as the authoritative reference for:
 
 ### Core Documents
 
-| Document                                | Path                                                                             | Purpose                                                |
-| --------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| **Glossary**                            | [`0.Glossary.md`](0.Glossary.md)                                                 | Terminology and acronyms used throughout the project   |
-| **Product Requirements Document (PRD)** | [`1.Product_Requirements/`](1.Product_Requirements/)                             | Business goals, user journeys, and feature scope       |
-| **Technical Design Document (TDD)**     | [`2.Technical_Design_Document/`](2.Technical_Design_Document/)                   | System architecture, data flows, and integration plans |
-| **Design System**                       | [`3.Sensory_Design_System/`](3.Sensory_Design_System/)                           | Personas, visual design, and user flow documentation   |
-| **Testing & QA Plan**                   | [`4.Testing_and_Quality_Assurance_Plan/`](4.Testing_and_Quality_Assurance_Plan/) | Test strategy, quality gates, and release criteria     |
-| **Policies**                            | [`5.Policies/`](5.Policies/)                                                     | Security, privacy, legal, and operational policies     |
+| Document                                | Path                                                                             | Purpose                                                    |
+| --------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Glossary**                            | [`0.Glossary.md`](0.Glossary.md)                                                 | Terminology and acronyms used throughout the project       |
+| **Product Requirements Document (PRD)** | [`1.Product_Requirements/`](1.Product_Requirements/)                             | Business goals, user journeys, and feature scope           |
+| **Technical Design Document (TDD)**     | [`2.Technical_Design_Document/`](2.Technical_Design_Document/)                   | System architecture, data flows, and integration plans     |
+| **Design System**                       | [`3.Sensory_Design_System/`](3.Sensory_Design_System/)                           | Personas, visual design, and user flow documentation       |
+| **Testing & QA Plan**                   | [`4.Testing_and_Quality_Assurance_Plan/`](4.Testing_and_Quality_Assurance_Plan/) | Test strategy, quality gates, and release criteria         |
+| **Policies**                            | [`5.Policies/`](5.Policies/)                                                     | Security, privacy, legal, and operational policies         |
+| **Features**                            | [`7.Features/`](7.Features/INDEX.md)                                             | What each feature does, what was decided and what is built |
 
 ### Key Subdirectories
 

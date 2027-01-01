@@ -437,6 +437,69 @@ const workoutValidationError = {
   },
 };
 
+// The Library's lists of workouts and programs take the same query.
+const libraryListParameters = [
+  {
+    name: "scope",
+    in: "query",
+    required: true,
+    schema: { type: "string", enum: ["mine", "public"] },
+  },
+  {
+    name: "limit",
+    in: "query",
+    schema: {
+      type: "integer",
+      minimum: 1,
+      maximum: workoutListLimits.maxLimit,
+      default: workoutListLimits.defaultLimit,
+    },
+  },
+  { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+];
+
+// Training programs (ADR-081); mirrors PROGRAM_LIMITS in modules/programs/programs.schemas.ts.
+const programLimits = {
+  descriptionMaxLength: 2000,
+  variants: { minItems: 1, maxItems: 10 },
+  weeks: { minimum: 1, maximum: 52 },
+  sessionsPerWeek: { minimum: 1, maximum: 7 },
+  loadFactor: { minimum: 0.1, maximum: 3, multipleOf: 0.01 },
+};
+const programTypes = ["duration"];
+const programPhase = {
+  type: "object",
+  properties: {
+    kind: { type: "string", enum: ["build_up", "strengthening", "tapering"] },
+    weeks: { type: "integer", ...programLimits.weeks },
+  },
+  required: ["kind", "weeks"],
+  additionalProperties: false,
+};
+const programErrors = {
+  401: workoutErrors[401],
+  404: {
+    description:
+      "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+  429: workoutErrors[429],
+};
+const programVariantErrors = {
+  422: {
+    description:
+      "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: not one of the athlete's own saved workouts (`details.workoutIds`).",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+const workoutInUseError = {
+  409: {
+    description:
+      "`E.WORKOUT.IN_USE`: a training program uses this workout. Remove it from the program first.",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+
 // Share links, blocked athletes and progress photos; mirrors SHARE_LINK_PAGE_*,
 // FEED_BLOCK_PAGE_* and PROGRESS_PHOTO_PAGE_LIMITS in the backend.
 const ownListPageLimits = { defaultLimit: 20, maxLimit: 100 };
@@ -1646,25 +1709,7 @@ const paths = {
         "`mine`: the athlete's own workouts, private and public. `public`: every public workout the athlete may see, their own included. Archived workouts and workouts whose source session was deleted are never listed. Newest first.",
       tags: ["Workouts"],
       security: [bearerAuth],
-      parameters: [
-        {
-          name: "scope",
-          in: "query",
-          required: true,
-          schema: { type: "string", enum: ["mine", "public"] },
-        },
-        {
-          name: "limit",
-          in: "query",
-          schema: {
-            type: "integer",
-            minimum: 1,
-            maximum: workoutListLimits.maxLimit,
-            default: workoutListLimits.defaultLimit,
-          },
-        },
-        { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
-      ],
+      parameters: libraryListParameters,
       responses: {
         200: jsonContent("#/components/schemas/WorkoutListResponse"),
         ...workoutValidationError,
@@ -1738,6 +1783,7 @@ const paths = {
       responses: {
         204: { description: "Removed." },
         ...workoutErrors,
+        ...workoutInUseError,
       },
     },
   },
@@ -1760,6 +1806,93 @@ const paths = {
         422: {
           description: "`E.SESSION.SCHEDULE_CONFLICT`: the time overlaps other sessions.",
           ...jsonContent("#/components/schemas/ScheduleConflictResponse"),
+        },
+      },
+    },
+  },
+  "/programs": {
+    get: {
+      summary: "List training programs in the Library",
+      description:
+        "`mine`: the athlete's own programs, private and public. `public`: every public program the athlete may see, their own included. Archived programs are never listed. Newest first.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: libraryListParameters,
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramListResponse"),
+        ...workoutValidationError,
+        401: programErrors[401],
+        429: programErrors[429],
+      },
+    },
+    post: {
+      summary: "Create a training program",
+      description:
+        "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. Supports Idempotency-Key.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/CreateProgramRequest"),
+      responses: {
+        201: {
+          description: "The new program.",
+          ...jsonContent("#/components/schemas/ProgramDetail"),
+        },
+        ...workoutValidationError,
+        401: programErrors[401],
+        ...programVariantErrors,
+        429: programErrors[429],
+      },
+    },
+  },
+  "/programs/{id}": {
+    get: {
+      summary: "A training program with every week",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramDetail"),
+        ...programErrors,
+      },
+    },
+    patch: {
+      summary: "Change or share a training program (owner only)",
+      description:
+        "Send only what changes. Given variants replace all of them. Plans already started from the program don't change.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      requestBody: jsonContent("#/components/schemas/UpdateProgramRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramDetail"),
+        ...workoutValidationError,
+        ...ageRestrictedError,
+        ...programErrors,
+        ...programVariantErrors,
+      },
+    },
+    delete: {
+      summary: "Archive a training program (owner only)",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      responses: { 204: { description: "Archived." }, ...programErrors },
+    },
+  },
+  "/programs/{id}/workouts/{workoutId}": {
+    get: {
+      summary: "The planned structure of a workout in a training program",
+      description:
+        "Shown to everyone who may see the program, even when the workout itself is private. What the owner actually did and their notes are never included.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id"), pathUuid("workoutId")],
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramWorkout"),
+        ...programErrors,
+        404: {
+          description: "`E.PROGRAM.NOT_FOUND`, or `E.WORKOUT.NOT_FOUND`: not in this program.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
         },
       },
     },
@@ -3108,6 +3241,197 @@ const schemas = {
       },
     ],
   },
+  ProgramVariantInput: {
+    type: "object",
+    properties: {
+      name: { type: "string", ...workoutNameLimits },
+      sessions_per_week: { type: "integer", ...programLimits.sessionsPerWeek },
+      phases: { type: "array", minItems: 1, items: programPhase },
+      weeks: {
+        type: "array",
+        description: "One entry per week, in order.",
+        minItems: programLimits.weeks.minimum,
+        maxItems: programLimits.weeks.maximum,
+        items: {
+          type: "object",
+          properties: {
+            sessions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  workout_id: { type: "string", format: "uuid" },
+                  load_factor: { type: "number", ...programLimits.loadFactor },
+                },
+                required: ["workout_id", "load_factor"],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["sessions"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["name", "sessions_per_week", "phases", "weeks"],
+    additionalProperties: false,
+  },
+  CreateProgramRequest: {
+    type: "object",
+    properties: {
+      name: { type: "string", ...workoutNameLimits },
+      description: nullable({ type: "string", maxLength: programLimits.descriptionMaxLength }),
+      type: { type: "string", enum: programTypes },
+      variants: {
+        type: "array",
+        ...programLimits.variants,
+        items: { $ref: "#/components/schemas/ProgramVariantInput" },
+      },
+    },
+    required: ["name", "type", "variants"],
+    additionalProperties: false,
+  },
+  UpdateProgramRequest: {
+    type: "object",
+    description: "At least one property.",
+    minProperties: 1,
+    properties: {
+      name: { type: "string", ...workoutNameLimits },
+      description: nullable({ type: "string", maxLength: programLimits.descriptionMaxLength }),
+      visibility: { type: "string", enum: ["private", "public"] },
+      variants: {
+        type: "array",
+        ...programLimits.variants,
+        items: { $ref: "#/components/schemas/ProgramVariantInput" },
+      },
+    },
+    additionalProperties: false,
+  },
+  ProgramVariantSummary: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+      weekCount: { type: "integer", ...programLimits.weeks },
+      sessionsPerWeek: { type: "integer", ...programLimits.sessionsPerWeek },
+    },
+    required: ["id", "name", "weekCount", "sessionsPerWeek"],
+  },
+  ProgramCard: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+      description: nullable({ type: "string" }),
+      type: { type: "string", enum: programTypes },
+      visibility: { type: "string", enum: ["private", "public"] },
+      owner: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          username: { type: "string" },
+          displayName: { type: "string" },
+        },
+        required: ["id", "username", "displayName"],
+      },
+      isOwner: { type: "boolean" },
+      variants: {
+        type: "array",
+        items: { $ref: "#/components/schemas/ProgramVariantSummary" },
+      },
+      createdAt: { type: "string", format: "date-time" },
+      updatedAt: { type: "string", format: "date-time" },
+    },
+    required: [
+      "id",
+      "name",
+      "description",
+      "type",
+      "visibility",
+      "owner",
+      "isOwner",
+      "variants",
+      "createdAt",
+      "updatedAt",
+    ],
+  },
+  ProgramVariant: {
+    allOf: [
+      { $ref: "#/components/schemas/ProgramVariantSummary" },
+      {
+        type: "object",
+        properties: {
+          phases: { type: "array", items: programPhase },
+          weeks: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                week: { type: "integer", ...programLimits.weeks },
+                sessions: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      workoutId: { type: "string", format: "uuid" },
+                      loadFactor: { type: "number", ...programLimits.loadFactor },
+                    },
+                    required: ["workoutId", "loadFactor"],
+                  },
+                },
+              },
+              required: ["week", "sessions"],
+            },
+          },
+        },
+        required: ["phases", "weeks"],
+      },
+    ],
+  },
+  ProgramDetail: {
+    allOf: [
+      { $ref: "#/components/schemas/ProgramCard" },
+      {
+        type: "object",
+        properties: {
+          variants: { type: "array", items: { $ref: "#/components/schemas/ProgramVariant" } },
+          workouts: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string", format: "uuid" },
+                name: { type: "string", ...workoutNameLimits },
+                plannedDurationMin: { type: "integer" },
+              },
+              required: ["id", "name", "plannedDurationMin"],
+            },
+          },
+        },
+        required: ["variants", "workouts"],
+      },
+    ],
+  },
+  ProgramWorkout: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+      plannedDurationMin: { type: "integer" },
+      ...plannedStructureProperties,
+    },
+    required: ["id", "name", "plannedDurationMin", "exercises", "blocks"],
+  },
+  ProgramListResponse: {
+    type: "object",
+    properties: {
+      data: { type: "array", items: { $ref: "#/components/schemas/ProgramCard" } },
+      total: { type: "integer", minimum: 0 },
+      limit: { type: "integer", minimum: 1, maximum: workoutListLimits.maxLimit },
+      offset: { type: "integer", minimum: 0 },
+    },
+    required: ["data", "total", "limit", "offset"],
+  },
   CreateShareLinkRequest: {
     type: "object",
     properties: { session_id: { type: "string", format: "uuid" } },
@@ -3424,6 +3748,7 @@ const spec = {
     { name: "Exercises", description: "Exercise catalog endpoints" },
     { name: "Sessions", description: "Planning and workout sessions" },
     { name: "Workouts", description: "Reusable workouts in the Library (ADR-052)" },
+    { name: "Programs", description: "Training programs without dates (ADR-081)" },
     { name: "Daily tracking", description: "Journal, fasting and calendar data (FR-018)" },
     { name: "Measurements", description: "Body and performance measurements (E21)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },

@@ -92,6 +92,51 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-2.6-AC02 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Verified | Integration | [US-2.6-AC02.md](./US-2.6-AC02.md) |
 | US-2.6-AC03 | [US-2.6](../d.User_stories/US-2.6-exercise-testing.md) | Approved | E2E         | [US-2.6-AC03.md](./US-2.6-AC03.md) |
 
+#### US-2.7: Exercise Photos and Instructions
+
+| AC ID       | Story                                                                  | Status   | Test Method             | File                               |
+| ----------- | ---------------------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-2.7-AC01 | [US-2.7](../d.User_stories/US-2.7-exercise-photos-and-instructions.md) | Approved | Integration + component | [US-2.7-AC01.md](./US-2.7-AC01.md) |
+| US-2.7-AC02 | [US-2.7](../d.User_stories/US-2.7-exercise-photos-and-instructions.md) | Approved | Integration + security  | [US-2.7-AC02.md](./US-2.7-AC02.md) |
+
+#### US-2.8: Public Exercises and Reports
+
+| AC ID       | Story                                                              | Status   | Test Method             | File                               |
+| ----------- | ------------------------------------------------------------------ | -------- | ----------------------- | ---------------------------------- |
+| US-2.8-AC01 | [US-2.8](../d.User_stories/US-2.8-public-exercises-and-reports.md) | Approved | Integration + component | [US-2.8-AC01.md](./US-2.8-AC01.md) |
+| US-2.8-AC02 | [US-2.8](../d.User_stories/US-2.8-public-exercises-and-reports.md) | Approved | Integration             | [US-2.8-AC02.md](./US-2.8-AC02.md) |
+| US-2.8-AC03 | [US-2.8](../d.User_stories/US-2.8-public-exercises-and-reports.md) | Approved | Integration + E2E       | [US-2.8-AC03.md](./US-2.8-AC03.md) |
+| US-2.8-AC04 | [US-2.8](../d.User_stories/US-2.8-public-exercises-and-reports.md) | Approved | Integration + E2E       | [US-2.8-AC04.md](./US-2.8-AC04.md) |
+| US-2.8-AC05 | [US-2.8](../d.User_stories/US-2.8-public-exercises-and-reports.md) | Approved | Migration               | [US-2.8-AC05.md](./US-2.8-AC05.md) |
+| US-2.8-AC06 | [US-2.8](../d.User_stories/US-2.8-public-exercises-and-reports.md) | Approved | Integration             | [US-2.8-AC06.md](./US-2.8-AC06.md) |
+
+#### US-2.9: One Library for Exercises, Workouts and Programs
+
+| AC ID       | Story                                             | Status   | Test Method             | File                               |
+| ----------- | ------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-2.9-AC01 | [US-2.9](../d.User_stories/US-2.9-one-library.md) | Approved | Component + visual      | [US-2.9-AC01.md](./US-2.9-AC01.md) |
+| US-2.9-AC02 | [US-2.9](../d.User_stories/US-2.9-one-library.md) | Approved | Integration + E2E       | [US-2.9-AC02.md](./US-2.9-AC02.md) |
+| US-2.9-AC03 | [US-2.9](../d.User_stories/US-2.9-one-library.md) | Approved | Integration + component | [US-2.9-AC03.md](./US-2.9-AC03.md) |
+
+#### US-2.10: Editors That Fit the Exercise
+
+| AC ID        | Story                                                                 | Status   | Test Method        | File                                 |
+| ------------ | --------------------------------------------------------------------- | -------- | ------------------ | ------------------------------------ |
+| US-2.10-AC01 | [US-2.10](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md) | Approved | Component + E2E    | [US-2.10-AC01.md](./US-2.10-AC01.md) |
+| US-2.10-AC02 | [US-2.10](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md) | Approved | Component          | [US-2.10-AC02.md](./US-2.10-AC02.md) |
+| US-2.10-AC03 | [US-2.10](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md) | Approved | Component + visual | [US-2.10-AC03.md](./US-2.10-AC03.md) |
+| US-2.10-AC04 | [US-2.10](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md) | Approved | Component          | [US-2.10-AC04.md](./US-2.10-AC04.md) |
+
+#### US-2.11: What an Exercise Is
+
+| AC ID        | Story                                                       | Status   | Test Method             | File                                 |
+| ------------ | ----------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
+| US-2.11-AC01 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Unit + integration      | [US-2.11-AC01.md](./US-2.11-AC01.md) |
+| US-2.11-AC02 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Integration + component | [US-2.11-AC02.md](./US-2.11-AC02.md) |
+| US-2.11-AC03 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Integration + component | [US-2.11-AC03.md](./US-2.11-AC03.md) |
+| US-2.11-AC04 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Migration + unit        | [US-2.11-AC04.md](./US-2.11-AC04.md) |
+| US-2.11-AC05 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Unit                    | [US-2.11-AC05.md](./US-2.11-AC05.md) |
+
 ### Epic 3: Sharing & Community
 
 #### US-3.1: Public Feed
@@ -185,6 +230,15 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-3.11-AC03 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Integration     | [US-3.11-AC03.md](./US-3.11-AC03.md) |
 | US-3.11-AC04 | [US-3.11](../d.User_stories/US-3.11-share-links.md) | Verified | Component + E2E | [US-3.11-AC04.md](./US-3.11-AC04.md) |
 
+#### US-3.12: One Nod That Also Bookmarks
+
+| AC ID        | Story                                                               | Status   | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------------- | -------- | ----------------------- | ------------------------------------ |
+| US-3.12-AC01 | [US-3.12](../d.User_stories/US-3.12-one-nod-that-also-bookmarks.md) | Approved | Integration + E2E       | [US-3.12-AC01.md](./US-3.12-AC01.md) |
+| US-3.12-AC02 | [US-3.12](../d.User_stories/US-3.12-one-nod-that-also-bookmarks.md) | Approved | Integration             | [US-3.12-AC02.md](./US-3.12-AC02.md) |
+| US-3.12-AC03 | [US-3.12](../d.User_stories/US-3.12-one-nod-that-also-bookmarks.md) | Approved | Integration + component | [US-3.12-AC03.md](./US-3.12-AC03.md) |
+| US-3.12-AC04 | [US-3.12](../d.User_stories/US-3.12-one-nod-that-also-bookmarks.md) | Approved | Integration             | [US-3.12-AC04.md](./US-3.12-AC04.md) |
+
 ### Epic 4: Planner Completion
 
 #### US-4.1: Plan CRUD
@@ -236,6 +290,55 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-4.6-AC02 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC02.md](./US-4.6-AC02.md) |
 | US-4.6-AC03 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC03.md](./US-4.6-AC03.md) |
 | US-4.6-AC04 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC04.md](./US-4.6-AC04.md) |
+
+#### US-4.7: Training Programs
+
+| AC ID       | Story                                                   | Status   | Test Method             | File                               |
+| ----------- | ------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-4.7-AC01 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Integration + component | [US-4.7-AC01.md](./US-4.7-AC01.md) |
+| US-4.7-AC02 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Integration             | [US-4.7-AC02.md](./US-4.7-AC02.md) |
+| US-4.7-AC03 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Integration + component | [US-4.7-AC03.md](./US-4.7-AC03.md) |
+| US-4.7-AC04 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Component + E2E         | [US-4.7-AC04.md](./US-4.7-AC04.md) |
+| US-4.7-AC05 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Unit + component        | [US-4.7-AC05.md](./US-4.7-AC05.md) |
+
+#### US-4.8: Start a Fitted Plan
+
+| AC ID       | Story                                                     | Status   | Test Method             | File                               |
+| ----------- | --------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-4.8-AC01 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Integration + component | [US-4.8-AC01.md](./US-4.8-AC01.md) |
+| US-4.8-AC02 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Unit                    | [US-4.8-AC02.md](./US-4.8-AC02.md) |
+| US-4.8-AC03 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Component + integration | [US-4.8-AC03.md](./US-4.8-AC03.md) |
+| US-4.8-AC04 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Integration + E2E       | [US-4.8-AC04.md](./US-4.8-AC04.md) |
+| US-4.8-AC05 | [US-4.8](../d.User_stories/US-4.8-start-a-fitted-plan.md) | Approved | Integration             | [US-4.8-AC05.md](./US-4.8-AC05.md) |
+
+#### US-4.9: Rotation and Repeating Programs
+
+| AC ID       | Story                                                                 | Status   | Test Method             | File                               |
+| ----------- | --------------------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-4.9-AC01 | [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md) | Approved | Integration + component | [US-4.9-AC01.md](./US-4.9-AC01.md) |
+| US-4.9-AC02 | [US-4.9](../d.User_stories/US-4.9-rotation-and-repeating-programs.md) | Approved | Integration             | [US-4.9-AC02.md](./US-4.9-AC02.md) |
+
+#### US-4.10: Exercise, Workout, Session and Program
+
+| AC ID        | Story                                                        | Status   | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------ | -------- | ----------------------- | ------------------------------------ |
+| US-4.10-AC01 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration + component | [US-4.10-AC01.md](./US-4.10-AC01.md) |
+| US-4.10-AC02 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration             | [US-4.10-AC02.md](./US-4.10-AC02.md) |
+| US-4.10-AC03 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration + E2E       | [US-4.10-AC03.md](./US-4.10-AC03.md) |
+| US-4.10-AC04 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Migration               | [US-4.10-AC04.md](./US-4.10-AC04.md) |
+| US-4.10-AC05 | [US-4.10](../d.User_stories/US-4.10-four-training-levels.md) | Approved | Integration             | [US-4.10-AC05.md](./US-4.10-AC05.md) |
+
+#### US-4.11: Plan and Find Training in the Calendar
+
+| AC ID        | Story                                                                          | Status   | Test Method             | File                                 |
+| ------------ | ------------------------------------------------------------------------------ | -------- | ----------------------- | ------------------------------------ |
+| US-4.11-AC01 | [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md) | Approved | Integration + component | [US-4.11-AC01.md](./US-4.11-AC01.md) |
+| US-4.11-AC02 | [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md) | Approved | Integration + component | [US-4.11-AC02.md](./US-4.11-AC02.md) |
+| US-4.11-AC03 | [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md) | Approved | Component + visual      | [US-4.11-AC03.md](./US-4.11-AC03.md) |
+| US-4.11-AC04 | [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md) | Approved | Integration + component | [US-4.11-AC04.md](./US-4.11-AC04.md) |
+| US-4.11-AC05 | [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md) | Approved | Component + E2E         | [US-4.11-AC05.md](./US-4.11-AC05.md) |
+| US-4.11-AC06 | [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md) | Approved | Integration + E2E       | [US-4.11-AC06.md](./US-4.11-AC06.md) |
+| US-4.11-AC07 | [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md) | Approved | Integration + component | [US-4.11-AC07.md](./US-4.11-AC07.md) |
 
 ### Epic 5: Logging & Import
 
@@ -291,6 +394,21 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-5.7-AC01 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Integration     | [US-5.7-AC01.md](./US-5.7-AC01.md) |
 | US-5.7-AC02 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Integration     | [US-5.7-AC02.md](./US-5.7-AC02.md) |
 | US-5.7-AC03 | [US-5.7](../d.User_stories/US-5.7-correct-a-finished-workout.md) | Verified | Component + E2E | [US-5.7-AC03.md](./US-5.7-AC03.md) |
+
+#### US-5.8: One Session at a Time
+
+| AC ID       | Story                                                       | Status   | Test Method       | File                               |
+| ----------- | ----------------------------------------------------------- | -------- | ----------------- | ---------------------------------- |
+| US-5.8-AC01 | [US-5.8](../d.User_stories/US-5.8-one-session-at-a-time.md) | Approved | Integration       | [US-5.8-AC01.md](./US-5.8-AC01.md) |
+| US-5.8-AC02 | [US-5.8](../d.User_stories/US-5.8-one-session-at-a-time.md) | Approved | Integration + E2E | [US-5.8-AC02.md](./US-5.8-AC02.md) |
+
+#### US-5.9: Exercise Timer with Sound
+
+| AC ID       | Story                                                           | Status   | Test Method             | File                               |
+| ----------- | --------------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-5.9-AC01 | [US-5.9](../d.User_stories/US-5.9-exercise-timer-with-sound.md) | Approved | Component + E2E         | [US-5.9-AC01.md](./US-5.9-AC01.md) |
+| US-5.9-AC02 | [US-5.9](../d.User_stories/US-5.9-exercise-timer-with-sound.md) | Approved | Component               | [US-5.9-AC02.md](./US-5.9-AC02.md) |
+| US-5.9-AC03 | [US-5.9](../d.User_stories/US-5.9-exercise-timer-with-sound.md) | Approved | Component + integration | [US-5.9-AC03.md](./US-5.9-AC03.md) |
 
 ### Epic 6: Privacy & GDPR
 
@@ -549,7 +667,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 ---
 
-**Total ACs**: 245
+**Total ACs**: 333
 
 ### Epic 12: Coach Training Units
 
@@ -794,3 +912,20 @@ The remaining E21 story ACs stay deferred until their implementation comparisons
 | ------------ | ------------------------------------------------------- | -------- | --------------- | ------------------------------------ |
 | US-25.6-AC01 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Verified | Integration     | [US-25.6-AC01.md](./US-25.6-AC01.md) |
 | US-25.6-AC02 | [US-25.6](../d.User_stories/US-25.6-progress-photos.md) | Verified | Component + E2E | [US-25.6-AC02.md](./US-25.6-AC02.md) |
+
+### Epic 26: Help and Visual Language
+
+#### US-26.1: FAQ Page
+
+| AC ID        | Story                                            | Status   | Test Method     | File                                 |
+| ------------ | ------------------------------------------------ | -------- | --------------- | ------------------------------------ |
+| US-26.1-AC01 | [US-26.1](../d.User_stories/US-26.1-faq-page.md) | Approved | Component + axe | [US-26.1-AC01.md](./US-26.1-AC01.md) |
+| US-26.1-AC02 | [US-26.1](../d.User_stories/US-26.1-faq-page.md) | Approved | Component       | [US-26.1-AC02.md](./US-26.1-AC02.md) |
+| US-26.1-AC03 | [US-26.1](../d.User_stories/US-26.1-faq-page.md) | Approved | Component       | [US-26.1-AC03.md](./US-26.1-AC03.md) |
+
+#### US-26.2: One Icon Library
+
+| AC ID        | Story                                                | Status   | Test Method         | File                                 |
+| ------------ | ---------------------------------------------------- | -------- | ------------------- | ------------------------------------ |
+| US-26.2-AC01 | [US-26.2](../d.User_stories/US-26.2-icon-library.md) | Approved | Static check + unit | [US-26.2-AC01.md](./US-26.2-AC01.md) |
+| US-26.2-AC02 | [US-26.2](../d.User_stories/US-26.2-icon-library.md) | Approved | Review + visual     | [US-26.2-AC02.md](./US-26.2-AC02.md) |

@@ -18,6 +18,8 @@ links:
 
 ---
 
+> **Amended by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** the nod replaces the bookmark and takes over its lasting access. Everything this ADR says about a bookmark then holds for a nod on a shared performance. Not built yet (US-3.12).
+
 ## Context
 
 Users need to keep data **private by default**, share via **unlisted (link)** URLs, or make some content **public** (e.g., for a community feed). We must support **revocable links** and feature‑flagged public discovery to remain privacy‑first.

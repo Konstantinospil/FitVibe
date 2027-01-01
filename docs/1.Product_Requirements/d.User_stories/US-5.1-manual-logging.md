@@ -9,9 +9,11 @@
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-30
 
 ---
+
+> **Extended (2026-12-30):** [US-5.8](./US-5.8-one-session-at-a-time.md) allows one running session, and [US-5.9](./US-5.9-exercise-timer-with-sound.md) adds the exercise timer ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)).
 
 ## User Story
 
@@ -58,5 +60,5 @@ Users need the ability to manually enter workout metrics through a logging inter
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Next Review**: 2025-02-21

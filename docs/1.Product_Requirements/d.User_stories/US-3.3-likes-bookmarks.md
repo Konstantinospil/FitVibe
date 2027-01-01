@@ -9,11 +9,13 @@
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-03
+**Updated**: 2026-12-30
 
 > **Rewritten 2026-12-03 ([ADR-053](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-053-nods-reward-performances.md)):** likes became nods. A nod rewards one athlete's shared performance and is credited to the athlete who did it; the monthly Billboard on Home shows the top performances and the athlete of the month. Status corrected from Done to Progressing: the criteria are not yet verified with evidence. The file name keeps `likes` so existing links stay valid.
 
 ---
+
+> **To change (2026-12-30):** [ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md) merges nod and bookmark. This story describes the app until [US-3.12](./US-3.12-one-nod-that-also-bookmarks.md) is built; then US-3.3-AC03 and US-3.3-AC04 become Superseded.
 
 ## User Story
 
@@ -61,5 +63,5 @@ Athletes can give a nod to another athlete's shared, completed session and take 
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Next Review**: when the nods and Billboard evidence has passed in CI on `feature`

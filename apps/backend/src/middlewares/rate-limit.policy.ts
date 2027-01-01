@@ -195,6 +195,12 @@ const ROUTE_RATE_LIMIT_POLICIES = {
   share_links_list: { points: 60, duration: 60 },
   share_links_open: { points: 30, duration: 60 },
   share_links_revoke: { points: 20, duration: 60 },
+  // Training programs (ADR-081): Library browsing and the program editor.
+  programs_create: { points: 20, duration: 60 },
+  programs_delete: { points: 20, duration: 60 },
+  programs_get: { points: 60, duration: 60 },
+  programs_list: { points: 60, duration: 60 },
+  programs_update: { points: 30, duration: 60 },
   // Reusable workouts (ADR-052): Library browsing, saving and planning.
   workouts_create: { points: 20, duration: 60 },
   workouts_delete: { points: 20, duration: 60 },

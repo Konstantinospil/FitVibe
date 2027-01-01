@@ -5,16 +5,18 @@
 **Epic ID**: E3  
 **Requirement ID**: [FR-011](../a.Requirements/FR-011-sharing-and-community.md)  
 **Title**: Sharing & Community  
-**Status**: Done  
+**Status**: Progressing  
 **Priority**: Medium  
 **Gate**: SILVER  
 **Estimated Total Effort**: 15-20 story points  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-28
+**Updated**: 2026-12-30
 
 > **Status corrected 2026-11-29: Done → Progressing.** The `/api/v1/feed` backend exists (feed, clone, publish, bookmarks, comments, reports, follows, blocks, leaderboard), and the feed lives on Home (News feed and Billboard in the Figma Home; `/feed` is a retired route that redirects to Home). Home's feed cards open a dialog to copy, bookmark, comment and report (PR #714). US-3.1–US-3.8 acceptance criteria are still Proposed in the AC index, and nods replace likes for the MVP. Execution: #366, #273, #361, #383.
 
 > **Status corrected 2026-12-28: Progressing → Done.** Every criterion of US-3.1 to US-3.11 is Verified; each one names its tests and CI run.
+
+> **Reopened 2026-12-30: Done → Progressing.** The nod replaces the bookmark ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md), US-3.12). US-3.1 to US-3.11 stay as verified.
 
 ---
 
@@ -50,6 +52,7 @@ Fosters community engagement and knowledge sharing, increasing user retention an
 - [US-3.9: Leaderboards](../d.User_stories/US-3.9-leaderboards.md)
 - [US-3.10: Blocking Athletes](../d.User_stories/US-3.10-blocking-athletes.md)
 - [US-3.11: Share Links](../d.User_stories/US-3.11-share-links.md)
+- [US-3.12: One Nod That Also Bookmarks](../d.User_stories/US-3.12-one-nod-that-also-bookmarks.md)
 
 ## Dependencies
 
@@ -87,5 +90,5 @@ Fosters community engagement and knowledge sharing, increasing user retention an
 
 ---
 
-**Last Updated**: 2026-12-28  
+**Last Updated**: 2026-12-30  
 **Next Review**: when the feed UI (#366) lands
