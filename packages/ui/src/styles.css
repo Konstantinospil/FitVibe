@@ -197,3 +197,5 @@
 [data-slot="consent-category"]{font-family:var(--font-family-body);font-size:var(--type-supporting-size);line-height:var(--type-supporting-line-height);color:var(--color-text-muted)}
 [data-slot="consent-required"]{font-family:var(--font-family-body);font-weight:var(--font-weight-semibold);font-size:var(--type-supporting-size);line-height:var(--type-supporting-line-height);color:var(--color-text-primary)}
 [data-slot="consent-row"]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-sm);align-items:center}
+[data-component="choices-list"]{display:grid;gap:var(--space-sm)}
+[data-component="choices-list"] [role="list"]{display:flex;flex-wrap:wrap;gap:inherit}

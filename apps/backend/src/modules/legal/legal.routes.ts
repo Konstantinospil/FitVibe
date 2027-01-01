@@ -14,11 +14,14 @@ import {
   getLegalDocumentHandler,
   getLegalDraftHandler,
   getUnpublishedChangesHandler,
+  restructureLegalDraftHandler,
+  undoLegalDraftHandler,
   updateLegalDraftHandler,
   getLegalVersionsHandler,
   listLegalPublicationsHandler,
   publishLegalDocumentHandler,
 } from "./legal.controller.js";
+import { LEGAL_ADDABLE_KINDS, LEGAL_MOVE_DIRECTIONS } from "./legal.structure.js";
 
 const PublishLegalDocumentSchema = z.object({
   changeClass: z.enum(["editorial", "material"]),
@@ -30,10 +33,30 @@ const LEGAL_TEXT_MAX_LENGTH = 10_000;
 const REASON_MAX_LENGTH = 1000;
 const PASSAGE_PATH_MAX_LENGTH = 200;
 
+const passagePath = z.string().min(1).max(PASSAGE_PATH_MAX_LENGTH);
+/** The revision of the draft that the person saw. */
+const revision = z.number().int().min(1);
 const UpdateLegalTextSchema = z.object({
-  path: z.string().min(1).max(PASSAGE_PATH_MAX_LENGTH),
+  revision,
+  path: passagePath,
   value: z.string().trim().min(1).max(LEGAL_TEXT_MAX_LENGTH),
 });
+const RestructureLegalDraftSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("add"),
+    revision,
+    path: passagePath,
+    kind: z.enum(LEGAL_ADDABLE_KINDS),
+  }),
+  z.object({ action: z.literal("remove"), revision, path: passagePath }),
+  z.object({
+    action: z.literal("move"),
+    revision,
+    path: passagePath,
+    direction: z.enum(LEGAL_MOVE_DIRECTIONS),
+  }),
+]);
+const UndoLegalDraftSchema = z.object({ revision });
 const totpCode = z.string().regex(/^\d{6}$/);
 const ChangeParametersSchema = z.object({
   changes: z.record(z.string(), z.union([z.string(), z.number()])),
@@ -89,6 +112,22 @@ legalRouter.put(
   requireRole("legal_officer"),
   validate(UpdateLegalTextSchema),
   asyncHandler(updateLegalDraftHandler),
+);
+legalRouter.post(
+  "/drafts/:documentType/structure",
+  rateLimit("legal_drafts_update"),
+  requireAccessToken,
+  requireRole("legal_officer"),
+  validate(RestructureLegalDraftSchema),
+  asyncHandler(restructureLegalDraftHandler),
+);
+legalRouter.post(
+  "/drafts/:documentType/undo",
+  rateLimit("legal_drafts_update"),
+  requireAccessToken,
+  requireRole("legal_officer"),
+  validate(UndoLegalDraftSchema),
+  asyncHandler(undoLegalDraftHandler),
 );
 
 legalRouter.get(

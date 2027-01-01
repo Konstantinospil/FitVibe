@@ -57,6 +57,7 @@ test("email-first registration, Terms, 2FA and logout", async ({ page }, testInf
   await waitForApp(page);
   await expect(emailInput(page)).toHaveValue(email);
   await displayNameInput(page).fill(registerPayload.name);
+  await page.getByRole("combobox", { name: /^units$/i }).selectOption("metric");
   await page.getByRole("spinbutton", { name: /weight/i }).fill("75");
   await page.getByLabel(/date of birth/i).fill("2000-01-15");
   await page.getByRole("combobox", { name: /^gender$/i }).selectOption("prefer_not_to_say");

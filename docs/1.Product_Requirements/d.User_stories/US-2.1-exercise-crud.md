@@ -9,11 +9,13 @@
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-28
+**Updated**: 2026-12-30
 
 > **Status corrected 2026-12-28: Done → Progressing.** #382 is still open: US-2.1-AC02 names another method than the API.
 
 ---
+
+> **To change (2026-12-30):** exercises become always public ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)). When [US-2.8](./US-2.8-public-exercises-and-reports.md) is built, US-2.1-AC04 becomes Superseded.
 
 ## User Story
 
@@ -63,5 +65,5 @@ Users need the ability to perform CRUD operations on exercises with proper valid
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Next Review**: N/A (Story completed)

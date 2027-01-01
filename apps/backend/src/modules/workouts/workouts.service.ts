@@ -1,15 +1,17 @@
 import { asSavedWorkout } from "../sessions/sessions.normalization.js";
+import { blockInputsOf } from "../sessions/sessions.blocks.js";
 import { v4 as uuidv4 } from "uuid";
 import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { cloneOne } from "../sessions/sessions.clone.service.js";
+import { createOne } from "../sessions/sessions.service.js";
 import {
   findOverlappingSessions,
   getSessionById,
   getSessionWithDetails,
 } from "../sessions/sessions.repository.js";
-import type { SessionWithExercises } from "../sessions/sessions.types.js";
+import type { SessionSetPlannedValues, SessionWithExercises } from "../sessions/sessions.types.js";
 import { assertVisibilityAllowed } from "../users/users.age-policy.js";
 import {
   archiveWorkout,
@@ -17,6 +19,8 @@ import {
   findActiveWorkoutBySource,
   findExerciseTypeCodes,
   findVisibleWorkoutCard,
+  findVisibleWorkoutCards,
+  findWorkoutExercises,
   insertWorkout,
   listWorkoutCards,
   updateWorkout,
@@ -25,11 +29,22 @@ import {
 import { WORKOUT_NAME_LIMITS } from "./workouts.schemas.js";
 import type {
   WorkoutCard,
+  WorkoutCopyRow,
   WorkoutDetail,
   WorkoutList,
   WorkoutListScope,
+  WorkoutStructureInput,
   WorkoutVisibility,
 } from "./workouts.types.js";
+
+const EMPTY_TARGET: SessionSetPlannedValues = {
+  reps: null,
+  weight_kg: null,
+  distance_m: null,
+  duration_sec: null,
+  rpe: null,
+  rest_sec: null,
+};
 
 function notFound(): HttpError {
   return new HttpError(404, "E.WORKOUT.NOT_FOUND", "WORKOUT_NOT_FOUND");
@@ -40,11 +55,15 @@ function toCard(row: WorkoutCardRow, viewerId: string): WorkoutCard {
     id: row.id,
     name: row.name,
     visibility: row.visibility,
-    owner: {
-      id: row.owner_id,
-      username: row.owner_username,
-      displayName: row.owner_display_name,
-    },
+    owner:
+      row.owner_id === null
+        ? null
+        : {
+            id: row.owner_id,
+            username: row.owner_username,
+            displayName: row.owner_display_name,
+          },
+    description: row.description ?? null,
     isOwner: row.owner_id === viewerId,
     plannedDurationMin: row.planned_duration_min,
     exerciseCount: Number(row.exercise_count),
@@ -129,7 +148,7 @@ export async function saveWorkout(
   return { workout: toCard(await loadOwnCard(userId, workoutId), userId), created: true };
 }
 
-/** The athlete's own workouts, or every public one, newest first (US-4.6-AC02). */
+/** The athlete's own workouts or other public ones, newest first, or the global ones by name. */
 export async function listWorkouts(
   viewerId: string,
   scope: WorkoutListScope,
@@ -153,6 +172,8 @@ function plannedStructure(
         name: exercise.exercise_name ?? null,
         typeCode: exercise.exercise_id ? (typeCodes.get(exercise.exercise_id) ?? null) : null,
         blockId: exercise.block_id,
+        distanceProfile: exercise.distance_profile ?? null,
+        measure: exercise.measure ?? null,
         // Only the prescription: what the owner actually did is never shown.
         sets: [...exercise.sets]
           .sort((a, b) => a.order_index - b.order_index)
@@ -182,10 +203,94 @@ export async function readPlannedStructure(
   return plannedStructure(asSavedWorkout(session, savedAt, { withResults: false }), typeCodes);
 }
 
+/** The structure of a global or copied workout in the shape of every other one (ADR-086). */
+export async function storedStructure({
+  exercises,
+  blocks,
+}: WorkoutStructureInput): Promise<Pick<WorkoutDetail, "exercises" | "blocks">> {
+  const known = await findWorkoutExercises(
+    exercises.flatMap(({ exercise_id }) => exercise_id ?? []),
+  );
+  return {
+    exercises: exercises.map(({ exercise_id, exercise_name, order, block_ref, sets = [] }) => ({
+      order,
+      exerciseId: exercise_id ?? null,
+      name: exercise_name ?? null,
+      typeCode: null,
+      distanceProfile: null,
+      measure: null,
+      ...known.get(exercise_id ?? ""),
+      blockId: block_ref ? String(block_ref) : null,
+      sets: sets.map((set) => ({
+        order: set.order,
+        planned: { ...EMPTY_TARGET, ...set.planned },
+      })),
+    })),
+    blocks: blocks.map((block) => ({
+      id: String(block.ref),
+      kind: block.kind,
+      name: block.name ?? null,
+      rounds: block.rounds,
+      work_sec: block.work_sec ?? null,
+      rest_sec: block.rest_sec ?? null,
+      round_rest_sec: block.round_rest_sec ?? null,
+    })),
+  };
+}
+
+const cardStructure = (row: WorkoutCardRow) =>
+  row.owner_id === null
+    ? storedStructure(row.structure)
+    : readPlannedStructure(row.source_session_id, row.owner_id, row.created_at);
+
+/**
+ * Copies of these workouts for a program of the viewer, by the id of the original
+ * (ADR-086). Like any view of another athlete's workout, they hold only the plan.
+ * Workouts the viewer can't see are missing.
+ */
+export async function copyVisibleWorkouts(
+  viewerId: string,
+  ids: string[],
+): Promise<Map<string, WorkoutCopyRow>> {
+  const timestamp = new Date().toISOString();
+  const copies = new Map<string, WorkoutCopyRow>();
+  for (const row of await findVisibleWorkoutCards(viewerId, ids)) {
+    const structure = await cardStructure(row);
+    if (!structure) {
+      continue;
+    }
+    const { blocks, refOf } = blockInputsOf(structure.blocks);
+    copies.set(row.id, {
+      id: uuidv4(),
+      owner_id: viewerId,
+      source_session_id: null,
+      copied_from_id: row.id,
+      name: row.name,
+      description: row.description ?? null,
+      visibility: "private",
+      planned_duration_min: row.planned_duration_min,
+      structure: {
+        blocks,
+        exercises: structure.exercises.map((exercise) => ({
+          exercise_id: exercise.exerciseId,
+          exercise_name: exercise.name,
+          order: exercise.order,
+          block_ref: refOf(exercise.blockId),
+          sets: exercise.sets,
+        })),
+      },
+      created_at: timestamp,
+      updated_at: timestamp,
+      archived_at: null,
+    });
+  }
+  return copies;
+}
+
 /** A visible workout with its planned structure (US-4.6-AC02). */
 export async function getWorkout(viewerId: string, id: string): Promise<WorkoutDetail> {
   const row = await loadVisibleCard(viewerId, id);
-  const structure = await readPlannedStructure(row.source_session_id, row.owner_id, row.created_at);
+  const structure = await cardStructure(row);
   if (!structure) {
     throw notFound();
   }
@@ -252,6 +357,21 @@ export async function planWorkout(
       "E.SESSION.SCHEDULE_CONFLICT",
       "Another session is planned during this time",
       { conflictingSessionIds: conflicts.map((conflict) => conflict.id) },
+    );
+  }
+
+  if (row.owner_id === null) {
+    return createOne(
+      viewerId,
+      {
+        title: row.name,
+        notes: row.description,
+        planned_at: start,
+        planned_duration_min: row.planned_duration_min,
+        visibility: "private",
+        ...row.structure,
+      },
+      { templateId: row.id },
     );
   }
 

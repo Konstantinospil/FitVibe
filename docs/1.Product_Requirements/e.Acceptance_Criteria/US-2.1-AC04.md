@@ -8,7 +8,7 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-30  
 **Completed**: 2025-12-14
 
 ---
@@ -16,6 +16,8 @@
 ## Criterion
 
 Exercise visibility model: private (default, owner_id = user_id) or public (is_public = true); private exercises only visible to creator.
+
+> **To be replaced:** US-2.8-AC01 replaces this criterion once built ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)). It describes the app until then.
 
 **SMART Criteria Checklist**:
 
@@ -48,4 +50,4 @@ Verified on 2026-12-28 against [CI run 52328258659](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30

@@ -10,7 +10,7 @@
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2026-12-24  
-**Updated**: 2026-12-28
+**Updated**: 2026-12-30
 
 ---
 
@@ -76,7 +76,7 @@ Added 2026-12-27 (ADR-071).
 
 ### Calendar
 
-- The month view keeps today's look and adds four ways to mark the days: mood, active days, cardio and body area.
+- The month view keeps today's look and adds four ways to mark the days: mood, active days, cardio and body area. Body area is replaced by a filter in the Calendar ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md), [US-4.11](../d.User_stories/US-4.11-plan-and-find-training-in-the-calendar.md), not built yet).
 - Opening a day shows its workouts, Journal entry, measurements and fasts.
 
 ### Privacy
@@ -110,4 +110,4 @@ Added 2026-12-27 (ADR-071).
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30

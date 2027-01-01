@@ -10,7 +10,9 @@
 **Gate**: SILVER  
 **Owner**: ENG  
 **Created**: 2025-11-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-30
+
+> **Changed 2026-12-30 ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)):** offline support and GPX and FIT import are wanted, but come after the MVP. One session at a time and the exercise timer are new (US-5.8, US-5.9). Screens and rules: [Live workout](../../7.Features/live-workout.md).
 
 ---
 
@@ -43,7 +45,15 @@ The system shall provide manual workout logging with the following capabilities:
 - **Frontend Interface**: Manual entry with validation and unit conversion
 - **Correction**: The owner corrects a finished workout in one step; it stays finished and its points are recalculated (US-5.7, ADR-073)
 
+### Live Workout
+
+- **One Session at a Time**: Starting another session asks whether to stop the current one, which is saved as stopped early ([US-5.8](../d.User_stories/US-5.8-one-session-at-a-time.md), not built yet)
+- **Exercise Timer**: Every exercise with a target duration counts down, with a sound at the end ([US-5.9](../d.User_stories/US-5.9-exercise-timer-with-sound.md), not built yet)
+- **Added Exercises**: Repetitions are counted with a button, and the duration is measured (US-5.9)
+
 ### File Import
+
+After the MVP.
 
 - **GPX Import**: Import GPX files with track points, elevation, and timestamps
 - **FIT Import**: Import FIT files with GPS, heart rate, power, and device metrics
@@ -57,6 +67,8 @@ The system shall provide manual workout logging with the following capabilities:
 - **Recalculation Triggers**: Editing pace or elevation triggers automatic recalculation
 
 ### Offline Support
+
+After the MVP.
 
 - **Offline Logging**: Buffer session events in local storage (IndexedDB)
 - **Sync on Reconnect**: Events sync to server within ≤5s after network reconnect
@@ -121,5 +133,5 @@ The system shall provide manual workout logging with the following capabilities:
 
 ---
 
-**Last Updated**: 2025-01-21  
+**Last Updated**: 2026-12-30  
 **Next Review**: 2025-02-21

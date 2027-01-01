@@ -1,7 +1,7 @@
 # ADR-052: Reusable workouts are an identity over a session
 
 **Date:** 2026-12-03
-**Status:** Accepted
+**Status:** Superseded by [ADR-082](./ADR-082-four-training-levels-with-versions.md) (2026-12-30). It describes the app until US-4.10 is built
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** FR-004 (Planner, SILVER), E4, ADR-042 (set prescription and performed work), ADR-046 (interval and circuit blocks), ADR-048 (Share and clone scope), ADR-053 (nods), TDD §6.3.4.2, Issues #383, #361, #289, #338, `apps/backend/src/modules/sessions/sessions.clone.service.ts`
 

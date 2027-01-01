@@ -43,7 +43,6 @@ REPLACEMENTS: list[tuple[str, str]] = [
     ("ADR-021-test-runner-backend-jest30-sw.md", "ADR-021-test-runner-backend-jest30-swc.md"),
     ("ADR-0021-auth-wall.md", "ADR-027-auth-wall.md"),
     ("localhost:4100", "localhost:4000"),
-    ("Terms-and-Conditions.md", "terms-and-conditions.md"),
     ("packages/shared", "packages/types"),
     ("NFR-004-accessibility.md", "NFR-004-a11y.md"),
     ("apps/docs/1. Product Requirements Document.md", "docs/1.Product_Requirements/1.Product_Requirements_Document.md"),

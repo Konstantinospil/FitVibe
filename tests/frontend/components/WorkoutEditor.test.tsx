@@ -52,11 +52,14 @@ const exerciseResponse: api.ExercisesListResponse = {
     {
       id: "exercise-1",
       name: "Push up",
-      type_code: "strength",
       owner_id: null,
-      muscle_group: null,
-      equipment: null,
-      tags: [],
+      measure: "repetition",
+      main_vibe: "strength",
+      second_vibe: null,
+      main_body_part: null,
+      auxiliary_body_part: null,
+      equipment: [],
+      distance_profile: null,
       is_public: true,
       description_en: null,
       description_de: null,
@@ -93,9 +96,12 @@ describe("WorkoutEditor", () => {
   const onClose = vi.fn();
 
   beforeEach(() => {
+    localStorage.clear();
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     queryClient = createTestQueryClient();
     mockedApi.listExercises.mockResolvedValue(exerciseResponse);
@@ -134,7 +140,7 @@ describe("WorkoutEditor", () => {
 
     fireEvent.click(addButton);
 
-    await screen.findByLabelText("workoutEditor.fields.repetitions");
+    await screen.findByLabelText("workoutEditor.fields.exertion");
   };
 
   it("creates a planned session using canonical session fields", async () => {
@@ -387,6 +393,8 @@ describe("WorkoutEditor", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     const existing: api.SessionWithExercises = {
       ...savedSession,
@@ -421,11 +429,11 @@ describe("WorkoutEditor", () => {
     });
   });
 
-  it("keeps derived metrics unavailable instead of reimplementing #338", async () => {
+  it("shows no calorie or duration estimates until #338 provides them", async () => {
     renderEditor();
 
-    const unavailable = await screen.findAllByText("workoutEditor.metrics.unavailable");
-    expect(unavailable).toHaveLength(3);
+    expect(await screen.findByText("workoutEditor.fields.name")).toBeInTheDocument();
+    expect(screen.queryByText(/^workoutEditor\.metrics\./)).not.toBeInTheDocument();
   });
 
   it("searches the exercise catalog within the API limit and adds a matching exercise", async () => {
@@ -549,7 +557,14 @@ describe("WorkoutEditor", () => {
               status: "planned",
               source: "prescribed",
               // The workout's targets live in the set's prescription (ADR-042).
-              planned: { reps: 7, weight_kg: 40, duration_sec: 30, rpe: 6, rest_sec: 45 },
+              planned: {
+                reps: 7,
+                weight_kg: 40,
+                duration_sec: 30,
+                distance_m: 400,
+                rpe: 6,
+                rest_sec: 45,
+              },
             },
           ],
         },
@@ -569,6 +584,7 @@ describe("WorkoutEditor", () => {
     expect(await screen.findByLabelText("workoutEditor.fields.repetitions")).toHaveValue(8);
     expect(screen.getByLabelText("workoutEditor.fields.weight")).toHaveValue(42.5);
     expect(screen.getByLabelText("workoutEditor.fields.duration")).toHaveValue(30);
+    expect(screen.getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(400);
     expect(screen.getByLabelText("workoutEditor.fields.exertion")).toHaveValue(7);
     expect(screen.getByLabelText("workoutEditor.fields.restSet")).toHaveValue(45);
     expect(screen.getByLabelText("workoutEditor.fields.restExercise")).toHaveValue(90);
@@ -599,6 +615,7 @@ describe("WorkoutEditor", () => {
                     reps: 8,
                     weight_kg: 42.5,
                     duration_sec: 30,
+                    distance_m: 400,
                     rpe: 7,
                     rest_sec: 45,
                   },
@@ -611,6 +628,97 @@ describe("WorkoutEditor", () => {
     });
   });
 
+  it("plans a distance-based exercise without repetitions or duration", async () => {
+    mockedApi.listExercises.mockResolvedValue({
+      ...exerciseResponse,
+      data: [{ ...exerciseResponse.data[0], measure: "distance_duration" }],
+    });
+    renderEditor();
+    await addExercise();
+    expect(screen.queryByLabelText("workoutEditor.fields.repetitions")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("logSurface.fields.distanceAmount"), {
+      target: { value: "5000" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+
+    await waitFor(() => {
+      expect(mockedApi.createSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          exercises: [
+            expect.objectContaining({
+              sets: [
+                expect.objectContaining({
+                  planned: expect.objectContaining({
+                    distance_m: 5000,
+                    reps: null,
+                    duration_sec: null,
+                  }),
+                }),
+              ],
+            }),
+          ],
+        }),
+      );
+    });
+  });
+
+  it("shows a run's target in miles and keeps it exact until it is changed (ADR-083)", async () => {
+    vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
+      language: "en",
+      measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
+    });
+    const run = {
+      ...savedSession,
+      id: "run",
+      exercises: [
+        {
+          id: "run-row",
+          session_id: "run",
+          exercise_id: "exercise-1",
+          distance_profile: "route",
+          order_index: 1,
+          status: "planned",
+          source: "prescribed",
+          sets: [
+            {
+              id: "run-set",
+              order_index: 1,
+              status: "planned",
+              source: "prescribed",
+              planned: { distance_m: 5000 },
+            },
+          ],
+        },
+      ],
+    } as api.SessionWithExercises;
+    const savedDistance = (call: number) =>
+      mockedApi.updateSession.mock.calls[call][1].exercises?.[0].sets?.[0].planned?.distance_m;
+    renderEditor(run);
+
+    const miles = await screen.findByLabelText("logSurface.fields.distanceAmount");
+    expect(miles).toHaveValue(3.11);
+    const unit = screen.getByRole("combobox", { name: "logSurface.fields.distanceUnit" });
+    fireEvent.change(unit, { target: { value: "km" } });
+    expect(screen.getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(5);
+    fireEvent.change(unit, { target: { value: "mi" } });
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+    await waitFor(() => expect(mockedApi.updateSession).toHaveBeenCalledTimes(1));
+    expect(savedDistance(0)).toBe(5000);
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "workoutEditor.actions.plan" })).toBeEnabled(),
+    );
+    fireEvent.change(screen.getByLabelText("logSurface.fields.distanceAmount"), {
+      target: { value: "3" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "workoutEditor.actions.plan" }));
+    await waitFor(() => expect(mockedApi.updateSession).toHaveBeenCalledTimes(2));
+    expect(savedDistance(1)).toBe(4828.03);
+  });
+
   it("converts invalid or blank optional numeric fields to null and omits exercise rest extras", async () => {
     renderEditor();
     await addExercise();
@@ -621,9 +729,9 @@ describe("WorkoutEditor", () => {
     fireEvent.change(screen.getByLabelText("workoutEditor.fields.weight"), {
       target: { value: "" },
     });
-    fireEvent.change(screen.getByLabelText("workoutEditor.fields.duration"), {
-      target: { value: "not-a-number" },
-    });
+    // Repetitions have no time or distance (US-2.11-AC01).
+    expect(screen.queryByLabelText("workoutEditor.fields.duration")).toBeNull();
+    expect(screen.queryByLabelText("logSurface.fields.distanceAmount")).toBeNull();
     fireEvent.change(screen.getByLabelText("workoutEditor.fields.exertion"), {
       target: { value: "" },
     });
@@ -655,6 +763,7 @@ describe("WorkoutEditor", () => {
                     reps: null,
                     weight_kg: null,
                     duration_sec: null,
+                    distance_m: null,
                     rpe: null,
                     rest_sec: null,
                   },

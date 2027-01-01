@@ -18,11 +18,9 @@ export interface MeasurementAttribute {
   description: string | null;
   unitType: MeasurementUnitType;
   granularity: string;
-  measurementSystem: "metric" | "imperial";
-  minValueMetric: number | null;
-  maxValueMetric: number | null;
-  minValueImperial: number | null;
-  maxValueImperial: number | null;
+  /** Always metric, like the values and the range (ADR-087). */
+  minValue: number | null;
+  maxValue: number | null;
   isDefault: boolean;
   derivedFromAId: string | null;
   derivedFromBId: string | null;

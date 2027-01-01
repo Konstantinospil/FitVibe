@@ -83,7 +83,7 @@ describe("weight file (US-25.2-AC01)", () => {
 });
 
 describe("weight import (US-25.2-AC02)", () => {
-  const attribute = { id: "weight", is_default: true, min_value_metric: 20, max_value_metric: 400 };
+  const attribute = { id: "weight", is_default: true, min_value: 20, max_value: 400 };
   const recorded = (...days: string[]) => ({ rows: days.map((day) => ({ day })) });
   const input = {
     content: "date,weight\n2026-01-01,80\n2026-01-02,81\nbad,82",

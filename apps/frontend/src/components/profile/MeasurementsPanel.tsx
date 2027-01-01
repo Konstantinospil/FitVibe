@@ -10,6 +10,7 @@ import { MeasurementPickerDialog } from "./MeasurementPickerDialog";
 import { MeasurementValueDialog } from "./MeasurementValueDialog";
 import { ProgressPhotos } from "../tracking/ProgressPhotos";
 import { WeightImportDialog } from "../tracking/WeightImportDialog";
+import { useLoadUnit } from "../../hooks/useLoadUnit";
 import { formatMeasuredOn, formatMeasurement } from "../../lib/measurements/format";
 import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
 import { localDateKey } from "../../lib/scheduling/sessionSchedule";
@@ -30,6 +31,7 @@ export interface MeasurementsPanelProps {
 /** The athlete's chosen measurements with their latest values (E21). */
 export const MeasurementsPanel: React.FC<MeasurementsPanelProps> = ({ day }) => {
   const { t, i18n } = useTranslation();
+  const units = useLoadUnit();
   const [category, setCategory] = useState<MeasurementCategory>("bio");
   const [editing, setEditing] = useState<MeasurementAttribute | null>(null);
   const [choosing, setChoosing] = useState(false);
@@ -44,7 +46,12 @@ export const MeasurementsPanel: React.FC<MeasurementsPanelProps> = ({ day }) => 
   const latest = (attribute: MeasurementAttribute) =>
     attribute.latestValue
       ? t("measurements.entry", {
-          value: formatMeasurement(attribute, attribute.latestValue.valueNumber, i18n.language),
+          value: formatMeasurement(
+            { ...attribute, category },
+            attribute.latestValue.valueNumber,
+            units,
+            i18n.language,
+          ),
           date: formatMeasuredOn(attribute.latestValue.measuredAt, i18n.language),
         })
       : t("measurements.noValue");
@@ -77,7 +84,7 @@ export const MeasurementsPanel: React.FC<MeasurementsPanelProps> = ({ day }) => 
           onRetry={() => void measurements.refetch()}
           isRetrying={measurements.isFetching}
         />
-      ) : !measurements.data ? (
+      ) : !measurements.data || !units.ready ? (
         <StatusPanel kind="loading">{t("common.loading")}</StatusPanel>
       ) : measurements.data.length === 0 ? (
         <div className="training-empty">{t("measurements.empty")}</div>
@@ -116,12 +123,17 @@ export const MeasurementsPanel: React.FC<MeasurementsPanelProps> = ({ day }) => 
         <MeasurementValueDialog
           category={category}
           attribute={editing}
+          units={units}
           day={day}
           onClose={() => setEditing(null)}
         />
       ) : null}
       {choosing ? (
-        <MeasurementPickerDialog category={category} onClose={() => setChoosing(false)} />
+        <MeasurementPickerDialog
+          category={category}
+          units={units}
+          onClose={() => setChoosing(false)}
+        />
       ) : null}
       {importing ? <WeightImportDialog onClose={() => setImporting(false)} /> : null}
     </TrainingPanel>

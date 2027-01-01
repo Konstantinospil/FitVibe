@@ -124,10 +124,10 @@ async function retryRateLimitedMutation(operation, label) {
   }
 }
 
-async function getConsentStatusWithRateLimitBackoff(request, url, onRateLimited) {
+async function getConsentStatusWithRateLimitBackoff(request, url, onRateLimited, headers) {
   const deadline = Date.now() + CONSENT_STATUS_RECOVERY_WINDOW_MS;
   for (;;) {
-    const response = await request.get(url);
+    const response = await request.get(url, { headers });
     if (response.status() !== 429) return response;
 
     const retryAfter = Number(response.headers()["retry-after"]);
@@ -223,7 +223,8 @@ function localeMessages(locale) {
   const normalized = normalizeLocale(locale);
   return {
     common: require(`../../../apps/frontend/src/i18n/locales/${normalized}/common.json`),
-    cookie: require(`../../../apps/frontend/src/i18n/locales/${normalized}/cookie.json`),
+    // The dialog has the text that the database of the tests starts with.
+    cookie: require("../../../apps/backend/src/db/fixtures/legal-texts/cookie.json")[normalized],
   };
 }
 

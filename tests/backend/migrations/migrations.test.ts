@@ -174,20 +174,6 @@ describeWithTestDatabase("database migrations", () => {
       expect(columns.created_at).toBeDefined();
     });
 
-    it("creates exercise_types table with correct schema", async () => {
-      const hasTable = await schemaHasTable(client, FINAL_SCHEMA, "exercise_types");
-      expect(hasTable).toBe(true);
-
-      const columns = await schemaColumnInfo(client, FINAL_SCHEMA, "exercise_types");
-      expect(columns.code).toBeDefined();
-      expect(columns.name).toBeDefined();
-      expect(columns.description).toBeDefined();
-      expect(columns.is_active).toBeDefined();
-      expect(columns.is_active.defaultValue).toContain("true");
-      expect(columns.created_at).toBeDefined();
-      expect(columns.updated_at).toBeDefined();
-    });
-
     it("creates users table with correct schema", async () => {
       const hasTable = await schemaHasTable(client, FINAL_SCHEMA, "users");
       expect(hasTable).toBe(true);
@@ -320,9 +306,15 @@ describeWithTestDatabase("database migrations", () => {
       expect(columns.id).toBeDefined();
       expect(columns.name).toBeDefined();
       expect(columns.owner_id).toBeDefined();
-      expect(columns.type_code).toBeDefined();
-      expect(columns.met_value).toBeDefined();
-      expect(columns.seconds_per_rep).toBeDefined();
+      expect(columns.measure).toBeDefined();
+      expect(columns.main_vibe).toBeDefined();
+      expect(columns.second_vibe).toBeDefined();
+      expect(columns.main_body_part).toBeDefined();
+      expect(columns.auxiliary_body_part).toBeDefined();
+      expect(columns.equipment).toBeDefined();
+      expect(columns.type_code).toBeUndefined();
+      expect(await schemaHasTable(client, FINAL_SCHEMA, "exercise_types")).toBe(false);
+      expect(columns.distance_profile).toBeDefined();
       expect(columns.created_at).toBeDefined();
       expect(columns.updated_at).toBeDefined();
     });

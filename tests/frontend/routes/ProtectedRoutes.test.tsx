@@ -27,7 +27,12 @@ vi.mock("../../../apps/frontend/src/i18n/config", () => ({
 }));
 
 vi.mock("../../../apps/frontend/src/services/api", () => ({
-  getUserPreferences: vi.fn().mockResolvedValue({ language: "de", measurementSystem: "metric" }),
+  getUserPreferences: vi.fn().mockResolvedValue({
+    language: "de",
+    measurementSystem: "metric",
+    bodyWeightUnit: "kg",
+    loadUnit: "kg",
+  }),
 }));
 
 const fontLoaderMock = vi.hoisted(() => ({
@@ -233,7 +238,12 @@ describe("ProtectedRoutes", () => {
     const { getUserPreferences } = await import("../../../apps/frontend/src/services/api");
     const { default: i18n, loadLanguageTranslations } =
       await import("../../../apps/frontend/src/i18n/config");
-    let resolvePreferences!: (value: { language: "el"; measurementSystem: "metric" }) => void;
+    let resolvePreferences!: (value: {
+      language: "el";
+      measurementSystem: "metric";
+      bodyWeightUnit: "kg";
+      loadUnit: "kg";
+    }) => void;
     vi.mocked(getUserPreferences).mockReturnValueOnce(
       new Promise((resolve) => {
         resolvePreferences = resolve;
@@ -242,7 +252,12 @@ describe("ProtectedRoutes", () => {
 
     renderRoute("/");
     expect(screen.queryByText("Home Page")).not.toBeInTheDocument();
-    resolvePreferences({ language: "el", measurementSystem: "metric" });
+    resolvePreferences({
+      language: "el",
+      measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
+    });
 
     await waitFor(() => {
       expect(loadLanguageTranslations).toHaveBeenCalledWith("el");

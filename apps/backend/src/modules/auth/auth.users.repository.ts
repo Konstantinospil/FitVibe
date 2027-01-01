@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import type { Knex } from "knex";
+import type { BodyWeightUnit, MeasurementSystem } from "@fitvibe/contracts";
 import { db } from "../../db/connection.js";
 import type { UserStatus } from "../users/users.types.js";
 import {
@@ -102,7 +103,10 @@ export async function createUser(
     gender_code?: string;
     fitness_level_code?: string;
     date_of_birth?: string;
+    units?: MeasurementSystem;
+    body_weight_unit?: BodyWeightUnit;
     weight_kg?: number;
+    height_cm?: number;
   },
   trx?: Knex.Transaction,
 ): Promise<AuthUserRecord | undefined> {
@@ -118,6 +122,9 @@ export async function createUser(
       display_name: input.display_name,
       locale: input.locale ?? "en-US",
       preferred_lang: input.preferred_lang ?? "en",
+      // Without a choice the database default applies.
+      ...(input.units ? { units: input.units } : {}),
+      body_weight_unit: input.body_weight_unit ?? null,
       status: input.status,
       role_code: input.role_code,
       password_hash: input.password_hash,
@@ -154,19 +161,23 @@ export async function createUser(
       updated_at: now,
     });
 
-    if (input.weight_kg !== undefined) {
+    for (const key of ["weight_kg", "height_cm"] as const) {
+      const value = input[key];
+      if (value === undefined) {
+        continue;
+      }
       const attribute = await transaction(BIO_ATTRIBUTES_TABLE)
-        .where({ key: "weight_kg" })
+        .where({ key })
         .first<{ id: string }>();
       if (!attribute) {
-        throw new Error("Required bio attribute weight_kg is not configured");
+        throw new Error(`Required bio attribute ${key} is not configured`);
       }
 
       await transaction(BIO_ATTRIBUTE_VALUES_TABLE).insert({
         id: crypto.randomUUID(),
         user_id: input.id,
         attribute_id: attribute.id,
-        value_number: input.weight_kg,
+        value_number: value,
         measured_at: now,
         created_at: now,
       });

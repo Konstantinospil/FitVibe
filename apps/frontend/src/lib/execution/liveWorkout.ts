@@ -5,17 +5,12 @@ import type {
   SessionExerciseSet,
   SessionWithExercises,
 } from "../../services/sessionApi";
-import { SET_METRIC_FIELDS, type SetMetricField } from "../forms/setMetrics";
+import { setFieldsFor, type SetMetricField } from "../forms/setMetrics";
 
 /**
  * Pure rules for the live workout screen (ADR-043). The server owns order and
  * state; these helpers only read the session it returned.
  */
-
-/** Fields shown when a set has no target: repetitions with load. */
-const DEFAULT_FIELDS = SET_METRIC_FIELDS.filter(
-  ({ metric }) => metric === "reps" || metric === "weight_kg",
-);
 
 export interface LivePosition {
   exercise: SessionExercise;
@@ -79,25 +74,49 @@ export function positionOf(session: SessionWithExercises, setId: string): LivePo
     const index = exercise.sets.findIndex((set) => set.id === setId);
     if (index >= 0) {
       const set = exercise.sets[index];
-      return { exercise, set, setNumber: index + 1, setCount: exercise.sets.length };
+      return {
+        exercise,
+        set,
+        setNumber: index + 1,
+        setCount: exercise.sets.length,
+        block: session.blocks?.find(({ id }) => id === exercise.block_id),
+      };
     }
   }
   return null;
 }
 
 /**
- * Fields to record for a set: those it has a target or a result for (or reps and
- * load), then the optional results every set offers, such as heart rate.
+ * What to record for a set without a target: what the exercise measures, and the load
+ * only with repetitions. An exercise that no longer exists counts repetitions.
  */
-export function fieldsFor(set: SessionExerciseSet): readonly SetMetricField[] {
-  const targeted = SET_METRIC_FIELDS.filter(
+function usualFields(exercise: SessionExercise, timed: boolean) {
+  const measure = exercise.measure ?? "repetition";
+  return setFieldsFor(measure, timed).filter(
+    ({ metric, resultOnly }) =>
+      !resultOnly && metric !== "rpe" && (metric !== "weight_kg" || measure === "repetition"),
+  );
+}
+
+/**
+ * Fields to record for a set: those it has a target or a result for (or what its
+ * exercise measures), then the optional results every set offers, such as heart rate.
+ */
+export function fieldsFor({
+  set,
+  exercise,
+  block,
+}: Pick<LivePosition, "set" | "exercise" | "block">): readonly SetMetricField[] {
+  const timed = block?.kind === "interval";
+  const suited = setFieldsFor(exercise.measure, timed);
+  const targeted = suited.filter(
     ({ metric, resultOnly }) =>
       !resultOnly &&
       metric !== "heart_rate_bpm" &&
       (set.planned?.[metric] ?? set[metric] ?? null) !== null,
   );
-  const resultOnly = SET_METRIC_FIELDS.filter((field) => field.resultOnly);
-  return [...(targeted.length > 0 ? targeted : DEFAULT_FIELDS), ...resultOnly];
+  const resultOnly = suited.filter((field) => field.resultOnly);
+  return [...(targeted.length > 0 ? targeted : usualFields(exercise, timed)), ...resultOnly];
 }
 
 const MS_PER_SECOND = TRAINING_TIME_UNITS.millisecondsPerSecond;

@@ -1,0 +1,69 @@
+{
+  "measures": {
+    "distance_duration": "Απόσταση και διάρκεια",
+    "duration": "Διάρκεια",
+    "repetition": "Επαναλήψεις",
+    "result": "Ολοκληρώθηκε ή όχι"
+  },
+  "equipment": {
+    "backpack": "Σακίδιο",
+    "balance_gear": "Εξοπλισμός ισορροπίας",
+    "band": "Λάστιχο αντίστασης",
+    "barbell": "Μπάρα",
+    "bench": "Πάγκος",
+    "bike": "Ποδήλατο",
+    "boat_or_board": "Βάρκα ή σανίδα",
+    "box": "Κουτί ή σκαλοπάτι",
+    "cable": "Τροχαλία",
+    "cardio_machine": "Μηχάνημα cardio",
+    "climbing_gear": "Εξοπλισμός αναρρίχησης",
+    "climbing_wall": "Τοίχος αναρρίχησης",
+    "dumbbell": "Αλτήρας",
+    "foam_roller_or_ball": "Ρολό ή μπάλα μασάζ",
+    "game_or_puzzle": "Παιχνίδι ή γρίφος",
+    "horse": "Άλογο",
+    "kettlebell": "Kettlebell",
+    "ladder_or_cones": "Σκάλα ή κώνοι",
+    "machine": "Μηχάνημα με βάρη",
+    "medicine_ball": "Ιατρική μπάλα",
+    "parallel_bars": "Δίζυγο",
+    "poles": "Μπατόν",
+    "pull_up_bar": "Μονόζυγο",
+    "rings": "Κρίκοι",
+    "skipping_rope": "Σχοινάκι",
+    "skis_or_skates": "Σκι, snowboard ή πατίνια",
+    "sled": "Έλκηθρο",
+    "sports_gear": "Αθλητικός εξοπλισμός",
+    "strongman_gear": "Εξοπλισμός strongman",
+    "trap_bar": "Εξαγωνική μπάρα",
+    "wall_or_obstacle": "Τοίχος ή εμπόδιο",
+    "water_gear": "Εξοπλισμός νερού",
+    "wheelchair": "Αναπηρικό αμαξίδιο"
+  },
+  "creator": {
+    "titleCreate": "Δημιουργία άσκησης",
+    "titleEdit": "Επεξεργασία άσκησης",
+    "description": "Δημιουργήστε ή ενημερώστε μια δική σας άσκηση.",
+    "fields": {
+      "name": "Όνομα",
+      "measure": "Τύπος",
+      "mainVibe": "Κύριο Vibe",
+      "secondVibe": "Δεύτερο Vibe, μετράει το μισό",
+      "mainBodyPart": "Κύριο μέρος του σώματος",
+      "auxiliaryBodyPart": "Βοηθητικό μέρος του σώματος",
+      "choose": "Επίλεξε",
+      "none": "Κανένα",
+      "equipment": "Εξοπλισμός",
+      "addEquipment": "Προσθήκη εξοπλισμού",
+      "removeEquipment": "Αφαίρεση: {{name}}",
+      "description": "Περιγραφή",
+      "public": "Κάνε αυτή την άσκηση δημόσια"
+    },
+    "errors": {
+      "required": "Το όνομα, ο τύπος και το κύριο Vibe είναι υποχρεωτικά.",
+      "create": "Δεν ήταν δυνατή η δημιουργία της άσκησης.",
+      "update": "Δεν ήταν δυνατή η ενημέρωση της άσκησης.",
+      "measureInUse": "Ο τύπος δεν αλλάζει, επειδή η άσκηση ανήκει ήδη σε προπόνηση."
+    }
+  }
+}

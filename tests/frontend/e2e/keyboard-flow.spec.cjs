@@ -78,8 +78,12 @@ test.describe("Keyboard-only flows on active surfaces", () => {
     await expect(emailInput(page)).toHaveValue(email);
     await focusByTab(page, displayNameInput(page));
     await page.keyboard.type("Jamie Carter");
+    const units = page.getByRole("combobox", { name: /^units$/i });
+    await focusByTab(page, units);
+    await page.keyboard.press("End");
+    await expect(units).toHaveValue("imperial");
     await focusByTab(page, page.getByRole("spinbutton", { name: /weight/i }));
-    await page.keyboard.type("75");
+    await page.keyboard.type("165");
     const birthDate = page.getByLabel(/date of birth/i);
     await focusByTab(page, birthDate);
     await birthDate.fill("2000-01-15");

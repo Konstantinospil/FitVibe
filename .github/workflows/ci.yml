@@ -1803,7 +1803,6 @@ jobs:
           for i in {1..40}; do
             if curl -fsS http://127.0.0.1:4000/health >/dev/null 2>&1; then
               curl -fsS http://127.0.0.1:4000/api/v1/system/read-only/status >/dev/null
-              curl -fsS http://127.0.0.1:4000/api/v1/exercise-types >/dev/null
               curl -fsS http://127.0.0.1:4000/api/v1/translations/en >/dev/null
               echo "Real FitVibe backend is ready for k6"
               exit 0

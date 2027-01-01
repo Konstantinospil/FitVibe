@@ -1,9 +1,5 @@
 import { it, expect, beforeAll, beforeEach } from "@jest/globals";
 import request from "supertest";
-import {
-  down,
-  up,
-} from "../../../apps/backend/src/db/migrations/202612240001_repair_exercise_tags.js";
 import app from "../../../apps/backend/src/app.js";
 import db from "../../../apps/backend/src/db/index.js";
 import {
@@ -22,13 +18,14 @@ const EXERCISES = "/api/v1/exercises";
 
 const SQUAT = {
   name: "Tempo Squat",
-  type_code: "strength",
-  muscle_group: "legs",
-  equipment: "barbell",
-  tags: ["squat", "tempo"],
+  measure: "repetition",
+  main_vibe: "strength",
+  main_body_part: "legs",
+  second_vibe: "endurance",
+  auxiliary_body_part: "core",
+  equipment: ["barbell"],
   description_en: "Four seconds down.",
-  met_value: 5.5,
-  seconds_per_rep: 6,
+  distance_profile: "short",
 };
 
 /** Global exercises: admin management (US-2.4-AC01) and access control (US-2.4-AC02). */
@@ -57,10 +54,6 @@ describeWithTestDatabase("Integration: global exercises", () => {
   beforeEach(async () => {
     await truncateAll();
     await ensureRolesSeeded();
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     admin = await signInNewAdministrator(app, "catalogue");
     athlete = await signInNewAthlete(app, "athlete");
   }, 60_000);
@@ -79,9 +72,13 @@ describeWithTestDatabase("Integration: global exercises", () => {
   it("edits and archives, and records every change", async () => {
     const { id } = (await create(SQUAT)).body as { id: string };
 
-    const edited = await update(id, { name: "Paused Squat", tags: [], description_en: null });
+    const edited = await update(id, { name: "Paused Squat", equipment: [], description_en: null });
     expect(edited.status).toBe(200);
-    expect(edited.body).toMatchObject({ name: "Paused Squat", tags: [], description_en: null });
+    expect(edited.body).toMatchObject({
+      name: "Paused Squat",
+      equipment: [],
+      description_en: null,
+    });
 
     expect((await archive(id)).status).toBe(204);
     expect((await read(id)).status).toBe(404);
@@ -141,16 +138,11 @@ describeWithTestDatabase("Integration: global exercises", () => {
     expect((await archive(created.body.id, superadmin.bearer)).status).toBe(204);
   }, 60_000);
 
-  it("repairs exercises whose empty tag list was stored as an object", async () => {
-    const { id } = (await create({ ...SQUAT, tags: [] })).body as { id: string };
-    const trx = await db.transaction();
-    try {
-      await down(trx);
-      await trx("exercises").where({ id }).update({ tags: "{}" });
-      await up(trx);
-      expect(await trx("exercises").where({ id }).first("tags")).toEqual({ tags: [] });
-    } finally {
-      await trx.rollback();
+  it("refuses a second Vibe or body part that repeats the main one (US-2.11-AC02)", async () => {
+    for (const repeated of [{ second_vibe: "strength" }, { auxiliary_body_part: "legs" }]) {
+      const refused = await create({ ...SQUAT, ...repeated });
+      expect(refused.status).toBe(422);
+      expect(refused.body.error.code).toBe("EXERCISE_SECOND_EQUALS_MAIN");
     }
   });
 });

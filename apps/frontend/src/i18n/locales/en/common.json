@@ -577,12 +577,6 @@
       "exercise": "Select an exercise",
       "noTrainingPlan": "No training plan"
     },
-    "metrics": {
-      "caloriesPerMinute": "Calories / minute",
-      "duration": "Duration",
-      "calories": "Calories",
-      "unavailable": "Unavailable"
-    },
     "empty": {
       "activity": "Choose an exercise to start building the workout.",
       "overview": "No exercises added."
@@ -630,7 +624,7 @@
     "load": "Load: {{value}} kg",
     "loadLb": "Load: {{value}} lb",
     "duration": "Duration: {{value}} s",
-    "distance": "Distance: {{value}} m",
+    "distanceIn": "Distance: {{value}} {{unit}}",
     "rpe": "RPE: {{value}}",
     "heartRate": "Heart rate: {{value}} bpm",
     "rest": "Rest: {{value}} s",
@@ -642,7 +636,6 @@
     "pointsPending": "Points are being processed.",
     "sets": "Sets: {{value}}",
     "plannedDuration": "Planned duration: {{value}}",
-    "plannedDistance": "Planned distance: {{value}}",
     "plannedRest": "Planned rest: {{value}}",
     "skipped": "Skipped",
     "target": "target: {{value}}",
@@ -700,11 +693,14 @@
     },
     "filters": {
       "search": "Search exercises",
-      "type": "Type",
-      "allTypes": "All types",
-      "muscleGroup": "Muscle group",
+      "measure": "Type",
+      "allMeasures": "All types",
+      "vibe": "Vibe",
+      "allVibes": "All Vibes",
+      "bodyArea": "Body area",
+      "allAreas": "All areas",
       "equipment": "Equipment",
-      "tags": "Tags"
+      "allEquipment": "All equipment"
     },
     "states": {
       "loading": "Loading exercises…",
@@ -724,34 +720,11 @@
       "description": "Archive {{name}}? It will disappear from active selectors but remain in history.",
       "error": "The exercise could not be archived."
     },
-    "creator": {
-      "titleCreate": "Create exercise",
-      "titleEdit": "Edit exercise",
-      "description": "Create or update an athlete-owned exercise.",
-      "fields": {
-        "name": "Name",
-        "type": "Type",
-        "selectType": "Select a type",
-        "muscleGroup": "Primary muscle group",
-        "equipment": "Equipment",
-        "tags": "Tags",
-        "tagsPlaceholder": "strength, barbell, legs",
-        "description": "Description",
-        "public": "Make this exercise public",
-        "metValue": "MET value",
-        "secondsPerRep": "Seconds per repetition"
-      },
-      "errors": {
-        "required": "Name and type are required.",
-        "create": "The exercise could not be created.",
-        "update": "The exercise could not be updated.",
-        "types": "Exercise types could not be loaded."
-      }
-    },
     "workouts": {
       "scopeLabel": "Show workouts",
       "scope": {
         "mine": "My workouts",
+        "global": "Global",
         "public": "Public"
       },
       "visibility": {
@@ -775,7 +748,8 @@
         "error": "Workouts could not be loaded.",
         "empty": {
           "mine": "No saved workouts yet. Open one of your sessions and choose Save as workout.",
-          "public": "No public workouts yet."
+          "public": "No public workouts yet.",
+          "global": "There are no global workouts yet."
         }
       },
       "details": {
@@ -823,7 +797,8 @@
       "startTime": "Start time",
       "weight": "Weight (kg)",
       "weightLb": "Weight (lb)",
-      "distance": "Distance (metres)",
+      "distanceAmount": "Distance",
+      "distanceUnit": "Distance unit",
       "rpe": "Effort (RPE 1–10)",
       "heartRate": "Heart rate (bpm, optional)"
     },
@@ -927,12 +902,16 @@
   },
   "workoutResult": {
     "title": "How it went",
+    "save": "Save",
+    "saved": "Saved.",
+    "saveError": "This couldn't be saved. Try again.",
     "note": {
       "label": "Workout note",
-      "placeholder": "How did it feel? Anything to remember next time?",
-      "save": "Save note",
-      "saved": "Note saved.",
-      "saveError": "The note couldn't be saved. Try again."
+      "placeholder": "How did it feel? Anything to remember next time?"
+    },
+    "calories": {
+      "label": "Calories burned (kcal, optional)",
+      "invalid": "Enter whole kilocalories from 1 to {{max}}, or leave it empty."
     },
     "photo": {
       "label": "Photo",
@@ -1170,5 +1149,13 @@
       "WEIGHT_IMPORT_TOO_LONG": "The file is too long. Split it into smaller files.",
       "failed": "The file couldn't be processed. Try again."
     }
+  },
+  "bodyMap": {
+    "open": "Choose on the body",
+    "title": "Choose a body area",
+    "hint": "Tap the drawing or use the list.",
+    "done": "Show exercises",
+    "front": "Front view",
+    "back": "Back view"
   }
 }

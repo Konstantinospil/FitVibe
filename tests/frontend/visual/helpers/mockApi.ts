@@ -8,6 +8,7 @@ import type {
   VibeBalance,
 } from "../../../../apps/frontend/src/services/progressApi";
 import type { PointsBalance } from "../../../../apps/frontend/src/services/gamificationApi";
+import { cookieDialogTexts } from "./cookieDialog";
 
 const NOW_ISO = "2025-10-01T12:00:00.000Z";
 
@@ -342,6 +343,7 @@ const DEFAULT_REGISTRATION_OPTIONS = {
     minKg: 20,
     maxKg: 400,
   },
+  height: { minCm: 120, maxCm: 230 },
   ages: { minimumYears: 13, adultYears: 18 },
 };
 
@@ -397,11 +399,8 @@ const DEFAULT_BIO_MEASUREMENTS = [
     description: "Body weight",
     unitType: "weight",
     granularity: "kg",
-    measurementSystem: "metric",
-    minValueMetric: 20,
-    maxValueMetric: 400,
-    minValueImperial: 44.09,
-    maxValueImperial: 881.85,
+    minValue: 20,
+    maxValue: 400,
     isDefault: true,
     derivedFromAId: null,
     derivedFromBId: null,
@@ -426,11 +425,8 @@ const DEFAULT_PERFORMANCE_MEASUREMENTS = [
     description: "Maximum oxygen uptake",
     unitType: "ratio",
     granularity: "ml/kg/min",
-    measurementSystem: "metric",
-    minValueMetric: 10,
-    maxValueMetric: 100,
-    minValueImperial: 10,
-    maxValueImperial: 100,
+    minValue: 10,
+    maxValue: 100,
     isDefault: true,
     derivedFromAId: null,
     derivedFromBId: null,
@@ -601,6 +597,7 @@ export async function mockCookieConsent(page: Page) {
     return fulfillJson(route, {
       success: true,
       data: {
+        dialog: cookieDialogTexts,
         hasConsent: true,
         consent: {
           essential: true,
@@ -835,17 +832,6 @@ export async function mockProgress(page: Page) {
   await mockGet(page, /\/api\/v1\/points(\?|$)/, POINTS_BALANCE);
 }
 
-export async function mockExerciseTypes(page: Page) {
-  await page.route("**/api/v1/exercise-types**", async (route) => {
-    if (route.request().method() !== "GET") {
-      return route.fallback();
-    }
-    return fulfillJson(route, [
-      { code: "strength", name: "Strength", description: "Strength exercises" },
-    ]);
-  });
-}
-
 export async function mockExercises(page: Page) {
   await page.route("**/api/v1/exercises**", async (route) => {
     if (route.request().method() !== "GET") {
@@ -856,11 +842,14 @@ export async function mockExercises(page: Page) {
         {
           id: "exercise-squat",
           name: "Back Squat",
-          type_code: "strength",
           owner_id: null,
-          muscle_group: "legs",
-          equipment: "barbell",
-          tags: ["compound"],
+          measure: "repetition",
+          main_vibe: "strength",
+          second_vibe: null,
+          main_body_part: "legs",
+          auxiliary_body_part: null,
+          equipment: ["barbell"],
+          distance_profile: null,
           is_public: true,
           description_en: "Barbell back squat",
           description_de: null,
@@ -1016,7 +1005,6 @@ export async function installDefaultMocks(page: Page): Promise<void> {
   await mockFeed(page);
   await mockSession(page);
   await mockProgress(page);
-  await mockExerciseTypes(page);
   await mockExercises(page);
   await mockSessionsList(page);
   await mockLogout(page);

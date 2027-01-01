@@ -108,6 +108,8 @@ describe("SessionDetail", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     mocked.getSession.mockResolvedValue(baseSession());
   });
@@ -366,6 +368,8 @@ describe("SessionDetail", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     renderDetail();
 
@@ -471,7 +475,7 @@ describe("SessionDetail", () => {
     expect(accountApi.getCurrentUser).toHaveBeenCalled();
   });
 
-  describe("note and photo (ADR-044)", () => {
+  describe("note, calories and photo (ADR-044, ADR-086)", () => {
     const photo = {
       id: "photo-1",
       url: "/api/v1/sessions/session-1/photo/photo-1",
@@ -493,7 +497,7 @@ describe("SessionDetail", () => {
       mocked.updateSession.mockResolvedValue(completed({ result_note: "Felt strong, knee fine" }));
       renderDetail();
       const result = await panel();
-      const save = within(result).getByRole("button", { name: "workoutResult.note.save" });
+      const save = within(result).getByRole("button", { name: "workoutResult.save" });
       expect(within(result).getByLabelText("workoutResult.note.label")).toHaveValue("Felt strong");
       expect(save).toBeDisabled();
 
@@ -502,10 +506,50 @@ describe("SessionDetail", () => {
       });
       fireEvent.click(save);
 
-      expect(await within(result).findByText("workoutResult.note.saved")).toBeInTheDocument();
+      expect(await within(result).findByText("workoutResult.saved")).toBeInTheDocument();
       expect(mocked.updateSession).toHaveBeenCalledWith("session-1", {
         result_note: "Felt strong, knee fine",
+        calories: null,
       });
+    });
+
+    it("lets the owner enter, correct and remove the calories", async () => {
+      mocked.getSession.mockResolvedValue(completed({ calories: 300 }));
+      mocked.updateSession.mockImplementation((_id, changes) =>
+        Promise.resolve(completed({ calories: changes.calories })),
+      );
+      renderDetail();
+      const result = await panel();
+      const field = within(result).getByLabelText("workoutResult.calories.label");
+      const save = within(result).getByRole("button", { name: "workoutResult.save" });
+      expect(field).toHaveValue(300);
+
+      fireEvent.change(field, { target: { value: "20001" } });
+      fireEvent.click(save);
+      expect(await within(result).findByText("workoutResult.calories.invalid")).toBeInTheDocument();
+      expect(mocked.updateSession).not.toHaveBeenCalled();
+
+      for (const [text, calories] of [
+        ["450", 450],
+        ["", null],
+      ] as const) {
+        fireEvent.change(field, { target: { value: text } });
+        fireEvent.click(save);
+        await waitFor(() =>
+          expect(mocked.updateSession).toHaveBeenLastCalledWith("session-1", {
+            result_note: "Felt strong",
+            calories,
+          }),
+        );
+        await waitFor(() => expect(save).toBeDisabled());
+      }
+    });
+
+    it("has no calories field before the workout is finished", async () => {
+      mocked.getSession.mockResolvedValue(baseSession());
+      renderDetail();
+      await screen.findByText("sessionDetail.reuseDate");
+      expect(screen.queryByLabelText("workoutResult.calories.label")).not.toBeInTheDocument();
     });
 
     it("uploads a chosen photo and shows it", async () => {

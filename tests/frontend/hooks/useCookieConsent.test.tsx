@@ -1,12 +1,18 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { useCookieConsent, shouldShowCookieBanner } from "../../src/hooks/useCookieConsent";
 import { apiClient } from "../../src/services/api";
 import { initializeAnalytics, disableAnalytics } from "../../src/utils/analytics";
 import { initializeMarketing, disableMarketing } from "../../src/utils/marketing";
 
-vi.mock("../../src/utils/analytics", () => ({ initializeAnalytics: vi.fn(), disableAnalytics: vi.fn() }));
-vi.mock("../../src/utils/marketing", () => ({ initializeMarketing: vi.fn(), disableMarketing: vi.fn() }));
+vi.mock("../../src/utils/analytics", () => ({
+  initializeAnalytics: vi.fn(),
+  disableAnalytics: vi.fn(),
+}));
+vi.mock("../../src/utils/marketing", () => ({
+  initializeMarketing: vi.fn(),
+  disableMarketing: vi.fn(),
+}));
 
 vi.mock("../../src/services/api", () => ({
   apiClient: {
@@ -16,7 +22,7 @@ vi.mock("../../src/services/api", () => ({
 }));
 
 const TestComponent = () => {
-  const { consentStatus, isLoading, error, savePreferences } = useCookieConsent();
+  const { consentStatus, isLoading, error, savePreferences } = useCookieConsent("en");
   if (isLoading) {
     return <div>Loading</div>;
   }
@@ -148,7 +154,6 @@ describe("useCookieConsent", () => {
     await waitFor(() => expect(screen.getByText("Error")).toBeInTheDocument());
   });
 
-
   it.each(["Network Error", "ERR_NETWORK", "ECONNREFUSED"])(
     "treats %s as a connection failure without displaying an error",
     async (message) => {
@@ -199,10 +204,12 @@ describe("useCookieConsent", () => {
       .mockResolvedValueOnce({ data: { data: { hasConsent: true } } });
 
     const RefreshComponent = () => {
-      const { consentStatus, error, isLoading, refreshStatus } = useCookieConsent();
+      const { consentStatus, error, isLoading, refreshStatus } = useCookieConsent("en");
       return (
         <div>
-          <div>{isLoading ? "Loading" : consentStatus?.hasConsent ? "HasConsent" : "NoConsent"}</div>
+          <div>
+            {isLoading ? "Loading" : consentStatus?.hasConsent ? "HasConsent" : "NoConsent"}
+          </div>
           <div>{error ? "Error" : "NoError"}</div>
           <button type="button" onClick={() => void refreshStatus()}>
             Refresh consent
@@ -222,12 +229,13 @@ describe("useCookieConsent", () => {
     expect(apiClient.get).toHaveBeenCalledTimes(2);
   });
 
-
   it("does not persist consent or initialize tracking when saving preferences fails", async () => {
     (apiClient.get as ReturnType<typeof vi.fn>).mockResolvedValue({
       data: { data: { hasConsent: false } },
     });
-    (apiClient.post as ReturnType<typeof vi.fn>).mockRejectedValue(new Error("Consent service unavailable"));
+    (apiClient.post as ReturnType<typeof vi.fn>).mockRejectedValue(
+      new Error("Consent service unavailable"),
+    );
 
     render(<TestComponent />);
     await screen.findByText("NoConsent");
@@ -281,16 +289,18 @@ describe("useCookieConsent", () => {
     { analytics: false, marketing: false },
   ])("restores the correct optional integrations on refresh for %j", async (choices) => {
     (apiClient.get as ReturnType<typeof vi.fn>).mockResolvedValue({
-      data: { data: {
-        hasConsent: true,
-        consent: {
-          essential: true,
-          preferences: false,
-          ...choices,
-          version: "v1",
-          updatedAt: "now",
+      data: {
+        data: {
+          hasConsent: true,
+          consent: {
+            essential: true,
+            preferences: false,
+            ...choices,
+            version: "v1",
+            updatedAt: "now",
+          },
         },
-      } },
+      },
     });
     render(<TestComponent />);
     expect(await screen.findByText("HasConsent")).toBeInTheDocument();
@@ -335,26 +345,38 @@ describe("useCookieConsent", () => {
       data: { data: { hasConsent: false } },
     });
     (apiClient.post as ReturnType<typeof vi.fn>).mockResolvedValue({
-      data: { data: {
-        essential: true,
-        preferences: true,
-        analytics: false,
-        marketing: false,
-        version: "policy-v2",
-        updatedAt: "2026-10-18T12:00:00Z",
-      } },
+      data: {
+        data: {
+          essential: true,
+          preferences: true,
+          analytics: false,
+          marketing: false,
+          version: "policy-v2",
+          updatedAt: "2026-10-18T12:00:00Z",
+        },
+      },
     });
     const SourceComponent = () => {
-      const { savePreferences, consentStatus, isLoading } = useCookieConsent();
+      const { savePreferences, consentStatus, isLoading } = useCookieConsent("en");
       if (isLoading) return <span>Loading</span>;
       return (
         <>
-          <button type="button" onClick={() => void savePreferences({
-            essential: true,
-            preferences: true,
-            analytics: false,
-            marketing: false,
-          }, "policy")}>Save policy</button>
+          <button
+            type="button"
+            onClick={() =>
+              void savePreferences(
+                {
+                  essential: true,
+                  preferences: true,
+                  analytics: false,
+                  marketing: false,
+                },
+                "policy",
+              )
+            }
+          >
+            Save policy
+          </button>
           <span>{consentStatus?.consent?.version ?? "No version"}</span>
         </>
       );
@@ -362,16 +384,15 @@ describe("useCookieConsent", () => {
     render(<SourceComponent />);
     await screen.findByRole("button", { name: "Save policy" });
     fireEvent.click(screen.getByRole("button", { name: "Save policy" }));
-    await waitFor(() => expect(apiClient.post).toHaveBeenCalledWith(
-      "/api/v1/consent/cookie-preferences",
-      {
+    await waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith("/api/v1/consent/cookie-preferences", {
         essential: true,
         preferences: true,
         analytics: false,
         marketing: false,
         source: "policy",
-      },
-    ));
+      }),
+    );
     expect(await screen.findByText("policy-v2")).toBeInTheDocument();
   });
 
@@ -381,5 +402,26 @@ describe("useCookieConsent", () => {
     expect(await screen.findByText("NoConsent")).toBeInTheDocument();
     expect(initializeAnalytics).not.toHaveBeenCalled();
     expect(initializeMarketing).not.toHaveBeenCalled();
+  });
+
+  it("reads the dialog in the language of the app, and ignores a late answer", async () => {
+    const answers: Record<string, (value: unknown) => void> = {};
+    vi.mocked(apiClient.get).mockImplementation(
+      (_path, config) =>
+        new Promise((resolve) => {
+          answers[String(config?.headers?.["Accept-Language"])] = resolve;
+        }) as never,
+    );
+    const answer = (title: string) => ({
+      data: { data: { hasConsent: false, dialog: { title } } },
+    });
+    const Dialog = ({ language }: { language: string }) => (
+      <div>{useCookieConsent(language).dialog?.title ?? "No text"}</div>
+    );
+    const { rerender } = render(<Dialog language="en" />);
+    rerender(<Dialog language="de" />);
+    await act(async () => answers.de(answer("Cookie-Einstellungen")));
+    await act(async () => answers.en(answer("Cookie Preferences")));
+    expect(screen.getByText("Cookie-Einstellungen")).toBeInTheDocument();
   });
 });

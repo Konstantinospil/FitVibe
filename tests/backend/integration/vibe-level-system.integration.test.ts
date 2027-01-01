@@ -385,7 +385,7 @@ describeWithTestDatabase("Integration: Vibe Level System (v2_vibe_lvl)", () => {
           session_id: uuidv4(),
           order_index: 0,
           actual: {
-            distance: 10, // 10km
+            distance_m: 10000, // 10km
             rpe: 7,
           },
           sets: [],

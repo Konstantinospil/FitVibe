@@ -139,11 +139,14 @@ const exercises: api.ExercisesListResponse = {
     {
       id: "lunge",
       name: "Walking lunge",
-      type_code: "strength",
       owner_id: null,
-      muscle_group: null,
-      equipment: null,
-      tags: [],
+      measure: "repetition",
+      main_vibe: "strength",
+      second_vibe: null,
+      main_body_part: null,
+      auxiliary_body_part: null,
+      equipment: [],
+      distance_profile: null,
       is_public: true,
       description_en: null,
       description_de: null,
@@ -168,6 +171,8 @@ describe("LiveWorkout", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     // Only the clock is fixed; timers and promises run normally.
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -268,6 +273,8 @@ describe("LiveWorkout", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     mocked.recordSet.mockResolvedValue(afterSecondSet());
     renderLive();
@@ -297,6 +304,37 @@ describe("LiveWorkout", () => {
     );
   });
 
+  it("shows a run in kilometres and records it in metres, also after a unit change (ADR-083)", async () => {
+    localStorage.clear();
+    const session = liveSession();
+    session.exercises[0].distance_profile = "route";
+    session.exercises[0].sets[1].planned = { distance_m: 5003 };
+    mocked.getSession.mockResolvedValue(session);
+    mocked.recordSet.mockResolvedValue(afterSecondSet());
+    renderLive();
+
+    const form = await currentSet();
+    expect(within(form).getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(5.003);
+    const unit = within(form).getByRole("combobox", { name: "logSurface.fields.distanceUnit" });
+    fireEvent.change(unit, { target: { value: "mi" } });
+    expect(within(form).getByLabelText("logSurface.fields.distanceAmount")).toHaveValue(3.11);
+    expect(
+      within(form).getByText(
+        "liveWorkout.current.target(value=sessionDetail.distanceIn(value=3.11,unit=mi))",
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(within(form).getByRole("button", { name: "liveWorkout.actions.completeSet" }));
+
+    await waitFor(() =>
+      expect(mocked.recordSet).toHaveBeenCalledWith(
+        "session-1",
+        "set-2",
+        expect.objectContaining({ status: "completed", distance_m: 5003 }),
+      ),
+    );
+    localStorage.clear();
+  });
+
   it("offers an optional heart rate on every set, never prefilled", async () => {
     mocked.recordSet.mockResolvedValue(afterSecondSet());
     renderLive();
@@ -320,6 +358,8 @@ describe("LiveWorkout", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     mocked.recordSet.mockResolvedValue(liveSession());
     renderLive();
@@ -607,20 +647,28 @@ describe("LiveWorkout", () => {
       fireEvent.change(within(dialog).getByLabelText("workoutResult.note.label"), {
         target: { value: "  Felt strong  " },
       });
+      const saveCompleted = within(dialog).getByRole("button", {
+        name: "liveWorkout.actions.saveCompleted",
+      });
+      const calories = within(dialog).getByLabelText("workoutResult.calories.label");
+      fireEvent.change(calories, { target: { value: "-5" } });
+      fireEvent.click(saveCompleted);
+      expect(within(dialog).getByText(/workoutResult\.calories\.invalid/)).toBeInTheDocument();
+      expect(mocked.updateSession).not.toHaveBeenCalled();
+      fireEvent.change(calories, { target: { value: "380" } });
       choosePhoto(dialog, file);
       expect(
         await within(dialog).findByRole("img", { name: "workoutResult.photo.alt" }),
       ).toBeVisible();
 
-      fireEvent.click(
-        within(dialog).getByRole("button", { name: "liveWorkout.actions.saveCompleted" }),
-      );
+      fireEvent.click(saveCompleted);
 
       expect(await screen.findByText("Session page")).toBeInTheDocument();
       expect(mocked.updateSession).toHaveBeenCalledWith("session-1", {
         status: "completed",
         completion_outcome: "completed",
         result_note: "Felt strong",
+        calories: 380,
       });
       expect(mocked.uploadSessionPhoto).toHaveBeenCalledWith("session-1", file);
       expect(takePhotoUploadFailed("session-1")).toBe(false);

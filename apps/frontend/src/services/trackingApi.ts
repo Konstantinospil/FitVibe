@@ -1,5 +1,6 @@
 import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
 import { apiClient } from "./httpApi";
+import type { MeasurementUnitType } from "./measurementsApi";
 
 /** Journal, fasting, weight import, progress photos and the calendar's day data (FR-018). */
 
@@ -24,7 +25,9 @@ export interface Fast {
 export interface RecordedMeasurement {
   id: string;
   category: "bio" | "perf";
+  key: string;
   label: string;
+  unitType: MeasurementUnitType;
   granularity: string;
   valueNumber: number;
   measuredAt: string;

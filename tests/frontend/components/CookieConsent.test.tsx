@@ -7,10 +7,13 @@ import CookieConsent, {
   REJECT_COOKIES,
   ACCEPT_COOKIES,
 } from "../../../apps/frontend/src/components/CookieConsent";
+import { cookieDialog } from "../helpers/cookieDialog";
 import { useCookieConsent } from "../../../apps/frontend/src/hooks/useCookieConsent";
 
 vi.mock("../../../apps/frontend/src/hooks/useCookieConsent", () => ({ useCookieConsent: vi.fn() }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "de" } }),
+}));
 const save = vi.fn();
 const consent = vi.mocked(useCookieConsent);
 
@@ -21,6 +24,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   save.mockResolvedValue(undefined);
   consent.mockReturnValue({
+    dialog: cookieDialog,
     consentStatus: { hasConsent: false },
     isLoading: false,
     statusUnavailable: false,
@@ -38,6 +42,7 @@ describe("Cookie consent preferences", () => {
 
   it("hides inline preferences until consent status has loaded", () => {
     consent.mockReturnValue({
+      dialog: cookieDialog,
       consentStatus: null,
       isLoading: true,
       statusUnavailable: false,
@@ -48,6 +53,14 @@ describe("Cookie consent preferences", () => {
     mount(<CookiePreferences />);
     expect(screen.queryByRole("region", { name: "cookie.title" })).not.toBeInTheDocument();
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+  });
+
+  it("asks for the published texts in the language of the app", () => {
+    mount(<CookieConsent />);
+    expect(consent).toHaveBeenCalledWith("de");
+    expect(screen.getByRole("dialog", { name: cookieDialog.title })).toHaveTextContent(
+      cookieDialog.categories.marketing.description,
+    );
   });
 
   it("locks all switches and actions during an in-flight save", async () => {
@@ -96,6 +109,7 @@ describe("Cookie consent preferences", () => {
     const view = mount(<CookieConsent />);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     consent.mockReturnValue({
+      dialog: cookieDialog,
       consentStatus: {
         hasConsent: true,
         consent: {
@@ -175,6 +189,7 @@ describe("Cookie consent preferences", () => {
 
   it("initial popup is absent when a valid choice was already recorded", () => {
     consent.mockReturnValue({
+      dialog: cookieDialog,
       consentStatus: {
         hasConsent: true,
         consent: {
@@ -198,6 +213,7 @@ describe("Cookie consent preferences", () => {
 
   it("settings preferences reflect existing saved category choices", () => {
     consent.mockReturnValue({
+      dialog: cookieDialog,
       consentStatus: {
         hasConsent: true,
         consent: {
@@ -222,6 +238,7 @@ describe("Cookie consent preferences", () => {
 
   it("does not render controls while consent status is loading", () => {
     consent.mockReturnValue({
+      dialog: cookieDialog,
       consentStatus: null,
       isLoading: true,
       statusUnavailable: false,
@@ -248,6 +265,7 @@ describe("Cookie consent preferences", () => {
 
   it("preserves saved decisions when reopening preferences", () => {
     consent.mockReturnValue({
+      dialog: cookieDialog,
       consentStatus: {
         hasConsent: true,
         consent: {

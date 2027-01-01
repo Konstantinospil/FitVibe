@@ -13,6 +13,8 @@
 
 ---
 
+> **To be replaced (2026-12-30):** [ADR-081](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-081-training-programs-fitted-to-the-athlete.md) replaces activation with training programs. This story describes the app until [US-4.8](./US-4.8-start-a-fitted-plan.md) removes Activate; then it becomes Superseded.
+
 ## User Story
 
 **As a** authenticated user  

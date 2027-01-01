@@ -1,5 +1,6 @@
 import axios from "axios";
 import type {
+  ExerciseMeasure,
   SessionBlockKind,
   SessionCompletionOutcome,
   SessionExerciseStatus,
@@ -9,6 +10,7 @@ import type {
   SessionVisibility,
 } from "@fitvibe/contracts";
 import { apiClient } from "./httpApi";
+import type { DistanceProfile } from "../lib/units/distance";
 
 // Sessions API (extending from earlier types)
 export type {
@@ -35,7 +37,7 @@ export interface SessionExerciseAttributes {
   sets?: number | null;
   reps?: number | null;
   load?: number | null;
-  distance?: number | null;
+  distance_m?: number | null;
   duration?: string | null;
   rpe?: number | null;
   rest?: string | null;
@@ -74,6 +76,10 @@ export interface SessionExercise {
   session_id: string;
   exercise_id?: string | null;
   exercise_name?: string | null;
+  /** ADR-083: which distance units suit the exercise. */
+  distance_profile?: DistanceProfile | null;
+  /** ADR-085: decides which fields its sets have; null once the exercise is gone. */
+  measure?: ExerciseMeasure | null;
   order_index: number;
   status: SessionExerciseStatus;
   source: SessionSetSource;
@@ -242,6 +248,8 @@ export interface CreateSessionRequest {
   notes?: string | null;
   /** Only with status "completed". */
   result_note?: string | null;
+  /** Energy used, in kilocalories; only for a completed workout (ADR-086). */
+  calories?: number | null;
   recurrence_rule?: string | null;
   exercises?: SessionExerciseInput[];
   /** ADR-046: interval and circuit blocks of the exercises. */
@@ -432,9 +440,6 @@ export interface SessionEstimate {
   activeDurationSec: number | null;
   restDurationSec: number;
   minimumTotalDurationSec: number | null;
-  normalizedMet: number | null;
-  estimatedKcalPerMin: number | null;
-  estimatedActiveKcal: number | null;
   complete: boolean;
   missingInputs: string[];
 }

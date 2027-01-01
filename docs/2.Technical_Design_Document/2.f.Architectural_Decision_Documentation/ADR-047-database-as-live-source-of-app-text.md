@@ -13,7 +13,7 @@ The Backoffice has a Translations page where administrators edit app text in all
 
 - **The app only reads bundled files.** `apps/frontend/src/i18n/config.ts` imports `apps/frontend/src/i18n/locales/<language>/*.json` at build time (`common`, `auth`, `cookie`, plus `terms` and `privacy` for the legal pages).
 - **Nothing in the frontend calls the translations API.** `apps/frontend/src/services/translations.api.ts` exists but no module imports it.
-- **The database copy is seeded from the same files.** `006_translations.ts` reads the locale files, including `terms` and `privacy`, into the `translations` table. The public route `GET /api/v1/translations/:language` serves that table, and the admin routes edit it.
+- **The database copy is seeded from the same files.** `006_translations.ts` reads the locale files (until ADR-088 including `terms` and `privacy`) into the `translations` table. The public route `GET /api/v1/translations/:language` serves that table, and the admin routes edit it.
 - **One exception.** When an administrator edits a measurement label, `translations.service.ts` also writes it to `measurement_attributes`, so those labels do change for athletes.
 - **Legal texts have their own authority.** Terms and Privacy versions are immutable publication snapshots (ADR-032, ADR-035). Editing them as ordinary translation rows would bypass that.
 - **The Translations page is heavy.** It loads all ~8,350 rows in 17 requests per visit, against the `translations_list` limit of 60 per minute per address. The limiter counts per address and per process, not per user.
@@ -27,7 +27,7 @@ The database becomes the live source of app text, layered on top of the bundled 
 1. **Bundled text renders first.** The app keeps loading the bundled locale files, so the first paint, the sign-in page and the app with the API down behave as today. Nothing waits on the network to show text.
 2. **A database overlay applies on top.** After the bundle loads, the frontend fetches the overlay for the active language and merges it over the bundled resources (i18next `addResourceBundle` with deep merge and overwrite). Only keys whose value differs from the bundled file need to be sent.
 3. **Versioned per language, cached.** Each language has a version that changes whenever a row in it changes. The overlay response carries that version as an `ETag`, and a request with a matching `If-None-Match` returns `304 Not Modified`. Edits reach athletes on their next page load; there is no push.
-4. **Legal texts stay out.** The `terms` and `privacy` namespaces are served only through the legal publication snapshots. The overlay never includes them, and the Backoffice no longer offers them for editing.
+4. **Legal texts stay out.** They are served only through the legal publication snapshots. Since ADR-088 they are not translations at all: the namespaces `terms` and `privacy` no longer exist.
 5. **New keys sync without overwriting edits.** A sync step adds keys that are new in the files and leaves values an administrator has edited untouched. Today the seed reads the files; the sync replaces "re-seed" as the way new keys reach the database.
 6. **The Translations page is redesigned with this work.** It pages, searches and filters on the server instead of loading every row. The limiter question (per address, per process) is settled then.
 

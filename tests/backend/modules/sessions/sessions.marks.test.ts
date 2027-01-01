@@ -11,19 +11,19 @@ const planned_at = new Date("2026-12-24T08:00:00.000Z");
 const query = { from: "2026-12-01T00:00:00Z", to: "2026-12-31T23:59:59Z" };
 
 describe("session marks (US-25.4-AC01)", () => {
-  it("sums a workout's sets per body area, by type and muscle group only", async () => {
+  it("sums a workout's sets per body area, by main Vibe and body part only", async () => {
     const row = (
       id: string,
-      type_code: string | null,
-      muscle_group: string | null,
+      main_vibe: string | null,
+      main_body_part: string | null,
       sets: string,
-    ) => ({ id, planned_at, type_code, muscle_group, sets });
+    ) => ({ id, planned_at, main_vibe, main_body_part, sets });
     const raw = jest.mocked(db.raw).mockResolvedValue({
       rows: [
         row("a", "strength", "chest", "3"),
-        row("a", "hiit", " Chest ", "2"),
+        row("a", "endurance", "chest", "2"),
         row("a", "strength", null, "1"),
-        row("a", "strength", "neck", "1"),
+        row("a", null, null, "1"),
         row("b", "strength", "legs", "4"),
       ],
     } as never);

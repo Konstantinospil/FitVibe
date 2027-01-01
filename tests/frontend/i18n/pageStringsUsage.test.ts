@@ -15,6 +15,7 @@ const OWNERS: Record<string, string[]> = {
   pointsHistory: ["pages/PointsHistory.tsx"],
   trackingConsent: ["pages/Journal.tsx", "pages/Settings.tsx"],
   correctWorkout: ["pages/CorrectWorkout.tsx"],
+  exerciseLibrary: ["pages/Library.tsx"],
   progressPhotos: ["components/profile/loadMeasurementsPanel.ts"],
   legalConsent: ["pages/Terms.tsx", "pages/Privacy.tsx"],
 };

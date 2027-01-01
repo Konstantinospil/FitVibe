@@ -13,6 +13,8 @@ import {
   summarize,
 } from "../../../apps/frontend/src/lib/execution/liveWorkout";
 import type {
+  SessionBlock,
+  SessionExercise,
   SessionExerciseSet,
   SessionWithExercises,
 } from "../../../apps/frontend/src/services/sessionApi";
@@ -120,30 +122,52 @@ describe("live workout position", () => {
   });
 });
 
-describe("live workout fields", () => {
+describe("live workout fields (US-2.11-AC01)", () => {
+  const metrics = (
+    planned: SessionExerciseSet["planned"],
+    measure?: SessionExercise["measure"],
+    block?: SessionBlock,
+  ) =>
+    fieldsFor({
+      set: set({ planned }),
+      exercise: { ...session().exercises[0], measure },
+      block,
+    }).map(({ metric }) => metric);
+
   it("asks for the metrics the set has a target for, in display order", () => {
-    expect(fieldsFor(set({ planned: { weight_kg: 80, reps: 8 } })).map((f) => f.metric)).toEqual([
+    expect(metrics({ weight_kg: 80, reps: 8 }, "repetition")).toEqual([
       "reps",
       "weight_kg",
       "heart_rate_bpm",
     ]);
-    expect(fieldsFor(set({ planned: { duration_sec: 60 } })).map((f) => f.metric)).toEqual([
+    expect(metrics({ duration_sec: 60 }, "distance_duration")).toEqual([
       "duration_sec",
       "heart_rate_bpm",
     ]);
   });
 
-  it("asks for reps and load when the set has no target (rest alone is not one)", () => {
-    expect(fieldsFor(set({ planned: { rest_sec: 60 } })).map((f) => f.metric)).toEqual([
+  it.each([
+    ["repetition", ["reps", "weight_kg"]],
+    ["duration", ["duration_sec"]],
+    ["distance_duration", ["duration_sec", "distance_m"]],
+    ["result", []],
+    [null, ["reps", "weight_kg"]],
+  ] as const)("asks without a target for what %s measures", (measure, expected) => {
+    // Rest alone is not a target.
+    for (const planned of [null, { rest_sec: 60 }]) {
+      expect(metrics(planned, measure)).toEqual([...expected, "heart_rate_bpm"]);
+    }
+  });
+
+  it("keeps the time of an interval's round, whatever the exercise measures", () => {
+    const interval = { id: "b", kind: "interval" } as SessionBlock;
+    const target = { reps: 12, duration_sec: 40 };
+    expect(metrics(target, "repetition", interval)).toEqual([
       "reps",
-      "weight_kg",
+      "duration_sec",
       "heart_rate_bpm",
     ]);
-    expect(fieldsFor(set({ planned: null })).map((f) => f.metric)).toEqual([
-      "reps",
-      "weight_kg",
-      "heart_rate_bpm",
-    ]);
+    expect(metrics(target, "repetition")).toEqual(["reps", "heart_rate_bpm"]);
   });
 });
 

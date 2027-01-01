@@ -69,15 +69,12 @@ describeWithTestDatabase("Integration: progress for Insights (FR-007)", () => {
     await truncateAll();
     await ensureRolesSeeded();
     athlete = await signInNewAthlete(app, "insights");
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     squatId = uuidv4();
     await db("exercises").insert({
       id: squatId,
       name: "Back Squat",
-      type_code: "strength",
+      measure: "repetition",
+      main_vibe: "strength",
       owner_id: athlete.userId,
       is_public: false,
     });

@@ -9,9 +9,11 @@
 **Story Points**: 8  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2026-12-30
 
 ---
+
+> **Extended (2026-12-30):** [US-4.11](./US-4.11-plan-and-find-training-in-the-calendar.md) adds the overlap check when planning, a Reschedule button and marks for planned days, and removes the limits of 5 and 720 minutes ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)).
 
 ## User Story
 
@@ -71,5 +73,5 @@ Users need an intuitive drag-and-drop interface for scheduling sessions in a cal
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Next Review**: 2025-02-21

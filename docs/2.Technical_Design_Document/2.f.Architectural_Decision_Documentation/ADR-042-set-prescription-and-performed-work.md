@@ -1,7 +1,7 @@
 # ADR-042: Separate a set's prescription from performed work
 
 **Date:** 2026-11-26
-**Status:** Accepted
+**Status:** Accepted (§9 amended 2026-12-30 by [ADR-082](./ADR-082-four-training-levels-with-versions.md): a target can hold a heart rate and power, once built)
 **Author:** FitVibe team (drafted with Claude)
 **Cross-References:** ADR-029 (state ownership), ADR-007 (idempotency), Issues #89, #289, #290, #364, #365, `docs/2.Technical_Design_Document/SESSION_LIFECYCLE_INTEGRATION.md`, migration `202611270001_split_set_prescription_and_outcome.ts`
 

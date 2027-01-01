@@ -17,53 +17,66 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ### Epic 2: Exercise Library
 
-| ID     | Title              | Epic                                    | Status      | Story Points | File                                                           |
-| ------ | ------------------ | --------------------------------------- | ----------- | ------------ | -------------------------------------------------------------- |
-| US-2.1 | Exercise CRUD      | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 5            | [US-2.1-exercise-crud.md](./US-2.1-exercise-crud.md)           |
-| US-2.2 | Exercise Search    | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.2-exercise-search.md](./US-2.2-exercise-search.md)       |
-| US-2.3 | Exercise Snapshots | [E2](../b.Epics/E2-exercise-library.md) | Done        | 3            | [US-2.3-exercise-snapshots.md](./US-2.3-exercise-snapshots.md) |
-| US-2.4 | Global Exercises   | [E2](../b.Epics/E2-exercise-library.md) | Done        | 5            | [US-2.4-global-exercises.md](./US-2.4-global-exercises.md)     |
-| US-2.5 | Exercise Selector  | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.5-exercise-selector.md](./US-2.5-exercise-selector.md)   |
-| US-2.6 | Exercise Testing   | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.6-exercise-testing.md](./US-2.6-exercise-testing.md)     |
+| ID      | Title                                            | Epic                                    | Status      | Story Points | File                                                                                       |
+| ------- | ------------------------------------------------ | --------------------------------------- | ----------- | ------------ | ------------------------------------------------------------------------------------------ |
+| US-2.1  | Exercise CRUD                                    | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 5            | [US-2.1-exercise-crud.md](./US-2.1-exercise-crud.md)                                       |
+| US-2.2  | Exercise Search                                  | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.2-exercise-search.md](./US-2.2-exercise-search.md)                                   |
+| US-2.3  | Exercise Snapshots                               | [E2](../b.Epics/E2-exercise-library.md) | Done        | 3            | [US-2.3-exercise-snapshots.md](./US-2.3-exercise-snapshots.md)                             |
+| US-2.4  | Global Exercises                                 | [E2](../b.Epics/E2-exercise-library.md) | Done        | 5            | [US-2.4-global-exercises.md](./US-2.4-global-exercises.md)                                 |
+| US-2.5  | Exercise Selector                                | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.5-exercise-selector.md](./US-2.5-exercise-selector.md)                               |
+| US-2.6  | Exercise Testing                                 | [E2](../b.Epics/E2-exercise-library.md) | Progressing | 3            | [US-2.6-exercise-testing.md](./US-2.6-exercise-testing.md)                                 |
+| US-2.7  | Exercise Photos and Instructions                 | [E2](../b.Epics/E2-exercise-library.md) | Open        | 5            | [US-2.7-exercise-photos-and-instructions.md](./US-2.7-exercise-photos-and-instructions.md) |
+| US-2.8  | Public Exercises and Reports                     | [E2](../b.Epics/E2-exercise-library.md) | Open        | 8            | [US-2.8-public-exercises-and-reports.md](./US-2.8-public-exercises-and-reports.md)         |
+| US-2.9  | One Library for Exercises, Workouts and Programs | [E2](../b.Epics/E2-exercise-library.md) | Open        | 8            | [US-2.9-one-library.md](./US-2.9-one-library.md)                                           |
+| US-2.10 | Editors That Fit the Exercise                    | [E2](../b.Epics/E2-exercise-library.md) | Open        | 8            | [US-2.10-editors-that-fit-the-exercise.md](./US-2.10-editors-that-fit-the-exercise.md)     |
+| US-2.11 | What an Exercise Is                              | [E2](../b.Epics/E2-exercise-library.md) | Open        | 13           | [US-2.11-what-an-exercise-is.md](./US-2.11-what-an-exercise-is.md)                         |
 
 ### Epic 3: Sharing & Community
 
-| ID      | Title              | Epic                                         | Status | Story Points | File                                                           |
-| ------- | ------------------ | -------------------------------------------- | ------ | ------------ | -------------------------------------------------------------- |
-| US-3.1  | Public Feed        | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.1-public-feed.md](./US-3.1-public-feed.md)               |
-| US-3.2  | Session Visibility | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.2-session-visibility.md](./US-3.2-session-visibility.md) |
-| US-3.3  | Nods & Bookmarks   | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.3-likes-bookmarks.md](./US-3.3-likes-bookmarks.md)       |
-| US-3.4  | Comments           | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.4-comments.md](./US-3.4-comments.md)                     |
-| US-3.5  | User Following     | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.5-user-following.md](./US-3.5-user-following.md)         |
-| US-3.6  | Session Cloning    | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.6-session-cloning.md](./US-3.6-session-cloning.md)       |
-| US-3.7  | Content Reporting  | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)   |
-| US-3.8  | Social Testing     | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)         |
-| US-3.9  | Leaderboards       | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.9-leaderboards.md](./US-3.9-leaderboards.md)             |
-| US-3.10 | Blocking Athletes  | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.10-blocking-athletes.md](./US-3.10-blocking-athletes.md) |
-| US-3.11 | Share Links        | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.11-share-links.md](./US-3.11-share-links.md)             |
+| ID      | Title                       | Epic                                         | Status | Story Points | File                                                                               |
+| ------- | --------------------------- | -------------------------------------------- | ------ | ------------ | ---------------------------------------------------------------------------------- |
+| US-3.1  | Public Feed                 | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.1-public-feed.md](./US-3.1-public-feed.md)                                   |
+| US-3.2  | Session Visibility          | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.2-session-visibility.md](./US-3.2-session-visibility.md)                     |
+| US-3.3  | Nods & Bookmarks            | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.3-likes-bookmarks.md](./US-3.3-likes-bookmarks.md)                           |
+| US-3.4  | Comments                    | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.4-comments.md](./US-3.4-comments.md)                                         |
+| US-3.5  | User Following              | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.5-user-following.md](./US-3.5-user-following.md)                             |
+| US-3.6  | Session Cloning             | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.6-session-cloning.md](./US-3.6-session-cloning.md)                           |
+| US-3.7  | Content Reporting           | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.7-content-reporting.md](./US-3.7-content-reporting.md)                       |
+| US-3.8  | Social Testing              | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.8-social-testing.md](./US-3.8-social-testing.md)                             |
+| US-3.9  | Leaderboards                | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.9-leaderboards.md](./US-3.9-leaderboards.md)                                 |
+| US-3.10 | Blocking Athletes           | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 3            | [US-3.10-blocking-athletes.md](./US-3.10-blocking-athletes.md)                     |
+| US-3.11 | Share Links                 | [E3](../b.Epics/E3-sharing-and-community.md) | Done   | 5            | [US-3.11-share-links.md](./US-3.11-share-links.md)                                 |
+| US-3.12 | One Nod That Also Bookmarks | [E3](../b.Epics/E3-sharing-and-community.md) | Open   | 5            | [US-3.12-one-nod-that-also-bookmarks.md](./US-3.12-one-nod-that-also-bookmarks.md) |
 
 ### Epic 4: Planner Completion
 
-| ID     | Title                      | Epic                                      | Status | Story Points | File                                                                       |
-| ------ | -------------------------- | ----------------------------------------- | ------ | ------------ | -------------------------------------------------------------------------- |
-| US-4.1 | Plan CRUD                  | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                               |
-| US-4.2 | Plan Activation & Progress | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md) |
-| US-4.3 | Drag-and-Drop Scheduling   | [E4](../b.Epics/E4-planner-completion.md) | Done   | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md) |
-| US-4.4 | Mobile Touch Gestures      | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)       |
-| US-4.5 | Planner Testing            | [E4](../b.Epics/E4-planner-completion.md) | Done   | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                   |
-| US-4.6 | Reusable Workouts          | [E4](../b.Epics/E4-planner-completion.md) | Done   | 5            | [US-4.6-reusable-workouts.md](./US-4.6-reusable-workouts.md)               |
+| ID      | Title                                  | Epic                                      | Status      | Story Points | File                                                                                                     |
+| ------- | -------------------------------------- | ----------------------------------------- | ----------- | ------------ | -------------------------------------------------------------------------------------------------------- |
+| US-4.1  | Plan CRUD                              | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.1-plan-crud.md](./US-4.1-plan-crud.md)                                                             |
+| US-4.2  | Plan Activation & Progress             | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.2-plan-activation-progress.md](./US-4.2-plan-activation-progress.md)                               |
+| US-4.3  | Drag-and-Drop Scheduling               | [E4](../b.Epics/E4-planner-completion.md) | Done        | 8            | [US-4.3-drag-and-drop-scheduling.md](./US-4.3-drag-and-drop-scheduling.md)                               |
+| US-4.4  | Mobile Touch Gestures                  | [E4](../b.Epics/E4-planner-completion.md) | Done        | 5            | [US-4.4-mobile-touch-gestures.md](./US-4.4-mobile-touch-gestures.md)                                     |
+| US-4.5  | Planner Testing                        | [E4](../b.Epics/E4-planner-completion.md) | Done        | 3            | [US-4.5-planner-testing.md](./US-4.5-planner-testing.md)                                                 |
+| US-4.6  | Reusable Workouts                      | [E4](../b.Epics/E4-planner-completion.md) | Progressing | 5            | [US-4.6-reusable-workouts.md](./US-4.6-reusable-workouts.md)                                             |
+| US-4.7  | Training Programs                      | [E4](../b.Epics/E4-planner-completion.md) | Progressing | 13           | [US-4.7-training-programs.md](./US-4.7-training-programs.md)                                             |
+| US-4.8  | Start a Fitted Plan                    | [E4](../b.Epics/E4-planner-completion.md) | Open        | 8            | [US-4.8-start-a-fitted-plan.md](./US-4.8-start-a-fitted-plan.md)                                         |
+| US-4.9  | Rotation and Repeating Programs        | [E4](../b.Epics/E4-planner-completion.md) | Open        | 5            | [US-4.9-rotation-and-repeating-programs.md](./US-4.9-rotation-and-repeating-programs.md)                 |
+| US-4.10 | Exercise, Workout, Session and Program | [E4](../b.Epics/E4-planner-completion.md) | Open        | 13           | [US-4.10-four-training-levels.md](./US-4.10-four-training-levels.md)                                     |
+| US-4.11 | Plan and Find Training in the Calendar | [E4](../b.Epics/E4-planner-completion.md) | Open        | 13           | [US-4.11-plan-and-find-training-in-the-calendar.md](./US-4.11-plan-and-find-training-in-the-calendar.md) |
 
 ### Epic 5: Logging & Import
 
-| ID     | Title                      | Epic                                      | Status | Story Points | File                                                                           |
-| ------ | -------------------------- | ----------------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------ |
-| US-5.1 | Manual Logging             | [E5](../b.Epics/E5-logging-and-import.md) | Done   | 5            | [US-5.1-manual-logging.md](./US-5.1-manual-logging.md)                         |
-| US-5.2 | GPX Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.2-gpx-import.md](./US-5.2-gpx-import.md)                                 |
-| US-5.3 | FIT Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.3-fit-import.md](./US-5.3-fit-import.md)                                 |
-| US-5.4 | Metric Calculation         | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 3            | [US-5.4-metric-calculation.md](./US-5.4-metric-calculation.md)                 |
-| US-5.5 | Offline Support            | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 5            | [US-5.5-offline-support.md](./US-5.5-offline-support.md)                       |
-| US-5.6 | Import Testing             | [E5](../b.Epics/E5-logging-and-import.md) | Open   | 3            | [US-5.6-import-testing.md](./US-5.6-import-testing.md)                         |
-| US-5.7 | Correct a Finished Workout | [E5](../b.Epics/E5-logging-and-import.md) | Done   | 5            | [US-5.7-correct-a-finished-workout.md](./US-5.7-correct-a-finished-workout.md) |
+| ID     | Title                      | Epic                                      | Status      | Story Points | File                                                                           |
+| ------ | -------------------------- | ----------------------------------------- | ----------- | ------------ | ------------------------------------------------------------------------------ |
+| US-5.1 | Manual Logging             | [E5](../b.Epics/E5-logging-and-import.md) | Progressing | 5            | [US-5.1-manual-logging.md](./US-5.1-manual-logging.md)                         |
+| US-5.2 | GPX Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.2-gpx-import.md](./US-5.2-gpx-import.md)                                 |
+| US-5.3 | FIT Import                 | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.3-fit-import.md](./US-5.3-fit-import.md)                                 |
+| US-5.4 | Metric Calculation         | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.4-metric-calculation.md](./US-5.4-metric-calculation.md)                 |
+| US-5.5 | Offline Support            | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.5-offline-support.md](./US-5.5-offline-support.md)                       |
+| US-5.6 | Import Testing             | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.6-import-testing.md](./US-5.6-import-testing.md)                         |
+| US-5.7 | Correct a Finished Workout | [E5](../b.Epics/E5-logging-and-import.md) | Done        | 5            | [US-5.7-correct-a-finished-workout.md](./US-5.7-correct-a-finished-workout.md) |
+| US-5.8 | One Session at a Time      | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 3            | [US-5.8-one-session-at-a-time.md](./US-5.8-one-session-at-a-time.md)           |
+| US-5.9 | Exercise Timer with Sound  | [E5](../b.Epics/E5-logging-and-import.md) | Open        | 5            | [US-5.9-exercise-timer-with-sound.md](./US-5.9-exercise-timer-with-sound.md)   |
 
 ### Epic 6: Privacy & GDPR
 
@@ -154,12 +167,13 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 
 ### Epic 19: Terms and Conditions
 
-| ID      | Title                            | Epic                                          | Status | Story Points | File                                                                                   |
-| ------- | -------------------------------- | --------------------------------------------- | ------ | ------------ | -------------------------------------------------------------------------------------- |
-| US-19.1 | Publish Legal Document Snapshots | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 5            | [US-19.1-legal-publication.md](./US-19.1-legal-publication.md)                         |
-| US-19.2 | Terms Acceptance at Registration | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 3            | [US-19.2-registration-terms-acceptance.md](./US-19.2-registration-terms-acceptance.md) |
-| US-19.3 | Terms Re-Acceptance              | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 3            | [US-19.3-terms-reacceptance.md](./US-19.3-terms-reacceptance.md)                       |
-| US-19.4 | Change Legal Values and Texts    | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 8            | [US-19.4-legal-values-and-texts.md](./US-19.4-legal-values-and-texts.md)               |
+| ID      | Title                               | Epic                                          | Status | Story Points | File                                                                                   |
+| ------- | ----------------------------------- | --------------------------------------------- | ------ | ------------ | -------------------------------------------------------------------------------------- |
+| US-19.1 | Publish Legal Document Snapshots    | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 5            | [US-19.1-legal-publication.md](./US-19.1-legal-publication.md)                         |
+| US-19.2 | Terms Acceptance at Registration    | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 3            | [US-19.2-registration-terms-acceptance.md](./US-19.2-registration-terms-acceptance.md) |
+| US-19.3 | Terms Re-Acceptance                 | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 3            | [US-19.3-terms-reacceptance.md](./US-19.3-terms-reacceptance.md)                       |
+| US-19.4 | Change Legal Values and Texts       | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 8            | [US-19.4-legal-values-and-texts.md](./US-19.4-legal-values-and-texts.md)               |
+| US-19.5 | Change the Structure of Legal Texts | [E19](../b.Epics/E19-terms-and-conditions.md) | Done   | 8            | [US-19.5-legal-text-structure.md](./US-19.5-legal-text-structure.md)                   |
 
 ### Epic 20: Database Encryption
 
@@ -209,6 +223,13 @@ The open GitHub issues are listed in [CURRENT_BACKLOG.md](../CURRENT_BACKLOG.md)
 | US-25.5 | Consent to Daily Tracking                 | [E25](../b.Epics/E25-daily-tracking.md)   | Done        | 5            | [US-25.5-consent-to-daily-tracking.md](./US-25.5-consent-to-daily-tracking.md)                                 |
 | US-25.6 | Progress Photos                           | [E25](../b.Epics/E25-daily-tracking.md)   | Done        | 5            | [US-25.6-progress-photos.md](./US-25.6-progress-photos.md)                                                     |
 
+### Epic 26: Help and Visual Language
+
+| ID      | Title            | Epic                                              | Status | Story Points | File                                                 |
+| ------- | ---------------- | ------------------------------------------------- | ------ | ------------ | ---------------------------------------------------- |
+| US-26.1 | FAQ Page         | [E26](../b.Epics/E26-help-and-visual-language.md) | Open   | 3            | [US-26.1-faq-page.md](./US-26.1-faq-page.md)         |
+| US-26.2 | One Icon Library | [E26](../b.Epics/E26-help-and-visual-language.md) | Open   | 3            | [US-26.2-icon-library.md](./US-26.2-icon-library.md) |
+
 ---
 
-**Total stories**: 104
+**Total stories**: 123

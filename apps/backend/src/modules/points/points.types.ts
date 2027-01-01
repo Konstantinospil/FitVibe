@@ -79,8 +79,8 @@ export interface AwardPointsResult {
 
 export interface ExerciseMetadata {
   id: string;
-  type_code: string | null;
-  tags: string[];
+  main_vibe: DomainCode;
+  second_vibe: DomainCode | null;
 }
 
 export interface BadgeCatalogEntry {

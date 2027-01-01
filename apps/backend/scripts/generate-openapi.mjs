@@ -53,7 +53,7 @@ const plannedAttributes = {
   sets: nullable({ type: "integer", minimum: 0 }),
   reps: nullable({ type: "integer", minimum: 0 }),
   load: nullable({ type: "number", minimum: 0 }),
-  distance: nullable({ type: "number", minimum: 0 }),
+  distance_m: nullable({ type: "number", minimum: 0 }),
   duration: intervalString,
   rpe: nullable({ type: "integer", minimum: 1, maximum: 10 }),
   rest: intervalString,
@@ -91,6 +91,14 @@ const exerciseStatusSchema = {
 };
 // Mirrors SESSION_SIZE_LIMITS and SESSION_DURATION_LIMITS of the sessions module.
 const sessionSizeLimits = { exercises: 50, setsPerExercise: 100, sets: 5000 };
+// Mirrors SESSION_CALORIES_MAX.
+const sessionCalories = nullable({
+  type: "integer",
+  minimum: 0,
+  maximum: 20000,
+  description:
+    "Energy the athlete used, in kilocalories (ADR-086). Only when the session is, or becomes, completed (400 E.SESSION.CALORIES_WITHOUT_RESULT otherwise). Editable on a completed session.",
+});
 const sessionDurationLimits = { minimum: 5, maximum: 720 };
 const correctedIds = {
   type: "array",
@@ -434,6 +442,69 @@ const workoutValidationError = {
   400: {
     description: "Invalid body or query (`error` is the zod field report).",
     ...jsonContent("#/components/schemas/ValidationErrorResponse"),
+  },
+};
+
+// The Library's lists of workouts and programs take the same query but for the global list.
+const libraryListParameters = (scopes) => [
+  {
+    name: "scope",
+    in: "query",
+    required: true,
+    schema: { type: "string", enum: scopes },
+  },
+  {
+    name: "limit",
+    in: "query",
+    schema: {
+      type: "integer",
+      minimum: 1,
+      maximum: workoutListLimits.maxLimit,
+      default: workoutListLimits.defaultLimit,
+    },
+  },
+  { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
+];
+
+// Training programs (ADR-081); mirrors PROGRAM_LIMITS in modules/programs/programs.schemas.ts.
+const programLimits = {
+  descriptionMaxLength: 2000,
+  variants: { minItems: 1, maxItems: 10 },
+  weeks: { minimum: 1, maximum: 52 },
+  sessionsPerWeek: { minimum: 1, maximum: 7 },
+  loadFactor: { minimum: 0.1, maximum: 3, multipleOf: 0.01 },
+};
+const programTypes = ["duration"];
+const programPhase = {
+  type: "object",
+  properties: {
+    kind: { type: "string", enum: ["build_up", "strengthening", "tapering"] },
+    weeks: { type: "integer", ...programLimits.weeks },
+  },
+  required: ["kind", "weeks"],
+  additionalProperties: false,
+};
+const programErrors = {
+  401: workoutErrors[401],
+  404: {
+    description:
+      "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+  429: workoutErrors[429],
+};
+const programVariantErrors = {
+  422: {
+    description:
+      "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: the athlete can't see these workouts (`details.workoutIds`).",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
+  },
+};
+const workoutInUseError = {
+  409: {
+    description:
+      "`E.WORKOUT.IN_USE`: a training program uses this workout. Remove it from the program first.",
+    ...jsonContent("#/components/schemas/ErrorResponse"),
   },
 };
 
@@ -956,13 +1027,23 @@ const dailyTrackingSchemas = {
     properties: {
       id: { type: "string", format: "uuid" },
       category: { type: "string", enum: ["bio", "perf"] },
+      key: { type: "string" },
       label: { type: "string" },
       unitType: { type: "string", enum: measurementUnitTypes },
       granularity: { type: "string" },
       valueNumber: { type: "number" },
       measuredAt: { type: "string", format: "date-time" },
     },
-    required: ["id", "category", "label", "unitType", "granularity", "valueNumber", "measuredAt"],
+    required: [
+      "id",
+      "category",
+      "key",
+      "label",
+      "unitType",
+      "granularity",
+      "valueNumber",
+      "measuredAt",
+    ],
   },
   SessionMark: {
     type: "object",
@@ -980,18 +1061,95 @@ const dailyTrackingSchemas = {
   },
 };
 
+// ADR-083. The contract test pins it to DISTANCE_PROFILES in exercise.types.ts.
+const distanceProfile = nullable({
+  type: "string",
+  enum: ["route", "pool", "short", "erg"],
+  description:
+    "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+});
+
+// ADR-085. The contract test pins these to the constants in exercise.types.ts.
+const exerciseMeasure = {
+  type: "string",
+  enum: ["distance_duration", "duration", "repetition", "result"],
+  description:
+    "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+};
+const vibeCode = {
+  type: "string",
+  enum: ["strength", "agility", "endurance", "explosivity", "intelligence", "regeneration"],
+};
+const bodyPart = {
+  type: "string",
+  enum: ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+};
+const equipment = {
+  type: "string",
+  enum: [
+    "backpack",
+    "balance_gear",
+    "band",
+    "barbell",
+    "bench",
+    "bike",
+    "boat_or_board",
+    "box",
+    "cable",
+    "cardio_machine",
+    "climbing_gear",
+    "climbing_wall",
+    "dumbbell",
+    "foam_roller_or_ball",
+    "game_or_puzzle",
+    "horse",
+    "kettlebell",
+    "ladder_or_cones",
+    "machine",
+    "medicine_ball",
+    "parallel_bars",
+    "poles",
+    "pull_up_bar",
+    "rings",
+    "skipping_rope",
+    "skis_or_skates",
+    "sled",
+    "sports_gear",
+    "strongman_gear",
+    "trap_bar",
+    "wall_or_obstacle",
+    "water_gear",
+    "wheelchair",
+  ],
+};
+
+// ADR-087: how the app shows weights. They are stored in kilograms in any case.
+const weightUnitPreferences = {
+  bodyWeightUnit: {
+    type: "string",
+    enum: ["kg", "lb", "st"],
+    description: "Follows measurementSystem until it is set; st is stones and pounds.",
+  },
+  loadUnit: {
+    type: "string",
+    enum: ["kg", "lb"],
+    description: "Lifted weight. Follows measurementSystem until it is set.",
+  },
+};
+
 /** What a client may send for an exercise and gets back (exercise.controller.ts). */
 const exerciseFields = {
   name: { type: "string", minLength: 1, maxLength: 120 },
-  type_code: { type: "string", minLength: 1, maxLength: 50 },
-  muscle_group: { type: "string", maxLength: 120, nullable: true },
-  equipment: { type: "string", maxLength: 120, nullable: true },
-  tags: { type: "array", maxItems: 25, items: { type: "string", minLength: 1, maxLength: 40 } },
+  measure: exerciseMeasure,
+  main_vibe: vibeCode,
+  second_vibe: nullable({ ...vibeCode, description: "Counts half; differs from the main one." }),
+  main_body_part: nullable(bodyPart),
+  auxiliary_body_part: nullable({ ...bodyPart, description: "Differs from the main one." }),
+  equipment: { type: "array", maxItems: equipment.enum.length, items: equipment },
   is_public: { type: "boolean" },
   description_en: { type: "string", maxLength: 2000, nullable: true },
   description_de: { type: "string", maxLength: 2000, nullable: true },
-  met_value: { type: "number", minimum: 0.1, maximum: 30, nullable: true },
-  seconds_per_rep: { type: "number", minimum: 0.1, maximum: 120, nullable: true },
+  distance_profile: distanceProfile,
 };
 
 const paths = {
@@ -1226,10 +1384,10 @@ const paths = {
       security: [bearerAuth],
       parameters: [
         queryParameter("q", { type: "string", maxLength: 120 }, "Part of a name or description."),
-        queryParameter("type_code", { type: "string", maxLength: 50 }),
-        queryParameter("muscle_group", { type: "string", maxLength: 120 }),
-        queryParameter("equipment", { type: "string", maxLength: 120 }),
-        queryParameter("tags", { type: "string" }, "Comma-separated; an exercise needs all."),
+        queryParameter("measure", exerciseMeasure),
+        queryParameter("vibe", vibeCode, "Main or second Vibe; main ones come first."),
+        queryParameter("body_part", bodyPart, "Main or auxiliary; main ones come first."),
+        queryParameter("equipment", equipment),
         queryParameter("is_public", { type: "boolean" }),
         queryParameter("include_archived", { type: "boolean", default: false }),
         queryParameter(
@@ -1332,7 +1490,7 @@ const paths = {
         "",
         "Scheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.",
         "",
-        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.",
+        "Status: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.",
         "",
         "Sending `exercises` replaces the session's exercises and sets.",
       ].join("\n"),
@@ -1637,25 +1795,7 @@ const paths = {
         "`mine`: the athlete's own workouts, private and public. `public`: every public workout the athlete may see, their own included. Archived workouts and workouts whose source session was deleted are never listed. Newest first.",
       tags: ["Workouts"],
       security: [bearerAuth],
-      parameters: [
-        {
-          name: "scope",
-          in: "query",
-          required: true,
-          schema: { type: "string", enum: ["mine", "public"] },
-        },
-        {
-          name: "limit",
-          in: "query",
-          schema: {
-            type: "integer",
-            minimum: 1,
-            maximum: workoutListLimits.maxLimit,
-            default: workoutListLimits.defaultLimit,
-          },
-        },
-        { name: "offset", in: "query", schema: { type: "integer", minimum: 0, default: 0 } },
-      ],
+      parameters: libraryListParameters(["mine", "public", "global"]),
       responses: {
         200: jsonContent("#/components/schemas/WorkoutListResponse"),
         ...workoutValidationError,
@@ -1729,6 +1869,7 @@ const paths = {
       responses: {
         204: { description: "Removed." },
         ...workoutErrors,
+        ...workoutInUseError,
       },
     },
   },
@@ -1751,6 +1892,93 @@ const paths = {
         422: {
           description: "`E.SESSION.SCHEDULE_CONFLICT`: the time overlaps other sessions.",
           ...jsonContent("#/components/schemas/ScheduleConflictResponse"),
+        },
+      },
+    },
+  },
+  "/programs": {
+    get: {
+      summary: "List training programs in the Library",
+      description:
+        "`mine`: the athlete's own programs, private and public. `public`: every public program the athlete may see, their own included. Archived programs are never listed. Newest first.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: libraryListParameters(["mine", "public"]),
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramListResponse"),
+        ...workoutValidationError,
+        401: programErrors[401],
+        429: programErrors[429],
+      },
+    },
+    post: {
+      summary: "Create a training program",
+      description:
+        "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. It can use every workout the athlete can see: an own one is used as it is, a public or global one is copied into the program (ADR-086). Supports Idempotency-Key.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      requestBody: jsonContent("#/components/schemas/CreateProgramRequest"),
+      responses: {
+        201: {
+          description: "The new program.",
+          ...jsonContent("#/components/schemas/ProgramDetail"),
+        },
+        ...workoutValidationError,
+        401: programErrors[401],
+        ...programVariantErrors,
+        429: programErrors[429],
+      },
+    },
+  },
+  "/programs/{id}": {
+    get: {
+      summary: "A training program with every week",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramDetail"),
+        ...programErrors,
+      },
+    },
+    patch: {
+      summary: "Change or share a training program (owner only)",
+      description:
+        "Send only what changes. Given variants replace all of them. Plans already started from the program don't change.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      requestBody: jsonContent("#/components/schemas/UpdateProgramRequest"),
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramDetail"),
+        ...workoutValidationError,
+        ...ageRestrictedError,
+        ...programErrors,
+        ...programVariantErrors,
+      },
+    },
+    delete: {
+      summary: "Archive a training program (owner only)",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id")],
+      responses: { 204: { description: "Archived." }, ...programErrors },
+    },
+  },
+  "/programs/{id}/workouts/{workoutId}": {
+    get: {
+      summary: "The planned structure of a workout in a training program",
+      description:
+        "Shown to everyone who may see the program, even when the workout itself is private. What the owner actually did and their notes are never included.",
+      tags: ["Programs"],
+      security: [bearerAuth],
+      parameters: [pathUuid("id"), pathUuid("workoutId")],
+      responses: {
+        200: jsonContent("#/components/schemas/ProgramWorkout"),
+        ...programErrors,
+        404: {
+          description: "`E.PROGRAM.NOT_FOUND`, or `E.WORKOUT.NOT_FOUND`: not in this program.",
+          ...jsonContent("#/components/schemas/ErrorResponse"),
         },
       },
     },
@@ -1975,6 +2203,8 @@ const plannedStructureProperties = {
         name: nullable({ type: "string" }),
         typeCode: nullable({ type: "string" }),
         blockId: nullable({ type: "string", format: "uuid" }),
+        distanceProfile,
+        measure: nullable(exerciseMeasure),
         sets: {
           type: "array",
           items: {
@@ -1987,7 +2217,16 @@ const plannedStructureProperties = {
           },
         },
       },
-      required: ["order", "exerciseId", "name", "typeCode", "blockId", "sets"],
+      required: [
+        "order",
+        "exerciseId",
+        "name",
+        "typeCode",
+        "blockId",
+        "distanceProfile",
+        "measure",
+        "sets",
+      ],
     },
   },
   blocks: { type: "array", items: { $ref: "#/components/schemas/SessionBlock" } },
@@ -2020,11 +2259,8 @@ const schemas = {
       description: { type: ["string", "null"] },
       unitType: { type: "string", enum: measurementUnitTypes },
       granularity: { type: "string", description: "The unit values are recorded in, e.g. cm." },
-      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
-      minValueMetric: { type: ["number", "null"] },
-      maxValueMetric: { type: ["number", "null"] },
-      minValueImperial: { type: ["number", "null"] },
-      maxValueImperial: { type: ["number", "null"] },
+      minValue: { type: ["number", "null"] },
+      maxValue: { type: ["number", "null"] },
       isDefault: { type: "boolean", description: "Shown until the user hides it." },
       derivedFromAId: { type: ["string", "null"], format: "uuid" },
       derivedFromBId: { type: ["string", "null"], format: "uuid" },
@@ -2040,11 +2276,8 @@ const schemas = {
       "description",
       "unitType",
       "granularity",
-      "measurementSystem",
-      "minValueMetric",
-      "maxValueMetric",
-      "minValueImperial",
-      "maxValueImperial",
+      "minValue",
+      "maxValue",
       "isDefault",
       "derivedFromAId",
       "derivedFromBId",
@@ -2058,7 +2291,10 @@ const schemas = {
     type: "object",
     properties: {
       attributeId: { type: "string", format: "uuid" },
-      valueNumber: { type: "number", description: "In the definition's own unit." },
+      valueNumber: {
+        type: "number",
+        description: "In the definition's unit, which is metric; clients convert.",
+      },
       measuredAt: { type: "string", format: "date-time" },
     },
     required: ["attributeId", "valueNumber", "measuredAt"],
@@ -2112,8 +2348,13 @@ const schemas = {
       label: { type: "string", minLength: 1, maxLength: 120 },
       description: { type: "string", maxLength: 240 },
       unitType: { type: "string", enum: measurementUnitTypes },
-      granularity: { type: "string", minLength: 1, maxLength: 32 },
-      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      granularity: {
+        type: "string",
+        minLength: 1,
+        maxLength: 32,
+        description:
+          "The unit of every value. Length: mm, cm, m or km. Weight: g or kg. Volume: ml or l. Free for the other kinds.",
+      },
       minValue: { type: "number" },
       maxValue: { type: "number" },
       derivedFromAId: { type: "string", format: "uuid" },
@@ -2124,12 +2365,15 @@ const schemas = {
         description: "The first source divided by the second. Needs both sources.",
       },
     },
-    required: ["label", "unitType", "granularity", "measurementSystem"],
+    required: ["label", "unitType", "granularity"],
   },
   AddMeasurementValueRequest: {
     type: "object",
     properties: {
-      valueNumber: { type: "number", description: "In the definition's own unit." },
+      valueNumber: {
+        type: "number",
+        description: "In the definition's unit, which is metric; clients convert.",
+      },
       measuredAt: {
         type: "string",
         format: "date-time",
@@ -2270,6 +2514,16 @@ const schemas = {
         required: ["minKg", "maxKg"],
         additionalProperties: false,
       },
+      height: {
+        type: "object",
+        description: "Absent when the measurement catalogue has no height.",
+        properties: {
+          minCm: { type: "number" },
+          maxCm: { type: "number" },
+        },
+        required: ["minCm", "maxCm"],
+        additionalProperties: false,
+      },
     },
     required: ["genders", "fitnessLevels", "weight"],
     additionalProperties: false,
@@ -2370,6 +2624,12 @@ const schemas = {
             type: "number",
             description: "Validated against the configured weight bio-attribute range.",
           },
+          height_cm: {
+            type: "number",
+            description: "Optional. Validated against the configured height bio-attribute range.",
+          },
+          measurement_system: { type: "string", enum: ["metric", "imperial"] },
+          body_weight_unit: weightUnitPreferences.bodyWeightUnit,
           fitness_level: {
             type: "string",
             description: "Opaque reference code validated against the fitness_levels catalog.",
@@ -2453,15 +2713,6 @@ const schemas = {
     },
     required: ["username", "displayName", "email", "password", "role"],
   },
-  CreateExerciseTypeRequest: {
-    type: "object",
-    properties: {
-      code: { type: "string", minLength: 2, maxLength: 30 },
-      name: { type: "string", minLength: 3, maxLength: 100 },
-      description: { type: "string", maxLength: 255 },
-    },
-    required: ["code", "name"],
-  },
   UserProfile: {
     type: "object",
     properties: {
@@ -2515,8 +2766,9 @@ const schemas = {
     properties: {
       language: { type: "string", enum: ["en", "de", "fr", "es", "el"] },
       measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      ...weightUnitPreferences,
     },
-    required: ["language", "measurementSystem"],
+    required: ["language", "measurementSystem", "bodyWeightUnit", "loadUnit"],
     additionalProperties: false,
   },
   UpdateProfileRequest: {
@@ -2559,6 +2811,7 @@ const schemas = {
     properties: {
       language: { type: "string", enum: ["en", "de", "fr", "es", "el"] },
       measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      ...weightUnitPreferences,
     },
     additionalProperties: false,
   },
@@ -2567,7 +2820,6 @@ const schemas = {
     properties: {
       id: { type: "string", format: "uuid" },
       ...exerciseFields,
-      type_code: { ...exerciseFields.type_code, nullable: true },
       owner_id: {
         type: "string",
         format: "uuid",
@@ -2578,7 +2830,7 @@ const schemas = {
       updated_at: { type: "string", format: "date-time" },
       archived_at: { type: "string", format: "date-time", nullable: true },
     },
-    required: ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"],
+    required: ["id", ...Object.keys(exerciseFields), "owner_id", "archived_at"],
   },
   CreateExerciseRequest: {
     type: "object",
@@ -2593,7 +2845,7 @@ const schemas = {
           "Everyone else always creates their own.",
       },
     },
-    required: ["name", "type_code"],
+    required: ["name", "measure", "main_vibe"],
   },
   UpdateExerciseRequest: {
     type: "object",
@@ -2656,6 +2908,7 @@ const schemas = {
         description:
           "What the athlete wrote after the workout (ADR-044). Only with status completed (400 E.SESSION.RESULT_NOTE_WITHOUT_RESULT otherwise).",
       },
+      calories: sessionCalories,
       intake: {
         type: "array",
         maxItems: intakeLimits.maxEntriesPerLog,
@@ -2866,7 +3119,7 @@ const schemas = {
       recurrence_rule: nullable({ type: "string", maxLength: 255 }),
       started_at: { type: "string", format: "date-time" },
       completed_at: { type: "string", format: "date-time" },
-      calories: nullable({ type: "integer", minimum: 0 }),
+      calories: sessionCalories,
       exercises: {
         type: "array",
         maxItems: 50,
@@ -2946,7 +3199,10 @@ const schemas = {
         description:
           "When the set to do now started; in the future while the rest before it runs. A pause moves it.",
       }),
-      calories: nullable({ type: "integer" }),
+      calories: nullable({
+        type: "integer",
+        description: "Energy used, in kilocalories; only the owner receives it.",
+      }),
       points: nullable({ type: "integer", description: "Server-awarded points once completed." }),
       gamification_rebuild_required: { type: "boolean" },
       deleted_at: nullable({ type: "string", format: "date-time" }),
@@ -2969,6 +3225,8 @@ const schemas = {
               type: "string",
               description: "Name snapshot at planning time.",
             }),
+            distance_profile: distanceProfile,
+            measure: nullable(exerciseMeasure),
             order_index: { type: "integer", minimum: 1 },
             block_id: nullable({
               type: "string",
@@ -3052,22 +3310,27 @@ const schemas = {
       id: { type: "string", format: "uuid" },
       name: { type: "string", ...workoutNameLimits },
       visibility: { type: "string", enum: ["private", "public"] },
-      owner: {
+      owner: nullable({
         type: "object",
+        description: "Null for a global workout (ADR-086).",
         properties: {
           id: { type: "string", format: "uuid" },
           username: { type: "string" },
           displayName: { type: "string" },
         },
         required: ["id", "username", "displayName"],
-      },
+      }),
+      description: nullable({
+        type: "string",
+        description: "What a global workout is about; athletes' own ones have none.",
+      }),
       isOwner: { type: "boolean" },
       plannedDurationMin: { type: "integer", minimum: 5, maximum: 720 },
       exerciseCount: { type: "integer", minimum: 1 },
       typeCodes: {
         type: "array",
         items: { type: "string" },
-        description: "Exercise type codes the workout trains, which the client maps to Vibes.",
+        description: "The main Vibes of its exercises.",
       },
       createdAt: { type: "string", format: "date-time" },
       updatedAt: { type: "string", format: "date-time" },
@@ -3077,6 +3340,7 @@ const schemas = {
       "name",
       "visibility",
       "owner",
+      "description",
       "isOwner",
       "plannedDurationMin",
       "exerciseCount",
@@ -3096,6 +3360,202 @@ const schemas = {
         required: ["exercises", "blocks"],
       },
     ],
+  },
+  ProgramVariantInput: {
+    type: "object",
+    properties: {
+      name: { type: "string", ...workoutNameLimits },
+      sessions_per_week: { type: "integer", ...programLimits.sessionsPerWeek },
+      phases: { type: "array", minItems: 1, items: programPhase },
+      weeks: {
+        type: "array",
+        description: "One entry per week, in order.",
+        minItems: programLimits.weeks.minimum,
+        maxItems: programLimits.weeks.maximum,
+        items: {
+          type: "object",
+          properties: {
+            sessions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  workout_id: { type: "string", format: "uuid" },
+                  load_factor: { type: "number", ...programLimits.loadFactor },
+                },
+                required: ["workout_id", "load_factor"],
+                additionalProperties: false,
+              },
+            },
+          },
+          required: ["sessions"],
+          additionalProperties: false,
+        },
+      },
+    },
+    required: ["name", "sessions_per_week", "phases", "weeks"],
+    additionalProperties: false,
+  },
+  CreateProgramRequest: {
+    type: "object",
+    properties: {
+      name: { type: "string", ...workoutNameLimits },
+      description: nullable({ type: "string", maxLength: programLimits.descriptionMaxLength }),
+      type: { type: "string", enum: programTypes },
+      variants: {
+        type: "array",
+        ...programLimits.variants,
+        items: { $ref: "#/components/schemas/ProgramVariantInput" },
+      },
+    },
+    required: ["name", "type", "variants"],
+    additionalProperties: false,
+  },
+  UpdateProgramRequest: {
+    type: "object",
+    description: "At least one property.",
+    minProperties: 1,
+    properties: {
+      name: { type: "string", ...workoutNameLimits },
+      description: nullable({ type: "string", maxLength: programLimits.descriptionMaxLength }),
+      visibility: { type: "string", enum: ["private", "public"] },
+      variants: {
+        type: "array",
+        ...programLimits.variants,
+        items: { $ref: "#/components/schemas/ProgramVariantInput" },
+      },
+    },
+    additionalProperties: false,
+  },
+  ProgramVariantSummary: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+      weekCount: { type: "integer", ...programLimits.weeks },
+      sessionsPerWeek: { type: "integer", ...programLimits.sessionsPerWeek },
+    },
+    required: ["id", "name", "weekCount", "sessionsPerWeek"],
+  },
+  ProgramCard: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+      description: nullable({ type: "string" }),
+      type: { type: "string", enum: programTypes },
+      visibility: { type: "string", enum: ["private", "public"] },
+      owner: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          username: { type: "string" },
+          displayName: { type: "string" },
+        },
+        required: ["id", "username", "displayName"],
+      },
+      isOwner: { type: "boolean" },
+      variants: {
+        type: "array",
+        items: { $ref: "#/components/schemas/ProgramVariantSummary" },
+      },
+      createdAt: { type: "string", format: "date-time" },
+      updatedAt: { type: "string", format: "date-time" },
+    },
+    required: [
+      "id",
+      "name",
+      "description",
+      "type",
+      "visibility",
+      "owner",
+      "isOwner",
+      "variants",
+      "createdAt",
+      "updatedAt",
+    ],
+  },
+  ProgramVariant: {
+    allOf: [
+      { $ref: "#/components/schemas/ProgramVariantSummary" },
+      {
+        type: "object",
+        properties: {
+          phases: { type: "array", items: programPhase },
+          weeks: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                week: { type: "integer", ...programLimits.weeks },
+                sessions: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      workoutId: { type: "string", format: "uuid" },
+                      loadFactor: { type: "number", ...programLimits.loadFactor },
+                    },
+                    required: ["workoutId", "loadFactor"],
+                  },
+                },
+              },
+              required: ["week", "sessions"],
+            },
+          },
+        },
+        required: ["phases", "weeks"],
+      },
+    ],
+  },
+  ProgramDetail: {
+    allOf: [
+      { $ref: "#/components/schemas/ProgramCard" },
+      {
+        type: "object",
+        properties: {
+          variants: { type: "array", items: { $ref: "#/components/schemas/ProgramVariant" } },
+          workouts: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string", format: "uuid" },
+                name: { type: "string", ...workoutNameLimits },
+                plannedDurationMin: { type: "integer" },
+                creatorName: nullable({
+                  type: "string",
+                  description:
+                    "Who made a copied workout; null for the owner's own and for global ones.",
+                }),
+              },
+              required: ["id", "name", "plannedDurationMin", "creatorName"],
+            },
+          },
+        },
+        required: ["variants", "workouts"],
+      },
+    ],
+  },
+  ProgramWorkout: {
+    type: "object",
+    properties: {
+      id: { type: "string", format: "uuid" },
+      name: { type: "string", ...workoutNameLimits },
+      plannedDurationMin: { type: "integer" },
+      ...plannedStructureProperties,
+    },
+    required: ["id", "name", "plannedDurationMin", "exercises", "blocks"],
+  },
+  ProgramListResponse: {
+    type: "object",
+    properties: {
+      data: { type: "array", items: { $ref: "#/components/schemas/ProgramCard" } },
+      total: { type: "integer", minimum: 0 },
+      limit: { type: "integer", minimum: 1, maximum: workoutListLimits.maxLimit },
+      offset: { type: "integer", minimum: 0 },
+    },
+    required: ["data", "total", "limit", "offset"],
   },
   CreateShareLinkRequest: {
     type: "object",
@@ -3379,9 +3839,6 @@ const schemas = {
       activeDurationSec: { type: ["integer", "null"], minimum: 0 },
       restDurationSec: { type: "integer", minimum: 0 },
       minimumTotalDurationSec: { type: ["integer", "null"], minimum: 0 },
-      normalizedMet: { type: ["number", "null"], minimum: 0 },
-      estimatedKcalPerMin: { type: ["number", "null"], minimum: 0 },
-      estimatedActiveKcal: { type: ["number", "null"], minimum: 0 },
       complete: { type: "boolean" },
       missingInputs: { type: "array", items: { type: "string" } },
     },
@@ -3389,9 +3846,6 @@ const schemas = {
       "activeDurationSec",
       "restDurationSec",
       "minimumTotalDurationSec",
-      "normalizedMet",
-      "estimatedKcalPerMin",
-      "estimatedActiveKcal",
       "complete",
       "missingInputs",
     ],
@@ -3413,6 +3867,7 @@ const spec = {
     { name: "Exercises", description: "Exercise catalog endpoints" },
     { name: "Sessions", description: "Planning and workout sessions" },
     { name: "Workouts", description: "Reusable workouts in the Library (ADR-052)" },
+    { name: "Programs", description: "Training programs without dates (ADR-081)" },
     { name: "Daily tracking", description: "Journal, fasting and calendar data (FR-018)" },
     { name: "Measurements", description: "Body and performance measurements (E21)" },
     { name: "Vibeforms", description: "Personalized Vibeform profiles and preferences" },

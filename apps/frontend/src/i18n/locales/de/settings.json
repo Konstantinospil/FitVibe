@@ -48,10 +48,11 @@
       "displayName": "Gib einen Anzeigenamen mit höchstens {{max}} Zeichen ein.",
       "alias": "Ein Alias hat {{min}} bis {{max}} Zeichen: Buchstaben, Zahlen, Punkte, Binde- und Unterstriche.",
       "bio": "Eine Bio kann höchstens {{max}} Zeichen haben.",
-      "weight": "Gib ein Gewicht von {{min}} bis {{max}} {{unit}} mit höchstens zwei Nachkommastellen ein.",
       "aliasTooSoon": "Du kannst deinen Alias nur einmal alle {{days}} Tage ändern.",
-      "aliasUnavailable": "Dieser Alias kann nicht verwendet werden. Wähle einen anderen."
-    }
+      "aliasUnavailable": "Dieser Alias kann nicht verwendet werden. Wähle einen anderen.",
+      "weightRange": "Gib ein Gewicht von {{min}} bis {{max}} mit höchstens zwei Nachkommastellen ein."
+    },
+    "bodyWeight": "Gewicht ({{unit}})"
   },
   "preferences": {
     "title": "Präferenzen",
@@ -60,8 +61,10 @@
     "saveSuccess": "Präferenzen erfolgreich gespeichert!",
     "saveError": "Fehler beim Speichern der Präferenzen. Bitte versuche es erneut.",
     "saveButton": "Präferenzen speichern",
-    "unitsMetric": "Metrisch (kg, km)",
-    "unitsImperial": "Imperial (lb, mi)"
+    "systemMetric": "Metrisch (km, cm)",
+    "systemImperial": "Imperial (mi, in)",
+    "bodyWeightUnit": "Körpergewicht",
+    "loadUnit": "Trainingsgewicht"
   },
   "privacy": {
     "title": "Datenschutzeinstellungen",

@@ -106,15 +106,12 @@ describeWithTestDatabase("Integration: age-based access (FR-017, US-24.2-AC02)",
     (env as { readOnlyMode: boolean }).readOnlyMode = false;
     await truncateAll();
     await ensureRolesSeeded();
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     exerciseId = uuidv4();
     await db("exercises").insert({
       id: exerciseId,
       name: "Back Squat",
-      type_code: "strength",
+      measure: "repetition",
+      main_vibe: "strength",
       owner_id: null,
       is_public: true,
     });

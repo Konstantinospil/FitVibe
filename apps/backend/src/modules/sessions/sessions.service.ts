@@ -101,11 +101,18 @@ export async function getOne(userId: string, id: string): Promise<SessionWithExe
   if (!session) {
     throw new HttpError(404, "E.SESSION.NOT_FOUND", "SESSION_NOT_FOUND");
   }
-  // The photo (ADR-044) and intake (ADR-045) are personal: a public session is
+  // The photo (ADR-044), intake (ADR-045) and calories (ADR-086) are personal: a public session is
   // shown to anyone else without them. So is whether it is saved as a workout (ADR-052).
   return session.owner_id === userId
     ? { ...session, source_creator: await findSourceCreator(session.source_session_id, userId) }
-    : { ...session, photo: null, intake: null, saved_workout: null, source_creator: null };
+    : {
+        ...session,
+        photo: null,
+        intake: null,
+        calories: null,
+        saved_workout: null,
+        source_creator: null,
+      };
 }
 
 /**
@@ -149,9 +156,20 @@ function resultNoteWithoutResult(): HttpError {
   );
 }
 
+/** Calories depend on the athlete and on what was done, so a plan has none (ADR-086). */
+function caloriesWithoutResult(): HttpError {
+  return new HttpError(
+    400,
+    "E.SESSION.CALORIES_WITHOUT_RESULT",
+    "calories are only accepted for a completed session",
+  );
+}
+
 export async function createOne(
   userId: string,
   dto: CreateSessionDTO,
+  /** The global workout it is planned from, recorded as `template_id` (ADR-086). */
+  { templateId = null }: { templateId?: string | null } = {},
 ): Promise<SessionWithExercises> {
   // FR-017: sharing beyond private is for adults only; refuse before any write.
   await assertVisibilityAllowed(userId, dto.visibility);
@@ -170,6 +188,9 @@ export async function createOne(
   if (dto.result_note !== undefined && !logging) {
     throw resultNoteWithoutResult();
   }
+  if (dto.calories !== undefined && !logging) {
+    throw caloriesWithoutResult();
+  }
   if (dto.intake?.length && !logging) {
     throw new HttpError(
       400,
@@ -184,6 +205,7 @@ export async function createOne(
     id: sessionId,
     owner_id: userId,
     plan_id: dto.plan_id ?? null,
+    template_id: templateId,
     title: trimToNull(dto.title),
     planned_at: plannedAt,
     planned_duration_min: plannedDurationMin,
@@ -191,6 +213,7 @@ export async function createOne(
     visibility: dto.visibility ?? "private",
     notes: trimToNull(dto.notes),
     result_note: logging ? trimToNull(dto.result_note) : null,
+    calories: dto.calories ?? null,
     recurrence_rule: trimToNull(dto.recurrence_rule),
     ...(logging
       ? {
@@ -287,7 +310,6 @@ export async function updateOne(
     dto.planned_duration_min !== undefined ||
     dto.started_at !== undefined ||
     dto.completed_at !== undefined ||
-    dto.calories !== undefined ||
     dto.exercises !== undefined;
 
   if (current.status === "completed" && correctionFieldsTouched) {
@@ -323,6 +345,9 @@ export async function updateOne(
   // The note describes a result, so the session must be, or become, completed.
   if (dto.result_note !== undefined && (targetStatus ?? current.status) !== "completed") {
     throw resultNoteWithoutResult();
+  }
+  if (dto.calories !== undefined && (targetStatus ?? current.status) !== "completed") {
+    throw caloriesWithoutResult();
   }
   let targetStartedAt = dto.started_at;
   let targetCompletedAt = dto.completed_at;

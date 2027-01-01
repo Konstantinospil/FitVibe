@@ -49,7 +49,7 @@ const session = (exercises: SessionExercise[], over = {}): SessionWithExercises 
   ...over,
 });
 const draftOf = (value: SessionWithExercises, unit: "kg" | "lb" = "kg") =>
-  correctionDraft(value, unit, "Exercise");
+  correctionDraft(value, () => ({ load: unit, distance: "m" }), "Exercise");
 
 describe("workout correction", () => {
   const stored = session([

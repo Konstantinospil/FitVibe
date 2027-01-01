@@ -8,14 +8,14 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-30  
 **Completed**: 2025-12-14
 
 ---
 
 ## Criterion
 
-Search results are sorted by relevance (name match) or date; empty results return empty array with 200 status.
+Search results are sorted by best match with the name; without a search term, exercises are sorted by name. Empty results return an empty array with 200 status.
 
 **SMART Criteria Checklist**:
 
@@ -35,7 +35,7 @@ E2E tests verify sorting functionality.
 
 ## Verification
 
-Not met: results are sorted by name. Sorting by relevance or date is #382.
+Not met: results are sorted by name. Sorting by best match is #382. Sorting by date was dropped on 2026-12-30 (ADR-084).
 
 ## Related Artifacts
 
@@ -47,4 +47,4 @@ Not met: results are sorted by name. Sorting by relevance or date is #382.
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30

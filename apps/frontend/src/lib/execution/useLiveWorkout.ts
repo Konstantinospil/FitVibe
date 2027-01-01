@@ -38,6 +38,7 @@ export type FinishChoice =
       outcome: SessionCompletionOutcome;
       /** The athlete's note and photo (ADR-044); both optional. */
       resultNote?: string;
+      calories?: number | null;
       photo?: File | null;
     }
   | { kind: "discard" };
@@ -117,6 +118,7 @@ export function useLiveWorkout(sessionId: string | undefined) {
         status: "completed",
         completion_outcome: choice.outcome,
         ...(note ? { result_note: note } : {}),
+        ...(choice.calories ? { calories: choice.calories } : {}),
       });
       if (!choice.photo) {
         return saved;

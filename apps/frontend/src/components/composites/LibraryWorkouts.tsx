@@ -33,7 +33,7 @@ import {
 } from "../../services/workoutApi";
 import { logger } from "../../utils/logger";
 
-const SCOPES: readonly WorkoutListScope[] = ["mine", "public"];
+const SCOPES: readonly WorkoutListScope[] = ["mine", "global", "public"];
 const PAGE_SIZE = TRAINING_DATA_CONFIG.libraryWorkoutPageSize;
 
 /** The message for a failed plan or start: a time clash reads differently from other errors. */
@@ -65,12 +65,17 @@ const WorkoutDetails: React.FC<{ workoutId: string }> = ({ workoutId }) => {
     return <div className="training-empty">{t("librarySurface.workouts.details.loading")}</div>;
   }
 
-  return <WorkoutStructure workout={detail.data} />;
+  return (
+    <FormStack as="div">
+      {detail.data.description ? <p>{detail.data.description}</p> : null}
+      <WorkoutStructure workout={detail.data} />
+    </FormStack>
+  );
 };
 
 /**
- * The Library's Workouts tab (ADR-052, US-4.6): the athlete's saved workouts and
- * everyone's public ones. Any visible workout can be looked at, planned at a
+ * The Library's Workouts tab (ADR-052, US-4.6): the athlete's saved workouts, the
+ * global ones (ADR-086) and other athletes' public ones. Any visible workout can be looked at, planned at a
  * chosen time or started now; the owner can rename, share or remove it.
  */
 export const LibraryWorkouts: React.FC = () => {
@@ -152,9 +157,11 @@ export const LibraryWorkouts: React.FC = () => {
   const meta = (workout: WorkoutCard) =>
     workout.isOwner
       ? t(`librarySurface.workouts.visibility.${workout.visibility}`)
-      : t("librarySurface.workouts.by", {
-          name: workout.owner.displayName || workout.owner.username,
-        });
+      : workout.owner
+        ? t("librarySurface.workouts.by", {
+            name: workout.owner.displayName || workout.owner.username,
+          })
+        : t("librarySurface.source.global");
 
   return (
     <TrainingPanel title={t("librarySurface.sections.workouts")}>
