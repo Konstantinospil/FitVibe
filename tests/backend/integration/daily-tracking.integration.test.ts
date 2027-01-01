@@ -564,7 +564,9 @@ describeWithTestDatabase("Integration: daily tracking", () => {
       await send(file(["2026-01-01,80", "2026-01-10,82"]));
       const range = "from=2025-12-31T11:00:00Z&to=2026-01-05T00:00:00Z";
       const inRange = await call("get", `/measurements/values?${range}&lang=de`);
-      expect(inRange.body.values).toEqual([expect.objectContaining({ valueNumber: 80 })]);
+      expect(inRange.body.values).toEqual([
+        expect.objectContaining({ key: "weight_kg", valueNumber: 80 }),
+      ]);
 
       const asOf = await call(
         "get",

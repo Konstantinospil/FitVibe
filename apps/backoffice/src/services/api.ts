@@ -691,6 +691,13 @@ export const MEASUREMENT_UNIT_TYPES = [
 ] as const;
 export type MeasurementUnitType = (typeof MEASUREMENT_UNIT_TYPES)[number];
 
+/** Values are metric, so these kinds offer metric units only; the server enforces the same lists. */
+export const METRIC_UNITS: Partial<Record<MeasurementUnitType, readonly string[]>> = {
+  length: ["mm", "cm", "m", "km"],
+  weight: ["g", "kg"],
+  volume: ["ml", "l"],
+};
+
 export interface MeasurementDefinition {
   id: string;
   key: string;
@@ -698,11 +705,8 @@ export interface MeasurementDefinition {
   description: string | null;
   unitType: MeasurementUnitType;
   granularity: string;
-  measurementSystem: "metric" | "imperial";
-  minValueMetric: number | null;
-  maxValueMetric: number | null;
-  minValueImperial: number | null;
-  maxValueImperial: number | null;
+  minValue: number | null;
+  maxValue: number | null;
   derivedFromAId: string | null;
   derivedFromBId: string | null;
   derivedOperator: "ratio" | null;
@@ -713,7 +717,6 @@ export interface CreateMeasurementRequest {
   description?: string;
   unitType: MeasurementUnitType;
   granularity: string;
-  measurementSystem: "metric" | "imperial";
   minValue?: number;
   maxValue?: number;
   derivedFromAId?: string;

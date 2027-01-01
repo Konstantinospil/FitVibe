@@ -65,10 +65,10 @@ const weight = {
   id: "weight",
   key: "weight_kg",
   label: "Weight",
+  unitType: "weight",
   granularity: "kg",
-  minValueMetric: 20,
-  maxValueMetric: 400,
-  measurementSystem: "metric",
+  minValue: 20,
+  maxValue: 400,
   derivedOperator: null,
   latestValue: null,
 } as api.MeasurementAttribute;
@@ -455,7 +455,9 @@ describe("daily tracking", () => {
         {
           id: "m",
           category: "bio",
+          key: "weight_kg",
           label: "Weight",
+          unitType: "weight",
           granularity: "kg",
           valueNumber: 80.5,
           measuredAt: iso(24),

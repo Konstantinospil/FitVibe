@@ -72,6 +72,8 @@ describe("Log", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     queryClient = createTestQueryClient();
     vi.mocked(api.listExercises).mockResolvedValue(exercises);
@@ -198,6 +200,8 @@ describe("Log", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "imperial",
+      bodyWeightUnit: "lb",
+      loadUnit: "lb",
     });
     renderLog();
     setWhen(PAST_DAY, "09:00", "45");

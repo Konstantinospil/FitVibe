@@ -87,6 +87,7 @@ async function createDisposableAthlete(page, testInfo, options = {}) {
   await waitForApp(page);
   await expect(emailInput(page)).toHaveValue(email);
   await displayNameInput(page).fill(profile.displayName);
+  await page.getByRole("combobox", { name: /^units$/i }).selectOption("metric");
   await page.getByRole("spinbutton", { name: /weight/i }).fill(profile.weight);
   await page.getByLabel(/date of birth/i).fill(profile.dateOfBirth);
   await page.getByRole("combobox", { name: /^gender$/i }).selectOption(profile.gender);

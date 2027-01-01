@@ -1027,13 +1027,23 @@ const dailyTrackingSchemas = {
     properties: {
       id: { type: "string", format: "uuid" },
       category: { type: "string", enum: ["bio", "perf"] },
+      key: { type: "string" },
       label: { type: "string" },
       unitType: { type: "string", enum: measurementUnitTypes },
       granularity: { type: "string" },
       valueNumber: { type: "number" },
       measuredAt: { type: "string", format: "date-time" },
     },
-    required: ["id", "category", "label", "unitType", "granularity", "valueNumber", "measuredAt"],
+    required: [
+      "id",
+      "category",
+      "key",
+      "label",
+      "unitType",
+      "granularity",
+      "valueNumber",
+      "measuredAt",
+    ],
   },
   SessionMark: {
     type: "object",
@@ -1111,6 +1121,20 @@ const equipment = {
     "water_gear",
     "wheelchair",
   ],
+};
+
+// ADR-087: how the app shows weights. They are stored in kilograms in any case.
+const weightUnitPreferences = {
+  bodyWeightUnit: {
+    type: "string",
+    enum: ["kg", "lb", "st"],
+    description: "Follows measurementSystem until it is set; st is stones and pounds.",
+  },
+  loadUnit: {
+    type: "string",
+    enum: ["kg", "lb"],
+    description: "Lifted weight. Follows measurementSystem until it is set.",
+  },
 };
 
 /** What a client may send for an exercise and gets back (exercise.controller.ts). */
@@ -2235,11 +2259,8 @@ const schemas = {
       description: { type: ["string", "null"] },
       unitType: { type: "string", enum: measurementUnitTypes },
       granularity: { type: "string", description: "The unit values are recorded in, e.g. cm." },
-      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
-      minValueMetric: { type: ["number", "null"] },
-      maxValueMetric: { type: ["number", "null"] },
-      minValueImperial: { type: ["number", "null"] },
-      maxValueImperial: { type: ["number", "null"] },
+      minValue: { type: ["number", "null"] },
+      maxValue: { type: ["number", "null"] },
       isDefault: { type: "boolean", description: "Shown until the user hides it." },
       derivedFromAId: { type: ["string", "null"], format: "uuid" },
       derivedFromBId: { type: ["string", "null"], format: "uuid" },
@@ -2255,11 +2276,8 @@ const schemas = {
       "description",
       "unitType",
       "granularity",
-      "measurementSystem",
-      "minValueMetric",
-      "maxValueMetric",
-      "minValueImperial",
-      "maxValueImperial",
+      "minValue",
+      "maxValue",
       "isDefault",
       "derivedFromAId",
       "derivedFromBId",
@@ -2273,7 +2291,10 @@ const schemas = {
     type: "object",
     properties: {
       attributeId: { type: "string", format: "uuid" },
-      valueNumber: { type: "number", description: "In the definition's own unit." },
+      valueNumber: {
+        type: "number",
+        description: "In the definition's unit, which is metric; clients convert.",
+      },
       measuredAt: { type: "string", format: "date-time" },
     },
     required: ["attributeId", "valueNumber", "measuredAt"],
@@ -2327,8 +2348,13 @@ const schemas = {
       label: { type: "string", minLength: 1, maxLength: 120 },
       description: { type: "string", maxLength: 240 },
       unitType: { type: "string", enum: measurementUnitTypes },
-      granularity: { type: "string", minLength: 1, maxLength: 32 },
-      measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      granularity: {
+        type: "string",
+        minLength: 1,
+        maxLength: 32,
+        description:
+          "The unit of every value. Length: mm, cm, m or km. Weight: g or kg. Volume: ml or l. Free for the other kinds.",
+      },
       minValue: { type: "number" },
       maxValue: { type: "number" },
       derivedFromAId: { type: "string", format: "uuid" },
@@ -2339,12 +2365,15 @@ const schemas = {
         description: "The first source divided by the second. Needs both sources.",
       },
     },
-    required: ["label", "unitType", "granularity", "measurementSystem"],
+    required: ["label", "unitType", "granularity"],
   },
   AddMeasurementValueRequest: {
     type: "object",
     properties: {
-      valueNumber: { type: "number", description: "In the definition's own unit." },
+      valueNumber: {
+        type: "number",
+        description: "In the definition's unit, which is metric; clients convert.",
+      },
       measuredAt: {
         type: "string",
         format: "date-time",
@@ -2485,6 +2514,16 @@ const schemas = {
         required: ["minKg", "maxKg"],
         additionalProperties: false,
       },
+      height: {
+        type: "object",
+        description: "Absent when the measurement catalogue has no height.",
+        properties: {
+          minCm: { type: "number" },
+          maxCm: { type: "number" },
+        },
+        required: ["minCm", "maxCm"],
+        additionalProperties: false,
+      },
     },
     required: ["genders", "fitnessLevels", "weight"],
     additionalProperties: false,
@@ -2585,6 +2624,12 @@ const schemas = {
             type: "number",
             description: "Validated against the configured weight bio-attribute range.",
           },
+          height_cm: {
+            type: "number",
+            description: "Optional. Validated against the configured height bio-attribute range.",
+          },
+          measurement_system: { type: "string", enum: ["metric", "imperial"] },
+          body_weight_unit: weightUnitPreferences.bodyWeightUnit,
           fitness_level: {
             type: "string",
             description: "Opaque reference code validated against the fitness_levels catalog.",
@@ -2721,8 +2766,9 @@ const schemas = {
     properties: {
       language: { type: "string", enum: ["en", "de", "fr", "es", "el"] },
       measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      ...weightUnitPreferences,
     },
-    required: ["language", "measurementSystem"],
+    required: ["language", "measurementSystem", "bodyWeightUnit", "loadUnit"],
     additionalProperties: false,
   },
   UpdateProfileRequest: {
@@ -2765,6 +2811,7 @@ const schemas = {
     properties: {
       language: { type: "string", enum: ["en", "de", "fr", "es", "el"] },
       measurementSystem: { type: "string", enum: ["metric", "imperial"] },
+      ...weightUnitPreferences,
     },
     additionalProperties: false,
   },

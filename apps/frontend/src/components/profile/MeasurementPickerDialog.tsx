@@ -6,7 +6,7 @@ import { InputControl, Switch } from "@fitvibe/ui";
 import { FormFeedback, FormStack } from "../composites/FormStack";
 import { Modal } from "../composites/Modal";
 import { RetryErrorPanel, StatusPanel } from "../composites/StatusPanel";
-import { measurementUnit } from "../../lib/measurements/format";
+import { measurementUnit, type AthleteUnits } from "../../lib/measurements/format";
 import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
 import {
   listMeasurementAttributes,
@@ -16,6 +16,7 @@ import {
 
 interface MeasurementPickerDialogProps {
   category: MeasurementCategory;
+  units: AthleteUnits;
   onClose: () => void;
 }
 
@@ -25,6 +26,7 @@ interface MeasurementPickerDialogProps {
  */
 export const MeasurementPickerDialog: React.FC<MeasurementPickerDialogProps> = ({
   category,
+  units,
   onClose,
 }) => {
   const { t, i18n } = useTranslation();
@@ -81,7 +83,7 @@ export const MeasurementPickerDialog: React.FC<MeasurementPickerDialogProps> = (
         ) : (
           <ul className="stack-list">
             {matches.map((attribute) => {
-              const unit = measurementUnit(attribute);
+              const unit = measurementUnit({ ...attribute, category }, units);
               return (
                 <li key={attribute.id}>
                   <Switch

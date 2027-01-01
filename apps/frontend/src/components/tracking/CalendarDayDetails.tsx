@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@fitvibe/ui";
 import { FormFeedback } from "../composites/FormStack";
 import { TrainingSummaryCard } from "../composites/TrainingSurface";
+import { useLoadUnit } from "../../hooks/useLoadUnit";
 import { useIsAdult } from "../../lib/auth/useIsAdult";
 import { formatMeasurement } from "../../lib/measurements/format";
 import { MEASUREMENTS_QUERY_KEY } from "../../lib/measurements/queryKey";
@@ -24,6 +25,7 @@ const CalendarDayDetails: React.FC<{ day: string }> = ({ day }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const adult = useIsAdult();
+  const units = useLoadUnit();
   const recordable = day <= localDateKey(new Date());
 
   const journal = useQuery({
@@ -62,7 +64,7 @@ const CalendarDayDetails: React.FC<{ day: string }> = ({ day }) => {
             .join(" · ")}
         />
       ) : null}
-      {measurements.data?.length ? (
+      {units.ready && measurements.data?.length ? (
         <TrainingSummaryCard
           meta={t("measurements.title")}
           title={
@@ -71,7 +73,7 @@ const CalendarDayDetails: React.FC<{ day: string }> = ({ day }) => {
                 <li key={value.id}>
                   {t("journal.summary", {
                     field: value.label,
-                    value: formatMeasurement(value, value.valueNumber, i18n.language),
+                    value: formatMeasurement(value, value.valueNumber, units, i18n.language),
                   })}
                 </li>
               ))}

@@ -1,4 +1,6 @@
 import type {
+  BodyWeightUnit,
+  LoadUnit,
   MeasurementSystem,
   SessionVisibility,
   UserLanguage,
@@ -8,6 +10,10 @@ import type {
 } from "@fitvibe/contracts";
 
 export type UserStatus = SharedUserStatus;
+
+/** Units an athlete can choose for weights (ADR-087); the database checks the same lists. */
+export const BODY_WEIGHT_UNITS = ["kg", "lb", "st"] as const satisfies readonly BodyWeightUnit[];
+export const LOAD_UNITS = ["kg", "lb"] as const satisfies readonly LoadUnit[];
 
 // General admin user creation must not grant privileged administrative roles.
 // Admin/superadmin assignments use the dedicated privileged role workflow.

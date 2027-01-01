@@ -72,8 +72,8 @@ export async function importWeights(
     parsed = parseWeightFile(content, {
       unit,
       today: dayInTimeZone(timeZone),
-      minKg: Number(attribute.min_value_metric ?? UNLIMITED.minKg),
-      maxKg: Number(attribute.max_value_metric ?? UNLIMITED.maxKg),
+      minKg: Number(attribute.min_value ?? UNLIMITED.minKg),
+      maxKg: Number(attribute.max_value ?? UNLIMITED.maxKg),
     });
   } catch (error) {
     if (error instanceof WeightFileError) {
