@@ -70,8 +70,9 @@ export async function getAllTranslationsForLanguage(
   return allTranslations;
 }
 
-/** The keys that only a legal document has; the cookie dialog uses the others of `cookie`. */
-const LEGAL_TEXT_KEY = /^(terms|privacy)\.|^cookie\.(cookie\.)?section\d+(\.|$)/;
+/** The keys of the legal documents and of the cookie dialog, which is part of one. */
+const LEGAL_TEXT_KEY =
+  /^(terms|privacy)\.|^cookie\.(cookie\.)?(title|intro|section\d+|categories|actions\.(acceptAll|rejectAll|savePreferences|closeReject))(\.|$)/;
 
 /** Keeps legal texts out: only a legal officer changes them, on the Legal page (ADR-088). */
 function assertNoLegalText({ namespace, key_path }: { namespace: string; key_path: string }): void {

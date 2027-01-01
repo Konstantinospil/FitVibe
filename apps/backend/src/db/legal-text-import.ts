@@ -18,8 +18,12 @@ const IMPORT_DIRECTORY = path.join(__dirname, "fixtures", "legal-texts");
 const DOCUMENT_KEY = /^(title|intro\d*|section\d+)$/;
 /** Shown with versions from before the snapshots (ADR-032), which have no text of their own. */
 const DATE_KEY = "effectiveDateValue";
-/** The dialog about cookies shares a namespace with the policy and keeps its texts there. */
-const COOKIE_POLICY_KEY = "^(cookie\\.)?(section[0-9]+(\\..*)?|eyebrow|effectiveDate(Value)?)$";
+/** The texts of the cookie dialog, which shared a namespace with the cookie policy. */
+const DIALOG_KEY =
+  /^(title|intro|categories\..+|actions\.(acceptAll|rejectAll|savePreferences|closeReject))$/;
+/** Names of links and an error message: texts of the app, which stay translations. */
+const COOKIE_LABEL =
+  "^(cookie\\.)?(actions\\.(saveError|managePreferences)|policy\\.(title|link))$";
 
 const isRecord = (value: unknown): value is Json =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -50,6 +54,14 @@ function listPassages(value: unknown, keys: string[] = []): Array<[string, strin
     : [];
 }
 
+function dialogOf(text: Json): Json {
+  const dialog: Json = {};
+  for (const [key, value] of listPassages(text).filter(([path]) => DIALOG_KEY.test(path))) {
+    setPassage(dialog, key.split("."), value);
+  }
+  return dialog;
+}
+
 /** Saves the text that each draft has now, with the changes made in the Backoffice. */
 export async function importLegalTexts(knex: Knex): Promise<void> {
   for (const documentType of DOCUMENT_TYPES) {
@@ -72,22 +84,30 @@ export async function importLegalTexts(knex: Knex): Promise<void> {
     const content = Object.fromEntries(
       Object.entries(texts).map(([language, text]) => [
         language,
-        Object.fromEntries(
-          Object.entries(text).filter(([key]) => DOCUMENT_KEY.test(key) || key === DATE_KEY),
-        ),
+        {
+          ...Object.fromEntries(
+            Object.entries(text).filter(([key]) => DOCUMENT_KEY.test(key) || key === DATE_KEY),
+          ),
+          ...(documentType === "cookie" ? { dialog: dialogOf(text) } : {}),
+        },
       ]),
     );
     await knex("legal_draft_revisions").insert({ document_type: documentType, content });
   }
 }
 
-/** Takes the legal documents off the Translations page. */
+/** Takes the legal documents and the cookie dialog off the Translations page. */
 export async function removeLegalTranslations(knex: Knex): Promise<void> {
   await knex("translations").whereIn("namespace", ["terms", "privacy"]).del();
   await knex("translations")
     .where({ namespace: "cookie" })
-    .whereRaw("key_path ~ ?", [COOKIE_POLICY_KEY])
+    .whereRaw("key_path !~ ?", [COOKIE_LABEL])
     .del();
+}
+
+/** The policy and its dialog in one file again, where they had one title and introduction. */
+function sharedTexts({ dialog, ...policy }: Json): Json {
+  return isRecord(dialog) ? { ...policy, ...dialog } : policy;
 }
 
 /** Puts the current drafts back where the app read them before the import. */
@@ -101,9 +121,9 @@ export async function restoreLegalTranslations(knex: Knex): Promise<void> {
     );
   const rows = drafts.flatMap(({ document_type, content }) =>
     Object.entries(content).flatMap(([language, text]) =>
-      listPassages(text)
-        .filter(([key]) => document_type !== "cookie" || key.startsWith("section"))
-        .map(([key_path, value]) => ({ namespace: document_type, language, key_path, value })),
+      listPassages(document_type === "cookie" ? sharedTexts(text) : text).map(
+        ([key_path, value]) => ({ namespace: document_type, language, key_path, value }),
+      ),
     ),
   );
   if (rows.length > 0) {

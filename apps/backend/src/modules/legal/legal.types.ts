@@ -80,3 +80,13 @@ export interface LegalDraftRevisionRow {
   created_by: string | null;
   created_at: string;
 }
+
+type CookieCategory = "essential" | "preferences" | "analytics" | "marketing";
+
+/** What visitors read when they choose their cookies; part of the cookie policy (ADR-088). */
+export interface CookieDialogTexts {
+  title: string;
+  intro: string;
+  categories: Record<CookieCategory, { label: string; description: string }>;
+  actions: Record<"acceptAll" | "rejectAll" | "savePreferences" | "closeReject", string>;
+}

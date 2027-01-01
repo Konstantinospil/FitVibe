@@ -1,47 +1,10 @@
 {
-  "title": "Préférences de cookies",
-  "description": "Nous utilisons des cookies pour assurer le fonctionnement de FitVibe, mémoriser vos préférences et, avec votre consentement, analyser son utilisation.",
-  "intro": "Choisissez les cookies que vous souhaitez autoriser. Les cookies essentiels sont nécessaires au fonctionnement du site et ne peuvent pas être désactivés.",
-  "required": "Requis",
-  "enabled": "activé",
-  "disabled": "désactivé",
-  "categories": {
-    "essential": {
-      "label": "Cookies essentiels",
-      "description": "Nécessaires au fonctionnement du site. Ne peuvent pas être désactivés."
-    },
-    "preferences": {
-      "label": "Cookies de préférences et de fonctionnalité",
-      "description": "Mémorisent vos paramètres, votre langue et vos vues d'entraînement enregistrées."
-    },
-    "analytics": {
-      "label": "Cookies de performance et d’analyse",
-      "description": "Nous aident à comprendre l'utilisation, améliorer les fonctionnalités et diagnostiquer les problèmes."
-    },
-    "marketing": {
-      "label": "Cookies publicitaires et marketing",
-      "description": "Permettent le remarketing et l’analyse d’audience. Ils ne sont déposés qu’avec votre consentement."
-    }
-  },
   "actions": {
-    "acceptAll": "Tout accepter",
-    "rejectAll": "Tout refuser",
-    "savePreferences": "Enregistrer les préférences",
     "saveError": "Échec de l'enregistrement des préférences de cookies. Veuillez réessayer.",
-    "closeReject": "Fermer et refuser les cookies facultatifs",
     "managePreferences": "Gérer les préférences de cookies"
   },
   "policy": {
     "title": "Politique relative aux cookies",
-    "description": "Pour en savoir plus sur notre utilisation des cookies, consultez notre",
     "link": "Politique relative aux cookies"
-  },
-  "revokeConsent": "Révoquer le consentement",
-  "revokeError": "Échec de la révocation du consentement aux cookies. Veuillez réessayer.",
-  "revokeConfirm": {
-    "title": "Révoquer le consentement",
-    "message": "Révoquer votre consentement signifie que vous ne pourrez plus utiliser FitVibe. Vous serez déconnecté et devrez accepter à nouveau les conditions générales et la politique de confidentialité pour continuer à utiliser le service.",
-    "confirm": "Révoquer le consentement et se déconnecter",
-    "cancel": "Retour"
   }
 }

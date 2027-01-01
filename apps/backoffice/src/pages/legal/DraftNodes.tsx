@@ -70,7 +70,11 @@ const DraftNodes: React.FC<Props> = ({ nodes, parent, wanted, draft, arranging }
   const named = (siblings: LegalDraftNode[], prefix?: string) =>
     siblings.map((node, index) => {
       const number = siblings.slice(0, index + 1).filter(({ kind }) => kind === node.kind).length;
-      const own = t(`legal.part.${node.kind}`, { number });
+      // The texts of the cookie dialog have a fixed place, so each has a name of its own.
+      const own =
+        node.kind === "dialogText"
+          ? t(`legal.${node.path}`)
+          : t(`legal.part.${node.kind}`, { number });
       return { node, label: prefix ? `${prefix} · ${own}` : own };
     });
   const isWanted = ({ node, label }: ReturnType<typeof named>[number]): boolean =>
@@ -103,7 +107,7 @@ const DraftNodes: React.FC<Props> = ({ nodes, parent, wanted, draft, arranging }
           arranging={arranging}
         />
       );
-      return node.kind === "section" ? (
+      return node.kind === "section" || node.kind === "dialog" ? (
         <section
           key={node.path}
           data-legal-path={node.path}
@@ -111,6 +115,7 @@ const DraftNodes: React.FC<Props> = ({ nodes, parent, wanted, draft, arranging }
           className="card-content grid grid--gap-md"
         >
           <h3>{label}</h3>
+          {node.kind === "dialog" ? <p>{t("legal.dialogHelp")}</p> : null}
           {arrange}
           {parts}
         </section>

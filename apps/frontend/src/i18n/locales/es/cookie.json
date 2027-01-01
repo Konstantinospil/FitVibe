@@ -1,47 +1,10 @@
 {
-  "title": "Preferencias de cookies",
-  "description": "Utilizamos cookies para que FitVibe funcione, recordar tus preferencias y, con tu consentimiento, analizar su uso.",
-  "intro": "Elige qué cookies quieres permitir. Las cookies esenciales son necesarias para que el sitio funcione y no se pueden desactivar.",
-  "required": "Obligatorio",
-  "enabled": "habilitado",
-  "disabled": "deshabilitado",
-  "categories": {
-    "essential": {
-      "label": "Cookies esenciales",
-      "description": "Necesarias para el funcionamiento del sitio. No se pueden desactivar."
-    },
-    "preferences": {
-      "label": "Cookies de preferencias y funcionalidad",
-      "description": "Recuerdan sus configuraciones, idioma y vistas de entrenamiento guardadas."
-    },
-    "analytics": {
-      "label": "Cookies de rendimiento y análisis",
-      "description": "Nos ayudan a entender el uso, mejorar las funciones y diagnosticar problemas."
-    },
-    "marketing": {
-      "label": "Cookies de publicidad y marketing",
-      "description": "Permiten el remarketing y el análisis de audiencia. Solo se establecen con tu consentimiento."
-    }
-  },
   "actions": {
-    "acceptAll": "Aceptar todas",
-    "rejectAll": "Rechazar todas",
-    "savePreferences": "Guardar preferencias",
     "saveError": "No se pudieron guardar las preferencias de cookies. Inténtalo de nuevo.",
-    "closeReject": "Cerrar y rechazar las cookies opcionales",
     "managePreferences": "Gestionar preferencias de cookies"
   },
   "policy": {
     "title": "Política de cookies",
-    "description": "Obtén más información sobre cómo utilizamos las cookies en nuestra",
     "link": "Política de cookies"
-  },
-  "revokeConsent": "Revocar consentimiento",
-  "revokeError": "No se pudo revocar el consentimiento de cookies. Inténtalo de nuevo.",
-  "revokeConfirm": {
-    "title": "Revocar consentimiento",
-    "message": "Si revocas tu consentimiento, ya no podrás usar FitVibe. Se cerrará tu sesión y tendrás que aceptar de nuevo los términos y la política de privacidad para continuar.",
-    "confirm": "Revocar consentimiento y cerrar sesión",
-    "cancel": "Atrás"
   }
 }

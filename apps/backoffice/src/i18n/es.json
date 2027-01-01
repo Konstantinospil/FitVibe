@@ -593,5 +593,21 @@
   "legal.emptyText": "Falta el texto",
   "legal.languageMissing": "{language} (faltan {count})",
   "legal.error.LEGAL_TEXT_MISSING": "Todavía falta un texto en este idioma: {language}. Complétalo o elimina la parte y publica después.",
-  "legal.error.LEGAL_DRAFT_CHANGED": "El borrador ha cambiado mientras tanto y se ha vuelto a cargar. Revísalo e inténtalo de nuevo."
+  "legal.error.LEGAL_DRAFT_CHANGED": "El borrador ha cambiado mientras tanto y se ha vuelto a cargar. Revísalo e inténtalo de nuevo.",
+  "legal.part.dialog": "Diálogo de cookies",
+  "legal.dialogHelp": "Los visitantes leen esto cuando eligen sus cookies. Se publica junto con la política de cookies, y cada elección se guarda con esa versión.",
+  "legal.dialog.title": "Título",
+  "legal.dialog.intro": "Introducción",
+  "legal.dialog.categories.essential.label": "Cookies esenciales: nombre",
+  "legal.dialog.categories.essential.description": "Cookies esenciales: descripción",
+  "legal.dialog.categories.preferences.label": "Cookies de preferencias: nombre",
+  "legal.dialog.categories.preferences.description": "Cookies de preferencias: descripción",
+  "legal.dialog.categories.analytics.label": "Cookies de análisis: nombre",
+  "legal.dialog.categories.analytics.description": "Cookies de análisis: descripción",
+  "legal.dialog.categories.marketing.label": "Cookies de marketing: nombre",
+  "legal.dialog.categories.marketing.description": "Cookies de marketing: descripción",
+  "legal.dialog.actions.acceptAll": "Botón: aceptar todas",
+  "legal.dialog.actions.rejectAll": "Botón: rechazar todas",
+  "legal.dialog.actions.savePreferences": "Botón: guardar la elección",
+  "legal.dialog.actions.closeReject": "Botón: cerrar y rechazar"
 }

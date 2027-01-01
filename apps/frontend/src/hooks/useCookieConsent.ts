@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { apiClient } from "../services/api";
 import { initializeAnalytics, disableAnalytics } from "../utils/analytics";
 import { initializeMarketing, disableMarketing } from "../utils/marketing";
@@ -10,6 +10,14 @@ export interface CookieConsentState {
   preferences: boolean;
   analytics: boolean;
   marketing: boolean;
+}
+
+/** What visitors read when they choose: published with the cookie policy (ADR-088). */
+export interface CookieDialogTexts {
+  title: string;
+  intro: string;
+  categories: Record<keyof CookieConsentState, { label: string; description: string }>;
+  actions: Record<"acceptAll" | "rejectAll" | "savePreferences" | "closeReject", string>;
 }
 
 export interface CookieConsentStatus {
@@ -26,6 +34,8 @@ export interface CookieConsentStatus {
 
 interface UseCookieConsentReturn {
   consentStatus: CookieConsentStatus | null;
+  /** Null while the published texts can't be read; then nobody can be asked. */
+  dialog: CookieDialogTexts | null;
   isLoading: boolean;
   error: Error | null;
   /**
@@ -66,15 +76,22 @@ export function transientRetryDelayMs(err: unknown): number | null {
  * Hook to manage cookie consent state
  * Fetches consent status from API and provides methods to save preferences
  */
-export function useCookieConsent(): UseCookieConsentReturn {
+export function useCookieConsent(language: string): UseCookieConsentReturn {
+  const [dialog, setDialog] = useState<CookieDialogTexts | null>(null);
+  const latestRequest = useRef(0);
   const [consentStatus, setConsentStatus] = useState<CookieConsentStatus | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [statusUnavailable, setStatusUnavailable] = useState(false);
 
   const fetchConsentStatus = useCallback(async () => {
+    // After a change of the language, an answer in the previous one comes too late.
+    const request = ++latestRequest.current;
     const getStatus = () =>
-      apiClient.get<{ success: boolean; data: CookieConsentStatus }>(CONSENT_STATUS_PATH);
+      apiClient.get<{
+        success: boolean;
+        data: CookieConsentStatus & { dialog?: CookieDialogTexts };
+      }>(CONSENT_STATUS_PATH, { headers: { "Accept-Language": language } });
     try {
       setIsLoading(true);
       setError(null);
@@ -91,7 +108,11 @@ export function useCookieConsent(): UseCookieConsentReturn {
         await new Promise((resolve) => setTimeout(resolve, delay));
         response = await getStatus();
       }
+      if (request !== latestRequest.current) {
+        return;
+      }
       setConsentStatus(response.data.data);
+      setDialog(response.data.data.dialog ?? null);
       setStatusUnavailable(false);
       // Restore optional integrations only after confirmed, current consent.
       if (response.data.data.hasConsent && response.data.data.consent) {
@@ -107,6 +128,9 @@ export function useCookieConsent(): UseCookieConsentReturn {
         }
       }
     } catch (err) {
+      if (request !== latestRequest.current) {
+        return;
+      }
       // Check if it's a connection error (backend not running)
       const errMessage =
         err instanceof Error
@@ -133,9 +157,11 @@ export function useCookieConsent(): UseCookieConsentReturn {
       setConsentStatus({ hasConsent: false });
       setStatusUnavailable(true);
     } finally {
-      setIsLoading(false);
+      if (request === latestRequest.current) {
+        setIsLoading(false);
+      }
     }
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     void fetchConsentStatus();
@@ -198,6 +224,7 @@ export function useCookieConsent(): UseCookieConsentReturn {
 
   return {
     consentStatus,
+    dialog,
     isLoading,
     error,
     statusUnavailable,

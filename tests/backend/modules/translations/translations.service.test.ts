@@ -112,11 +112,14 @@ describe("translations service", () => {
     });
   });
 
-  it("refuses legal texts, and takes the texts of the cookie dialog", async () => {
+  it("refuses legal texts, and takes other texts about cookies", async () => {
     for (const [namespace, key_path] of [
       ["terms", "section1.title"],
       ["privacy", "title"],
       ["cookie", "section2.items.0"],
+      ["cookie", "title"],
+      ["cookie", "categories.analytics.label"],
+      ["cookie", "actions.acceptAll"],
     ]) {
       const refused = { code: "LEGAL_TEXT_NOT_A_TRANSLATION" };
       await expect(
@@ -131,9 +134,9 @@ describe("translations service", () => {
     await expect(
       createTranslationService({
         namespace: "cookie",
-        key_path: "actions.acceptAll",
+        key_path: "actions.saveError",
         language: "en",
-        value: "Accept all",
+        value: "Not saved",
       }),
     ).resolves.toEqual({ id: "label" });
   });

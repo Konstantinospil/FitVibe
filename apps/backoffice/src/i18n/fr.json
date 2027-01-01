@@ -593,5 +593,21 @@
   "legal.emptyText": "Texte manquant",
   "legal.languageMissing": "{language} ({count} manquants)",
   "legal.error.LEGAL_TEXT_MISSING": "Il manque encore un texte dans cette langue : {language}. Complétez-le ou supprimez la partie, puis publiez.",
-  "legal.error.LEGAL_DRAFT_CHANGED": "Le brouillon a été modifié entre-temps et rechargé. Vérifiez-le et réessayez."
+  "legal.error.LEGAL_DRAFT_CHANGED": "Le brouillon a été modifié entre-temps et rechargé. Vérifiez-le et réessayez.",
+  "legal.part.dialog": "Fenêtre des cookies",
+  "legal.dialogHelp": "Les visiteurs lisent ces textes lorsqu’ils choisissent leurs cookies. Ils sont publiés avec la politique relative aux cookies, et chaque choix est enregistré avec cette version.",
+  "legal.dialog.title": "Titre",
+  "legal.dialog.intro": "Introduction",
+  "legal.dialog.categories.essential.label": "Cookies essentiels: nom",
+  "legal.dialog.categories.essential.description": "Cookies essentiels: description",
+  "legal.dialog.categories.preferences.label": "Cookies de préférences: nom",
+  "legal.dialog.categories.preferences.description": "Cookies de préférences: description",
+  "legal.dialog.categories.analytics.label": "Cookies d’analyse: nom",
+  "legal.dialog.categories.analytics.description": "Cookies d’analyse: description",
+  "legal.dialog.categories.marketing.label": "Cookies marketing: nom",
+  "legal.dialog.categories.marketing.description": "Cookies marketing: description",
+  "legal.dialog.actions.acceptAll": "Bouton : tout accepter",
+  "legal.dialog.actions.rejectAll": "Bouton : tout refuser",
+  "legal.dialog.actions.savePreferences": "Bouton : enregistrer le choix",
+  "legal.dialog.actions.closeReject": "Bouton : fermer et refuser"
 }

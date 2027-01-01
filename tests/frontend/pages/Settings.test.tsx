@@ -11,6 +11,7 @@ import * as vibeApi from "../../src/lib/vibeform/api";
 
 vi.mock("../../src/hooks/useCookieConsent", () => ({
   useCookieConsent: () => ({
+    dialog: cookieDialog,
     consentStatus: {
       hasConsent: true,
       consent: {
@@ -28,6 +29,7 @@ vi.mock("../../src/hooks/useCookieConsent", () => ({
     refreshStatus: vi.fn(),
   }),
 }));
+import { cookieDialog } from "../helpers/cookieDialog";
 import { cleanupQueryClient, createTestQueryClient } from "../helpers/testQueryClient";
 
 const { changeLanguage, loadLanguageTranslations } = vi.hoisted(() => ({

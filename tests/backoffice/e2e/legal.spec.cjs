@@ -90,6 +90,14 @@ const DRAFT = {
         },
       ],
     },
+    {
+      ...fixed,
+      path: "dialog",
+      kind: "dialog",
+      children: [
+        { ...fixed, path: "dialog.actions.acceptAll", kind: "dialogText", value: "Accept All" },
+      ],
+    },
   ],
 };
 const part = (kind, number) => text[`legal.part.${kind}`].replace("{number}", number);
@@ -241,6 +249,18 @@ test("adds and moves parts, and goes on at their new place", async ({ page }) =>
   ]);
   // The list says which language still needs a text.
   await expect(page.getByRole("option", { name: "German (1 missing)" })).toBeAttached();
+});
+
+test("names the texts of the cookie dialog, which can't be moved", async ({ page }) => {
+  await openTexts(page);
+  const dialog = page.getByRole("region", { name: text["legal.part.dialog"] });
+  await expect(dialog).toContainText(text["legal.dialogHelp"]);
+  await expect(
+    dialog.getByLabel(`${text["legal.part.dialog"]} · ${text["legal.dialog.actions.acceptAll"]}`, {
+      exact: true,
+    }),
+  ).toHaveValue("Accept All");
+  await expect(dialog.locator("details")).toHaveCount(0);
 });
 
 test("asks before it removes a part, and takes a change back", async ({ page }) => {

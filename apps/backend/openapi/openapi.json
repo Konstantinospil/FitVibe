@@ -15427,7 +15427,7 @@
     },
     "/consent/cookie-status": {
       "get": {
-        "summary": "The visitor's cookie choice",
+        "summary": "The visitor's cookie choice, and the published texts of the cookie dialog in the language of `Accept-Language`",
         "tags": ["Consent"],
         "responses": {
           "200": {

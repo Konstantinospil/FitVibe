@@ -1,47 +1,10 @@
 {
-  "title": "Cookie-Einstellungen",
-  "description": "Wir verwenden Cookies, um die Nutzung von FitVibe zu ermöglichen, Ihre Einstellungen zu speichern und – mit Ihrer Einwilligung – die Nutzung zu analysieren.",
-  "intro": "Wählen Sie aus, welche Cookies Sie zulassen möchten. Erforderliche Cookies sind für die Funktion der Website notwendig und können nicht deaktiviert werden.",
-  "required": "Erforderlich",
-  "enabled": "aktiviert",
-  "disabled": "deaktiviert",
-  "categories": {
-    "essential": {
-      "label": "Erforderliche Cookies",
-      "description": "Für die grundlegende Funktion der Website erforderlich. Diese Cookies können nicht deaktiviert werden."
-    },
-    "preferences": {
-      "label": "Präferenz- und Funktions-Cookies",
-      "description": "Speichern Ihre Einstellungen, Ihre Sprache und gespeicherte Trainingsansichten."
-    },
-    "analytics": {
-      "label": "Leistungs- und Analyse-Cookies",
-      "description": "Helfen uns zu verstehen, wie FitVibe genutzt wird, Funktionen zu verbessern und Probleme zu diagnostizieren."
-    },
-    "marketing": {
-      "label": "Werbe- und Marketing-Cookies",
-      "description": "Unterstützen Remarketing und Zielgruppenanalysen. Werden nur mit Ihrer Einwilligung gesetzt."
-    }
-  },
   "actions": {
-    "acceptAll": "Alle akzeptieren",
-    "rejectAll": "Alle ablehnen",
-    "savePreferences": "Einstellungen speichern",
     "saveError": "Fehler beim Speichern der Cookie-Einstellungen. Bitte versuchen Sie es erneut.",
-    "closeReject": "Schließen und optionale Cookies ablehnen",
     "managePreferences": "Cookie-Einstellungen verwalten"
   },
   "policy": {
     "title": "Cookie-Richtlinie",
-    "description": "Weitere Informationen zur Verwendung von Cookies finden Sie in unserer",
     "link": "Cookie-Richtlinie"
-  },
-  "revokeConsent": "Zustimmung widerrufen",
-  "revokeError": "Zustimmung zu den Cookie-Einstellungen konnte nicht widerrufen werden. Bitte versuchen Sie es erneut.",
-  "revokeConfirm": {
-    "title": "Zustimmung widerrufen",
-    "message": "Wenn Sie Ihre Zustimmung widerrufen, können Sie FitVibe nicht mehr verwenden. Sie werden abgemeldet und müssen die Allgemeinen Geschäftsbedingungen und die Datenschutzerklärung erneut akzeptieren, um den Dienst weiterhin nutzen zu können.",
-    "confirm": "Zustimmung widerrufen und abmelden",
-    "cancel": "Zurück"
   }
 }

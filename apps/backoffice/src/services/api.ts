@@ -455,7 +455,16 @@ export type LegalAddableKind = "section" | "paragraph" | "list" | "item" | "row"
 /** One part of a legal text, and what the server lets a legal officer do with it. */
 export interface LegalDraftNode {
   path: string;
-  kind: LegalAddableKind | "title" | "heading" | "table" | "head" | "cell" | "group";
+  kind:
+    | LegalAddableKind
+    | "title"
+    | "heading"
+    | "table"
+    | "head"
+    | "cell"
+    | "group"
+    | "dialog"
+    | "dialogText";
   value?: string;
   children?: LegalDraftNode[];
   canAdd: LegalAddableKind[];

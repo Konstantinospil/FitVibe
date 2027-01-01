@@ -211,4 +211,22 @@ describe("structure of legal documents", () => {
       expect(missingTexts(toDraftNodes(authored.en))).toEqual([]);
     },
   );
+
+  it("keeps the cookie dialog apart, with a fixed place for each text", () => {
+    const dialog = { title: "Cookies", actions: { acceptAll: "Accept" } };
+    const start = { en: { dialog, ...texts().en }, de: { ...texts().de, dialog } };
+    const aligned = alignStructure(start);
+    const node = toDraftNodes(aligned.en).at(-1);
+    expect(node).toMatchObject({ path: "dialog", kind: "dialog", canAdd: [], canRemove: false });
+    expect(node?.children).toEqual([
+      expect.objectContaining({ path: "dialog.title", kind: "dialogText", canRemove: false }),
+      expect.objectContaining({ path: "dialog.actions.acceptAll", value: "Accept", canAdd: [] }),
+    ]);
+    const removed = change(aligned, { action: "remove", path: "section1" });
+    expect(removed.de.dialog).toEqual(dialog);
+    expect(changeText(removed.de, "dialog.actions.acceptAll", "Ja").dialog).toEqual({
+      title: "Cookies",
+      actions: { acceptAll: "Ja" },
+    });
+  });
 });

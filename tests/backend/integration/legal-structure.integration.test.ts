@@ -12,6 +12,7 @@ import {
 } from "../../../apps/backend/src/db/migrations/202612310001_create_legal_draft_revisions.js";
 import { seed as seedLegalPublications } from "../../../apps/backend/src/db/seeds/005_legal_publications.js";
 import {
+  getCookieDialog,
   getLegalDraft,
   publishLegalDocument,
   restructureLegalDraft,
@@ -21,6 +22,7 @@ import {
 import { SUPPORTED_LEGAL_LANGUAGES } from "../../../apps/backend/src/modules/legal/legal.registry.js";
 import { findNode } from "../../../apps/backend/src/modules/legal/legal.structure.js";
 import type { LegalStructureChange } from "../../../apps/backend/src/modules/legal/legal.structure.js";
+import type { CookieDialogTexts } from "../../../apps/backend/src/modules/legal/legal.types.js";
 import { loadParameters } from "../../../apps/backend/src/modules/parameters/parameters.runtime.js";
 import { describeWithTestDatabase } from "../../setup/db-availability.js";
 import {
@@ -154,6 +156,33 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
     expect(JSON.stringify(await reader("fr"))).toBe(french);
   });
 
+  it("shows visitors the cookie dialog of the published policy, in their language", async () => {
+    const ask = async (language: string) => {
+      const response = await request(app)
+        .get("/api/v1/consent/cookie-status")
+        .set("Accept-Language", language);
+      expect(response.status).toBe(200);
+      return (response.body as { data: { hasConsent: boolean; dialog: CookieDialogTexts } }).data;
+    };
+    const before = await ask("de");
+    expect(before).toMatchObject({
+      hasConsent: false,
+      dialog: { title: "Cookie-Einstellungen", actions: { rejectAll: "Alle ablehnen" } },
+    });
+    const path = "dialog.categories.analytics.description";
+    const { revision: seen } = await getLegalDraft("cookie", "de");
+    await updateLegalDraft("cookie", "de", { path, value: "Neu", revision: seen }, officer);
+    expect(await ask("de")).toEqual(before);
+
+    await publishLegalDocument(
+      { documentType: "cookie", changeClass: "material", userAction: "renew_consent" },
+      officer,
+    );
+    const { dialog } = await ask("de-AT, de;q=0.9");
+    expect(dialog.categories.analytics.description).toBe("Neu");
+    expect((await ask("ja")).dialog.title).toBe("Cookie Preferences");
+  });
+
   it("moves the texts out of the translations, with their changes, and back", async () => {
     const rows = (namespace: string) => db("translations").where({ namespace });
     const at = async (path: string) =>
@@ -166,12 +195,14 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
       await rows("privacy").where({ language: "en" }).whereIn("key_path", keys).del();
       await db("translations").insert({ ...english, key_path, value });
     };
+    await rows("cookie").where({ language: "en" }).del();
     await change("section1.title", "1. Changed before");
     await change("privacy.section1.items.0", "A changed item");
     await change("eyebrow", "Legal");
     await db("translations").insert([
       { namespace: "cookie", language: "en", key_path: "section9.title", value: "Old section" },
-      { namespace: "cookie", language: "en", key_path: "actions.testOnly", value: "A label" },
+      { namespace: "cookie", language: "en", key_path: "actions.saveError", value: "A label" },
+      { namespace: "cookie", language: "en", key_path: "title", value: "Your cookies" },
     ]);
 
     await up(db);
@@ -180,7 +211,9 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
     expect(await rows("privacy")).toEqual([]);
     expect(await rows("terms")).toEqual([]);
     expect(await rows("cookie").where("key_path", "like", "section%")).toEqual([]);
-    expect(await rows("cookie").where({ key_path: "actions.testOnly" })).toHaveLength(1);
+    expect(await rows("cookie").where({ key_path: "actions.saveError" })).toHaveLength(1);
+    expect(await rows("cookie").where({ key_path: "title" })).toEqual([]);
+    expect((await getCookieDialog("en")).title).toBe("Your cookies");
 
     await write("section1.title", "Changed after");
     await down(db);
@@ -188,6 +221,7 @@ describeWithTestDatabase("Integration: structure of legal documents", () => {
     expect(title.value).toBe("1. Changed after (en)");
     await up(db);
     expect(await at("section1.title")).toBe("1. Changed after (en)");
-    await rows("cookie").where({ key_path: "actions.testOnly" }).del();
+    expect((await getCookieDialog("en")).title).toBe("Your cookies");
+    await rows("cookie").where({ key_path: "actions.saveError" }).del();
   });
 });

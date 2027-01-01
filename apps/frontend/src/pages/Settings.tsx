@@ -572,7 +572,7 @@ const Settings: React.FC = () => {
             </div>
           </TrainingPanel>
 
-          <TrainingPanel title={t("cookie.title")}>
+          <TrainingPanel title={t("cookie.actions.managePreferences")}>
             <CookiePreferences />
           </TrainingPanel>
 

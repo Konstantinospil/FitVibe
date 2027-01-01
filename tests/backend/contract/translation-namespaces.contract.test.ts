@@ -42,7 +42,7 @@ describe("translation namespaces", () => {
     const passages = LEGAL_DOCUMENT_TYPES.flatMap((documentType) =>
       Object.values(startingLegalTexts(documentType)).flatMap((content) =>
         Object.entries(content)
-          .filter(([key]) => /^section\d+$/.test(key))
+          .filter(([key]) => /^(intro|section\d+|categories)$/.test(key))
           .flatMap(([, section]) => listPassages(section))
           .map(({ value }) => value)
           .filter((value) => value.length > SENTENCE_LENGTH),

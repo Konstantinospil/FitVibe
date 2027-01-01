@@ -1,3 +1,5 @@
+import { listPassages } from "./legal.texts.js";
+
 /**
  * The structure of a legal document: sections, paragraphs, lists and table rows (ADR-088).
  *
@@ -18,7 +20,9 @@ export type LegalNodeKind =
   | "head"
   | "row"
   | "cell"
-  | "group";
+  | "group"
+  | "dialog"
+  | "dialogText";
 export const LEGAL_ADDABLE_KINDS = ["section", "paragraph", "list", "item", "row"] as const;
 export type LegalAddableKind = (typeof LEGAL_ADDABLE_KINDS)[number];
 export const LEGAL_MOVE_DIRECTIONS = ["up", "down"] as const;
@@ -45,6 +49,9 @@ export interface LegalDraftNode {
 }
 
 const TITLE = "title";
+/** The dialog in which visitors choose their cookies. Its parts have a fixed place. */
+const DIALOG = "dialog";
+const DIALOG_PATTERN = /^dialog$/;
 const TITLE_PATTERN = /^title$/;
 const INTRO_PATTERN = /^intro\d*$/;
 const SECTION_PATTERN = /^section\d+$/;
@@ -60,7 +67,8 @@ const keysLike = (parent: Json, pattern: RegExp) =>
 const keyNumber = (key: string) => Number(key.replace(/\D/g, ""));
 
 /**
- * The document in the order in which readers see it: title, introduction, sections.
+ * The document in the order in which readers see it: title, introduction, sections. The
+ * cookie dialog comes last; it is published with the cookie policy, but not shown in it.
  * `PublishedLegalDocument.tsx` shows the same keys.
  */
 export function documentPart(content: Json): Json {
@@ -71,6 +79,7 @@ export function documentPart(content: Json): Json {
       ...keysLike(content, TITLE_PATTERN),
       ...byNumber(INTRO_PATTERN),
       ...byNumber(SECTION_PATTERN),
+      ...keysLike(content, DIALOG_PATTERN),
     ].map((key) => [key, content[key]]),
   );
 }
@@ -153,6 +162,13 @@ function kindOf(value: unknown, key: string): LegalNodeKind {
   return key === TITLE ? "heading" : "paragraph";
 }
 
+function topKindOf(value: unknown, key: string): LegalNodeKind {
+  if (key === TITLE || key === DIALOG) {
+    return key;
+  }
+  return SECTION_PATTERN.test(key) ? "section" : kindOf(value, key);
+}
+
 /** What can be added after a part of this kind, and whether one of its kind must stay. */
 const RULES: Record<
   LegalNodeKind,
@@ -168,6 +184,8 @@ const RULES: Record<
   row: { add: ["row"], arrange: true, keepOne: true },
   head: { add: [], arrange: false, keepOne: true },
   cell: { add: [], arrange: false, keepOne: true },
+  dialog: { add: [], arrange: false, keepOne: true },
+  dialogText: { add: [], arrange: false, keepOne: true },
   group: { add: ["paragraph", "list"], arrange: true, keepOne: false },
 };
 /** Paragraphs between the title and the first section stand alone, so no list fits there. */
@@ -201,6 +219,11 @@ function toChildren(value: unknown, path: string[], kind: LegalNodeKind): LegalD
       ...rows.map((key) => toNode(value.rows[key], [...path, "rows", key], rows, "row")),
     ];
   }
+  if (kind === "dialog") {
+    return listPassages(value).map((passage) =>
+      toNode(passage.value, [...path, ...passage.path.split(".")], [], "dialogText"),
+    );
+  }
   // The texts of a list item, a row and a head have a fixed place, like the item's title.
   const fixed = kind === "item" || kind === "row" || kind === "head";
   return Object.entries(isRecord(value) || Array.isArray(value) ? value : {}).map(([key, child]) =>
@@ -216,8 +239,7 @@ function toChildren(value: unknown, path: string[], kind: LegalNodeKind): LegalD
 /** The document as a tree, in the order in which readers see it. */
 export function toDraftNodes(document: Json): LegalDraftNode[] {
   return Object.keys(document).map((key) => {
-    const kind =
-      key === TITLE ? "title" : SECTION_PATTERN.test(key) ? "section" : kindOf(document[key], key);
+    const kind = topKindOf(document[key], key);
     return toNode(document[key], [key], siblings(document, key), kind);
   });
 }
@@ -284,6 +306,7 @@ function numberKeys(document: Json): Json {
       document[key],
     ]),
     ...sections.map((key, index) => [`section${index + 1}`, document[key]]),
+    ...keysLike(document, DIALOG_PATTERN).map((key) => [key, document[key]]),
   ]) as Json;
 }
 

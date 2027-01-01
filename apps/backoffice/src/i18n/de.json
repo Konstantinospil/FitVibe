@@ -593,5 +593,21 @@
   "legal.emptyText": "Text fehlt",
   "legal.languageMissing": "{language} ({count} fehlen)",
   "legal.error.LEGAL_TEXT_MISSING": "In dieser Sprache fehlt noch ein Text: {language}. Ergänze ihn oder entferne den Teil und veröffentliche dann.",
-  "legal.error.LEGAL_DRAFT_CHANGED": "Der Entwurf wurde inzwischen geändert und neu geladen. Prüfe ihn und versuche es noch einmal."
+  "legal.error.LEGAL_DRAFT_CHANGED": "Der Entwurf wurde inzwischen geändert und neu geladen. Prüfe ihn und versuche es noch einmal.",
+  "legal.part.dialog": "Cookie-Dialog",
+  "legal.dialogHelp": "Das lesen Besucher, wenn sie ihre Cookies auswählen. Es wird zusammen mit der Cookie-Richtlinie veröffentlicht, und jede Auswahl wird mit dieser Version gespeichert.",
+  "legal.dialog.title": "Titel",
+  "legal.dialog.intro": "Einleitung",
+  "legal.dialog.categories.essential.label": "Notwendige Cookies: Name",
+  "legal.dialog.categories.essential.description": "Notwendige Cookies: Beschreibung",
+  "legal.dialog.categories.preferences.label": "Einstellungs-Cookies: Name",
+  "legal.dialog.categories.preferences.description": "Einstellungs-Cookies: Beschreibung",
+  "legal.dialog.categories.analytics.label": "Analyse-Cookies: Name",
+  "legal.dialog.categories.analytics.description": "Analyse-Cookies: Beschreibung",
+  "legal.dialog.categories.marketing.label": "Marketing-Cookies: Name",
+  "legal.dialog.categories.marketing.description": "Marketing-Cookies: Beschreibung",
+  "legal.dialog.actions.acceptAll": "Schaltfläche: alle akzeptieren",
+  "legal.dialog.actions.rejectAll": "Schaltfläche: alle ablehnen",
+  "legal.dialog.actions.savePreferences": "Schaltfläche: Auswahl speichern",
+  "legal.dialog.actions.closeReject": "Schaltfläche: schließen und ablehnen"
 }

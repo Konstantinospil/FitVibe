@@ -46,6 +46,7 @@ import {
   withLegalTransaction,
 } from "./legal.repository.js";
 import type {
+  CookieDialogTexts,
   LegalChangeClass,
   LegalDocumentContent,
   LegalDocumentType,
@@ -464,6 +465,17 @@ export async function getCurrentLegalDocument(
     content,
     legacyWithoutSnapshot: fallback === null,
   };
+}
+
+/** The published texts of the cookie dialog. */
+export async function getCookieDialog(language: string): Promise<CookieDialogTexts> {
+  const { content } = await getCurrentLegalDocument("cookie", language);
+  // Policies published before the dialog was part of them went with the texts that moved here.
+  const dialog = content?.dialog ?? (await firstContent("cookie", language))?.dialog;
+  if (!dialog) {
+    throw new HttpError(503, "LEGAL_TEXT_UNAVAILABLE", "The cookie dialog has no text");
+  }
+  return dialog as CookieDialogTexts;
 }
 
 export async function listLegalPublications(

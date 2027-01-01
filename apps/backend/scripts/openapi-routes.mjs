@@ -670,7 +670,11 @@ const ROUTES = {
   ],
 
   // Consent, translations and legal documents
-  "get /consent/cookie-status": ["Consent", "The visitor's cookie choice", PUBLIC],
+  "get /consent/cookie-status": [
+    "Consent",
+    "The visitor's cookie choice, and the published texts of the cookie dialog in the language of `Accept-Language`",
+    PUBLIC,
+  ],
   "post /consent/cookie-preferences": [
     "Consent",
     "Save the visitor's cookie choice. `essential` must be true",

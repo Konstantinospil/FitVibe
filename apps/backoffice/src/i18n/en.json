@@ -593,5 +593,21 @@
   "legal.emptyText": "Text is missing",
   "legal.languageMissing": "{language} ({count} missing)",
   "legal.error.LEGAL_TEXT_MISSING": "A text is still missing in this language: {language}. Fill it in or remove the part, then publish.",
-  "legal.error.LEGAL_DRAFT_CHANGED": "The draft has changed in the meantime and was loaded again. Check it and try again."
+  "legal.error.LEGAL_DRAFT_CHANGED": "The draft has changed in the meantime and was loaded again. Check it and try again.",
+  "legal.part.dialog": "Cookie dialog",
+  "legal.dialogHelp": "Visitors read this when they choose their cookies. It is published together with the cookie policy, and every choice is stored with that version.",
+  "legal.dialog.title": "Title",
+  "legal.dialog.intro": "Introduction",
+  "legal.dialog.categories.essential.label": "Essential cookies: name",
+  "legal.dialog.categories.essential.description": "Essential cookies: description",
+  "legal.dialog.categories.preferences.label": "Preference cookies: name",
+  "legal.dialog.categories.preferences.description": "Preference cookies: description",
+  "legal.dialog.categories.analytics.label": "Analytics cookies: name",
+  "legal.dialog.categories.analytics.description": "Analytics cookies: description",
+  "legal.dialog.categories.marketing.label": "Marketing cookies: name",
+  "legal.dialog.categories.marketing.description": "Marketing cookies: description",
+  "legal.dialog.actions.acceptAll": "Button: accept all",
+  "legal.dialog.actions.rejectAll": "Button: reject all",
+  "legal.dialog.actions.savePreferences": "Button: save choice",
+  "legal.dialog.actions.closeReject": "Button: close and reject"
 }

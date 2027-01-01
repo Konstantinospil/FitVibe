@@ -593,5 +593,21 @@
   "legal.emptyText": "Λείπει το κείμενο",
   "legal.languageMissing": "{language} (λείπουν {count})",
   "legal.error.LEGAL_TEXT_MISSING": "Λείπει ακόμη ένα κείμενο σε αυτή τη γλώσσα: {language}. Συμπληρώστε το ή αφαιρέστε το μέρος και μετά δημοσιεύστε.",
-  "legal.error.LEGAL_DRAFT_CHANGED": "Το προσχέδιο άλλαξε στο μεταξύ και φορτώθηκε ξανά. Ελέγξτε το και δοκιμάστε πάλι."
+  "legal.error.LEGAL_DRAFT_CHANGED": "Το προσχέδιο άλλαξε στο μεταξύ και φορτώθηκε ξανά. Ελέγξτε το και δοκιμάστε πάλι.",
+  "legal.part.dialog": "Παράθυρο cookies",
+  "legal.dialogHelp": "Οι επισκέπτες διαβάζουν αυτά τα κείμενα όταν επιλέγουν cookies. Δημοσιεύονται μαζί με την πολιτική cookies και κάθε επιλογή αποθηκεύεται με αυτή την έκδοση.",
+  "legal.dialog.title": "Τίτλος",
+  "legal.dialog.intro": "Εισαγωγή",
+  "legal.dialog.categories.essential.label": "Απαραίτητα cookies: όνομα",
+  "legal.dialog.categories.essential.description": "Απαραίτητα cookies: περιγραφή",
+  "legal.dialog.categories.preferences.label": "Cookies προτιμήσεων: όνομα",
+  "legal.dialog.categories.preferences.description": "Cookies προτιμήσεων: περιγραφή",
+  "legal.dialog.categories.analytics.label": "Cookies ανάλυσης: όνομα",
+  "legal.dialog.categories.analytics.description": "Cookies ανάλυσης: περιγραφή",
+  "legal.dialog.categories.marketing.label": "Cookies μάρκετινγκ: όνομα",
+  "legal.dialog.categories.marketing.description": "Cookies μάρκετινγκ: περιγραφή",
+  "legal.dialog.actions.acceptAll": "Κουμπί: αποδοχή όλων",
+  "legal.dialog.actions.rejectAll": "Κουμπί: απόρριψη όλων",
+  "legal.dialog.actions.savePreferences": "Κουμπί: αποθήκευση επιλογής",
+  "legal.dialog.actions.closeReject": "Κουμπί: κλείσιμο και απόρριψη"
 }

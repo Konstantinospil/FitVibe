@@ -3,6 +3,9 @@ import { randomBytes } from "node:crypto";
 import type { Request, Response } from "express";
 import { env } from "../../config/env.js";
 import { getConsentStatus, saveCookiePreferences } from "./consent.service.js";
+import type { CookieStatusResponse } from "./consent.types.js";
+import { SUPPORTED_LEGAL_LANGUAGES } from "../legal/legal.registry.js";
+import { getCookieDialog } from "../legal/legal.service.js";
 import { SaveCookiePreferencesSchema } from "./consent.schemas.js";
 
 const CONSENT_COOKIE_NAME = "fitvibe_consent_client";
@@ -20,10 +23,14 @@ function getBrowserIdentifier(req: Request): string | null {
 
 export async function getCookieStatusHandler(req: Request, res: Response): Promise<void> {
   const browserId = getBrowserIdentifier(req);
-  res.json({
-    success: true,
-    data: browserId ? await getConsentStatus(browserId) : { hasConsent: false },
-  });
+  const language =
+    req.acceptsLanguages(...SUPPORTED_LEGAL_LANGUAGES) || SUPPORTED_LEGAL_LANGUAGES[0];
+  const [status, dialog] = await Promise.all([
+    browserId ? getConsentStatus(browserId) : { hasConsent: false },
+    getCookieDialog(language),
+  ]);
+  const data: CookieStatusResponse = { ...status, dialog };
+  res.json({ success: true, data });
 }
 
 export async function saveCookiePreferencesHandler(req: Request, res: Response): Promise<void> {
