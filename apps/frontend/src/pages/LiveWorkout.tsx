@@ -50,7 +50,10 @@ import type { DistanceUnit } from "../lib/units/distance";
 import { setSummary, valuesSummary, withAddedMark } from "../lib/sessions/setSummary";
 import { blockCardProps, blocksByFirstExercise } from "../lib/sessions/blocks";
 import { apiErrorCode } from "../services/httpApi";
+import { CaloriesField } from "../components/domain/CaloriesField";
 import { ResultNoteField } from "../components/domain/ResultNoteField";
+import { TRAINING_DATA_CONFIG } from "../config/trainingSurfaces";
+import { parseCalories } from "../lib/sessions/calories";
 import { SessionIntakePanel } from "../components/composites/SessionIntakePanel";
 import { WorkoutPhotoField } from "../components/composites/WorkoutPhotoField";
 import { readImagePreview } from "../lib/media/imageFile";
@@ -348,12 +351,19 @@ const FinishDialog: React.FC<FinishDialogProps> = ({
   const { t } = useTranslation();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [resultNote, setResultNote] = useState("");
+  const [caloriesText, setCaloriesText] = useState("");
+  const [caloriesInvalid, setCaloriesInvalid] = useState(false);
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const summary = summarize(session);
-  const save = (outcome: SessionCompletionOutcome) =>
-    onChoose({ kind: "save", outcome, resultNote, photo });
+  const save = (outcome: SessionCompletionOutcome) => {
+    const calories = parseCalories(caloriesText);
+    setCaloriesInvalid(calories === undefined);
+    if (calories !== undefined) {
+      onChoose({ kind: "save", outcome, resultNote, calories, photo });
+    }
+  };
   const choosePhoto = (file: File) => {
     setPhotoProblem(null);
     setPhoto(file);
@@ -442,6 +452,21 @@ const FinishDialog: React.FC<FinishDialogProps> = ({
             ) : null}
             <p>{t("liveWorkout.finish.scoring")}</p>
             <ResultNoteField value={resultNote} onChange={setResultNote} disabled={busy} />
+            <CaloriesField
+              value={caloriesText}
+              disabled={busy}
+              onChange={(value) => {
+                setCaloriesText(value);
+                setCaloriesInvalid(false);
+              }}
+            />
+            {caloriesInvalid ? (
+              <FormFeedback tone="warning">
+                {t("workoutResult.calories.invalid", {
+                  max: TRAINING_DATA_CONFIG.caloriesMaxKcal,
+                })}
+              </FormFeedback>
+            ) : null}
             <WorkoutPhotoField
               src={photoPreview}
               compact

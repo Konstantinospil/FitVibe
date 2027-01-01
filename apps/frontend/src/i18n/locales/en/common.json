@@ -902,12 +902,16 @@
   },
   "workoutResult": {
     "title": "How it went",
+    "save": "Save",
+    "saved": "Saved.",
+    "saveError": "This couldn't be saved. Try again.",
     "note": {
       "label": "Workout note",
-      "placeholder": "How did it feel? Anything to remember next time?",
-      "save": "Save note",
-      "saved": "Note saved.",
-      "saveError": "The note couldn't be saved. Try again."
+      "placeholder": "How did it feel? Anything to remember next time?"
+    },
+    "calories": {
+      "label": "Calories burned (kcal, optional)",
+      "invalid": "Enter whole kilocalories from 1 to {{max}}, or leave it empty."
     },
     "photo": {
       "label": "Photo",

@@ -149,6 +149,12 @@ describe("Log", () => {
     fireEvent.change(screen.getByLabelText("workoutIntake.fields.total.water"), {
       target: { value: "750" },
     });
+    const calories = screen.getByLabelText("workoutResult.calories.label");
+    fireEvent.change(calories, { target: { value: "1.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "logSurface.actions.save" }));
+    expect(screen.getByText(/workoutResult\.calories\.invalid/)).toBeInTheDocument();
+    expect(createSession).not.toHaveBeenCalled();
+    fireEvent.change(calories, { target: { value: "420" } });
     // The Log's note is a post-workout note (ADR-044), not the plan's notes.
     fireEvent.change(screen.getByLabelText("workoutResult.note.label"), {
       target: { value: "  Felt strong  " },
@@ -163,6 +169,7 @@ describe("Log", () => {
       planned_at: new Date(2026, 10, 20, 9, 0).toISOString(),
       planned_duration_min: 45,
       result_note: "Felt strong",
+      calories: 420,
       intake: [{ kind: "water", amount: 750 }],
       visibility: "private",
       exercises: [

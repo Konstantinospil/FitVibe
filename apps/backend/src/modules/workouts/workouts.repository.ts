@@ -129,22 +129,26 @@ export async function archiveWorkoutsForSession(
  * either way between the two (ADR-052). Global workouts are for everyone (ADR-086).
  */
 function cardQuery(viewerId: string): Knex.QueryBuilder {
-  return db(`${WORKOUT_TEMPLATES_TABLE} as w`)
-    .leftJoin("sessions as s", "s.id", "w.source_session_id")
-    .leftJoin("users as u", "u.id", "w.owner_id")
-    .leftJoin("profiles as p", "p.user_id", "w.owner_id")
-    .whereNull("w.archived_at")
-    .whereNull("s.deleted_at")
-    .where((visible) => {
-      visible
-        .where("w.owner_id", viewerId)
-        .orWhereNull("w.owner_id")
-        .orWhere((other) => {
-          other.where("w.visibility", "public");
-          whereActiveAccount(other, "u");
-          whereNoBlockBetween(other, viewerId, "w.owner_id");
-        });
-    });
+  return (
+    db(`${WORKOUT_TEMPLATES_TABLE} as w`)
+      .leftJoin("sessions as s", "s.id", "w.source_session_id")
+      .leftJoin("users as u", "u.id", "w.owner_id")
+      .leftJoin("profiles as p", "p.user_id", "w.owner_id")
+      .whereNull("w.archived_at")
+      .whereNull("s.deleted_at")
+      // A program's copies belong to that program, not to the Library (ADR-086).
+      .where((own) => void own.whereNull("w.owner_id").orWhereNotNull("w.source_session_id"))
+      .where((visible) => {
+        visible
+          .where("w.owner_id", viewerId)
+          .orWhereNull("w.owner_id")
+          .orWhere((other) => {
+            other.where("w.visibility", "public");
+            whereActiveAccount(other, "u");
+            whereNoBlockBetween(other, viewerId, "w.owner_id");
+          });
+      })
+  );
 }
 
 /** Leaves out exercises added while training after the workout was saved (ADR-052 §3). */
@@ -211,6 +215,14 @@ export async function findVisibleWorkoutCard(
 ): Promise<WorkoutCardRow | undefined> {
   return (await cardQuery(viewerId).where("w.id", id).select(cardColumns()).first()) as
     WorkoutCardRow | undefined;
+}
+
+/** The cards of those of these workouts that the viewer may see. */
+export async function findVisibleWorkoutCards(
+  viewerId: string,
+  ids: string[],
+): Promise<WorkoutCardRow[]> {
+  return (await cardQuery(viewerId).whereIn("w.id", ids).select(cardColumns())) as WorkoutCardRow[];
 }
 
 /** How many exercises a session holds; a workout needs at least one (US-4.6-AC01). */

@@ -127,7 +127,7 @@ By type: 165 repetition, 124 duration, 98 distance/duration, 27 result. Skipping
 
 Not built:
 
-- **Calories** of a finished workout ([#338](https://github.com/Konstantinospil/FitVibe/issues/338)). An exercise or a plan never has any ([ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)). It is open where the number comes from.
+- **Calories from a watch or an estimate** ([#338](https://github.com/Konstantinospil/FitVibe/issues/338)). Athletes type in the calories of a finished workout themselves ([Live workout](./live-workout.md#finishing)). An exercise or a plan never has any ([ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)).
 - 9 of the 20 former exercises that are workouts: Obstacle Flow Line, Assault Bike Intervals, Circuit Cardio 30 min, Contrast Squat Jump, Yin Yoga Session, Restorative Yoga, Wrist Mobility Flow, Neck Release Sequence and Gentle Pilates Flow.
 - Instructions, photos and the other ideas from MuscleWiki.
 

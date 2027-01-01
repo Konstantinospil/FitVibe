@@ -1142,9 +1142,9 @@ describe("Sessions Service", () => {
       };
       mockSessionsRepo.getSessionById.mockResolvedValue(completedSession);
 
-      await expect(sessionsService.updateOne(userId, sessionId, { calories: 450 })).rejects.toThrow(
-        "Completed workout records must be reopened before correction.",
-      );
+      await expect(
+        sessionsService.updateOne(userId, sessionId, { planned_duration_min: 45 }),
+      ).rejects.toThrow("Completed workout records must be reopened before correction.");
     });
 
     it("should handle update when affected rows is 0", async () => {

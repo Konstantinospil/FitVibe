@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { readRouteParam, requireUserId } from "../../utils/http.js";
 import { getIdempotencyKey, handleIdempotentRequest } from "../common/idempotency.helpers.js";
-import { listWorkoutsSchema } from "../workouts/workouts.schemas.js";
+import { listProgramsSchema } from "../workouts/workouts.schemas.js";
 import { createProgramSchema, updateProgramSchema } from "./programs.schemas.js";
 import {
   createProgram,
@@ -36,10 +36,10 @@ export async function createProgramHandler(req: Request, res: Response): Promise
   }
 }
 
-/** GET /programs: the same scopes and paging as the workouts of the Library. */
+/** GET /programs: the athlete's own or the public ones, a page at a time. */
 export async function listProgramsHandler(req: Request, res: Response): Promise<void> {
   const userId = requireUserId(req);
-  const parsed = listWorkoutsSchema.safeParse(req.query);
+  const parsed = listProgramsSchema.safeParse(req.query);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.flatten() });
     return;

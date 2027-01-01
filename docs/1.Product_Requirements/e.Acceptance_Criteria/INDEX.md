@@ -301,6 +301,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-4.7-AC03 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Integration + component | [US-4.7-AC03.md](./US-4.7-AC03.md) |
 | US-4.7-AC04 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Component + E2E         | [US-4.7-AC04.md](./US-4.7-AC04.md) |
 | US-4.7-AC05 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Unit + component        | [US-4.7-AC05.md](./US-4.7-AC05.md) |
+| US-4.7-AC06 | [US-4.7](../d.User_stories/US-4.7-training-programs.md) | Approved | Unit + integration      | [US-4.7-AC06.md](./US-4.7-AC06.md) |
 
 #### US-4.8: Start a Fitted Plan
 
@@ -345,11 +346,12 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 #### US-5.1: Manual Logging
 
-| AC ID       | Story                                                | Status   | Test Method        | File                               |
-| ----------- | ---------------------------------------------------- | -------- | ------------------ | ---------------------------------- |
-| US-5.1-AC01 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Integration + E2E  | [US-5.1-AC01.md](./US-5.1-AC01.md) |
-| US-5.1-AC02 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Unit + Integration | [US-5.1-AC02.md](./US-5.1-AC02.md) |
-| US-5.1-AC03 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | E2E                | [US-5.1-AC03.md](./US-5.1-AC03.md) |
+| AC ID       | Story                                                | Status   | Test Method             | File                               |
+| ----------- | ---------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
+| US-5.1-AC01 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Integration + E2E       | [US-5.1-AC01.md](./US-5.1-AC01.md) |
+| US-5.1-AC02 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | Unit + Integration      | [US-5.1-AC02.md](./US-5.1-AC02.md) |
+| US-5.1-AC03 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Verified | E2E                     | [US-5.1-AC03.md](./US-5.1-AC03.md) |
+| US-5.1-AC04 | [US-5.1](../d.User_stories/US-5.1-manual-logging.md) | Approved | Integration + component | [US-5.1-AC04.md](./US-5.1-AC04.md) |
 
 #### US-5.2: GPX Import
 

@@ -12,7 +12,9 @@ export const WORKOUT_LIST_DEFAULT_LIMIT = 20;
 export const WORKOUT_LIST_MAX_LIMIT = 50;
 
 export const WORKOUT_VISIBILITIES = ["private", "public"] as const;
-export const WORKOUT_LIST_SCOPES = ["mine", "public", "global"] as const;
+export const LIBRARY_LIST_SCOPES = ["mine", "public"] as const;
+/** Workouts also have a global list (ADR-086). */
+export const WORKOUT_LIST_SCOPES = [...LIBRARY_LIST_SCOPES, "global"] as const;
 
 /** Also the name of a training program and its variants (ADR-081). */
 export const workoutNameSchema = z
@@ -44,9 +46,10 @@ export const planWorkoutSchema = z
   })
   .strict();
 
-export const listWorkoutsSchema = z
+/** One list of the Library, a page at a time; also for programs (ADR-081). */
+export const listProgramsSchema = z
   .object({
-    scope: z.enum(WORKOUT_LIST_SCOPES),
+    scope: z.enum(LIBRARY_LIST_SCOPES),
     limit: z.coerce
       .number()
       .int()
@@ -56,3 +59,7 @@ export const listWorkoutsSchema = z
     offset: z.coerce.number().int().min(0).default(0),
   })
   .strict();
+
+export const listWorkoutsSchema = listProgramsSchema.extend({
+  scope: z.enum(WORKOUT_LIST_SCOPES),
+});

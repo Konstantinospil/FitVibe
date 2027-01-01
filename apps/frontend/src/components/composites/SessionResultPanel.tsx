@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { TrainingPanel } from "./TrainingSurface";
 import { FormActions, FormFeedback, FormStack, type FeedbackTone } from "./FormStack";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { CaloriesField } from "../domain/CaloriesField";
 import { ResultNoteField } from "../domain/ResultNoteField";
 import { WorkoutPhoto, WorkoutPhotoField } from "./WorkoutPhotoField";
 import {
@@ -20,6 +21,8 @@ import {
   photoUploadErrorKey,
   takePhotoUploadFailed,
 } from "../../lib/sessions/workoutPhoto";
+import { parseCalories } from "../../lib/sessions/calories";
+import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 
 export interface SessionResultPanelProps {
   session: SessionWithExercises;
@@ -30,7 +33,7 @@ export interface SessionResultPanelProps {
 
 type Feedback = { tone: FeedbackTone; text: string } | null;
 
-/** The athlete's view and editor of a completed workout's note and photo. */
+/** The athlete's view and editor of a completed workout's note, calories and photo. */
 const OwnerResult: React.FC<Omit<SessionResultPanelProps, "isOwner">> = ({
   session,
   onChanged,
@@ -38,7 +41,9 @@ const OwnerResult: React.FC<Omit<SessionResultPanelProps, "isOwner">> = ({
   const { t } = useTranslation();
   const savedNote = session.result_note ?? "";
   const [note, setNote] = useState(savedNote);
-  const [noteFeedback, setNoteFeedback] = useState<Feedback>(null);
+  const savedCalories = session.calories?.toString() ?? "";
+  const [calories, setCalories] = useState(savedCalories);
+  const [feedback, setFeedback] = useState<Feedback>(null);
   const [photoFeedback, setPhotoFeedback] = useState<Feedback>(() =>
     // Finishing saved the workout but could not upload its photo.
     takePhotoUploadFailed(session.id)
@@ -47,14 +52,16 @@ const OwnerResult: React.FC<Omit<SessionResultPanelProps, "isOwner">> = ({
   );
   const [confirmRemove, setConfirmRemove] = useState(false);
 
-  const saveNote = useMutation({
-    mutationFn: (value: string) => updateSession(session.id, { result_note: value.trim() || null }),
+  const save = useMutation({
+    mutationFn: (result: { result_note: string | null; calories: number | null }) =>
+      updateSession(session.id, result),
     onSuccess: (updated) => {
       onChanged(updated);
       setNote(updated.result_note ?? "");
-      setNoteFeedback({ tone: "success", text: t("workoutResult.note.saved") });
+      setCalories(updated.calories?.toString() ?? "");
+      setFeedback({ tone: "success", text: t("workoutResult.saved") });
     },
-    onError: () => setNoteFeedback({ tone: "danger", text: t("workoutResult.note.saveError") }),
+    onError: () => setFeedback({ tone: "danger", text: t("workoutResult.saveError") }),
   });
 
   const upload = useMutation({
@@ -87,25 +94,45 @@ const OwnerResult: React.FC<Omit<SessionResultPanelProps, "isOwner">> = ({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          saveNote.mutate(note);
+          const kcal = parseCalories(calories);
+          if (kcal === undefined) {
+            setFeedback({
+              tone: "warning",
+              text: t("workoutResult.calories.invalid", {
+                max: TRAINING_DATA_CONFIG.caloriesMaxKcal,
+              }),
+            });
+            return;
+          }
+          save.mutate({ result_note: note.trim() || null, calories: kcal });
         }}
       >
         <ResultNoteField
           value={note}
           onChange={(value) => {
             setNote(value);
-            setNoteFeedback(null);
+            setFeedback(null);
           }}
-          disabled={saveNote.isPending}
+          disabled={save.isPending}
+        />
+        <CaloriesField
+          value={calories}
+          onChange={(value) => {
+            setCalories(value);
+            setFeedback(null);
+          }}
+          disabled={save.isPending}
         />
         <FormActions>
-          <Button type="submit" isLoading={saveNote.isPending} disabled={note === savedNote}>
-            {t("workoutResult.note.save")}
+          <Button
+            type="submit"
+            isLoading={save.isPending}
+            disabled={note === savedNote && calories === savedCalories}
+          >
+            {t("workoutResult.save")}
           </Button>
         </FormActions>
-        {noteFeedback ? (
-          <FormFeedback tone={noteFeedback.tone}>{noteFeedback.text}</FormFeedback>
-        ) : null}
+        {feedback ? <FormFeedback tone={feedback.tone}>{feedback.text}</FormFeedback> : null}
       </FormStack>
       <WorkoutPhotoField
         src={session.photo?.url ?? null}
@@ -141,7 +168,7 @@ const OwnerResult: React.FC<Omit<SessionResultPanelProps, "isOwner">> = ({
 
 /**
  * "How it went" on the session page (ADR-044). The owner of a completed workout
- * can write a note and add, replace or remove a photo; anyone else who may see
+ * can write a note, enter calories and add, replace or remove a photo; anyone else who may see
  * the session reads its note. Shown only when there is something to show or edit.
  */
 export const SessionResultPanel: React.FC<SessionResultPanelProps> = ({

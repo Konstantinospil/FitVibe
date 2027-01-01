@@ -10,6 +10,7 @@ import {
 } from "../../../apps/backend/src/modules/sessions/sessions.service.js";
 import {
   removeWorkout,
+  renameOrShareWorkout,
   saveWorkout,
 } from "../../../apps/backend/src/modules/workouts/workouts.service.js";
 import {
@@ -111,7 +112,7 @@ describeWithTestDatabase("Integration: training programs (ADR-081)", () => {
       });
     });
 
-    it("refuses broken rules and workouts that aren't the athlete's, and saves nothing", async () => {
+    it("refuses broken rules and workouts the athlete can't see, and saves nothing", async () => {
       const tooLong = { ...marathon(), variants: [programVariant(easyRun, { buildUpWeeks: 52 })] };
       const refusedLength = await as(sam, request(app).post(PROGRAMS)).send(tooLong);
       expect(refusedLength.status).toBe(422);
@@ -131,6 +132,122 @@ describeWithTestDatabase("Integration: training programs (ADR-081)", () => {
       const second = await send();
       expect(second.body.id).toBe(first.body.id);
       expect(await db("programs").count("* as count").first()).toMatchObject({ count: "1" });
+    });
+  });
+
+  describe("workouts of others and global ones (ADR-086)", () => {
+    const planned = async (athlete: SignedInAthlete, programId: string, workoutId: string) => {
+      const read = await as(
+        athlete,
+        request(app).get(`${PROGRAMS}/${programId}/workouts/${workoutId}`),
+      );
+      expect(read.status).toBe(200);
+      return read.body.exercises as Array<{
+        name: string;
+        sets: Array<{ planned: { distance_m: number } }>;
+      }>;
+    };
+    const share = (workoutId: string) =>
+      renameOrShareWorkout(sam.userId, workoutId, { visibility: "public" });
+    const copies = async () =>
+      Number(
+        (await db("workout_templates").whereNotNull("copied_from_id").count("* as n").first())!.n,
+      );
+
+    it("copies another athlete's public workout with their name, and stays as it was", async () => {
+      await share(easyRun);
+      const created = await as(eric, request(app).post(PROGRAMS)).send(marathon());
+      expect(created.status).toBe(201);
+      const [copy] = created.body.workouts;
+      expect(created.body.workouts).toHaveLength(1);
+      expect(copy).toMatchObject({ name: "Easy run", plannedDurationMin: 60 });
+      expect(copy.creatorName).toBe(
+        (await db("users").where({ id: sam.userId }).first("display_name"))!.display_name,
+      );
+      expect(copy.id).not.toBe(easyRun);
+      expect(created.body.variants[0].weeks[0].sessions[0].workoutId).toBe(copy.id);
+      expect(JSON.stringify(await db("workout_templates").where({ id: copy.id }))).not.toContain(
+        "Private cue",
+      );
+
+      // Sam's own workout stays his to remove, and Eric's program doesn't change.
+      await expect(removeWorkout(sam.userId, easyRun)).resolves.toBeUndefined();
+      await cancelOne(sam.userId, sessionId);
+      await db("exercises").where({ owner_id: sam.userId }).del();
+      const [exercise] = await planned(eric, created.body.id, copy.id);
+      expect(exercise.name).toContain("Easy run");
+      expect(exercise.sets[0].planned.distance_m).toBe(8000);
+
+      // The copy belongs to the program, not to Eric's Library.
+      const mine = await as(eric, request(app).get("/api/v1/workouts?scope=mine"));
+      expect(mine.body).toMatchObject({ data: [], total: 0 });
+      expect((await as(eric, request(app).get(`/api/v1/workouts/${copy.id}`))).status).toBe(404);
+    });
+
+    it("refuses a workout that is private or by a blocked athlete", async () => {
+      const refused = { status: 422, code: "E.PROGRAM.WORKOUT_NOT_FOUND" };
+      await expect(createProgram(eric.userId, marathon())).rejects.toMatchObject(refused);
+      await share(easyRun);
+      await db("user_blocks").insert({ blocker_id: sam.userId, blocked_id: eric.userId });
+      await expect(createProgram(eric.userId, marathon())).rejects.toMatchObject(refused);
+      expect(await copies()).toBe(0);
+    });
+
+    it("uses a global workout, and removes the copy when no program needs it", async () => {
+      const exerciseId = uuidv4();
+      await db("exercises").insert({
+        id: exerciseId,
+        name: "Back Squat",
+        measure: "repetition",
+        main_vibe: "strength",
+        owner_id: null,
+        is_public: true,
+      });
+      const globalId = uuidv4();
+      await db("workout_templates").insert({
+        id: globalId,
+        name: "5x5 Session A",
+        description: "Three lifts",
+        visibility: "public",
+        planned_duration_min: 45,
+        structure: {
+          blocks: [{ ref: 1, kind: "circuit", rounds: 1 }],
+          exercises: [
+            {
+              exercise_id: exerciseId,
+              order: 1,
+              block_ref: 1,
+              sets: [{ order: 1, planned: { reps: 5 } }],
+            },
+          ],
+        },
+      });
+
+      const program = await createProgram(eric.userId, marathon(globalId));
+      const [copy] = program.workouts;
+      expect(copy).toMatchObject({
+        name: "5x5 Session A",
+        plannedDurationMin: 45,
+        creatorName: null,
+      });
+      const read = await as(
+        eric,
+        request(app).get(`${PROGRAMS}/${program.id}/workouts/${copy.id}`),
+      );
+      expect(read.body.exercises[0]).toMatchObject({
+        name: "Back Squat",
+        blockId: read.body.blocks[0].id,
+        sets: [{ planned: { reps: 5 } }],
+      });
+
+      // Saving the program as it was read keeps its copy; adding it again takes a new one.
+      const kept = await editProgram(eric.userId, program.id, {
+        variants: [programVariant(copy.id)],
+      });
+      expect(kept.workouts.map(({ id }) => id)).toEqual([copy.id]);
+      await editProgram(eric.userId, program.id, { variants: [programVariant(globalId)] });
+      expect(await copies()).toBe(1);
+      expect(await db("workout_templates").where({ id: copy.id })).toEqual([]);
     });
   });
 

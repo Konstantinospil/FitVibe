@@ -6,6 +6,7 @@ import * as auditUtil from "../../../../apps/backend/src/modules/common/audit.ut
 import * as agePolicy from "../../../../apps/backend/src/modules/users/users.age-policy.js";
 import * as workoutsService from "../../../../apps/backend/src/modules/workouts/workouts.service.js";
 import type { ProgramCardRow } from "../../../../apps/backend/src/modules/programs/programs.repository.js";
+import type { WorkoutCopyRow } from "../../../../apps/backend/src/modules/workouts/workouts.types.js";
 import { programVariant } from "../../test-helpers/programs.js";
 
 jest.mock("../../../../apps/backend/src/db/connection.js", () => ({
@@ -18,6 +19,7 @@ jest.mock("../../../../apps/backend/src/modules/workouts/workouts.service.js");
 
 const repo = jest.mocked(repository);
 const audit = jest.mocked(auditUtil);
+const workouts = jest.mocked(workoutsService);
 
 const OWNER = "owner-1";
 const VIEWER = "viewer-1";
@@ -48,6 +50,7 @@ const workoutRow = {
   updated_at: NOW,
   archived_at: null,
   planned_duration_min: 45,
+  creator_name: null,
 };
 const notFound = { status: 404, code: "E.PROGRAM.NOT_FOUND" };
 
@@ -83,6 +86,8 @@ describe("programs service (ADR-081)", () => {
     );
     repo.findProgramWorkouts.mockResolvedValue([workoutRow]);
     repo.lockOwnWorkouts.mockResolvedValue(new Set([WORKOUT]));
+    repo.findOwnWorkoutIds.mockResolvedValue(new Set([WORKOUT]));
+    workouts.copyVisibleWorkouts.mockResolvedValue(new Map());
     repo.updateProgram.mockResolvedValue(1);
   });
 
@@ -125,8 +130,27 @@ describe("programs service (ADR-081)", () => {
     );
   });
 
-  it("refuses workouts that aren't the athlete's own", async () => {
-    repo.lockOwnWorkouts.mockResolvedValue(new Set());
+  it("points to a copy of somebody else's workout (ADR-086)", async () => {
+    const copy = {
+      id: "copy-1",
+      owner_id: OWNER,
+      source_session_id: null,
+      copied_from_id: "public-1",
+    } as WorkoutCopyRow;
+    workouts.copyVisibleWorkouts.mockResolvedValue(new Map([["public-1", copy]]));
+    repo.lockOwnWorkouts.mockResolvedValue(new Set(["copy-1"]));
+    await service.editProgram(OWNER, PROGRAM, { variants: [programVariant("public-1")] });
+    expect(repo.insertWorkoutCopies.mock.calls[0][0]).toEqual([copy]);
+    const [, [variant]] = repo.replaceVariants.mock.calls[0];
+    expect(variant.weeks[0].sessions[0].workout_id).toBe("copy-1");
+    expect(repo.deleteUnusedWorkoutCopies).toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the athlete can't see", () => repo.findOwnWorkoutIds.mockResolvedValue(new Set())],
+    ["archived meanwhile", () => repo.lockOwnWorkouts.mockResolvedValue(new Set())],
+  ])("refuses workouts %s", async (_case, arrange) => {
+    arrange();
     await expect(
       service.editProgram(OWNER, PROGRAM, { variants: [programVariant(WORKOUT)] }),
     ).rejects.toMatchObject({

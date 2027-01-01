@@ -73,6 +73,9 @@ export const TRAINING_DATA_CONFIG = {
   intakeWaterMaxMl: 5000,
   intakeEnergyMaxKcal: 5000,
   intakeWaterQuickAddMl: [250, 500],
+  // Energy used in one workout (ADR-086); the server enforces the same limit
+  // (SESSION_CALORIES_MAX).
+  caloriesMaxKcal: 20000,
   // Interval and circuit blocks (ADR-046); the server enforces the same bounds
   // (SESSION_BLOCK_LIMITS). New blocks start with the default rounds.
   blockRoundsMax: 50,

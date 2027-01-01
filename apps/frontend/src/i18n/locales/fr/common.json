@@ -902,12 +902,16 @@
   },
   "workoutResult": {
     "title": "Comment ça s'est passé",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "saveError": "L'enregistrement a échoué. Réessaie.",
     "note": {
       "label": "Note de séance",
-      "placeholder": "Comment t'es-tu senti ? Quelque chose à retenir pour la prochaine fois ?",
-      "save": "Enregistrer la note",
-      "saved": "Note enregistrée.",
-      "saveError": "La note n'a pas pu être enregistrée. Réessaie."
+      "placeholder": "Comment t'es-tu senti ? Quelque chose à retenir pour la prochaine fois ?"
+    },
+    "calories": {
+      "label": "Calories brûlées (kcal, facultatif)",
+      "invalid": "Saisis un nombre entier de kilocalories de 1 à {{max}}, ou laisse le champ vide."
     },
     "photo": {
       "label": "Photo",

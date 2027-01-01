@@ -149,4 +149,4 @@
 - ADR-083 lets the exercise decide the distance unit (km or miles for a run, metres or yards for a swim), with a switch beside the number. Distances stay stored in metres, now with two decimals.
 - ADR-084 makes exercises always public and reportable, merges nod and bookmark, empties the Library once, allows one running session, adds an exercise timer with sound, and changes the Calendar. It amends ADR-009, ADR-010, ADR-053, ADR-065, ADR-069 and ADR-079. ADR-083 is reserved for PR #823 (distance units).
 - ADR-085 defines an exercise as a way to move or progress, with four types that fix what can be set, a main and a second Vibe and body part, and equipment. It drops the 24 types, tags and MET, and replaces the 299 global exercises with 400.
-- ADR-086 adds 50 global workouts, which have no owner and hold their structure themselves, and allows calories only for finished workouts.
+- ADR-086 adds 50 global workouts, which have no owner and hold their structure themselves, and allows calories only for finished workouts. Programs can use own, public and global workouts.

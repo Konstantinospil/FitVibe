@@ -7,6 +7,8 @@ import {
   down,
   up,
 } from "../../../apps/backend/src/db/migrations/202701010001_add_global_workouts.js";
+import * as copiesMigration from "../../../apps/backend/src/db/migrations/202701010002_add_program_workout_copies.js";
+import { SESSION_CALORIES_MAX } from "../../../apps/backend/src/modules/sessions/sessions.schedule.js";
 import { seed as seedGlobalExercises } from "../../../apps/backend/src/db/seeds/008_global_exercises.js";
 import { seed as seedGlobalWorkouts } from "../../../apps/backend/src/db/seeds/010_global_workouts.js";
 import { planWorkout } from "../../../apps/backend/src/modules/workouts/workouts.service.js";
@@ -121,9 +123,11 @@ describeWithTestDatabase("Integration: global workouts", () => {
   it("is removed by a rollback and comes back with the next update", async () => {
     const trx = await db.transaction();
     try {
+      await copiesMigration.down(trx);
       await down(trx);
       expect(await trx("workout_templates")).toEqual([]);
       await up(trx);
+      await copiesMigration.up(trx);
       await seedGlobalWorkouts(trx);
       expect(await trx("workout_templates")).toHaveLength(catalogue.length);
     } finally {
@@ -146,5 +150,16 @@ describeWithTestDatabase("Integration: global workouts", () => {
     await patch({ status: "in_progress" });
     const finished = await patch({ status: "completed", calories: 300 });
     expect([finished.status, finished.body.calories]).toEqual([200, 300]);
+
+    // They can be corrected without reopening the workout, and only the owner sees them.
+    const corrected = await patch({ calories: 320 });
+    expect([corrected.status, corrected.body.calories]).toEqual([200, 320]);
+    expect((await patch({ calories: SESSION_CALORIES_MAX + 1 })).status).toBe(400);
+    await db("sessions").where({ id: session.id }).update({ visibility: "public" });
+    const reader = await signInNewAthlete(app, "calories-reader");
+    const read = await request(app)
+      .get(`/api/v1/sessions/${session.id}`)
+      .set("Authorization", reader.bearer);
+    expect([read.status, read.body.calories]).toEqual([200, null]);
   });
 });

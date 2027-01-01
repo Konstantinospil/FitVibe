@@ -12,6 +12,9 @@ import { HttpError } from "../../utils/http.js";
 /** Bounds of `sessions.planned_duration_min`; the database enforces the same range. */
 export const SESSION_DURATION_LIMITS = { min: 5, max: 720 } as const;
 
+/** Largest energy use of one workout, in kilocalories (ADR-086): beyond 12 hours of racing. */
+export const SESSION_CALORIES_MAX = 20000;
+
 /** Length given to a session when none is planned; matches the column default. */
 export const DEFAULT_SESSION_DURATION_MIN = 60;
 

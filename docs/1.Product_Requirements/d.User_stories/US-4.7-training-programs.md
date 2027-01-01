@@ -30,6 +30,7 @@ A program describes training without dates: "Marathon", with variants such as 12
 - [US-4.7-AC03](../e.Acceptance_Criteria/US-4.7-AC03.md): Edit and archive
 - [US-4.7-AC04](../e.Acceptance_Criteria/US-4.7-AC04.md): Wizard and drafts
 - [US-4.7-AC05](../e.Acceptance_Criteria/US-4.7-AC05.md): Weekly load
+- [US-4.7-AC06](../e.Acceptance_Criteria/US-4.7-AC06.md): Workouts a program can use
 
 ## Dependencies
 
@@ -45,6 +46,7 @@ A program describes training without dates: "Marathon", with variants such as 12
 ## Progress
 
 - **2026-12-30 (2.6.1):** a first server part is built in PR #822: tables, `/api/v1/programs`, privacy, data export and account deletion. Tests: `tests/backend/integration/programs.integration.test.ts`
+- **2027-01-01:** programs can use other athletes' public workouts and global ones, as copies ([ADR-086](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md) §4)
 - **To change (ADR-082):** sessions of the program instead of workouts, days, different weeks, optional phases, weekly load and drafts. The rule that a used workout can't be removed goes away
 - **Open:** the wizard and the Programs tab
 
