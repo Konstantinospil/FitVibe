@@ -695,9 +695,10 @@
       "search": "Rechercher des exercices",
       "type": "Type",
       "allTypes": "Tous les types",
-      "muscleGroup": "Groupe musculaire",
+      "muscleGroup": "Zone du corps",
       "equipment": "Équipement",
-      "tags": "Tags"
+      "tags": "Tags",
+      "allAreas": "Toutes les zones"
     },
     "states": {
       "loading": "Chargement des exercices…",
@@ -1164,5 +1165,13 @@
       "WEIGHT_IMPORT_TOO_LONG": "Le fichier est trop long. Divisez-le en fichiers plus petits.",
       "failed": "Le fichier n'a pas pu être traité. Réessayez."
     }
+  },
+  "bodyMap": {
+    "open": "Choisir sur le corps",
+    "title": "Choisir une zone du corps",
+    "hint": "Touchez le dessin ou utilisez la liste.",
+    "done": "Afficher les exercices",
+    "front": "Vue de face",
+    "back": "Vue de dos"
   }
 }
