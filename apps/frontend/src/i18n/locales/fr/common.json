@@ -693,12 +693,14 @@
     },
     "filters": {
       "search": "Rechercher des exercices",
-      "type": "Type",
-      "allTypes": "Tous les types",
-      "muscleGroup": "Zone du corps",
+      "measure": "Type",
+      "allMeasures": "Tous les types",
+      "vibe": "Vibe",
+      "allVibes": "Toutes les Vibes",
+      "bodyArea": "Zone du corps",
+      "allAreas": "Toutes les zones",
       "equipment": "Équipement",
-      "tags": "Tags",
-      "allAreas": "Toutes les zones"
+      "allEquipment": "Tout équipement"
     },
     "states": {
       "loading": "Chargement des exercices…",
@@ -718,34 +720,11 @@
       "description": "Archiver {{name}} ? Il disparaîtra des sélecteurs actifs mais restera dans l’historique.",
       "error": "L'exercice n'a pas pu être archivé."
     },
-    "creator": {
-      "titleCreate": "Créer un exercice",
-      "titleEdit": "Modifier l’exercice",
-      "description": "Créez ou mettez à jour un exercice qui vous appartient.",
-      "fields": {
-        "name": "Nom",
-        "type": "Type",
-        "selectType": "Sélectionner un type",
-        "muscleGroup": "Groupe musculaire principal",
-        "equipment": "Équipement",
-        "tags": "Tags",
-        "tagsPlaceholder": "force, barre, jambes",
-        "description": "Description",
-        "public": "Rendre cet exercice public",
-        "metValue": "Valeur MET",
-        "secondsPerRep": "Secondes par répétition"
-      },
-      "errors": {
-        "required": "Le nom et le type sont obligatoires.",
-        "create": "L’exercice n’a pas pu être créé.",
-        "update": "L’exercice n’a pas pu être mis à jour.",
-        "types": "Les types d’exercice n’ont pas pu être chargés."
-      }
-    },
     "workouts": {
       "scopeLabel": "Afficher les entraînements",
       "scope": {
         "mine": "Mes entraînements",
+        "global": "Globaux",
         "public": "Publics"
       },
       "visibility": {
@@ -769,7 +748,8 @@
         "error": "Les entraînements n'ont pas pu être chargés.",
         "empty": {
           "mine": "Aucun entraînement enregistré pour l'instant. Ouvre une de tes séances et choisis Enregistrer comme entraînement.",
-          "public": "Aucun entraînement public pour l'instant."
+          "public": "Aucun entraînement public pour l'instant.",
+          "global": "Il n’y a pas encore d’entraînements globaux."
         }
       },
       "details": {

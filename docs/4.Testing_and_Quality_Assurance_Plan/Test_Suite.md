@@ -116,10 +116,6 @@ Note: E2E tests (Playwright) and visual regression tests are excluded from the u
 
 #### Exercise Types Module Tests (3 files)
 
-- `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`
-- `tests/backend/modules/exercise-types/exerciseTypes.repository.test.ts`
-- `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`
-
 #### Plans Module Tests (3 files)
 
 - `tests/backend/modules/plans/plans.controller.test.ts`
@@ -172,7 +168,6 @@ Note: E2E tests (Playwright) and visual regression tests are excluded from the u
 
 #### Utilities Tests (4 files)
 
-- `tests/backend/utils/calories.test.ts`
 - `tests/backend/utils/ip-extractor.test.ts`
 - `tests/backend/utils/pagination.test.ts`
 - `tests/backend/utils/validation.test.ts`
@@ -485,7 +480,6 @@ This section lists all individual test cases organized by test file.
 | `tests/backend/middlewares/read-only.guard.test.ts`                           | Read-Only Guard > when read-only mode is enabled > should use path when originalUrl is not available                                                              |
 | `tests/backend/migrations/migrations.test.ts`                                 | applies latest migrations and rolls back cleanly                                                                                                                  |
 | `tests/backend/migrations/migrations.test.ts`                                 | table schemas after migration > creates exercise_sets table with correct schema                                                                                   |
-| `tests/backend/migrations/migrations.test.ts`                                 | table schemas after migration > creates exercise_types table with correct schema                                                                                  |
 | `tests/backend/migrations/migrations.test.ts`                                 | table schemas after migration > creates exercises table with correct schema                                                                                       |
 | `tests/backend/migrations/migrations.test.ts`                                 | table schemas after migration > creates feed_items table with correct schema                                                                                      |
 | `tests/backend/migrations/migrations.test.ts`                                 | table schemas after migration > creates fitness_levels table with correct schema                                                                                  |
@@ -809,32 +803,6 @@ This section lists all individual test cases organized by test file.
 | `tests/backend/modules/common/idempotency.service.test.ts`                    | Idempotency Service > resolveIdempotency > should return pending when existing record has no response                                                             |
 | `tests/backend/modules/common/idempotency.service.test.ts`                    | Idempotency Service > resolveIdempotency > should return replay when existing record has response                                                                 |
 | `tests/backend/modules/common/idempotency.service.test.ts`                    | Idempotency Service > resolveIdempotency > should throw error when request hash mismatch                                                                          |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > createType > should create exercise type                                                                                              |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > createType > should handle missing description                                                                                        |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > createType > should return 400 for invalid body                                                                                       |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > deleteType > should delete exercise type                                                                                              |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > getType > should get exercise type                                                                                                    |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > getType > should return 404 when type not found                                                                                       |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > listTypes > should list exercise types                                                                                                |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > listTypes > should list exercise types with locale                                                                                    |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > updateType > should handle partial update                                                                                             |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > updateType > should return 400 for invalid body                                                                                       |
-| `tests/backend/modules/exercise-types/exerciseTypes.controller.test.ts`       | Exercise Types Controller > updateType > should update exercise type                                                                                              |
-| `tests/backend/modules/exercise-types/exerciseTypes.repository.test.ts`       | Exercise Types Repository > createExerciseType > should create exercise type                                                                                      |
-| `tests/backend/modules/exercise-types/exerciseTypes.repository.test.ts`       | Exercise Types Repository > getExerciseType > should get exercise type by code                                                                                    |
-| `tests/backend/modules/exercise-types/exerciseTypes.repository.test.ts`       | Exercise Types Repository > listExerciseTypes > should list exercise types                                                                                        |
-| `tests/backend/modules/exercise-types/exerciseTypes.repository.test.ts`       | Exercise Types Repository > updateExerciseType > should update exercise type                                                                                      |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > addType > should create exercise type                                                                                                    |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > addType > should throw error when code already exists                                                                                    |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > editType > should throw error when type not found                                                                                        |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > editType > should update exercise type                                                                                                   |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > getAllTypes > should return all exercise types                                                                                           |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > getAllTypes > should return cached types on second call                                                                                  |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > getAllTypes > should return translated types when locale provided                                                                        |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > getOneType > should return exercise type by code                                                                                         |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > getOneType > should return null when type not found                                                                                      |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > removeType > should delete exercise type                                                                                                 |
-| `tests/backend/modules/exercise-types/exerciseTypes.service.test.ts`          | Exercise Types Service > removeType > should throw error when type not found                                                                                      |
 | `tests/backend/modules/exercises/exercise.controller.test.ts`                 | Exercise Controller > createExerciseHandler > should create exercise successfully without idempotency                                                             |
 | `tests/backend/modules/exercises/exercise.controller.test.ts`                 | Exercise Controller > createExerciseHandler > should create exercise with idempotency key                                                                         |
 | `tests/backend/modules/exercises/exercise.controller.test.ts`                 | Exercise Controller > createExerciseHandler > should handle admin user                                                                                            |
@@ -1558,28 +1526,6 @@ This section lists all individual test cases organized by test file.
 | `tests/backend/services/tokens.test.ts`                                       | Tokens Service > verifyRefresh > should throw error for expired token                                                                                             |
 | `tests/backend/services/tokens.test.ts`                                       | Tokens Service > verifyRefresh > should throw error for invalid token                                                                                             |
 | `tests/backend/services/tokens.test.ts`                                       | Tokens Service > verifyRefresh > should verify and return refresh token payload                                                                                   |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should calculate calories based on duration                                                       |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should calculate for different weights                                                            |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should handle weight as null                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should handle weight as undefined                                                                 |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should handle zero duration                                                                       |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should round to one decimal place                                                                 |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > duration-based calculation > should use default weight of 70kg when weight is not provided                                     |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should handle very large duration values                                                                          |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should handle very large rep counts                                                                               |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should never return negative values                                                                               |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when duration is null                                                                             |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when duration is undefined                                                                        |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when no metrics are provided                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when reps are provided but sets are not                                                           |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > edge cases > should return 0 when sets are provided but reps are not                                                           |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should calculate calories based on reps and sets when duration is not provided               |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should handle zero load                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should handle zero reps                                                                      |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should prioritize duration over reps/sets                                                    |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should use default load when avg_load_kg is not provided                                     |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should use default load when avg_load_kg is null                                             |
-| `tests/backend/utils/calories.test.ts`                                        | calories > estimateEntryCalories > reps and sets-based calculation > should use default load when avg_load_kg is undefined                                        |
 | `tests/backend/utils/ip-extractor.test.ts`                                    | ip-extractor > extractClientIp > when behind trusted proxy > should fallback to socket address when X-Forwarded-For is invalid                                    |
 | `tests/backend/utils/ip-extractor.test.ts`                                    | ip-extractor > extractClientIp > when behind trusted proxy > should fallback to socket address when X-Forwarded-For is missing                                    |
 | `tests/backend/utils/ip-extractor.test.ts`                                    | ip-extractor > extractClientIp > when behind trusted proxy > should handle IPv6 in X-Forwarded-For                                                                |

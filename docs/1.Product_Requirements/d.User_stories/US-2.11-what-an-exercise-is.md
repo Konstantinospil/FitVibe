@@ -29,7 +29,7 @@ An exercise is a way to move or progress. It has one of four types, a main and a
 - [US-2.11-AC02](../e.Acceptance_Criteria/US-2.11-AC02.md): Vibes and body parts
 - [US-2.11-AC03](../e.Acceptance_Criteria/US-2.11-AC03.md): Find by filter
 - [US-2.11-AC04](../e.Acceptance_Criteria/US-2.11-AC04.md): The new global exercises
-- [US-2.11-AC05](../e.Acceptance_Criteria/US-2.11-AC05.md): Calories without MET
+- [US-2.11-AC05](../e.Acceptance_Criteria/US-2.11-AC05.md): No calories on an exercise
 
 ## Dependencies
 

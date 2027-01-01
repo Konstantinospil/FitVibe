@@ -602,21 +602,23 @@ describeWithTestDatabase("Integration: daily tracking", () => {
       }
       return session.id;
     };
-    const addExercise = async (name: string, type: string, muscle: string | null) => {
-      await db("exercise_types")
-        .insert({ code: type, name: type, description: type })
-        .onConflict("code")
-        .ignore();
+    const addExercise = async (name: string, vibe: string, bodyPart: string | null) => {
       const [row] = await db("exercises")
-        .insert({ name, type_code: type, muscle_group: muscle, tags: "[]", is_public: true })
+        .insert({
+          name,
+          measure: "repetition",
+          main_vibe: vibe,
+          main_body_part: bodyPart,
+          is_public: true,
+        })
         .returning<Array<{ id: string }>>("id");
       return row.id;
     };
 
     it("marks cardio and body areas from completed sets only (US-25.4-AC01)", async () => {
       const squat = await addExercise("Running squat", "strength", "legs");
-      const row = await addExercise("Row", "cardio", "back");
-      const odd = await addExercise("Odd one", "strength", "left toe");
+      const row = await addExercise("Row", "endurance", "back");
+      const odd = await addExercise("Odd one", "strength", null);
       const first = await log(
         [
           { exerciseId: squat, status: "completed" },
@@ -647,27 +649,6 @@ describeWithTestDatabase("Integration: daily tracking", () => {
           bodyAreas: { back: 1 },
         },
       ]);
-    });
-
-    it("leaves a logged fast in its workout, by name, when the exercise goes", async () => {
-      await db("exercise_types")
-        .insert({ code: "regeneration", name: "Regeneration", description: "Recovery" })
-        .onConflict("code")
-        .ignore();
-      await undoFastingExercise(db);
-      const session = await log(
-        [{ exerciseId: FASTING_EXERCISE_ID, status: "completed" }],
-        "2026-01-10T10:00:00Z",
-      );
-      await deleteFastingExercise(db);
-
-      expect(await db("exercises").where({ id: FASTING_EXERCISE_ID })).toEqual([]);
-      const detail = await call("get", `/sessions/${session}`);
-      expect(detail.status).toBe(200);
-      expect(detail.body.exercises[0]).toMatchObject({
-        exercise_id: null,
-        exercise_name: "Intermittent Fasting Window",
-      });
     });
 
     it("keeps a fast running through a workout and out of points (US-25.3-AC04)", async () => {

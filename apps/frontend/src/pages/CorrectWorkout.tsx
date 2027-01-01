@@ -18,6 +18,7 @@ import {
   fieldFor,
   invalidMetric,
   labelKeyFor,
+  setFieldsFor,
   type SetMetricInputs,
 } from "../lib/forms/setMetrics";
 import {
@@ -236,6 +237,7 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, units 
                     )}
                     <SetMetricInputFields
                       inputs={set.inputs}
+                      fields={setFieldsFor(exercise.measure, exercise.timed)}
                       units={{ load: loadUnit, distance: exercise.distanceUnit }}
                       onDistanceUnitChange={(unit) => changeDistanceUnit(exercise, unit)}
                       disabled={!set.done && !set.removable}
@@ -300,12 +302,14 @@ const CorrectionForm: React.FC<CorrectionFormProps> = ({ session: opened, units 
                 exerciseId: exercise.id,
                 name: exercise.name,
                 distanceProfile: exercise.distance_profile,
+                measure: exercise.measure,
                 distanceUnit: distanceUnitFor(
                   { id: exercise.id, profile: exercise.distance_profile },
                   system,
                 ),
                 removable: true,
                 inBlock: false,
+                timed: false,
                 sets: [newSet()],
               },
             ]);

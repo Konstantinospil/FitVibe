@@ -27,7 +27,7 @@ import {
   fieldFor,
   invalidMetric,
   isBlankSet,
-  SET_METRIC_FIELDS,
+  setFieldsFor,
   labelKeyFor,
   toMetricValues,
   type SetMetricInputs,
@@ -57,6 +57,7 @@ type LoggedExercise = {
   exerciseId: string;
   name: string;
   distanceProfile: DistanceExercise["profile"];
+  measure: ExerciseOption["measure"];
   /** Unit of the distances of all its sets; null until the preference is known. */
   distanceUnit: DistanceUnit | null;
   sets: LoggedSet[];
@@ -158,6 +159,7 @@ const Log: React.FC = () => {
         exerciseId: exercise.id,
         name: exercise.name,
         distanceProfile: exercise.distance_profile,
+        measure: exercise.measure,
         distanceUnit: loadUnitReady
           ? distanceUnitFor({ id: exercise.id, profile: exercise.distance_profile }, system)
           : null,
@@ -196,11 +198,10 @@ const Log: React.FC = () => {
   const addSet = (exerciseKey: string) =>
     updateExercise(exerciseKey, (exercise) => {
       const previous = exercise.sets[exercise.sets.length - 1];
-      const values: SetMetricInputs = { ...EMPTY_SET_INPUTS };
-      for (const { metric } of SET_METRIC_FIELDS) {
-        values[metric] = previous?.[metric] ?? "";
-      }
-      return { ...exercise, sets: [...exercise.sets, { key: newKey(), ...values }] };
+      return {
+        ...exercise,
+        sets: [...exercise.sets, { ...EMPTY_SET_INPUTS, ...previous, key: newKey() }],
+      };
     });
 
   const removeSet = (exerciseKey: string, setKey: string) =>
@@ -355,6 +356,7 @@ const Log: React.FC = () => {
                       <div className="set-fields">
                         <SetMetricInputFields
                           inputs={set}
+                          fields={setFieldsFor(exercise.measure)}
                           units={{ load: loadUnit, distance: distanceUnitOf(exercise) }}
                           onDistanceUnitChange={(unit) => changeDistanceUnit(exercise, unit)}
                           loadUnitReady={loadUnitReady}

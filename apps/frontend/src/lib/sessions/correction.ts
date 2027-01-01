@@ -42,11 +42,14 @@ export interface ExerciseDraft {
   exerciseId: string | null;
   name: string;
   distanceProfile: DistanceExercise["profile"];
+  measure: SessionExercise["measure"];
   /** Every set of the exercise has its distance in this unit. */
   distanceUnit: DistanceUnit;
   removable: boolean;
   /** An exercise of a block has one set per round, so none can be added (ADR-046). */
   inBlock: boolean;
+  /** Its sets are rounds of an interval, which have a time (ADR-046). */
+  timed: boolean;
   sets: SetDraft[];
 }
 
@@ -72,9 +75,11 @@ export function correctionDraft(
       exerciseId: exercise.exercise_id ?? null,
       name: exercise.exercise_name || fallbackName,
       distanceProfile: exercise.distance_profile,
+      measure: exercise.measure,
       distanceUnit: units.distance,
       removable: !inBlock && !isPlannedWork(exercise) && !exercise.sets.some(isPlannedWork),
       inBlock,
+      timed: session.blocks?.find(({ id }) => id === exercise.block_id)?.kind === "interval",
       sets: exercise.sets.map((set) => ({
         key: set.id,
         stored: set,

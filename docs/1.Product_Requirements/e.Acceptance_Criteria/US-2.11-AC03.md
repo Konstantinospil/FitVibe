@@ -22,7 +22,9 @@ Integration + component.
 
 ## Evidence Required
 
-Named when the tests are written.
+- `tests/backend/integration/exercise-search.integration.test.ts`
+- `tests/frontend/pages/Library.test.tsx`
+- `tests/frontend/components/BodyMapDialog.test.tsx`
 
 ## Related Artifacts
 

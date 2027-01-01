@@ -33,9 +33,11 @@ export function shouldInlineAsset(filePath: string, content: Buffer): boolean | 
 // one function and import nothing; alone, each was a request of 60 to 130 bytes. The same
 // goes for downloadBlob, which Insights and the consent dialog share, for returnPath,
 // which the sign-in page and the signed-in routes share, and for the paths and names of
-// share links, badges and workouts.
+// share links, badges and workouts, and for the lists of Vibes and body parts (exerciseTerms).
+// The nod icon and the idle scheduler are used by shared components, and the idempotency key
+// by Settings and the live workout: alone, they were requests of 90 to 300 bytes.
 const SHARED_SMALL_MODULES =
-  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/](utils[\\/]downloadBlob|lib[\\/](auth[\\/]returnPath|badges[\\/]badgeText|social[\\/]shareLinks|measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/](plannedStart|sessionPaths)))\.)/;
+  /[\\/]((src[\\/](components|contexts|hooks|layouts|constants|lib[\\/](math|units))|node_modules[\\/].*lucide-react)[\\/]|src[\\/](exerciseTerms|assets[\\/]nod(_dark)?|utils[\\/](downloadBlob|idempotency|idleScheduler)|lib[\\/](auth[\\/]returnPath|badges[\\/]badgeText|social[\\/]shareLinks|measurements[\\/]queryKey|feed[\\/]feedQuery|scheduling[\\/]calendarQuery|sessions[\\/](plannedStart|sessionPaths)))\.)/;
 // Small modules that import training or media libraries (set metrics,
 // photo helpers, the exercise catalogue, the tracking and share link APIs) stay out of it, so their imports are not
 // downloaded on every page. Grouped there, they pushed public and signed-in pages
@@ -52,9 +54,10 @@ const ACCOUNT_FORM_MODULES =
 
 // The query and mutation hooks and the pages' data settings, which every signed-in page
 // needs at start-up. Without a group, Rolldown splits them by which pages use which hook,
-// and each split costs all of these pages a request before their largest paint.
+// and each split costs all of these pages a request before their largest paint. The signed-in
+// user's id belongs here too: it uses these hooks and the API client every page has anyway.
 const PAGE_DATA_MODULES =
-  /[\\/](src[\\/]config[\\/]trainingSurfaces|@tanstack[\\/](react-query|query-core)[\\/].*[\\/](useQuery|useBaseQuery|useMutation|queryObserver|mutationObserver|suspense|errorBoundaryUtils|IsRestoringProvider|QueryErrorResetBoundary))\./;
+  /[\\/](src[\\/](config[\\/]trainingSurfaces|lib[\\/]auth[\\/]useCurrentUserId)|@tanstack[\\/](react-query|query-core)[\\/].*[\\/](QueryClientProvider|useQuery|useBaseQuery|useMutation|queryObserver|mutationObserver|suspense|errorBoundaryUtils|IsRestoringProvider|QueryErrorResetBoundary))\./;
 
 // The Vibe level format, the Vibeform API and the base form codes, which Dashboard,
 // Insights and Settings share in different pairs: one request instead of a tiny one each.
@@ -297,7 +300,9 @@ export default defineConfig(async () => {
                       name: "workout-editing",
                       test: WORKOUT_EDITING_MODULES,
                       minShareCount: 2,
-                      maxModuleSize: 4096,
+                      // Room for the set fields (lib/forms/setMetrics): left out, they
+                      // become a chunk that imports this one and is imported by it.
+                      maxModuleSize: 8192,
                     },
                     {
                       name: "account-forms",

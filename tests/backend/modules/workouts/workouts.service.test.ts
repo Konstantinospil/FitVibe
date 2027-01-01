@@ -83,6 +83,7 @@ describe("workouts service (ADR-052)", () => {
       expect(result.workout).toEqual({
         id: "workout-1",
         name: "Leg day",
+        description: null,
         visibility: "private",
         owner: { id: OWNER, username: "owner", displayName: "Owner" },
         isOwner: true,
@@ -250,6 +251,7 @@ describe("workouts service (ADR-052)", () => {
           typeCode: "strength",
           blockId: null,
           distanceProfile: null,
+          measure: null,
           sets: [
             { order: 1, planned: null },
             { order: 2, planned: { reps: 5 } },
@@ -262,6 +264,7 @@ describe("workouts service (ADR-052)", () => {
           typeCode: null,
           blockId: null,
           distanceProfile: null,
+          measure: null,
           sets: [],
         },
       ]);

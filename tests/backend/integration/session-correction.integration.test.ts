@@ -68,10 +68,6 @@ describeWithTestDatabase("Integration: correcting a finished workout (US-5.7)", 
     await truncateAll();
     await ensureRolesSeeded();
     athlete = await signInNewAthlete(app, "correct");
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     [squat, press] = [uuidv4(), uuidv4()];
     await db("exercises").insert(
       [
@@ -79,7 +75,8 @@ describeWithTestDatabase("Integration: correcting a finished workout (US-5.7)", 
         { id: press, name: "Bench Press" },
       ].map((row) => ({
         ...row,
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: athlete.userId,
         is_public: false,
       })),

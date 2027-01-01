@@ -234,32 +234,6 @@ const ROUTES = {
     },
   ],
 
-  // Exercises
-  "get /exercise-types": [
-    "Exercises",
-    "List exercise types",
-    { ...PUBLIC, query: { locale: string } },
-  ],
-  "get /exercise-types/{code}": ["Exercises", "Get an exercise type", PUBLIC],
-  "post /exercise-types": [
-    "Exercises",
-    "Create an exercise type",
-    { ...ADMIN, body: ref("CreateExerciseTypeRequest"), status: 201 },
-  ],
-  "patch /exercise-types/{code}": [
-    "Exercises",
-    "Change an exercise type",
-    {
-      ...ADMIN,
-      body: body({ "name?": text(100, 3), "description?": { type: "string", maxLength: 255 } }),
-    },
-  ],
-  "delete /exercise-types/{code}": [
-    "Exercises",
-    "Delete an exercise type",
-    { ...ADMIN, status: 204 },
-  ],
-
   // Sessions
   "get /sessions/{id}": ["Sessions", "Get one of the caller's workouts"],
   "post /sessions/{id}/clone": [

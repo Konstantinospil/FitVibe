@@ -4,7 +4,6 @@ import { jest } from "@jest/globals";
 import { seed as seedRoles } from "../../../../apps/backend/src/db/seeds/001_roles.js";
 import { seed as seedGenders } from "../../../../apps/backend/src/db/seeds/002_genders.js";
 import { seed as seedFitnessLevels } from "../../../../apps/backend/src/db/seeds/003_fitness_levels.js";
-import { seed as seedExerciseTypes } from "../../../../apps/backend/src/db/seeds/004_exercise_types.js";
 import { seed as seedUsers } from "../../../../apps/backend/src/db/seeds/005_users.js";
 import { seed as seedProfiles } from "../../../../apps/backend/src/db/seeds/Demo Data/006_profiles.js";
 import { seed as seedUserContacts } from "../../../../apps/backend/src/db/seeds/Demo Data/007_user_contacts.js";
@@ -132,14 +131,6 @@ describe("database seed modules", () => {
       sampleMatcher: { code: "intermediate" },
     },
     {
-      name: "exercise types",
-      seedFn: seedExerciseTypes,
-      table: "exercise_types",
-      conflict: "code",
-      strategy: "merge",
-      sampleMatcher: { code: "strength" },
-    },
-    {
       name: "users",
       seedFn: seedUsers,
       table: "users",
@@ -183,20 +174,14 @@ describe("database seed modules", () => {
       strategy: "ignore",
       assertInsert: (rows) => {
         expect(rows).toHaveLength(GLOBAL_EXERCISE_COUNT);
-        const byType = new Map<string, number>();
-        for (const row of rows as Array<{ type_code: string }>) {
-          byType.set(row.type_code, (byType.get(row.type_code) ?? 0) + 1);
-        }
-        for (const code of [
-          "strength",
-          "agility",
-          "endurance",
-          "explosivity",
-          "intelligence",
-          "regeneration",
-        ]) {
-          // Regeneration lost the fasting exercise (ADR-065).
-          expect(byType.get(code)).toBe(code === "regeneration" ? 49 : 50);
+        const names = (rows as Array<{ name: string }>).map(({ name }) => name.toLowerCase());
+        expect(new Set(names).size).toBe(names.length);
+        expect(names).toEqual(
+          expect.arrayContaining(["horseback ride", "elliptical", "cloud hands"]),
+        );
+        // Whole practices are workouts; the list holds their movements (ADR-085).
+        for (const practice of ["yoga nidra", "tai chi", "qigong"]) {
+          expect(names).not.toContain(practice);
         }
       },
     },
@@ -222,11 +207,11 @@ describe("database seed modules", () => {
       conflict: "id",
       strategy: "ignore",
       assertInsert: (rows) => {
-        const compound = (rows as Array<{ id: string; tags?: string }>).find(
-          (entry) => entry.id === "77777777-7777-4777-8777-777777777777",
-        ) as { tags: string };
-        expect(typeof compound.tags).toBe("string");
-        expect(JSON.parse(compound.tags)).toContain("compound");
+        expect(rows).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ name: "Back Squat", equipment: ["barbell"] }),
+          ]),
+        );
       },
     },
     {

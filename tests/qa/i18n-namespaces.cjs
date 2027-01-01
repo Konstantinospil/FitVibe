@@ -18,6 +18,7 @@ const NAMESPACES = [
   "trackingConsent",
   "progressPhotos",
   "correctWorkout",
+  "exerciseLibrary",
   "legalConsent",
 ];
 

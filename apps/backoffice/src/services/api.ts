@@ -1,5 +1,12 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
-import type { DistanceProfile, UserStatus } from "@fitvibe/contracts";
+import type {
+  BodyPart,
+  DistanceProfile,
+  Equipment,
+  ExerciseMeasure,
+  UserStatus,
+  VibeCode,
+} from "@fitvibe/contracts";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 
@@ -736,20 +743,18 @@ export const DISTANCE_PROFILES: readonly DistanceProfile[] = ["route", "pool", "
 export interface GlobalExercise {
   id: string;
   name: string;
-  type_code: string | null;
-  muscle_group: string | null;
-  equipment: string | null;
-  tags: string[];
+  measure: ExerciseMeasure;
+  main_vibe: VibeCode;
+  second_vibe: VibeCode | null;
+  main_body_part: BodyPart | null;
+  auxiliary_body_part: BodyPart | null;
+  equipment: Equipment[];
   description_en: string | null;
-  met_value: number | null;
-  seconds_per_rep: number | null;
   distance_profile: DistanceProfile | null;
   archived_at: string | null;
 }
 
-export type GlobalExerciseRequest = Omit<GlobalExercise, "id" | "type_code" | "archived_at"> & {
-  type_code: string;
-};
+export type GlobalExerciseRequest = Omit<GlobalExercise, "id" | "archived_at">;
 
 export interface GlobalExerciseQuery {
   q?: string;
@@ -762,11 +767,6 @@ const EXERCISES_PATH = "/api/v1/exercises";
 
 /** Exercises without an owner, which every athlete can use (US-2.4). */
 export const globalExercisesApi = {
-  types: async () => {
-    const response =
-      await apiClient.get<Array<{ code: string; name: string }>>("/api/v1/exercise-types");
-    return response.data;
-  },
   list: async (query: GlobalExerciseQuery) => {
     const response = await apiClient.get<{ data: GlobalExercise[]; total: number }>(
       EXERCISES_PATH,

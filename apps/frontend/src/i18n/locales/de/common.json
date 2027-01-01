@@ -693,12 +693,14 @@
     },
     "filters": {
       "search": "Übungen suchen",
-      "type": "Typ",
-      "allTypes": "Alle Typen",
-      "muscleGroup": "Körperbereich",
+      "measure": "Typ",
+      "allMeasures": "Alle Typen",
+      "vibe": "Vibe",
+      "allVibes": "Alle Vibes",
+      "bodyArea": "Körperbereich",
+      "allAreas": "Alle Bereiche",
       "equipment": "Ausrüstung",
-      "tags": "Tags",
-      "allAreas": "Alle Bereiche"
+      "allEquipment": "Jede Ausrüstung"
     },
     "states": {
       "loading": "Übungen werden geladen…",
@@ -718,34 +720,11 @@
       "description": "{{name}} archivieren? Die Übung verschwindet aus aktiven Auswahllisten, bleibt aber im Verlauf erhalten.",
       "error": "Die Übung konnte nicht archiviert werden."
     },
-    "creator": {
-      "titleCreate": "Übung erstellen",
-      "titleEdit": "Übung bearbeiten",
-      "description": "Eine eigene Übung erstellen oder aktualisieren.",
-      "fields": {
-        "name": "Name",
-        "type": "Typ",
-        "selectType": "Typ auswählen",
-        "muscleGroup": "Primäre Muskelgruppe",
-        "equipment": "Ausrüstung",
-        "tags": "Tags",
-        "tagsPlaceholder": "kraft, langhantel, beine",
-        "description": "Beschreibung",
-        "public": "Diese Übung öffentlich machen",
-        "metValue": "MET-Wert",
-        "secondsPerRep": "Sekunden pro Wiederholung"
-      },
-      "errors": {
-        "required": "Name und Typ sind erforderlich.",
-        "create": "Die Übung konnte nicht erstellt werden.",
-        "update": "Die Übung konnte nicht aktualisiert werden.",
-        "types": "Übungstypen konnten nicht geladen werden."
-      }
-    },
     "workouts": {
       "scopeLabel": "Workouts anzeigen",
       "scope": {
         "mine": "Meine Workouts",
+        "global": "Global",
         "public": "Öffentlich"
       },
       "visibility": {
@@ -769,7 +748,8 @@
         "error": "Die Workouts konnten nicht geladen werden.",
         "empty": {
           "mine": "Noch keine gespeicherten Workouts. Öffne eine deiner Einheiten und wähle Als Workout speichern.",
-          "public": "Noch keine öffentlichen Workouts."
+          "public": "Noch keine öffentlichen Workouts.",
+          "global": "Es gibt noch keine globalen Workouts."
         }
       },
       "details": {

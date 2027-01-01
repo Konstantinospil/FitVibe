@@ -1,3 +1,5 @@
+import type { ExerciseMeasure } from "@fitvibe/contracts";
+import { MEASURE_METRICS, type MeasuredMetric } from "@fitvibe/ui/exercise-form";
 import { optionalNonNegativeNumber } from "./numberInput";
 import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { fromStoredMetres, toStoredMetres, type DistanceUnit } from "../units/distance";
@@ -54,6 +56,29 @@ export const SET_METRIC_FIELDS: readonly SetMetricField[] = [
     resultOnly: true,
   },
 ];
+
+const MEASURED_METRICS = new Set<SetMetric>(Object.values(MEASURE_METRICS).flat());
+
+/**
+ * The fields that suit an exercise: what its measure can hold, and effort and heart rate
+ * for every one (ADR-085). `timed` sets belong to an interval, whose rounds have a time
+ * whatever the exercise measures. All fields for an exercise that no longer exists.
+ */
+export function setFieldsFor(
+  measure: ExerciseMeasure | null | undefined,
+  timed = false,
+): readonly SetMetricField[] {
+  if (!measure) {
+    return SET_METRIC_FIELDS;
+  }
+  const own: readonly MeasuredMetric[] = MEASURE_METRICS[measure];
+  return SET_METRIC_FIELDS.filter(
+    ({ metric }) =>
+      !MEASURED_METRICS.has(metric) ||
+      own.some((item) => item === metric) ||
+      (timed && metric === "duration_sec"),
+  );
+}
 
 export const EMPTY_SET_INPUTS: SetMetricInputs = {
   reps: "",

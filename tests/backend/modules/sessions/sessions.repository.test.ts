@@ -37,6 +37,7 @@ function createMockQueryBuilder(defaultValue: unknown = []) {
   return builder;
 }
 
+jest.mock("../../../../apps/backend/src/modules/sessions/sessions.measure.js");
 jest.mock("../../../../apps/backend/src/db/connection.js", () => {
   const mockDbFunction = jest.fn((table: string) => {
     if (!queryBuilders[table]) {

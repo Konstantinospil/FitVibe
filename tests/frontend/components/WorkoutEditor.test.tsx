@@ -52,11 +52,14 @@ const exerciseResponse: api.ExercisesListResponse = {
     {
       id: "exercise-1",
       name: "Push up",
-      type_code: "strength",
       owner_id: null,
-      muscle_group: null,
-      equipment: null,
-      tags: [],
+      measure: "repetition",
+      main_vibe: "strength",
+      second_vibe: null,
+      main_body_part: null,
+      auxiliary_body_part: null,
+      equipment: [],
+      distance_profile: null,
       is_public: true,
       description_en: null,
       description_de: null,
@@ -135,7 +138,7 @@ describe("WorkoutEditor", () => {
 
     fireEvent.click(addButton);
 
-    await screen.findByLabelText("workoutEditor.fields.repetitions");
+    await screen.findByLabelText("workoutEditor.fields.exertion");
   };
 
   it("creates a planned session using canonical session fields", async () => {
@@ -622,8 +625,13 @@ describe("WorkoutEditor", () => {
   });
 
   it("plans a distance-based exercise without repetitions or duration", async () => {
+    mockedApi.listExercises.mockResolvedValue({
+      ...exerciseResponse,
+      data: [{ ...exerciseResponse.data[0], measure: "distance_duration" }],
+    });
     renderEditor();
     await addExercise();
+    expect(screen.queryByLabelText("workoutEditor.fields.repetitions")).toBeNull();
 
     fireEvent.change(screen.getByLabelText("logSurface.fields.distanceAmount"), {
       target: { value: "5000" },
@@ -715,9 +723,9 @@ describe("WorkoutEditor", () => {
     fireEvent.change(screen.getByLabelText("workoutEditor.fields.weight"), {
       target: { value: "" },
     });
-    fireEvent.change(screen.getByLabelText("workoutEditor.fields.duration"), {
-      target: { value: "not-a-number" },
-    });
+    // Repetitions have no time or distance (US-2.11-AC01).
+    expect(screen.queryByLabelText("workoutEditor.fields.duration")).toBeNull();
+    expect(screen.queryByLabelText("logSurface.fields.distanceAmount")).toBeNull();
     fireEvent.change(screen.getByLabelText("workoutEditor.fields.exertion"), {
       target: { value: "" },
     });

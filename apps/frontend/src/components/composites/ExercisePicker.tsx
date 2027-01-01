@@ -9,7 +9,7 @@ import { TRAINING_DATA_CONFIG } from "../../config/trainingSurfaces";
 import { logger } from "../../utils/logger";
 import { RetryErrorPanel } from "./StatusPanel";
 
-export type ExerciseOption = Pick<Exercise, "id" | "name" | "distance_profile">;
+export type ExerciseOption = Pick<Exercise, "id" | "name" | "distance_profile" | "measure">;
 
 /**
  * Searchable exercise catalogue shared by every surface that adds exercises to a

@@ -1,17 +1,9 @@
-/** Muscle groups of the exercise catalogue, in the order that breaks ties; the server uses the same. */
-export const BODY_AREAS = [
-  "chest",
-  "back",
-  "shoulders",
-  "arms",
-  "core",
-  "legs",
-  "full_body",
-] as const;
-export type BodyArea = (typeof BODY_AREAS)[number];
+import type { BodyPart } from "@fitvibe/contracts";
+import { BODY_PARTS } from "@fitvibe/ui";
 
-export const isBodyArea = (value: string): value is BodyArea =>
-  (BODY_AREAS as readonly string[]).includes(value);
+/** Body parts an exercise trains, in the order that breaks ties. */
+export const BODY_AREAS = BODY_PARTS;
+export type BodyArea = BodyPart;
 
 /** Text key of an area's name. */
 export const bodyAreaNameKey = (area: string) => `calendarSurface.marks.areas.${area}.name`;

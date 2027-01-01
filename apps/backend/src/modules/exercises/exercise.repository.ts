@@ -7,32 +7,27 @@ const exerciseColumns = () => [
   "id",
   "owner_id",
   "name",
-  "type_code",
-  "muscle_group",
+  "measure",
+  "main_vibe",
+  "second_vibe",
+  "main_body_part",
+  "auxiliary_body_part",
   "equipment",
-  "tags",
   "is_public",
   db.raw("description as description_en"),
   db.raw("NULL as description_de"),
-  "met_value",
-  "seconds_per_rep",
   "distance_profile",
   "created_at",
   "updated_at",
   "archived_at",
 ];
 
-const toNumber = (value: unknown) => (value === null || value === undefined ? null : Number(value));
-
-/** Postgres returns decimals as text; the API answers with numbers. */
-const toExercise = (row: Exercise): Exercise => ({
-  ...row,
-  met_value: toNumber(row.met_value),
-  seconds_per_rep: toNumber(row.seconds_per_rep),
-});
-
-/** The driver would send a list as a Postgres array, which a jsonb column rejects. */
-const toTagsColumn = (tags: string[]) => JSON.stringify(tags);
+/** Values of the main column first, then those that only have it as their second one. */
+interface MainOrSecond {
+  main: string;
+  second: string;
+  value: string;
+}
 
 function applyOwnershipFilter(
   query: Knex.QueryBuilder<Exercise, Exercise[]>,
@@ -61,14 +56,14 @@ export async function listExercises(
 ): Promise<PaginatedResult<Exercise>> {
   const {
     q,
-    type_code,
+    measure,
+    vibe,
+    body_part,
+    equipment,
     include_archived,
     limit = 20,
     offset = 0,
     owner_id,
-    muscle_group,
-    equipment,
-    tags,
     is_public,
   } = queryParams;
 
@@ -78,20 +73,26 @@ export async function listExercises(
   if (!include_archived) {
     baseQuery.whereNull("archived_at");
   }
-  if (type_code) {
-    baseQuery.andWhere("type_code", type_code);
+  if (measure) {
+    baseQuery.andWhere("measure", measure);
   }
-  if (muscle_group) {
-    baseQuery.andWhereILike("muscle_group", `%${muscle_group}%`);
+  const ranked: MainOrSecond[] = [];
+  if (vibe) {
+    ranked.push({ main: "main_vibe", second: "second_vibe", value: vibe });
+  }
+  if (body_part) {
+    ranked.push({ main: "main_body_part", second: "auxiliary_body_part", value: body_part });
+  }
+  for (const { main, second, value } of ranked) {
+    baseQuery.andWhere((match) => {
+      void match.where(main, value).orWhere(second, value);
+    });
   }
   if (equipment) {
-    baseQuery.andWhereILike("equipment", `%${equipment}%`);
+    baseQuery.andWhereRaw("equipment @> ARRAY[?]::text[]", [equipment]);
   }
   if (typeof is_public === "boolean") {
     baseQuery.andWhere("is_public", is_public);
-  }
-  if (tags && tags.length) {
-    baseQuery.andWhereRaw("tags @> ?", [JSON.stringify(tags)]);
   }
   if (q) {
     baseQuery.andWhere(function () {
@@ -102,18 +103,17 @@ export async function listExercises(
   const totalRow = await baseQuery.clone().count<{ count: string }[]>("* as count");
   const total = totalRow.length ? parseInt(totalRow[0].count, 10) : 0;
 
-  const data = await baseQuery
-    .clone()
-    .select(exerciseColumns())
-    .orderBy("name")
-    .limit(limit)
-    .offset(offset);
+  const page = baseQuery.clone().select(exerciseColumns());
+  for (const { main, value } of ranked) {
+    page.orderByRaw("(??) IS NOT DISTINCT FROM ? DESC", [main, value]);
+  }
+  const data = await page.orderBy("name").limit(limit).offset(offset);
 
-  return { data: (data as unknown as Exercise[]).map(toExercise), total, limit, offset };
+  return { data: data as unknown as Exercise[], total, limit, offset };
 }
 
 export async function getExercise(id: string, scopeUserId: string) {
-  const row = await db<Exercise>("exercises")
+  return db<Exercise>("exercises")
     .where({ id })
     .whereNull("archived_at")
     .andWhere((builder) => {
@@ -121,23 +121,20 @@ export async function getExercise(id: string, scopeUserId: string) {
     })
     .select(exerciseColumns())
     .first<Exercise | undefined>();
-  return row ? toExercise(row) : undefined;
 }
 
 export async function getExerciseRaw(id: string) {
-  const row = await db<Exercise>("exercises")
+  return db<Exercise>("exercises")
     .where({ id })
     .select(exerciseColumns())
     .first<Exercise | undefined>();
-  return row ? toExercise(row) : undefined;
 }
 
 export async function createExercise(row: Exercise) {
-  const { description_en, description_de, tags, ...rest } = row;
+  const { description_en, description_de, ...rest } = row;
   void description_de;
   return db("exercises").insert({
     ...rest,
-    tags: toTagsColumn(tags),
     description: description_en,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -146,14 +143,11 @@ export async function createExercise(row: Exercise) {
 }
 
 export async function updateExercise(id: string, updates: Partial<Exercise>) {
-  const { description_en, description_de, tags, ...rest } = updates;
+  const { description_en, description_de, ...rest } = updates;
   void description_de;
   const patch: Record<string, unknown> = { ...rest, updated_at: new Date().toISOString() };
   if (description_en !== undefined) {
     patch.description = description_en;
-  }
-  if (tags !== undefined) {
-    patch.tags = toTagsColumn(tags);
   }
   return db("exercises").where({ id }).update(patch);
 }
@@ -163,4 +157,9 @@ export async function archiveExercise(id: string) {
     archived_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   });
+}
+
+/** Whether a workout, planned or done, holds the exercise. */
+export async function isExerciseUsed(id: string): Promise<boolean> {
+  return Boolean(await db("session_exercises").where({ exercise_id: id }).first("id"));
 }

@@ -427,9 +427,9 @@ test("[E2E-SMOKE-012] athlete creates personal exercise and finds it after reloa
   const form = modal.locator("#exercise-creator-form");
   const name = `Smoke movement ${Date.now()}`;
   await form.getByRole("textbox").first().fill(name);
-  const typeSelect = form.getByRole("combobox").first();
-  await expect.poll(async () => typeSelect.locator("option").count()).toBeGreaterThan(1);
-  await typeSelect.selectOption({ index: 1 });
+  // A type and a main Vibe are required (US-2.11).
+  await form.getByRole("combobox", { name: "Type", exact: true }).selectOption("repetition");
+  await form.getByRole("combobox", { name: "Main Vibe" }).selectOption("strength");
   const create = observeMutation(page, "POST", "/api/v1/exercises");
   await modal.getByRole("button", { name: /^save$/i }).click();
   await expect(modal).not.toBeVisible();

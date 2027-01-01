@@ -30,7 +30,7 @@ Exercises, workouts and programs are saved in the [Library](./library.md). Sessi
 | Long ride            | 20 km at 150 W or 150 bpm | None        | Distance grows |
 | Easy ride (ride-out) | 5 km                      | None        | Stays the same |
 
-Its description says "Ride in Zone 2 for the entire duration", and the app adds the estimated calories.
+Its description says "Ride in Zone 2 for the entire duration".
 
 ## Decisions by the product owner
 
@@ -100,8 +100,7 @@ Proposed with the design and accepted by the product owner on 30 December 2026.
 
 ### Calories
 
-- Calories are estimated for the athlete who is looking, never stored in the workout.
-- They are worked out from the exercise's type, the speed or effort, the time and the body weight ([ADR-085](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-085-what-an-exercise-is.md)). An exercise with only a distance needs a planned time or speed.
+- The planner shows none. Calories are too individual for a plan, so only a finished workout has them (decided 2027-01-01, [ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)).
 
 ### Photos and videos
 

@@ -1,6 +1,6 @@
 # Exercises
 
-**Status:** Definition decided on 2026-12-30 and 2026-12-31. The body map is built in its own pull request; the rest is not built yet  
+**Status:** Built. The exercise list is provisional  
 **Last checked against the app:** 2026-12-31 (2.6.1)  
 **Requirements:** [FR-010](../1.Product_Requirements/a.Requirements/FR-010-exercise-library.md)  
 **Stories:** [US-2.7](../1.Product_Requirements/d.User_stories/US-2.7-exercise-photos-and-instructions.md), [US-2.8](../1.Product_Requirements/d.User_stories/US-2.8-public-exercises-and-reports.md), [US-2.10](../1.Product_Requirements/d.User_stories/US-2.10-editors-that-fit-the-exercise.md), [US-2.11](../1.Product_Requirements/d.User_stories/US-2.11-what-an-exercise-is.md)  
@@ -27,6 +27,8 @@ An exercise is a way to move or progress. It is the smallest unit of training: w
 12. The **second Vibe counts half** as much as the main one.
 13. The **body map** is built, with FitVibe's own drawing that can be tapped.
 14. The exercise list is **provisionally accepted**. Trainers and legal officers are consulted later.
+15. The list has **400 exercises**, also from activities that fitness trackers and komoot record. 14 more came with the global workouts, which need them.
+16. **Yoga Nidra, Tai Chi and Qigong are workouts.** Their movements are exercises.
 
 ## Screens
 
@@ -50,6 +52,8 @@ The form for a new exercise is in the [Library](./library.md).
 
 Sets, rest and effort can be set for every type. Three games of chess are three sets, and each one is completed or not. Speed is worked out when both distance and time are set.
 
+In an interval, every round has the interval's work time, also for repetitions.
+
 ## Fields
 
 | Field                   | Values                                                                                            | Required |
@@ -60,11 +64,11 @@ Sets, rest and effort can be set for every type. Three games of chess are three 
 | Second Vibe             | Another of the six                                                                                | No       |
 | Main body part          | Legs, core, arms, back, shoulders, chest, whole body                                              | No       |
 | Auxiliary body part     | The same list                                                                                     | No       |
-| Equipment               | One or more of 30 values                                                                          | No       |
+| Equipment               | One or more of 33 values                                                                          | No       |
 | Description             | Up to 2,000 characters                                                                            | No       |
 | Instructions and photos | See [US-2.7](../1.Product_Requirements/d.User_stories/US-2.7-exercise-photos-and-instructions.md) | No       |
 
-Equipment values: backpack, balance gear, band, barbell, bench, bike, boat or board, box, cable, cardio machine, climbing wall, dumbbell, foam roller or ball, game or puzzle, kettlebell, ladder or cones, machine, medicine ball, parallel bars, poles, pull-up bar, rings, skipping rope, skis or skates, sled, sports gear, strongman gear, trap bar, wall or obstacle, water gear.
+Equipment values: backpack, balance gear, band, barbell, bench, bike, boat or board, box, cable, cardio machine, climbing gear, climbing wall, dumbbell, foam roller or ball, game or puzzle, horse, kettlebell, ladder or cones, machine, medicine ball, parallel bars, poles, pull-up bar, rings, skipping rope, skis or skates, sled, sports gear, strongman gear, trap bar, wall or obstacle, water gear, wheelchair.
 
 ## Finding an exercise
 
@@ -87,22 +91,45 @@ Its terms don't allow copying texts, pictures or the muscle map into another pro
 
 ## The new exercise list
 
-The 299 global exercises become 249. The full list with every change is with the product owner until US-2.11 is built. It is provisional until a trainer has reviewed it.
+There are 414 global exercises: the 400 of 31 December 2026, and 14 that the [global workouts](./library.md#global-workouts) need. The list is provisional until a trainer has reviewed it.
 
-| What happens      | Number | Example                                                                |
-| ----------------- | ------ | ---------------------------------------------------------------------- |
-| Kept              | 160    | Leg Press                                                              |
-| Renamed           | 70     | Kayaking is now Kayak                                                  |
-| Merged            | 49     | Easy Run, Tempo Run 5K, Long Run and Run 10K become Run                |
-| Becomes a workout | 16     | Interval Run 400m                                                      |
-| Removed           | 4      | Sauna Session                                                          |
-| New               | 5      | Treadmill Run, Jigsaw Puzzle, Upward-Facing Dog, Warrior I, Warrior II |
+| What happened to the 299      | Number | Example                                              |
+| ----------------------------- | ------ | ---------------------------------------------------- |
+| Kept                          | 159    | Leg Press                                            |
+| Renamed                       | 68     | Kayaking is now Kayak                                |
+| Merged                        | 48     | Easy Run, Tempo Run 5K, Long Run and Run 10K are Run |
+| Is a workout, not an exercise | 20     | Interval Run 400m, Yoga Nidra, Tai Chi Slow Form     |
+| Removed                       | 4      | Sauna Session                                        |
 
-By type: 109 repetition, 72 duration, 43 distance/duration, 25 result. Skipping rope is measured by time, and ladder and cone drills by repetitions, because a yes or no would say too little about them. The second Vibes and body parts are proposals until a trainer has reviewed them.
+159 exercises are new:
+
+| Area                   | Examples                                                     |
+| ---------------------- | ------------------------------------------------------------ |
+| Riding                 | Horseback Ride, Rising Trot, Canter, Horse Jump              |
+| Water                  | Sculling, Sweep Rowing, Canoe, Snorkel                       |
+| Machines               | Backward Elliptical, Ski Erg, Recumbent Bike                 |
+| Snow and mountains     | Alpine Ski, Snowshoe Hike, Via Ferrata                       |
+| Team and racket sports | Soccer, Tennis, Ice Hockey, measured by time                 |
+| Tai Chi and Qigong     | Cloud Hands, Separate Heaven and Earth, Standing Like a Tree |
+| Yoga and Pilates       | Single poses and movements                                   |
+| Track and field        | Javelin Throw, Hurdle Run                                    |
+
+By type: 165 repetition, 124 duration, 98 distance/duration, 27 result. Skipping rope is measured by time, and ladder and cone drills by repetitions, because a yes or no would say too little about them. The second Vibes and body parts are proposals until a trainer has reviewed them.
+
+**Sources:** the activity lists of Garmin, Apple Watch, Suunto and komoot, looked at on 31 December 2026. Only names of activities were compared; no texts were copied. Left out are motor sports, hunting, fishing and gaming. Activities made of several movements, such as HIIT, triathlon or a yoga class, are workouts.
 
 ## What's built
 
-Only the body map, in its own pull request: on the Library's Exercises tab, it filters by today's muscle groups. Nothing else is built. Today, an exercise has one of 24 types, a muscle group, equipment and tags as free text, and a MET value. See [Library](./library.md), "Rules today".
+- The definition, the four filters with the body map, and the forms in the athlete app and the Backoffice.
+- The workout editor, the Log, the live workout and corrections ask only for values that fit the type. The server refuses others.
+- The second Vibe counts half in points and Vibe levels.
+- An update of FitVibe empties the Library once and then loads the global exercises and workouts. Finished sessions keep the names of their exercises.
+
+Not built:
+
+- **Calories** of a finished workout ([#338](https://github.com/Konstantinospil/FitVibe/issues/338)). An exercise or a plan never has any ([ADR-086](../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-086-global-workouts-and-calories.md)). It is open where the number comes from.
+- 9 of the 20 former exercises that are workouts: Obstacle Flow Line, Assault Bike Intervals, Circuit Cardio 30 min, Contrast Squat Jump, Yin Yoga Session, Restorative Yoga, Wrist Mobility Flow, Neck Release Sequence and Gentle Pilates Flow.
+- Instructions, photos and the other ideas from MuscleWiki.
 
 ## Before release
 

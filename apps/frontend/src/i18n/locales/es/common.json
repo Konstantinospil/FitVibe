@@ -693,12 +693,14 @@
     },
     "filters": {
       "search": "Buscar ejercicios",
-      "type": "Tipo",
-      "allTypes": "Todos los tipos",
-      "muscleGroup": "Zona del cuerpo",
+      "measure": "Tipo",
+      "allMeasures": "Todos los tipos",
+      "vibe": "Vibe",
+      "allVibes": "Todas las Vibes",
+      "bodyArea": "Zona del cuerpo",
+      "allAreas": "Todas las zonas",
       "equipment": "Equipamiento",
-      "tags": "Etiquetas",
-      "allAreas": "Todas las zonas"
+      "allEquipment": "Todo el equipamiento"
     },
     "states": {
       "loading": "Cargando ejercicios…",
@@ -718,34 +720,11 @@
       "description": "¿Archivar {{name}}? Desaparecerá de los selectores activos, pero permanecerá en el historial.",
       "error": "No se pudo archivar el ejercicio."
     },
-    "creator": {
-      "titleCreate": "Crear ejercicio",
-      "titleEdit": "Editar ejercicio",
-      "description": "Crea o actualiza uno de tus ejercicios.",
-      "fields": {
-        "name": "Nombre",
-        "type": "Tipo",
-        "selectType": "Selecciona un tipo",
-        "muscleGroup": "Grupo muscular principal",
-        "equipment": "Equipamiento",
-        "tags": "Etiquetas",
-        "tagsPlaceholder": "fuerza, barra, piernas",
-        "description": "Descripción",
-        "public": "Hacer público este ejercicio",
-        "metValue": "Valor MET",
-        "secondsPerRep": "Segundos por repetición"
-      },
-      "errors": {
-        "required": "El nombre y el tipo son obligatorios.",
-        "create": "No se pudo crear el ejercicio.",
-        "update": "No se pudo actualizar el ejercicio.",
-        "types": "No se pudieron cargar los tipos de ejercicio."
-      }
-    },
     "workouts": {
       "scopeLabel": "Mostrar entrenamientos",
       "scope": {
         "mine": "Mis entrenamientos",
+        "global": "Globales",
         "public": "Públicos"
       },
       "visibility": {
@@ -769,7 +748,8 @@
         "error": "No se pudieron cargar los entrenamientos.",
         "empty": {
           "mine": "Aún no tienes entrenamientos guardados. Abre una de tus sesiones y elige Guardar como entrenamiento.",
-          "public": "Aún no hay entrenamientos públicos."
+          "public": "Aún no hay entrenamientos públicos.",
+          "global": "Todavía no hay entrenamientos globales."
         }
       },
       "details": {

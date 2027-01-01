@@ -2,7 +2,8 @@ import type { Knex } from "knex";
 import { logger } from "../../config/logger.js";
 import { db } from "../../db/connection.js";
 import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
-import type { DistanceProfile } from "@fitvibe/contracts";
+import type { DistanceProfile, ExerciseMeasure } from "@fitvibe/contracts";
+import { assertSetsFitMeasure } from "./sessions.measure.js";
 import type { ScheduleWindow } from "./sessions.schedule.js";
 import type {
   PaginatedResult,
@@ -422,6 +423,7 @@ type SessionExerciseRow = {
   exercise_id: string | null;
   exercise_name: string | null; // Snapshot of exercise name
   distance_profile: DistanceProfile | null;
+  measure: ExerciseMeasure | null;
   order_index: number;
   block_id: string | null;
   status: SessionExerciseStatus;
@@ -488,6 +490,7 @@ export async function getSessionWithDetails(
       "se.exercise_id as exercise_id",
       "se.exercise_name as exercise_name",
       "ex.distance_profile as distance_profile",
+      "ex.measure as measure",
       "se.order_index as order_index",
       "se.block_id as block_id",
       "se.status as status",
@@ -579,6 +582,7 @@ export async function getSessionWithDetails(
       exercise_id: row.exercise_id,
       exercise_name: row.exercise_name ?? null,
       distance_profile: row.distance_profile ?? null,
+      measure: row.measure ?? null,
       order_index: row.order_index,
       block_id: row.block_id ?? null,
       status: row.status,
@@ -841,6 +845,7 @@ export async function replaceSessionExercises(
   if (setRows.length) {
     await trx("exercise_sets").insert(setRows);
   }
+  await assertSetsFitMeasure(trx, sessionId);
 }
 
 export async function listSessionSets(sessionId: string, trx?: Knex.Transaction) {
@@ -851,7 +856,7 @@ export async function listSessionSets(sessionId: string, trx?: Knex.Transaction)
       "s.id",
       "e.id as exercise_id",
       "e.name as exercise_name",
-      "e.type_code",
+      "e.main_vibe",
       "s.order_index",
       "s.reps",
       "s.weight_kg",
@@ -872,7 +877,7 @@ export async function listSessionSets(sessionId: string, trx?: Knex.Transaction)
 
 /**
  * Returns completed strength work by body region for service-layer weighting.
- * Core and unknown muscle groups are intentionally neutral. Full-body work is
+ * Core and exercises without a body part are intentionally neutral. Full-body work is
  * kept separate so the consuming calculation can allocate it explicitly.
  */
 export async function listRegionalStrengthStimuli(
@@ -891,11 +896,11 @@ export async function listRegionalStrengthStimuli(
     `
       SELECT
         CASE
-          WHEN LOWER(TRIM(e.muscle_group)) IN ('chest', 'back', 'shoulders', 'arms')
+          WHEN e.main_body_part IN ('chest', 'back', 'shoulders', 'arms')
             THEN 'upper'
-          WHEN LOWER(TRIM(e.muscle_group)) = 'legs'
+          WHEN e.main_body_part = 'legs'
             THEN 'lower'
-          WHEN LOWER(TRIM(e.muscle_group)) = 'full_body'
+          WHEN e.main_body_part = 'full_body'
             THEN 'fullBody'
         END AS region,
         s.completed_at,
@@ -910,11 +915,11 @@ export async function listRegionalStrengthStimuli(
         AND s.completed_at IS NOT NULL
         AND s.deleted_at IS NULL
         AND s.completed_at BETWEEN ? AND ?
-        AND e.type_code = 'strength'
-        AND LOWER(TRIM(e.muscle_group)) IN (
+        AND e.main_vibe = 'strength'
+        AND e.main_body_part IN (
           'chest', 'back', 'shoulders', 'arms', 'legs', 'full_body'
         )
-      GROUP BY se.id, e.muscle_group, s.completed_at
+      GROUP BY se.id, e.main_body_part, s.completed_at
     `,
     [userId, window.from, window.to],
   );

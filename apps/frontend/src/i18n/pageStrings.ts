@@ -7,7 +7,7 @@
  *   documents themselves come from the server; the app's text files hold none of
  *   their text (ADR-088).
  * - Settings, Insights, the live workout, badges (also on the Dashboard), points
- *   history, share links (Social, the shared workout, a workout's page) and the
+ *   history, exercise types, equipment and form (Library), share links (Social, the shared workout, a workout's page) and the
  *   consent to daily tracking (Journal, Settings): loaded together with their page
  *   (`withPageStrings` in `routes/ProtectedRoutes`). Anything else that shows one of
  *   their keys must load the bundle first; `pageStringsUsage.test.ts` checks that.
@@ -32,7 +32,8 @@ export type PageStrings =
   | "trackingConsent"
   | "progressPhotos"
   | "pointsHistory"
-  | "correctWorkout";
+  | "correctWorkout"
+  | "exerciseLibrary";
 
 type StringsModule = { default: Record<string, unknown> };
 
@@ -54,6 +55,8 @@ const PAGE_STRINGS: Readonly<Record<PageStrings, (language: string) => Promise<S
     import(`./locales/${language}/pointsHistory.json`) as Promise<StringsModule>,
   correctWorkout: (language) =>
     import(`./locales/${language}/correctWorkout.json`) as Promise<StringsModule>,
+  exerciseLibrary: (language) =>
+    import(`./locales/${language}/exerciseLibrary.json`) as Promise<StringsModule>,
 };
 
 export function loadPageStrings(page: PageStrings, language: string): Promise<StringsModule> {
@@ -67,6 +70,7 @@ const PAGE_STRINGS_BY_PATH: ReadonlyArray<{ pattern: RegExp; page: PageStrings }
   { pattern: /^\/(dashboard|badges)$/, page: "badges" },
   { pattern: /^\/(social|shared|sessions\/[^/]+)$/, page: "social" },
   { pattern: /^\/sessions\/[^/]+\/correct$/, page: "correctWorkout" },
+  { pattern: /^\/library$/, page: "exerciseLibrary" },
   { pattern: /^\/points$/, page: "pointsHistory" },
   { pattern: /^\/(journal|settings)$/, page: "trackingConsent" },
   { pattern: /^\/start(\/[^/]+)?$/, page: "liveWorkout" },

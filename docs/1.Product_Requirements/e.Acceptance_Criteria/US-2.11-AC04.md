@@ -22,7 +22,10 @@ Migration + unit.
 
 ## Evidence Required
 
-Named when the tests are written.
+- `tests/backend/db/seeds/seed-files.test.ts`
+- `tests/backend/seeds/seeds.test.ts`
+- `tests/backend/db/fixtures/global-workouts.test.ts`
+- Open: of the 20 former exercises that are workouts, 11 are offered as global workouts (US-4.6-AC05)
 
 ## Related Artifacts
 

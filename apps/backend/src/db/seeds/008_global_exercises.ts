@@ -1,38 +1,25 @@
 import type { Knex } from "knex";
 import fs from "node:fs";
 import path from "node:path";
+import type { Exercise } from "../../modules/exercises/exercise.types.js";
 
-interface CatalogExercise {
-  id: string;
-  name: string;
-  type_code: string;
-  muscle_group: string;
-  equipment: string;
-  tags: string[];
-  description: string;
-  distance_profile: string | null;
-}
+/** The global exercises (ADR-085). `global-exercises.json` is edited by hand. */
+type CatalogExercise = Omit<
+  Exercise,
+  "owner_id" | "is_public" | "description_en" | "description_de"
+> & { description: string };
 
 function loadCatalog(): CatalogExercise[] {
   const filePath = path.join(__dirname, "../fixtures/global-exercises.json");
-  const raw = fs.readFileSync(filePath, "utf8");
-  return JSON.parse(raw) as CatalogExercise[];
+  return JSON.parse(fs.readFileSync(filePath, "utf8")) as CatalogExercise[];
 }
 
 export async function seed(knex: Knex): Promise<void> {
   const now = new Date();
-  const catalog = loadCatalog();
-  const rows = catalog.map((exercise) => ({
-    id: exercise.id,
+  const rows = loadCatalog().map((exercise) => ({
+    ...exercise,
     owner_id: null,
-    name: exercise.name,
-    type_code: exercise.type_code,
-    muscle_group: exercise.muscle_group,
-    equipment: exercise.equipment,
-    tags: JSON.stringify(exercise.tags),
     is_public: true,
-    description: exercise.description,
-    distance_profile: exercise.distance_profile,
     created_at: now,
     updated_at: now,
     archived_at: null,

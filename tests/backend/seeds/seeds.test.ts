@@ -1,3 +1,4 @@
+import { EXERCISE_VIBES } from "../../../apps/backend/src/modules/exercises/exercise.types.js";
 import { GLOBAL_EXERCISE_COUNT } from "../../../apps/backend/src/db/fixtures/globalExerciseCount.js";
 import path from "node:path";
 import fs from "node:fs";
@@ -257,87 +258,6 @@ describeWithTestDatabase("database seeds", () => {
       });
     });
 
-    describe("exercise_types seed", () => {
-      it("inserts all exercise type records", async () => {
-        const exerciseTypes = await client("exercise_types").select("*");
-        expect(exerciseTypes.length).toBeGreaterThanOrEqual(24);
-      });
-
-      it("inserts strength type", async () => {
-        const strength = await client("exercise_types").where({ code: "strength" }).first();
-        expect(strength).toBeDefined();
-        expect(strength.code).toBe("strength");
-        expect(strength.name).toBe("Strength");
-        expect(strength.description).toBe("Strength & resistance training");
-        expect(strength.is_active).toBe(true);
-      });
-
-      it("inserts cardio type", async () => {
-        const cardio = await client("exercise_types").where({ code: "cardio" }).first();
-        expect(cardio).toBeDefined();
-        expect(cardio.code).toBe("cardio");
-        expect(cardio.description).toBe("Cardiovascular / endurance work");
-      });
-
-      it("inserts balance type", async () => {
-        const balance = await client("exercise_types").where({ code: "balance" }).first();
-        expect(balance).toBeDefined();
-        expect(balance.code).toBe("balance");
-        expect(balance.description).toBe("Balance, coordination, and stability work");
-      });
-
-      it("inserts mobility type", async () => {
-        const mobility = await client("exercise_types").where({ code: "mobility" }).first();
-        expect(mobility).toBeDefined();
-        expect(mobility.code).toBe("mobility");
-        expect(mobility.description).toBe("Mobility and flexibility drills");
-      });
-
-      it("inserts yoga type", async () => {
-        const yoga = await client("exercise_types").where({ code: "yoga" }).first();
-        expect(yoga).toBeDefined();
-        expect(yoga.code).toBe("yoga");
-        expect(yoga.description).toBe("Yoga sessions");
-      });
-
-      it("inserts hiit type", async () => {
-        const hiit = await client("exercise_types").where({ code: "hiit" }).first();
-        expect(hiit).toBeDefined();
-        expect(hiit.code).toBe("hiit");
-        expect(hiit.description).toBe("High-intensity interval training");
-      });
-
-      it("inserts crossfit type", async () => {
-        const crossfit = await client("exercise_types").where({ code: "crossfit" }).first();
-        expect(crossfit).toBeDefined();
-        expect(crossfit.code).toBe("crossfit");
-        expect(crossfit.description).toBe("CrossFit workouts");
-      });
-
-      it("inserts vibe type codes", async () => {
-        for (const code of ["agility", "explosivity", "intelligence", "regeneration"]) {
-          const row = await client("exercise_types").where({ code }).first();
-          expect(row).toBeDefined();
-          expect(row.code).toBe(code);
-        }
-      });
-
-      it("inserts rehab type", async () => {
-        const rehab = await client("exercise_types").where({ code: "rehab" }).first();
-        expect(rehab).toBeDefined();
-        expect(rehab.code).toBe("rehab");
-        expect(rehab.description).toBe("Rehabilitation exercises");
-      });
-
-      it("has timestamps on exercise type records", async () => {
-        const type = await client("exercise_types").where({ code: "strength" }).first();
-        expect(type?.created_at).toBeDefined();
-        expect(type?.updated_at).toBeDefined();
-        expect(new Date(type?.created_at as string | number | Date)).toBeInstanceOf(Date);
-        expect(new Date(type?.updated_at as string | number | Date)).toBeInstanceOf(Date);
-      });
-    });
-
     describe("users seed", () => {
       const ADMIN_ID = "11111111-1111-4111-8111-111111111111";
       it("inserts only the bootstrap administrator", async () => {
@@ -412,27 +332,11 @@ describeWithTestDatabase("database seeds", () => {
     });
 
     describe("exercise catalog seed", () => {
-      it("inserts every global exercise, about 50 per vibe", async () => {
-        const exercises = await client("exercises")
-          .whereNull("owner_id")
-          .where({ is_public: true });
-        expect(exercises.length).toBeGreaterThanOrEqual(GLOBAL_EXERCISE_COUNT);
-
-        const vibeCodes = [
-          "strength",
-          "agility",
-          "endurance",
-          "explosivity",
-          "intelligence",
-          "regeneration",
-        ];
-        for (const typeCode of vibeCodes) {
-          const count = await client("exercises")
-            .where({ type_code: typeCode })
-            .count("id as count")
-            .first();
-          expect(Number(count?.count)).toBeGreaterThanOrEqual(49);
-        }
+      it("inserts the reviewed global exercises, some for every Vibe (US-2.11-AC04)", async () => {
+        const global = () => client("exercises").whereNull("owner_id").where({ is_public: true });
+        expect(await global()).toHaveLength(GLOBAL_EXERCISE_COUNT);
+        const vibes = await global().distinct("main_vibe");
+        expect(vibes).toHaveLength(EXERCISE_VIBES.length);
       });
     });
 
@@ -473,9 +377,6 @@ describeWithTestDatabase("database seeds", () => {
 
         const fitnessLevels = await client("fitness_levels").select("*");
         expect(fitnessLevels.length).toBeLessThanOrEqual(10);
-
-        const exerciseTypes = await client("exercise_types").select("*");
-        expect(exerciseTypes.length).toBeLessThanOrEqual(30);
       });
     });
   });

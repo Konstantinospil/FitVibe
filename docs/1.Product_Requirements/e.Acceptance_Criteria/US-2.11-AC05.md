@@ -1,4 +1,4 @@
-# US-2.11-AC05: Calories without MET
+# US-2.11-AC05: No calories on an exercise
 
 ---
 
@@ -6,7 +6,7 @@
 **Story ID**: [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md)  
 **Status**: Approved  
 **Priority**: Medium  
-**Test Method**: Unit  
+**Test Method**: Integration  
 **Created**: 2026-12-30  
 **Updated**: 2026-12-31
 
@@ -14,15 +14,15 @@
 
 ## Criterion
 
-No page or form shows MET. Where calories are shown, they are worked out from the type, the speed or effort, the time and the athlete's weight. Where a value is missing, no number is shown.
+No page or form shows MET. No exercise, workout, program or planned session shows or takes calories. They are accepted only together with a finished workout; otherwise the server refuses them (`400`).
 
 ## Test Method
 
-Unit.
+Integration.
 
 ## Evidence Required
 
-Named when the tests are written.
+- `tests/backend/integration/global-workouts.integration.test.ts`
 
 ## Related Artifacts
 

@@ -837,17 +837,6 @@ export async function mockProgress(page: Page) {
   await mockGet(page, /\/api\/v1\/points(\?|$)/, POINTS_BALANCE);
 }
 
-export async function mockExerciseTypes(page: Page) {
-  await page.route("**/api/v1/exercise-types**", async (route) => {
-    if (route.request().method() !== "GET") {
-      return route.fallback();
-    }
-    return fulfillJson(route, [
-      { code: "strength", name: "Strength", description: "Strength exercises" },
-    ]);
-  });
-}
-
 export async function mockExercises(page: Page) {
   await page.route("**/api/v1/exercises**", async (route) => {
     if (route.request().method() !== "GET") {
@@ -858,11 +847,14 @@ export async function mockExercises(page: Page) {
         {
           id: "exercise-squat",
           name: "Back Squat",
-          type_code: "strength",
           owner_id: null,
-          muscle_group: "legs",
-          equipment: "barbell",
-          tags: ["compound"],
+          measure: "repetition",
+          main_vibe: "strength",
+          second_vibe: null,
+          main_body_part: "legs",
+          auxiliary_body_part: null,
+          equipment: ["barbell"],
+          distance_profile: null,
           is_public: true,
           description_en: "Barbell back squat",
           description_de: null,
@@ -1018,7 +1010,6 @@ export async function installDefaultMocks(page: Page): Promise<void> {
   await mockFeed(page);
   await mockSession(page);
   await mockProgress(page);
-  await mockExerciseTypes(page);
   await mockExercises(page);
   await mockSessionsList(page);
   await mockLogout(page);

@@ -4,12 +4,13 @@ import { isUniqueViolation } from "../../utils/database-errors.js";
 import { HttpError } from "../../utils/http.js";
 import { insertAudit } from "../common/audit.util.js";
 import { cloneOne } from "../sessions/sessions.clone.service.js";
+import { createOne } from "../sessions/sessions.service.js";
 import {
   findOverlappingSessions,
   getSessionById,
   getSessionWithDetails,
 } from "../sessions/sessions.repository.js";
-import type { SessionWithExercises } from "../sessions/sessions.types.js";
+import type { SessionSetPlannedValues, SessionWithExercises } from "../sessions/sessions.types.js";
 import { assertVisibilityAllowed } from "../users/users.age-policy.js";
 import {
   archiveWorkout,
@@ -17,6 +18,7 @@ import {
   findActiveWorkoutBySource,
   findExerciseTypeCodes,
   findVisibleWorkoutCard,
+  findWorkoutExercises,
   insertWorkout,
   listWorkoutCards,
   updateWorkout,
@@ -28,8 +30,18 @@ import type {
   WorkoutDetail,
   WorkoutList,
   WorkoutListScope,
+  WorkoutStructureInput,
   WorkoutVisibility,
 } from "./workouts.types.js";
+
+const EMPTY_TARGET: SessionSetPlannedValues = {
+  reps: null,
+  weight_kg: null,
+  distance_m: null,
+  duration_sec: null,
+  rpe: null,
+  rest_sec: null,
+};
 
 function notFound(): HttpError {
   return new HttpError(404, "E.WORKOUT.NOT_FOUND", "WORKOUT_NOT_FOUND");
@@ -40,11 +52,15 @@ function toCard(row: WorkoutCardRow, viewerId: string): WorkoutCard {
     id: row.id,
     name: row.name,
     visibility: row.visibility,
-    owner: {
-      id: row.owner_id,
-      username: row.owner_username,
-      displayName: row.owner_display_name,
-    },
+    owner:
+      row.owner_id === null
+        ? null
+        : {
+            id: row.owner_id,
+            username: row.owner_username,
+            displayName: row.owner_display_name,
+          },
+    description: row.description ?? null,
     isOwner: row.owner_id === viewerId,
     plannedDurationMin: row.planned_duration_min,
     exerciseCount: Number(row.exercise_count),
@@ -129,7 +145,7 @@ export async function saveWorkout(
   return { workout: toCard(await loadOwnCard(userId, workoutId), userId), created: true };
 }
 
-/** The athlete's own workouts, or every public one, newest first (US-4.6-AC02). */
+/** The athlete's own workouts or other public ones, newest first, or the global ones by name. */
 export async function listWorkouts(
   viewerId: string,
   scope: WorkoutListScope,
@@ -154,6 +170,7 @@ function plannedStructure(
         typeCode: exercise.exercise_id ? (typeCodes.get(exercise.exercise_id) ?? null) : null,
         blockId: exercise.block_id,
         distanceProfile: exercise.distance_profile ?? null,
+        measure: exercise.measure ?? null,
         // Only the prescription: what the owner actually did is never shown.
         sets: [...exercise.sets]
           .sort((a, b) => a.order_index - b.order_index)
@@ -183,10 +200,48 @@ export async function readPlannedStructure(
   return plannedStructure(asSavedWorkout(session, savedAt, { withResults: false }), typeCodes);
 }
 
+/** A global workout's structure in the shape of every other one (ADR-086). */
+async function globalStructure({
+  exercises,
+  blocks,
+}: WorkoutStructureInput): Promise<Pick<WorkoutDetail, "exercises" | "blocks">> {
+  const known = await findWorkoutExercises(
+    exercises.flatMap(({ exercise_id }) => exercise_id ?? []),
+  );
+  return {
+    exercises: exercises.map(({ exercise_id, order, block_ref, sets = [] }) => ({
+      order,
+      exerciseId: exercise_id ?? null,
+      name: null,
+      typeCode: null,
+      distanceProfile: null,
+      measure: null,
+      ...known.get(exercise_id ?? ""),
+      blockId: block_ref ? String(block_ref) : null,
+      sets: sets.map((set) => ({
+        order: set.order,
+        planned: { ...EMPTY_TARGET, ...set.planned },
+      })),
+    })),
+    blocks: blocks.map((block) => ({
+      id: String(block.ref),
+      kind: block.kind,
+      name: block.name ?? null,
+      rounds: block.rounds,
+      work_sec: block.work_sec ?? null,
+      rest_sec: block.rest_sec ?? null,
+      round_rest_sec: block.round_rest_sec ?? null,
+    })),
+  };
+}
+
 /** A visible workout with its planned structure (US-4.6-AC02). */
 export async function getWorkout(viewerId: string, id: string): Promise<WorkoutDetail> {
   const row = await loadVisibleCard(viewerId, id);
-  const structure = await readPlannedStructure(row.source_session_id, row.owner_id, row.created_at);
+  const structure =
+    row.owner_id === null
+      ? await globalStructure(row.structure)
+      : await readPlannedStructure(row.source_session_id, row.owner_id, row.created_at);
   if (!structure) {
     throw notFound();
   }
@@ -253,6 +308,21 @@ export async function planWorkout(
       "E.SESSION.SCHEDULE_CONFLICT",
       "Another session is planned during this time",
       { conflictingSessionIds: conflicts.map((conflict) => conflict.id) },
+    );
+  }
+
+  if (row.owner_id === null) {
+    return createOne(
+      viewerId,
+      {
+        title: row.name,
+        notes: row.description,
+        planned_at: start,
+        planned_duration_min: row.planned_duration_min,
+        visibility: "private",
+        ...row.structure,
+      },
+      { templateId: row.id },
     );
   }
 

@@ -20,7 +20,6 @@ import { asyncHandler } from "./utils/async-handler.js";
 
 import { authRouter } from "./api/auth.routes.js";
 import { usersRouter } from "./api/users.routes.js";
-import { exerciseTypesRouter } from "./api/exerciseTypes.routes.js";
 import { exercisesRouter } from "./api/exercises.routes.js";
 import { sessionsRouter } from "./api/sessions.routes.js";
 import { plansRouter } from "./api/plans.routes.js";
@@ -198,7 +197,6 @@ apiRouter.get("/csrf-token", csrfTokenRoute);
 
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/users", usersRouter);
-apiRouter.use("/exercise-types", exerciseTypesRouter);
 apiRouter.use("/exercises", exercisesRouter);
 apiRouter.use("/sessions", sessionsRouter);
 apiRouter.use("/plans", plansRouter);

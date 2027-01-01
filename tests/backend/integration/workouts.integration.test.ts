@@ -107,15 +107,12 @@ describeWithTestDatabase("Integration: reusable workouts (ADR-052)", () => {
     await ensureRolesSeeded();
     sam = await createAthlete("sam");
     eric = await createAthlete("eric");
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     exerciseId = uuidv4();
     await db("exercises").insert({
       id: exerciseId,
       name: "Back Squat",
-      type_code: "strength",
+      measure: "repetition",
+      main_vibe: "strength",
       owner_id: null,
       is_public: true,
     });

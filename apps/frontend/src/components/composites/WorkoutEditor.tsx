@@ -9,12 +9,13 @@ import {
   updateSession,
   type SessionBlockInput,
   type SessionBlockKind,
+  type SessionExercise,
   type SessionExerciseInput,
   type SessionWithExercises,
 } from "../../services/api";
 import { listTrainingPlans } from "../../services/planApi";
 import { optionalNonNegativeNumber } from "../../lib/forms/numberInput";
-import { distanceInUnit, distanceText } from "../../lib/forms/setMetrics";
+import { distanceInUnit, distanceText, setFieldsFor } from "../../lib/forms/setMetrics";
 import { toStoredMetres, type DistanceUnit } from "../../lib/units/distance";
 import {
   distanceUnitFor,
@@ -50,6 +51,7 @@ export type WorkoutExerciseDraft = {
   distance: string;
   distanceUnit: DistanceUnit;
   distanceProfile: DistanceExercise["profile"];
+  measure: SessionExercise["measure"];
   /** The saved target in metres; stays exact while the field isn't touched. */
   storedDistance: number | null;
   targetExertion: string;
@@ -97,6 +99,7 @@ const newExerciseDraft = (
   distance: "",
   distanceUnit: distanceUnitFor({ id: exercise.id, profile: exercise.distance_profile }, system),
   distanceProfile: exercise.distance_profile,
+  measure: exercise.measure,
   storedDistance: null,
   targetExertion: "",
   restSet: "",
@@ -195,7 +198,7 @@ type PersistMode = WorkoutEditorAction;
 
 /** The editor edits a workout's prescription: each set's targets (ADR-042). */
 const toDraftExercise = (
-  sessionExercise: SessionWithExercises["exercises"][number],
+  sessionExercise: SessionExercise,
   name: string,
   loadUnit: LoadUnit,
   system: MeasurementSystem,
@@ -221,6 +224,7 @@ const toDraftExercise = (
     distance: distanceText(storedDistance, distanceUnit),
     distanceUnit,
     distanceProfile: sessionExercise.distance_profile,
+    measure: sessionExercise.measure,
     storedDistance,
     targetExertion: String(sessionExercise.planned?.rpe ?? firstTarget?.rpe ?? ""),
     restSet: String(firstTarget?.rest_sec ?? ""),
@@ -417,7 +421,10 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
     const duration =
       block?.kind === "interval"
         ? optionalNonNegativeNumber(block.work)
-        : optionalNonNegativeNumber(exercise.duration);
+        : // A round's time doesn't stay with repetitions that left the interval.
+          setFieldsFor(exercise.measure).some(({ metric }) => metric === "duration_sec")
+          ? optionalNonNegativeNumber(exercise.duration)
+          : null;
     const distance = draftMetres(exercise);
     const exertion = optionalNonNegativeNumber(exercise.targetExertion);
     const restSet = block
@@ -526,6 +533,7 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
     : active.blockKey === previous?.blockKey
       ? "join"
       : (activeBlock?.kind ?? "none");
+  const activeMetrics = new Set(setFieldsFor(active?.measure).map(({ metric }) => metric));
   const isBusy = persisting !== null || !loadUnitReady;
   const canStart = actions.includes("start");
   const canPlan = actions.includes("plan");
@@ -763,46 +771,51 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
                       </label>
                     )}
 
-                    <label className="form-label">
-                      <span className="form-label-text">
-                        {t("workoutEditor.fields.repetitions")}
-                      </span>
-                      <InputControl
-                        type="number"
-                        min="0"
-                        value={active.repetitions}
-                        disabled={isBusy}
-                        onChange={(event) =>
-                          updateDraft(active.id, {
-                            repetitions: event.target.value,
-                          })
-                        }
-                      />
-                    </label>
+                    {activeMetrics.has("reps") ? (
+                      <label className="form-label">
+                        <span className="form-label-text">
+                          {t("workoutEditor.fields.repetitions")}
+                        </span>
+                        <InputControl
+                          type="number"
+                          min="0"
+                          value={active.repetitions}
+                          disabled={isBusy}
+                          onChange={(event) =>
+                            updateDraft(active.id, {
+                              repetitions: event.target.value,
+                            })
+                          }
+                        />
+                      </label>
+                    ) : null}
 
-                    <label className="form-label">
-                      <span className="form-label-text">
-                        {t(
-                          loadUnit === "lb"
-                            ? "workoutEditor.fields.weightLb"
-                            : "workoutEditor.fields.weight",
-                        )}
-                      </span>
-                      <InputControl
-                        type="number"
-                        min="0"
-                        value={active.weight}
-                        disabled={isBusy}
-                        onChange={(event) =>
-                          updateDraft(active.id, {
-                            weight: event.target.value,
-                          })
-                        }
-                      />
-                    </label>
+                    {activeMetrics.has("weight_kg") ? (
+                      <label className="form-label">
+                        <span className="form-label-text">
+                          {t(
+                            loadUnit === "lb"
+                              ? "workoutEditor.fields.weightLb"
+                              : "workoutEditor.fields.weight",
+                          )}
+                        </span>
+                        <InputControl
+                          type="number"
+                          min="0"
+                          value={active.weight}
+                          disabled={isBusy}
+                          onChange={(event) =>
+                            updateDraft(active.id, {
+                              weight: event.target.value,
+                            })
+                          }
+                        />
+                      </label>
+                    ) : null}
 
                     {/* An interval's work is every member's duration. */}
-                    {activeBlock?.kind === "interval" ? null : (
+                    {activeBlock?.kind === "interval" ||
+                    !activeMetrics.has("duration_sec") ? null : (
                       <label className="form-label">
                         <span className="form-label-text">
                           {t("workoutEditor.fields.duration")}
@@ -821,13 +834,15 @@ const WorkoutEditor: React.FC<WorkoutEditorProps> = ({
                       </label>
                     )}
 
-                    <DistanceField
-                      value={active.distance}
-                      unit={active.distanceUnit}
-                      disabled={isBusy}
-                      onChange={(distance) => updateDraft(active.id, { distance })}
-                      onUnitChange={(unit) => changeDistanceUnit(active, unit)}
-                    />
+                    {activeMetrics.has("distance_m") ? (
+                      <DistanceField
+                        value={active.distance}
+                        unit={active.distanceUnit}
+                        disabled={isBusy}
+                        onChange={(distance) => updateDraft(active.id, { distance })}
+                        onUnitChange={(unit) => changeDistanceUnit(active, unit)}
+                      />
+                    ) : null}
 
                     <label className="form-label">
                       <span className="form-label-text">{t("workoutEditor.fields.exertion")}</span>

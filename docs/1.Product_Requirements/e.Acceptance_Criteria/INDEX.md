@@ -135,7 +135,7 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-2.11-AC02 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Integration + component | [US-2.11-AC02.md](./US-2.11-AC02.md) |
 | US-2.11-AC03 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Integration + component | [US-2.11-AC03.md](./US-2.11-AC03.md) |
 | US-2.11-AC04 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Migration + unit        | [US-2.11-AC04.md](./US-2.11-AC04.md) |
-| US-2.11-AC05 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Unit                    | [US-2.11-AC05.md](./US-2.11-AC05.md) |
+| US-2.11-AC05 | [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md) | Approved | Integration             | [US-2.11-AC05.md](./US-2.11-AC05.md) |
 
 ### Epic 3: Sharing & Community
 
@@ -284,12 +284,13 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 
 #### US-4.6: Reusable Workouts
 
-| AC ID       | Story                                                   | Status   | Test Method             | File                               |
-| ----------- | ------------------------------------------------------- | -------- | ----------------------- | ---------------------------------- |
-| US-4.6-AC01 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC01.md](./US-4.6-AC01.md) |
-| US-4.6-AC02 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC02.md](./US-4.6-AC02.md) |
-| US-4.6-AC03 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC03.md](./US-4.6-AC03.md) |
-| US-4.6-AC04 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component | [US-4.6-AC04.md](./US-4.6-AC04.md) |
+| AC ID       | Story                                                   | Status   | Test Method                    | File                               |
+| ----------- | ------------------------------------------------------- | -------- | ------------------------------ | ---------------------------------- |
+| US-4.6-AC01 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component        | [US-4.6-AC01.md](./US-4.6-AC01.md) |
+| US-4.6-AC02 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component        | [US-4.6-AC02.md](./US-4.6-AC02.md) |
+| US-4.6-AC03 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component        | [US-4.6-AC03.md](./US-4.6-AC03.md) |
+| US-4.6-AC04 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Verified | Integration + component        | [US-4.6-AC04.md](./US-4.6-AC04.md) |
+| US-4.6-AC05 | [US-4.6](../d.User_stories/US-4.6-reusable-workouts.md) | Approved | Unit + integration + component | [US-4.6-AC05.md](./US-4.6-AC05.md) |
 
 #### US-4.7: Training Programs
 

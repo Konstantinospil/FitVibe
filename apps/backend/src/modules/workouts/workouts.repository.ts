@@ -2,7 +2,13 @@ import type { Knex } from "knex";
 import { db } from "../../db/connection.js";
 import { HttpError } from "../../utils/http.js";
 import { whereActiveAccount, whereNoBlockBetween } from "../common/visibility.query.js";
-import type { WorkoutListScope, WorkoutTemplateRow, WorkoutVisibility } from "./workouts.types.js";
+import type {
+  GlobalWorkoutRow,
+  WorkoutDetail,
+  WorkoutListScope,
+  WorkoutTemplateRow,
+  WorkoutVisibility,
+} from "./workouts.types.js";
 
 export const WORKOUT_TEMPLATES_TABLE = "workout_templates";
 
@@ -11,13 +17,14 @@ function executor(trx?: Knex.Transaction): Knex | Knex.Transaction {
 }
 
 /** A workout joined with what its card needs: owner, planned length and contents. */
-export interface WorkoutCardRow extends WorkoutTemplateRow {
+export type WorkoutCardRow = (WorkoutTemplateRow | GlobalWorkoutRow) & {
+  description?: string | null;
   owner_username: string;
   owner_display_name: string;
   planned_duration_min: number;
   exercise_count: string | number;
   type_codes: string[] | null;
-}
+};
 
 export async function insertWorkout(
   row: Pick<WorkoutTemplateRow, "id" | "owner_id" | "source_session_id" | "name" | "visibility">,
@@ -119,21 +126,24 @@ export async function archiveWorkoutsForSession(
 /**
  * Active workouts with everything a card shows. For another athlete, only public
  * workouts by active accounts whose source session still exists, with no block
- * either way between the two (ADR-052).
+ * either way between the two (ADR-052). Global workouts are for everyone (ADR-086).
  */
 function cardQuery(viewerId: string): Knex.QueryBuilder {
   return db(`${WORKOUT_TEMPLATES_TABLE} as w`)
-    .join("sessions as s", "s.id", "w.source_session_id")
-    .join("users as u", "u.id", "w.owner_id")
-    .join("profiles as p", "p.user_id", "w.owner_id")
+    .leftJoin("sessions as s", "s.id", "w.source_session_id")
+    .leftJoin("users as u", "u.id", "w.owner_id")
+    .leftJoin("profiles as p", "p.user_id", "w.owner_id")
     .whereNull("w.archived_at")
     .whereNull("s.deleted_at")
     .where((visible) => {
-      visible.where("w.owner_id", viewerId).orWhere((other) => {
-        other.where("w.visibility", "public");
-        whereActiveAccount(other, "u");
-        whereNoBlockBetween(other, viewerId, "w.owner_id");
-      });
+      visible
+        .where("w.owner_id", viewerId)
+        .orWhereNull("w.owner_id")
+        .orWhere((other) => {
+          other.where("w.visibility", "public");
+          whereActiveAccount(other, "u");
+          whereNoBlockBetween(other, viewerId, "w.owner_id");
+        });
     });
 }
 
@@ -146,16 +156,22 @@ function cardColumns(): Array<string | Knex.Raw> {
     "w.*",
     "p.alias as owner_username",
     "u.display_name as owner_display_name",
-    "s.planned_duration_min",
+    db.raw("COALESCE(w.planned_duration_min, s.planned_duration_min) AS planned_duration_min"),
     db.raw(
-      `(SELECT COUNT(*) FROM session_exercises se
-       WHERE se.session_id = s.id AND ${PART_OF_WORKOUT}) AS exercise_count`,
+      `COALESCE(jsonb_array_length(w.structure->'exercises'),
+         (SELECT COUNT(*) FROM session_exercises se
+           WHERE se.session_id = s.id AND ${PART_OF_WORKOUT})) AS exercise_count`,
     ),
     db.raw(
-      `(SELECT array_agg(DISTINCT e.type_code ORDER BY e.type_code)
-        FROM session_exercises se
-        JOIN exercises e ON e.id = se.exercise_id
-       WHERE se.session_id = s.id AND e.type_code IS NOT NULL AND ${PART_OF_WORKOUT}) AS type_codes`,
+      `(SELECT array_agg(DISTINCT e.main_vibe ORDER BY e.main_vibe)
+        FROM exercises e
+       WHERE e.id IN (
+         SELECT se.exercise_id FROM session_exercises se
+          WHERE se.session_id = s.id AND ${PART_OF_WORKOUT}
+         UNION ALL
+         SELECT (item->>'exercise_id')::uuid
+           FROM jsonb_array_elements(w.structure->'exercises') AS item
+       )) AS type_codes`,
     ),
   ];
 }
@@ -169,15 +185,17 @@ export async function listWorkoutCards(
   const scoped = cardQuery(viewerId);
   if (scope === "mine") {
     scoped.where("w.owner_id", viewerId);
+  } else if (scope === "public") {
+    scoped.where("w.visibility", "public").whereNotNull("w.owner_id");
   } else {
-    scoped.where("w.visibility", "public");
+    scoped.whereNull("w.owner_id");
   }
 
   const [rows, countRow] = await Promise.all([
     scoped
       .clone()
       .select(cardColumns())
-      .orderBy("w.created_at", "desc")
+      .orderBy(scope === "global" ? "w.name" : "w.created_at", scope === "global" ? "asc" : "desc")
       .orderBy("w.id", "asc")
       .limit(limit)
       .offset(offset) as Promise<WorkoutCardRow[]>,
@@ -204,15 +222,37 @@ export async function countSessionExercises(sessionId: string): Promise<number> 
   return Number(row?.count ?? 0);
 }
 
+/** What a global workout shows about its exercises, by exercise id. */
+export async function findWorkoutExercises(
+  exerciseIds: string[],
+): Promise<
+  Map<
+    string,
+    Pick<WorkoutDetail["exercises"][number], "name" | "typeCode" | "distanceProfile" | "measure">
+  >
+> {
+  const rows = await db("exercises")
+    .whereIn("id", exerciseIds)
+    .select<
+      Array<
+        { id: string } & Pick<
+          WorkoutDetail["exercises"][number],
+          "name" | "typeCode" | "distanceProfile" | "measure"
+        >
+      >
+    >("id", "name", "main_vibe as typeCode", "distance_profile as distanceProfile", "measure");
+  return new Map(rows.map(({ id, ...exercise }) => [id, exercise] as const));
+}
+
 /** Exercise type codes by exercise id, for the planned structure's labels. */
 export async function findExerciseTypeCodes(exerciseIds: string[]): Promise<Map<string, string>> {
   if (exerciseIds.length === 0) {
     return new Map();
   }
-  const rows = await db<{ id: string; type_code: string | null }>("exercises")
+  const rows = await db<{ id: string; main_vibe: string }>("exercises")
     .whereIn("id", exerciseIds)
-    .select("id", "type_code");
-  return new Map(rows.flatMap((row) => (row.type_code ? [[row.id, row.type_code] as const] : [])));
+    .select("id", "main_vibe");
+  return new Map(rows.map((row) => [row.id, row.main_vibe] as const));
 }
 
 /** The active workout saved from each of these sessions, keyed by session id. */

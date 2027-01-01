@@ -1,5 +1,6 @@
 import axios from "axios";
 import type {
+  ExerciseMeasure,
   SessionBlockKind,
   SessionCompletionOutcome,
   SessionExerciseStatus,
@@ -77,6 +78,8 @@ export interface SessionExercise {
   exercise_name?: string | null;
   /** ADR-083: which distance units suit the exercise. */
   distance_profile?: DistanceProfile | null;
+  /** ADR-085: decides which fields its sets have; null once the exercise is gone. */
+  measure?: ExerciseMeasure | null;
   order_index: number;
   status: SessionExerciseStatus;
   source: SessionSetSource;
@@ -435,9 +438,6 @@ export interface SessionEstimate {
   activeDurationSec: number | null;
   restDurationSec: number;
   minimumTotalDurationSec: number | null;
-  normalizedMet: number | null;
-  estimatedKcalPerMin: number | null;
-  estimatedActiveKcal: number | null;
   complete: boolean;
   missingInputs: string[];
 }

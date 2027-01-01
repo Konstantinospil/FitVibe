@@ -26,7 +26,7 @@ describeWithTestDatabase("Integration: exercise name uniqueness", () => {
   let athleteBearer: string;
   let athleteId: string;
 
-  const exercise = (name: string) => ({ name, type_code: "strength" });
+  const exercise = (name: string) => ({ name, measure: "repetition", main_vibe: "strength" });
   const create = (name: string, bearer: string) =>
     request(app).post(EXERCISES).set("Authorization", bearer).send(exercise(name));
   const rename = (id: string, name: string, bearer: string) =>
@@ -48,10 +48,6 @@ describeWithTestDatabase("Integration: exercise name uniqueness", () => {
   beforeEach(async () => {
     await truncateAll();
     await ensureRolesSeeded();
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     adminBearer = (await signInNewAdministrator(app, "catalogue")).bearer;
     const athlete = await signInNewAthlete(app, "athlete");
     athleteBearer = athlete.bearer;
@@ -123,7 +119,8 @@ describeWithTestDatabase("Integration: exercise name uniqueness", () => {
       await down(trx);
       const row = (name: string, minute: number, extra: object = {}) => ({
         id: randomUUID(),
-        type_code: "strength",
+        measure: "repetition",
+        main_vibe: "strength",
         owner_id: athleteId,
         name,
         created_at: new Date(Date.UTC(2026, 0, 1, 0, minute)).toISOString(),

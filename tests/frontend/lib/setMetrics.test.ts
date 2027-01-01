@@ -7,6 +7,7 @@ import {
   pickTargetValues,
   SET_METRIC_FIELDS,
   distanceInUnit,
+  setFieldsFor,
   toEditedValues,
   toMetricInputs,
   toMetricValues,
@@ -118,5 +119,18 @@ describe("set metrics", () => {
     expect(distanceInUnit("5", 5000, "m", "km")).toBe("5");
     expect(distanceInUnit("5", null, "m", "km")).toBe("5");
     expect(distanceInUnit("", null, "m", "km")).toBe("");
+  });
+});
+
+describe("fields that suit an exercise (US-2.11-AC01)", () => {
+  const always = ["rpe", "heart_rate_bpm"];
+  it.each([
+    ["distance_duration", ["weight_kg", "duration_sec", "distance_m"]],
+    ["duration", ["weight_kg", "duration_sec"]],
+    ["repetition", ["reps", "weight_kg"]],
+    ["result", []],
+    [null, ["reps", "weight_kg", "duration_sec", "distance_m"]],
+  ] as const)("%s", (measure, own) => {
+    expect(setFieldsFor(measure).map(({ metric }) => metric)).toEqual([...own, ...always]);
   });
 });

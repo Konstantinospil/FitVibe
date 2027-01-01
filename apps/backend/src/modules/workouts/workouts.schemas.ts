@@ -12,7 +12,7 @@ export const WORKOUT_LIST_DEFAULT_LIMIT = 20;
 export const WORKOUT_LIST_MAX_LIMIT = 50;
 
 export const WORKOUT_VISIBILITIES = ["private", "public"] as const;
-export const WORKOUT_LIST_SCOPES = ["mine", "public"] as const;
+export const WORKOUT_LIST_SCOPES = ["mine", "public", "global"] as const;
 
 /** Also the name of a training program and its variants (ADR-081). */
 export const workoutNameSchema = z
