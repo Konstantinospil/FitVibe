@@ -3,6 +3,7 @@ import {
   clearAuthenticatedPrefetch,
   hasStoredSession,
   startAuthenticatedPrefetch,
+  startGuestLegalDocumentPrefetch,
   takePrefetched,
   takePrefetchedLegalDocument,
 } from "../../../apps/frontend/src/utils/authenticatedPrefetch";
@@ -142,6 +143,41 @@ describe("authenticatedPrefetch", () => {
       await expect(takePrefetchedLegalDocument("privacy", "de", load)).resolves.toEqual({
         url: "api-client",
       });
+    });
+
+    it("reads the document early for a guest, in the language the app will use", async () => {
+      window.history.replaceState(null, "", "/privacy");
+      window.localStorage.setItem("fitvibe:language", "fr");
+      fetchMock.mockImplementation((url) => Promise.resolve(jsonResponse({ url: String(url) })));
+      startGuestLegalDocumentPrefetch();
+      startGuestLegalDocumentPrefetch();
+      window.localStorage.removeItem("fitvibe:language");
+
+      const url = "/api/v1/legal/documents/privacy?language=fr";
+      expect(fetchMock.mock.calls.map(([called]) => String(called))).toEqual([url]);
+      const load = vi.fn();
+      await expect(takePrefetchedLegalDocument("privacy", "fr", load)).resolves.toEqual({ url });
+      expect(load).not.toHaveBeenCalled();
+    });
+
+    it("serves the server's English answer for a language the app doesn't have", async () => {
+      window.history.replaceState(null, "", "/terms");
+      const language = vi.spyOn(window.navigator, "language", "get").mockReturnValue("it-IT");
+      fetchMock.mockResolvedValue(jsonResponse({ language: "en" }));
+      startGuestLegalDocumentPrefetch();
+      language.mockRestore();
+
+      const load = vi.fn();
+      await expect(takePrefetchedLegalDocument("terms", "en", load)).resolves.toEqual({
+        language: "en",
+      });
+      expect(load).not.toHaveBeenCalled();
+    });
+
+    it("reads nothing early for a guest on other pages", () => {
+      window.history.replaceState(null, "", "/login");
+      startGuestLegalDocumentPrefetch();
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("does not read a document on other pages", () => {
