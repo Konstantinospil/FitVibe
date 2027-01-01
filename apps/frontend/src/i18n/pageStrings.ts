@@ -4,8 +4,8 @@
  * long section that belongs to one page costs all the others start-up time.
  *
  * - The Terms and Privacy pages: the labels of their consent buttons. The
- *   documents themselves come from the server (ADR-080); `terms.json` and
- *   `privacy.json` are the drafts it starts from, and the app never downloads them.
+ *   documents themselves come from the server; the app's text files hold none of
+ *   their text (ADR-088).
  * - Settings, Insights, the live workout, badges (also on the Dashboard), points
  *   history, share links (Social, the shared workout, a workout's page) and the
  *   consent to daily tracking (Journal, Settings): loaded together with their page

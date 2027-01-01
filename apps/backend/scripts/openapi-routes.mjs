@@ -43,6 +43,12 @@ const range = {
 };
 
 const totpCode = { type: "string", pattern: "^\\d{6}$", description: "A fresh authenticator code" };
+const draftRevision = {
+  maximum: Number.MAX_SAFE_INTEGER,
+  type: "integer",
+  minimum: 1,
+  description: "The revision that the draft was read with",
+};
 const code = { type: "string", pattern: "^\\d{6}$" };
 const visibility = oneOf("private", "public", "followers", "link");
 const planFields = {
@@ -664,7 +670,11 @@ const ROUTES = {
   ],
 
   // Consent, translations and legal documents
-  "get /consent/cookie-status": ["Consent", "The visitor's cookie choice", PUBLIC],
+  "get /consent/cookie-status": [
+    "Consent",
+    "The visitor's cookie choice, and the published texts of the cookie dialog in the language of `Accept-Language`",
+    PUBLIC,
+  ],
   "post /consent/cookie-preferences": [
     "Consent",
     "Save the visitor's cookie choice. `essential` must be true",
@@ -775,13 +785,46 @@ const ROUTES = {
   ],
   "get /legal/drafts/{documentType}/{language}": [
     "Legal",
-    "The passages of a draft",
+    "The parts of a draft, and what can be done with each of them",
     LEGAL_OFFICER,
   ],
   "put /legal/drafts/{documentType}/{language}": [
     "Legal",
     "Change one passage of a draft",
-    { ...LEGAL_OFFICER, body: body({ path: text(200), value: text(10000) }), status: 204 },
+    {
+      ...LEGAL_OFFICER,
+      body: body({ revision: draftRevision, path: text(200), value: text(10000) }),
+      status: 204,
+    },
+  ],
+  "post /legal/drafts/{documentType}/structure": [
+    "Legal",
+    "Add, remove or move a part of a draft in every language; answers with its new `path`",
+    {
+      ...LEGAL_OFFICER,
+      body: {
+        oneOf: [
+          body({
+            action: oneOf("add"),
+            revision: draftRevision,
+            path: text(200),
+            kind: oneOf("section", "paragraph", "list", "item", "row"),
+          }),
+          body({ action: oneOf("remove"), revision: draftRevision, path: text(200) }),
+          body({
+            action: oneOf("move"),
+            revision: draftRevision,
+            path: text(200),
+            direction: oneOf("up", "down"),
+          }),
+        ],
+      },
+    },
+  ],
+  "post /legal/drafts/{documentType}/undo": [
+    "Legal",
+    "Take back the last change of a draft",
+    { ...LEGAL_OFFICER, body: body({ revision: draftRevision }), status: 204 },
   ],
   "get /legal/publications": [
     "Legal",

@@ -614,6 +614,9 @@ Only files that exist on disk are listed. Individual AC files are canonical; thi
 | US-19.4-AC02 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC02.md](./US-19.4-AC02.md) |
 | US-19.4-AC03 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC03.md](./US-19.4-AC03.md) |
 | US-19.4-AC04 | [US-19.4](../d.User_stories/US-19.4-legal-values-and-texts.md)        | Verified | Integration + E2E         | [US-19.4-AC04.md](./US-19.4-AC04.md) |
+| US-19.5-AC01 | [US-19.5](../d.User_stories/US-19.5-legal-text-structure.md)          | Verified | Integration + E2E         | [US-19.5-AC01.md](./US-19.5-AC01.md) |
+| US-19.5-AC02 | [US-19.5](../d.User_stories/US-19.5-legal-text-structure.md)          | Verified | Integration + E2E         | [US-19.5-AC02.md](./US-19.5-AC02.md) |
+| US-19.5-AC03 | [US-19.5](../d.User_stories/US-19.5-legal-text-structure.md)          | Verified | Integration + Contract    | [US-19.5-AC03.md](./US-19.5-AC03.md) |
 
 ### Epic 21: Profile Measurements
 

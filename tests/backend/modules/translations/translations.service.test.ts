@@ -26,9 +26,7 @@ jest.mock("../../../../apps/backend/src/modules/translations/translations.reposi
   updateTranslation: jest.fn(),
   upsertTranslation: jest.fn(),
   updateMeasurementAttributeLabel: jest.fn(),
-  withTranslationTransaction: jest.fn(async (work: (trx: unknown) => Promise<unknown>) =>
-    work({}),
-  ),
+  withTranslationTransaction: jest.fn(async (work: (trx: unknown) => Promise<unknown>) => work({})),
 }));
 
 jest.mock("../../../../apps/backend/src/modules/common/audit.util.js", () => ({
@@ -44,13 +42,13 @@ describe("translations service", () => {
   it("merges namespaces into a single language payload", async () => {
     jest
       .mocked(getNamespacesForLanguage)
-      .mockResolvedValue(["common", "terms", "privacy", "cookie", "auth"]);
+      .mockResolvedValue(["common", "settings", "badges", "cookie", "auth"]);
     jest.mocked(getTranslationsNested).mockImplementation(async (_lang, ns) => {
-      if (ns === "terms") {
-        return { termsKey: "terms-value" };
+      if (ns === "settings") {
+        return { settingsKey: "settings-value" };
       }
-      if (ns === "privacy") {
-        return { privacyKey: "privacy-value" };
+      if (ns === "badges") {
+        return { badgesKey: "badges-value" };
       }
       if (ns === "cookie") {
         return { cookieKey: "cookie-value" };
@@ -66,8 +64,8 @@ describe("translations service", () => {
     expect(result).toEqual({
       commonKey: "common-value",
       authKey: "auth-value",
-      terms: { termsKey: "terms-value" },
-      privacy: { privacyKey: "privacy-value" },
+      settings: { settingsKey: "settings-value" },
+      badges: { badgesKey: "badges-value" },
       cookie: { cookieKey: "cookie-value" },
     });
   });
@@ -96,7 +94,11 @@ describe("translations service", () => {
       },
       expect.anything(),
     );
-    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith("height", "Height", expect.anything());
+    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith(
+      "height",
+      "Height",
+      expect.anything(),
+    );
     expect(insertAudit).toHaveBeenCalledWith({
       actorUserId: null,
       entityType: "measurement_attributes",
@@ -108,6 +110,35 @@ describe("translations service", () => {
         label: "Height",
       },
     });
+  });
+
+  it("refuses legal texts, and takes other texts about cookies", async () => {
+    for (const [namespace, key_path] of [
+      ["terms", "section1.title"],
+      ["privacy", "title"],
+      ["cookie", "section2.items.0"],
+      ["cookie", "title"],
+      ["cookie", "categories.analytics.label"],
+      ["cookie", "actions.acceptAll"],
+    ]) {
+      const refused = { code: "LEGAL_TEXT_NOT_A_TRANSLATION" };
+      await expect(
+        createTranslationService({ namespace, key_path, language: "en", value: "Text" }),
+      ).rejects.toMatchObject(refused);
+      await expect(
+        bulkUpdateTranslationService({ namespace, key_path, translations: { en: "Text" } }),
+      ).rejects.toMatchObject(refused);
+    }
+    expect(createTranslation).not.toHaveBeenCalled();
+    jest.mocked(createTranslation).mockResolvedValue({ id: "label" } as never);
+    await expect(
+      createTranslationService({
+        namespace: "cookie",
+        key_path: "actions.saveError",
+        language: "en",
+        value: "Not saved",
+      }),
+    ).resolves.toEqual({ id: "label" });
   });
 
   it("throws when updating a missing translation", async () => {
@@ -141,7 +172,11 @@ describe("translations service", () => {
       value: "Height Updated",
     });
 
-    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith("height", "Height Updated", expect.anything());
+    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith(
+      "height",
+      "Height Updated",
+      expect.anything(),
+    );
     expect(insertAudit).toHaveBeenCalledWith({
       actorUserId: null,
       entityType: "measurement_attributes",
@@ -170,7 +205,11 @@ describe("translations service", () => {
 
     expect(result).toHaveLength(2);
     expect(upsertTranslation).toHaveBeenCalledTimes(2);
-    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith("weight", "Weight", expect.anything());
+    expect(updateMeasurementAttributeLabel).toHaveBeenCalledWith(
+      "weight",
+      "Weight",
+      expect.anything(),
+    );
     expect(insertAudit).toHaveBeenCalledWith({
       actorUserId: null,
       entityType: "measurement_attributes",

@@ -1,7 +1,8 @@
 import type React from "react";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { InputControl, SelectControl, TextareaControl } from "@fitvibe/ui";
+import { InputControl, SelectControl } from "@fitvibe/ui";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Button } from "../../components/ui/Button";
 import {
   Card,
@@ -16,72 +17,12 @@ import {
   useUiText,
   type BackofficeLocale,
 } from "../../i18n/ui";
-import {
-  apiErrorCode,
-  legalApi,
-  type LegalDocumentType,
-  type LegalPassage,
-} from "../../services/api";
+import { legalApi, type LegalDocumentType, type LegalStructureChange } from "../../services/api";
+import DraftNodes from "./DraftNodes";
+import { languageName } from "./languageName";
+import { useLegalError } from "./legalError";
 
 const DOCUMENTS: LegalDocumentType[] = ["terms", "privacy", "cookie"];
-const PASSAGE_MAX_LENGTH = 10_000;
-const CHARACTERS_PER_ROW = 90;
-
-/** One passage. Keyed by its saved text, so it starts again from what the server holds. */
-const PassageForm: React.FC<{
-  documentType: LegalDocumentType;
-  language: string;
-  passage: LegalPassage;
-}> = ({ documentType, language, passage }) => {
-  const t = useUiText();
-  const queryClient = useQueryClient();
-  const [value, setValue] = useState(passage.value);
-  const save = useMutation({
-    mutationFn: () => legalApi.updateDraft(documentType, language, { path: passage.path, value }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["legal"] }),
-  });
-
-  return (
-    <form
-      className="grid grid--gap-xs"
-      onSubmit={(event) => {
-        event.preventDefault();
-        save.mutate();
-      }}
-    >
-      <label className="grid grid--gap-xs">
-        <span className="text-secondary text-08">{passage.path}</span>
-        <TextareaControl
-          rows={Math.ceil(value.length / CHARACTERS_PER_ROW) || 1}
-          required
-          maxLength={PASSAGE_MAX_LENGTH}
-          lang={language}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-        />
-      </label>
-      {save.isError ? (
-        <p role="alert">
-          {t(
-            apiErrorCode(save.error) === "LEGAL_TEXT_UNKNOWN_VALUE"
-              ? "legal.error.LEGAL_TEXT_UNKNOWN_VALUE"
-              : "legal.saveFailed",
-          )}
-        </p>
-      ) : null}
-      {value !== passage.value ? (
-        <div className="flex flex--gap-sm">
-          <Button type="submit" size="sm" isLoading={save.isPending} disabled={!value.trim()}>
-            {t("legal.saveDraft")}
-          </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => setValue(passage.value)}>
-            {t("common.cancel")}
-          </Button>
-        </div>
-      ) : null}
-    </form>
-  );
-};
 
 const LegalTexts: React.FC = () => {
   const t = useUiText();
@@ -89,15 +30,65 @@ const LegalTexts: React.FC = () => {
   const [documentType, setDocumentType] = useState<LegalDocumentType>("terms");
   const [language, setLanguage] = useState<BackofficeLocale>(locale);
   const [search, setSearch] = useState("");
-  const { data: passages, isError } = useQuery({
+  const [unsaved, setUnsaved] = useState<ReadonlySet<string>>(new Set());
+  const [removal, setRemoval] = useState<{ change: LegalStructureChange; part: string }>();
+  const partsRef = useRef<HTMLDivElement>(null);
+  /** Where the last changed part is now; empty after a removal. */
+  const continueAt = useRef<string | undefined>(undefined);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const queryClient = useQueryClient();
+  const errorText = useLegalError();
+  const { data: draft, isError } = useQuery({
     queryKey: ["legal", "draft", documentType, language],
     queryFn: () => legalApi.draft(documentType, language),
   });
+  const onUnsaved = useCallback((path: string, isUnsaved: boolean) => {
+    setUnsaved((paths) => {
+      if (paths.has(path) === isUnsaved) {
+        return paths;
+      }
+      const next = new Set(paths);
+      if (isUnsaved) {
+        next.add(path);
+      } else {
+        next.delete(path);
+      }
+      return next;
+    });
+  }, []);
+  const structure = useMutation({
+    mutationFn: async (change: LegalStructureChange | "undo") => {
+      const revision = draft?.revision ?? 0;
+      if (change === "undo") {
+        await legalApi.undoDraftChange(documentType, revision);
+        return "";
+      }
+      return legalApi.restructureDraft(documentType, { ...change, revision });
+    },
+    onSettled: async (path) => {
+      continueAt.current = path;
+      await queryClient.invalidateQueries({ queryKey: ["legal"] });
+    },
+  });
+  const locked = unsaved.size > 0 || structure.isPending;
+  // Once the new state is on the page, go on where the part is now.
+  useEffect(() => {
+    const path = continueAt.current;
+    if (locked || path === undefined) {
+      return;
+    }
+    continueAt.current = undefined;
+    const part = path
+      ? partsRef.current?.querySelector<HTMLElement>(`[data-legal-path="${path}"] textarea`)
+      : undefined;
+    (part ?? undoRef.current)?.focus();
+  }, [locked]);
   const { data: values } = useQuery({
     queryKey: ["legal", "parameters"],
     queryFn: legalApi.parameters,
   });
   const wanted = search.trim().toLowerCase();
+  const context = { documentType, language, revision: draft?.revision ?? 0, onUnsaved };
 
   return (
     <Card>
@@ -128,7 +119,12 @@ const LegalTexts: React.FC = () => {
             >
               {BACKOFFICE_LOCALES.map((code) => (
                 <option key={code} value={code}>
-                  {new Intl.DisplayNames([locale], { type: "language" }).of(code)}
+                  {draft?.missing[code]
+                    ? t("legal.languageMissing", {
+                        language: languageName(code, locale),
+                        count: draft.missing[code],
+                      })
+                    : languageName(code, locale)}
                 </option>
               ))}
             </SelectControl>
@@ -153,22 +149,59 @@ const LegalTexts: React.FC = () => {
             ))}
           </ul>
         </details>
-        {passages === undefined ? (
+        {draft === undefined ? (
           <p role={isError ? "alert" : "status"}>
             {t(isError ? "legal.loadFailed" : "common.loading")}
           </p>
         ) : (
-          passages
-            .filter(({ path, value }) => `${path} ${value}`.toLowerCase().includes(wanted))
-            .map((passage) => (
-              <PassageForm
-                key={`${documentType} ${language} ${passage.path} ${passage.value}`}
-                documentType={documentType}
-                language={language}
-                passage={passage}
+          <>
+            <div className="grid grid--gap-xs">
+              <p>{t("legal.structureHelp")}</p>
+              {unsaved.size > 0 ? <p role="status">{t("legal.saveTextsFirst")}</p> : null}
+              {structure.isError ? (
+                <p role="alert">{errorText(structure.error, "legal.saveFailed")}</p>
+              ) : null}
+              <div className="flex flex--wrap flex--gap-sm">
+                <Button
+                  ref={undoRef}
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={!draft.canUndo || locked}
+                  onClick={() => structure.mutate("undo")}
+                >
+                  {t("legal.undoChange")}
+                </Button>
+              </div>
+            </div>
+            <div ref={partsRef} className="grid grid--gap-lg">
+              <DraftNodes
+                nodes={draft.nodes}
+                wanted={wanted}
+                draft={context}
+                arranging={{
+                  disabled: locked,
+                  onArrange: (change, part) =>
+                    change.action === "remove"
+                      ? setRemoval({ change, part })
+                      : structure.mutate(change),
+                }}
               />
-            ))
+            </div>
+          </>
         )}
+        {removal ? (
+          <ConfirmDialog
+            title={t("legal.removeTitle", { part: removal.part })}
+            description={t("legal.removeHelp")}
+            confirmLabel={t("legal.removePart")}
+            onCancel={() => setRemoval(undefined)}
+            onConfirm={() => {
+              setRemoval(undefined);
+              structure.mutate(removal.change);
+            }}
+          />
+        ) : null}
       </CardContent>
     </Card>
   );

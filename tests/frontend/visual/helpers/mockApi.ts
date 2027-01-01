@@ -8,6 +8,7 @@ import type {
   VibeBalance,
 } from "../../../../apps/frontend/src/services/progressApi";
 import type { PointsBalance } from "../../../../apps/frontend/src/services/gamificationApi";
+import { cookieDialogTexts } from "./cookieDialog";
 
 const NOW_ISO = "2025-10-01T12:00:00.000Z";
 
@@ -601,6 +602,7 @@ export async function mockCookieConsent(page: Page) {
     return fulfillJson(route, {
       success: true,
       data: {
+        dialog: cookieDialogTexts,
         hasConsent: true,
         consent: {
           essential: true,

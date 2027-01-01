@@ -2,6 +2,11 @@ import type { Request, Response } from "express";
 import * as controller from "../../../../apps/backend/src/modules/consent/consent.controller.js";
 import * as service from "../../../../apps/backend/src/modules/consent/consent.service.js";
 jest.mock("../../../../apps/backend/src/modules/consent/consent.service.js");
+jest.mock("../../../../apps/backend/src/modules/legal/legal.service.js", () => ({
+  getCookieDialog: jest.fn(),
+}));
+const dialog = { title: "Cookies" };
+import { getCookieDialog } from "../../../../apps/backend/src/modules/legal/legal.service.js";
 const mockService = jest.mocked(service);
 const browserId = "a".repeat(64);
 const consent = {
@@ -25,17 +30,23 @@ beforeEach(() => {
   jest.clearAllMocks();
   req = {
     headers: {},
+    acceptsLanguages: jest.fn().mockReturnValue("de"),
     body: { essential: true, preferences: true, analytics: false, marketing: true },
   };
   res = { json: jest.fn().mockReturnThis(), cookie: jest.fn().mockReturnThis() };
   mockService.saveCookiePreferences.mockResolvedValue(consent);
+  jest.mocked(getCookieDialog).mockResolvedValue(dialog as never);
 });
 
 describe("cookie consent browser isolation", () => {
   it("returns no consent without a previously issued browser identifier", async () => {
     await controller.getCookieStatusHandler(req as Request, res as Response);
     expect(mockService.getConsentStatus).not.toHaveBeenCalled();
-    expect(res.json).toHaveBeenCalledWith({ success: true, data: { hasConsent: false } });
+    expect(res.json).toHaveBeenCalledWith({
+      success: true,
+      data: { hasConsent: false, dialog },
+    });
+    expect(getCookieDialog).toHaveBeenCalledWith("de");
   });
 
   it("reads consent by valid first-party browser identifier, not by shared IP", async () => {
@@ -43,6 +54,12 @@ describe("cookie consent browser isolation", () => {
     mockService.getConsentStatus.mockResolvedValue({ hasConsent: true });
     await controller.getCookieStatusHandler(req as Request, res as Response);
     expect(mockService.getConsentStatus).toHaveBeenCalledWith(browserId);
+  });
+
+  it("falls back to English for a language without legal texts", async () => {
+    jest.mocked(req.acceptsLanguages as jest.Mock).mockReturnValue(false);
+    await controller.getCookieStatusHandler(req as Request, res as Response);
+    expect(getCookieDialog).toHaveBeenCalledWith("en");
   });
 
   it("ignores forged or malformed browser identifiers", async () => {

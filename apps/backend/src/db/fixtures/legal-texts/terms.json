@@ -1,0 +1,502 @@
+{
+  "en": {
+    "eyebrow": "Legal",
+    "title": "Terms and Conditions",
+    "description": "Please read our Terms and Conditions carefully before using FitVibe.",
+    "effectiveDate": "Effective Date",
+    "effectiveDateValue": "2024-06-01",
+    "intro": "These Terms and Conditions / End User License Agreement (\"Terms\") govern your access to and use of the FitVibe websites, mobile applications, APIs, and related services (collectively, the \"Services\"). By using the Services, you agree to these Terms and to the Privacy Policy and Cookie Policy.",
+    "section1": {
+      "title": "1. Eligibility and account registration",
+      "items": [
+        "You must be at least {{minAgeYears}} years old or the age required by your jurisdiction. If you are agreeing on behalf of an organization, you represent that you have authority to bind it.",
+        "You are responsible for maintaining accurate account information and for safeguarding login credentials. Notify FitVibe immediately of unauthorized use."
+      ]
+    },
+    "section2": {
+      "title": "2. License grant and intellectual property",
+      "items": [
+        "FitVibe grants you a limited, revocable, non-exclusive, non-transferable license to install and use the Services for personal or authorized organizational use in accordance with these Terms.",
+        "The Services and all related intellectual property are owned by FitVibe and its licensors. No rights are granted except as expressly stated."
+      ]
+    },
+    "section3": {
+      "title": "3. Acceptable use",
+      "subtitle": "You agree not to:",
+      "items": [
+        "Reverse engineer, modify, or create derivative works of the Services except as permitted by law.",
+        "Circumvent security measures, access non-public areas, or interfere with system integrity.",
+        "Upload unlawful, defamatory, or infringing content, or content that includes personal data of others without permission.",
+        "Use the Services to provide medical diagnosis or emergency response or to engage in harassment, discrimination, or abusive conduct.",
+        "Use automated means to access or extract data except through approved APIs and rate limits."
+      ]
+    },
+    "section4": {
+      "title": "4. User content",
+      "items": [
+        "You retain ownership of content you submit (e.g., training logs, comments, media). You grant FitVibe a worldwide, royalty-free license to host, use, reproduce, modify, publish, and display that content solely to operate and improve the Services.",
+        "You represent that you have the rights to share content you submit and that it does not violate the rights of others or applicable law."
+      ]
+    },
+    "section5": {
+      "title": "5. Health and safety notice",
+      "content": "FitVibe provides training and wellness tools and does not provide medical advice. Consult a physician before beginning new training programs. Stop using the Services and seek medical attention if you experience adverse symptoms."
+    },
+    "section6": {
+      "title": "6. Third-party services and integrations",
+      "content": "Some features rely on third-party services (e.g., analytics, payment processors, device integrations). Your use of those services may be subject to their terms. FitVibe is not responsible for third-party services."
+    },
+    "section7": {
+      "title": "7. Fees and subscriptions",
+      "items": [
+        "If subscription or paid features are offered, pricing and billing terms will be presented in the Services. Taxes may apply. Payments are processed by third-party processors; you authorize FitVibe and processors to charge applicable fees.",
+        "FitVibe may change pricing with reasonable notice, subject to applicable law. If you do not agree to changes, you may cancel before the new pricing takes effect."
+      ]
+    },
+    "section8": {
+      "title": "8. Termination",
+      "items": [
+        "You may stop using the Services at any time. You may request account deletion as described in the Privacy Policy.",
+        "FitVibe may suspend or terminate access for breach of these Terms, legal requirements, or to protect the Services or users. We may provide notice where feasible."
+      ]
+    },
+    "section9": {
+      "title": "9. Disclaimers",
+      "content": "The Services are provided \"as is\" and \"as available\" without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, non-infringement, and accuracy. Some jurisdictions do not allow exclusions of certain warranties, so these exclusions may not apply."
+    },
+    "section10": {
+      "title": "10. Limitation of liability",
+      "content": "To the fullest extent permitted by law, FitVibe will not be liable for indirect, incidental, special, consequential, or punitive damages, or for loss of profits, data, goodwill, or business interruption, even if advised of the possibility of such damages. FitVibe's total liability for claims arising out of or related to the Services will not exceed the greater of (a) amounts you paid to FitVibe for the Services in the twelve months before the claim or (b) USD $100, except where prohibited by law."
+    },
+    "section11": {
+      "title": "11. Indemnification",
+      "content": "You agree to indemnify and hold harmless FitVibe, its affiliates, and their officers, employees, and agents from any claims, damages, losses, or expenses arising from your use of the Services or breach of these Terms."
+    },
+    "section12": {
+      "title": "12. Governing law and dispute resolution",
+      "content": "These Terms are governed by the laws of the State of Delaware, USA, without regard to conflict of laws principles, except where mandatory local law applies. Disputes should first be raised with FitVibe support. Where permitted by law, disputes will be resolved through binding arbitration in Delaware on an individual basis, and you waive class actions. If arbitration is not permitted, disputes will be resolved in the courts located in Delaware. Consumers may have statutory rights to bring claims in their home jurisdictions; these Terms do not limit such rights."
+    },
+    "section13": {
+      "title": "13. Export and sanctions compliance",
+      "content": "You must comply with applicable export control and sanctions laws. You may not use the Services if you are located in, or are ordinarily resident in, countries embargoed by the U.S. or if you are on applicable sanctions lists."
+    },
+    "section14": {
+      "title": "14. Changes to the Services and Terms",
+      "items": [
+        "We may modify or discontinue features to improve performance, security, or compliance. We will provide notice of material changes where required.",
+        "Continued use after changes become effective constitutes acceptance. If you do not agree, stop using the Services."
+      ]
+    },
+    "section15": {
+      "title": "15. Notices",
+      "items": [
+        "Notices to FitVibe: {{legalEmail}}.",
+        "Notices to you: via email, in-product messages, or other reasonable means. You are responsible for keeping contact details current."
+      ]
+    },
+    "section16": {
+      "title": "16. Contact",
+      "content": "Questions about these Terms can be sent to {{legalEmail}}."
+    }
+  },
+  "de": {
+    "eyebrow": "Rechtliches",
+    "title": "Allgemeine Geschäftsbedingungen",
+    "description": "Bitte lesen Sie unsere Allgemeinen Geschäftsbedingungen sorgfältig durch, bevor Sie FitVibe verwenden.",
+    "effectiveDate": "Gültigkeitsdatum",
+    "effectiveDateValue": "2024-06-01",
+    "intro": "Diese Allgemeinen Geschäftsbedingungen / Endbenutzer-Lizenzvereinbarung (\"AGB\") regeln Ihren Zugang zu und die Nutzung der FitVibe-Websites, mobilen Anwendungen, APIs und verwandten Diensten (zusammen die \"Dienste\"). Durch die Nutzung der Dienste stimmen Sie diesen AGB sowie der Datenschutzrichtlinie und Cookie-Richtlinie zu.",
+    "section1": {
+      "title": "1. Berechtigung und Kontoregistrierung",
+      "items": [
+        "Sie müssen mindestens {{minAgeYears}} Jahre alt sein oder das von Ihrer Rechtsordnung vorgeschriebene Alter erreicht haben. Wenn Sie im Namen einer Organisation zustimmen, stellen Sie sicher, dass Sie befugt sind, diese zu binden.",
+        "Sie sind dafür verantwortlich, genaue Kontoinformationen zu pflegen und Anmeldedaten zu schützen. Benachrichtigen Sie FitVibe sofort bei unbefugter Nutzung."
+      ]
+    },
+    "section2": {
+      "title": "2. Lizenzgewährung und geistiges Eigentum",
+      "items": [
+        "FitVibe gewährt Ihnen eine eingeschränkte, widerrufliche, nicht-exklusive, nicht übertragbare Lizenz zur Installation und Nutzung der Dienste für persönliche oder autorisierte organisatorische Nutzung gemäß diesen AGB.",
+        "Die Dienste und alle damit verbundenen geistigen Eigentumsrechte sind Eigentum von FitVibe und seinen Lizenzgebern. Es werden keine Rechte gewährt, außer wie ausdrücklich angegeben."
+      ]
+    },
+    "section3": {
+      "title": "3. Zulässige Nutzung",
+      "subtitle": "Sie verpflichten sich, Folgendes zu unterlassen:",
+      "items": [
+        "Reverse Engineering an den Diensten durchzuführen, die Dienste zu verändern oder daraus abgeleitete Werke zu erstellen, soweit dies nicht gesetzlich zulässig ist.",
+        "Sicherheitsmaßnahmen zu umgehen, auf nicht öffentliche Bereiche zuzugreifen oder die Systemintegrität zu beeinträchtigen.",
+        "Rechtswidrige, diffamierende oder rechtsverletzende Inhalte oder Inhalte hochzuladen, die ohne Erlaubnis personenbezogene Daten anderer enthalten.",
+        "Die Dienste zur medizinischen Diagnose oder Notfallreaktion zu verwenden oder an Belästigung, Diskriminierung oder missbräuchlichem Verhalten teilzunehmen.",
+        "Automatisierte Mittel für den Datenzugriff oder die Datenextraktion zu verwenden, außer über zugelassene APIs und innerhalb der vorgesehenen Zugriffsbeschränkungen."
+      ]
+    },
+    "section4": {
+      "title": "4. Benutzerinhalte",
+      "items": [
+        "Sie behalten die Rechte an den von Ihnen eingereichten Inhalten (z. B. Trainingsprotokolle, Kommentare und Medien). Sie gewähren FitVibe eine weltweite, gebührenfreie Lizenz, diese Inhalte ausschließlich zum Betrieb und zur Verbesserung der Dienste zu hosten, zu nutzen, zu vervielfältigen, zu ändern, zu veröffentlichen und anzuzeigen.",
+        "Sie stellen sicher, dass Sie die Rechte zur Weitergabe der von Ihnen eingereichten Inhalte haben und dass diese nicht die Rechte anderer oder geltendes Recht verletzen."
+      ]
+    },
+    "section5": {
+      "title": "5. Gesundheits- und Sicherheitshinweis",
+      "content": "FitVibe stellt Trainings- und Wellness-Werkzeuge bereit und erteilt keine medizinische Beratung. Konsultieren Sie einen Arzt, bevor Sie ein neues Trainingsprogramm beginnen. Beenden Sie die Nutzung der Dienste und suchen Sie medizinische Hilfe, wenn gesundheitliche Beschwerden auftreten."
+    },
+    "section6": {
+      "title": "6. Drittanbieter-Dienste und Integrationen",
+      "content": "Einige Funktionen basieren auf Drittanbieter-Diensten (z.B. Analytics, Zahlungsabwickler, Geräteintegrationen). Ihre Nutzung dieser Dienste kann deren Bedingungen unterliegen. FitVibe ist nicht verantwortlich für Drittanbieter-Dienste."
+    },
+    "section7": {
+      "title": "7. Gebühren und Abonnements",
+      "items": [
+        "Falls Abonnements oder kostenpflichtige Funktionen angeboten werden, werden Preise und Abrechnungsbedingungen in den Diensten angezeigt. Es können Steuern anfallen. Zahlungen werden von Drittanbietern verarbeitet; Sie ermächtigen FitVibe und die Zahlungsdienstleister, die anfallenden Gebühren einzuziehen.",
+        "FitVibe kann Preise bei angemessener Ankündigung ändern, vorbehaltlich geltenden Rechts. Wenn Sie Änderungen nicht zustimmen, können Sie vor Inkrafttreten der neuen Preise kündigen."
+      ]
+    },
+    "section8": {
+      "title": "8. Kündigung",
+      "items": [
+        "Sie können die Nutzung der Dienste jederzeit beenden. Sie können die Kontolöschung wie in der Datenschutzrichtlinie beschrieben beantragen.",
+        "FitVibe kann den Zugang bei Verstoß gegen diese AGB, gesetzlichen Anforderungen oder zum Schutz der Dienste oder Nutzer sperren oder kündigen. Wir können, wenn möglich, eine Benachrichtigung bereitstellen."
+      ]
+    },
+    "section9": {
+      "title": "9. Haftungsausschlüsse",
+      "content": "Die Dienste werden im gesetzlich zulässigen Umfang \"wie besehen\" und \"wie verfügbar\" ohne ausdrückliche oder stillschweigende Gewährleistungen bereitgestellt, einschließlich Gewährleistungen der Handelsüblichkeit, Eignung für einen bestimmten Zweck, Nichtverletzung von Rechten Dritter und Richtigkeit. In manchen Rechtsordnungen ist der Ausschluss bestimmter Gewährleistungen nicht zulässig; in diesem Fall gelten die entsprechenden Ausschlüsse möglicherweise nicht."
+    },
+    "section10": {
+      "title": "10. Haftungsbeschränkung",
+      "content": "Soweit gesetzlich zulässig, haftet FitVibe nicht für indirekte, zufällige, besondere, Folge- oder Strafschäden oder für Verlust von Gewinnen, Daten, Goodwill oder Geschäftsunterbrechungen, auch wenn auf die Möglichkeit solcher Schäden hingewiesen wurde. Die Gesamthaftung von FitVibe für Ansprüche aus oder in Zusammenhang mit den Diensten übersteigt nicht den höheren Betrag von (a) Beträgen, die Sie FitVibe in den zwölf Monaten vor dem Anspruch für die Dienste gezahlt haben, oder (b) 100 USD, außer wo gesetzlich verboten."
+    },
+    "section11": {
+      "title": "11. Freistellung",
+      "content": "Sie verpflichten sich, FitVibe, seine verbundenen Unternehmen sowie deren leitende Angestellte, Beschäftigte und Vertreter von Ansprüchen, Schäden, Verlusten oder Aufwendungen freizustellen, die aus Ihrer Nutzung der Dienste oder einem Verstoß gegen diese AGB entstehen."
+    },
+    "section12": {
+      "title": "12. Geltendes Recht und Streitbeilegung",
+      "content": "Diese AGB unterliegen den Gesetzen des Staates Delaware, USA, ohne Rücksicht auf Kollisionsnormen, außer wo zwingendes lokales Recht gilt. Streitigkeiten sollten zunächst mit dem FitVibe-Support besprochen werden. Wo gesetzlich erlaubt, werden Streitigkeiten durch verbindliche Schiedsverfahren in Delaware auf individueller Basis beigelegt, und Sie verzichten auf Sammelklagen. Wenn Schiedsverfahren nicht erlaubt sind, werden Streitigkeiten vor Gerichten in Delaware beigelegt. Verbraucher haben möglicherweise gesetzliche Rechte, Ansprüche in ihren Heimatgerichtsständen geltend zu machen; diese AGB beschränken solche Rechte nicht."
+    },
+    "section13": {
+      "title": "13. Export- und Sanktionskonformität",
+      "content": "Sie müssen die geltenden Exportkontroll- und Sanktionsvorschriften einhalten. Sie dürfen die Dienste nicht nutzen, wenn Sie sich in einem von den USA mit einem Embargo belegten Land befinden, dort gewöhnlich ansässig sind oder auf einer einschlägigen Sanktionsliste stehen."
+    },
+    "section14": {
+      "title": "14. Änderungen an Diensten und AGB",
+      "items": [
+        "Wir können Funktionen zur Verbesserung der Leistung, Sicherheit oder Konformität ändern oder einstellen. Wir werden bei wesentlichen Änderungen, wo erforderlich, eine Benachrichtigung bereitstellen.",
+        "Fortgesetzte Nutzung nach Inkrafttreten von Änderungen stellt eine Annahme dar. Wenn Sie nicht zustimmen, beenden Sie die Nutzung der Dienste."
+      ]
+    },
+    "section15": {
+      "title": "15. Benachrichtigungen",
+      "items": [
+        "Benachrichtigungen an FitVibe: {{legalEmail}}.",
+        "Mitteilungen an Sie: per E-Mail, über Nachrichten innerhalb des Produkts oder auf andere angemessene Weise. Sie sind dafür verantwortlich, Ihre Kontaktdaten aktuell zu halten."
+      ]
+    },
+    "section16": {
+      "title": "16. Kontakt",
+      "content": "Fragen zu diesen AGB können an {{legalEmail}} gesendet werden."
+    }
+  },
+  "fr": {
+    "eyebrow": "Légal",
+    "title": "Conditions générales",
+    "description": "Veuillez lire attentivement nos Conditions générales avant d'utiliser FitVibe.",
+    "effectiveDate": "Date d'entrée en vigueur",
+    "effectiveDateValue": "2024-06-01",
+    "intro": "Ces Conditions générales / Contrat de licence utilisateur final (\"Conditions\") régissent votre accès et votre utilisation des sites Web FitVibe, applications mobiles, API et services connexes (collectivement, les \"Services\"). En utilisant les Services, vous acceptez ces Conditions ainsi que la Politique de confidentialité et la Politique des cookies.",
+    "section1": {
+      "title": "1. Éligibilité et inscription du compte",
+      "items": [
+        "Vous devez avoir au moins {{minAgeYears}} ans ou l'âge requis par votre juridiction. Si vous acceptez au nom d'une organisation, vous déclarez avoir l'autorité de l'engager.",
+        "Vous êtes responsable de maintenir des informations de compte exactes et de protéger les identifiants de connexion. Notifiez immédiatement FitVibe de toute utilisation non autorisée."
+      ]
+    },
+    "section2": {
+      "title": "2. Octroi de licence et propriété intellectuelle",
+      "items": [
+        "FitVibe vous accorde une licence limitée, révocable, non exclusive et non transférable pour installer et utiliser les Services à des fins personnelles ou organisationnelles autorisées conformément à ces Conditions.",
+        "Les Services et tous les droits de propriété intellectuelle connexes appartiennent à FitVibe et à ses concédants de licence. Aucun droit n'est accordé sauf indication expresse."
+      ]
+    },
+    "section3": {
+      "title": "3. Utilisation acceptable",
+      "subtitle": "Vous acceptez de ne pas :",
+      "items": [
+        "Effectuer de l’ingénierie inverse, modifier ou créer des œuvres dérivées des Services, sauf dans la mesure permise par la loi.",
+        "Contourner les mesures de sécurité, accéder à des zones non publiques ou perturber l'intégrité du système.",
+        "Téléverser du contenu illégal, diffamatoire ou contrefaisant, ou du contenu comprenant des données personnelles de tiers sans autorisation.",
+        "Utiliser les Services pour fournir un diagnostic médical ou une réponse d'urgence ou pour s'engager dans du harcèlement, de la discrimination ou des comportements abusifs.",
+        "Utiliser des moyens automatisés pour accéder ou extraire des données sauf via les API approuvées et les limites de débit."
+      ]
+    },
+    "section4": {
+      "title": "4. Contenu utilisateur",
+      "items": [
+        "Vous conservez la propriété du contenu que vous soumettez (par exemple, journaux d'entraînement, commentaires, médias). Vous accordez à FitVibe une licence mondiale, sans redevance, pour héberger, utiliser, reproduire, modifier, publier et afficher ce contenu uniquement pour exploiter et améliorer les Services.",
+        "Vous déclarez avoir les droits de partager le contenu que vous soumettez et qu'il ne viole pas les droits d'autrui ou la loi applicable."
+      ]
+    },
+    "section5": {
+      "title": "5. Avis de santé et de sécurité",
+      "content": "FitVibe fournit des outils d'entraînement et de bien-être et ne fournit pas de conseils médicaux. Consultez un médecin avant de commencer de nouveaux programmes d'entraînement. Arrêtez d'utiliser les Services et consultez un médecin si vous ressentez des symptômes indésirables."
+    },
+    "section6": {
+      "title": "6. Services et intégrations tiers",
+      "content": "Certaines fonctionnalités reposent sur des services tiers (par exemple, outils d’analyse, prestataires de paiement ou intégrations d’appareils). Votre utilisation de ces services peut être soumise à leurs propres conditions. FitVibe n’est pas responsable des services tiers."
+    },
+    "section7": {
+      "title": "7. Frais et abonnements",
+      "items": [
+        "Si des abonnements ou des fonctionnalités payantes sont proposés, les prix et conditions de facturation seront présentés dans les Services. Des taxes peuvent s'appliquer. Les paiements sont traités par des processeurs tiers ; vous autorisez FitVibe et les processeurs à facturer les frais applicables.",
+        "FitVibe peut modifier les prix avec un préavis raisonnable, sous réserve de la loi applicable. Si vous n'acceptez pas les modifications, vous pouvez annuler avant que les nouveaux prix n'entrent en vigueur."
+      ]
+    },
+    "section8": {
+      "title": "8. Résiliation",
+      "items": [
+        "Vous pouvez cesser d'utiliser les Services à tout moment. Vous pouvez demander la suppression du compte comme décrit dans la Politique de confidentialité.",
+        "FitVibe peut suspendre ou résilier l'accès en cas de violation de ces Conditions, d'exigences légales ou pour protéger les Services ou les utilisateurs. Nous pouvons fournir un avis lorsque cela est possible."
+      ]
+    },
+    "section9": {
+      "title": "9. Exclusions de garantie",
+      "content": "Les Services sont fournis \"en l'état\" et \"selon disponibilité\" sans garanties d'aucune sorte, expresses ou implicites, y compris la qualité marchande, l'adéquation à un usage particulier, la non-contrefaçon et l'exactitude. Certaines juridictions n'autorisent pas l'exclusion de certaines garanties, donc ces exclusions peuvent ne pas s'appliquer."
+    },
+    "section10": {
+      "title": "10. Limitation de responsabilité",
+      "content": "Dans toute la mesure permise par la loi, FitVibe ne pourra être tenu responsable des dommages indirects, accessoires, spéciaux, consécutifs ou punitifs, ni des pertes de bénéfices, de données, de clientèle ou d’exploitation, même si FitVibe a été informé de la possibilité de tels dommages. La responsabilité totale de FitVibe pour toute réclamation découlant des Services ou liée à ceux-ci ne dépassera pas le montant le plus élevé entre (a) les sommes que vous avez versées à FitVibe pour les Services au cours des douze mois précédant la réclamation et (b) 100 USD, sauf si la loi l’interdit."
+    },
+    "section11": {
+      "title": "11. Indemnisation",
+      "content": "Vous acceptez d'indemniser et de dégager de toute responsabilité FitVibe, ses affiliés et leurs dirigeants, employés et agents de toute réclamation, dommage, perte ou dépense découlant de votre utilisation des Services ou de la violation de ces Conditions."
+    },
+    "section12": {
+      "title": "12. Droit applicable et règlement des différends",
+      "content": "Ces Conditions sont régies par les lois de l'État du Delaware, USA, sans égard aux principes de conflit de lois, sauf où le droit local impératif s'applique. Les différends doivent d'abord être soulevés auprès du support FitVibe. Lorsque permis par la loi, les différends seront résolus par arbitrage contraignant au Delaware sur une base individuelle, et vous renoncez aux actions collectives. Si l'arbitrage n'est pas permis, les différends seront résolus devant les tribunaux situés au Delaware. Les consommateurs peuvent avoir des droits statutaires pour intenter des actions dans leurs juridictions d'origine ; ces Conditions ne limitent pas ces droits."
+    },
+    "section13": {
+      "title": "13. Conformité aux exportations et sanctions",
+      "content": "Vous devez vous conformer aux lois applicables en matière de contrôle des exportations et de sanctions. Vous ne pouvez pas utiliser les Services si vous vous trouvez dans ou résidez habituellement dans des pays sous embargo par les États-Unis ou si vous êtes sur des listes de sanctions applicables."
+    },
+    "section14": {
+      "title": "14. Modifications des Services et Conditions",
+      "items": [
+        "Nous pouvons modifier ou interrompre des fonctionnalités pour améliorer les performances, la sécurité ou la conformité. Nous fournirons un avis des modifications importantes lorsque requis.",
+        "La poursuite de l’utilisation après l’entrée en vigueur des modifications vaut acceptation. Si vous n’acceptez pas les modifications, cessez d’utiliser les Services."
+      ]
+    },
+    "section15": {
+      "title": "15. Avis",
+      "items": [
+        "Avis à FitVibe : {{legalEmail}}.",
+        "Avis à vous : par courriel, messages dans le produit ou autres moyens raisonnables. Vous êtes responsable de maintenir à jour les coordonnées."
+      ]
+    },
+    "section16": {
+      "title": "16. Contact",
+      "content": "Les questions concernant ces Conditions peuvent être envoyées à {{legalEmail}}."
+    }
+  },
+  "es": {
+    "eyebrow": "Legal",
+    "title": "Términos y condiciones",
+    "description": "Lee atentamente nuestros Términos y condiciones antes de usar FitVibe.",
+    "effectiveDate": "Fecha de vigencia",
+    "effectiveDateValue": "2024-06-01",
+    "intro": "Estos Términos y condiciones / Acuerdo de licencia de usuario final (\"Términos\") regulan tu acceso y uso de los sitios web, aplicaciones móviles, API y servicios relacionados de FitVibe (conjuntamente, los \"Servicios\"). Al utilizar los Servicios, aceptas estos Términos, la Política de privacidad y la Política de cookies.",
+    "section1": {
+      "title": "1. Elegibilidad y registro de cuenta",
+      "items": [
+        "Debe tener al menos {{minAgeYears}} años o la edad requerida por su jurisdicción. Si está aceptando en nombre de una organización, declara que tiene autoridad para vincularla.",
+        "Usted es responsable de mantener información de cuenta precisa y de proteger las credenciales de inicio de sesión. Notifique inmediatamente a FitVibe de cualquier uso no autorizado."
+      ]
+    },
+    "section2": {
+      "title": "2. Concesión de licencia y propiedad intelectual",
+      "items": [
+        "FitVibe le otorga una licencia limitada, revocable, no exclusiva y no transferible para instalar y usar los Servicios para uso personal u organizacional autorizado de acuerdo con estos Términos.",
+        "Los Servicios y toda la propiedad intelectual relacionada son propiedad de FitVibe y sus licenciantes. No se otorgan derechos excepto como se indica expresamente."
+      ]
+    },
+    "section3": {
+      "title": "3. Uso aceptable",
+      "subtitle": "Usted acepta no:",
+      "items": [
+        "Realizar ingeniería inversa, modificar o crear obras derivadas de los Servicios excepto según lo permitido por la ley.",
+        "Eludir medidas de seguridad, acceder a áreas no públicas o interferir con la integridad del sistema.",
+        "Cargar contenido ilegal, difamatorio o que infrinja derechos, o contenido que incluya datos personales de otros sin permiso.",
+        "Usar los Servicios para proporcionar diagnóstico médico o respuesta de emergencia o participar en acoso, discriminación o conducta abusiva.",
+        "Usar medios automatizados para acceder o extraer datos excepto a través de API aprobadas y límites de velocidad."
+      ]
+    },
+    "section4": {
+      "title": "4. Contenido del usuario",
+      "items": [
+        "Usted conserva la propiedad del contenido que envía (por ejemplo, registros de entrenamiento, comentarios, medios). Usted otorga a FitVibe una licencia mundial, libre de regalías, para alojar, usar, reproducir, modificar, publicar y mostrar ese contenido únicamente para operar y mejorar los Servicios.",
+        "Usted declara que tiene los derechos para compartir el contenido que envía y que no viola los derechos de otros o la ley aplicable."
+      ]
+    },
+    "section5": {
+      "title": "5. Aviso de salud y seguridad",
+      "content": "FitVibe proporciona herramientas de entrenamiento y bienestar y no proporciona consejo médico. Consulte a un médico antes de comenzar nuevos programas de entrenamiento. Deje de usar los Servicios y busque atención médica si experimenta síntomas adversos."
+    },
+    "section6": {
+      "title": "6. Servicios e integraciones de terceros",
+      "content": "Algunas características dependen de servicios de terceros (por ejemplo, análisis, procesadores de pago, integraciones de dispositivos). Su uso de esos servicios puede estar sujeto a sus términos. FitVibe no es responsable de los servicios de terceros."
+    },
+    "section7": {
+      "title": "7. Tarifas y suscripciones",
+      "items": [
+        "Si se ofrecen suscripciones o características de pago, los precios y términos de facturación se presentarán en los Servicios. Pueden aplicarse impuestos. Los pagos son procesados por procesadores de terceros; usted autoriza a FitVibe y a los procesadores a cobrar las tarifas aplicables.",
+        "FitVibe puede cambiar los precios con aviso razonable, sujeto a la ley aplicable. Si no está de acuerdo con los cambios, puede cancelar antes de que los nuevos precios entren en vigor."
+      ]
+    },
+    "section8": {
+      "title": "8. Terminación",
+      "items": [
+        "Usted puede dejar de usar los Servicios en cualquier momento. Puede solicitar la eliminación de la cuenta como se describe en la Política de Privacidad.",
+        "FitVibe puede suspender o terminar el acceso por incumplimiento de estos Términos, requisitos legales o para proteger los Servicios o usuarios. Podemos proporcionar aviso cuando sea factible."
+      ]
+    },
+    "section9": {
+      "title": "9. Exclusiones de garantía",
+      "content": "Los Servicios se proporcionan «tal cual» y «según disponibilidad», sin garantías de ningún tipo, expresas o implícitas, incluidas las garantías de comerciabilidad, idoneidad para un fin determinado, no infracción y exactitud. Algunas jurisdicciones no permiten excluir determinadas garantías, por lo que estas exclusiones pueden no aplicarse."
+    },
+    "section10": {
+      "title": "10. Limitación de responsabilidad",
+      "content": "En la máxima medida permitida por la ley, FitVibe no será responsable de daños indirectos, incidentales, especiales, consecuentes o punitivos, ni de pérdidas de beneficios, datos, reputación comercial o interrupciones de la actividad, incluso si se le ha informado de la posibilidad de dichos daños. La responsabilidad total de FitVibe por reclamaciones derivadas de los Servicios o relacionadas con ellos no superará el mayor de los siguientes importes: (a) las cantidades pagadas a FitVibe por los Servicios durante los doce meses anteriores a la reclamación o (b) 100 USD, salvo que la ley lo prohíba."
+    },
+    "section11": {
+      "title": "11. Indemnización",
+      "content": "Aceptas indemnizar y mantener indemne a FitVibe, sus afiliadas y sus directivos, empleados y agentes frente a reclamaciones, daños, pérdidas o gastos derivados de tu uso de los Servicios o del incumplimiento de estos Términos."
+    },
+    "section12": {
+      "title": "12. Ley aplicable y resolución de disputas",
+      "content": "Estos Términos se rigen por las leyes del Estado de Delaware, EE.UU., sin tener en cuenta los principios de conflicto de leyes, excepto donde se aplique la ley local obligatoria. Las disputas deben plantearse primero con el soporte de FitVibe. Donde lo permita la ley, las disputas se resolverán mediante arbitraje vinculante en Delaware de forma individual, y usted renuncia a acciones colectivas. Si el arbitraje no está permitido, las disputas se resolverán en los tribunales ubicados en Delaware. Los consumidores pueden tener derechos estatutarios para presentar reclamos en sus jurisdicciones de origen; estos Términos no limitan tales derechos."
+    },
+    "section13": {
+      "title": "13. Cumplimiento de exportación y sanciones",
+      "content": "Debe cumplir con las leyes aplicables de control de exportaciones y sanciones. No puede usar los Servicios si se encuentra en o reside habitualmente en países embargados por los EE.UU. o si está en listas de sanciones aplicables."
+    },
+    "section14": {
+      "title": "14. Cambios en los Servicios y Términos",
+      "items": [
+        "Podemos modificar o retirar funciones para mejorar el rendimiento, la seguridad o el cumplimiento normativo. Informaremos de los cambios importantes cuando sea necesario.",
+        "El uso continuado después de que los cambios entren en vigor constituye aceptación. Si no está de acuerdo, deje de usar los Servicios."
+      ]
+    },
+    "section15": {
+      "title": "15. Avisos",
+      "items": [
+        "Avisos a FitVibe: {{legalEmail}}.",
+        "Avisos dirigidos a ti: por correo electrónico, mensajes dentro del producto u otros medios razonables. Eres responsable de mantener actualizados tus datos de contacto."
+      ]
+    },
+    "section16": {
+      "title": "16. Contacto",
+      "content": "Las preguntas sobre estos Términos pueden enviarse a {{legalEmail}}."
+    }
+  },
+  "el": {
+    "eyebrow": "Νομικά",
+    "title": "Όροι και Προϋποθέσεις",
+    "description": "Παρακαλώ διαβάστε προσεκτικά τους Όρους και Προϋποθέσεις μας πριν χρησιμοποιήσετε το FitVibe.",
+    "effectiveDate": "Ημερομηνία ισχύος",
+    "effectiveDateValue": "2024-06-01",
+    "intro": "Οι παρόντες Όροι και Προϋποθέσεις / Σύμβαση Άδειας Χρήσης Τελικού Χρήστη (\"Όροι\") διέπουν την πρόσβαση και τη χρήση των ιστοτόπων, εφαρμογών για κινητές συσκευές, API και συναφών υπηρεσιών του FitVibe (συλλογικά, οι \"Υπηρεσίες\"). Χρησιμοποιώντας τις Υπηρεσίες, συμφωνείτε με τους παρόντες Όρους, την Πολιτική Απορρήτου και την Πολιτική Cookies.",
+    "section1": {
+      "title": "1. Προϋποθέσεις συμμετοχής και εγγραφή λογαριασμού",
+      "items": [
+        "Πρέπει να είστε τουλάχιστον {{minAgeYears}} ετών ή της ηλικίας που απαιτείται από τη δικαιοδοσία σας. Εάν συμφωνείτε εκ μέρους οργανισμού, δηλώνετε ότι έχετε εξουσία να τον δεσμεύσετε.",
+        "Είστε υπεύθυνοι για τη διατήρηση ακριβών πληροφοριών λογαριασμού και την προστασία των διαπιστευτηρίων σύνδεσης. Ειδοποιήστε αμέσως το FitVibe για οποιαδήποτε μη εξουσιοδοτημένη χρήση."
+      ]
+    },
+    "section2": {
+      "title": "2. Παραχώρηση άδειας και πνευματική ιδιοκτησία",
+      "items": [
+        "Το FitVibe σας παραχωρεί περιορισμένη, ανακλητή, μη αποκλειστική και μη μεταβιβάσιμη άδεια εγκατάστασης και χρήσης των Υπηρεσιών για προσωπική ή εξουσιοδοτημένη οργανωτική χρήση σύμφωνα με τους παρόντες Όρους.",
+        "Οι Υπηρεσίες και όλα τα σχετικά δικαιώματα πνευματικής ιδιοκτησίας ανήκουν στο FitVibe και στους αδειοδότες του. Δεν παραχωρούνται δικαιώματα εκτός από όσα αναφέρονται ρητά."
+      ]
+    },
+    "section3": {
+      "title": "3. Αποδεκτή χρήση",
+      "subtitle": "Συμφωνείτε να μην:",
+      "items": [
+        "Εκτελέσετε αντίστροφη μηχανική, τροποποιήσετε ή δημιουργήσετε παράγωγα έργα των Υπηρεσιών εκτός από όσα επιτρέπονται από το νόμο.",
+        "Παρακάμψετε μέτρα ασφαλείας, αποκτήσετε πρόσβαση σε μη δημόσιες περιοχές ή παρέμβετε στην ακεραιότητα του συστήματος.",
+        "Ανεβάσετε παράνομο, δυσφημιστικό ή παραβιαστικό περιεχόμενο, ή περιεχόμενο που περιλαμβάνει προσωπικά δεδομένα άλλων χωρίς άδεια.",
+        "Χρησιμοποιήσετε τις Υπηρεσίες για παροχή ιατρικής διάγνωσης ή ανταπόκριση σε έκτακτες ανάγκες ή για εμπλοκή σε παρενόχληση, διακρίσεις ή κακοποιητική συμπεριφορά.",
+        "Χρησιμοποιείτε αυτοματοποιημένα μέσα για πρόσβαση ή εξαγωγή δεδομένων, εκτός μέσω εγκεκριμένων API και εντός των επιτρεπόμενων ορίων χρήσης."
+      ]
+    },
+    "section4": {
+      "title": "4. Περιεχόμενο χρήστη",
+      "items": [
+        "Διατηρείτε την κυριότητα του περιεχομένου που υποβάλλετε (π.χ. αρχεία προπόνησης, σχόλια, πολυμέσα). Παραχωρείτε στο FitVibe παγκόσμια, χωρίς δικαιώματα εκμετάλλευσης άδεια να φιλοξενεί, χρησιμοποιεί, αναπαράγει, τροποποιεί, δημοσιεύει και εμφανίζει το περιεχόμενο αυτό αποκλειστικά για τη λειτουργία και τη βελτίωση των Υπηρεσιών.",
+        "Δηλώνετε ότι έχετε τα δικαιώματα να μοιράζεστε το περιεχόμενο που υποβάλλετε και ότι δεν παραβιάζει τα δικαιώματα άλλων ή τον ισχύοντα νόμο."
+      ]
+    },
+    "section5": {
+      "title": "5. Ειδοποίηση υγείας και ασφαλείας",
+      "content": "Το FitVibe παρέχει εργαλεία προπόνησης και ευεξίας και δεν παρέχει ιατρικές συμβουλές. Συμβουλευτείτε γιατρό πριν ξεκινήσετε νέα προγράμματα προπόνησης. Σταματήστε τη χρήση των Υπηρεσιών και ζητήστε ιατρική φροντίδα εάν αντιμετωπίσετε δυσμενή συμπτώματα."
+    },
+    "section6": {
+      "title": "6. Υπηρεσίες και ενσωματώσεις τρίτων",
+      "content": "Ορισμένες λειτουργίες βασίζονται σε υπηρεσίες τρίτων (π.χ. εργαλεία ανάλυσης, πάροχοι πληρωμών και ενσωματώσεις συσκευών). Η χρήση αυτών των υπηρεσιών μπορεί να υπόκειται στους δικούς τους όρους. Το FitVibe δεν ευθύνεται για υπηρεσίες τρίτων."
+    },
+    "section7": {
+      "title": "7. Χρεώσεις και συνδρομές",
+      "items": [
+        "Εάν προσφέρονται συνδρομές ή λειτουργίες επί πληρωμή, οι τιμές και οι όροι χρέωσης θα εμφανίζονται στις Υπηρεσίες. Ενδέχεται να ισχύουν φόροι. Οι πληρωμές διεκπεραιώνονται από τρίτους παρόχους· εξουσιοδοτείτε το FitVibe και τους παρόχους πληρωμών να χρεώνουν τις ισχύουσες αμοιβές.",
+        "Το FitVibe μπορεί να αλλάξει τις τιμές με λογική προειδοποίηση, υπόκειται στον εφαρμοστέο νόμο. Εάν δεν συμφωνείτε με τις αλλαγές, μπορείτε να ακυρώσετε πριν οι νέες τιμές τεθούν σε ισχύ."
+      ]
+    },
+    "section8": {
+      "title": "8. Τερματισμός",
+      "items": [
+        "Μπορείτε να σταματήσετε τη χρήση των Υπηρεσιών ανά πάσα στιγμή. Μπορείτε να ζητήσετε διαγραφή λογαριασμού όπως περιγράφεται στην Πολιτική Απορρήτου.",
+        "Το FitVibe μπορεί να αναστείλει ή να τερματίσει την πρόσβαση για παραβίαση αυτών των Όρων, νομικές απαιτήσεις ή για προστασία των Υπηρεσιών ή χρηστών. Μπορούμε να παρέχουμε ειδοποίηση όπου είναι εφικτό."
+      ]
+    },
+    "section9": {
+      "title": "9. Αποποιήσεις εγγυήσεων",
+      "content": "Οι Υπηρεσίες παρέχονται \"ως έχουν\" και \"κατά διαθεσιμότητα\" χωρίς εγγυήσεις οποιουδήποτε είδους, ρητές ή υπονοούμενες, συμπεριλαμβανομένης της εμπορευσιμότητας, καταλληλότητας για συγκεκριμένο σκοπό, μη παραβίασης και ακρίβειας. Ορισμένες δικαιοδοσίες δεν επιτρέπουν αποκλεισμούς ορισμένων εγγυήσεων, επομένως αυτοί οι αποκλεισμοί μπορεί να μην ισχύουν."
+    },
+    "section10": {
+      "title": "10. Περιορισμός ευθύνης",
+      "content": "Στον μέγιστο βαθμό που επιτρέπεται από τον νόμο, το FitVibe δεν ευθύνεται για έμμεσες, παρεπόμενες, ειδικές, επακόλουθες ή τιμωρητικές ζημίες ούτε για απώλεια κερδών, δεδομένων, φήμης ή διακοπή επιχειρηματικής δραστηριότητας, ακόμη και αν έχει ενημερωθεί για την πιθανότητα τέτοιων ζημιών. Η συνολική ευθύνη του FitVibe για αξιώσεις που απορρέουν από ή σχετίζονται με τις Υπηρεσίες δεν θα υπερβαίνει το μεγαλύτερο από (α) τα ποσά που καταβάλατε στο FitVibe για τις Υπηρεσίες κατά τους δώδεκα μήνες πριν από την αξίωση ή (β) 100 USD, εκτός εάν απαγορεύεται από τον νόμο."
+    },
+    "section11": {
+      "title": "11. Αποζημίωση",
+      "content": "Συμφωνείτε να αποζημιώσετε και να απαλλάξετε από ευθύνη το FitVibe, τις συνδεδεμένες εταιρείες του και τα στελέχη, τους εργαζομένους και τους εκπροσώπους τους για αξιώσεις, ζημίες, απώλειες ή δαπάνες που προκύπτουν από τη χρήση των Υπηρεσιών ή την παραβίαση των παρόντων Όρων."
+    },
+    "section12": {
+      "title": "12. Ισχύον δίκαιο και επίλυση διαφορών",
+      "content": "Αυτοί οι Όροι διέπονται από τους νόμους της Πολιτείας του Delaware, ΗΠΑ, χωρίς να λαμβάνεται υπόψη η αρχή σύγκρουσης νόμων, εκτός όπου ισχύει υποχρεωτικός τοπικός νόμος. Οι διαφορές θα πρέπει πρώτα να υποβληθούν στην υποστήριξη του FitVibe. Όπου επιτρέπεται από το νόμο, οι διαφορές θα επιλυθούν μέσω δεσμευτικής διαιτησίας στο Delaware σε ατομική βάση, και παραιτείστε από ομαδικές αγωγές. Εάν η διαιτησία δεν επιτρέπεται, οι διαφορές θα επιλυθούν στα δικαστήρια που βρίσκονται στο Delaware. Οι καταναλωτές μπορεί να έχουν νομικά δικαιώματα να υποβάλλουν αξιώσεις στις δικαιοδοσίες τους· αυτοί οι Όροι δεν περιορίζουν τέτοια δικαιώματα."
+    },
+    "section13": {
+      "title": "13. Συμμόρφωση με εξαγωγές και κυρώσεις",
+      "content": "Πρέπει να συμμορφώνεστε με τους εφαρμοστέους νόμους ελέγχου εξαγωγών και κυρώσεων. Δεν μπορείτε να χρησιμοποιήσετε τις Υπηρεσίες εάν βρίσκεστε σε ή κατοικείτε συνήθως σε χώρες με εμπάργκο από τις ΗΠΑ ή εάν είστε σε εφαρμοστέες λίστες κυρώσεων."
+    },
+    "section14": {
+      "title": "14. Αλλαγές στις Υπηρεσίες και Όρους",
+      "items": [
+        "Μπορούμε να τροποποιούμε ή να καταργούμε λειτουργίες για να βελτιώνουμε την απόδοση, την ασφάλεια ή τη συμμόρφωση. Θα παρέχουμε ενημέρωση για ουσιώδεις αλλαγές όπου απαιτείται.",
+        "Η συνεχιζόμενη χρήση μετά την ισχύ των αλλαγών συνιστά αποδοχή. Εάν δεν συμφωνείτε, σταματήστε τη χρήση των Υπηρεσιών."
+      ]
+    },
+    "section15": {
+      "title": "15. Ειδοποιήσεις",
+      "items": [
+        "Ειδοποιήσεις στο FitVibe: {{legalEmail}}.",
+        "Ειδοποιήσεις σε εσάς: μέσω email, μηνυμάτων στο προϊόν ή άλλων λογικών μέσων. Είστε υπεύθυνοι για τη διατήρηση ενημερωμένων των στοιχείων επικοινωνίας."
+      ]
+    },
+    "section16": {
+      "title": "16. Επικοινωνία",
+      "content": "Ερωτήσεις σχετικά με αυτούς τους Όρους μπορούν να αποσταλούν στο {{legalEmail}}."
+    }
+  }
+}

@@ -33,6 +33,7 @@ export const TABLES_NOT_EXPORTED: Readonly<Record<string, string>> = {
   app_settings_state: "work of an administrator; their own actions are in the activity",
   blacklist: "work of an administrator; their own actions are in the activity",
   legal_document_versions: "work of an administrator; their own actions are in the activity",
+  legal_draft_revisions: "work of a legal officer; their own actions are in the activity",
   parameter_versions: "work of a legal officer; their own actions are in the activity",
   translations: "work of an administrator; their own actions are in the activity",
 };

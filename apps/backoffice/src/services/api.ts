@@ -10,10 +10,17 @@ export const apiClient = axios.create({
 });
 
 /** The server's code for a refused request, for example `PARAMETER_CONFLICT`. */
+interface ApiError {
+  code?: string;
+  details?: Record<string, unknown>;
+}
+
+export function apiError(error: unknown): ApiError | undefined {
+  return axios.isAxiosError<{ error?: ApiError }>(error) ? error.response?.data?.error : undefined;
+}
+
 export function apiErrorCode(error: unknown): string | undefined {
-  return axios.isAxiosError<{ error?: { code?: string } }>(error)
-    ? error.response?.data?.error?.code
-    : undefined;
+  return apiError(error)?.code;
 }
 
 // CSRF token management
@@ -444,6 +451,38 @@ export interface LegalPassage {
   path: string;
   value: string;
 }
+export type LegalAddableKind = "section" | "paragraph" | "list" | "item" | "row";
+/** One part of a legal text, and what the server lets a legal officer do with it. */
+export interface LegalDraftNode {
+  path: string;
+  kind:
+    | LegalAddableKind
+    | "title"
+    | "heading"
+    | "table"
+    | "head"
+    | "cell"
+    | "group"
+    | "dialog"
+    | "dialogText";
+  value?: string;
+  children?: LegalDraftNode[];
+  canAdd: LegalAddableKind[];
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  canRemove: boolean;
+}
+export interface LegalDraft {
+  revision: number;
+  canUndo: boolean;
+  nodes: LegalDraftNode[];
+  missing: Record<string, number>;
+}
+export type LegalStructureChange = { path: string } & (
+  | { action: "add"; kind: LegalAddableKind }
+  | { action: "remove" }
+  | { action: "move"; direction: "up" | "down" }
+);
 
 export const legalApi = {
   parameters: async () =>
@@ -470,13 +509,26 @@ export const legalApi = {
       )
     ).data.unpublishedChanges,
   draft: async (documentType: LegalDocumentType, language: string) =>
-    (
-      await apiClient.get<{ passages: LegalPassage[] }>(
-        `/api/v1/legal/drafts/${documentType}/${language}`,
-      )
-    ).data.passages,
-  updateDraft: async (documentType: LegalDocumentType, language: string, passage: LegalPassage) => {
+    (await apiClient.get<LegalDraft>(`/api/v1/legal/drafts/${documentType}/${language}`)).data,
+  updateDraft: async (
+    documentType: LegalDocumentType,
+    language: string,
+    passage: LegalPassage & { revision: number },
+  ) => {
     await apiClient.put(`/api/v1/legal/drafts/${documentType}/${language}`, passage);
+  },
+  restructureDraft: async (
+    documentType: LegalDocumentType,
+    change: LegalStructureChange & { revision: number },
+  ) =>
+    (
+      await apiClient.post<{ path: string }>(
+        `/api/v1/legal/drafts/${documentType}/structure`,
+        change,
+      )
+    ).data.path,
+  undoDraftChange: async (documentType: LegalDocumentType, revision: number) => {
+    await apiClient.post(`/api/v1/legal/drafts/${documentType}/undo`, { revision });
   },
 };
 

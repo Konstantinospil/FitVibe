@@ -1,6 +1,6 @@
 /**
  * A legal officer publishes new terms in the Backoffice, and an athlete who is signed
- * out accepts them in the athlete app (US-19.1 to US-19.3, #808 B3, ADR-078).
+ * out accepts them in the athlete app (US-19.1 to US-19.3, US-19.5, #808 B3, ADR-078).
  *
  * Every athlete in the database must accept the new terms afterwards. Run this only
  * against the disposable E2E database, after everything else.
@@ -29,6 +29,7 @@ const terms = auth.auth.termsReacceptance;
 const backoffice = require("../../../apps/backoffice/src/i18n/en.json");
 
 const id = crypto.randomBytes(4).toString("hex");
+const CLAUSE = `Clause ${id}`;
 const PASSWORD = `Real-Browser-${crypto.randomBytes(9).toString("hex")}!`;
 const PUBLISHER = `publisher-${id}@fitvibe.test`;
 const ATHLETE = {
@@ -87,6 +88,31 @@ async function signInAsAthlete(page) {
 const homeLink = (page) =>
   page.getByRole("dialog", { name: localeMessages("en").common.firstLogin2fa.title });
 
+/** Adds a paragraph to the terms and writes it in every language (ADR-088). */
+async function addClause(page) {
+  await page.goto(`${BACKOFFICE_ORIGIN}/legal?section=texts`);
+  const label = (key, values = {}) =>
+    backoffice[key].replace(/\{(\w+)\}/g, (found, name) => values[name] ?? found);
+  const title = label("legal.part.title");
+  await page.getByText(label("legal.arrange", { part: title }), { exact: true }).click();
+  await page
+    .getByRole("button", { name: `${label("legal.add.paragraph")}: ${title}`, exact: true })
+    .click();
+  const clause = page.getByLabel(label("legal.part.paragraph", { number: 1 }), { exact: true });
+  await expect(clause).toBeFocused();
+  for (const language of ["en", "de", "fr", "es", "el"]) {
+    await page
+      .getByRole("combobox", { name: label("legal.language"), exact: true })
+      .selectOption(language);
+    await expect(clause).toHaveAttribute("lang", language);
+    await clause.fill(`${CLAUSE} ${language}`);
+    const save = page.getByRole("button", { name: label("legal.saveDraft") });
+    await save.click();
+    await expect(save).toBeHidden();
+    await expect(clause).toHaveValue(`${CLAUSE} ${language}`);
+  }
+}
+
 test("new terms are published in the Backoffice and accepted in the athlete app", async ({
   browser,
 }) => {
@@ -103,6 +129,7 @@ test("new terms are published in the Backoffice and accepted in the athlete app"
   const page = await admin.newPage();
   await page.addInitScript(() => window.localStorage.setItem("fitvibe:language", "en"));
   await signInAsPublisher(page, backupCode);
+  await addClause(page);
   await page.goto(`${BACKOFFICE_ORIGIN}/legal?section=publications`);
   const history = page.getByRole("table");
   await expect(history).toBeVisible();
@@ -116,6 +143,8 @@ test("new terms are published in the Backoffice and accepted in the athlete app"
 
   // The athlete is signed out, so the new terms stop the sign-in.
   await ensureEssentialCookieConsent(app);
+  await app.goto(`${APPLICATION_ORIGIN}/terms`);
+  await expect(app.getByText(`${CLAUSE} en`, { exact: true })).toBeVisible();
   await signInAsAthlete(app);
   await expect(app.getByRole("heading", { name: terms.title })).toBeVisible();
   await expect(app).toHaveURL(`${APPLICATION_ORIGIN}/terms-reacceptance`);

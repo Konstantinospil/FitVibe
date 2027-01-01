@@ -8,8 +8,6 @@
 const NAMESPACES = [
   "common",
   "auth",
-  "terms",
-  "privacy",
   "cookie",
   "settings",
   "insightsSurface",

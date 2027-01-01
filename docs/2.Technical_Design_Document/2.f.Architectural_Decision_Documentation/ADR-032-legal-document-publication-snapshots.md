@@ -58,9 +58,7 @@ The public/user-facing legal pages render from the applicable published snapshot
 
 ### 5. Source representations are not competing SSOTs
 
-- database translation rows: editable authoring state;
-- locale JSON: bootstrap/fallback/development source;
-- Markdown policy files: governance/readable mirrors and authoring references;
+- `legal_draft_revisions`: the editable draft, and the only one (ADR-088; before, drafts were translation rows, locale files and Markdown copies);
 - published snapshot: authoritative runtime/legal publication record.
 
 Where these disagree for an already published version, the snapshot wins.
