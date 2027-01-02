@@ -5,13 +5,10 @@ import path from "node:path";
 import { createHash, generateKeyPairSync, createPublicKey } from "node:crypto";
 import { assertProductionDatabasePassword } from "./database-password.js";
 import { logger } from "./logger.js";
+import { assertProductionMetricsToken } from "./metrics-token.js";
+import { parseBoolean } from "../utils/boolean-env.js";
 
 loadEnv({ quiet: true });
-
-/** As long as `openssl rand -hex 16`; shorter tokens could be guessed. */
-const METRICS_TOKEN_MIN_LENGTH = 32;
-
-const TRUE_VALUES = new Set(["true", "1", "yes", "y", "on"]);
 
 const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -83,13 +80,6 @@ const EnvSchema = z.object({
 
 const raw = EnvSchema.parse(process.env);
 const defaultCsrfEnabled = raw.NODE_ENV !== "test";
-
-const parseBoolean = (value: string | undefined, fallback: boolean): boolean => {
-  if (value === undefined) {
-    return fallback;
-  }
-  return TRUE_VALUES.has(value.trim().toLowerCase());
-};
 
 const parseList = (value: string | undefined): string[] =>
   value
@@ -221,15 +211,8 @@ if (raw.NODE_ENV === "production") {
 // Opt-in: the figures show sign-in failures, lockouts and routes to whoever can read them (#786).
 const metricsEnabled = parseBoolean(raw.METRICS_ENABLED, false);
 const metricsToken = raw.METRICS_TOKEN?.trim() || undefined;
-if (
-  metricsEnabled &&
-  raw.NODE_ENV === "production" &&
-  (metricsToken?.length ?? 0) < METRICS_TOKEN_MIN_LENGTH
-) {
-  throw new Error(
-    `METRICS_ENABLED=true needs a METRICS_TOKEN of at least ${METRICS_TOKEN_MIN_LENGTH} ` +
-      "characters in production. Create one with: openssl rand -hex 32",
-  );
+if (raw.NODE_ENV === "production") {
+  assertProductionMetricsToken(metricsEnabled, metricsToken);
 }
 
 export const env = {

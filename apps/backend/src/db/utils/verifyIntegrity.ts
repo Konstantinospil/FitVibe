@@ -160,7 +160,9 @@ async function verify(): Promise<void> {
     }
 
     const admin = await db("users")
-      .where({ id: ADMIN_ID, role_code: "admin", status: "active" })
+      .where({ id: ADMIN_ID, status: "active" })
+      // May have been promoted since the first deployment
+      .whereIn("role_code", ["admin", "superadmin"])
       .first<{ id: string }>();
     const adminProfile = await db("profiles")
       .where({ user_id: ADMIN_ID, alias: "admin" })

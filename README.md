@@ -9,7 +9,7 @@
 
 ## Status
 
-FitVibe is under active development. The `main` branch is the production/release baseline and currently reports version **2.7.0**.
+FitVibe is under active development. The `main` branch is the production/release baseline and currently reports version **0.14.0**.
 
 This README describes the repository as it exists today. The product requirements under
 [`docs/1.Product_Requirements/`](docs/1.Product_Requirements/) define the intended product scope; open GitHub issues and roadmap items may therefore describe capabilities that are still being completed or verified.
@@ -224,6 +224,8 @@ bash scripts/validate-production-compose.sh
 ```
 
 Deployment is automated by [`.github/workflows/cd.yml`](.github/workflows/cd.yml). Production images are expected to be immutable digest references.
+
+Versions that need new settings also need the [setup wizard](infra/setup/README.md) on the server, and so does a new server.
 
 See [Production Docker contract](infra/docker/prod/README.md) before changing deployment behaviour.
 
