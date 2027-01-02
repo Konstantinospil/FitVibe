@@ -467,7 +467,15 @@ jobs:
               sleep 5
             done
 
-            curl -fsS http://127.0.0.1:4000/metrics >/dev/null
+            # Metrics are off (404) or need the token (401); never open to anyone.
+            metrics_status="$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/metrics)"
+            case "${metrics_status}" in
+              401 | 404) ;;
+              *)
+                echo "GET /metrics without a token answered ${metrics_status}, expected 401 or 404." >&2
+                exit 1
+                ;;
+            esac
             curl -fsS http://127.0.0.1/__ingress_health | grep -qx 'ok'
             curl -fsS http://127.0.0.1/ | grep -qi '<!doctype html\|<html'
             curl -fsS -c /tmp/fitvibe-cookies http://127.0.0.1/api/v1/csrf-token | grep -q '"csrfToken"'

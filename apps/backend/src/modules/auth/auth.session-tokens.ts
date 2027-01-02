@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { v4 as uuidv4 } from "uuid";
 import { env, RSA_KEYS } from "../../config/env.js";
+import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
 import type { JwtPayload, RefreshTokenPayload } from "./auth.types.js";
 import { ADMIN_SESSION_MAX_AGE_MS, isPrivilegedRole } from "./privileged-session.policy.js";
 
@@ -30,11 +31,15 @@ export function accessTokenTtlForRole(role: string): number {
   return isPrivilegedRole(role) ? ADMIN_ACCESS_TTL : ACCESS_TTL;
 }
 
-export function signAccess(payload: Omit<JwtPayload, "iat" | "exp" | "jti">): string {
-  return jwt.sign(payload, RSA_KEYS.privateKey, {
+const { issuer, audience } = AUTH_SECURITY_POLICY.sessionToken;
+
+export function signAccess(payload: Omit<JwtPayload, "iat" | "exp" | "jti" | "typ">): string {
+  return jwt.sign({ ...payload, typ: "access" }, RSA_KEYS.privateKey, {
     algorithm: "RS256",
     expiresIn: accessTokenTtlForRole(payload.role),
     jwtid: uuidv4(),
+    issuer,
+    audience,
   });
 }
 
@@ -48,22 +53,38 @@ export function signRefresh(
       algorithm: "RS256",
       expiresIn: refreshTokenTtlForRole(payload.role ?? "athlete"),
       jwtid: uuidv4(),
+      issuer,
+      audience,
     },
   );
 }
 
-export function verifyAccess(token: string): JwtPayload {
-  const decoded = jwt.verify(token, RSA_KEYS.publicKey, { algorithms: ["RS256"] });
-  if (typeof decoded === "string") {
-    return JSON.parse(decoded) as JwtPayload;
+/** Checks signature, expiry and type. Both kinds share one key, so only `typ` tells them apart. */
+function verifyToken(
+  token: string,
+  typ: "access" | "refresh",
+  options: jwt.VerifyOptions = {},
+): jwt.JwtPayload {
+  const decoded = jwt.verify(token, RSA_KEYS.publicKey, { algorithms: ["RS256"], ...options });
+  if (typeof decoded === "string" || !("typ" in decoded) || decoded.typ !== typ) {
+    throw new jwt.JsonWebTokenError("Unexpected token type");
   }
-  return decoded as JwtPayload;
+  return decoded;
 }
 
+export function verifyAccess(token: string): JwtPayload {
+  return verifyToken(token, "access", { issuer, audience }) as JwtPayload;
+}
+
+/**
+ * Refresh tokens from before ADR-089 name neither issuer nor audience. They stay valid until
+ * they expire, so the update signs nobody out; a token that names a wrong one is refused.
+ */
 export function verifyRefresh(token: string): RefreshTokenPayload {
-  const decoded = jwt.verify(token, RSA_KEYS.publicKey, { algorithms: ["RS256"] });
-  if (typeof decoded === "string") {
-    return JSON.parse(decoded) as RefreshTokenPayload;
+  const decoded = verifyToken(token, "refresh");
+  const isOlder = decoded.iss === undefined && decoded.aud === undefined;
+  if (!isOlder && (decoded.iss !== issuer || decoded.aud !== audience)) {
+    throw new jwt.JsonWebTokenError("Unexpected issuer or audience");
   }
   return decoded as RefreshTokenPayload;
 }

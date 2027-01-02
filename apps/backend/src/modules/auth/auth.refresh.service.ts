@@ -1,7 +1,5 @@
 import crypto from "crypto";
-import jwt from "jsonwebtoken";
 import { v4 as uuidv4 } from "uuid";
-import { RSA_KEYS } from "../../config/env.js";
 import { incrementRefreshReuse } from "../../observability/metrics.js";
 import { HttpError } from "../../utils/http.js";
 import { assertTermsRequirementSatisfied } from "./auth.legal-gate.js";
@@ -20,7 +18,12 @@ import {
   sanitizeAuthUserAgent as sanitizeUserAgent,
 } from "./auth.audit.js";
 import { toSafeUser } from "./auth.mapping.js";
-import { nextSessionExpiry, signAccess, signRefresh } from "./auth.session-tokens.js";
+import {
+  nextSessionExpiry,
+  signAccess,
+  signRefresh,
+  verifyRefresh,
+} from "./auth.session-tokens.js";
 import { is2FAEnabled } from "./two-factor.service.js";
 import { checkAndTouchPrivilegedSession } from "./auth.state.repository.js";
 import { isPrivilegedRole } from "./privileged-session.policy.js";
@@ -48,9 +51,7 @@ export async function refresh(
   context: LoginContext = {},
 ): Promise<{ user: UserSafe; newRefresh: string; accessToken: string }> {
   try {
-    const decoded = jwt.verify(refreshToken, RSA_KEYS.publicKey, {
-      algorithms: ["RS256"],
-    }) as RefreshTokenPayload;
+    const decoded = verifyRefresh(refreshToken);
     if (!decoded?.sid) {
       throw new HttpError(401, "AUTH_INVALID_REFRESH", "AUTH_INVALID_REFRESH");
     }
@@ -209,9 +210,7 @@ export async function logout(
   const tokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
   let decoded: RefreshTokenPayload | null = null;
   try {
-    decoded = jwt.verify(refreshToken, RSA_KEYS.publicKey, {
-      algorithms: ["RS256"],
-    }) as RefreshTokenPayload;
+    decoded = verifyRefresh(refreshToken);
   } catch {
     decoded = null;
   }

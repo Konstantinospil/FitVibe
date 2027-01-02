@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { env } from "../config/env.js";
+import { isInsideDirectory } from "../utils/path-containment.js";
 
 function getStorageRoot(): string {
   if (!env.mediaStorageRoot) {
@@ -52,9 +53,8 @@ function resolveStoragePath(storageKey: string): string {
   // CRITICAL SECURITY CHECK: Ensure the resolved path is within STORAGE_ROOT
   // This prevents path traversal attacks (OWASP A01:2021 - Broken Access Control)
   const normalizedResolved = path.resolve(resolvedPath);
-  const normalizedRoot = storageRoot;
 
-  if (!normalizedResolved.startsWith(normalizedRoot)) {
+  if (!isInsideDirectory(storageRoot, normalizedResolved)) {
     throw new Error(`Path traversal attempt detected: ${storageKey}`);
   }
 

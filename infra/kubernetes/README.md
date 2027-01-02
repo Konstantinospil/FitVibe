@@ -32,7 +32,7 @@ kubectl apply -f infra/kubernetes/namespace.yaml
 
 ### 2. Create Secrets
 
-Copy the secrets template and fill in values:
+`secrets.yaml` is not in the repository; create it locally. Either run `infra/kubernetes/generate-secrets.sh`, which fills in random passwords, a metrics token and JWT keys, or copy the template and replace every `CHANGE_ME`:
 
 ```bash
 cp infra/kubernetes/secrets-template.yaml infra/kubernetes/secrets.yaml
@@ -40,7 +40,7 @@ cp infra/kubernetes/secrets-template.yaml infra/kubernetes/secrets.yaml
 kubectl apply -f infra/kubernetes/secrets.yaml
 ```
 
-**Important**: Never commit `secrets.yaml` to the repository. Use a secrets management system in production.
+**Important**: Never commit `secrets.yaml`; git ignores it. Use a secrets management system in production.
 
 ### 3. Create ConfigMap
 
@@ -199,6 +199,7 @@ kubectl logs -f -l app=fitvibe-backend -n fitvibe
 
 Integrate with Prometheus (see [`../observability/README.md`](../observability/README.md)):
 
+- `/metrics` needs the `metrics-token` of `fitvibe-secrets` as bearer token
 - ServiceMonitor resources for Prometheus Operator
 - Pod annotations for scraping
 - Custom metrics endpoints

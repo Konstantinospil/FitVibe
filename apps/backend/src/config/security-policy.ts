@@ -31,6 +31,11 @@ export const AUTH_SECURITY_POLICY = {
     minLength: 20,
     maxLength: 128,
   },
+  // ADR-089: who signs the session tokens and for whom. Changing one signs everybody out.
+  sessionToken: {
+    issuer: "fitvibe",
+    audience: "fitvibe-api",
+  },
   // ADR-078: lets a person whose sign-in was refused accept the new terms.
   termsAcceptance: {
     cookieName: "fitvibe_terms",

@@ -1,5 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
 
+/** Any value that is not a published default. */
+const DATABASE_PASSWORD = "unit-test-database-password";
+
 describe("environment security configuration", () => {
   const originalEnv = { ...process.env };
 
@@ -7,6 +10,10 @@ describe("environment security configuration", () => {
     jest.resetModules();
     process.env = { ...originalEnv };
     process.env.NODE_ENV = "production";
+    delete process.env.DATABASE_URL;
+    delete process.env.METRICS_ENABLED;
+    delete process.env.METRICS_TOKEN;
+    process.env.PGPASSWORD = DATABASE_PASSWORD;
     process.env.JWT_PRIVATE_KEY_PATH = "/definitely/missing/private.pem";
     process.env.JWT_PUBLIC_KEY_PATH = "/definitely/missing/public.pem";
   });
@@ -58,5 +65,75 @@ describe("environment security configuration", () => {
     await expect(import("../../../apps/backend/src/config/env.js")).rejects.toThrow(
       "do not form a matching key pair",
     );
+  });
+
+  describe("database password (#785)", () => {
+    const refusal = "Production requires a strong database password";
+    const loadEnvModule = () => import("../../../apps/backend/src/config/env.js");
+
+    it.each(["fitvibe", "postgres", "password", "changeme", "FitVibe", " ", ""])(
+      "refuses to start production with %j",
+      async (password) => {
+        process.env.PGPASSWORD = password;
+        await expect(loadEnvModule()).rejects.toThrow(refusal);
+      },
+    );
+
+    it("refuses a missing password and names the variable", async () => {
+      // dotenv would fill the variable from a local .env file if it were deleted
+      jest.doMock("dotenv", () => ({ config: jest.fn() }));
+      delete process.env.PGPASSWORD;
+      await expect(loadEnvModule()).rejects.toThrow("Set PGPASSWORD");
+      jest.dontMock("dotenv");
+    });
+
+    it.each([
+      ["a published one", "postgresql://fitvibe:fitvibe@db:5432/fitvibe"],
+      ["an unreadable URL", "not a url"],
+    ])(
+      "checks the password of DATABASE_URL, which wins over PGPASSWORD: %s",
+      async (_case, url) => {
+        process.env.DATABASE_URL = url;
+        await expect(loadEnvModule()).rejects.toThrow(refusal);
+      },
+    );
+
+    it.each([
+      "postgresql://fitvibe:a%2Fstrong%20one@db:5432/fitvibe",
+      // pg takes the password from PGPASSWORD when the URL has none
+      "postgresql://fitvibe@db:5432/fitvibe",
+    ])("starts with %s", async (url) => {
+      process.env.DATABASE_URL = url;
+      await expect(loadEnvModule()).resolves.toBeDefined();
+    });
+
+    it("keeps the documented local password outside production", async () => {
+      process.env.NODE_ENV = "development";
+      process.env.PGPASSWORD = "fitvibe";
+      const { env } = await loadEnvModule();
+      expect(env.database.password).toBe("fitvibe");
+    });
+  });
+
+  describe("metrics (#786)", () => {
+    it("are off unless enabled", async () => {
+      const { env } = await import("../../../apps/backend/src/config/env.js");
+      expect(env.metricsEnabled).toBe(false);
+    });
+
+    it.each(["", "too-short"])("need a long token in production, not %j", async (token) => {
+      process.env.METRICS_ENABLED = "true";
+      process.env.METRICS_TOKEN = token;
+      await expect(import("../../../apps/backend/src/config/env.js")).rejects.toThrow(
+        "METRICS_ENABLED=true needs a METRICS_TOKEN",
+      );
+    });
+
+    it("start in production with a long token", async () => {
+      process.env.METRICS_ENABLED = "true";
+      process.env.METRICS_TOKEN = "m".repeat(32);
+      const { env } = await import("../../../apps/backend/src/config/env.js");
+      expect(env).toMatchObject({ metricsEnabled: true, metricsToken: "m".repeat(32) });
+    });
   });
 });

@@ -1,4 +1,5 @@
 import type { Knex } from "knex";
+import { isCommonPassword } from "../../modules/auth/common-passwords.blocklist.js";
 import { hashPassword } from "../../modules/auth/password-hashing.service.js";
 
 const ADMIN_ID = "11111111-1111-4111-8111-111111111111";
@@ -38,6 +39,9 @@ export async function seed(knex: Knex): Promise<void> {
       throw new Error(
         "ADMIN_PASSWORD must be configured with at least 16 characters before seeding the administrator",
       );
+    }
+    if (isCommonPassword(configuredPassword)) {
+      throw new Error("ADMIN_PASSWORD is a common or published example password; choose another");
     }
     adminPassword = await hashPassword(configuredPassword);
   }

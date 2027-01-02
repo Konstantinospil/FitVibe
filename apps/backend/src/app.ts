@@ -15,6 +15,7 @@ import { httpLogger } from "./middlewares/request-logger.js";
 import { errorHandler } from "./middlewares/error.handler.js";
 import { readOnlyGuard } from "./middlewares/read-only.guard.js";
 import { detectSuspiciousPatterns } from "./middlewares/enhanced-security.js";
+import { requireMetricsToken } from "./observability/metrics-access.js";
 import { metricsMiddleware, metricsRoute } from "./observability/metrics.js";
 import { asyncHandler } from "./utils/async-handler.js";
 
@@ -79,7 +80,7 @@ app.use(httpLogger);
 
 if (env.metricsEnabled) {
   app.use(metricsMiddleware);
-  app.get("/metrics", asyncHandler(metricsRoute));
+  app.get("/metrics", requireMetricsToken, asyncHandler(metricsRoute));
 }
 
 const corsOrigins = env.allowedOrigins;
