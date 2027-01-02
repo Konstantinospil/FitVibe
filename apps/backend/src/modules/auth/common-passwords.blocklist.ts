@@ -7,7 +7,7 @@
  * No third-party file or licensed password corpus is bundled.
  * Review on each password-policy release.
  */
-export const COMMON_PASSWORD_LIST_VERSION = "2026-10-26.1";
+export const COMMON_PASSWORD_LIST_VERSION = "2027-01-02.1";
 
 const entries = [
   "123456",
@@ -60,6 +60,8 @@ const entries = [
   "fitvibe",
   "fitvibe123",
   "fitvibe2026",
+  // Example password of .env.example until 2.7.0 (#788)
+  "change_me_in_production",
 ] as const;
 
 const blocked = new Set<string>(entries);

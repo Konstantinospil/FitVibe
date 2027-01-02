@@ -36,6 +36,8 @@ Headers are set with `always` to cover both success and error responses.
 - Backend upstream `backend:4100` keeps 32 idle connections for reuse.
 - `X-Forwarded-*` headers propagate client context for logging/auditing.
 - Buffers sized to protect upstream against slowloris and oversize payloads.
+- `/metrics` is refused on every public server. Prometheus reads it from the backend directly, with a
+  token; see `infra/observability/README.md`.
 - ACME challenge is served from `/var/www/certbot`.
 
 ## Operational checklist

@@ -8,6 +8,8 @@ describe("Full FitVibe app CSRF enforcement with production-equivalent settings"
   let app: Express;
   const originalEnv = {
     NODE_ENV: process.env.NODE_ENV,
+    PGPASSWORD: process.env.PGPASSWORD,
+    DATABASE_URL: process.env.DATABASE_URL,
     CSRF_ENABLED: process.env.CSRF_ENABLED,
     CLAMAV_ENABLED: process.env.CLAMAV_ENABLED,
     COOKIE_SECURE: process.env.COOKIE_SECURE,
@@ -17,6 +19,8 @@ describe("Full FitVibe app CSRF enforcement with production-equivalent settings"
 
   beforeAll(() => {
     process.env.NODE_ENV = "production";
+    process.env.PGPASSWORD = "unit-test-database-password";
+    delete process.env.DATABASE_URL;
     process.env.CSRF_ENABLED = "true";
     process.env.CLAMAV_ENABLED = "true";
     process.env.COOKIE_SECURE = "true";
@@ -34,9 +38,9 @@ describe("Full FitVibe app CSRF enforcement with production-equivalent settings"
       getRuntimeAppSetting: (key: string) => number;
       isEffectiveReadOnly: () => boolean;
     };
-    jest.spyOn(runtime, "getRuntimeAppSetting").mockImplementation((key: string) =>
-      key.endsWith("_duration_seconds") ? 60 : 1000,
-    );
+    jest
+      .spyOn(runtime, "getRuntimeAppSetting")
+      .mockImplementation((key: string) => (key.endsWith("_duration_seconds") ? 60 : 1000));
     jest.spyOn(runtime, "isEffectiveReadOnly").mockReturnValue(false);
 
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -131,7 +135,8 @@ describe("Full FitVibe app CSRF enforcement with production-equivalent settings"
 
   it("applies CSRF checks to PATCH and DELETE before route lookup", async () => {
     for (const method of ["patch", "delete"] as const) {
-      const response = await request(app)[method]("/api/v1/csrf-full-app-nonexistent")
+      const agent = request(app);
+      const response = await agent[method]("/api/v1/csrf-full-app-nonexistent")
         .set("Origin", APP_ORIGIN)
         .set("Cookie", "fitvibe_access=sample-cookie")
         .send({});

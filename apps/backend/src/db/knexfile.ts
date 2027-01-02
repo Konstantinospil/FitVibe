@@ -30,7 +30,7 @@ const config: { [key: string]: Knex.Config } = {
       port: parseInt(process.env.PGPORT || "5432", 10),
       database: process.env.PGDATABASE || "fitvibe",
       user: process.env.PGUSER || "fitvibe",
-      password: process.env.PGPASSWORD || "fitvibe",
+      password: process.env.PGPASSWORD,
     },
   },
   test: {
@@ -40,7 +40,7 @@ const config: { [key: string]: Knex.Config } = {
       port: parseInt(process.env.PGPORT || "5432", 10),
       database: process.env.PGDATABASE || "fitvibe_test",
       user: process.env.PGUSER || "fitvibe",
-      password: process.env.PGPASSWORD || "fitvibe",
+      password: process.env.PGPASSWORD,
     },
   },
   production: {

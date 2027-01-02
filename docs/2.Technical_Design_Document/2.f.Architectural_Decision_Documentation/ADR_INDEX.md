@@ -88,6 +88,7 @@
 | ADR-084 | Public Exercises, One Nod, One Running Session, and Changes to Calendar and Library               | Accepted   | 2026-12-30    | [ADR-084-library-nods-calendar-and-live-workout.md](./ADR-084-library-nods-calendar-and-live-workout.md)                             |
 | ADR-085 | What an Exercise Is                                                                               | Accepted   | 2026-12-30    | [ADR-085-what-an-exercise-is.md](./ADR-085-what-an-exercise-is.md)                                                                   |
 | ADR-086 | Global Workouts, and Calories Only for Finished Workouts                                          | Accepted   | 2027-01-01    | [ADR-086-global-workouts-and-calories.md](./ADR-086-global-workouts-and-calories.md)                                                 |
+| ADR-089 | Session Tokens Name Their Type, Issuer and Audience                                               | Proposed   | 2027-01-02    | [ADR-089-session-tokens-name-type-issuer-and-audience.md](./ADR-089-session-tokens-name-type-issuer-and-audience.md)                 |
 
 ## Numbering notes
 
@@ -152,3 +153,4 @@
 - ADR-086 adds 50 global workouts, which have no owner and hold their structure themselves, and allows calories only for finished workouts. Programs can use own, public and global workouts.
 - ADR-087 stores every measurement in metric units, and gives body weight (kg, lb or stones) and lifted weight (kg or lb) a unit setting each.
 - ADR-088 lets a legal officer add, remove and move sections, paragraphs, lists and table rows of the legal texts, in all languages at once, and makes the database the only place that holds these texts.
+- ADR-089 makes session tokens name their type, issuer and audience, so a refresh token no longer works as an access token. Nobody is signed out of the athlete app by the update.

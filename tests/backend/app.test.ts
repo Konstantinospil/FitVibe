@@ -1,14 +1,27 @@
 import request from "supertest";
 import app from "../../apps/backend/src/app.js";
 
+/** Assigning undefined would store the text "undefined". */
+function restoreEnv(name: string, value: string | undefined): void {
+  if (value === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = value;
+  }
+}
+
 describe("App Configuration", () => {
   describe("CSRF Protection", () => {
     it("should throw error when CSRF is disabled in production", () => {
       const originalEnv = process.env.NODE_ENV;
       const originalCsrfEnabled = process.env.CSRF_ENABLED;
+      const originalDatabaseUrl = process.env.DATABASE_URL;
+      const originalPassword = process.env.PGPASSWORD;
+      delete process.env.DATABASE_URL;
 
       try {
         process.env.NODE_ENV = "production";
+        process.env.PGPASSWORD = "unit-test-database-password";
         process.env.CSRF_ENABLED = "false";
 
         // Re-import app to trigger the check
@@ -20,6 +33,8 @@ describe("App Configuration", () => {
       } finally {
         process.env.NODE_ENV = originalEnv;
         process.env.CSRF_ENABLED = originalCsrfEnabled;
+        restoreEnv("DATABASE_URL", originalDatabaseUrl);
+        restoreEnv("PGPASSWORD", originalPassword);
         jest.resetModules();
       }
     });
@@ -27,10 +42,14 @@ describe("App Configuration", () => {
     it("should throw error when ClamAV is disabled in production", () => {
       const originalNodeEnv = process.env.NODE_ENV;
       const originalCsrfEnabled = process.env.CSRF_ENABLED;
+      const originalDatabaseUrl = process.env.DATABASE_URL;
+      const originalPassword = process.env.PGPASSWORD;
+      delete process.env.DATABASE_URL;
       const originalClamavEnabled = process.env.CLAMAV_ENABLED;
 
       try {
         process.env.NODE_ENV = "production";
+        process.env.PGPASSWORD = "unit-test-database-password";
         process.env.CSRF_ENABLED = "true";
         process.env.CLAMAV_ENABLED = "false";
 
@@ -42,6 +61,8 @@ describe("App Configuration", () => {
       } finally {
         process.env.NODE_ENV = originalNodeEnv;
         process.env.CSRF_ENABLED = originalCsrfEnabled;
+        restoreEnv("DATABASE_URL", originalDatabaseUrl);
+        restoreEnv("PGPASSWORD", originalPassword);
         process.env.CLAMAV_ENABLED = originalClamavEnabled;
         jest.resetModules();
       }
@@ -84,11 +105,62 @@ describe("App Configuration", () => {
   });
 
   describe("Metrics", () => {
-    it("should provide metrics endpoint when enabled", async () => {
-      const response = await request(app).get("/metrics");
+    const TOKEN = "metrics-token-of-at-least-32-characters";
+    const originalEnv = { ...process.env };
 
-      // Metrics might be disabled in test environment
-      expect([200, 404]).toContain(response.status);
+    const closeDatabases: (() => Promise<void>)[] = [];
+
+    afterEach(async () => {
+      process.env = { ...originalEnv };
+      await Promise.all(closeDatabases.splice(0).map((close) => close()));
+    });
+
+    /**
+     * A second copy of the app. It is isolated, so that the shared teardown still finds the
+     * database of the first one, and its own connections are closed after each test.
+     */
+    function appWith(vars: Record<string, string>): typeof app {
+      Object.assign(process.env, vars);
+      let copy = app;
+      jest.isolateModules(() => {
+        /* eslint-disable @typescript-eslint/no-require-imports */
+        copy = (require("../../apps/backend/src/app.js") as { default: typeof app }).default;
+        const { db } = require("../../apps/backend/src/db/index.js") as {
+          db: { destroy: () => Promise<void> };
+        };
+        const metrics = require("../../apps/backend/src/observability/metrics.js") as {
+          stopMetricsCollection: () => void;
+        };
+        /* eslint-enable @typescript-eslint/no-require-imports */
+        closeDatabases.push(async () => {
+          metrics.stopMetricsCollection();
+          await db.destroy();
+        });
+      });
+      return copy;
+    }
+
+    it("are not served unless they are enabled (#786)", async () => {
+      delete process.env.METRICS_ENABLED;
+      const response = await request(appWith({})).get("/metrics");
+      expect(response.status).toBe(404);
+    });
+
+    it("need the token when one is set (#786)", async () => {
+      const metricsApp = appWith({ METRICS_ENABLED: "true", METRICS_TOKEN: TOKEN });
+
+      const anonymous = await request(metricsApp).get("/metrics");
+      expect(anonymous.status).toBe(401);
+      expect(anonymous.text).not.toContain("http_requests_total");
+
+      const wrong = await request(metricsApp).get("/metrics").set("Authorization", "Bearer wrong");
+      expect(wrong.status).toBe(401);
+
+      const allowed = await request(metricsApp)
+        .get("/metrics")
+        .set("Authorization", `Bearer ${TOKEN}`);
+      expect(allowed.status).toBe(200);
+      expect(allowed.text).toContain("http_requests_total");
     });
   });
 

@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from "express";
 import { z, ZodError } from "zod";
 import { errorHandler } from "../../../apps/backend/src/middlewares/error.handler.js";
 import { HttpError } from "../../../apps/backend/src/utils/http.js";
+import { env } from "../../../apps/backend/src/config/env.js";
+import multer from "multer";
 import { logger } from "../../../apps/backend/src/config/logger.js";
 
 jest.mock("../../../apps/backend/src/config/logger.js", () => ({
@@ -448,6 +450,62 @@ describe("errorHandler middleware", () => {
         }),
         "Request failed",
       );
+    });
+  });
+
+  describe("in production (#787)", () => {
+    const clientBody = (err: unknown): unknown => {
+      errorHandler(err, mockRequest as Request, mockResponse as Response, mockNext);
+      return jest.mocked(mockResponse.json!).mock.calls[0][0];
+    };
+    let production: jest.ReplaceProperty<boolean>;
+
+    beforeEach(() => {
+      production = jest.replaceProperty(env, "isProduction", true as never);
+    });
+    afterEach(() => production.restore());
+
+    it("hides the message, code and details of a database error, but logs them", () => {
+      const error = Object.assign(
+        new Error('duplicate key value violates unique constraint "user_contacts_value_key"'),
+        { code: "23505", details: { table: "user_contacts" } },
+      );
+
+      expect(clientBody(error)).toEqual({
+        error: {
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Internal server error",
+          requestId: mockRequestId,
+        },
+      });
+      expect(mockResponse.status).toHaveBeenCalledWith(500);
+      expect(logger.error).toHaveBeenCalledWith(
+        expect.objectContaining({ err: error, code: "23505", requestId: mockRequestId }),
+        "Request failed",
+      );
+    });
+
+    it("keeps status and code of other errors below 500, without their message", () => {
+      const error = Object.assign(new Error("Unexpected token in JSON"), { status: 400 });
+      expect(clientBody(error)).toEqual({
+        error: { code: "BAD_REQUEST", message: "BAD_REQUEST", requestId: mockRequestId },
+      });
+    });
+
+    it.each([
+      [
+        "HttpError",
+        new HttpError(409, "TAKEN", "Name is taken", { field: "alias" }),
+        "Name is taken",
+      ],
+      ["ZodError", z.object({ a: z.string() }).safeParse({}).error, "VALIDATION_ERROR"],
+      [
+        "MulterError",
+        new multer.MulterError("LIMIT_FILE_SIZE"),
+        "File size exceeds the allowed limit",
+      ],
+    ])("still sends the message of a %s", (_name, error, message) => {
+      expect(clientBody(error)).toMatchObject({ error: { message } });
     });
   });
 });

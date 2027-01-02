@@ -26,7 +26,7 @@ The backoffice will be available at `http://localhost:5174`
 
 ## Admin Credentials
 
-Set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `ADMIN_EMAIL` in your `.env` before running the create-admin-user script. See `.env.example` for the expected variable names.
+Set `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `ADMIN_EMAIL` in your `.env` before running the create-admin-user script. See `.env.example` for the expected variable names. The password needs at least 16 characters and must not contain the username; common passwords are refused. The first sign-in asks for two-factor sign-in and a new password.
 
 ## Features
 

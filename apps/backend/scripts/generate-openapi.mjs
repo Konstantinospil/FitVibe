@@ -2176,6 +2176,8 @@ const paths = {
   "/metrics": {
     get: {
       summary: "Prometheus metrics",
+      description:
+        "Only with METRICS_ENABLED. With METRICS_TOKEN set, which production requires, the caller sends it as bearer token.",
       tags: ["System"],
       responses: {
         200: {
@@ -2186,6 +2188,7 @@ const paths = {
             },
           },
         },
+        401: described("Missing or wrong metrics token.", "ErrorResponse"),
       },
     },
   },

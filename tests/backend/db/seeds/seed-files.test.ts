@@ -342,6 +342,22 @@ describe("database seed modules", () => {
     }
   });
 
+  it("refuses the published example password before any DB writes (#788)", async () => {
+    const original = process.env.ADMIN_PASSWORD;
+    try {
+      process.env.ADMIN_PASSWORD = "change_me_in_production";
+      const { knex, getChain } = createKnexMock();
+      await expect(seedUsers(knex)).rejects.toThrow("common or published example password");
+      expect(getChain("users").insert).not.toHaveBeenCalled();
+    } finally {
+      if (original === undefined) {
+        delete process.env.ADMIN_PASSWORD;
+      } else {
+        process.env.ADMIN_PASSWORD = original;
+      }
+    }
+  });
+
   // Test ownership: #557 — production deployments must not need bootstrap
   // secrets again or overwrite credential attestations of existing admins.
   it("does not require ADMIN_PASSWORD or mutate an existing administrator during reseeding", async () => {
