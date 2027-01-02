@@ -46,6 +46,8 @@ Staging environment configuration for pre-production testing.
 docker compose -f infra/docker/staging/docker-compose.staging.yml up --build
 ```
 
+Set `POSTGRES_PASSWORD` first. Staging runs the production image, which refuses a published password such as `fitvibe`.
+
 **Features:**
 
 - Production-like configuration

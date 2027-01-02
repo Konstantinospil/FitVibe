@@ -7,6 +7,7 @@ Notable changes per release, newest first. Releases before 2.7.0 are described i
 ### Before you deploy
 
 - **The database password is checked.** In production the backend refuses to start if the password is missing or a published one, such as `fitvibe` or `postgres`. Change such a password in PostgreSQL and in `POSTGRES_PASSWORD` first (#785).
+- **Staging needs its own password.** It runs the production image, so set `POSTGRES_PASSWORD` for `docker-compose.staging.yml`. A database that already exists keeps its old password until you change it with `ALTER ROLE fitvibe PASSWORD`. If `.env.staging` has a `DATABASE_URL`, change the password there too (#785).
 - **Metrics are off by default.** To keep them, set `METRICS_ENABLED=true` and a `METRICS_TOKEN` of at least 32 characters, and give Prometheus the same token. With metrics enabled but no such token, the backend refuses to start (#786).
 - **Kubernetes:** add `metrics-token` to the secret `fitvibe-secrets`. `infra/kubernetes/secrets.yaml` is no longer in git. Keep a copy if you changed it, because updating your checkout can delete it (#790).
 - **Administrators sign in to the Backoffice once more** after the update. Athletes stay signed in (#789).

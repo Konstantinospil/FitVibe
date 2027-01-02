@@ -237,3 +237,16 @@ test("Kubernetes secrets stay out of git (#790)", () => {
 test("the example environment holds no usable administrator password (#788)", () => {
   assert.match(read(".env.example"), /^ADMIN_PASSWORD=$/m);
 });
+
+test("stacks that run the production image hold no database password (#785)", () => {
+  for (const file of [
+    "infra/docker/prod/compose.yml",
+    "infra/docker/staging/docker-compose.staging.yml",
+  ]) {
+    const values = read(file).match(/(?:POSTGRES_|PG)PASSWORD: .*/g) ?? [];
+    assert.ok(values.length >= 2, `${file}: database and backend need the password`);
+    for (const value of values) {
+      assert.match(value, /: \$\{POSTGRES_PASSWORD:\?/, file);
+    }
+  }
+});
