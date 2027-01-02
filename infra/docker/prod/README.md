@@ -10,6 +10,8 @@ The production host therefore must not maintain an independent Compose definitio
 
 ## Required host configuration
 
+The [setup wizard](../../setup/README.md) writes these settings, and CD stops if it has to run first. All settings are in [`production.env.example`](../../setup/production.env.example).
+
 `/srv/stacks/fitvibe/.env` supplies host-specific configuration and secrets. At minimum it must define:
 
 - `POSTGRES_PASSWORD` (at least 16 characters, or the backend refuses to start)

@@ -356,6 +356,9 @@ jobs:
       - name: Validate canonical production Compose contract
         run: bash scripts/validate-production-compose.sh
 
+      - name: Lint the scripts that run on the production server
+        run: shellcheck infra/setup/*.sh
+
       - name: Verify CI/CD workflow safety contracts
         run: node --test tests/qa/ci-cd-contract.test.cjs tests/qa/clamav-readiness.test.cjs tests/qa/clamav-healthcheck.test.cjs
 
@@ -1856,7 +1859,7 @@ jobs:
   pre_main_amd64_smoke:
     name: Pre-main amd64 Production Smoke
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 50
     if: ((github.event_name == 'push' && (github.ref == 'refs/heads/feature' || startsWith(github.ref, 'refs/heads/fix/') || github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/feature' || startsWith(github.ref, 'refs/heads/fix/')))) || (github.event_name == 'pull_request' && (github.base_ref == 'feature' || github.base_ref == 'dev' || github.base_ref == 'main'))
     permissions:
       contents: read
@@ -2048,6 +2051,42 @@ jobs:
         run: |
           docker rm -f pre-main-backend pre-main-frontend pre-main-backoffice 2>/dev/null || true
           docker network rm pre-main-fitvibe 2>/dev/null || true
+
+      # The stack needs images with digests, and only a registry gives them one.
+      - name: Publish the images to a registry on this runner
+        timeout-minutes: 10
+        run: |
+          docker run -d --name setup-registry -p 127.0.0.1:5001:5000 registry:2
+          for i in {1..30}; do
+            curl -fsS http://127.0.0.1:5001/v2/ >/dev/null && break
+            sleep 1
+          done
+          publish() {
+            target="127.0.0.1:5001/$3"
+            docker tag "$2" "${target}:test"
+            docker push -q "${target}:test"
+            digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${target}:test" | grep "^${target}@" | head -n 1)"
+            echo "$1=${digest}" >> "$RUNNER_TEMP/setup-images.env"
+          }
+          for component in ingress backend frontend backoffice; do
+            publish "${component^^}_IMAGE" "fitvibe-${component}:pre-main" "example/fitvibe-${component}"
+          done
+          docker pull -q postgres:16
+          docker pull -q clamav/clamav:latest
+          docker pull -q redis:7-alpine
+          publish POSTGRES_IMAGE postgres:16 postgres
+          publish CLAMAV_IMAGE clamav/clamav:latest clamav
+          publish REDIS_IMAGE redis:7-alpine redis
+          echo "STACK_VERSION=v$(node -p "require('./apps/backend/package.json').version")" >> "$RUNNER_TEMP/setup-images.env"
+
+      - name: Run the setup wizard and the deployment script on a real stack
+        timeout-minutes: 15
+        env:
+          SETUP_E2E_DISPOSABLE: "1"
+        run: |
+          sudo mkdir -p /srv/stacks/fitvibe
+          sudo chown "$USER" /srv/stacks/fitvibe
+          SETUP_E2E_IMAGES="$RUNNER_TEMP/setup-images.env" node tests/infra/setup-wizard.e2e.mjs
 
   pre_main_arm64_build:
     name: Pre-main arm64 Production Build

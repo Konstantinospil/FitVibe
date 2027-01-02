@@ -60,7 +60,7 @@ const entries = [
   "fitvibe",
   "fitvibe123",
   "fitvibe2026",
-  // Example password of .env.example until 2.7.0 (#788)
+  // Example password of .env.example before 0.14.0 (#788)
   "change_me_in_production",
 ] as const;
 

@@ -46,7 +46,7 @@ The product owner decided points 1 to 4 on 29 December 2026.
 - **Database:** migration `202612290001_create_parameter_versions` adds the table and the role. It moves the governed settings `privacy.dsr_purge_delay_minutes` and `privacy.dsr_backup_purge_days` with their last value, replaces the numbers in legal texts that are already in the database, and moves the button labels to their own namespace.
 - **Backend:** `/api/v1/legal/parameters`, `/legal/parameters/changes`, `/legal/drafts`; the existing `/legal/publications` now needs the new role. Every change is in the audit log with old value, new value and reason.
 - **Backoffice:** the page Legal has the sections Values, Texts and Publications and replaces Legal publications. A superadmin adds legal officers under Privilege management.
-- **After an update:** administrators who published legal texts need a legal officer or a superadmin for it. The first superadmin comes from `pnpm --filter @fitvibe/backend auth:bootstrap-superadmin`.
+- **After an update:** administrators who published legal texts need a legal officer or a superadmin for it. The first superadmin comes from the setup wizard ([ADR-090](ADR-090-setup-wizard-and-version-0-14-0.md)).
 - **A value alone doesn't change a published text.** The text has to be published again; the page points this out.
 - **Backups:** `backup_erasure_days` only records a date. Whoever runs the backups has to keep to it.
 - **A deletion that is already scheduled keeps its date.**

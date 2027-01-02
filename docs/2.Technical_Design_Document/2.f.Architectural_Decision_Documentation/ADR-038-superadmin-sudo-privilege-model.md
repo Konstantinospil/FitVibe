@@ -4,6 +4,8 @@
 - Date: 2026-09-27
 - Related: #301, #304
 
+> **Changed by [ADR-090](ADR-090-setup-wizard-and-version-0-14-0.md) (2027-01-02):** the setup wizard runs the bootstrap on the server. The conditions stay the same.
+
 ## Context
 
 FitVibe requires a distinction between normal administration and privileged system administration. Normal admins must not be able to change governed system settings or privileged roles. Privileged operations must be auditable and require explicit reauthentication.
@@ -33,6 +35,7 @@ FitVibe requires a distinction between normal administration and privileged syst
 ### Role changes
 
 Promotion from admin to superadmin requires:
+
 - active account;
 - verified authenticator TOTP;
 - active sudo grant for the acting superadmin;
@@ -50,6 +53,7 @@ A superadmin cannot disable 2FA while retaining the superadmin role.
 The first superadmin is created with a local server CLI only when no superadmin exists.
 
 The target must already be:
+
 - an active admin;
 - configured with verified authenticator TOTP.
 
