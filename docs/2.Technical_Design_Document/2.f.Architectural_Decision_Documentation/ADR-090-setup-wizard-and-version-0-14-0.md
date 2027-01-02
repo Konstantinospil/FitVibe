@@ -9,14 +9,14 @@
 
 ## Context
 
-- **Version numbers promised too much.** FitVibe was at 2.6.0, but it is not finished. The product owner wants to continue at 0.14.0 and keep 1.0.0 for the finished app.
+- **The release numbers start over.** The last release is 2.6.0. The product owner decided on 2 January 2027 that FitVibe should be at 0.14.0.
 - **A merge to `main` deploys at once.** Some releases need a decision or a new setting first. The security fixes #785 and #786 refuse to start with a short database password or without a metrics token. Nothing told the operator before the old backend was gone.
 - **An empty database couldn't be deployed.** The backend doesn't start without its tables, and CD ran the migrations inside the running backend.
 - **Nobody could become superadmin on the server.** The command needed `tsx`, which the production image doesn't have. Without a superadmin, nobody can appoint administrators or legal officers.
 
 ## Decision
 
-1. **The version is 0.14.0.** It replaces 2.7.0, which was never released. 1.0.0 is the finished app.
+1. **The version is 0.14.0.** It replaces 2.7.0, which was never released.
 2. **`infra/setup/version` names the last version that needs a setup.** CD compares it with the server's `setup-version`. If they differ, it changes nothing in the running app and names the command. Ordinary releases still deploy by themselves.
 3. **A setup is due for every major version and for every release that needs a new or changed setting.** The version number alone isn't enough: 0.14.0 needs one, too.
 4. **A wizard on the server goes through the setup.** It keeps the data by default, and can start empty or set up a new server. It changes nothing before a summary is confirmed, and makes a backup first. Starting empty needs the typed word `DELETE`.

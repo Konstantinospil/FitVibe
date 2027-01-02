@@ -4,7 +4,7 @@ Notable changes per release, newest first. Releases before 0.14.0 are described 
 
 ## 0.14.0 (2027-01-02)
 
-**FitVibe continues at 0.14.0.** The numbers 1.0.0 to 2.6.0 promised a finished app; 1.0.0 is now reserved for it (ADR-090). This version follows 2.6.0 and includes 2.6.1 and 2.7.0, which were never released.
+**The release numbers start over at 0.14.0** (ADR-090). This version follows 2.6.0 and includes 2.6.1 and 2.7.0, which were never released.
 
 ### Before you deploy
 
