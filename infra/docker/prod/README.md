@@ -12,7 +12,7 @@ The production host therefore must not maintain an independent Compose definitio
 
 `/srv/stacks/fitvibe/.env` supplies host-specific configuration and secrets. At minimum it must define:
 
-- `POSTGRES_PASSWORD` (the backend refuses to start with a published default such as `fitvibe`)
+- `POSTGRES_PASSWORD` (at least 16 characters, or the backend refuses to start)
 - `ADMIN_PASSWORD` (at least 16 characters and not a common one, provisioned privately before the first database seed; never commit the password)
 - `METRICS_TOKEN` (at least 32 characters), only together with `METRICS_ENABLED=true`
 - application variables required by `.env`/the backend runtime

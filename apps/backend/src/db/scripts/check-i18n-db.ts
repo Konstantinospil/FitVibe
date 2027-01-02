@@ -27,7 +27,7 @@ function createDbConnection() {
         port: number;
         database: string;
         user: string;
-        password: string;
+        password?: string;
       };
 
   if (process.env.DATABASE_URL) {
@@ -38,7 +38,7 @@ function createDbConnection() {
       port: parseInt(process.env.PGPORT || "5432", 10),
       database: process.env.PGDATABASE || "fitvibe_test",
       user: process.env.PGUSER || "postgres",
-      password: process.env.PGPASSWORD || "postgres",
+      password: process.env.PGPASSWORD,
     };
   }
 

@@ -95,7 +95,8 @@ describe("Database Configuration", () => {
       expect(DB_CONFIG.port).toBe(5432);
       expect(DB_CONFIG.database).toBe("fitvibe");
       expect(DB_CONFIG.user).toBe("fitvibe");
-      expect(DB_CONFIG.password).toBe("fitvibe");
+      // A password never comes from the code
+      expect(DB_CONFIG.password).toBeUndefined();
     });
 
     it("should prefer DATABASE_URL when configured", async () => {

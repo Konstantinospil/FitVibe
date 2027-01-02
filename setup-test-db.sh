@@ -5,12 +5,18 @@ set -e
 
 echo "🚀 Setting up test database and running integration tests..."
 
+# There is no default password
+if [ -z "${PGPASSWORD:-}" ]; then
+  echo "❌ ERROR: PGPASSWORD is missing. It must hold the password of your test database user."
+  exit 1
+fi
+export PGPASSWORD
+
 # Set test environment variables
 export NODE_ENV=test
 export PGHOST=${PGHOST:-localhost}
 export PGPORT=${PGPORT:-5432}
 export PGUSER=${PGUSER:-fitvibe}
-export PGPASSWORD=${PGPASSWORD:-fitvibe}
 export PGDATABASE=${PGDATABASE:-fitvibe_test}
 
 echo "📊 Database configuration:"

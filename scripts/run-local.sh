@@ -115,11 +115,19 @@ check_postgres() {
 # Function to check/create database
 setup_database() {
     echo -e "${YELLOW}🗄️  Setting up database...${NC}"
+
+    # From the environment, or from the file the backend reads; there is no default
+    PGPASSWORD="$(node --env-file-if-exists=apps/backend/.env -p 'process.env.PGPASSWORD ?? ""')"
+    if [ -z "$PGPASSWORD" ]; then
+        echo -e "${RED}✗ Set PGPASSWORD in apps/backend/.env (see apps/backend/.env.example)${NC}"
+        exit 1
+    fi
+    export PGPASSWORD
     
     # Try to connect and create database if it doesn't exist
-    PGPASSWORD=${PGPASSWORD:-fitvibe} psql -h localhost -U ${PGUSER:-fitvibe} -d postgres -c "SELECT 1 FROM pg_database WHERE datname='fitvibe'" 2>/dev/null | grep -q 1 || {
+    psql -h localhost -U ${PGUSER:-fitvibe} -d postgres -c "SELECT 1 FROM pg_database WHERE datname='fitvibe'" 2>/dev/null | grep -q 1 || {
         echo -e "${YELLOW}Creating database 'fitvibe'...${NC}"
-        PGPASSWORD=${PGPASSWORD:-fitvibe} createdb -h localhost -U ${PGUSER:-fitvibe} fitvibe 2>/dev/null || {
+        createdb -h localhost -U ${PGUSER:-fitvibe} fitvibe 2>/dev/null || {
             echo -e "${YELLOW}Database might already exist or user needs permissions${NC}"
         }
     }

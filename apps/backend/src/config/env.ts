@@ -3,7 +3,7 @@ import { z } from "zod";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, generateKeyPairSync, createPublicKey } from "node:crypto";
-import { assertProductionDatabasePassword, LOCAL_DATABASE_PASSWORD } from "./database-password.js";
+import { assertProductionDatabasePassword } from "./database-password.js";
 import { logger } from "./logger.js";
 
 loadEnv({ quiet: true });
@@ -242,8 +242,8 @@ export const env = {
     port: raw.PGPORT,
     name: raw.PGDATABASE,
     user: raw.PGUSER,
-    // Production has checked the password it uses, here or in DATABASE_URL.
-    password: raw.PGPASSWORD ?? LOCAL_DATABASE_PASSWORD,
+    // No default in any environment: a password never comes from the code.
+    password: raw.PGPASSWORD,
     ssl: parseBoolean(raw.PGSSL, false),
   },
   ACCESS_TOKEN_TTL: raw.ACCESS_TOKEN_TTL_SEC,
