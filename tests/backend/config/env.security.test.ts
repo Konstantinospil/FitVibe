@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 
-/** Any value that is not a published default. */
+/** Any value that is long enough for production. */
 const DATABASE_PASSWORD = "unit-test-database-password";
 
 describe("environment security configuration", () => {
@@ -68,10 +68,10 @@ describe("environment security configuration", () => {
   });
 
   describe("database password (#785)", () => {
-    const refusal = "Production requires a strong database password";
+    const refusal = "Production requires a database password of at least 16 characters";
     const loadEnvModule = () => import("../../../apps/backend/src/config/env.js");
 
-    it.each(["fitvibe", "postgres", "password", "changeme", "FitVibe", " ", ""])(
+    it.each(["fitvibe", "postgres", "CHANGE_ME", "x".repeat(15), " ".repeat(16), ""])(
       "refuses to start production with %j",
       async (password) => {
         process.env.PGPASSWORD = password;
@@ -88,7 +88,7 @@ describe("environment security configuration", () => {
     });
 
     it.each([
-      ["a published one", "postgresql://fitvibe:fitvibe@db:5432/fitvibe"],
+      ["a short one", "postgresql://fitvibe:fitvibe@db:5432/fitvibe"],
       ["an unreadable URL", "not a url"],
     ])(
       "checks the password of DATABASE_URL, which wins over PGPASSWORD: %s",
@@ -99,7 +99,7 @@ describe("environment security configuration", () => {
     );
 
     it.each([
-      "postgresql://fitvibe:a%2Fstrong%20one@db:5432/fitvibe",
+      "postgresql://fitvibe:a%2Flong%20enough%20one@db:5432/fitvibe",
       // pg takes the password from PGPASSWORD when the URL has none
       "postgresql://fitvibe@db:5432/fitvibe",
     ])("starts with %s", async (url) => {
@@ -107,11 +107,21 @@ describe("environment security configuration", () => {
       await expect(loadEnvModule()).resolves.toBeDefined();
     });
 
-    it("keeps the documented local password outside production", async () => {
+    it("accepts the shortest allowed password", async () => {
+      process.env.PGPASSWORD = "x".repeat(16);
+      await expect(loadEnvModule()).resolves.toBeDefined();
+    });
+
+    it("accepts a short password outside production, but has no default", async () => {
+      jest.doMock("dotenv", () => ({ config: jest.fn() }));
       process.env.NODE_ENV = "development";
-      process.env.PGPASSWORD = "fitvibe";
-      const { env } = await loadEnvModule();
-      expect(env.database.password).toBe("fitvibe");
+      process.env.PGPASSWORD = "local";
+      expect((await loadEnvModule()).env.database.password).toBe("local");
+
+      jest.resetModules();
+      delete process.env.PGPASSWORD;
+      expect((await loadEnvModule()).env.database.password).toBeUndefined();
+      jest.dontMock("dotenv");
     });
   });
 

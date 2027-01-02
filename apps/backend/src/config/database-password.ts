@@ -1,18 +1,8 @@
-/** Local development and tests only; production refuses it (see assertProductionDatabasePassword). */
-export const LOCAL_DATABASE_PASSWORD = "fitvibe";
-
-/** Passwords anyone can read in this repository or guess, in lower case. */
-const PUBLISHED_DATABASE_PASSWORDS: ReadonlySet<string> = new Set([
-  "",
-  LOCAL_DATABASE_PASSWORD,
-  "postgres",
-  "password",
-  "changeme",
-  "change_me",
-  // Placeholders of .env.example and, until 2.7.0, of the Kubernetes secrets template
-  "your_postgres_password_here",
-  "replace_with_secure_password",
-]);
+/**
+ * Shortest database password production accepts. The placeholders in this repository are shorter;
+ * infra/kubernetes/generate-secrets.sh creates longer ones.
+ */
+export const DATABASE_PASSWORD_MIN_LENGTH = 16;
 
 interface DatabaseCredentials {
   DATABASE_URL?: string;
@@ -35,13 +25,13 @@ function effectiveDatabasePassword({ DATABASE_URL, PGPASSWORD }: DatabaseCredent
   return PGPASSWORD ?? "";
 }
 
-/** Refuses to start production with a missing or published database password (#785). */
+/** Refuses to start production with a missing or short database password (#785). */
 export function assertProductionDatabasePassword(credentials: DatabaseCredentials): void {
-  const password = effectiveDatabasePassword(credentials).trim().toLowerCase();
-  if (PUBLISHED_DATABASE_PASSWORDS.has(password)) {
+  if (effectiveDatabasePassword(credentials).trim().length < DATABASE_PASSWORD_MIN_LENGTH) {
     throw new Error(
-      "Production requires a strong database password. Set PGPASSWORD, or the password in " +
-        "DATABASE_URL, to a value that is not empty and not a published default.",
+      `Production requires a database password of at least ${DATABASE_PASSWORD_MIN_LENGTH} ` +
+        "characters. Set PGPASSWORD, or the password in DATABASE_URL. " +
+        "Create one with: openssl rand -hex 32",
     );
   }
 }

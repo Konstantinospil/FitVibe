@@ -1,7 +1,6 @@
 import * as dotenv from "dotenv";
 import type { Knex } from "knex";
 import * as path from "node:path";
-import { LOCAL_DATABASE_PASSWORD } from "../config/database-password.js";
 import { getSslConfig } from "./ssl-config.js";
 
 dotenv.config({ quiet: true });
@@ -31,7 +30,7 @@ const config: { [key: string]: Knex.Config } = {
       port: parseInt(process.env.PGPORT || "5432", 10),
       database: process.env.PGDATABASE || "fitvibe",
       user: process.env.PGUSER || "fitvibe",
-      password: process.env.PGPASSWORD || LOCAL_DATABASE_PASSWORD,
+      password: process.env.PGPASSWORD,
     },
   },
   test: {
@@ -41,7 +40,7 @@ const config: { [key: string]: Knex.Config } = {
       port: parseInt(process.env.PGPORT || "5432", 10),
       database: process.env.PGDATABASE || "fitvibe_test",
       user: process.env.PGUSER || "fitvibe",
-      password: process.env.PGPASSWORD || LOCAL_DATABASE_PASSWORD,
+      password: process.env.PGPASSWORD,
     },
   },
   production: {

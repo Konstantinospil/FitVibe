@@ -4,7 +4,7 @@ This guide explains how to run the FitVibe application locally without Docker fo
 
 ## Quick Start
 
-The easiest way to run everything locally is using the provided script:
+First copy `apps/backend/.env.example` to `apps/backend/.env` and set `PGPASSWORD` to the password of your local PostgreSQL user. The easiest way to run everything locally is then the provided script:
 
 ```bash
 ./scripts/run-local.sh
@@ -117,7 +117,7 @@ psql -h localhost -U fitvibe -d postgres -c "CREATE DATABASE fitvibe;"
 
 ### Step 4: Configure Environment Variables
 
-Ensure you have the necessary environment variables set. The backend will use defaults if not set:
+Ensure you have the necessary environment variables set. The backend uses defaults for all of them except the password:
 
 **Backend defaults:**
 
@@ -125,8 +125,9 @@ Ensure you have the necessary environment variables set. The backend will use de
 - `PGPORT=5432`
 - `PGDATABASE=fitvibe`
 - `PGUSER=fitvibe`
-- `PGPASSWORD=fitvibe`
 - `PORT=4000`
+
+**Database password:** `PGPASSWORD` has no default. Copy `apps/backend/.env.example` to `apps/backend/.env` and enter the password of your local PostgreSQL user.
 
 **Frontend defaults:**
 
