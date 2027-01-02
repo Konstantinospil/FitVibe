@@ -89,6 +89,7 @@
 | ADR-085 | What an Exercise Is                                                                               | Accepted   | 2026-12-30    | [ADR-085-what-an-exercise-is.md](./ADR-085-what-an-exercise-is.md)                                                                   |
 | ADR-086 | Global Workouts, and Calories Only for Finished Workouts                                          | Accepted   | 2027-01-01    | [ADR-086-global-workouts-and-calories.md](./ADR-086-global-workouts-and-calories.md)                                                 |
 | ADR-089 | Session Tokens Name Their Type, Issuer and Audience                                               | Proposed   | 2027-01-02    | [ADR-089-session-tokens-name-type-issuer-and-audience.md](./ADR-089-session-tokens-name-type-issuer-and-audience.md)                 |
+| ADR-090 | A Setup Wizard for Versions That Need One, and Version 0.14.0                                     | Accepted   | 2027-01-02    | [ADR-090-setup-wizard-and-version-0-14-0.md](./ADR-090-setup-wizard-and-version-0-14-0.md)                                           |
 
 ## Numbering notes
 
@@ -154,3 +155,4 @@
 - ADR-087 stores every measurement in metric units, and gives body weight (kg, lb or stones) and lifted weight (kg or lb) a unit setting each.
 - ADR-088 lets a legal officer add, remove and move sections, paragraphs, lists and table rows of the legal texts, in all languages at once, and makes the database the only place that holds these texts.
 - ADR-089 makes session tokens name their type, issuer and audience, so a refresh token no longer works as an access token. Nobody is signed out of the athlete app by the update.
+- ADR-090 continues at version 0.14.0, lets CD stop when a version needs a setup, and adds a wizard that checks the settings, keeps or deletes the data, and creates the first superadmin.

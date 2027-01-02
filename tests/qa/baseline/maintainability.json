@@ -150,8 +150,6 @@
     "packages/ui/src/CodeField.tsx": 1
   },
   "duplicate-function": {
-    "apps/backend/src/db/ssl-config.ts": 1,
-    "apps/backend/src/server.ts": 1,
     "apps/backend/src/middlewares/request-logger.ts": 1,
     "apps/backend/src/modules/feed/feed.controller.ts": 1,
     "apps/backend/src/modules/admin/admin.repository.ts": 3,
@@ -172,9 +170,6 @@
     "packages/ui/src/Switch.tsx": 1
   },
   "duplicate-literal-list": {
-    "apps/backend/src/config/env.ts": 1,
-    "apps/backend/src/db/ssl-config.ts": 1,
-    "apps/backend/src/server.ts": 1,
     "apps/backend/src/db/utils/verifyIntegrity.ts": 1,
     "apps/backend/src/modules/users/users.types.ts": 1,
     "apps/backend/src/modules/legal/legal.registry.ts": 1,

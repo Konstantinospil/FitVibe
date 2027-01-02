@@ -1,6 +1,6 @@
 import type { Knex } from "knex";
-import { isCommonPassword } from "../../modules/auth/common-passwords.blocklist.js";
 import { hashPassword } from "../../modules/auth/password-hashing.service.js";
+import { requireSeedAdminPassword } from "../../modules/auth/seed-admin-password.js";
 
 const ADMIN_ID = "11111111-1111-4111-8111-111111111111";
 const ADMIN_CONTACT_ID = "33333333-3333-4333-8333-333333333333";
@@ -34,16 +34,7 @@ export async function seed(knex: Knex): Promise<void> {
   let adminPassword: string | undefined;
   if (!existingAdmin) {
     // Fresh bootstrap still requires a strong, non-default credential.
-    const configuredPassword = process.env.ADMIN_PASSWORD;
-    if (!configuredPassword || configuredPassword.length < 16) {
-      throw new Error(
-        "ADMIN_PASSWORD must be configured with at least 16 characters before seeding the administrator",
-      );
-    }
-    if (isCommonPassword(configuredPassword)) {
-      throw new Error("ADMIN_PASSWORD is a common or published example password; choose another");
-    }
-    adminPassword = await hashPassword(configuredPassword);
+    adminPassword = await hashPassword(requireSeedAdminPassword(process.env.ADMIN_PASSWORD));
   }
   const now = new Date();
   const currentTerms = await knex("legal_document_versions")

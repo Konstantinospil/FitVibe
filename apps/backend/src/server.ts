@@ -1,10 +1,5 @@
 import { config as loadEnv } from "dotenv";
-
-const TRUE_VALUES = new Set(["true", "1", "yes", "y", "on"]);
-
-function isEnabled(value: string | undefined): boolean {
-  return TRUE_VALUES.has((value ?? "").trim().toLowerCase());
-}
+import { parseBoolean } from "./utils/boolean-env.js";
 
 async function bootstrapRuntimeSecrets(): Promise<void> {
   loadEnv({ quiet: true });
@@ -14,7 +9,7 @@ async function bootstrapRuntimeSecrets(): Promise<void> {
     import("./services/secrets.service.js"),
   ]);
 
-  if (!isEnabled(process.env.VAULT_ENABLED)) {
+  if (!parseBoolean(process.env.VAULT_ENABLED, false)) {
     logger.info("[server] Secrets manager disabled - using environment/files");
     return;
   }
