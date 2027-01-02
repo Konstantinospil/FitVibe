@@ -2,6 +2,25 @@
 
 Notable changes per release, newest first. Releases before 2.7.0 are described in their pull requests and [GitHub releases](https://github.com/Konstantinospil/FitVibe/releases).
 
+## Unreleased
+
+### Before you deploy
+
+- **The database password is checked.** In production the backend refuses to start if the password is missing or a published one, such as `fitvibe` or `postgres`. Change such a password in PostgreSQL and in `POSTGRES_PASSWORD` first (#785).
+- **Staging needs its own password.** It runs the production image, so set `POSTGRES_PASSWORD` for `docker-compose.staging.yml`. A database that already exists keeps its old password until you change it with `ALTER ROLE fitvibe PASSWORD`. If `.env.staging` has a `DATABASE_URL`, change the password there too (#785).
+- **Metrics are off by default.** To keep them, set `METRICS_ENABLED=true` and a `METRICS_TOKEN` of at least 32 characters, and give Prometheus the same token. With metrics enabled but no such token, the backend refuses to start (#786).
+- **Kubernetes:** add `metrics-token` to the secret `fitvibe-secrets`. `infra/kubernetes/secrets.yaml` is no longer in git. Keep a copy if you changed it, because updating your checkout can delete it (#790).
+- **Administrators sign in to the Backoffice once more** after the update. Athletes stay signed in (#789).
+
+### Security
+
+- Unexpected errors no longer show clients their text, code or details in production. The log still has them, under the request ID (#787).
+- `/metrics` needs a token, and no web server passes it on (#786).
+- A refresh token no longer works as an access token. Tokens name their type, issuer and audience (#789, ADR-089).
+- The first administrator can't get a common password or the example password from `.env.example`, neither from the seed nor from the script. The example values are empty now (#788).
+- `create-admin-user.ts` checks and stores passwords like the app does, with Argon2id instead of bcrypt. Two outdated copies of the script are gone (#792).
+- Stored files are checked against the exact storage folder, not only the beginning of its path (#791).
+
 ## 2.7.0 (2027-01-01)
 
 Includes 2.6.1, which was never released.

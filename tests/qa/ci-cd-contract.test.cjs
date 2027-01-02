@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -205,4 +206,47 @@ test("the backend user owns the media volume", () => {
   assert.throws(() =>
     assertMediaVolumeIsWritable(dockerfile.replace(/RUN mkdir -p.*/, ""), compose),
   );
+});
+
+test("no web server hands out metrics, and a deployment checks it (#786)", () => {
+  for (const [file, publicServers] of [
+    ["infra/docker/prod/nginx.conf", 1],
+    ["infra/nginx/nginx.conf", 2],
+    ["infra/nginx/sites-enabled/fitvibe.conf", 1],
+  ]) {
+    const blocks = read(file).match(/location[^{]*metrics[^{]*\{[^}]*\}/g) ?? [];
+    assert.equal(blocks.length, publicServers, `${file}: one block per public server`);
+    for (const block of blocks) {
+      assert.match(block, /^\s*deny all;/m, file);
+      assert.doesNotMatch(block, /proxy_pass/, file);
+    }
+  }
+  assert.match(read(".github/workflows/cd.yml"), /401 \| 404\) ;;/);
+});
+
+test("Kubernetes secrets stay out of git (#790)", () => {
+  const tracked = execFileSync("git", ["ls-files", "infra/kubernetes"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.match(tracked, /secrets-template\.yaml/);
+  assert.doesNotMatch(tracked, /\/secrets(\.local)?\.yaml/);
+  assert.match(read("infra/kubernetes/.gitignore"), /^secrets\.yaml$/m);
+});
+
+test("the example environment holds no usable administrator password (#788)", () => {
+  assert.match(read(".env.example"), /^ADMIN_PASSWORD=$/m);
+});
+
+test("stacks that run the production image hold no database password (#785)", () => {
+  for (const file of [
+    "infra/docker/prod/compose.yml",
+    "infra/docker/staging/docker-compose.staging.yml",
+  ]) {
+    const values = read(file).match(/(?:POSTGRES_|PG)PASSWORD: .*/g) ?? [];
+    assert.ok(values.length >= 2, `${file}: database and backend need the password`);
+    for (const value of values) {
+      assert.match(value, /: \$\{POSTGRES_PASSWORD:\?/, file);
+    }
+  }
 });

@@ -28,8 +28,8 @@ describe("Database Configuration", () => {
   });
 
   afterEach(() => {
-    // Restore original environment
-    process.env = originalEnv;
+    // A copy: later tests must not write into the original
+    process.env = { ...originalEnv };
   });
 
   describe("SSL Configuration", () => {
@@ -69,6 +69,8 @@ describe("Database Configuration", () => {
     it("should not enable SSL when PGSSL is false", async () => {
       process.env.PGSSL = "false";
       process.env.NODE_ENV = "production";
+      process.env.PGPASSWORD = "unit-test-database-password";
+      delete process.env.DATABASE_URL;
 
       jest.resetModules();
       const { DB_CONFIG } = await import("../../../apps/backend/src/db/db.config.js");

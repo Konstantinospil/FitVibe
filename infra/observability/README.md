@@ -58,11 +58,24 @@ Prometheus scrapes metrics from:
 - **Node**: `node_exporter` (if deployed)
 - **Kubernetes**: ServiceMonitor resources (if using Prometheus Operator)
 
+### Access to backend metrics
+
+`/metrics` shows sign-in failures, lockouts and routes, so it is off by default and never public:
+
+1. Create a token: `openssl rand -hex 32`.
+2. Set `METRICS_ENABLED=true` and `METRICS_TOKEN=<token>` for the backend. In production it refuses to start with metrics but without a token of at least 32 characters.
+3. Mount the same token for Prometheus as `/etc/prometheus/secrets/metrics-token`. Both Prometheus configurations read it from there.
+4. Let Prometheus scrape the backend directly (`backend:4000`) on the private network. The web servers refuse `/metrics`.
+
+Prometheus set-ups that find pods by annotation don't send a token. Add a scrape job with `authorization`, or a ServiceMonitor that reads `metrics-token` from `fitvibe-secrets`.
+
 ### Scrape Targets
 
 ```yaml
 scrape_configs:
   - job_name: "fitvibe-backend"
+    authorization:
+      credentials_file: "/etc/prometheus/secrets/metrics-token"
     static_configs:
       - targets: ["backend:4000"]
 ```
@@ -303,7 +316,8 @@ All exported authentication metrics use bounded or **no identity labels**.
   notification addresses and requires real receiver configuration and a
   live delivery test; no notification is guaranteed merely by passing CI.
 - Keep `/metrics`, Prometheus and Alertmanager private. Verify the intended
-  backend scrape target and do not publish monitoring ports.
+  backend scrape target and do not publish monitoring ports. See
+  [Access to backend metrics](#access-to-backend-metrics).
 
 **Validation commands** (with a compatible Prometheus installation):
 

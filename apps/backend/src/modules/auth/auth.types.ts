@@ -5,6 +5,7 @@ export interface JwtPayload {
   sub: string;
   role: string;
   sid: string;
+  typ?: "access";
   mfa?: boolean;
   jti?: string;
   iat?: number;

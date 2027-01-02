@@ -1960,13 +1960,14 @@ jobs:
 
       - name: Start backend production container
         run: |
+          # Production refuses to start without a database password; this server accepts any.
           docker run -d \
             --name pre-main-backend \
             --add-host=host.docker.internal:host-gateway \
             -p 4100:4000 \
             -v "$RUNNER_TEMP/fitvibe-jwt/private.pem:/run/secrets/jwt-private.pem:ro" \
             -v "$RUNNER_TEMP/fitvibe-jwt/public.pem:/run/secrets/jwt-public.pem:ro" \
-            -e DATABASE_URL="postgresql://postgres@host.docker.internal:5432/fitvibe_test" \
+            -e DATABASE_URL="postgresql://postgres:$(openssl rand -hex 16)@host.docker.internal:5432/fitvibe_test" \
             -e NODE_ENV=production \
             -e PORT=4000 \
             -e JWT_PRIVATE_KEY_PATH=/run/secrets/jwt-private.pem \
@@ -3517,13 +3518,14 @@ jobs:
       - name: Start backend container
         timeout-minutes: 5
         run: |
+          # Production refuses to start without a database password; this server accepts any.
           docker run -d \
             --name test-backend \
             --add-host=host.docker.internal:host-gateway \
             -p 4100:4000 \
             -v "$RUNNER_TEMP/fitvibe-jwt/private.pem:/run/secrets/jwt-private.pem:ro" \
             -v "$RUNNER_TEMP/fitvibe-jwt/public.pem:/run/secrets/jwt-public.pem:ro" \
-            -e DATABASE_URL="postgresql://postgres@host.docker.internal:5432/fitvibe_test" \
+            -e DATABASE_URL="postgresql://postgres:$(openssl rand -hex 16)@host.docker.internal:5432/fitvibe_test" \
             -e NODE_ENV=production \
             -e PORT=4000 \
             -e JWT_PRIVATE_KEY_PATH=/run/secrets/jwt-private.pem \
