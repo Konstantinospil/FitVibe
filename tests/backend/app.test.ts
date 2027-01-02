@@ -108,16 +108,36 @@ describe("App Configuration", () => {
     const TOKEN = "metrics-token-of-at-least-32-characters";
     const originalEnv = { ...process.env };
 
-    afterEach(() => {
+    const closeDatabases: (() => Promise<void>)[] = [];
+
+    afterEach(async () => {
       process.env = { ...originalEnv };
-      jest.resetModules();
+      await Promise.all(closeDatabases.splice(0).map((close) => close()));
     });
 
+    /**
+     * A second copy of the app. It is isolated, so that the shared teardown still finds the
+     * database of the first one, and its own connections are closed after each test.
+     */
     function appWith(vars: Record<string, string>): typeof app {
       Object.assign(process.env, vars);
-      jest.resetModules();
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      return (require("../../apps/backend/src/app.js") as { default: typeof app }).default;
+      let copy = app;
+      jest.isolateModules(() => {
+        /* eslint-disable @typescript-eslint/no-require-imports */
+        copy = (require("../../apps/backend/src/app.js") as { default: typeof app }).default;
+        const { db } = require("../../apps/backend/src/db/index.js") as {
+          db: { destroy: () => Promise<void> };
+        };
+        const metrics = require("../../apps/backend/src/observability/metrics.js") as {
+          stopMetricsCollection: () => void;
+        };
+        /* eslint-enable @typescript-eslint/no-require-imports */
+        closeDatabases.push(async () => {
+          metrics.stopMetricsCollection();
+          await db.destroy();
+        });
+      });
+      return copy;
     }
 
     it("are not served unless they are enabled (#786)", async () => {
