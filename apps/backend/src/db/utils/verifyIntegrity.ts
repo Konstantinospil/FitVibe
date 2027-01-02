@@ -9,7 +9,6 @@ const TABLES = [
   "roles",
   "genders",
   "fitness_levels",
-  "exercise_types",
   "users",
   "profiles",
   "user_contacts",
@@ -28,6 +27,10 @@ const TABLES = [
   "plans",
   "sessions",
   "workout_templates",
+  "programs",
+  "program_variants",
+  "program_phases",
+  "program_sessions",
   "session_exercises",
   "exercise_sets",
   "planned_exercise_attributes",
@@ -69,7 +72,6 @@ const REQUIRED_COUNTS = [
   { table: "roles", minCount: 4 },
   { table: "genders", minCount: 4 },
   { table: "fitness_levels", minCount: 5 },
-  { table: "exercise_types", minCount: 24 },
   { table: "badge_catalog", minCount: 36 },
   { table: "bio_attributes", minCount: 11 },
   { table: "perf_attributes", minCount: 12 },
@@ -158,7 +160,9 @@ async function verify(): Promise<void> {
     }
 
     const admin = await db("users")
-      .where({ id: ADMIN_ID, role_code: "admin", status: "active" })
+      .where({ id: ADMIN_ID, status: "active" })
+      // May have been promoted since the first deployment
+      .whereIn("role_code", ["admin", "superadmin"])
       .first<{ id: string }>();
     const adminProfile = await db("profiles")
       .where({ user_id: ADMIN_ID, alias: "admin" })

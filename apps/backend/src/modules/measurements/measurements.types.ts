@@ -1,6 +1,12 @@
-export type MeasurementSystem = "metric" | "imperial";
 export type MeasurementUnitType =
   "length" | "weight" | "volume" | "ratio" | "count" | "time" | "power" | "percentage";
+
+/** The units a definition can use; values are always metric (ADR-087). Other kinds are free. */
+export const METRIC_UNITS: Partial<Record<MeasurementUnitType, readonly string[]>> = {
+  length: ["mm", "cm", "m", "km"],
+  weight: ["g", "kg"],
+  volume: ["ml", "l"],
+};
 
 export type DerivedOperator = "ratio";
 
@@ -12,11 +18,8 @@ export interface MeasurementAttribute {
   description: string | null;
   unitType: MeasurementUnitType;
   granularity: string;
-  measurementSystem: MeasurementSystem;
-  minValueMetric: number | null;
-  maxValueMetric: number | null;
-  minValueImperial: number | null;
-  maxValueImperial: number | null;
+  minValue: number | null;
+  maxValue: number | null;
   isDefault: boolean;
   derivedFromAId: string | null;
   derivedFromBId: string | null;
@@ -42,7 +45,6 @@ export interface MeasurementAttributeCreateInput {
   description?: string | null;
   unitType: MeasurementUnitType;
   granularity: string;
-  measurementSystem: MeasurementSystem;
   minValue?: number | null;
   maxValue?: number | null;
   derivedFromAId?: string | null;
@@ -54,6 +56,7 @@ export interface MeasurementAttributeCreateInput {
 export interface RecordedMeasurement {
   id: string;
   category: "bio" | "perf";
+  key: string;
   label: string;
   unitType: MeasurementUnitType;
   granularity: string;

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { cookieDialogTexts } from "../helpers/cookieDialog";
 
 const resetTranslations = JSON.parse(
   readFileSync(
@@ -168,7 +169,10 @@ test.describe("Auth Page Visual Tests", () => {
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ success: true, data: { hasConsent: false } }),
+        body: JSON.stringify({
+          success: true,
+          data: { hasConsent: false, dialog: cookieDialogTexts },
+        }),
       });
     });
     await page.goto("/login", { waitUntil: "domcontentloaded" });

@@ -1,14 +1,13 @@
-import jwt from "jsonwebtoken";
 import * as service from "../../../../apps/backend/src/modules/auth/auth.refresh.service.js";
 import * as authRepository from "../../../../apps/backend/src/modules/auth/auth.repository.js";
 import * as metrics from "../../../../apps/backend/src/observability/metrics.js";
 import * as audit from "../../../../apps/backend/src/modules/auth/auth.audit.js";
 import * as legalGate from "../../../../apps/backend/src/modules/auth/auth.legal-gate.js";
+import { verifyRefresh } from "../../../../apps/backend/src/modules/auth/auth.session-tokens.js";
 import { HttpError } from "../../../../apps/backend/src/utils/http.js";
 import { checkAndTouchPrivilegedSession } from "../../../../apps/backend/src/modules/auth/auth.state.repository.js";
 import { is2FAEnabled } from "../../../../apps/backend/src/modules/auth/two-factor.service.js";
 
-jest.mock("jsonwebtoken");
 jest.mock("../../../../apps/backend/src/modules/auth/auth.state.repository.js", () => ({
   checkAndTouchPrivilegedSession: jest.fn(),
 }));
@@ -35,9 +34,10 @@ jest.mock("../../../../apps/backend/src/modules/auth/auth.session-tokens.js", ()
   nextSessionExpiry: jest.fn(() => "2026-10-01T00:00:00.000Z"),
   signAccess: jest.fn(() => "new-access"),
   signRefresh: jest.fn(() => "new-refresh"),
+  verifyRefresh: jest.fn(),
 }));
 
-const mockJwt = jest.mocked(jwt);
+const mockVerifyRefresh = jest.mocked(verifyRefresh);
 const mockPrivilegedSessionCheck = jest.mocked(checkAndTouchPrivilegedSession);
 const mockIs2FAEnabled = jest.mocked(is2FAEnabled);
 const mockRepository = jest.mocked(authRepository);
@@ -79,7 +79,7 @@ describe("auth.refresh.service", () => {
     mockPrivilegedSessionCheck.mockResolvedValue(true);
     mockLegalGate.assertTermsRequirementSatisfied.mockResolvedValue(undefined);
     mockAudit.sanitizeAuthUserAgent.mockImplementation((value) => value ?? null);
-    mockJwt.verify.mockReturnValue({
+    mockVerifyRefresh.mockReturnValue({
       sub: "user-1",
       sid: "session-1",
       typ: "refresh",
@@ -156,7 +156,7 @@ describe("auth.refresh.service", () => {
       status: "active",
       role_code: "admin",
     } as never);
-    mockJwt.verify.mockReturnValue({
+    mockVerifyRefresh.mockReturnValue({
       sub: "user-1",
       sid: "session-1",
       typ: "refresh",
@@ -176,7 +176,7 @@ describe("auth.refresh.service", () => {
       status: "active",
       role_code: "admin",
     } as never);
-    mockJwt.verify.mockReturnValue({
+    mockVerifyRefresh.mockReturnValue({
       sub: "user-1",
       sid: "session-1",
       typ: "refresh",
@@ -198,7 +198,7 @@ describe("auth.refresh.service", () => {
       status: "active",
       role_code: "admin",
     } as never);
-    mockJwt.verify.mockReturnValue({
+    mockVerifyRefresh.mockReturnValue({
       sub: "user-1",
       sid: "session-1",
       typ: "refresh",
@@ -218,16 +218,22 @@ describe("auth.refresh.service", () => {
   it("rejects expired privileged inactivity without rotating a refresh token", async () => {
     mockValidState();
     mockRepository.findUserById.mockResolvedValue({
-      id: "user-1", status: "active", role_code: "admin",
+      id: "user-1",
+      status: "active",
+      role_code: "admin",
     } as never);
-    mockJwt.verify.mockReturnValue({
-      sub: "user-1", sid: "session-1", typ: "refresh", mfa: true,
+    mockVerifyRefresh.mockReturnValue({
+      sub: "user-1",
+      sid: "session-1",
+      typ: "refresh",
+      mfa: true,
     } as never);
     mockIs2FAEnabled.mockResolvedValue(true);
     mockPrivilegedSessionCheck.mockResolvedValue(false);
 
     await expect(service.refresh("idle-admin-token")).rejects.toMatchObject({
-      status: 401, code: "AUTH_SESSION_EXPIRED",
+      status: 401,
+      code: "AUTH_SESSION_EXPIRED",
     });
     expect(mockRepository.revokeSessionFamilyAtomic).toHaveBeenCalledWith("session-1");
     expect(mockRepository.rotateRefreshAtomic).not.toHaveBeenCalled();

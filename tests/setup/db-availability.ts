@@ -38,7 +38,9 @@ function resolveDatabaseConnection(): AvailabilityResult {
 
 function collectConnectionCandidates(): string[] {
   const user = encodeURIComponent(process.env.PGUSER ?? "fitvibe");
-  const password = encodeURIComponent(process.env.PGPASSWORD ?? "fitvibe");
+  const credentials = process.env.PGPASSWORD
+    ? `${user}:${encodeURIComponent(process.env.PGPASSWORD)}`
+    : user;
   const database = process.env.PGDATABASE ?? "fitvibe_test";
   const port = Number(process.env.PGPORT ?? 5432);
   const hostCandidates = [
@@ -54,7 +56,7 @@ function collectConnectionCandidates(): string[] {
   ].filter(Boolean) as string[];
 
   const connectionStrings = hostCandidates.map(
-    (host) => `postgresql://${user}:${password}@${host}:${port}/${database}`,
+    (host) => `postgresql://${credentials}@${host}:${port}/${database}`,
   );
 
   const manualSources = [

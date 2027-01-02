@@ -331,12 +331,14 @@ export async function completeRegistration(
     if (
       dto.profile?.sex !== undefined ||
       dto.profile?.fitness_level !== undefined ||
-      dto.profile?.weight_kg !== undefined
+      dto.profile?.weight_kg !== undefined ||
+      dto.profile?.height_cm !== undefined
     ) {
       await assertRegistrationReferenceValues({
         gender: dto.profile?.sex,
         fitnessLevel: dto.profile?.fitness_level ?? undefined,
         weightKg: dto.profile?.weight_kg ?? undefined,
+        heightCm: dto.profile?.height_cm ?? undefined,
       });
     }
 
@@ -378,7 +380,10 @@ export async function completeRegistration(
             gender_code: dto.profile?.sex,
             fitness_level_code: dto.profile?.fitness_level ?? undefined,
             date_of_birth: dto.profile?.date_of_birth ?? dateOfBirthFromAge(dto.profile?.age),
+            units: dto.profile?.measurement_system,
+            body_weight_unit: dto.profile?.body_weight_unit,
             weight_kg: dto.profile?.weight_kg ?? undefined,
+            height_cm: dto.profile?.height_cm ?? undefined,
           },
           trx,
         );

@@ -86,12 +86,6 @@ describeWithTestDatabase("Integration: Exercise Snapshots", () => {
       expect(authToken).toBeTruthy();
 
       // Ensure exercise_types exist
-      await db("exercise_types").insert({
-        code: "strength",
-        name: "Strength",
-        description: "Strength training",
-        created_at: new Date().toISOString(),
-      });
 
       // Create a test exercise
       const createExerciseResponse = await request(app)
@@ -99,8 +93,9 @@ describeWithTestDatabase("Integration: Exercise Snapshots", () => {
         .set("Authorization", `Bearer ${authToken}`)
         .send({
           name: "Original Exercise Name",
-          type_code: "strength",
-          muscle_group: "chest",
+          measure: "repetition",
+          main_vibe: "strength",
+          main_body_part: "chest",
           is_public: false,
         });
 

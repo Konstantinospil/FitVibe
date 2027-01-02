@@ -10,10 +10,13 @@ The production host therefore must not maintain an independent Compose definitio
 
 ## Required host configuration
 
+The [setup wizard](../../setup/README.md) writes these settings, and CD stops if it has to run first. All settings are in [`production.env.example`](../../setup/production.env.example).
+
 `/srv/stacks/fitvibe/.env` supplies host-specific configuration and secrets. At minimum it must define:
 
-- `POSTGRES_PASSWORD`
-- `ADMIN_PASSWORD` (at least 12 characters, provisioned privately before the first database seed; never commit the password)
+- `POSTGRES_PASSWORD` (at least 16 characters, or the backend refuses to start)
+- `ADMIN_PASSWORD` (at least 16 characters and not a common one, provisioned privately before the first database seed; never commit the password)
+- `METRICS_TOKEN` (at least 32 characters), only together with `METRICS_ENABLED=true`
 - application variables required by `.env`/the backend runtime
 
 `INGRESS_IMAGE`, `BACKEND_IMAGE`, `FRONTEND_IMAGE`, `BACKOFFICE_IMAGE`, `POSTGRES_IMAGE`, `CLAMAV_IMAGE`, and `REDIS_IMAGE` are injected by CD from the successful main CI image-digest artifact. The production host does not maintain these image references in `.env`.

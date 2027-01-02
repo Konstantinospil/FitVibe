@@ -1,5 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -45,7 +46,7 @@ function assertRecoveryBoundary(text) {
   assert.match(text, /trap restore_previous_stack EXIT/);
   assert.match(text, /deployment_switched=1/);
   assert.match(text, /migration_started=1/);
-  assert.ok(text.indexOf("migration_started=1") < text.indexOf("migrateAll.js"));
+  assert.ok(text.indexOf("migration_started=1") < text.indexOf("for task in migrateAll"));
   assert.match(text, /docker inspect --format/);
   assert.match(text, /previous-images\.env/);
 }
@@ -205,4 +206,100 @@ test("the backend user owns the media volume", () => {
   assert.throws(() =>
     assertMediaVolumeIsWritable(dockerfile.replace(/RUN mkdir -p.*/, ""), compose),
   );
+});
+
+test("no web server hands out metrics, and a deployment checks it (#786)", () => {
+  for (const [file, publicServers] of [
+    ["infra/docker/prod/nginx.conf", 1],
+    ["infra/nginx/nginx.conf", 2],
+    ["infra/nginx/sites-enabled/fitvibe.conf", 1],
+  ]) {
+    const blocks = read(file).match(/location[^{]*metrics[^{]*\{[^}]*\}/g) ?? [];
+    assert.equal(blocks.length, publicServers, `${file}: one block per public server`);
+    for (const block of blocks) {
+      assert.match(block, /^\s*deny all;/m, file);
+      assert.doesNotMatch(block, /proxy_pass/, file);
+    }
+  }
+  assert.match(read(".github/workflows/cd.yml"), /401 \| 404\) ;;/);
+});
+
+test("Kubernetes secrets stay out of git (#790)", () => {
+  const tracked = execFileSync("git", ["ls-files", "infra/kubernetes"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  assert.match(tracked, /secrets-template\.yaml/);
+  assert.doesNotMatch(tracked, /\/secrets(\.local)?\.yaml/);
+  assert.match(read("infra/kubernetes/.gitignore"), /^secrets\.yaml$/m);
+});
+
+test("the example environment holds no usable administrator password (#788)", () => {
+  assert.match(read(".env.example"), /^ADMIN_PASSWORD=$/m);
+});
+
+test("stacks that run the production image hold no database password (#785)", () => {
+  for (const file of [
+    "infra/docker/prod/compose.yml",
+    "infra/docker/staging/docker-compose.staging.yml",
+  ]) {
+    const values = read(file).match(/(?:POSTGRES_|PG)PASSWORD: .*/g) ?? [];
+    assert.ok(values.length >= 2, `${file}: database and backend need the password`);
+    for (const value of values) {
+      assert.match(value, /: \$\{POSTGRES_PASSWORD:\?/, file);
+    }
+  }
+});
+
+const versionParts = (version) => version.trim().split(".").map(Number);
+
+function assertSetupVersion(setup, release) {
+  const [setupParts, releaseParts] = [setup, release].map(versionParts);
+  assert.equal(setupParts[0], releaseParts[0], "a new major version needs the setup wizard");
+  const firstDifference = setupParts.findIndex((part, index) => part !== releaseParts[index]);
+  assert.ok(
+    firstDifference < 0 || setupParts[firstDifference] < releaseParts[firstDifference],
+    "the setup can't belong to a later version",
+  );
+}
+
+test("every major version needs a setup (ADR-090)", () => {
+  assertSetupVersion(
+    read("infra/setup/version"),
+    JSON.parse(read("apps/backend/package.json")).version,
+  );
+  assertSetupVersion("0.14.0\n", "0.15.2");
+  assert.throws(() => assertSetupVersion("0.14.0", "1.0.0"));
+  assert.throws(() => assertSetupVersion("0.15.0", "0.14.9"));
+});
+
+test("a deployment stops before it changes anything if the setup is due (ADR-090)", () => {
+  const cd = read(".github/workflows/cd.yml");
+  const gate = cd.indexOf('if [ "${setup_done}" != "${setup_needed}" ]');
+  assert.ok(gate > 0);
+  for (const change of ["git checkout -B main", "compose pull", "compose stop backend"]) {
+    assert.ok(gate < cd.lastIndexOf(change), change);
+  }
+  assert.ok(
+    cd.indexOf('"dist/db/utils/${task}.js"') < cd.lastIndexOf("compose up -d --remove-orphans"),
+    "the backend doesn't start without its tables",
+  );
+});
+
+test("the production template holds only settings that something reads, and no secret (ADR-090)", () => {
+  const template = read("infra/setup/production.env.example");
+  const readers = [
+    "apps/backend/src/config/env.ts",
+    "apps/backend/src/db/seeds/005_users.ts",
+    "infra/docker/prod/compose.yml",
+  ].map(read);
+  const names = [...template.matchAll(/^(?:# )?([A-Z][A-Z0-9_]*)=/gm)].map(([, name]) => name);
+  assert.ok(names.length > 0);
+  for (const name of names) {
+    assert.ok(
+      readers.some((text) => new RegExp(`\\b${name}\\b`).test(text)),
+      `nothing reads ${name}`,
+    );
+  }
+  assert.doesNotMatch(template, /^[A-Z][A-Z0-9_]*=.+$/m);
 });

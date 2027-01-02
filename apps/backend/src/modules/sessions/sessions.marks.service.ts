@@ -1,21 +1,11 @@
+import type { BodyPart, VibeCode } from "@fitvibe/contracts";
 import { listCompletedSets } from "./sessions.marks.repository.js";
 
-/** Exercise types that count as cardio (ADR-065). */
-const CARDIO_TYPES: ReadonlySet<string | null> = new Set(["endurance", "cardio", "hiit"]);
+/** Exercises with this main Vibe count as cardio (ADR-085). */
+const CARDIO_VIBE: VibeCode = "endurance";
 
-/** Muscle groups of the exercise catalogue, in the order that breaks ties. */
-export const BODY_AREAS = [
-  "chest",
-  "back",
-  "shoulders",
-  "arms",
-  "core",
-  "legs",
-  "full_body",
-  "other",
-] as const;
-export type BodyArea = (typeof BODY_AREAS)[number];
-const OTHER: BodyArea = "other";
+const OTHER = "other";
+export type BodyArea = BodyPart | typeof OTHER;
 
 export interface SessionMark {
   sessionId: string;
@@ -26,12 +16,9 @@ export interface SessionMark {
   bodyAreas: Partial<Record<BodyArea, number>>;
 }
 
-const toBodyArea = (muscleGroup: string | null): BodyArea =>
-  BODY_AREAS.find((area) => area === muscleGroup?.trim().toLowerCase()) ?? OTHER;
-
 /**
  * Completed workouts with at least one completed set in a range, with what the
- * calendar marks (US-25.4-AC01). Only the exercise's type and muscle group
+ * calendar marks (US-25.4-AC01). Only the exercise's main Vibe and main body part
  * decide, never its name.
  */
 export async function listSessionMarks(
@@ -47,8 +34,8 @@ export async function listSessionMarks(
       cardio: false,
       bodyAreas: {},
     };
-    const area = toBodyArea(row.muscle_group);
-    mark.cardio ||= CARDIO_TYPES.has(row.type_code);
+    const area = row.main_body_part ?? OTHER;
+    mark.cardio ||= row.main_vibe === CARDIO_VIBE;
     mark.bodyAreas[area] = (mark.bodyAreas[area] ?? 0) + Number(row.sets);
     marks.set(row.id, mark);
   }

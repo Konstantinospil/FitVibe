@@ -33,7 +33,6 @@ COPY --from=builder /app/backend-deploy/ ./
 RUN if find /app -type d -name deepmerge -print | grep -q .; then \
       echo 'ERROR: deepmerge present in backend production image' >&2; exit 1; \
     fi
-COPY --from=builder /app/apps/frontend/src/i18n/locales ./legal-authoring-locales
 
 # Fail during image build, rather than at container startup, if archiver's
 # production dependency graph is incomplete.

@@ -3,7 +3,7 @@
 **Date:** 2026-12-29
 **Status:** Accepted (2026-12-29, by the product owner)
 **Author:** FitVibe team (drafted with Claude)
-**Cross-References:** #741, #730, #808 (A8), ADR-032, ADR-035, ADR-050, ADR-054, ADR-056, ADR-068, FR-008, FR-017, US-19.4
+**Cross-References:** #741, #730, #808 (A8), ADR-032, ADR-035, ADR-050, ADR-054, ADR-056, ADR-068, FR-008, FR-017, US-19.4, ADR-088 (structure of the texts)
 
 ---
 
@@ -25,7 +25,7 @@ The product owner decided points 1 to 4 on 29 December 2026.
 6. **The code holds limits and a starting value only.** The limits stop typing errors and values that no law allows, for example an age below 13. The minimum age may not exceed the age of consent, nor that the adult age; planned changes count in this check.
 7. **Texts quote values by name.** A legal text says `{{minAgeYears}}`, not 13. Publishing puts the values in and freezes the result (ADR-032), so an accepted version always shows what applied then. A text that names an unknown value can't be published. The Legal page says when a published text no longer matches the values or the draft.
 8. **The app asks the server.** The athlete app holds no copy of an age. It reads them from the registration options and the consent status.
-9. **The app never downloads a draft.** It shows the document that the server returns. The labels of the consent buttons moved from `terms.json` and `privacy.json` to `legalConsent.json`: they belong to the app, not to the document, and the page would otherwise load the text twice.
+9. **The app never downloads a draft.** It shows the document that the server returns. The labels of the consent buttons moved to `legalConsent.json`: they belong to the app, not to the document, and the page would otherwise load the text twice.
 
 ## Values
 
@@ -46,7 +46,7 @@ The product owner decided points 1 to 4 on 29 December 2026.
 - **Database:** migration `202612290001_create_parameter_versions` adds the table and the role. It moves the governed settings `privacy.dsr_purge_delay_minutes` and `privacy.dsr_backup_purge_days` with their last value, replaces the numbers in legal texts that are already in the database, and moves the button labels to their own namespace.
 - **Backend:** `/api/v1/legal/parameters`, `/legal/parameters/changes`, `/legal/drafts`; the existing `/legal/publications` now needs the new role. Every change is in the audit log with old value, new value and reason.
 - **Backoffice:** the page Legal has the sections Values, Texts and Publications and replaces Legal publications. A superadmin adds legal officers under Privilege management.
-- **After an update:** administrators who published legal texts need a legal officer or a superadmin for it. The first superadmin comes from `pnpm --filter @fitvibe/backend auth:bootstrap-superadmin`.
+- **After an update:** administrators who published legal texts need a legal officer or a superadmin for it. The first superadmin comes from the setup wizard ([ADR-090](ADR-090-setup-wizard-and-version-0-14-0.md)).
 - **A value alone doesn't change a published text.** The text has to be published again; the page points this out.
 - **Backups:** `backup_erasure_days` only records a date. Whoever runs the backups has to keep to it.
 - **A deletion that is already scheduled keeps its date.**

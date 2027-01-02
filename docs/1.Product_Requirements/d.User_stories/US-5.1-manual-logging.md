@@ -5,13 +5,15 @@
 **Story ID**: US-5.1  
 **Epic ID**: [E5](../b.Epics/E5-logging-and-import.md)  
 **Title**: Manual Logging  
-**Status**: Done  
+**Status**: Progressing  
 **Story Points**: 5  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2025-01-21
+**Updated**: 2027-01-01
 
 ---
+
+> **Extended (2026-12-30):** [US-5.8](./US-5.8-one-session-at-a-time.md) allows one running session, and [US-5.9](./US-5.9-exercise-timer-with-sound.md) adds the exercise timer ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)).
 
 ## User Story
 
@@ -28,6 +30,7 @@ Users need the ability to manually enter workout metrics through a logging inter
 - [US-5.1-AC01](../e.Acceptance_Criteria/US-5.1-AC01.md): Session metrics logging
 - [US-5.1-AC02](../e.Acceptance_Criteria/US-5.1-AC02.md): Audit logging
 - [US-5.1-AC03](../e.Acceptance_Criteria/US-5.1-AC03.md): Logger frontend
+- [US-5.1-AC04](../e.Acceptance_Criteria/US-5.1-AC04.md): Calories of a finished workout
 
 ## Dependencies
 
@@ -50,7 +53,7 @@ Users need the ability to manually enter workout metrics through a logging inter
 
 ## Definition of Done
 
-- [x] All acceptance criteria met
+- [ ] All acceptance criteria met (US-5.1-AC04 is built and not verified yet)
 - [x] Code implemented and reviewed
 - [x] Tests written and passing (≥80% coverage)
 - [x] Documentation updated
@@ -58,5 +61,5 @@ Users need the ability to manually enter workout metrics through a logging inter
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30
 **Next Review**: 2025-02-21

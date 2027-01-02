@@ -30,23 +30,6 @@ function toIsoString(value: unknown): string {
   return new Date(value as number).toISOString();
 }
 
-function normalizeTagList(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value.filter((item): item is string => typeof item === "string");
-  }
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value) as unknown;
-      if (Array.isArray(parsed)) {
-        return parsed.filter((item): item is string => typeof item === "string");
-      }
-    } catch {
-      return [];
-    }
-  }
-  return [];
-}
-
 function toRecord(value: unknown): Record<string, unknown> {
   if (typeof value === "string") {
     try {
@@ -89,12 +72,6 @@ interface UserMetricsRow {
   fitness_level_code: string | null;
   training_frequency: string | null;
   recorded_at: Date | string | null;
-}
-
-interface ExerciseRow {
-  id: string;
-  type_code: string | null;
-  tags: unknown;
 }
 
 interface BadgeCatalogRow {
@@ -291,20 +268,10 @@ export async function getExercisesMetadata(
     return new Map();
   }
   const exec = executor(trx);
-  const rows = await exec<ExerciseRow>("exercises")
+  const rows = await exec<ExerciseMetadata>("exercises")
     .whereIn("id", exerciseIds)
-    .select<ExerciseRow[]>(["id", "type_code", "tags"]);
-
-  const map = new Map<string, ExerciseMetadata>();
-  for (const row of rows) {
-    const tags = normalizeTagList(row.tags);
-    map.set(row.id, {
-      id: row.id,
-      type_code: row.type_code ?? null,
-      tags,
-    });
-  }
-  return map;
+    .select<ExerciseMetadata[]>(["id", "main_vibe", "second_vibe"]);
+  return new Map(rows.map((row) => [row.id, row]));
 }
 
 export async function getBadgeCatalog(
@@ -435,9 +402,8 @@ export async function getCompletedSessionTypeCodeCounts(
     .join("exercises as e", "e.id", "se.exercise_id")
     .where({ "s.owner_id": userId, "s.status": "completed" })
     .whereNull("s.deleted_at")
-    .whereNotNull("e.type_code")
-    .groupBy("e.type_code")
-    .select("e.type_code as type_code")
+    .groupBy("e.main_vibe")
+    .select("e.main_vibe as type_code")
     .countDistinct("s.id as count")) as Array<{ type_code: string; count: string | number }>;
 
   const map = new Map<string, number>();
@@ -459,9 +425,8 @@ export async function getDistinctTypeCodesInWindow(
     .join("exercises as e", "e.id", "se.exercise_id")
     .where({ "s.owner_id": userId, "s.status": "completed" })
     .whereNull("s.deleted_at")
-    .whereNotNull("e.type_code")
     .whereBetween("s.completed_at", [from, to])
-    .distinct<{ type_code: string }[]>("e.type_code as type_code");
+    .distinct<{ type_code: string }[]>("e.main_vibe as type_code");
 
   return new Set(rows.map((row) => row.type_code).filter(Boolean));
 }

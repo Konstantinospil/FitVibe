@@ -28,8 +28,8 @@ describe("Database Configuration", () => {
   });
 
   afterEach(() => {
-    // Restore original environment
-    process.env = originalEnv;
+    // A copy: later tests must not write into the original
+    process.env = { ...originalEnv };
   });
 
   describe("SSL Configuration", () => {
@@ -69,6 +69,8 @@ describe("Database Configuration", () => {
     it("should not enable SSL when PGSSL is false", async () => {
       process.env.PGSSL = "false";
       process.env.NODE_ENV = "production";
+      process.env.PGPASSWORD = "unit-test-database-password";
+      delete process.env.DATABASE_URL;
 
       jest.resetModules();
       const { DB_CONFIG } = await import("../../../apps/backend/src/db/db.config.js");
@@ -93,7 +95,8 @@ describe("Database Configuration", () => {
       expect(DB_CONFIG.port).toBe(5432);
       expect(DB_CONFIG.database).toBe("fitvibe");
       expect(DB_CONFIG.user).toBe("fitvibe");
-      expect(DB_CONFIG.password).toBe("fitvibe");
+      // A password never comes from the code
+      expect(DB_CONFIG.password).toBeUndefined();
     });
 
     it("should prefer DATABASE_URL when configured", async () => {

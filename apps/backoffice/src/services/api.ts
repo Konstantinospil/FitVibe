@@ -1,5 +1,12 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
-import type { UserStatus } from "@fitvibe/contracts";
+import type {
+  BodyPart,
+  DistanceProfile,
+  Equipment,
+  ExerciseMeasure,
+  UserStatus,
+  VibeCode,
+} from "@fitvibe/contracts";
 
 const API_URL = import.meta.env.VITE_API_URL || "";
 
@@ -10,10 +17,17 @@ export const apiClient = axios.create({
 });
 
 /** The server's code for a refused request, for example `PARAMETER_CONFLICT`. */
+interface ApiError {
+  code?: string;
+  details?: Record<string, unknown>;
+}
+
+export function apiError(error: unknown): ApiError | undefined {
+  return axios.isAxiosError<{ error?: ApiError }>(error) ? error.response?.data?.error : undefined;
+}
+
 export function apiErrorCode(error: unknown): string | undefined {
-  return axios.isAxiosError<{ error?: { code?: string } }>(error)
-    ? error.response?.data?.error?.code
-    : undefined;
+  return apiError(error)?.code;
 }
 
 // CSRF token management
@@ -444,6 +458,38 @@ export interface LegalPassage {
   path: string;
   value: string;
 }
+export type LegalAddableKind = "section" | "paragraph" | "list" | "item" | "row";
+/** One part of a legal text, and what the server lets a legal officer do with it. */
+export interface LegalDraftNode {
+  path: string;
+  kind:
+    | LegalAddableKind
+    | "title"
+    | "heading"
+    | "table"
+    | "head"
+    | "cell"
+    | "group"
+    | "dialog"
+    | "dialogText";
+  value?: string;
+  children?: LegalDraftNode[];
+  canAdd: LegalAddableKind[];
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  canRemove: boolean;
+}
+export interface LegalDraft {
+  revision: number;
+  canUndo: boolean;
+  nodes: LegalDraftNode[];
+  missing: Record<string, number>;
+}
+export type LegalStructureChange = { path: string } & (
+  | { action: "add"; kind: LegalAddableKind }
+  | { action: "remove" }
+  | { action: "move"; direction: "up" | "down" }
+);
 
 export const legalApi = {
   parameters: async () =>
@@ -470,13 +516,26 @@ export const legalApi = {
       )
     ).data.unpublishedChanges,
   draft: async (documentType: LegalDocumentType, language: string) =>
-    (
-      await apiClient.get<{ passages: LegalPassage[] }>(
-        `/api/v1/legal/drafts/${documentType}/${language}`,
-      )
-    ).data.passages,
-  updateDraft: async (documentType: LegalDocumentType, language: string, passage: LegalPassage) => {
+    (await apiClient.get<LegalDraft>(`/api/v1/legal/drafts/${documentType}/${language}`)).data,
+  updateDraft: async (
+    documentType: LegalDocumentType,
+    language: string,
+    passage: LegalPassage & { revision: number },
+  ) => {
     await apiClient.put(`/api/v1/legal/drafts/${documentType}/${language}`, passage);
+  },
+  restructureDraft: async (
+    documentType: LegalDocumentType,
+    change: LegalStructureChange & { revision: number },
+  ) =>
+    (
+      await apiClient.post<{ path: string }>(
+        `/api/v1/legal/drafts/${documentType}/structure`,
+        change,
+      )
+    ).data.path,
+  undoDraftChange: async (documentType: LegalDocumentType, revision: number) => {
+    await apiClient.post(`/api/v1/legal/drafts/${documentType}/undo`, { revision });
   },
 };
 
@@ -632,6 +691,13 @@ export const MEASUREMENT_UNIT_TYPES = [
 ] as const;
 export type MeasurementUnitType = (typeof MEASUREMENT_UNIT_TYPES)[number];
 
+/** Values are metric, so these kinds offer metric units only; the server enforces the same lists. */
+export const METRIC_UNITS: Partial<Record<MeasurementUnitType, readonly string[]>> = {
+  length: ["mm", "cm", "m", "km"],
+  weight: ["g", "kg"],
+  volume: ["ml", "l"],
+};
+
 export interface MeasurementDefinition {
   id: string;
   key: string;
@@ -639,11 +705,8 @@ export interface MeasurementDefinition {
   description: string | null;
   unitType: MeasurementUnitType;
   granularity: string;
-  measurementSystem: "metric" | "imperial";
-  minValueMetric: number | null;
-  maxValueMetric: number | null;
-  minValueImperial: number | null;
-  maxValueImperial: number | null;
+  minValue: number | null;
+  maxValue: number | null;
   derivedFromAId: string | null;
   derivedFromBId: string | null;
   derivedOperator: "ratio" | null;
@@ -654,7 +717,6 @@ export interface CreateMeasurementRequest {
   description?: string;
   unitType: MeasurementUnitType;
   granularity: string;
-  measurementSystem: "metric" | "imperial";
   minValue?: number;
   maxValue?: number;
   derivedFromAId?: string;
@@ -678,22 +740,24 @@ export const measurementsApi = {
   },
 };
 
+/** Which distance units suit an exercise (ADR-083), in the order the form offers them. */
+export const DISTANCE_PROFILES: readonly DistanceProfile[] = ["route", "pool", "short", "erg"];
+
 export interface GlobalExercise {
   id: string;
   name: string;
-  type_code: string | null;
-  muscle_group: string | null;
-  equipment: string | null;
-  tags: string[];
+  measure: ExerciseMeasure;
+  main_vibe: VibeCode;
+  second_vibe: VibeCode | null;
+  main_body_part: BodyPart | null;
+  auxiliary_body_part: BodyPart | null;
+  equipment: Equipment[];
   description_en: string | null;
-  met_value: number | null;
-  seconds_per_rep: number | null;
+  distance_profile: DistanceProfile | null;
   archived_at: string | null;
 }
 
-export type GlobalExerciseRequest = Omit<GlobalExercise, "id" | "type_code" | "archived_at"> & {
-  type_code: string;
-};
+export type GlobalExerciseRequest = Omit<GlobalExercise, "id" | "archived_at">;
 
 export interface GlobalExerciseQuery {
   q?: string;
@@ -706,11 +770,6 @@ const EXERCISES_PATH = "/api/v1/exercises";
 
 /** Exercises without an owner, which every athlete can use (US-2.4). */
 export const globalExercisesApi = {
-  types: async () => {
-    const response =
-      await apiClient.get<Array<{ code: string; name: string }>>("/api/v1/exercise-types");
-    return response.data;
-  },
   list: async (query: GlobalExerciseQuery) => {
     const response = await apiClient.get<{ data: GlobalExercise[]; total: number }>(
       EXERCISES_PATH,

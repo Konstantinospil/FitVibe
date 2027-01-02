@@ -8,7 +8,7 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-28  
+**Updated**: 2026-12-30  
 **Completed**: 2025-12-14
 
 ---
@@ -16,6 +16,8 @@
 ## Criterion
 
 Users can create exercises via POST /api/v1/exercises with required fields (name, type_code) and optional fields (muscle_group, equipment, tags, description); exercise saved within ≤500ms.
+
+> **To change:** US-2.11-AC01 and US-2.11-AC02 replace the fields named here once built ([ADR-085](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-085-what-an-exercise-is.md)). It describes the app until then.
 
 **SMART Criteria Checklist**:
 
@@ -47,4 +49,4 @@ Verified on 2026-12-28 against [CI run 52375236235](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30

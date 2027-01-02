@@ -1,5 +1,8 @@
 import { generateKeyPairSync } from "node:crypto";
 
+/** Any value that is long enough for production. */
+const DATABASE_PASSWORD = "unit-test-database-password";
+
 describe("environment security configuration", () => {
   const originalEnv = { ...process.env };
 
@@ -7,6 +10,10 @@ describe("environment security configuration", () => {
     jest.resetModules();
     process.env = { ...originalEnv };
     process.env.NODE_ENV = "production";
+    delete process.env.DATABASE_URL;
+    delete process.env.METRICS_ENABLED;
+    delete process.env.METRICS_TOKEN;
+    process.env.PGPASSWORD = DATABASE_PASSWORD;
     process.env.JWT_PRIVATE_KEY_PATH = "/definitely/missing/private.pem";
     process.env.JWT_PUBLIC_KEY_PATH = "/definitely/missing/public.pem";
   });
@@ -58,5 +65,85 @@ describe("environment security configuration", () => {
     await expect(import("../../../apps/backend/src/config/env.js")).rejects.toThrow(
       "do not form a matching key pair",
     );
+  });
+
+  describe("database password (#785)", () => {
+    const refusal = "Production requires a database password of at least 16 characters";
+    const loadEnvModule = () => import("../../../apps/backend/src/config/env.js");
+
+    it.each(["fitvibe", "postgres", "CHANGE_ME", "x".repeat(15), " ".repeat(16), ""])(
+      "refuses to start production with %j",
+      async (password) => {
+        process.env.PGPASSWORD = password;
+        await expect(loadEnvModule()).rejects.toThrow(refusal);
+      },
+    );
+
+    it("refuses a missing password and names the variable", async () => {
+      // dotenv would fill the variable from a local .env file if it were deleted
+      jest.doMock("dotenv", () => ({ config: jest.fn() }));
+      delete process.env.PGPASSWORD;
+      await expect(loadEnvModule()).rejects.toThrow("Set PGPASSWORD");
+      jest.dontMock("dotenv");
+    });
+
+    it.each([
+      ["a short one", "postgresql://fitvibe:fitvibe@db:5432/fitvibe"],
+      ["an unreadable URL", "not a url"],
+    ])(
+      "checks the password of DATABASE_URL, which wins over PGPASSWORD: %s",
+      async (_case, url) => {
+        process.env.DATABASE_URL = url;
+        await expect(loadEnvModule()).rejects.toThrow(refusal);
+      },
+    );
+
+    it.each([
+      "postgresql://fitvibe:a%2Flong%20enough%20one@db:5432/fitvibe",
+      // pg takes the password from PGPASSWORD when the URL has none
+      "postgresql://fitvibe@db:5432/fitvibe",
+    ])("starts with %s", async (url) => {
+      process.env.DATABASE_URL = url;
+      await expect(loadEnvModule()).resolves.toBeDefined();
+    });
+
+    it("accepts the shortest allowed password", async () => {
+      process.env.PGPASSWORD = "x".repeat(16);
+      await expect(loadEnvModule()).resolves.toBeDefined();
+    });
+
+    it("accepts a short password outside production, but has no default", async () => {
+      jest.doMock("dotenv", () => ({ config: jest.fn() }));
+      process.env.NODE_ENV = "development";
+      process.env.PGPASSWORD = "local";
+      expect((await loadEnvModule()).env.database.password).toBe("local");
+
+      jest.resetModules();
+      delete process.env.PGPASSWORD;
+      expect((await loadEnvModule()).env.database.password).toBeUndefined();
+      jest.dontMock("dotenv");
+    });
+  });
+
+  describe("metrics (#786)", () => {
+    it("are off unless enabled", async () => {
+      const { env } = await import("../../../apps/backend/src/config/env.js");
+      expect(env.metricsEnabled).toBe(false);
+    });
+
+    it.each(["", "too-short"])("need a long token in production, not %j", async (token) => {
+      process.env.METRICS_ENABLED = "true";
+      process.env.METRICS_TOKEN = token;
+      await expect(import("../../../apps/backend/src/config/env.js")).rejects.toThrow(
+        "METRICS_ENABLED=true needs a METRICS_TOKEN",
+      );
+    });
+
+    it("start in production with a long token", async () => {
+      process.env.METRICS_ENABLED = "true";
+      process.env.METRICS_TOKEN = "m".repeat(32);
+      const { env } = await import("../../../apps/backend/src/config/env.js");
+      expect(env).toMatchObject({ metricsEnabled: true, metricsToken: "m".repeat(32) });
+    });
   });
 });

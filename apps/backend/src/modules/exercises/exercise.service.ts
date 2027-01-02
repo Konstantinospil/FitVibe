@@ -10,6 +10,7 @@ import {
   updateExercise,
   archiveExercise,
   getExerciseRaw,
+  isExerciseUsed,
 } from "./exercise.repository.js";
 import type {
   CreateExerciseDTO,
@@ -22,7 +23,8 @@ import type {
 const ERROR_NOT_FOUND = "EXERCISE_NOT_FOUND";
 const ERROR_FORBIDDEN = "EXERCISE_FORBIDDEN";
 const ERROR_DUPLICATE = "EXERCISE_DUPLICATE";
-const ERROR_INVALID_TYPE = "EXERCISE_INVALID_TYPE";
+const ERROR_SECOND_EQUALS_MAIN = "EXERCISE_SECOND_EQUALS_MAIN";
+const ERROR_MEASURE_IN_USE = "EXERCISE_MEASURE_IN_USE";
 
 /** The index that keeps names unique per owner when two requests arrive together. */
 const NAME_UNIQUE_INDEX = "exercises_owner_name_active_unique";
@@ -51,29 +53,16 @@ function sanitizeNullable(value?: string | null): string | null {
   return trimmed.length ? trimmed : null;
 }
 
-function sanitizeTags(tags?: string[]): string[] {
-  if (!tags) {
-    return [];
-  }
-  const unique = new Set<string>();
-  for (const tag of tags) {
-    const trimmed = tag.trim().toLowerCase();
-    if (trimmed) {
-      unique.add(trimmed);
-    }
-  }
-  return Array.from(unique).slice(0, 25);
-}
-
-type ExerciseTypeRow = {
-  code: string;
-};
-
-async function ensureTypeExists(typeCode: string) {
-  const trimmed = typeCode.trim();
-  const type = await db<ExerciseTypeRow>("exercise_types").where({ code: trimmed }).first();
-  if (!type) {
-    throw new HttpError(400, ERROR_INVALID_TYPE, "EXERCISE_INVALID_TYPE");
+/** A second Vibe or body part says something only if it differs from the main one. */
+function ensureSecondDiffers(
+  exercise: Pick<Exercise, "main_vibe" | "second_vibe" | "main_body_part" | "auxiliary_body_part">,
+) {
+  if (
+    exercise.second_vibe === exercise.main_vibe ||
+    (exercise.auxiliary_body_part !== null &&
+      exercise.auxiliary_body_part === exercise.main_body_part)
+  ) {
+    throw new HttpError(422, ERROR_SECOND_EQUALS_MAIN, "EXERCISE_SECOND_EQUALS_MAIN");
   }
 }
 
@@ -149,8 +138,6 @@ export async function createOne(
     }
   }
 
-  await ensureTypeExists(dto.type_code);
-
   const resolvedOwnerId = isAdmin ? (dto.owner_id === undefined ? null : dto.owner_id) : userId;
 
   await ensureNameUnique(resolvedOwnerId, dto.name);
@@ -158,19 +145,21 @@ export async function createOne(
   const exercise: Exercise = {
     id: uuidv4(),
     name: dto.name.trim(),
-    type_code: dto.type_code.trim(),
+    measure: dto.measure,
+    main_vibe: dto.main_vibe,
+    second_vibe: dto.second_vibe ?? null,
+    main_body_part: dto.main_body_part ?? null,
+    auxiliary_body_part: dto.auxiliary_body_part ?? null,
     owner_id: resolvedOwnerId,
-    muscle_group: sanitizeNullable(dto.muscle_group),
-    equipment: sanitizeNullable(dto.equipment),
-    tags: sanitizeTags(dto.tags),
+    equipment: [...new Set(dto.equipment ?? [])],
     is_public: dto.is_public ?? (resolvedOwnerId === null ? true : false),
     description_en: sanitizeNullable(dto.description_en),
     description_de: sanitizeNullable(dto.description_de),
-    met_value: dto.met_value ?? null,
-    seconds_per_rep: dto.seconds_per_rep ?? null,
+    distance_profile: dto.distance_profile ?? null,
     archived_at: null,
   };
 
+  ensureSecondDiffers(exercise);
   await withUniqueName(() => createExercise(exercise));
 
   let created: Exercise | undefined;
@@ -207,45 +196,24 @@ export async function updateOne(
     }
   }
 
-  if (dto.type_code) {
-    await ensureTypeExists(dto.type_code);
+  // Recorded sets would lose their meaning (ADR-085).
+  if (dto.measure && dto.measure !== existing.measure && (await isExerciseUsed(id))) {
+    throw new HttpError(409, ERROR_MEASURE_IN_USE, "EXERCISE_MEASURE_IN_USE");
   }
 
   if (dto.name) {
     await ensureNameUnique(ownerId, dto.name, id);
   }
 
-  const updates: Partial<Exercise> = {};
-  if (dto.name !== undefined) {
-    updates.name = dto.name.trim();
-  }
-  if (dto.type_code !== undefined) {
-    updates.type_code = dto.type_code.trim();
-  }
-  if (dto.muscle_group !== undefined) {
-    updates.muscle_group = sanitizeNullable(dto.muscle_group);
-  }
-  if (dto.equipment !== undefined) {
-    updates.equipment = sanitizeNullable(dto.equipment);
-  }
-  if (dto.tags !== undefined) {
-    updates.tags = sanitizeTags(dto.tags);
-  }
-  if (dto.is_public !== undefined) {
-    updates.is_public = dto.is_public;
-  }
-  if (dto.description_en !== undefined) {
-    updates.description_en = sanitizeNullable(dto.description_en);
-  }
-  if (dto.description_de !== undefined) {
-    updates.description_de = sanitizeNullable(dto.description_de);
-  }
-  if (dto.met_value !== undefined) {
-    updates.met_value = dto.met_value;
-  }
-  if (dto.seconds_per_rep !== undefined) {
-    updates.seconds_per_rep = dto.seconds_per_rep;
-  }
+  const { name, description_en, description_de, equipment, ...fields } = dto;
+  const updates: Partial<Exercise> = {
+    ...fields,
+    ...(name === undefined ? {} : { name: name.trim() }),
+    ...(equipment === undefined ? {} : { equipment: [...new Set(equipment)] }),
+    ...(description_en === undefined ? {} : { description_en: sanitizeNullable(description_en) }),
+    ...(description_de === undefined ? {} : { description_de: sanitizeNullable(description_de) }),
+  };
+  ensureSecondDiffers({ ...existing, ...updates });
 
   const affected = await withUniqueName(() => updateExercise(id, updates));
   if (affected === 0) {

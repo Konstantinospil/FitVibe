@@ -5,6 +5,7 @@ import * as projection from "../../../../apps/backend/src/modules/points/gamific
 import * as repository from "../../../../apps/backend/src/modules/sessions/sessions.repository.js";
 import { correctOne } from "../../../../apps/backend/src/modules/sessions/sessions.correction.service.js";
 
+jest.mock("../../../../apps/backend/src/modules/sessions/sessions.measure.js");
 jest.mock("../../../../apps/backend/src/db/connection.js", () => ({
   db: { transaction: jest.fn() },
 }));

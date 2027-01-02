@@ -79,6 +79,8 @@ describe("CorrectWorkout", () => {
     vi.mocked(accountApi.getUserPreferences).mockResolvedValue({
       language: "en",
       measurementSystem: "metric",
+      bodyWeightUnit: "kg",
+      loadUnit: "kg",
     });
     vi.mocked(api.listExercises).mockResolvedValue({ data: [], total: 0, limit: 100, offset: 0 });
     vi.mocked(sessionApi.getSession).mockResolvedValue(workout);

@@ -18,13 +18,18 @@
  * - A sign-in, sign-out or account change discards unused results, so a guard
  *   never sees a response fetched for another session.
  *
+ * A guest on a legal page has one early read as well: the published document,
+ * which is that page's LCP and the same for everyone.
+ *
  * The module is also a build entry of its own, loaded from <head> by the SSR
- * renderer, and starts itself when the tab has a stored session. It must stay
+ * renderer, and starts itself. It must stay
  * free of imports: anything it imports would have to download first.
  */
 
 /** Same key and value as the auth store's session flag (store/auth.store.ts). */
 const SESSION_FLAG_KEY = "fitvibe:auth";
+/** Same key as LANGUAGE_STORAGE_KEY (i18n/language.ts), which this module can't import. */
+const LANGUAGE_KEY = "fitvibe:language";
 
 export function hasStoredSession(): boolean {
   try {
@@ -50,7 +55,12 @@ const LEGAL_DOCUMENT_PATHS: Record<string, LegalDocumentType> = {
   "/cookie": "cookie",
 };
 
-type EarlyLegalDocument = { type: LegalDocumentType; language: string; value: unknown } | null;
+/** `languages`: the one asked for, and the one the server answered in. */
+type EarlyLegalDocument = {
+  type: LegalDocumentType;
+  languages: Array<string | null>;
+  value: unknown;
+} | null;
 
 let pending: Partial<Record<PrefetchKey, Promise<unknown>>> | null = null;
 let pendingLegalDocument: Promise<EarlyLegalDocument> | null = null;
@@ -76,6 +86,43 @@ async function readJson(url: string): Promise<unknown> {
   }
 }
 
+async function readLegalDocument(
+  type: LegalDocumentType,
+  language: string | null,
+): Promise<EarlyLegalDocument> {
+  if (!language) {
+    return null;
+  }
+  const url = `${apiBaseUrl()}/api/v1/legal/documents/${type}?language=${encodeURIComponent(language)}`;
+  const value = await readJson(url);
+  const answered = baseLanguage((value as { language?: unknown } | null)?.language);
+  return value === null ? null : { type, languages: [language, answered], value };
+}
+
+/**
+ * Start a guest's legal page with its document, in the language the app will pick.
+ * For a language the app doesn't have, the server answers in English, as the app does.
+ */
+export function startGuestLegalDocumentPrefetch(): void {
+  if (typeof window === "undefined" || typeof fetch !== "function") {
+    return;
+  }
+  const documentType = LEGAL_DOCUMENT_PATHS[window.location.pathname];
+  if (!documentType || pendingLegalDocument) {
+    return;
+  }
+  let stored: string | null = null;
+  try {
+    stored = window.localStorage.getItem(LANGUAGE_KEY);
+  } catch {
+    // Without storage the browser's language decides.
+  }
+  pendingLegalDocument = readLegalDocument(
+    documentType,
+    baseLanguage(stored ?? window.navigator.language),
+  );
+}
+
 /** Start the reads. Call only when the page load begins with a stored session. */
 export function startAuthenticatedPrefetch(): void {
   if (pending || typeof window === "undefined" || typeof fetch !== "function") {
@@ -92,15 +139,12 @@ export function startAuthenticatedPrefetch(): void {
   const documentType = LEGAL_DOCUMENT_PATHS[window.location.pathname];
   const preferences = pending.preferences;
   if (documentType && preferences) {
-    pendingLegalDocument = preferences.then(async (value) => {
-      const language = baseLanguage((value as { language?: unknown } | null)?.language);
-      if (!language) {
-        return null;
-      }
-      const url = `${base}/api/v1/legal/documents/${documentType}?language=${encodeURIComponent(language)}`;
-      const document = await readJson(url);
-      return document === null ? null : { type: documentType, language, value: document };
-    });
+    pendingLegalDocument = preferences.then((value) =>
+      readLegalDocument(
+        documentType,
+        baseLanguage((value as { language?: unknown } | null)?.language),
+      ),
+    );
   }
 }
 
@@ -141,11 +185,13 @@ export async function takePrefetchedLegalDocument<T>(
     return load();
   }
   const result = await early;
-  return result && result.type === type && result.language === baseLanguage(language)
+  return result && result.type === type && result.languages.includes(baseLanguage(language))
     ? (result.value as T)
     : load();
 }
 
 if (hasStoredSession()) {
   startAuthenticatedPrefetch();
+} else {
+  startGuestLegalDocumentPrefetch();
 }

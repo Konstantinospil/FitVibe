@@ -8,7 +8,7 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-28  
+**Updated**: 2026-12-30  
 **Completed**: 2025-12-14
 
 ---
@@ -16,6 +16,8 @@
 ## Criterion
 
 Exercise search supports filtering by category (type_code), muscle_group, equipment, and tags; filters can be combined.
+
+> **To change:** US-2.11-AC03 replaces these filters once built ([ADR-085](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-085-what-an-exercise-is.md)). It describes the app until then.
 
 **SMART Criteria Checklist**:
 
@@ -47,4 +49,4 @@ Verified on 2026-12-28 against [CI run 52375236235](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30

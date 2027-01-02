@@ -37,6 +37,7 @@ function createMockQueryBuilder(defaultValue: unknown = []) {
   return builder;
 }
 
+jest.mock("../../../../apps/backend/src/modules/sessions/sessions.measure.js");
 jest.mock("../../../../apps/backend/src/db/connection.js", () => {
   const mockDbFunction = jest.fn((table: string) => {
     if (!queryBuilders[table]) {
@@ -431,7 +432,7 @@ describe("Sessions Repository", () => {
         planned_sets: 3,
         planned_reps: 10,
         planned_load: 100,
-        planned_distance: null,
+        plan_distance_m: null,
         planned_duration: null,
         planned_rpe: null,
         planned_rest: null,
@@ -483,7 +484,7 @@ describe("Sessions Repository", () => {
         planned_sets: null,
         planned_reps: null,
         planned_load: null,
-        planned_distance: null,
+        plan_distance_m: null,
         planned_duration: null,
         planned_rpe: null,
         planned_rest: null,
@@ -769,7 +770,7 @@ describe("Sessions Repository", () => {
             sets: 3,
             reps: 10,
             load: 100,
-            distance: null,
+            distance_m: null,
             duration: null,
             rpe: null,
             rest: null,
@@ -822,7 +823,7 @@ describe("Sessions Repository", () => {
             sets: 3,
             reps: 10,
             load: 100,
-            distance: null,
+            distance_m: null,
             duration: null,
             rpe: null,
             rest: null,
@@ -969,7 +970,7 @@ describe("Sessions Repository", () => {
             sets: null,
             reps: null,
             load: null,
-            distance: null,
+            distance_m: null,
             duration: null,
             rpe: null,
             rest: null,
@@ -1005,7 +1006,7 @@ describe("Sessions Repository", () => {
             sets: 3,
             reps: 10,
             load: 100,
-            distance: null,
+            distance_m: null,
             duration: null,
             rpe: null,
             rest: null,

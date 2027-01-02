@@ -44,10 +44,12 @@ export function CookiePreferences({
   initial?: boolean;
   source?: CookieConsentSource;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
-  const { consentStatus, isLoading, statusUnavailable, savePreferences } = useCookieConsent();
+  const { consentStatus, dialog, isLoading, statusUnavailable, savePreferences } = useCookieConsent(
+    i18n.language,
+  );
   const [draft, setDraft] = useState<CookieConsentState | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
@@ -63,9 +65,11 @@ export function CookiePreferences({
   // When the server answer is unavailable (e.g. rate-limited), do not re-prompt
   // someone who already recorded a choice in this browser. This only hides the
   // prompt: optional integrations still start solely on confirmed consent.
-  // First-time visitors are still prompted on errors (issue 634).
+  // First-time visitors are still prompted on errors (issue 634), if the published
+  // texts are there; nobody can agree to a text that is missing.
   const hidden =
-    isLoading || (initial && (hasConsent || (statusUnavailable && choiceRecordedInThisBrowser())));
+    isLoading ||
+    (initial && (!dialog || hasConsent || (statusUnavailable && choiceRecordedInThisBrowser())));
 
   useEffect(() => {
     if (initial && !hidden) {
@@ -89,6 +93,9 @@ export function CookiePreferences({
   if (hidden) {
     return null;
   }
+  if (!dialog) {
+    return <p role="alert">{t("common.error")}</p>;
+  }
 
   return (
     <div className={initial ? "cookie-consent-backdrop" : "cookie-preferences-inline"}>
@@ -101,26 +108,26 @@ export function CookiePreferences({
         aria-labelledby={titleId}
       >
         <div className="cookie-consent-heading">
-          <h2 id={titleId}>{t("cookie.title")}</h2>
+          <h2 id={titleId}>{dialog.title}</h2>
           {initial ? (
             <IconButton
-              label={t("cookie.actions.closeReject")}
+              label={dialog.actions.closeReject}
               icon={<X aria-hidden="true" />}
               disabled={saving}
               onClick={() => void persist(REJECT_COOKIES)}
             />
           ) : null}
         </div>
-        <p>{t("cookie.intro")}</p>
+        <p>{dialog.intro}</p>
         <div className="cookie-consent-categories">
           {categories.map((key) => (
             <div key={key} className="cookie-consent-row">
               <div>
-                <h3>{t(`cookie.categories.${key}.label`)}</h3>
-                <p>{t(`cookie.categories.${key}.description`)}</p>
+                <h3>{dialog.categories[key].label}</h3>
+                <p>{dialog.categories[key].description}</p>
               </div>
               <Switch
-                aria-label={t(`cookie.categories.${key}.label`)}
+                aria-label={dialog.categories[key].label}
                 checked={selected[key]}
                 disabled={saving || key === "essential"}
                 onChange={(event) => setDraft({ ...selected, [key]: event.target.checked })}
@@ -131,13 +138,13 @@ export function CookiePreferences({
         {error ? <p role="alert">{t("cookie.actions.saveError")}</p> : null}
         <div className="cookie-consent-actions">
           <Button disabled={saving} onClick={() => void persist(REJECT_COOKIES)}>
-            {t("cookie.actions.rejectAll")}
+            {dialog.actions.rejectAll}
           </Button>
           <Button disabled={saving} onClick={() => void persist(ACCEPT_COOKIES)}>
-            {t("cookie.actions.acceptAll")}
+            {dialog.actions.acceptAll}
           </Button>
           <Button variant="secondary" disabled={saving} onClick={() => void persist(selected)}>
-            {t("cookie.actions.savePreferences")}
+            {dialog.actions.savePreferences}
           </Button>
         </div>
         <a href="/cookie" target="_blank" rel="noopener noreferrer">

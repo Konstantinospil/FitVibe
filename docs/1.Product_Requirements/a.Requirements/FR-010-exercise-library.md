@@ -10,9 +10,11 @@
 **Gate**: SILVER  
 **Owner**: ENG/QA  
 **Created**: 2025-01-20  
-**Updated**: 2026-12-28
+**Updated**: 2026-12-30
 
 > **Status corrected 2026-12-28: Done → Progressing.** US-2.1, US-2.2, US-2.5 and US-2.6 stay open until #382 is finished.
+
+> **Changed 2026-12-30 ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)):** exercises become always public and reportable, the Library shows exercises, workouts and programs, and the editors fit the exercise (US-2.8 to US-2.11). Until they are built, the app behaves as described under "Today" below. Screens and rules: [Library](../../7.Features/library.md), [Exercises](../../7.Features/exercises.md).
 
 ---
 
@@ -20,12 +22,12 @@
 
 This functional requirement specifies exercise library management capabilities that the system must provide.
 
-Enable users and administrators to create, manage, and discover exercises with proper categorization, visibility controls, and historical preservation.
+Enable users and administrators to create, manage, and discover exercises with proper categorization, moderation, and historical preservation.
 
 ## Business Context
 
 - **Business Objective**: Provide a comprehensive exercise library that supports both personal and global exercise definitions with proper categorization and discovery.
-- **Success Criteria**: Users can create personal exercises, discover public exercises, and exercises are properly archived (not deleted) to maintain historical accuracy.
+- **Success Criteria**: Users can create exercises for everyone, find them easily, and exercises are properly archived (not deleted) to maintain historical accuracy.
 - **Target Users**: All authenticated users (personal exercises), Administrators (global exercises)
 
 ## Traceability
@@ -42,16 +44,18 @@ Enable users and administrators to create, manage, and discover exercises with p
 Users and administrators can create exercises with the following attributes:
 
 - **Name**: Exercise name (required, text)
-- **Category**: Exercise category (enum: cardio, strength, power-endurance)
-- **Muscle Group**: Primary muscle group(s) targeted
-- **Tags**: Searchable tags for discovery
-- **Description**: Optional exercise description
-- **Visibility**: Private (default) or Public
+- **Type**: Distance/duration, duration, repetition or result; it fixes what can be set and the units ([ADR-085](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-085-what-an-exercise-is.md), [US-2.11](../d.User_stories/US-2.11-what-an-exercise-is.md)). Today: one of 24 types, such as Strength, Endurance or HIIT
+- **Vibes**: A main Vibe, and optionally a second one
+- **Body Parts**: Optionally a main and an auxiliary one. Today: one muscle group
+- **Equipment**: One or more fixed values, used as a filter
+- **Description**: Optional exercise description, in the language it was written in; athletes' texts are never translated
+- **Visibility**: Always public (US-2.8). Today: private by default, or public
+- **Instructions and Photos**: Planned with [US-2.7](../d.User_stories/US-2.7-exercise-photos-and-instructions.md); videos follow after their own decision ([ADR-082](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-082-four-training-levels-with-versions.md), [Program planner](../../7.Features/program-planner.md))
 
 #### Edit Exercises
 
 - Users can edit their own personal exercises
-- Administrators can edit global/public exercises
+- Administrators can edit global exercises, and hide reported ones (US-2.8)
 - Edits preserve historical accuracy (see archival below)
 
 #### Archive Exercises
@@ -62,17 +66,18 @@ Users and administrators can create exercises with the following attributes:
 
 ### Exercise Visibility
 
-#### Default Visibility
+- **Always Public**: Every exercise can be found and used by all signed-in users ([US-2.8](../d.User_stories/US-2.8-public-exercises-and-reports.md)). Today, new exercises are private until their owner makes them public
+- **Global Exercises**: Administrators create exercises for everyone
+- **Hidden Owners**: Exercises of suspended accounts, and between users with a block, are hidden; finished sessions keep their names
+- **Reports**: Users can report public exercises, workouts and programs; administrators resolve the reports in the Backoffice
 
-- **Private by Default**: New exercises are private to the creator
-- **Public Exercises**: Exercises can be marked as public (discoverable by all users)
-- **Global Exercises**: Administrators can create system-wide exercises
+### Library
 
-#### Discovery
-
-- **Public Exercise Discovery**: Users can search and discover public exercises
-- **Personal Exercise Access**: Users can only see their own private exercises
-- **Global Exercise Access**: All users can access global exercises created by administrators
+- **Three Lists**: Exercises, workouts and programs, side by side or as tabs on a phone, each with a plus icon ([US-2.9](../d.User_stories/US-2.9-one-library.md))
+- **Plan**: Every element can be planned; a program asks for the start and end date, the others for the day
+- **Nodded First**: Nodded elements stand at the top ([US-3.12](../d.User_stories/US-3.12-one-nod-that-also-bookmarks.md))
+- **Sorting**: By best match when searching, otherwise by name
+- **Editors That Fit**: An editor asks only for values that fit the exercise ([US-2.10](../d.User_stories/US-2.10-editors-that-fit-the-exercise.md))
 
 ### Exercise Reuse
 
@@ -130,9 +135,7 @@ Users and administrators can create exercises with the following attributes:
 
 ## Open Questions
 
-- Should there be exercise moderation/review?
 - What is the maximum number of exercises per user?
-- Should exercises support custom metrics?
 
 ## Related Requirements
 
@@ -142,5 +145,5 @@ Users and administrators can create exercises with the following attributes:
 
 ---
 
-**Last Updated**: 2026-12-28  
+**Last Updated**: 2026-12-30  
 **Next Review**: 2025-02-21

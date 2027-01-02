@@ -59,7 +59,12 @@ describeWithTestDatabase("Integration: share links", () => {
 
   async function logSession(visibility: string): Promise<string> {
     const [exercise] = await db("exercises")
-      .insert({ name: `Squat ${randomUUID()}`, type_code: "strength", owner_id: owner.userId })
+      .insert({
+        name: `Squat ${randomUUID()}`,
+        measure: "repetition",
+        main_vibe: "strength",
+        owner_id: owner.userId,
+      })
       .returning<Array<{ id: string }>>("id");
     const response = await request(app)
       .post("/api/v1/sessions")
@@ -97,10 +102,6 @@ describeWithTestDatabase("Integration: share links", () => {
   beforeEach(async () => {
     await truncateAll();
     await ensureRolesSeeded();
-    await db("exercise_types")
-      .insert({ code: "strength", name: "Strength", description: "Strength training" })
-      .onConflict("code")
-      .ignore();
     owner = await signInNewAthlete(app, "owner");
     reader = await signInNewAthlete(app, "reader");
     sessionId = await logSession("private");

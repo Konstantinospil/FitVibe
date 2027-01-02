@@ -25,6 +25,7 @@ fi
 POSTGRES_USER="fitvibe"
 POSTGRES_PASSWORD=$(openssl rand -base64 32 | tr -d "=+/" | cut -c1-25)
 REDIS_PASSWORD=$(openssl rand -base64 32 | tr -d "=+/" | cut -c1-25)
+METRICS_TOKEN=$(openssl rand -hex 32)
 
 # Generate JWT keys if they don't exist
 JWT_KEY_DIR="../docker/keys"
@@ -68,6 +69,9 @@ stringData:
   # Redis Credentials
   redis-password: "${REDIS_PASSWORD}"
   redis-url: "${REDIS_URL}"
+  
+  # Prometheus sends this token to read /metrics
+  metrics-token: "${METRICS_TOKEN}"
   
   # Email Service (update with your SMTP settings)
   smtp-host: "REPLACE_WITH_SMTP_HOST"

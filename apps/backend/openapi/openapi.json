@@ -50,6 +50,10 @@
       "description": "Reusable workouts in the Library (ADR-052)"
     },
     {
+      "name": "Programs",
+      "description": "Training programs without dates (ADR-081)"
+    },
+    {
       "name": "Daily tracking",
       "description": "Journal, fasting and calendar data (FR-018)"
     },
@@ -822,36 +826,80 @@
             "description": "Part of a name or description."
           },
           {
-            "name": "type_code",
+            "name": "measure",
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 50
+              "enum": ["distance_duration", "duration", "repetition", "result"],
+              "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
             }
           },
           {
-            "name": "muscle_group",
+            "name": "vibe",
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 120
-            }
+              "enum": [
+                "strength",
+                "agility",
+                "endurance",
+                "explosivity",
+                "intelligence",
+                "regeneration"
+              ]
+            },
+            "description": "Main or second Vibe; main ones come first."
+          },
+          {
+            "name": "body_part",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"]
+            },
+            "description": "Main or auxiliary; main ones come first."
           },
           {
             "name": "equipment",
             "in": "query",
             "schema": {
               "type": "string",
-              "maxLength": 120
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
-          },
-          {
-            "name": "tags",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Comma-separated; an exercise needs all."
           },
           {
             "name": "is_public",
@@ -1219,7 +1267,7 @@
     "/sessions/{id}": {
       "patch": {
         "summary": "Update a session (details, schedule, status, exercises)",
-        "description": "Partial update: only the fields sent change. There is no ETag or If-Match check; the last write wins.\n\nScheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.\n\nStatus: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps, calories or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.\n\nSending `exercises` replaces the session's exercises and sets.",
+        "description": "Partial update: only the fields sent change. There is no ETag or If-Match check; the last write wins.\n\nScheduling: a session occupies [planned_at, planned_at + planned_duration_min). A change of `planned_at` or `planned_duration_min` that overlaps another active session of the same user is refused with 422 `E.SESSION.SCHEDULE_CONFLICT`, listing the blocking sessions in `error.details.conflictingSessionIds`. Back-to-back sessions do not conflict; canceled sessions occupy no time; a session being canceled is not checked.\n\nStatus: allowed transitions are planned → in_progress | completed | canceled and in_progress → completed | canceled. `started_at` and `completed_at` default to the time of the change. Changing a completed session's plan, schedule, timestamps or exercises is refused here (409 `E.SESSION.REOPEN_REQUIRED`): use `POST /sessions/{id}/correct`, or reopen it first.\n\nSending `exercises` replaces the session's exercises and sets.",
         "tags": ["Sessions"],
         "security": [
           {
@@ -2737,7 +2785,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": ["mine", "public"]
+              "enum": ["mine", "public", "global"]
             }
           },
           {
@@ -3101,6 +3149,16 @@
               }
             }
           },
+          "409": {
+            "description": "`E.WORKOUT.IN_USE`: a training program uses this workout. Remove it from the program first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "`RATE_LIMITED`; see `Retry-After`.",
             "content": {
@@ -3191,6 +3249,452 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScheduleConflictResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programs": {
+      "get": {
+        "summary": "List training programs in the Library",
+        "description": "`mine`: the athlete's own programs, private and public. `public`: every public program the athlete may see, their own included. Archived programs are never listed. Newest first.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["mine", "public"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a training program",
+        "description": "Creates a private program without dates (ADR-081). Every variant ends with its only taper, has as many weeks as its phases, and the same number of sessions in every week. It can use every workout the athlete can see: an own one is used as it is, a public or global one is copied into the program (ADR-086). Supports Idempotency-Key.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProgramRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new program.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: the athlete can't see these workouts (`details.workoutIds`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programs/{id}": {
+      "get": {
+        "summary": "A training program with every week",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change or share a training program (owner only)",
+        "description": "Send only what changes. Given variants replace all of them. Plans already started from the program don't change.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProgramRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body or query (`error` is the zod field report).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`E.USER.AGE_RESTRICTED`: the account is under 18 or has no date of birth, so it can't share beyond private (FR-017). Nothing is changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`E.PROGRAM.INVALID_VARIANT`: a variant breaks a training rule (`details.variantIndex`). `E.PROGRAM.WORKOUT_NOT_FOUND`: the athlete can't see these workouts (`details.workoutIds`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Archive a training program (owner only)",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Archived."
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`: no such program, or one the athlete may not see or change (private, archived, blocked or by an inactive account).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`RATE_LIMITED`; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/programs/{id}/workouts/{workoutId}": {
+      "get": {
+        "summary": "The planned structure of a workout in a training program",
+        "description": "Shown to everyone who may see the program, even when the workout itself is private. What the owner actually did and their notes are never included.",
+        "tags": ["Programs"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "workoutId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramWorkout"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid access token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`E.PROGRAM.NOT_FOUND`, or `E.WORKOUT.NOT_FOUND`: not in this program.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -6455,6 +6959,7 @@
     "/metrics": {
       "get": {
         "summary": "Prometheus metrics",
+        "description": "Only with METRICS_ENABLED. With METRICS_TOKEN set, which production requires, the caller sends it as bearer token.",
         "tags": ["System"],
         "responses": {
           "200": {
@@ -6463,6 +6968,16 @@
               "text/plain": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong metrics token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -9078,333 +9593,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only for the role admin.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/exercise-types": {
-      "get": {
-        "summary": "List exercise types",
-        "tags": ["Exercises"],
-        "parameters": [
-          {
-            "name": "locale",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "summary": "Create an exercise type",
-        "tags": ["Exercises"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-role": "admin",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateExerciseTypeRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Created.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only for the role admin.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/exercise-types/{code}": {
-      "get": {
-        "summary": "Get an exercise type",
-        "tags": ["Exercises"],
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "404": {
-            "description": "Not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "summary": "Change an exercise type",
-        "tags": ["Exercises"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-role": "admin",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 100
-                  },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 255
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not signed in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only for the role admin.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many requests; see `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "summary": "Delete an exercise type",
-        "tags": ["Exercises"],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "x-required-role": "admin",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Success, without content."
           },
           "401": {
             "description": "Not signed in.",
@@ -15427,7 +15615,7 @@
     },
     "/consent/cookie-status": {
       "get": {
-        "summary": "The visitor's cookie choice",
+        "summary": "The visitor's cookie choice, and the published texts of the cookie dialog in the language of `Accept-Language`",
         "tags": ["Consent"],
         "responses": {
           "200": {
@@ -16565,7 +16753,7 @@
     },
     "/legal/drafts/{documentType}/{language}": {
       "get": {
-        "summary": "The passages of a draft",
+        "summary": "The parts of a draft, and what can be done with each of them",
         "tags": ["Legal"],
         "security": [
           {
@@ -16676,6 +16864,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "revision": {
+                    "maximum": 9007199254740991,
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "The revision that the draft was read with"
+                  },
                   "path": {
                     "type": "string",
                     "minLength": 1,
@@ -16687,7 +16881,267 @@
                     "maxLength": 10000
                   }
                 },
-                "required": ["path", "value"]
+                "required": ["revision", "path", "value"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Success, without content."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only for the role legal_officer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legal/drafts/{documentType}/structure": {
+      "post": {
+        "summary": "Add, remove or move a part of a draft in every language; answers with its new `path`",
+        "tags": ["Legal"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-role": "legal_officer",
+        "parameters": [
+          {
+            "name": "documentType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": ["add"]
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "The revision that the draft was read with"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["section", "paragraph", "list", "item", "row"]
+                      }
+                    },
+                    "required": ["action", "revision", "path", "kind"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": ["remove"]
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "The revision that the draft was read with"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      }
+                    },
+                    "required": ["action", "revision", "path"]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": ["move"]
+                      },
+                      "revision": {
+                        "maximum": 9007199254740991,
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "The revision that the draft was read with"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "direction": {
+                        "type": "string",
+                        "enum": ["up", "down"]
+                      }
+                    },
+                    "required": ["action", "revision", "path", "direction"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only for the role legal_officer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests; see `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/legal/drafts/{documentType}/undo": {
+      "post": {
+        "summary": "Take back the last change of a draft",
+        "tags": ["Legal"],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-role": "legal_officer",
+        "parameters": [
+          {
+            "name": "documentType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "maximum": 9007199254740991,
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "The revision that the draft was read with"
+                  }
+                },
+                "required": ["revision"]
               }
             }
           }
@@ -16992,20 +17446,10 @@
             "type": "string",
             "description": "The unit values are recorded in, e.g. cm."
           },
-          "measurementSystem": {
-            "type": "string",
-            "enum": ["metric", "imperial"]
-          },
-          "minValueMetric": {
+          "minValue": {
             "type": ["number", "null"]
           },
-          "maxValueMetric": {
-            "type": ["number", "null"]
-          },
-          "minValueImperial": {
-            "type": ["number", "null"]
-          },
-          "maxValueImperial": {
+          "maxValue": {
             "type": ["number", "null"]
           },
           "isDefault": {
@@ -17041,11 +17485,8 @@
           "description",
           "unitType",
           "granularity",
-          "measurementSystem",
-          "minValueMetric",
-          "maxValueMetric",
-          "minValueImperial",
-          "maxValueImperial",
+          "minValue",
+          "maxValue",
           "isDefault",
           "derivedFromAId",
           "derivedFromBId",
@@ -17270,6 +17711,9 @@
             "type": "string",
             "enum": ["bio", "perf"]
           },
+          "key": {
+            "type": "string"
+          },
           "label": {
             "type": "string"
           },
@@ -17291,6 +17735,7 @@
         "required": [
           "id",
           "category",
+          "key",
           "label",
           "unitType",
           "granularity",
@@ -17331,7 +17776,7 @@
           },
           "valueNumber": {
             "type": "number",
-            "description": "In the definition's own unit."
+            "description": "In the definition's unit, which is metric; clients convert."
           },
           "measuredAt": {
             "type": "string",
@@ -17432,11 +17877,8 @@
           "granularity": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 32
-          },
-          "measurementSystem": {
-            "type": "string",
-            "enum": ["metric", "imperial"]
+            "maxLength": 32,
+            "description": "The unit of every value. Length: mm, cm, m or km. Weight: g or kg. Volume: ml or l. Free for the other kinds."
           },
           "minValue": {
             "type": "number"
@@ -17458,14 +17900,14 @@
             "description": "The first source divided by the second. Needs both sources."
           }
         },
-        "required": ["label", "unitType", "granularity", "measurementSystem"]
+        "required": ["label", "unitType", "granularity"]
       },
       "AddMeasurementValueRequest": {
         "type": "object",
         "properties": {
           "valueNumber": {
             "type": "number",
-            "description": "In the definition's own unit."
+            "description": "In the definition's unit, which is metric; clients convert."
           },
           "measuredAt": {
             "type": "string",
@@ -17693,6 +18135,20 @@
             },
             "required": ["minKg", "maxKg"],
             "additionalProperties": false
+          },
+          "height": {
+            "type": "object",
+            "description": "Absent when the measurement catalogue has no height.",
+            "properties": {
+              "minCm": {
+                "type": "number"
+              },
+              "maxCm": {
+                "type": "number"
+              }
+            },
+            "required": ["minCm", "maxCm"],
+            "additionalProperties": false
           }
         },
         "required": ["genders", "fitnessLevels", "weight"],
@@ -17853,6 +18309,19 @@
                 "type": "number",
                 "description": "Validated against the configured weight bio-attribute range."
               },
+              "height_cm": {
+                "type": "number",
+                "description": "Optional. Validated against the configured height bio-attribute range."
+              },
+              "measurement_system": {
+                "type": "string",
+                "enum": ["metric", "imperial"]
+              },
+              "body_weight_unit": {
+                "type": "string",
+                "enum": ["kg", "lb", "st"],
+                "description": "Follows measurementSystem until it is set; st is stones and pounds."
+              },
               "fitness_level": {
                 "type": "string",
                 "description": "Opaque reference code validated against the fitness_levels catalog."
@@ -17999,26 +18468,6 @@
         },
         "required": ["username", "displayName", "email", "password", "role"]
       },
-      "CreateExerciseTypeRequest": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "minLength": 2,
-            "maxLength": 30
-          },
-          "name": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 100
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 255
-          }
-        },
-        "required": ["code", "name"]
-      },
       "UserProfile": {
         "type": "object",
         "properties": {
@@ -18101,9 +18550,19 @@
           "measurementSystem": {
             "type": "string",
             "enum": ["metric", "imperial"]
+          },
+          "bodyWeightUnit": {
+            "type": "string",
+            "enum": ["kg", "lb", "st"],
+            "description": "Follows measurementSystem until it is set; st is stones and pounds."
+          },
+          "loadUnit": {
+            "type": "string",
+            "enum": ["kg", "lb"],
+            "description": "Lifted weight. Follows measurementSystem until it is set."
           }
         },
-        "required": ["language", "measurementSystem"],
+        "required": ["language", "measurementSystem", "bodyWeightUnit", "loadUnit"],
         "additionalProperties": false
       },
       "UpdateProfileRequest": {
@@ -18186,6 +18645,16 @@
           "measurementSystem": {
             "type": "string",
             "enum": ["metric", "imperial"]
+          },
+          "bodyWeightUnit": {
+            "type": "string",
+            "enum": ["kg", "lb", "st"],
+            "description": "Follows measurementSystem until it is set; st is stones and pounds."
+          },
+          "loadUnit": {
+            "type": "string",
+            "enum": ["kg", "lb"],
+            "description": "Lifted weight. Follows measurementSystem until it is set."
           }
         },
         "additionalProperties": false
@@ -18202,29 +18671,86 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "type_code": {
+          "measure": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 50,
+            "enum": ["distance_duration", "duration", "repetition", "result"],
+            "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
+          },
+          "main_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ]
+          },
+          "second_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ],
+            "description": "Counts half; differs from the main one.",
             "nullable": true
           },
-          "muscle_group": {
+          "main_body_part": {
             "type": "string",
-            "maxLength": 120,
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "nullable": true
+          },
+          "auxiliary_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "description": "Differs from the main one.",
             "nullable": true
           },
           "equipment": {
-            "type": "string",
-            "maxLength": 120,
-            "nullable": true
-          },
-          "tags": {
             "type": "array",
-            "maxItems": 25,
+            "maxItems": 33,
             "items": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 40
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
           },
           "is_public": {
@@ -18240,16 +18766,10 @@
             "maxLength": 2000,
             "nullable": true
           },
-          "met_value": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 30,
-            "nullable": true
-          },
-          "seconds_per_rep": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 120,
+          "distance_profile": {
+            "type": "string",
+            "enum": ["route", "pool", "short", "erg"],
+            "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
             "nullable": true
           },
           "owner_id": {
@@ -18272,7 +18792,22 @@
             "nullable": true
           }
         },
-        "required": ["id", "name", "type_code", "owner_id", "tags", "is_public", "archived_at"]
+        "required": [
+          "id",
+          "name",
+          "measure",
+          "main_vibe",
+          "second_vibe",
+          "main_body_part",
+          "auxiliary_body_part",
+          "equipment",
+          "is_public",
+          "description_en",
+          "description_de",
+          "distance_profile",
+          "owner_id",
+          "archived_at"
+        ]
       },
       "CreateExerciseRequest": {
         "type": "object",
@@ -18282,28 +18817,86 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "type_code": {
+          "measure": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 50
+            "enum": ["distance_duration", "duration", "repetition", "result"],
+            "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
           },
-          "muscle_group": {
+          "main_vibe": {
             "type": "string",
-            "maxLength": 120,
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ]
+          },
+          "second_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ],
+            "description": "Counts half; differs from the main one.",
+            "nullable": true
+          },
+          "main_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "nullable": true
+          },
+          "auxiliary_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "description": "Differs from the main one.",
             "nullable": true
           },
           "equipment": {
-            "type": "string",
-            "maxLength": 120,
-            "nullable": true
-          },
-          "tags": {
             "type": "array",
-            "maxItems": 25,
+            "maxItems": 33,
             "items": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 40
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
           },
           "is_public": {
@@ -18319,16 +18912,10 @@
             "maxLength": 2000,
             "nullable": true
           },
-          "met_value": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 30,
-            "nullable": true
-          },
-          "seconds_per_rep": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 120,
+          "distance_profile": {
+            "type": "string",
+            "enum": ["route", "pool", "short", "erg"],
+            "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
             "nullable": true
           },
           "owner_id": {
@@ -18338,7 +18925,7 @@
             "description": "Admins only: null (their default) creates a global exercise. Everyone else always creates their own."
           }
         },
-        "required": ["name", "type_code"]
+        "required": ["name", "measure", "main_vibe"]
       },
       "UpdateExerciseRequest": {
         "type": "object",
@@ -18349,28 +18936,86 @@
             "minLength": 1,
             "maxLength": 120
           },
-          "type_code": {
+          "measure": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 50
+            "enum": ["distance_duration", "duration", "repetition", "result"],
+            "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result."
           },
-          "muscle_group": {
+          "main_vibe": {
             "type": "string",
-            "maxLength": 120,
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ]
+          },
+          "second_vibe": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "agility",
+              "endurance",
+              "explosivity",
+              "intelligence",
+              "regeneration"
+            ],
+            "description": "Counts half; differs from the main one.",
+            "nullable": true
+          },
+          "main_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "nullable": true
+          },
+          "auxiliary_body_part": {
+            "type": "string",
+            "enum": ["chest", "back", "shoulders", "arms", "core", "legs", "full_body"],
+            "description": "Differs from the main one.",
             "nullable": true
           },
           "equipment": {
-            "type": "string",
-            "maxLength": 120,
-            "nullable": true
-          },
-          "tags": {
             "type": "array",
-            "maxItems": 25,
+            "maxItems": 33,
             "items": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 40
+              "enum": [
+                "backpack",
+                "balance_gear",
+                "band",
+                "barbell",
+                "bench",
+                "bike",
+                "boat_or_board",
+                "box",
+                "cable",
+                "cardio_machine",
+                "climbing_gear",
+                "climbing_wall",
+                "dumbbell",
+                "foam_roller_or_ball",
+                "game_or_puzzle",
+                "horse",
+                "kettlebell",
+                "ladder_or_cones",
+                "machine",
+                "medicine_ball",
+                "parallel_bars",
+                "poles",
+                "pull_up_bar",
+                "rings",
+                "skipping_rope",
+                "skis_or_skates",
+                "sled",
+                "sports_gear",
+                "strongman_gear",
+                "trap_bar",
+                "wall_or_obstacle",
+                "water_gear",
+                "wheelchair"
+              ]
             }
           },
           "is_public": {
@@ -18386,16 +19031,10 @@
             "maxLength": 2000,
             "nullable": true
           },
-          "met_value": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 30,
-            "nullable": true
-          },
-          "seconds_per_rep": {
-            "type": "number",
-            "minimum": 0.1,
-            "maximum": 120,
+          "distance_profile": {
+            "type": "string",
+            "enum": ["route", "pool", "short", "erg"],
+            "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
             "nullable": true
           }
         }
@@ -18509,6 +19148,13 @@
             "nullable": true,
             "description": "What the athlete wrote after the workout (ADR-044). Only with status completed (400 E.SESSION.RESULT_NOTE_WITHOUT_RESULT otherwise)."
           },
+          "calories": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000,
+            "description": "Energy the athlete used, in kilocalories (ADR-086). Only when the session is, or becomes, completed (400 E.SESSION.CALORIES_WITHOUT_RESULT otherwise). Editable on a completed session.",
+            "nullable": true
+          },
           "intake": {
             "type": "array",
             "maxItems": 20,
@@ -18602,7 +19248,7 @@
                 "minimum": 0,
                 "nullable": true
               },
-              "distance": {
+              "distance_m": {
                 "type": "number",
                 "minimum": 0,
                 "nullable": true
@@ -18649,7 +19295,7 @@
                 "minimum": 0,
                 "nullable": true
               },
-              "distance": {
+              "distance_m": {
                 "type": "number",
                 "minimum": 0,
                 "nullable": true
@@ -19293,6 +19939,8 @@
           "calories": {
             "type": "integer",
             "minimum": 0,
+            "maximum": 20000,
+            "description": "Energy the athlete used, in kilocalories (ADR-086). Only when the session is, or becomes, completed (400 E.SESSION.CALORIES_WITHOUT_RESULT otherwise). Editable on a completed session.",
             "nullable": true
           },
           "exercises": {
@@ -19444,6 +20092,7 @@
           },
           "calories": {
             "type": "integer",
+            "description": "Energy used, in kilocalories; only the owner receives it.",
             "nullable": true
           },
           "points": {
@@ -19497,6 +20146,18 @@
                   "description": "Name snapshot at planning time.",
                   "nullable": true
                 },
+                "distance_profile": {
+                  "type": "string",
+                  "enum": ["route", "pool", "short", "erg"],
+                  "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                  "nullable": true
+                },
+                "measure": {
+                  "type": "string",
+                  "enum": ["distance_duration", "duration", "repetition", "result"],
+                  "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+                  "nullable": true
+                },
                 "order_index": {
                   "type": "integer",
                   "minimum": 1
@@ -19539,7 +20200,7 @@
                       "minimum": 0,
                       "nullable": true
                     },
-                    "distance": {
+                    "distance_m": {
                       "type": "number",
                       "minimum": 0,
                       "nullable": true
@@ -19586,7 +20247,7 @@
                       "minimum": 0,
                       "nullable": true
                     },
-                    "distance": {
+                    "distance_m": {
                       "type": "number",
                       "minimum": 0,
                       "nullable": true
@@ -19811,6 +20472,7 @@
           },
           "owner": {
             "type": "object",
+            "description": "Null for a global workout (ADR-086).",
             "properties": {
               "id": {
                 "type": "string",
@@ -19823,7 +20485,13 @@
                 "type": "string"
               }
             },
-            "required": ["id", "username", "displayName"]
+            "required": ["id", "username", "displayName"],
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "What a global workout is about; athletes' own ones have none.",
+            "nullable": true
           },
           "isOwner": {
             "type": "boolean"
@@ -19842,7 +20510,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Exercise type codes the workout trains, which the client maps to Vibes."
+            "description": "The main Vibes of its exercises."
           },
           "createdAt": {
             "type": "string",
@@ -19858,6 +20526,7 @@
           "name",
           "visibility",
           "owner",
+          "description",
           "isOwner",
           "plannedDurationMin",
           "exerciseCount",
@@ -19899,6 +20568,18 @@
                     "blockId": {
                       "type": "string",
                       "format": "uuid",
+                      "nullable": true
+                    },
+                    "distanceProfile": {
+                      "type": "string",
+                      "enum": ["route", "pool", "short", "erg"],
+                      "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                      "nullable": true
+                    },
+                    "measure": {
+                      "type": "string",
+                      "enum": ["distance_duration", "duration", "repetition", "result"],
+                      "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
                       "nullable": true
                     },
                     "sets": {
@@ -19954,7 +20635,16 @@
                       }
                     }
                   },
-                  "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+                  "required": [
+                    "order",
+                    "exerciseId",
+                    "name",
+                    "typeCode",
+                    "blockId",
+                    "distanceProfile",
+                    "measure",
+                    "sets"
+                  ]
                 }
               },
               "blocks": {
@@ -19967,6 +20657,494 @@
             "required": ["exercises", "blocks"]
           }
         ]
+      },
+      "ProgramVariantInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "sessions_per_week": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          },
+          "phases": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": ["build_up", "strengthening", "tapering"]
+                },
+                "weeks": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 52
+                }
+              },
+              "required": ["kind", "weeks"],
+              "additionalProperties": false
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "description": "One entry per week, in order.",
+            "minItems": 1,
+            "maxItems": 52,
+            "items": {
+              "type": "object",
+              "properties": {
+                "sessions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "workout_id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "load_factor": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 3,
+                        "multipleOf": 0.01
+                      }
+                    },
+                    "required": ["workout_id", "load_factor"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["sessions"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["name", "sessions_per_week", "phases", "weeks"],
+        "additionalProperties": false
+      },
+      "CreateProgramRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": ["duration"]
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/ProgramVariantInput"
+            }
+          }
+        },
+        "required": ["name", "type", "variants"],
+        "additionalProperties": false
+      },
+      "UpdateProgramRequest": {
+        "type": "object",
+        "description": "At least one property.",
+        "minProperties": 1,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "public"]
+          },
+          "variants": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/ProgramVariantInput"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProgramVariantSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "weekCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 52
+          },
+          "sessionsPerWeek": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 7
+          }
+        },
+        "required": ["id", "name", "weekCount", "sessionsPerWeek"]
+      },
+      "ProgramCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": ["duration"]
+          },
+          "visibility": {
+            "type": "string",
+            "enum": ["private", "public"]
+          },
+          "owner": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "username": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "username", "displayName"]
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramVariantSummary"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "type",
+          "visibility",
+          "owner",
+          "isOwner",
+          "variants",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProgramVariant": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProgramVariantSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "phases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": ["build_up", "strengthening", "tapering"]
+                    },
+                    "weeks": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 52
+                    }
+                  },
+                  "required": ["kind", "weeks"],
+                  "additionalProperties": false
+                }
+              },
+              "weeks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "week": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 52
+                    },
+                    "sessions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "workoutId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "loadFactor": {
+                            "type": "number",
+                            "minimum": 0.1,
+                            "maximum": 3,
+                            "multipleOf": 0.01
+                          }
+                        },
+                        "required": ["workoutId", "loadFactor"]
+                      }
+                    }
+                  },
+                  "required": ["week", "sessions"]
+                }
+              }
+            },
+            "required": ["phases", "weeks"]
+          }
+        ]
+      },
+      "ProgramDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProgramCard"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "variants": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProgramVariant"
+                }
+              },
+              "workouts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 100
+                    },
+                    "plannedDurationMin": {
+                      "type": "integer"
+                    },
+                    "creatorName": {
+                      "type": "string",
+                      "description": "Who made a copied workout; null for the owner's own and for global ones.",
+                      "nullable": true
+                    }
+                  },
+                  "required": ["id", "name", "plannedDurationMin", "creatorName"]
+                }
+              }
+            },
+            "required": ["variants", "workouts"]
+          }
+        ]
+      },
+      "ProgramWorkout": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "plannedDurationMin": {
+            "type": "integer"
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "exerciseId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "name": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "typeCode": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "blockId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "nullable": true
+                },
+                "distanceProfile": {
+                  "type": "string",
+                  "enum": ["route", "pool", "short", "erg"],
+                  "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                  "nullable": true
+                },
+                "measure": {
+                  "type": "string",
+                  "enum": ["distance_duration", "duration", "repetition", "result"],
+                  "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+                  "nullable": true
+                },
+                "sets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "order": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "planned": {
+                        "type": "object",
+                        "description": "The set's prescription (targets). Performed values are the top-level set fields.",
+                        "properties": {
+                          "reps": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "weight_kg": {
+                            "type": "number",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "distance_m": {
+                            "type": "number",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "duration_sec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          },
+                          "rpe": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10,
+                            "nullable": true
+                          },
+                          "rest_sec": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "nullable": true
+                          }
+                        },
+                        "additionalProperties": false,
+                        "nullable": true
+                      }
+                    },
+                    "required": ["order", "planned"]
+                  }
+                }
+              },
+              "required": [
+                "order",
+                "exerciseId",
+                "name",
+                "typeCode",
+                "blockId",
+                "distanceProfile",
+                "measure",
+                "sets"
+              ]
+            }
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionBlock"
+            }
+          }
+        },
+        "required": ["id", "name", "plannedDurationMin", "exercises", "blocks"]
+      },
+      "ProgramListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramCard"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": ["data", "total", "limit", "offset"]
       },
       "CreateShareLinkRequest": {
         "type": "object",
@@ -20095,6 +21273,18 @@
                   "format": "uuid",
                   "nullable": true
                 },
+                "distanceProfile": {
+                  "type": "string",
+                  "enum": ["route", "pool", "short", "erg"],
+                  "description": "Which distance units suit the exercise: route in km or miles, pool and short in metres or yards, erg in metres. Distances are always sent in metres.",
+                  "nullable": true
+                },
+                "measure": {
+                  "type": "string",
+                  "enum": ["distance_duration", "duration", "repetition", "result"],
+                  "description": "What a set can hold: distance and time, time, repetitions, or nothing (completed or not). Load suits all but a result.",
+                  "nullable": true
+                },
                 "sets": {
                   "type": "array",
                   "items": {
@@ -20148,7 +21338,16 @@
                   }
                 }
               },
-              "required": ["order", "exerciseId", "name", "typeCode", "blockId", "sets"]
+              "required": [
+                "order",
+                "exerciseId",
+                "name",
+                "typeCode",
+                "blockId",
+                "distanceProfile",
+                "measure",
+                "sets"
+              ]
             }
           },
           "blocks": {
@@ -20652,18 +21851,6 @@
             "type": ["integer", "null"],
             "minimum": 0
           },
-          "normalizedMet": {
-            "type": ["number", "null"],
-            "minimum": 0
-          },
-          "estimatedKcalPerMin": {
-            "type": ["number", "null"],
-            "minimum": 0
-          },
-          "estimatedActiveKcal": {
-            "type": ["number", "null"],
-            "minimum": 0
-          },
           "complete": {
             "type": "boolean"
           },
@@ -20678,9 +21865,6 @@
           "activeDurationSec",
           "restDurationSec",
           "minimumTotalDurationSec",
-          "normalizedMet",
-          "estimatedKcalPerMin",
-          "estimatedActiveKcal",
           "complete",
           "missingInputs"
         ],

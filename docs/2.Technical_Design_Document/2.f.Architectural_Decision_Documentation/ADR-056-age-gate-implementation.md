@@ -9,6 +9,8 @@
 
 > **Changed by [ADR-080](ADR-080-legal-values-and-texts-in-the-backoffice.md) (2026-12-29):** the adult age is `adult_age_years`, changed on the Legal page of the Backoffice, and no longer in `security-policy.ts`. The rule for computing it is unchanged.
 
+> **Clarified by [ADR-084](./ADR-084-library-nods-calendar-and-live-workout.md) (2026-12-30):** adding an exercise, which is always public, is open to restricted accounts. Bookmarks become nods, which are open to them as well.
+
 ## Context
 
 ADR-054 §8 decides _what_ the age rule closes: minors and accounts without a date of birth can't share beyond private, publish, create share links, share workouts publicly or comment. Building it (#732, #735) raised details the ADR and the criteria don't settle:

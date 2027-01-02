@@ -2,13 +2,13 @@
 /* eslint-disable no-console */
 import knex from "knex";
 import * as dotenv from "dotenv";
+import { APP_LANGUAGES } from "../../config/languages.js";
 import { TRANSLATION_NAMESPACES } from "../../config/translation-namespaces.js";
 
 // Load environment variables
 dotenv.config();
 
-const LOCALES = ["en", "de", "es", "fr", "el"] as const;
-type Locale = (typeof LOCALES)[number];
+type Locale = (typeof APP_LANGUAGES)[number];
 const LOCALE_NAMES: Record<Locale, string> = {
   en: "English",
   de: "German",
@@ -27,7 +27,7 @@ function createDbConnection() {
         port: number;
         database: string;
         user: string;
-        password: string;
+        password?: string;
       };
 
   if (process.env.DATABASE_URL) {
@@ -38,7 +38,7 @@ function createDbConnection() {
       port: parseInt(process.env.PGPORT || "5432", 10),
       database: process.env.PGDATABASE || "fitvibe_test",
       user: process.env.PGUSER || "postgres",
-      password: process.env.PGPASSWORD || "postgres",
+      password: process.env.PGPASSWORD,
     };
   }
 
@@ -110,7 +110,7 @@ async function main(): Promise<void> {
     let totalExtra = 0;
 
     // Check all locales against English
-    for (const locale of LOCALES) {
+    for (const locale of APP_LANGUAGES) {
       if (locale === "en") {
         continue;
       }
@@ -168,7 +168,7 @@ async function main(): Promise<void> {
 
     // Check for empty values
     const emptyKeys: Array<{ locale: string; key: string }> = [];
-    for (const locale of LOCALES) {
+    for (const locale of APP_LANGUAGES) {
       const keys = await getTranslationKeysFromDB(locale);
       for (const [key, value] of keys.entries()) {
         if (typeof value === "string" && value.trim().length === 0) {
@@ -220,7 +220,7 @@ async function main(): Promise<void> {
       console.log(`  ${namespace}:`);
       console.log(`    EN: ${enCount?.count} keys`);
 
-      for (const locale of LOCALES) {
+      for (const locale of APP_LANGUAGES) {
         if (locale === "en") {
           continue;
         }
@@ -236,7 +236,7 @@ async function main(): Promise<void> {
 
     const totalEnKeys = enKeys.size;
     const keyCounts = await Promise.all(
-      LOCALES.map(async (locale) => {
+      APP_LANGUAGES.map(async (locale) => {
         const count = await db("translations")
           .where({ language: locale })
           .count("* as count")

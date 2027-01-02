@@ -1,27 +1,18 @@
-import fs from "node:fs";
-import path from "node:path";
-import {
-  LEGAL_DOCUMENT_REGISTRY,
-  SUPPORTED_LEGAL_LANGUAGES,
-} from "../../../../apps/backend/src/modules/legal/legal.registry.js";
+import { LEGAL_DOCUMENT_TYPES } from "../../../../apps/backend/src/modules/legal/legal.registry.js";
 import {
   listPassages,
   putInValues,
   unknownTokens,
 } from "../../../../apps/backend/src/modules/legal/legal.texts.js";
 import { defaultParameterValues } from "../../../../apps/backend/src/modules/parameters/parameters.registry.js";
+import { startingLegalTexts } from "../../test-helpers/legal-texts.js";
 
 const values = defaultParameterValues();
-const authored = SUPPORTED_LEGAL_LANGUAGES.flatMap((language) =>
-  Object.values(LEGAL_DOCUMENT_REGISTRY).map(({ filename }) => ({
+const starting = LEGAL_DOCUMENT_TYPES.flatMap((documentType) =>
+  Object.entries(startingLegalTexts(documentType)).map(([language, content]) => ({
+    documentType,
     language,
-    filename,
-    content: JSON.parse(
-      fs.readFileSync(
-        path.resolve(__dirname, "../../../../apps/frontend/src/i18n/locales", language, filename),
-        "utf8",
-      ),
-    ) as Record<string, unknown>,
+    content,
   })),
 );
 
@@ -59,7 +50,7 @@ describe("legal texts (ADR-080)", () => {
     ]);
   });
 
-  it.each(authored)("$language/$filename quotes only values that exist", ({ content }) => {
+  it.each(starting)("$documentType in $language quotes only values that exist", ({ content }) => {
     const texts = listPassages(content).map(({ value }) => value);
     expect(texts.flatMap(unknownTokens)).toEqual([]);
     // A contact address in a text would stay behind when the value changes.

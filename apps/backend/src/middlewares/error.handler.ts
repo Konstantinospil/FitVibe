@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import multer from "multer";
+import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { HttpError } from "../utils/http.js";
 import { requestRoute } from "../utils/request-route.js";
@@ -10,6 +11,34 @@ type GenericError = Error & {
   code?: string;
   details?: Record<string, unknown>;
 };
+
+const INTERNAL_ERROR_STATUS = 500;
+const INTERNAL_ERROR_CODE = "INTERNAL_SERVER_ERROR";
+const INTERNAL_ERROR_MESSAGE = "Internal server error";
+
+/** Errors whose texts were written for clients; any other may carry SQL, names or paths. */
+function isClientSafe(err: unknown): boolean {
+  return (
+    err instanceof HttpError ||
+    err instanceof ZodError ||
+    err instanceof multer.MulterError ||
+    (err instanceof Error && "flatten" in err)
+  );
+}
+
+/**
+ * What the client may see. In production an unexpected error keeps only its status: a driver's
+ * message, code and details would describe the database (#787). The log has them all.
+ */
+function clientError(err: unknown, normalized: HttpError): HttpError {
+  if (!env.isProduction || isClientSafe(err)) {
+    return normalized;
+  }
+  if (normalized.status >= INTERNAL_ERROR_STATUS) {
+    return new HttpError(normalized.status, INTERNAL_ERROR_CODE, INTERNAL_ERROR_MESSAGE);
+  }
+  return new HttpError(normalized.status, normalized.code, normalized.code);
+}
 
 function normalizeError(err: unknown): HttpError {
   if (err instanceof HttpError) {
@@ -108,11 +137,12 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     "Request failed",
   );
 
-  res.status(normalized.status).json({
+  const visible = clientError(err, normalized);
+  res.status(visible.status).json({
     error: {
-      code: normalized.code,
-      message: normalized.message,
-      ...(normalized.details ? { details: normalized.details } : {}),
+      code: visible.code,
+      message: visible.message,
+      ...(visible.details ? { details: visible.details } : {}),
       requestId,
     },
   });

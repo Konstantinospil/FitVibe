@@ -9,6 +9,8 @@ describe("POST /api/v1/client-errors through the full app (ADR-040)", () => {
   let warn: jest.SpyInstance;
   const originalEnv = {
     NODE_ENV: process.env.NODE_ENV,
+    PGPASSWORD: process.env.PGPASSWORD,
+    DATABASE_URL: process.env.DATABASE_URL,
     CSRF_ENABLED: process.env.CSRF_ENABLED,
     CLAMAV_ENABLED: process.env.CLAMAV_ENABLED,
     COOKIE_SECURE: process.env.COOKIE_SECURE,
@@ -18,6 +20,8 @@ describe("POST /api/v1/client-errors through the full app (ADR-040)", () => {
 
   beforeAll(() => {
     process.env.NODE_ENV = "production";
+    process.env.PGPASSWORD = "unit-test-database-password";
+    delete process.env.DATABASE_URL;
     process.env.CSRF_ENABLED = "true";
     process.env.CLAMAV_ENABLED = "true";
     process.env.COOKIE_SECURE = "true";

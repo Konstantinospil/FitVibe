@@ -9,10 +9,12 @@
 **Story Points**: 3  
 **Priority**: Medium  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-30  
 **Completed**: 2025-12-14
 
 ---
+
+> **Extended (2026-12-30):** [US-2.8](./US-2.8-public-exercises-and-reports.md) adds reports on exercises, workouts and programs, and their page in the Backoffice ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)).
 
 ## User Story
 
@@ -57,5 +59,5 @@ Users need the ability to report inappropriate sessions or comments. Reports app
 
 ---
 
-**Last Updated**: 2025-12-14  
+**Last Updated**: 2026-12-30  
 **Next Review**: N/A (Story completed)

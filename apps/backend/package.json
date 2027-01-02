@@ -1,6 +1,6 @@
 {
   "name": "@fitvibe/backend",
-  "version": "2.6.0",
+  "version": "0.14.0",
   "private": true,
   "type": "commonjs",
   "main": "dist/server.js",
@@ -21,7 +21,8 @@
     "db:seed": "tsx src/db/utils/seedAll.ts",
     "db:check-i18n": "tsx src/db/scripts/check-i18n-db.ts",
     "db:import-translations": "tsx src/db/scripts/import-translations.ts",
-    "auth:bootstrap-superadmin": "tsx scripts/bootstrap-superadmin.ts",
+    "auth:create-admin": "tsx src/setup.ts create-admin",
+    "auth:bootstrap-superadmin": "tsx src/setup.ts bootstrap-superadmin",
     "docs:test-suite": "node scripts/generate-test-suite-doc.js"
   },
   "dependencies": {

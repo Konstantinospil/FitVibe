@@ -38,6 +38,7 @@ import {
 import type { z } from "zod";
 import type { LoginContext } from "./auth.types.js";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
+import { bearerToken } from "../../utils/bearer-token.js";
 import { HttpError } from "../../utils/http.js";
 import { redeemTermsPass, TERMS_PASS_TTL_SECONDS, TermsOutdatedError } from "./auth.legal-gate.js";
 import {
@@ -106,17 +107,6 @@ async function refuseSignIn(error: unknown, res: Response, next: NextFunction): 
     }
   }
   next(error);
-}
-
-function bearerToken(header?: string): string | null {
-  if (!header || typeof header !== "string") {
-    return null;
-  }
-  const [scheme, value] = header.split(" ");
-  if (!value || scheme.toLowerCase() !== "bearer") {
-    return null;
-  }
-  return value;
 }
 
 function currentSessionId(req: Request): string | null {

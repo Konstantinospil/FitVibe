@@ -2,6 +2,8 @@
  * Consent module types
  */
 
+import type { CookieDialogTexts } from "../legal/legal.types.js";
+
 export interface CookieConsent {
   id: string;
   clientKey: string;
@@ -56,6 +58,11 @@ export interface UpdateCookieConsentInput {
   analyticsCookies?: boolean;
   marketingCookies?: boolean;
   userAgent?: string | null;
+}
+
+/** What the app needs to ask for a choice, and the choice of this browser. */
+export interface CookieStatusResponse extends CookieConsentResponse {
+  dialog: CookieDialogTexts;
 }
 
 export interface CookieConsentResponse {

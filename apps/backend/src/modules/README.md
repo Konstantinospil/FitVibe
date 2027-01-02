@@ -18,22 +18,21 @@ The backend follows a **folder-by-module** structure where each module encapsula
 
 Versioned API routes are composed in [`../app.ts`](../app.ts) and mounted under `/api/v1/`. Domain routers remain in their module folders; `src/api/` provides thin re-exports used by the composition root.
 
-| Module             | Route Prefix      | Purpose                                                      | Status         |
-| ------------------ | ----------------- | ------------------------------------------------------------ | -------------- |
-| **auth**           | `/auth`           | Authentication, registration, token management, 2FA          | ✅ Active      |
-| **users**          | `/users`          | User profiles, admin operations, avatars, DSR                | ✅ Active      |
-| **exercise-types** | `/exercise-types` | Global exercise type catalog (admin-only mutations)          | ✅ Active      |
-| **exercises**      | `/exercises`      | User exercise records (CRUD)                                 | ✅ Active      |
-| **sessions**       | `/sessions`       | Workout session planning, logging, cloning, recurrence       | ✅ Active      |
-| **plans**          | `/plans`          | Training plan management                                     | ✅ Active      |
-| **logs**           | `/logs`           | Audit log streaming and querying                             | 🚧 In Progress |
-| **points**         | `/points`         | Gamification: points, badges, streaks, seasonal events       | ✅ Active      |
-| **progress**       | `/progress`       | Analytics, summaries, trends, exports, plan progress         | ✅ Active      |
-| **feed**           | `/feed`           | Social feed, bookmarks, reactions, shares, moderation        | ✅ Active      |
-| **health**         | `/health`         | Health check endpoints                                       | ✅ Active      |
-| **system**         | `/system`         | System status, read-only mode, maintenance controls          | ✅ Active      |
-| **admin**          | `/admin`          | Admin-only operations (reports, moderation, user management) | ✅ Active      |
-| **common**         | N/A               | Shared middleware, utilities, and cross-cutting concerns     | ✅ Active      |
+| Module        | Route Prefix | Purpose                                                      | Status         |
+| ------------- | ------------ | ------------------------------------------------------------ | -------------- |
+| **auth**      | `/auth`      | Authentication, registration, token management, 2FA          | ✅ Active      |
+| **users**     | `/users`     | User profiles, admin operations, avatars, DSR                | ✅ Active      |
+| **exercises** | `/exercises` | User exercise records (CRUD)                                 | ✅ Active      |
+| **sessions**  | `/sessions`  | Workout session planning, logging, cloning, recurrence       | ✅ Active      |
+| **plans**     | `/plans`     | Training plan management                                     | ✅ Active      |
+| **logs**      | `/logs`      | Audit log streaming and querying                             | 🚧 In Progress |
+| **points**    | `/points`    | Gamification: points, badges, streaks, seasonal events       | ✅ Active      |
+| **progress**  | `/progress`  | Analytics, summaries, trends, exports, plan progress         | ✅ Active      |
+| **feed**      | `/feed`      | Social feed, bookmarks, reactions, shares, moderation        | ✅ Active      |
+| **health**    | `/health`    | Health check endpoints                                       | ✅ Active      |
+| **system**    | `/system`    | System status, read-only mode, maintenance controls          | ✅ Active      |
+| **admin**     | `/admin`     | Admin-only operations (reports, moderation, user management) | ✅ Active      |
+| **common**    | N/A          | Shared middleware, utilities, and cross-cutting concerns     | ✅ Active      |
 
 ## Common Module
 

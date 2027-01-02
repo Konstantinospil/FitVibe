@@ -3,11 +3,12 @@ import { z } from "zod";
 import fs from "node:fs";
 import path from "node:path";
 import { createHash, generateKeyPairSync, createPublicKey } from "node:crypto";
+import { assertProductionDatabasePassword } from "./database-password.js";
 import { logger } from "./logger.js";
+import { assertProductionMetricsToken } from "./metrics-token.js";
+import { parseBoolean } from "../utils/boolean-env.js";
 
 loadEnv({ quiet: true });
-
-const TRUE_VALUES = new Set(["true", "1", "yes", "y", "on"]);
 
 const EnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -17,7 +18,7 @@ const EnvSchema = z.object({
   PGPORT: z.coerce.number().default(5432),
   PGDATABASE: z.string().default("fitvibe"),
   PGUSER: z.string().default("fitvibe"),
-  PGPASSWORD: z.string().default("fitvibe"),
+  PGPASSWORD: z.string().optional(),
   PGSSL: z.string().optional(),
   PGSSL_REJECT_UNAUTHORIZED: z.string().optional(),
   PGSSL_CA: z.string().optional(),
@@ -31,6 +32,7 @@ const EnvSchema = z.object({
   CSRF_ALLOWED_ORIGINS: z.string().optional(),
   CSRF_ENABLED: z.string().optional(),
   METRICS_ENABLED: z.string().optional(),
+  METRICS_TOKEN: z.string().optional(),
   AUTH_ACCOUNT_LOCKOUT_ALERT_THRESHOLD: z.coerce.number().int().min(1).optional(),
   ACCESS_COOKIE_NAME: z.string().default("fitvibe_access"),
   REFRESH_COOKIE_NAME: z.string().default("fitvibe_refresh"),
@@ -78,13 +80,6 @@ const EnvSchema = z.object({
 
 const raw = EnvSchema.parse(process.env);
 const defaultCsrfEnabled = raw.NODE_ENV !== "test";
-
-const parseBoolean = (value: string | undefined, fallback: boolean): boolean => {
-  if (value === undefined) {
-    return fallback;
-  }
-  return TRUE_VALUES.has(value.trim().toLowerCase());
-};
 
 const parseList = (value: string | undefined): string[] =>
   value
@@ -209,6 +204,17 @@ if (emailCaptureEnabled && raw.NODE_ENV === "production") {
   throw new Error("EMAIL_CAPTURE_ENABLED must not be set when NODE_ENV=production");
 }
 
+if (raw.NODE_ENV === "production") {
+  assertProductionDatabasePassword(raw);
+}
+
+// Opt-in: the figures show sign-in failures, lockouts and routes to whoever can read them (#786).
+const metricsEnabled = parseBoolean(raw.METRICS_ENABLED, false);
+const metricsToken = raw.METRICS_TOKEN?.trim() || undefined;
+if (raw.NODE_ENV === "production") {
+  assertProductionMetricsToken(metricsEnabled, metricsToken);
+}
+
 export const env = {
   NODE_ENV: raw.NODE_ENV,
   isProduction: raw.NODE_ENV === "production",
@@ -219,6 +225,7 @@ export const env = {
     port: raw.PGPORT,
     name: raw.PGDATABASE,
     user: raw.PGUSER,
+    // No default in any environment: a password never comes from the code.
     password: raw.PGPASSWORD,
     ssl: parseBoolean(raw.PGSSL, false),
   },
@@ -233,7 +240,8 @@ export const env = {
     enabled: parseBoolean(raw.CSRF_ENABLED, defaultCsrfEnabled),
     allowedOrigins: csrfAllowedOrigins,
   },
-  metricsEnabled: parseBoolean(raw.METRICS_ENABLED, true),
+  metricsEnabled,
+  metricsToken,
   // No default: the security owner must approve the per-account 10-minute threshold.
   authAccountLockoutAlertThreshold: raw.AUTH_ACCOUNT_LOCKOUT_ALERT_THRESHOLD,
   appBaseUrl: raw.APP_BASE_URL,

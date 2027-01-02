@@ -87,6 +87,7 @@ async function createDisposableAthlete(page, testInfo, options = {}) {
   await waitForApp(page);
   await expect(emailInput(page)).toHaveValue(email);
   await displayNameInput(page).fill(profile.displayName);
+  await page.getByRole("combobox", { name: /^units$/i }).selectOption("metric");
   await page.getByRole("spinbutton", { name: /weight/i }).fill(profile.weight);
   await page.getByLabel(/date of birth/i).fill(profile.dateOfBirth);
   await page.getByRole("combobox", { name: /^gender$/i }).selectOption(profile.gender);
@@ -427,9 +428,9 @@ test("[E2E-SMOKE-012] athlete creates personal exercise and finds it after reloa
   const form = modal.locator("#exercise-creator-form");
   const name = `Smoke movement ${Date.now()}`;
   await form.getByRole("textbox").first().fill(name);
-  const typeSelect = form.getByRole("combobox").first();
-  await expect.poll(async () => typeSelect.locator("option").count()).toBeGreaterThan(1);
-  await typeSelect.selectOption({ index: 1 });
+  // A type and a main Vibe are required (US-2.11).
+  await form.getByRole("combobox", { name: "Type", exact: true }).selectOption("repetition");
+  await form.getByRole("combobox", { name: "Main Vibe" }).selectOption("strength");
   const create = observeMutation(page, "POST", "/api/v1/exercises");
   await modal.getByRole("button", { name: /^save$/i }).click();
   await expect(modal).not.toBeVisible();

@@ -1,0 +1,2347 @@
+[
+  {
+    "id": "f0700000-0000-4000-8000-000000000001",
+    "name": "5×5 Strength, Session A",
+    "description": "Five sets of five with the same weight on each lift. Alternate with Session B, three days a week, and add a little weight when all sets succeed. Warm up with lighter sets first.",
+    "planned_duration_min": 60,
+    "exercises": [
+      {
+        "exercise": "Back Squat",
+        "sets": 5,
+        "target": {
+          "reps": 5,
+          "rest_sec": 180
+        }
+      },
+      {
+        "exercise": "Bench Press",
+        "sets": 5,
+        "target": {
+          "reps": 5,
+          "rest_sec": 180
+        }
+      },
+      {
+        "exercise": "Bent-Over Row",
+        "sets": 5,
+        "target": {
+          "reps": 5,
+          "rest_sec": 180
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000002",
+    "name": "5×5 Strength, Session B",
+    "description": "The second day of the 5×5 plan. The deadlift has only one work set of five. Warm up with lighter sets first.",
+    "planned_duration_min": 60,
+    "exercises": [
+      {
+        "exercise": "Back Squat",
+        "sets": 5,
+        "target": {
+          "reps": 5,
+          "rest_sec": 180
+        }
+      },
+      {
+        "exercise": "Overhead Press",
+        "sets": 5,
+        "target": {
+          "reps": 5,
+          "rest_sec": 180
+        }
+      },
+      {
+        "exercise": "Conventional Deadlift",
+        "sets": 1,
+        "target": {
+          "reps": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000003",
+    "name": "Push Day",
+    "description": "Chest, shoulders and triceps. The first day of a push, pull and legs split.",
+    "planned_duration_min": 60,
+    "exercises": [
+      {
+        "exercise": "Bench Press",
+        "sets": 4,
+        "target": {
+          "reps": 6,
+          "rest_sec": 150
+        }
+      },
+      {
+        "exercise": "Overhead Press",
+        "sets": 3,
+        "target": {
+          "reps": 8,
+          "rest_sec": 120
+        }
+      },
+      {
+        "exercise": "Incline Bench Press",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 90
+        }
+      },
+      {
+        "exercise": "Lateral Raise",
+        "sets": 3,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Triceps Pushdown",
+        "sets": 3,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000004",
+    "name": "Pull Day",
+    "description": "Back and biceps. The second day of a push, pull and legs split.",
+    "planned_duration_min": 60,
+    "exercises": [
+      {
+        "exercise": "Pull-Up",
+        "sets": 4,
+        "target": {
+          "reps": 6,
+          "rest_sec": 150
+        }
+      },
+      {
+        "exercise": "Bent-Over Row",
+        "sets": 3,
+        "target": {
+          "reps": 8,
+          "rest_sec": 120
+        }
+      },
+      {
+        "exercise": "Seated Cable Row",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 90
+        }
+      },
+      {
+        "exercise": "Face Pull",
+        "sets": 3,
+        "target": {
+          "reps": 15,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Barbell Curl",
+        "sets": 3,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000005",
+    "name": "Leg Day",
+    "description": "Thighs, hips and calves. The third day of a push, pull and legs split.",
+    "planned_duration_min": 65,
+    "exercises": [
+      {
+        "exercise": "Back Squat",
+        "sets": 4,
+        "target": {
+          "reps": 6,
+          "rest_sec": 180
+        }
+      },
+      {
+        "exercise": "Romanian Deadlift",
+        "sets": 3,
+        "target": {
+          "reps": 8,
+          "rest_sec": 120
+        }
+      },
+      {
+        "exercise": "Leg Press",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 120
+        }
+      },
+      {
+        "exercise": "Leg Curl",
+        "sets": 3,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Standing Calf Raise",
+        "sets": 4,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000006",
+    "name": "Upper Body",
+    "description": "Pushes and pulls in turn. Use it with Lower Body for two or four days a week.",
+    "planned_duration_min": 55,
+    "exercises": [
+      {
+        "exercise": "Bench Press",
+        "sets": 4,
+        "target": {
+          "reps": 8,
+          "rest_sec": 120
+        }
+      },
+      {
+        "exercise": "Bent-Over Row",
+        "sets": 4,
+        "target": {
+          "reps": 8,
+          "rest_sec": 120
+        }
+      },
+      {
+        "exercise": "Dumbbell Shoulder Press",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 90
+        }
+      },
+      {
+        "exercise": "Lat Pulldown",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 90
+        }
+      },
+      {
+        "exercise": "Hammer Curl",
+        "sets": 2,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Skull Crusher",
+        "sets": 2,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000007",
+    "name": "Lower Body",
+    "description": "Use it with Upper Body for two or four days a week.",
+    "planned_duration_min": 55,
+    "exercises": [
+      {
+        "exercise": "Front Squat",
+        "sets": 4,
+        "target": {
+          "reps": 8,
+          "rest_sec": 150
+        }
+      },
+      {
+        "exercise": "Hip Thrust",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 120
+        }
+      },
+      {
+        "exercise": "Bulgarian Split Squat",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 90
+        }
+      },
+      {
+        "exercise": "Leg Extension",
+        "sets": 3,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Hanging Leg Raise",
+        "sets": 3,
+        "target": {
+          "reps": 12,
+          "rest_sec": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000008",
+    "name": "10×10 Volume Squat",
+    "description": "German Volume Training: ten sets of ten with one weight, about 60% of what you can lift once. Stop when your form goes.",
+    "planned_duration_min": 50,
+    "exercises": [
+      {
+        "exercise": "Back Squat",
+        "sets": 10,
+        "target": {
+          "reps": 10,
+          "rest_sec": 90
+        }
+      },
+      {
+        "exercise": "Leg Curl",
+        "sets": 3,
+        "target": {
+          "reps": 10,
+          "rest_sec": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000009",
+    "name": "Full Body Without Equipment",
+    "description": "Three rounds of basic movements for beginners and for travelling. Rest two minutes between rounds.",
+    "planned_duration_min": 35,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 3,
+        "rest_sec": 30,
+        "round_rest_sec": 120
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Bodyweight Squat",
+        "block": 1,
+        "target": {
+          "reps": 15
+        }
+      },
+      {
+        "exercise": "Push-Up",
+        "block": 1,
+        "target": {
+          "reps": 10
+        }
+      },
+      {
+        "exercise": "Glute Bridge",
+        "block": 1,
+        "target": {
+          "reps": 15
+        }
+      },
+      {
+        "exercise": "Plank",
+        "block": 1,
+        "target": {
+          "duration_sec": 30
+        }
+      },
+      {
+        "exercise": "Bird Dog",
+        "block": 1,
+        "target": {
+          "reps": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000010",
+    "name": "Kettlebell Swings and Get-Ups",
+    "description": "Ten sets of ten swings, then ten single get-ups, changing sides each time.",
+    "planned_duration_min": 35,
+    "exercises": [
+      {
+        "exercise": "Kettlebell Swing",
+        "sets": 10,
+        "target": {
+          "reps": 10,
+          "rest_sec": 30
+        }
+      },
+      {
+        "exercise": "Turkish Get-Up",
+        "sets": 10,
+        "target": {
+          "reps": 1,
+          "rest_sec": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000011",
+    "name": "Core Stability Circuit",
+    "description": "Curl up, side plank and bird dog: three movements that train the trunk without bending the back much.",
+    "planned_duration_min": 20,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 4,
+        "rest_sec": 15,
+        "round_rest_sec": 45
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Crunch",
+        "block": 1,
+        "target": {
+          "reps": 10
+        }
+      },
+      {
+        "exercise": "Side Plank",
+        "block": 1,
+        "target": {
+          "duration_sec": 30
+        }
+      },
+      {
+        "exercise": "Bird Dog",
+        "block": 1,
+        "target": {
+          "reps": 10
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000012",
+    "name": "Mobility Flow",
+    "description": "An easy flow for the hips, back and shoulders. Good on a rest day or before training.",
+    "planned_duration_min": 20,
+    "exercises": [
+      {
+        "exercise": "Cat-Cow",
+        "sets": 1,
+        "target": {
+          "reps": 10
+        }
+      },
+      {
+        "exercise": "World's Greatest Stretch",
+        "sets": 2,
+        "target": {
+          "duration_sec": 45
+        }
+      },
+      {
+        "exercise": "90/90 Hip Switch",
+        "sets": 2,
+        "target": {
+          "reps": 10
+        }
+      },
+      {
+        "exercise": "Thoracic Rotation",
+        "sets": 2,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Hip CARs",
+        "sets": 1,
+        "target": {
+          "reps": 5
+        }
+      },
+      {
+        "exercise": "Shoulder CARs",
+        "sets": 1,
+        "target": {
+          "reps": 5
+        }
+      },
+      {
+        "exercise": "Ankle CARs",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Couch Stretch",
+        "sets": 2,
+        "target": {
+          "duration_sec": 60
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000013",
+    "name": "Easy Run",
+    "description": "Easy enough to talk in full sentences. Most of a runner's weekly time should feel like this.",
+    "planned_duration_min": 40,
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 2400,
+          "rpe": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000014",
+    "name": "Easy Ride",
+    "description": "Easy enough to talk in full sentences.",
+    "planned_duration_min": 60,
+    "exercises": [
+      {
+        "exercise": "Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 3600,
+          "rpe": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000015",
+    "name": "Easy Swim",
+    "description": "Relaxed lengths with short breaks. Breathe calmly.",
+    "planned_duration_min": 35,
+    "exercises": [
+      {
+        "exercise": "Swim Freestyle",
+        "sets": 1,
+        "target": {
+          "distance_m": 200,
+          "rpe": 2,
+          "rest_sec": 30
+        }
+      },
+      {
+        "exercise": "Swim Freestyle",
+        "sets": 5,
+        "target": {
+          "distance_m": 200,
+          "rpe": 3,
+          "rest_sec": 30
+        }
+      },
+      {
+        "exercise": "Swim Backstroke",
+        "sets": 1,
+        "target": {
+          "distance_m": 100,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000016",
+    "name": "Long Run",
+    "description": "Steady and easy. Keep it below a third of your weekly distance, and no longer than two and a half hours.",
+    "planned_duration_min": 90,
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 5400,
+          "rpe": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000017",
+    "name": "Long Ride",
+    "description": "Steady and easy. Eat and drink from the first hour on.",
+    "planned_duration_min": 180,
+    "exercises": [
+      {
+        "exercise": "Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 10800,
+          "rpe": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000018",
+    "name": "Tempo Run",
+    "description": "20 minutes at an effort you could hold for about an hour: comfortably hard.",
+    "planned_duration_min": 45,
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 900,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 1200,
+          "rpe": 7
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000019",
+    "name": "Cruise Intervals",
+    "description": "The tempo effort in five parts of five minutes, with one minute of easy jogging after each.",
+    "planned_duration_min": 55,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 5,
+        "work_sec": 300,
+        "rest_sec": 60
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 900,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Run",
+        "block": 1,
+        "target": {
+          "rpe": 7
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000020",
+    "name": "Interval Run 400 m",
+    "description": "Eight times 400 m at about 5 km race effort. Rest 90 seconds.",
+    "planned_duration_min": 50,
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 900,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Track Run",
+        "sets": 8,
+        "target": {
+          "distance_m": 400,
+          "rpe": 8,
+          "rest_sec": 90
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000021",
+    "name": "Norwegian 4×4",
+    "description": "Four times four minutes hard, at 85 to 95% of your highest heart rate, with three minutes easy after each. Works for running, cycling and rowing: swap the exercise.",
+    "planned_duration_min": 40,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 4,
+        "work_sec": 240,
+        "rest_sec": 180
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Run",
+        "block": 1,
+        "target": {
+          "rpe": 9
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000022",
+    "name": "30/15 Ride",
+    "description": "Three series of 13 times 30 seconds hard and 15 seconds easy, with three minutes easy between the series.",
+    "planned_duration_min": 60,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 13,
+        "work_sec": 30,
+        "rest_sec": 15
+      },
+      {
+        "ref": 2,
+        "kind": "interval",
+        "rounds": 13,
+        "work_sec": 30,
+        "rest_sec": 15
+      },
+      {
+        "ref": 3,
+        "kind": "interval",
+        "rounds": 13,
+        "work_sec": 30,
+        "rest_sec": 15
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 1200,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "block": 1,
+        "target": {
+          "rpe": 9
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 180,
+          "rpe": 2
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "block": 2,
+        "target": {
+          "rpe": 9
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 180,
+          "rpe": 2
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "block": 3,
+        "target": {
+          "rpe": 9
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000023",
+    "name": "10×1 Minute Ride",
+    "description": "Ten times one minute hard, at about 90% of your highest heart rate, with one minute easy after each.",
+    "planned_duration_min": 30,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 10,
+        "work_sec": 60,
+        "rest_sec": 60
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000024",
+    "name": "Sprint Interval Ride",
+    "description": "Six times 30 seconds as hard as you can, with four minutes very easy after each. Very demanding: start with four, and only when you are healthy and rested.",
+    "planned_duration_min": 35,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 6,
+        "work_sec": 30,
+        "rest_sec": 240
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "block": 1,
+        "target": {
+          "rpe": 10
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 180,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000025",
+    "name": "Hill Repeats",
+    "description": "Eight times one minute uphill, strong but even. Jog back down.",
+    "planned_duration_min": 45,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 60,
+        "rest_sec": 120
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 900,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Uphill Run",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000026",
+    "name": "Fartlek Run",
+    "description": "Speed play: run faster whenever you like, to the next tree or corner, then easy again. The repeats here are only a suggestion.",
+    "planned_duration_min": 40,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 60,
+        "rest_sec": 90
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Run",
+        "block": 1,
+        "target": {
+          "rpe": 7
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000027",
+    "name": "Swim Intervals 10×100 m",
+    "description": "Ten times 100 m at an even, strong pace. Rest 20 seconds.",
+    "planned_duration_min": 45,
+    "exercises": [
+      {
+        "exercise": "Swim Freestyle",
+        "sets": 1,
+        "target": {
+          "distance_m": 300,
+          "rpe": 3,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Swim Kick",
+        "sets": 4,
+        "target": {
+          "distance_m": 50,
+          "rpe": 4,
+          "rest_sec": 20
+        }
+      },
+      {
+        "exercise": "Swim Freestyle",
+        "sets": 10,
+        "target": {
+          "distance_m": 100,
+          "rpe": 7,
+          "rest_sec": 20
+        }
+      },
+      {
+        "exercise": "Swim Freestyle",
+        "sets": 1,
+        "target": {
+          "distance_m": 200,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000028",
+    "name": "Rowing Intervals 8×500 m",
+    "description": "Eight times 500 m, each at the same pace. Rest three and a half minutes.",
+    "planned_duration_min": 50,
+    "exercises": [
+      {
+        "exercise": "Indoor Row",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Indoor Row",
+        "sets": 8,
+        "target": {
+          "distance_m": 500,
+          "rpe": 8,
+          "rest_sec": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000029",
+    "name": "Tabata Ride",
+    "description": "20 seconds as hard as you can, 10 seconds of rest, eight rounds. This is the original form, on a bike. Warm up well.",
+    "planned_duration_min": 15,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 20,
+        "rest_sec": 10
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "block": 1,
+        "target": {
+          "rpe": 10
+        }
+      },
+      {
+        "exercise": "Indoor Cycle",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000030",
+    "name": "Tabata Row",
+    "description": "20 seconds as hard as you can, 10 seconds of rest, eight rounds. Warm up well.",
+    "planned_duration_min": 15,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 20,
+        "rest_sec": 10
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Indoor Row",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Indoor Row",
+        "block": 1,
+        "target": {
+          "rpe": 10
+        }
+      },
+      {
+        "exercise": "Indoor Row",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300,
+          "rpe": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000031",
+    "name": "Tabata Squats",
+    "description": "20 seconds as hard as you can, 10 seconds of rest, eight rounds. Count the repetitions of your weakest round.",
+    "planned_duration_min": 10,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 20,
+        "rest_sec": 10
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Bodyweight Squat",
+        "sets": 1,
+        "target": {
+          "reps": 20,
+          "rpe": 3,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Bodyweight Squat",
+        "block": 1,
+        "target": {
+          "rpe": 9
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000032",
+    "name": "Tabata Full Body",
+    "description": "20 seconds as hard as you can, 10 seconds of rest, eight rounds. Then one minute of rest and the next exercise.",
+    "planned_duration_min": 25,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 20,
+        "rest_sec": 10
+      },
+      {
+        "ref": 2,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 20,
+        "rest_sec": 10
+      },
+      {
+        "ref": 3,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 20,
+        "rest_sec": 10
+      },
+      {
+        "ref": 4,
+        "kind": "interval",
+        "rounds": 8,
+        "work_sec": 20,
+        "rest_sec": 10
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Jumping Jack",
+        "sets": 1,
+        "target": {
+          "duration_sec": 120,
+          "rpe": 3,
+          "rest_sec": 60
+        }
+      },
+      {
+        "exercise": "Push-Up",
+        "block": 1,
+        "target": {
+          "rpe": 9
+        }
+      },
+      {
+        "exercise": "Bodyweight Squat",
+        "block": 2,
+        "target": {
+          "rpe": 9
+        }
+      },
+      {
+        "exercise": "Mountain Climber",
+        "block": 3,
+        "target": {
+          "rpe": 9
+        }
+      },
+      {
+        "exercise": "Burpee",
+        "block": 4,
+        "target": {
+          "rpe": 9
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000033",
+    "name": "7-Minute Workout",
+    "description": "Twelve exercises with your own body weight, a chair and a wall: 30 seconds each and 10 seconds to change. Repeat it two or three times for a longer session.",
+    "planned_duration_min": 10,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "interval",
+        "rounds": 1,
+        "work_sec": 30,
+        "rest_sec": 10
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Jumping Jack",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Wall Sit",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Push-Up",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Crunch",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Step-Up",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Bodyweight Squat",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Chair Dip",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Plank",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "High Knees",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Walking Lunge",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Push-Up with Rotation",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      },
+      {
+        "exercise": "Side Plank",
+        "block": 1,
+        "target": {
+          "rpe": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000034",
+    "name": "Hyrox Race Simulation",
+    "description": "The full race: eight times a 1 km run and one station. Loads in the Open division, women / men: sled push 102 / 152 kg and sled pull 78 / 103 kg with the sled, carry 2 × 16 / 24 kg, sandbag 10 / 20 kg, wall ball 4 / 6 kg.",
+    "planned_duration_min": 90,
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Ski Erg",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Sled Push",
+        "sets": 1,
+        "target": {
+          "distance_m": 50
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Sled Pull",
+        "sets": 1,
+        "target": {
+          "distance_m": 50
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Burpee Broad Jump",
+        "sets": 1,
+        "target": {
+          "distance_m": 80
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Indoor Row",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Farmer's Carry",
+        "sets": 1,
+        "target": {
+          "distance_m": 200
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Sandbag Lunge",
+        "sets": 1,
+        "target": {
+          "distance_m": 100
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Wall Ball Shot",
+        "sets": 1,
+        "target": {
+          "reps": 100
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000035",
+    "name": "Hyrox Half Simulation",
+    "description": "Half of every distance, in race order. Loads in the Open division, women / men: sled push 102 / 152 kg and sled pull 78 / 103 kg with the sled, carry 2 × 16 / 24 kg, sandbag 10 / 20 kg, wall ball 4 / 6 kg.",
+    "planned_duration_min": 50,
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Ski Erg",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Sled Push",
+        "sets": 1,
+        "target": {
+          "distance_m": 25
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Sled Pull",
+        "sets": 1,
+        "target": {
+          "distance_m": 25
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Burpee Broad Jump",
+        "sets": 1,
+        "target": {
+          "distance_m": 40
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Indoor Row",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Farmer's Carry",
+        "sets": 1,
+        "target": {
+          "distance_m": 100
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Sandbag Lunge",
+        "sets": 1,
+        "target": {
+          "distance_m": 50
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 500
+        }
+      },
+      {
+        "exercise": "Wall Ball Shot",
+        "sets": 1,
+        "target": {
+          "reps": 50
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000036",
+    "name": "Hyrox Running on Tired Legs",
+    "description": "Four rounds: 1 km at race effort, then straight into the sled and wall balls. Loads in the Open division, women / men: sled push 102 / 152 kg and sled pull 78 / 103 kg with the sled, carry 2 × 16 / 24 kg, sandbag 10 / 20 kg, wall ball 4 / 6 kg.",
+    "planned_duration_min": 50,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 4,
+        "round_rest_sec": 90
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "duration_sec": 600,
+          "rpe": 3
+        }
+      },
+      {
+        "exercise": "Run",
+        "block": 1,
+        "target": {
+          "distance_m": 1000,
+          "rpe": 7
+        }
+      },
+      {
+        "exercise": "Sled Push",
+        "block": 1,
+        "target": {
+          "distance_m": 25
+        }
+      },
+      {
+        "exercise": "Wall Ball Shot",
+        "block": 1,
+        "target": {
+          "reps": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000037",
+    "name": "Murph",
+    "description": "A CrossFit benchmark. For time, in memory of Lt. Michael Murphy. 100 pull-ups, 200 push-ups and 300 squats between two runs of a mile, here split into 20 rounds. Experienced athletes wear a vest of 9 kg (14 lb for women: 6 kg).",
+    "planned_duration_min": 60,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 20
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1609
+        }
+      },
+      {
+        "exercise": "Pull-Up",
+        "block": 1,
+        "target": {
+          "reps": 5
+        }
+      },
+      {
+        "exercise": "Push-Up",
+        "block": 1,
+        "target": {
+          "reps": 10
+        }
+      },
+      {
+        "exercise": "Bodyweight Squat",
+        "block": 1,
+        "target": {
+          "reps": 15
+        }
+      },
+      {
+        "exercise": "Run",
+        "sets": 1,
+        "target": {
+          "distance_m": 1609
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000038",
+    "name": "Cindy",
+    "description": "A CrossFit benchmark. As many rounds as you can in 20 minutes. 15 rounds are planned here: stop early or add more.",
+    "planned_duration_min": 25,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 15
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Pull-Up",
+        "block": 1,
+        "target": {
+          "reps": 5
+        }
+      },
+      {
+        "exercise": "Push-Up",
+        "block": 1,
+        "target": {
+          "reps": 10
+        }
+      },
+      {
+        "exercise": "Bodyweight Squat",
+        "block": 1,
+        "target": {
+          "reps": 15
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000039",
+    "name": "Fran",
+    "description": "A CrossFit benchmark. 21, 15 and 9 repetitions for time. Thruster: 29 kg for women, 43 kg for men. Warm up first.",
+    "planned_duration_min": 15,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 3
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Thruster",
+        "block": 1,
+        "targets": [
+          {
+            "reps": 21
+          },
+          {
+            "reps": 15
+          },
+          {
+            "reps": 9
+          }
+        ]
+      },
+      {
+        "exercise": "Pull-Up",
+        "block": 1,
+        "targets": [
+          {
+            "reps": 21
+          },
+          {
+            "reps": 15
+          },
+          {
+            "reps": 9
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000040",
+    "name": "Helen",
+    "description": "A CrossFit benchmark. Three rounds for time. Kettlebell: 16 kg for women, 24 kg for men.",
+    "planned_duration_min": 20,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 3
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Run",
+        "block": 1,
+        "target": {
+          "distance_m": 400
+        }
+      },
+      {
+        "exercise": "Kettlebell Swing",
+        "block": 1,
+        "target": {
+          "reps": 21
+        }
+      },
+      {
+        "exercise": "Pull-Up",
+        "block": 1,
+        "target": {
+          "reps": 12
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000041",
+    "name": "Annie",
+    "description": "A CrossFit benchmark. 50, 40, 30, 20 and 10 repetitions for time.",
+    "planned_duration_min": 15,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 5
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Double-Under",
+        "block": 1,
+        "targets": [
+          {
+            "reps": 50
+          },
+          {
+            "reps": 40
+          },
+          {
+            "reps": 30
+          },
+          {
+            "reps": 20
+          },
+          {
+            "reps": 10
+          }
+        ]
+      },
+      {
+        "exercise": "Sit-Up",
+        "block": 1,
+        "targets": [
+          {
+            "reps": 50
+          },
+          {
+            "reps": 40
+          },
+          {
+            "reps": 30
+          },
+          {
+            "reps": 20
+          },
+          {
+            "reps": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000042",
+    "name": "Angie",
+    "description": "A CrossFit benchmark. For time. Finish all repetitions of one exercise before the next.",
+    "planned_duration_min": 30,
+    "exercises": [
+      {
+        "exercise": "Pull-Up",
+        "sets": 1,
+        "target": {
+          "reps": 100
+        }
+      },
+      {
+        "exercise": "Push-Up",
+        "sets": 1,
+        "target": {
+          "reps": 100
+        }
+      },
+      {
+        "exercise": "Sit-Up",
+        "sets": 1,
+        "target": {
+          "reps": 100
+        }
+      },
+      {
+        "exercise": "Bodyweight Squat",
+        "sets": 1,
+        "target": {
+          "reps": 100
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000043",
+    "name": "Grace",
+    "description": "A CrossFit benchmark. 30 clean and jerks for time: 43 kg for women, 61 kg for men. Only with good technique.",
+    "planned_duration_min": 15,
+    "exercises": [
+      {
+        "exercise": "Clean and Jerk",
+        "sets": 1,
+        "target": {
+          "reps": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000044",
+    "name": "Karen",
+    "description": "A CrossFit benchmark. 150 wall balls for time: 6 kg for women, 9 kg for men.",
+    "planned_duration_min": 15,
+    "exercises": [
+      {
+        "exercise": "Wall Ball Shot",
+        "sets": 1,
+        "target": {
+          "reps": 150
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000045",
+    "name": "Jackie",
+    "description": "A CrossFit benchmark. For time. Thruster: 16 kg for women, 20 kg for men.",
+    "planned_duration_min": 20,
+    "exercises": [
+      {
+        "exercise": "Indoor Row",
+        "sets": 1,
+        "target": {
+          "distance_m": 1000
+        }
+      },
+      {
+        "exercise": "Thruster",
+        "sets": 1,
+        "target": {
+          "reps": 50
+        }
+      },
+      {
+        "exercise": "Pull-Up",
+        "sets": 1,
+        "target": {
+          "reps": 30
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000046",
+    "name": "Sun Salutation A",
+    "description": "Five rounds of the Ashtanga sequence. Each movement takes one breath; stay five breaths in Downward-Facing Dog.",
+    "planned_duration_min": 10,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 5
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Mountain Pose",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Standing Forward Fold",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Low Plank",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Upward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Downward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 25
+        }
+      },
+      {
+        "exercise": "Standing Forward Fold",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Mountain Pose",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000047",
+    "name": "Sun Salutation B",
+    "description": "Five rounds of the longer sequence, with Chair Pose and Warrior I on each side. Warm up with Sun Salutation A.",
+    "planned_duration_min": 15,
+    "blocks": [
+      {
+        "ref": 1,
+        "kind": "circuit",
+        "rounds": 5
+      }
+    ],
+    "exercises": [
+      {
+        "exercise": "Chair Pose",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Standing Forward Fold",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Low Plank",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Upward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Downward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Warrior I",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Low Plank",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Upward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Downward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Warrior I",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Low Plank",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Upward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Downward-Facing Dog",
+        "block": 1,
+        "target": {
+          "duration_sec": 25
+        }
+      },
+      {
+        "exercise": "Standing Forward Fold",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Chair Pose",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      },
+      {
+        "exercise": "Mountain Pose",
+        "block": 1,
+        "target": {
+          "duration_sec": 5
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000048",
+    "name": "Yoga Nidra",
+    "description": "Lie down, get warm and let your attention travel through the body. You don't have to do anything.",
+    "planned_duration_min": 30,
+    "exercises": [
+      {
+        "exercise": "Corpse Pose",
+        "sets": 1,
+        "target": {
+          "duration_sec": 180
+        }
+      },
+      {
+        "exercise": "Diaphragmatic Breathing",
+        "sets": 1,
+        "target": {
+          "duration_sec": 300
+        }
+      },
+      {
+        "exercise": "Body Scan",
+        "sets": 1,
+        "target": {
+          "duration_sec": 1080
+        }
+      },
+      {
+        "exercise": "Corpse Pose",
+        "sets": 1,
+        "target": {
+          "duration_sec": 240
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000049",
+    "name": "Eight Brocades Qigong",
+    "description": "Ba Duan Jin: eight calm movements, each about eight times, after a few minutes of standing still.",
+    "planned_duration_min": 20,
+    "exercises": [
+      {
+        "exercise": "Standing Like a Tree",
+        "sets": 1,
+        "target": {
+          "duration_sec": 180
+        }
+      },
+      {
+        "exercise": "Two Hands Hold Up the Heavens",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Drawing the Bow",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Separate Heaven and Earth",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Wise Owl Gazes Backward",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Sway the Head and Shake the Tail",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Two Hands Hold the Feet",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Clench the Fists",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      },
+      {
+        "exercise": "Bouncing on the Toes",
+        "sets": 1,
+        "target": {
+          "reps": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "f0700000-0000-4000-8000-000000000050",
+    "name": "Tai Chi Flow",
+    "description": "Movements of the 24 form for practice, slowly and on both sides. This isn't the whole form.",
+    "planned_duration_min": 20,
+    "exercises": [
+      {
+        "exercise": "Standing Like a Tree",
+        "sets": 1,
+        "target": {
+          "duration_sec": 120
+        }
+      },
+      {
+        "exercise": "Part the Wild Horse's Mane",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "White Crane Spreads Its Wings",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Brush Knee",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Play the Lute",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Repulse the Monkey",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Grasp the Sparrow's Tail",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Single Whip",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Cloud Hands",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Golden Rooster Stands on One Leg",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      },
+      {
+        "exercise": "Fair Lady Works the Shuttles",
+        "sets": 1,
+        "target": {
+          "reps": 6
+        }
+      }
+    ]
+  }
+]

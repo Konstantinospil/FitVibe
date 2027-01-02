@@ -68,7 +68,17 @@ const mockDb = jest.mocked(db);
 describe("Exercise Service", () => {
   const userId = "user-123";
   const exerciseId = "exercise-123";
-  const typeCode = "strength";
+  const definition = {
+    measure: "repetition",
+    main_vibe: "strength",
+    second_vibe: null,
+    main_body_part: null,
+    auxiliary_body_part: null,
+    equipment: [],
+    distance_profile: null,
+    description_en: null,
+    description_de: null,
+  } satisfies Partial<Exercise>;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -113,10 +123,9 @@ describe("Exercise Service", () => {
     const mockExercise: Exercise = {
       id: exerciseId,
       name: "Test Exercise",
-      type_code: typeCode,
+      ...definition,
       owner_id: userId,
       is_public: false,
-      tags: [],
       archived_at: null,
     };
 
@@ -187,27 +196,22 @@ describe("Exercise Service", () => {
   describe("createOne", () => {
     const validDto: CreateExerciseDTO = {
       name: "Test Exercise",
-      type_code: typeCode,
+      ...definition,
     };
 
     it("should create exercise successfully", async () => {
       const mockCreated: Exercise = {
         id: exerciseId,
         name: "Test Exercise",
-        type_code: typeCode,
+        ...definition,
         owner_id: userId,
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
-      // Configure mocks: type exists, name is unique
+      // Configure mocks: name is unique
       // Ensure builders exist by calling db() first
-      mockDb("exercise_types");
       mockDb("exercises");
-      if (queryBuilders["exercise_types"]) {
-        queryBuilders["exercise_types"].first.mockResolvedValue({ code: typeCode });
-      }
       if (queryBuilders["exercises"]) {
         queryBuilders["exercises"].first.mockResolvedValue(null); // No duplicate
       }
@@ -221,26 +225,9 @@ describe("Exercise Service", () => {
       expect(mockExerciseRepo.createExercise).toHaveBeenCalled();
     });
 
-    it("should throw error when type does not exist", async () => {
-      // Configure mock: type does not exist
-      mockDb("exercise_types");
-      if (queryBuilders["exercise_types"]) {
-        queryBuilders["exercise_types"].first.mockResolvedValue(null);
-      }
-
-      await expect(exerciseService.createOne(userId, validDto)).rejects.toThrow(HttpError);
-      await expect(exerciseService.createOne(userId, validDto)).rejects.toThrow(
-        "EXERCISE_INVALID_TYPE",
-      );
-    });
-
     it("should throw error when name is duplicate", async () => {
-      // Configure mocks: type exists, but name is duplicate
-      mockDb("exercise_types");
+      // Configure mocks: name is duplicate
       mockDb("exercises");
-      if (queryBuilders["exercise_types"]) {
-        queryBuilders["exercise_types"].first.mockResolvedValue({ code: typeCode });
-      }
       if (queryBuilders["exercises"]) {
         queryBuilders["exercises"].first.mockResolvedValue({ id: "existing-exercise" });
       }
@@ -272,38 +259,29 @@ describe("Exercise Service", () => {
       await expect(exerciseService.createOne(userId, dtoWithNullOwner)).rejects.toThrow(HttpError);
     });
 
-    it("should sanitize tags", async () => {
-      const dtoWithTags: CreateExerciseDTO = {
-        ...validDto,
-        tags: ["  TAG1  ", "tag2", "TAG1", "  "],
-      };
-
-      const mockCreated: Exercise = {
-        id: exerciseId,
-        name: "Test Exercise",
-        type_code: typeCode,
-        owner_id: userId,
-        is_public: false,
-        tags: ["tag1", "tag2"],
-        archived_at: null,
-      };
-
-      // Configure mocks: type exists, name is unique
-      mockDb("exercise_types");
+    it("keeps each piece of equipment once", async () => {
       mockDb("exercises");
-      if (queryBuilders["exercise_types"]) {
-        queryBuilders["exercise_types"].first.mockResolvedValue({ code: typeCode });
-      }
-      if (queryBuilders["exercises"]) {
-        queryBuilders["exercises"].first.mockResolvedValue(null);
-      }
+      queryBuilders["exercises"].first.mockResolvedValue(null);
+      mockExerciseRepo.getExercise.mockResolvedValue({ id: exerciseId } as Exercise);
+      await exerciseService.createOne(userId, {
+        ...validDto,
+        equipment: ["bench", "barbell", "bench"],
+      });
+      expect(mockExerciseRepo.createExercise).toHaveBeenCalledWith(
+        expect.objectContaining({ equipment: ["bench", "barbell"] }),
+      );
+    });
 
-      mockExerciseRepo.createExercise.mockResolvedValue(undefined);
-      mockExerciseRepo.getExercise.mockResolvedValue(mockCreated);
-
-      const result = await exerciseService.createOne(userId, dtoWithTags);
-
-      expect(result.tags).toEqual(["tag1", "tag2"]);
+    it.each([
+      { second_vibe: "strength" },
+      { main_body_part: "legs", auxiliary_body_part: "legs" },
+    ] as const)("refuses a second value that repeats the main one: %j", async (repeated) => {
+      mockDb("exercises");
+      queryBuilders["exercises"].first.mockResolvedValue(null);
+      await expect(
+        exerciseService.createOne(userId, { ...validDto, ...repeated }),
+      ).rejects.toMatchObject({ status: 422, code: "EXERCISE_SECOND_EQUALS_MAIN" });
+      expect(mockExerciseRepo.createExercise).not.toHaveBeenCalled();
     });
 
     it("should allow admin to create exercise for other user", async () => {
@@ -315,19 +293,14 @@ describe("Exercise Service", () => {
       const mockCreated: Exercise = {
         id: exerciseId,
         name: "Test Exercise",
-        type_code: typeCode,
+        ...definition,
         owner_id: "other-user",
         is_public: false,
-        tags: [],
         archived_at: null,
       };
 
-      // Configure mocks: type exists, name is unique
-      mockDb("exercise_types");
+      // Configure mocks: name is unique
       mockDb("exercises");
-      if (queryBuilders["exercise_types"]) {
-        queryBuilders["exercise_types"].first.mockResolvedValue({ code: typeCode });
-      }
       if (queryBuilders["exercises"]) {
         queryBuilders["exercises"].first.mockResolvedValue(null);
       }
@@ -345,10 +318,9 @@ describe("Exercise Service", () => {
     const existingExercise: Exercise = {
       id: exerciseId,
       name: "Existing Exercise",
-      type_code: typeCode,
+      ...definition,
       owner_id: userId,
       is_public: false,
-      tags: [],
       archived_at: null,
     };
 
@@ -402,22 +374,26 @@ describe("Exercise Service", () => {
       ).rejects.toThrow("EXERCISE_FORBIDDEN");
     });
 
-    it("should validate type exists when updating type_code", async () => {
-      const updateDto: UpdateExerciseDTO = {
-        type_code: "invalid-type",
-      };
-
+    it.each([
+      { measure: "duration", used: true, saved: false },
+      { measure: "duration", used: false, saved: true },
+      { measure: "repetition", used: true, saved: true },
+    ] as const)("changes how it is measured only before it is used: %j", async (example) => {
       mockExerciseRepo.getExerciseRaw.mockResolvedValue(existingExercise);
+      mockExerciseRepo.isExerciseUsed.mockResolvedValue(example.used);
+      mockExerciseRepo.updateExercise.mockResolvedValue(1);
+      mockExerciseRepo.getExercise.mockResolvedValue(existingExercise);
+      const change = exerciseService.updateOne(exerciseId, userId, { measure: example.measure });
+      await (example.saved
+        ? expect(change).resolves.toEqual(existingExercise)
+        : expect(change).rejects.toMatchObject({ status: 409, code: "EXERCISE_MEASURE_IN_USE" }));
+    });
 
-      // Configure mock: type does not exist
-      mockDb("exercise_types");
-      if (queryBuilders["exercise_types"]) {
-        queryBuilders["exercise_types"].first.mockResolvedValue(null);
-      }
-
-      await expect(exerciseService.updateOne(exerciseId, userId, updateDto)).rejects.toThrow(
-        HttpError,
-      );
+    it("compares a new second Vibe with the stored main one", async () => {
+      mockExerciseRepo.getExerciseRaw.mockResolvedValue(existingExercise);
+      await expect(
+        exerciseService.updateOne(exerciseId, userId, { second_vibe: "strength" }),
+      ).rejects.toMatchObject({ status: 422 });
     });
 
     it("should validate name uniqueness when updating name", async () => {
@@ -446,10 +422,9 @@ describe("Exercise Service", () => {
     const existingExercise: Exercise = {
       id: exerciseId,
       name: "Existing Exercise",
-      type_code: typeCode,
+      ...definition,
       owner_id: userId,
       is_public: false,
-      tags: [],
       archived_at: null,
     };
 

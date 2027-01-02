@@ -12,8 +12,11 @@ import {
   getUnpublishedChanges,
   listLegalPublications,
   publishLegalDocument,
+  restructureLegalDraft,
+  undoLegalDraftChange,
   updateLegalDraft,
 } from "./legal.service.js";
+import type { LegalStructureChange } from "./legal.structure.js";
 import type { LegalDocumentType, PublishLegalDocumentInput } from "./legal.types.js";
 
 function parseDocumentType(value: string): LegalDocumentType {
@@ -73,14 +76,34 @@ export async function getUnpublishedChangesHandler(_req: Request, res: Response)
 }
 
 export async function getLegalDraftHandler(req: Request, res: Response): Promise<void> {
-  res.json({ passages: await getLegalDraft(...parseDraft(req)) });
+  res.json(await getLegalDraft(...parseDraft(req)));
 }
 
-export async function updateLegalDraftHandler(req: Request, res: Response): Promise<void> {
+function signedInUser(req: Request): string {
   if (!req.user?.sub) {
     throw new HttpError(401, "UNAUTHENTICATED", "UNAUTHENTICATED");
   }
-  const passage = req.body as { path: string; value: string };
-  await updateLegalDraft(...parseDraft(req), passage, req.user.sub);
+  return req.user.sub;
+}
+
+export async function updateLegalDraftHandler(req: Request, res: Response): Promise<void> {
+  const userId = signedInUser(req);
+  const passage = req.body as { path: string; value: string; revision: number };
+  await updateLegalDraft(...parseDraft(req), passage, userId);
+  res.status(204).send();
+}
+
+export async function restructureLegalDraftHandler(req: Request, res: Response): Promise<void> {
+  const userId = signedInUser(req);
+  const documentType = parseDocumentType(readRouteParam(req.params.documentType, "documentType"));
+  const change = req.body as LegalStructureChange & { revision: number };
+  res.json(await restructureLegalDraft(documentType, change, userId));
+}
+
+export async function undoLegalDraftHandler(req: Request, res: Response): Promise<void> {
+  const userId = signedInUser(req);
+  const documentType = parseDocumentType(readRouteParam(req.params.documentType, "documentType"));
+  const { revision } = req.body as { revision: number };
+  await undoLegalDraftChange(documentType, revision, userId);
   res.status(204).send();
 }

@@ -16,6 +16,7 @@ import { PasswordStrengthFeedback } from "../components/PasswordStrengthFeedback
 import { FormFeedback, FormStack } from "../components/composites/FormStack";
 import { StatusPanel } from "../components/composites/StatusPanel";
 import { ImageFilePicker } from "../components/composites/ImageFilePicker";
+import { UnitField } from "../components/composites/UnitField";
 import { readImagePreview, type ImageFileProblem } from "../lib/media/imageFile";
 import {
   completeRegistration,
@@ -25,11 +26,27 @@ import {
 } from "../services/api";
 import { useRequiredFieldValidation } from "../hooks/useRequiredFieldValidation";
 import { ACCOUNT_LIMITS } from "../config/account";
+import {
+  bodyWeightFieldUnits,
+  bodyWeightKg,
+  bodyWeightText,
+  bodyWeightUnitLabel,
+  formatBodyWeight,
+  type BodyWeightUnit,
+} from "../lib/units/bodyWeight";
+import { formatHeight, heightCm, heightText, heightUnits } from "../lib/units/height";
+import { loadUnitFor, type MeasurementSystem } from "../lib/units/load";
 import { dateOfBirthBounds, isDateOfBirthInRange } from "../lib/account/dateOfBirth";
 
 const AVATAR_PROBLEM_KEYS: Record<ImageFileProblem, string> = {
   invalidType: "auth.register.avatarInvalidType",
   tooLarge: "auth.register.avatarTooLarge",
+};
+
+/** Body weight units per system; the first is the default (ADR-087). */
+const SYSTEM_WEIGHT_UNITS: Record<MeasurementSystem, readonly BodyWeightUnit[]> = {
+  metric: ["kg"],
+  imperial: ["lb", "st"],
 };
 
 type LinkState = "checking" | "ready" | "invalid" | "expired" | "done";
@@ -62,7 +79,7 @@ function errorMessageOf(err: unknown): string | undefined {
  * "finish creating your account" email; the address comes from the link.
  */
 const CompleteRegistration: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") ?? "";
   const formRef = useRef<HTMLFormElement>(null);
@@ -71,7 +88,10 @@ const CompleteRegistration: React.FC = () => {
   const [linkState, setLinkState] = useState<LinkState>("checking");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [system, setSystem] = useState<MeasurementSystem | "">("");
+  const [weightUnit, setWeightUnit] = useState<BodyWeightUnit>("kg");
   const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [gender, setGender] = useState("");
   const [activityIntensity, setActivityIntensity] = useState("");
@@ -136,12 +156,26 @@ const CompleteRegistration: React.FC = () => {
     setError(null);
   };
 
+  // What was typed stays the same weight and height in the other units.
+  const chooseWeightUnit = (unit: BodyWeightUnit) => {
+    setWeight(bodyWeightText(bodyWeightKg(weight, weightUnit), unit));
+    setWeightUnit(unit);
+  };
+  const chooseSystem = (next: MeasurementSystem) => {
+    if (system) {
+      setHeight(heightText(heightCm(height, system), next));
+    }
+    chooseWeightUnit(loadUnitFor(next));
+    setSystem(next);
+  };
+
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
 
     if (
       !name.trim() ||
+      !system ||
       !weight.trim() ||
       !dateOfBirth ||
       !gender ||
@@ -158,19 +192,30 @@ const CompleteRegistration: React.FC = () => {
       return;
     }
 
-    const numericWeight = Number(weight);
-    if (
-      !Number.isFinite(numericWeight) ||
-      numericWeight < registrationOptions.weight.minKg ||
-      numericWeight > registrationOptions.weight.maxKg
-    ) {
+    const { minKg, maxKg } = registrationOptions.weight;
+    const weightKg = bodyWeightKg(weight, weightUnit);
+    if (weightKg === null || weightKg < minKg || weightKg > maxKg) {
       setError(
-        t("auth.register.weightInvalidConfigured", {
-          min: registrationOptions.weight.minKg,
-          max: registrationOptions.weight.maxKg,
+        t("auth.register.weightRange", {
+          min: formatBodyWeight(minKg, weightUnit, i18n.language, "up"),
+          max: formatBodyWeight(maxKg, weightUnit, i18n.language, "down"),
         }),
       );
       return;
+    }
+
+    const typedHeight = heightCm(height, system);
+    if (height && registrationOptions.height) {
+      const { minCm, maxCm } = registrationOptions.height;
+      if (typedHeight === null || typedHeight < minCm || typedHeight > maxCm) {
+        setError(
+          t("auth.register.heightRange", {
+            min: formatHeight(minCm, system, i18n.language, "up"),
+            max: formatHeight(maxCm, system, i18n.language, "down"),
+          }),
+        );
+        return;
+      }
     }
 
     if (!isDateOfBirthInRange(dateOfBirth, registrationOptions.ages.minimumYears)) {
@@ -216,7 +261,10 @@ const CompleteRegistration: React.FC = () => {
         terms_accepted: true,
         profile: {
           display_name: name.trim(),
-          weight_kg: numericWeight,
+          measurement_system: system,
+          body_weight_unit: weightUnit,
+          weight_kg: weightKg,
+          ...(typedHeight === null ? {} : { height_cm: typedHeight }),
           date_of_birth: dateOfBirth,
           sex: gender,
           fitness_level: activityIntensity,
@@ -354,18 +402,57 @@ const CompleteRegistration: React.FC = () => {
           />
         </div>
 
-        <InputField
-          label={t("auth.register.weightLabel")}
-          name="weight"
-          type="number"
-          min={registrationOptions?.weight.minKg}
-          max={registrationOptions?.weight.maxKg}
-          step="0.1"
+        <SelectField
+          label={t("auth.register.unitsLabel")}
+          name="measurementSystem"
           required
-          value={weight}
-          onChange={(event) => setWeight(event.target.value)}
+          value={system}
+          onChange={(event) => chooseSystem(event.target.value as MeasurementSystem)}
           disabled={isSubmitting}
-        />
+        >
+          <option value="" disabled>
+            {t("auth.register.selectPlaceholder")}
+          </option>
+          <option value="metric">{t("auth.register.unitsMetric")}</option>
+          <option value="imperial">{t("auth.register.unitsImperial")}</option>
+        </SelectField>
+
+        {system ? (
+          <>
+            {SYSTEM_WEIGHT_UNITS[system].length > 1 ? (
+              <SelectField
+                label={t("auth.register.bodyWeightUnitLabel")}
+                name="bodyWeightUnit"
+                value={weightUnit}
+                onChange={(event) => chooseWeightUnit(event.target.value as BodyWeightUnit)}
+                disabled={isSubmitting}
+              >
+                {SYSTEM_WEIGHT_UNITS[system].map((unit) => (
+                  <option key={unit} value={unit}>
+                    {bodyWeightUnitLabel(unit)}
+                  </option>
+                ))}
+              </SelectField>
+            ) : null}
+            <UnitField
+              label={t("auth.register.weightIn", { unit: bodyWeightUnitLabel(weightUnit) })}
+              units={bodyWeightFieldUnits(weightUnit)}
+              value={weight}
+              onChange={setWeight}
+              required
+              disabled={isSubmitting}
+            />
+            {registrationOptions?.height ? (
+              <UnitField
+                label={t("auth.register.heightIn", { unit: heightUnits(system).join(", ") })}
+                units={heightUnits(system)}
+                value={height}
+                onChange={setHeight}
+                disabled={isSubmitting}
+              />
+            ) : null}
+          </>
+        ) : null}
 
         <InputField
           label={t("auth.register.dateOfBirthLabel")}

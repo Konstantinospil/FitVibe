@@ -24,6 +24,9 @@ scrape_configs:
   # Backend API Metrics
   - job_name: "fitvibe-backend"
     metrics_path: "/metrics"
+    authorization:
+      # The value of METRICS_TOKEN, mounted as a file
+      credentials_file: "/etc/prometheus/secrets/metrics-token"
     static_configs:
       - targets: ["backend:4000"]
         labels:

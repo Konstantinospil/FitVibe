@@ -8,14 +8,14 @@
 **Priority**: Medium  
 **Test Method**: Integration + E2E  
 **Created**: 2025-01-21  
-**Updated**: 2025-12-14  
+**Updated**: 2026-12-30  
 **Completed**: 2025-12-14
 
 ---
 
 ## Criterion
 
-Users can update their own exercises via PATCH /api/v1/exercises/:id; edits preserve historical accuracy; unauthorized edits return 403.
+Users can update their own exercises via PUT /api/v1/exercises/:id; edits preserve historical accuracy; unauthorized edits return 403.
 
 **SMART Criteria Checklist**:
 
@@ -47,4 +47,4 @@ Not verified: the criterion says `PATCH`, the API offers `PUT /api/v1/exercises/
 
 ---
 
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-30

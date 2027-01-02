@@ -157,7 +157,12 @@ async function useLocale(page: Page, locale: string) {
       ? route.fulfill({
           status: 200,
           contentType: "application/json",
-          body: JSON.stringify({ language: locale, measurementSystem: "metric" }),
+          body: JSON.stringify({
+            language: locale,
+            measurementSystem: "metric",
+            bodyWeightUnit: "kg",
+            loadUnit: "kg",
+          }),
         })
       : route.fallback(),
   );

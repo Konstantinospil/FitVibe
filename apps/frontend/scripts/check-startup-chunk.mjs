@@ -15,14 +15,12 @@ const SHARED_CHUNK = "shared-small";
 const NEEDED_BY_EVERY_PAGE = new Set([
   "CustomScrollbar",
   "LanguageSwitcher",
-  "QueryClientProvider",
   "aether-regeneration",
   "api",
   "chunk-RDDDY3DX",
   "config",
-  "idleScheduler",
   "index",
-  "nod_dark",
+  "jsx-runtime", // An empty file in development builds only; otherwise part of "api".
   "page-data",
   SHARED_CHUNK,
   "theme.store",

@@ -43,6 +43,7 @@ The system shall allow users to edit the following profile fields:
 - **Alias**: The athlete's unique handle (3–32 characters: letters, numbers, dots, dashes, underscores; one change every 30 days)
 - **Display name**: The name shown to others (1–120 characters)
 - **Bio**: Up to 500 characters
+- **Units**: Asked first during registration (metric or imperial, and pounds or stones for body weight), before weight and an optional height; changed later in Preferences (ADR-087)
 - **Weight**: User's current weight, 20–400 kg, shown and entered in the unit chosen in Preferences
 - **Fitness Level**: User's self-assessed fitness level (enum: beginner, intermediate, advanced, elite)
 - **Avatar**: Profile image (max 5MB, formats: JPEG, PNG, WebP)

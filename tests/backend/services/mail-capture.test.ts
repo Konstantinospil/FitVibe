@@ -24,6 +24,8 @@ describe("mail capture (test mailbox)", () => {
       publicKeyEncoding: { type: "spki", format: "pem" },
     });
     process.env.NODE_ENV = "production";
+    process.env.PGPASSWORD = "unit-test-database-password";
+    delete process.env.DATABASE_URL;
     process.env.JWT_PRIVATE_KEY = keys.privateKey;
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
     process.env.EMAIL_CAPTURE_ENABLED = "true";
@@ -59,6 +61,8 @@ describe("mail capture (test mailbox)", () => {
       publicKeyEncoding: { type: "spki", format: "pem" },
     });
     process.env.NODE_ENV = "production";
+    process.env.PGPASSWORD = "unit-test-database-password";
+    delete process.env.DATABASE_URL;
     process.env.JWT_PRIVATE_KEY = keys.privateKey;
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
     delete process.env.EMAIL_CAPTURE_ENABLED;

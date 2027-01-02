@@ -4,15 +4,16 @@ The `infra` workspace defines how FitVibe is deployed, observed, and secured acr
 
 ## Contents
 
-| Path                           | Description                                                   |
-| ------------------------------ | ------------------------------------------------------------- |
-| `docker/`                      | Docker Compose stacks and service Dockerfiles                 |
-| `docker/dev/compose.dev.yml`   | Local developer stack (backend, frontend, postgres, nginx)    |
-| `docker/prod/compose.yml`      | Canonical production stack contract                                     |
-| `nginx/`                       | Base NGINX configuration and site definitions                 |
-| `observability/`               | Prometheus scrape configs and Grafana dashboards              |
-| `scripts/`                     | Helper shell scripts for migrating, seeding, and rollbacks    |
-| `security/policies/`           | Operational policies (password rotation, key management, ...) |
+| Path                         | Description                                                   |
+| ---------------------------- | ------------------------------------------------------------- |
+| `docker/`                    | Docker Compose stacks and service Dockerfiles                 |
+| `docker/dev/compose.dev.yml` | Local developer stack (backend, frontend, postgres, nginx)    |
+| `docker/prod/compose.yml`    | Canonical production stack contract                           |
+| `nginx/`                     | Base NGINX configuration and site definitions                 |
+| `observability/`             | Prometheus scrape configs and Grafana dashboards              |
+| `setup/`                     | Setup wizard for versions that need one, and for new servers  |
+| `scripts/`                   | Helper shell scripts for migrating, seeding, and rollbacks    |
+| `security/policies/`         | Operational policies (password rotation, key management, ...) |
 
 ## Local Stack
 

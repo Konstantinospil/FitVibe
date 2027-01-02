@@ -2,22 +2,12 @@ import type { NextFunction, Request, RequestHandler, Response } from "express";
 
 import { env } from "../../config/env.js";
 import { AUTH_SECURITY_POLICY } from "../../config/security-policy.js";
+import { bearerToken } from "../../utils/bearer-token.js";
 import { HttpError } from "../../utils/http.js";
 import { isSessionActiveForUser } from "./auth.state.repository.js";
 import { verifyAccess } from "./auth.session-tokens.js";
 import { enforceMinimumAge } from "./minimum-age.guard.js";
 import { enforceAdministratorMfa } from "./administrator-mfa.guard.js";
-
-function bearerToken(header?: string | null): string | null {
-  if (!header) {
-    return null;
-  }
-  const [scheme, value] = header.split(" ");
-  if (!value || scheme.toLowerCase() !== "bearer") {
-    return null;
-  }
-  return value;
-}
 
 export async function authenticateAccessToken(
   req: Request,

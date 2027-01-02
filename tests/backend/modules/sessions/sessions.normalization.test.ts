@@ -16,7 +16,7 @@ describe("session performed-data normalization", () => {
           sets: 3,
           reps: 10,
           load: 80,
-          distance: 10,
+          distance_m: 10_000,
           duration: "PT45M",
           rpe: 7,
           rest: "PT2M",

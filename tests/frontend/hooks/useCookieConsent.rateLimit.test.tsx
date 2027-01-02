@@ -37,7 +37,7 @@ const granted = {
 };
 
 const Probe = () => {
-  const { consentStatus, isLoading, statusUnavailable } = useCookieConsent();
+  const { consentStatus, isLoading, statusUnavailable } = useCookieConsent("en");
   if (isLoading) return <div>Loading</div>;
   return (
     <div>

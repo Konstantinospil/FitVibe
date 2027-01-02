@@ -6,6 +6,7 @@ import { InputControl, SelectControl } from "@fitvibe/ui";
 import { useBackofficeLocale, useUiText } from "../i18n/ui";
 import {
   MEASUREMENT_UNIT_TYPES,
+  METRIC_UNITS,
   measurementsApi,
   type CreateMeasurementRequest,
   type MeasurementCategory,
@@ -25,8 +26,7 @@ const EMPTY_FORM = {
   label: "",
   description: "",
   unitType: "length" as MeasurementUnitType,
-  granularity: "",
-  system: "metric" as "metric" | "imperial",
+  granularity: "cm",
   min: "",
   max: "",
   sourceA: "",
@@ -71,7 +71,6 @@ const MeasurementsPage: React.FC = () => {
         ? {
             unitType: "ratio",
             granularity: "ratio",
-            measurementSystem: "metric",
             derivedOperator: "ratio",
             derivedFromAId: form.sourceA,
             derivedFromBId: form.sourceB,
@@ -79,7 +78,6 @@ const MeasurementsPage: React.FC = () => {
         : {
             unitType: form.unitType,
             granularity: form.granularity.trim(),
-            measurementSystem: form.system,
             minValue: optionalNumber(form.min),
             maxValue: optionalNumber(form.max),
           }),
@@ -90,12 +88,11 @@ const MeasurementsPage: React.FC = () => {
     if (definition.derivedOperator) {
       return `${nameOf(definition.derivedFromAId)} ÷ ${nameOf(definition.derivedFromBId)}`;
     }
-    const [min, max] =
-      definition.measurementSystem === "metric"
-        ? [definition.minValueMetric, definition.maxValueMetric]
-        : [definition.minValueImperial, definition.maxValueImperial];
+    const { minValue: min, maxValue: max } = definition;
     return min === null && max === null ? "–" : `${min ?? "–"} … ${max ?? "–"}`;
   };
+
+  const metricUnits = METRIC_UNITS[form.unitType];
 
   const sourceSelect = (value: string, onChange: (id: string) => void) => (
     <SelectControl required value={value} onChange={(event) => onChange(event.target.value)}>
@@ -183,7 +180,10 @@ const MeasurementsPage: React.FC = () => {
               <Field label={t("measurements.unitType")}>
                 <SelectControl
                   value={form.unitType}
-                  onChange={(event) => set({ unitType: event.target.value as MeasurementUnitType })}
+                  onChange={(event) => {
+                    const unitType = event.target.value as MeasurementUnitType;
+                    set({ unitType, granularity: METRIC_UNITS[unitType]?.[0] ?? "" });
+                  }}
                 >
                   {MEASUREMENT_UNIT_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -193,21 +193,25 @@ const MeasurementsPage: React.FC = () => {
                 </SelectControl>
               </Field>
               <Field label={t("measurements.granularity")}>
-                <InputControl
-                  required
-                  maxLength={MEASUREMENT_TEXT_LIMITS.granularity}
-                  value={form.granularity}
-                  onChange={(event) => set({ granularity: event.target.value })}
-                />
-              </Field>
-              <Field label={t("measurements.system")}>
-                <SelectControl
-                  value={form.system}
-                  onChange={(event) => set({ system: event.target.value as "metric" | "imperial" })}
-                >
-                  <option value="metric">{t("measurements.metric")}</option>
-                  <option value="imperial">{t("measurements.imperial")}</option>
-                </SelectControl>
+                {metricUnits ? (
+                  <SelectControl
+                    value={form.granularity}
+                    onChange={(event) => set({ granularity: event.target.value })}
+                  >
+                    {metricUnits.map((unit) => (
+                      <option key={unit} value={unit}>
+                        {unit}
+                      </option>
+                    ))}
+                  </SelectControl>
+                ) : (
+                  <InputControl
+                    required
+                    maxLength={MEASUREMENT_TEXT_LIMITS.granularity}
+                    value={form.granularity}
+                    onChange={(event) => set({ granularity: event.target.value })}
+                  />
+                )}
               </Field>
               <Field label={t("measurements.min")}>
                 <InputControl

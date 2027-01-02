@@ -1,6 +1,5 @@
 import fs from "node:fs";
-
-const TRUE_VALUES = new Set(["true", "1", "yes", "y", "on"]);
+import { parseBoolean } from "../utils/boolean-env.js";
 
 export type PgSslConfig = {
   rejectUnauthorized: boolean;
@@ -8,10 +7,6 @@ export type PgSslConfig = {
   cert?: string;
   key?: string;
 };
-
-function isEnabled(value: string | undefined): boolean {
-  return TRUE_VALUES.has((value ?? "").trim().toLowerCase());
-}
 
 function readOptionalFile(pathOrPem: string | undefined): string | undefined {
   if (!pathOrPem) {
@@ -42,12 +37,12 @@ function readOptionalFile(pathOrPem: string | undefined): string | undefined {
  * - PGSSL_CA / PGSSL_CERT / PGSSL_KEY: PEM or filesystem path
  */
 export function getSslConfig(env: NodeJS.ProcessEnv = process.env): PgSslConfig | undefined {
-  if (!isEnabled(env.PGSSL)) {
+  if (!parseBoolean(env.PGSSL, false)) {
     return undefined;
   }
 
   const rejectUnauthorized =
-    env.NODE_ENV === "production" || isEnabled(env.PGSSL_REJECT_UNAUTHORIZED);
+    env.NODE_ENV === "production" || parseBoolean(env.PGSSL_REJECT_UNAUTHORIZED, false);
   const ca = readOptionalFile(env.PGSSL_CA);
   const cert = readOptionalFile(env.PGSSL_CERT);
   const key = readOptionalFile(env.PGSSL_KEY);

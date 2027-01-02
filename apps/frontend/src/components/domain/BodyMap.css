@@ -1,0 +1,38 @@
+/* The drawing is wide enough to tap on a phone; both views share the row. */
+.body-map {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+.body-map__side {
+  flex: 1 1 0;
+  max-inline-size: calc(var(--space-3xl) * 4);
+  margin: 0;
+  text-align: center;
+}
+
+.body-map__side > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.body-map__outline {
+  fill: var(--color-surface-muted);
+}
+
+.body-map__area {
+  cursor: pointer;
+  fill: var(--color-surface);
+  stroke: var(--color-border-strong);
+  stroke-linejoin: round;
+}
+
+.body-map__area:hover {
+  fill: var(--color-border);
+}
+
+.body-map__area[data-selected="true"] {
+  fill: var(--color-primary);
+}

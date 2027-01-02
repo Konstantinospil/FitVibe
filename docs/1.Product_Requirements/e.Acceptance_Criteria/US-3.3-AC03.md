@@ -8,13 +8,15 @@
 **Priority**: Medium  
 **Test Method**: E2E  
 **Created**: 2025-01-21  
-**Updated**: 2026-12-26
+**Updated**: 2026-12-30
 
 ---
 
 ## Criterion
 
 An athlete can bookmark a shared workout and remove the bookmark via `POST` and `DELETE /api/v1/feed/session/:sessionId/bookmark`; both are idempotent. A bookmark keeps access after the owner stops sharing the workout; deletion or a block ends it (ADR-010).
+
+> **To be replaced:** US-3.12-AC01 and US-3.12-AC02 replace this criterion once built ([ADR-084](../../2.Technical_Design_Document/2.f.Architectural_Decision_Documentation/ADR-084-library-nods-calendar-and-live-workout.md)). It describes the app until then.
 
 **SMART Criteria Checklist**:
 
@@ -51,4 +53,4 @@ Verified on 2026-12-26 against [CI run 52020801127](https://github.com/Konstanti
 
 ---
 
-**Last Updated**: 2026-12-26
+**Last Updated**: 2026-12-30
